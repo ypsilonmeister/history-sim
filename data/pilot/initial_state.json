@@ -1,1 +1,132 @@
-{"comment":"縦切り初期状態（1560年5月、桶狭間の直前）。台帳 v0.2 の主張に基づく最小構成。兵力等の幅のある数値は入れない（2026-12-07 ゆうや決定）","date":{"month":5,"year":1560},"factions":{"imagawa":{"exists":true,"head":"imagawa-yoshimoto"},"matsudaira":{"exists":true,"head":"matsudaira-motoyasu"},"oda":{"exists":true,"head":"oda-nobunaga"},"saito":{"exists":true,"head":"saito-yoshitatsu"}},"flags":{},"persons":{"hibino-kiyozane":{"alive":true,"faction":"saito","role":"retainer"},"imagawa-ujizane":{"alive":true,"faction":"imagawa","role":"heir"},"imagawa-yoshimoto":{"alive":true,"faction":"imagawa","role":"head"},"matsudaira-motoyasu":{"alive":true,"faction":"matsudaira","role":"head"},"nagai-michiyasu":{"alive":true,"faction":"saito","role":"retainer"},"oda-hidetoshi":{"alive":true,"faction":"oda","role":"retainer"},"oda-nobunaga":{"alive":true,"faction":"oda","role":"head"},"saito-tatsuoki":{"alive":true,"faction":"saito","role":"heir"},"saito-yoshitatsu":{"alive":true,"faction":"saito","role":"head"},"sakuma-morishige":{"alive":true,"faction":"oda","role":"retainer"}},"regions":{"marune":{"controller":"oda","note":"丸根砦"},"mikawa":{"controller":"imagawa","note":"松平は今川に従属"},"mino":{"controller":"saito"},"okazaki":{"controller":"imagawa","note":"岡崎城。今川方の城代が保持"},"otaka":{"controller":"imagawa","note":"大高城。今川方が保持、兵糧欠乏"},"owari":{"controller":"oda"},"suruga":{"controller":"imagawa"},"washizu":{"controller":"oda","note":"鷲津砦"}},"relations":[{"between":["matsudaira","imagawa"],"kind":"subordinate"},{"between":["imagawa","oda"],"kind":"war"},{"between":["oda","saito"],"kind":"war"}]}
+{
+  "comment": "縦切り初期状態（1560年5月、桶狭間の直前）。台帳 v0.3 の主張に基づく最小構成。今川の家督は永禄元年（1558）前後に氏真へ譲渡済み（時期は諸説あり確定不能）で、義元は三河統治と軍事・外交の実権者として置く。兵力等の幅のある数値は入れない（2026-12-07 ゆうや決定）",
+  "date": {
+    "month": 5,
+    "year": 1560
+  },
+  "factions": {
+    "imagawa": {
+      "exists": true,
+      "head": "imagawa-ujizane"
+    },
+    "matsudaira": {
+      "exists": true,
+      "head": "matsudaira-motoyasu"
+    },
+    "oda": {
+      "exists": true,
+      "head": "oda-nobunaga"
+    },
+    "saito": {
+      "exists": true,
+      "head": "saito-yoshitatsu"
+    }
+  },
+  "flags": {},
+  "persons": {
+    "hibino-kiyozane": {
+      "alive": true,
+      "faction": "saito",
+      "role": "retainer"
+    },
+    "imagawa-ujizane": {
+      "alive": true,
+      "faction": "imagawa",
+      "role": "head"
+    },
+    "imagawa-yoshimoto": {
+      "alive": true,
+      "faction": "imagawa",
+      "role": "de_facto_leader"
+    },
+    "matsudaira-motoyasu": {
+      "alive": true,
+      "faction": "matsudaira",
+      "role": "head"
+    },
+    "nagai-michiyasu": {
+      "alive": true,
+      "faction": "saito",
+      "role": "retainer"
+    },
+    "oda-hidetoshi": {
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer"
+    },
+    "oda-nobunaga": {
+      "alive": true,
+      "faction": "oda",
+      "role": "head"
+    },
+    "saito-tatsuoki": {
+      "alive": true,
+      "faction": "saito",
+      "role": "heir"
+    },
+    "saito-yoshitatsu": {
+      "alive": true,
+      "faction": "saito",
+      "role": "head"
+    },
+    "sakuma-morishige": {
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer"
+    }
+  },
+  "regions": {
+    "marune": {
+      "controller": "oda",
+      "note": "丸根砦"
+    },
+    "mikawa": {
+      "controller": "imagawa",
+      "note": "松平は今川に従属"
+    },
+    "mino": {
+      "controller": "saito"
+    },
+    "okazaki": {
+      "controller": "imagawa",
+      "note": "岡崎城。今川方の城代が保持"
+    },
+    "otaka": {
+      "controller": "imagawa",
+      "note": "大高城。今川方が保持、兵糧欠乏"
+    },
+    "owari": {
+      "controller": "oda"
+    },
+    "suruga": {
+      "controller": "imagawa"
+    },
+    "washizu": {
+      "controller": "oda",
+      "note": "鷲津砦"
+    }
+  },
+  "relations": [
+    {
+      "between": [
+        "matsudaira",
+        "imagawa"
+      ],
+      "kind": "subordinate"
+    },
+    {
+      "between": [
+        "imagawa",
+        "oda"
+      ],
+      "kind": "war"
+    },
+    {
+      "between": [
+        "oda",
+        "saito"
+      ],
+      "kind": "war"
+    }
+  ]
+}

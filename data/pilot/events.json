@@ -1,1 +1,425 @@
-{"comment":"パイロット構造化データ v0.1（台帳 v0.2 準拠）。前提条件の型は設計 4-1 の5種＋stat。日付は原表記＋精度で保持し、内部順序は order で固定する","events":[{"claims_ref":["E2"],"date":{"month":5,"original":"永禄3年5月18日夜","precision":"day","year":1560},"effects":[{"flag":"otaka_supplied","type":"flag","value":true}],"id":"evt-1560-otaka-supply","layer":"L3","order":10,"preconditions":[{"person":"matsudaira-motoyasu","type":"alive"},{"faction":"imagawa","region":"otaka","type":"controls"},{"between":["matsudaira","imagawa"],"kind":"subordinate","type":"relation"}],"title":"元康の大高城兵糧入れ"},{"claims_ref":["E7"],"date":{"month":5,"original":"永禄3年5月19日未明","precision":"day","year":1560},"effects":[{"person":"sakuma-morishige","type":"death"},{"person":"oda-hidetoshi","type":"death"},{"faction":"imagawa","region":"marune","type":"control"},{"faction":"imagawa","region":"washizu","type":"control"}],"id":"evt-1560-marune-washizu","judgement":{"margin":"normal","tuning_note":"両砦とも陥落は史実。兵力差の数値は使わない"},"layer":"L3","order":20,"preconditions":[{"person":"sakuma-morishige","type":"alive"},{"faction":"oda","region":"marune","type":"controls"},{"faction":"oda","region":"washizu","type":"controls"},{"flag":"otaka_supplied","type":"flag","value":true}],"title":"丸根・鷲津両砦の陥落"},{"claims_ref":["E1","E3"],"date":{"julian":"1560-06-12","month":5,"original":"永禄3年5月19日","precision":"day","year":1560},"effects":[{"person":"imagawa-yoshimoto","type":"death"},{"faction":"imagawa","new_head":"imagawa-ujizane","type":"succession"},{"delta":20,"faction":"oda","type":"morale"}],"id":"evt-1560-okehazama","judgement":{"margin":"close","tuning_note":"際どい勝利のため最小帯域。兵力の絶対値は判定に使わず、状態差 f の余裕として表す"},"layer":"L3","order":30,"preconditions":[{"person":"imagawa-yoshimoto","type":"alive"},{"person":"oda-nobunaga","type":"alive"},{"faction":"imagawa","region":"suruga","type":"controls"},{"between":["imagawa","oda"],"kind":"war","type":"relation"}],"title":"桶狭間の戦い"},{"claims_ref":["E2"],"date":{"month":5,"original":"永禄3年5月23日","precision":"day","year":1560},"effects":[{"faction":"matsudaira","region":"okazaki","type":"control"},{"flag":"motoyasu_independent_base","type":"flag","value":true}],"id":"evt-1560-motoyasu-okazaki","layer":"L2","order":40,"preconditions":[{"person":"matsudaira-motoyasu","type":"alive"},{"flag":"otaka_supplied","type":"flag","value":true},{"person":"imagawa-yoshimoto","type":"dead"}],"title":"元康の岡崎入城"},{"claims_ref":["E4"],"date":{"julian":"1561-06-23","month":5,"original":"永禄4年5月11日","precision":"day","year":1561},"effects":[{"person":"saito-yoshitatsu","type":"death"},{"faction":"saito","new_head":"saito-tatsuoki","type":"succession"}],"fiction_note":"死因（ハンセン病説等）は確定できないため前提・効果に含めない","id":"evt-1561-yoshitatsu-death","layer":"L2","order":50,"preconditions":[{"person":"saito-yoshitatsu","type":"alive"},{"faction":"saito","type":"faction_exists"}],"title":"斎藤義龍の死と龍興の継承"},{"claims_ref":["E8"],"date":{"month":5,"original":"永禄4年5月13日","precision":"day","year":1561},"effects":[{"person":"hibino-kiyozane","type":"death"},{"person":"nagai-michiyasu","type":"death"},{"delta":10,"faction":"oda","type":"morale"}],"id":"evt-1561-moribe","judgement":{"margin":"normal","tuning_note":"兵力数値（1500対6000）は幅があるため判定に使わない"},"layer":"L3","order":60,"preconditions":[{"person":"saito-yoshitatsu","type":"dead"},{"person":"oda-nobunaga","type":"alive"},{"between":["oda","saito"],"kind":"war","type":"relation"}],"title":"森部の戦い"},{"claims_ref":["E6"],"date":{"month":9,"original":"永禄4年9月","precision":"month","year":1561},"effects":[{"between":["matsudaira","imagawa"],"kind":"subordinate","type":"relation_remove"},{"between":["oda","matsudaira"],"kind":"peace","type":"relation_add"}],"fiction_note":"『三河後風土記』の永禄4年9月・誓紙交換に基づく。和睦の正確な成立時点と内容には異説があり、軍事同盟への格上げは本イベントに含めない（2026-12-07 ゆうや決定の2分割）","id":"evt-1561-oda-matsudaira-peace","layer":"L1","order":70,"preconditions":[{"person":"oda-nobunaga","type":"alive"},{"person":"matsudaira-motoyasu","type":"alive"},{"flag":"motoyasu_independent_base","type":"flag","value":true}],"title":"織田・松平の和睦（いわゆる清洲同盟の第一段）"}]}
+{
+  "comment": "パイロット構造化データ v0.2（台帳 v0.3 準拠、E5 の過程イベント追加・E3 の家督扱いを修正）",
+  "events": [
+    {
+      "claims_ref": [
+        "E2"
+      ],
+      "date": {
+        "month": 5,
+        "original": "永禄3年5月18日夜",
+        "precision": "day",
+        "year": 1560
+      },
+      "effects": [
+        {
+          "flag": "otaka_supplied",
+          "type": "flag",
+          "value": true
+        }
+      ],
+      "id": "evt-1560-otaka-supply",
+      "layer": "L3",
+      "order": 10,
+      "preconditions": [
+        {
+          "person": "matsudaira-motoyasu",
+          "type": "alive"
+        },
+        {
+          "faction": "imagawa",
+          "region": "otaka",
+          "type": "controls"
+        },
+        {
+          "between": [
+            "matsudaira",
+            "imagawa"
+          ],
+          "kind": "subordinate",
+          "type": "relation"
+        }
+      ],
+      "title": "元康の大高城兵糧入れ"
+    },
+    {
+      "claims_ref": [
+        "E7"
+      ],
+      "date": {
+        "month": 5,
+        "original": "永禄3年5月19日未明",
+        "precision": "day",
+        "year": 1560
+      },
+      "effects": [
+        {
+          "person": "sakuma-morishige",
+          "type": "death"
+        },
+        {
+          "person": "oda-hidetoshi",
+          "type": "death"
+        },
+        {
+          "faction": "imagawa",
+          "region": "marune",
+          "type": "control"
+        },
+        {
+          "faction": "imagawa",
+          "region": "washizu",
+          "type": "control"
+        }
+      ],
+      "id": "evt-1560-marune-washizu",
+      "judgement": {
+        "margin": "normal",
+        "tuning_note": "両砦とも陥落は史実。兵力差の数値は使わない"
+      },
+      "layer": "L3",
+      "order": 20,
+      "preconditions": [
+        {
+          "person": "sakuma-morishige",
+          "type": "alive"
+        },
+        {
+          "faction": "oda",
+          "region": "marune",
+          "type": "controls"
+        },
+        {
+          "faction": "oda",
+          "region": "washizu",
+          "type": "controls"
+        },
+        {
+          "flag": "otaka_supplied",
+          "type": "flag",
+          "value": true
+        }
+      ],
+      "title": "丸根・鷲津両砦の陥落"
+    },
+    {
+      "claims_ref": [
+        "E1",
+        "E3"
+      ],
+      "date": {
+        "julian": "1560-06-12",
+        "month": 5,
+        "original": "永禄3年5月19日",
+        "precision": "day",
+        "year": 1560
+      },
+      "effects": [
+        {
+          "person": "imagawa-yoshimoto",
+          "type": "death"
+        },
+        {
+          "delta": 20,
+          "faction": "oda",
+          "type": "morale"
+        },
+        {
+          "type": "flag",
+          "flag": "ujizane_sole_rule",
+          "value": true
+        }
+      ],
+      "id": "evt-1560-okehazama",
+      "judgement": {
+        "margin": "close",
+        "tuning_note": "際どい勝利のため最小帯域。兵力の絶対値は判定に使わず、状態差 f の余裕として表す"
+      },
+      "layer": "L3",
+      "order": 30,
+      "preconditions": [
+        {
+          "person": "imagawa-yoshimoto",
+          "type": "alive"
+        },
+        {
+          "person": "oda-nobunaga",
+          "type": "alive"
+        },
+        {
+          "faction": "imagawa",
+          "region": "suruga",
+          "type": "controls"
+        },
+        {
+          "between": [
+            "imagawa",
+            "oda"
+          ],
+          "kind": "war",
+          "type": "relation"
+        }
+      ],
+      "title": "桶狭間の戦い"
+    },
+    {
+      "claims_ref": [
+        "E2"
+      ],
+      "date": {
+        "month": 5,
+        "original": "永禄3年5月23日",
+        "precision": "day",
+        "year": 1560
+      },
+      "effects": [
+        {
+          "faction": "matsudaira",
+          "region": "okazaki",
+          "type": "control"
+        },
+        {
+          "flag": "motoyasu_independent_base",
+          "type": "flag",
+          "value": true
+        }
+      ],
+      "id": "evt-1560-motoyasu-okazaki",
+      "layer": "L2",
+      "order": 40,
+      "preconditions": [
+        {
+          "person": "matsudaira-motoyasu",
+          "type": "alive"
+        },
+        {
+          "flag": "otaka_supplied",
+          "type": "flag",
+          "value": true
+        },
+        {
+          "person": "imagawa-yoshimoto",
+          "type": "dead"
+        }
+      ],
+      "title": "元康の岡崎入城"
+    },
+    {
+      "id": "evt-1560-motoyasu-mikawa",
+      "title": "元康の西三河平定（善明堤・藤波畷の戦い）",
+      "order": 45,
+      "date": {
+        "year": 1561,
+        "month": null,
+        "original": "永禄3〜4年",
+        "precision": "year"
+      },
+      "layer": "L2",
+      "claims_ref": [
+        "E5"
+      ],
+      "preconditions": [
+        {
+          "type": "alive",
+          "person": "matsudaira-motoyasu"
+        },
+        {
+          "type": "flag",
+          "flag": "motoyasu_independent_base",
+          "value": true
+        }
+      ],
+      "effects": [
+        {
+          "type": "control",
+          "faction": "matsudaira",
+          "region": "mikawa"
+        },
+        {
+          "type": "flag",
+          "flag": "mikawa_consolidated",
+          "value": true
+        }
+      ],
+      "fiction_note": "両戦いの個別の日付は確定できないため年精度で置く。三河の領有は西三河中心の平定として表す"
+    },
+    {
+      "claims_ref": [
+        "E4"
+      ],
+      "date": {
+        "julian": "1561-06-23",
+        "month": 5,
+        "original": "永禄4年5月11日",
+        "precision": "day",
+        "year": 1561
+      },
+      "effects": [
+        {
+          "person": "saito-yoshitatsu",
+          "type": "death"
+        },
+        {
+          "faction": "saito",
+          "new_head": "saito-tatsuoki",
+          "type": "succession"
+        }
+      ],
+      "fiction_note": "死因（ハンセン病説等）は確定できないため前提・効果に含めない",
+      "id": "evt-1561-yoshitatsu-death",
+      "layer": "L2",
+      "order": 50,
+      "preconditions": [
+        {
+          "person": "saito-yoshitatsu",
+          "type": "alive"
+        },
+        {
+          "faction": "saito",
+          "type": "faction_exists"
+        }
+      ],
+      "title": "斎藤義龍の死と龍興の継承"
+    },
+    {
+      "claims_ref": [
+        "E8"
+      ],
+      "date": {
+        "month": 5,
+        "original": "永禄4年5月13日",
+        "precision": "day",
+        "year": 1561
+      },
+      "effects": [
+        {
+          "person": "hibino-kiyozane",
+          "type": "death"
+        },
+        {
+          "person": "nagai-michiyasu",
+          "type": "death"
+        },
+        {
+          "delta": 10,
+          "faction": "oda",
+          "type": "morale"
+        }
+      ],
+      "id": "evt-1561-moribe",
+      "judgement": {
+        "margin": "normal",
+        "tuning_note": "兵力数値（1500対6000）は幅があるため判定に使わない"
+      },
+      "layer": "L3",
+      "order": 60,
+      "preconditions": [
+        {
+          "person": "saito-yoshitatsu",
+          "type": "dead"
+        },
+        {
+          "person": "oda-nobunaga",
+          "type": "alive"
+        },
+        {
+          "between": [
+            "oda",
+            "saito"
+          ],
+          "kind": "war",
+          "type": "relation"
+        }
+      ],
+      "title": "森部の戦い"
+    },
+    {
+      "id": "evt-1561-hostage-killing",
+      "title": "今川方による松平側人質の殺害",
+      "order": 65,
+      "date": {
+        "year": 1561,
+        "month": null,
+        "original": "永禄4年",
+        "precision": "year"
+      },
+      "layer": "L2",
+      "claims_ref": [
+        "E5"
+      ],
+      "preconditions": [
+        {
+          "type": "flag",
+          "flag": "mikawa_consolidated",
+          "value": true
+        },
+        {
+          "type": "alive",
+          "person": "imagawa-ujizane"
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "flag": "relations_broken",
+          "value": true
+        }
+      ],
+      "fiction_note": "氏真の命により吉田城代・小原鎮実が龍拈寺口で松平側の人質を殺害したとされる。松平・今川の決裂の節目として置く"
+    },
+    {
+      "claims_ref": [
+        "E6"
+      ],
+      "date": {
+        "month": 9,
+        "original": "永禄4年9月",
+        "precision": "month",
+        "year": 1561
+      },
+      "effects": [
+        {
+          "between": [
+            "matsudaira",
+            "imagawa"
+          ],
+          "kind": "subordinate",
+          "type": "relation_remove"
+        },
+        {
+          "between": [
+            "oda",
+            "matsudaira"
+          ],
+          "kind": "peace",
+          "type": "relation_add"
+        }
+      ],
+      "fiction_note": "『三河後風土記』の永禄4年9月・誓紙交換に基づく。和睦の正確な成立時点と内容には異説があり、軍事同盟への格上げは本イベントに含めない（2026-12-07 ゆうや決定の2分割）",
+      "id": "evt-1561-oda-matsudaira-peace",
+      "layer": "L1",
+      "order": 70,
+      "preconditions": [
+        {
+          "person": "oda-nobunaga",
+          "type": "alive"
+        },
+        {
+          "person": "matsudaira-motoyasu",
+          "type": "alive"
+        },
+        {
+          "flag": "motoyasu_independent_base",
+          "type": "flag",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "relations_broken",
+          "value": true
+        }
+      ],
+      "title": "織田・松平の和睦（いわゆる清洲同盟の第一段）"
+    }
+  ]
+}
