@@ -17,5 +17,5 @@
     "baseUrl": ".",
     "paths": { "@pilot-data/*": ["../data/pilot/*"] }
   },
-  "include": ["src", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "vite.config.ts", "vitest.config.ts", "vitest.browser.config.ts"]
 }

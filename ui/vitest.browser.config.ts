@@ -1,0 +1,11 @@
+import { playwright } from '@vitest/browser-playwright';
+import { defineConfig, mergeConfig } from 'vitest/config';
+import viteConfig from './vite.config.ts';
+
+// vitest.config.ts を土台にすると include が連結され、node:child_process を使うテストが混ざる
+export default mergeConfig(viteConfig, defineConfig({
+  test: {
+    include: ['src/engine/incident/browser.test.ts'],
+    browser: { enabled: true, provider: playwright(), headless: true, instances: [{ browser: 'chromium' }] },
+  },
+}));
