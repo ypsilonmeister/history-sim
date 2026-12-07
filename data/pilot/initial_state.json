@@ -47,7 +47,7 @@
         "politics": 57,
         "valor": 60
       },
-      "tuning_note": "郡上八幡城主。斎藤方"
+      "tuning_note": "能力値は調整値（史実ではない）。郡上八幡城主・斎藤方"
     },
     "hibino-kiyozane": {
       "alive": true,
@@ -94,21 +94,6 @@
       },
       "tuning_note": "能力値は調整値（史実ではない）"
     },
-    "kamehime": {
-      "alive": true,
-      "faction": "matsudaira",
-      "name": "亀姫",
-      "role": "daughter",
-      "stats": {
-        "ambition": 20,
-        "intellect": 40,
-        "leadership": 20,
-        "loyalty": 80,
-        "politics": 35,
-        "valor": 5
-      },
-      "tuning_note": "元康の長女。駿府に人質として在留"
-    },
     "matsudaira-motoyasu": {
       "alive": true,
       "faction": "matsudaira",
@@ -137,7 +122,7 @@
         "politics": 30,
         "valor": 40
       },
-      "tuning_note": "元康の嫡男（竹千代）。駿府に人質として在留"
+      "tuning_note": "能力値は調整値（史実ではない）。元康の嫡男（竹千代）、1560年時点で駿府に人質として在留"
     },
     "nagai-michiyasu": {
       "alive": true,
@@ -197,7 +182,7 @@
         "politics": 58,
         "valor": 70
       },
-      "tuning_note": "鳴海城主"
+      "tuning_note": "能力値は調整値（史実ではない）。鳴海城主"
     },
     "saito-tatsuoki": {
       "alive": true,
@@ -257,7 +242,7 @@
         "politics": 60,
         "valor": 10
       },
-      "tuning_note": "元康の正室。1560年時点で駿府に人質として在留"
+      "tuning_note": "能力値は調整値（史実ではない）。元康の正室、1560年時点で駿府に人質として在留"
     },
     "udono-nagateru": {
       "alive": true,
@@ -272,7 +257,7 @@
         "politics": 55,
         "valor": 62
       },
-      "tuning_note": "今川への忠誠で知られる。母は義元の妹"
+      "tuning_note": "能力値は調整値（史実ではない）。上之郷城主、今川への忠誠で知られる（母は義元の妹とする説があるが異説あり）"
     },
     "udono-ujinaga": {
       "alive": true,
@@ -287,7 +272,7 @@
         "politics": 45,
         "valor": 45
       },
-      "tuning_note": "長照の子。義元の孫"
+      "tuning_note": "能力値は調整値（史実ではない）。長照の子（母系説に従えば義元の妹の孫／大甥、異説あり）"
     },
     "udono-ujitsugu": {
       "alive": true,
@@ -302,7 +287,7 @@
         "politics": 44,
         "valor": 42
       },
-      "tuning_note": "長照の子。氏長の弟"
+      "tuning_note": "能力値は調整値（史実ではない）。長照の子・氏長の弟"
     }
   },
   "quantities": {
