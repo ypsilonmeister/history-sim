@@ -1,0 +1,60 @@
+/* 黒漆 × 生成り × 金箔。常時は密度で、事件は重みで。 */
+:root {
+  --lacquer: #11141c;
+  --panel: rgb(18 22 32 / 0.92);
+  --brass: #c9a24b;
+  --brass-light: #e3c375;
+  --gold: #d4af37;
+  --paper: #f2ead9;
+  --ink: #1f1b18;
+  --text: #ece6d8;
+  --muted: #a9a595;
+  --vermilion: #c93b2b;
+  --bamboo: #4a9e7a;
+  --ultramarine: #2f6ea8;
+  --serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--lacquer); color: var(--text); font: 13px/1.5 var(--sans); }
+h1, h2, h3, h4 { font-family: var(--serif); margin: 0.6em 0 0.3em; line-height: 1.3; }
+h1 { font-size: 17px; } h2 { font-size: 15px; } h3 { font-size: 15px; } h4 { font-size: 13px; color: var(--brass-light); }
+p { margin: 0.3em 0; }
+ul, ol { margin: 0.3em 0; padding-left: 1.3em; }
+button, select, input { font: inherit; color: inherit; }
+button, select {
+  background: linear-gradient(#262c3d, #1a1e2b);
+  border: 1px solid #6d5a2c;
+  border-radius: 2px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+input[type='number'] { background: #0b0d13; border: 1px solid #6d5a2c; width: 6.5em; }
+input[type='range'] { accent-color: var(--gold); }
+button:hover:not(:disabled) { border-color: var(--brass-light); }
+button:disabled { opacity: 0.4; cursor: default; }
+button[aria-pressed='true'], button[aria-selected='true'] { background: var(--gold); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--brass-light); outline-offset: 1px; }
+button.gold { border-color: var(--gold); color: var(--brass-light); }
+button.vermilion { background: var(--vermilion); border-color: #f0a090; color: #fff; }
+button.link { background: none; border: 0; padding: 0; text-decoration: underline; text-align: left; }
+.num { font-variant-numeric: tabular-nums; }
+.note { color: var(--muted); font-size: 11.5px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.tag { display: inline-block; border: 1px solid currentColor; font-size: 10.5px; padding: 0 4px; margin-right: 3px; }
+.tag.gold { color: #8a6a12; }
+.notice { border: 1px solid var(--gold); background: #3a2f12; padding: 6px 8px; margin: 6px 0; }
+.notice button { margin: 4px 4px 0 0; }
+.warning { color: #ffd0c4; }
+.notice.warning { border-color: var(--vermilion); background: #3d1712; }
+.paper {
+  background: var(--paper); color: var(--ink); border: 1px solid var(--brass);
+  padding: 8px 10px; margin: 8px 0;
+  & button { color: var(--text); }
+  & button.link { color: var(--ink); }
+  & .note { color: #6a6152; }
+}
+.paper.focus { box-shadow: 0 0 0 3px var(--gold); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
