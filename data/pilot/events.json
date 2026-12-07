@@ -117,13 +117,13 @@
           "type": "stat",
           "basis": "model",
           "hard": false,
-          "person": "sakuma-morishige",
+          "person": "matsudaira-motoyasu",
           "stat": "leadership",
-          "gte": 60
+          "gte": 65
         }
       ],
       "title": "丸根・鷲津両砦の陥落",
-      "fiction_note": "能力値の factor 前提（モデル仮説）を追加: 能力値を下げると factor 不成立となり、揺らぎがある場合に反転しやすくなる"
+      "fiction_note": "モデル仮説: 攻め手（松平元康）の統率が閾値（65、初期値85からの余裕20）未満になると factor 不成立となり、揺らぎがある場合に史実結果（両砦陥落・今川勝利）が反転しやすくなる"
     },
     {
       "claims_ref": [
@@ -625,7 +625,8 @@
       "claims_ref": [
         "11-1",
         "11-2",
-        "11-3"
+        "11-3a",
+        "11-3b"
       ],
       "preconditions": [
         {
@@ -653,12 +654,22 @@
           "faction": "oda"
         },
         {
+          "type": "control",
+          "region": "marune",
+          "faction": "oda"
+        },
+        {
+          "type": "control",
+          "region": "washizu",
+          "faction": "oda"
+        },
+        {
           "type": "flag",
           "flag": "imagawa_withdrew_owari",
           "value": true
         }
       ],
-      "fiction_note": "鳴海は交渉の末の撤退と伝わる（台帳11-3）。月は未特定"
+      "fiction_note": "鳴海城の退去は『信長公記』・氏真感状で確認される（11-3a）。織田方から岡部への首級返還条件は江戸期編纂の伝承（11-3b）。撤退月は未特定。大高・鳴海に加え、丸根・鷲津も今川方の尾張撤退に伴い今川支配から離れ織田側へ復帰（砦の廃止・回収の抽象化）として扱う"
     },
     {
       "id": "evt-1562-kiyosu-visit",
@@ -730,6 +741,12 @@
           "person": "udono-nagateru"
         },
         {
+          "type": "alive",
+          "basis": "source",
+          "hard": true,
+          "person": "matsudaira-motoyasu"
+        },
+        {
           "type": "controls",
           "basis": "source",
           "hard": true,
@@ -792,6 +809,24 @@
           "basis": "source",
           "hard": true,
           "person": "imagawa-ujizane"
+        },
+        {
+          "type": "alive",
+          "basis": "source",
+          "hard": true,
+          "person": "matsudaira-motoyasu"
+        },
+        {
+          "type": "alive",
+          "basis": "source",
+          "hard": true,
+          "person": "udono-ujinaga"
+        },
+        {
+          "type": "alive",
+          "basis": "source",
+          "hard": true,
+          "person": "udono-ujitsugu"
         }
       ],
       "effects": [

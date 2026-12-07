@@ -429,5 +429,115 @@ class TestS1(unittest.TestCase):
         self.assertIn(g.get("fiction_level"), {"low", "medium", "high"})
 
 
+class TestDataAuditFixes(unittest.TestCase):
+    def _count_reversed(self, event_id, stat_patch=None, amplitude=500, seeds=200):
+        reversed_count = 0
+        for seed in range(seeds):
+            st = copy.deepcopy(STATE)
+            if stat_patch:
+                person_id, stat_name, val = stat_patch
+                st["persons"][person_id]["stats"][stat_name] = val
+            eng = Engine(st, copy.deepcopy(EVENTS), world_seed=seed, amplitude=amplitude)
+            chronicle = eng.run()
+            ev_entries = [e for e in chronicle if e["kind"] == "event" and e["event_id"] == event_id]
+            self.assertEqual(len(ev_entries), 1, f"{event_id} missing at seed={seed}")
+            if ev_entries[0]["outcome"] == "reversed":
+                reversed_count += 1
+        return reversed_count
+
+    def test_stat_factor_intervention_direction(self):
+        # 1) evt-1560-marune-washizu: 攻め手（元康）の統率を下げると反転が増え、守備側（佐久間）を下げても変わらない
+        marune_base = self._count_reversed("evt-1560-marune-washizu")
+        marune_attacker_weak = self._count_reversed(
+            "evt-1560-marune-washizu", ("matsudaira-motoyasu", "leadership", 50)
+        )
+        marune_defender_weak = self._count_reversed(
+            "evt-1560-marune-washizu", ("sakuma-morishige", "leadership", 30)
+        )
+        self.assertGreater(marune_attacker_weak, marune_base)
+        self.assertEqual(marune_defender_weak, marune_base)
+
+        # 2) evt-1560-okehazama: 勝利側（信長）の知略を下げると反転が増える
+        okehazama_base = self._count_reversed("evt-1560-okehazama")
+        okehazama_weak = self._count_reversed(
+            "evt-1560-okehazama", ("oda-nobunaga", "intellect", 60)
+        )
+        self.assertGreater(okehazama_weak, okehazama_base)
+
+        # 3) evt-1561-moribe: 勝利側（信長）の統率を下げると反転が増える
+        moribe_base = self._count_reversed("evt-1561-moribe")
+        moribe_weak = self._count_reversed(
+            "evt-1561-moribe", ("oda-nobunaga", "leadership", 55)
+        )
+        self.assertGreater(moribe_weak, moribe_base)
+
+        # 4) amplitude=0 では能力値を下げても反転せず fired（factor_off == 1）
+        cases = [
+            ("evt-1560-marune-washizu", "matsudaira-motoyasu", "leadership", 50),
+            ("evt-1560-okehazama", "oda-nobunaga", "intellect", 60),
+            ("evt-1561-moribe", "oda-nobunaga", "leadership", 55),
+        ]
+        for event_id, person_id, stat_name, val in cases:
+            st = copy.deepcopy(STATE)
+            st["persons"][person_id]["stats"][stat_name] = val
+            eng = Engine(st, copy.deepcopy(EVENTS), world_seed=0, amplitude=0)
+            chronicle = eng.run()
+            entry = [e for e in chronicle if e["kind"] == "event" and e["event_id"] == event_id][0]
+            self.assertEqual(entry["outcome"], "fired", f"{event_id} reversed at amplitude=0")
+            self.assertEqual(entry["factor_off"], 1, f"{event_id} factor_off mismatch")
+
+    def test_marune_washizu_return_to_oda_control(self):
+        eng, _ = run(amplitude=0, seed=0)
+        self.assertEqual(eng.state["regions"]["marune"]["controller"], "oda")
+        self.assertEqual(eng.state["regions"]["washizu"]["controller"], "oda")
+
+    def test_kaminogo_requires_motoyasu_alive(self):
+        eng = Engine(copy.deepcopy(STATE), copy.deepcopy(EVENTS))
+        eng.intervene({"type": "death", "person": "matsudaira-motoyasu"}, at=(1562, 1))
+        chronicle = eng.run()
+        outcomes = {e["event_id"]: e["outcome"] for e in chronicle if e["kind"] == "event"}
+        self.assertEqual(outcomes["evt-1562-kaminogo"], "vanished")
+        self.assertFalse(eng.state["flags"].get("udono_sons_captured", False))
+
+    def test_hostage_exchange_requires_motoyasu_alive_isolated(self):
+        exchange = [e for e in copy.deepcopy(EVENTS) if e["id"] == "evt-1562-hostage-exchange"][0]
+
+        # 元康死亡ケース: 捕縛フラグ成立・氏真と鵜殿兄弟生存でも vanished
+        st_dead = copy.deepcopy(STATE)
+        st_dead["flags"]["udono_sons_captured"] = True
+        st_dead["persons"]["matsudaira-motoyasu"]["alive"] = False
+        eng_dead = Engine(st_dead, [copy.deepcopy(exchange)])
+        eng_dead._fire(exchange, month_index(1562, 2))
+        self.assertEqual(eng_dead.chronicle[-1]["outcome"], "vanished")
+        self.assertFalse(eng_dead.state["flags"].get("family_returned", False))
+
+        # 元康生存対照ケース: 同一条件で fired かつ family_returned=True
+        st_alive = copy.deepcopy(STATE)
+        st_alive["flags"]["udono_sons_captured"] = True
+        st_alive["persons"]["matsudaira-motoyasu"]["alive"] = True
+        eng_alive = Engine(st_alive, [copy.deepcopy(exchange)])
+        eng_alive._fire(exchange, month_index(1562, 2))
+        self.assertEqual(eng_alive.chronicle[-1]["outcome"], "fired")
+        self.assertTrue(eng_alive.state["flags"].get("family_returned"))
+
+    def test_hostage_exchange_requires_udono_brothers_alive(self):
+        for brother in ("udono-ujinaga", "udono-ujitsugu"):
+            eng = Engine(copy.deepcopy(STATE), copy.deepcopy(EVENTS))
+            eng.intervene({"type": "death", "person": brother}, at=(1562, 1))
+            chronicle = eng.run()
+            outcomes = {e["event_id"]: e["outcome"] for e in chronicle if e["kind"] == "event"}
+            self.assertEqual(outcomes["evt-1562-kaminogo"], "fired", f"kaminogo failed for {brother}")
+            self.assertTrue(eng.state["flags"].get("udono_sons_captured"))
+            self.assertEqual(outcomes["evt-1562-hostage-exchange"], "vanished", f"exchange fired without {brother}")
+            self.assertFalse(eng.state["flags"].get("family_returned", False))
+
+    def test_initial_state_data_integrity(self):
+        self.assertNotIn("kamehime", STATE["persons"])
+        for pid, pdata in STATE["persons"].items():
+            note = pdata.get("tuning_note", "")
+            self.assertIn("能力値は調整値（史実ではない）", note, f"{pid} missing tuning_note disclaimer")
+        self.assertNotIn("義元の孫", STATE["persons"]["udono-ujinaga"]["tuning_note"])
+
+
 if __name__ == "__main__":
     unittest.main()
