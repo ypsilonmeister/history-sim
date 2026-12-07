@@ -23,6 +23,16 @@
     }
   },
   "flags": {},
+  "period": {
+    "end": [
+      1562,
+      12
+    ],
+    "start": [
+      1560,
+      5
+    ]
+  },
   "persons": {
     "hibino-kiyozane": {
       "alive": true,

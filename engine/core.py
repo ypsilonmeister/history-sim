@@ -1,10 +1,15 @@
 """歴史シミュレーション 縦切りコア（設計 DESIGN.md v0.8 準拠）。
 
 - 状態はパイロット JSON 形式（persons/factions/regions/relations/flags）
-- 前提条件は hard のみ発火を妨げ、factor は寄与として記録する（v0.8）
-- 判定は f(現在状態) の代わりに margin 帯域で近似する縦切り実装:
-  振幅0では史実結果、振幅が大きいほど際どいイベントから反転しうる
-- 乱数は (world_seed, event_id, 通し番号) のキー付きハッシュ＋整数演算のみ
+- 前提条件は hard のみ発火を妨げ、factor は寄与として記録する（v0.8）。
+  factor の不成立は、判定ありイベントの反転確率を押し上げる（v0.8 の
+  「発火のしやすさに効く」の実装）。振幅0では反転しない
+- 月内のイベントは order の順に逐次評価し、効果は即時に後続へ反映する。
+  パイロットでは同月内の因果（桶狭間→岡崎入城）がこれを必要とする
+- 判定は margin 帯域による近似（f(現在状態) は未実装、仕様書の除外事項）
+- 乱数は (world_seed, event_id, 通し番号) のキー付きハッシュ＋整数演算のみ。
+  通し番号は run ごとに 0 から数え直す
+- 範囲外のイベントは黙って落とさず、年代記に out_of_range として残す
 - 暦: 実行順序はシナリオ内の (年, 月) インデックスで扱い、和暦 month を
   西暦月として解釈しない。連続日番号への換算は変換層の責務（未実装）
 """
@@ -13,6 +18,7 @@ import hashlib
 import json
 
 BAND = {"close": 300, "normal": 120, "wide": 40}  # 反転しやすさ（千分率の上限）
+FACTOR_BONUS = 100  # factor 1件の不成立が反転確率に足す量（千分率）
 
 
 def keyed_roll(world_seed, event_id, n):
@@ -45,6 +51,9 @@ def apply_effect(state, eff):
     if t == "death":
         state["persons"][eff["person"]]["alive"] = False
     elif t == "succession":
+        old = state["factions"][eff["faction"]]["head"]
+        if old in state["persons"]:
+            state["persons"][old]["role"] = "former_head"
         state["factions"][eff["faction"]]["head"] = eff["new_head"]
         state["persons"][eff["new_head"]]["role"] = "head"
     elif t == "control":
@@ -74,24 +83,44 @@ class Engine:
         self.amplitude = amplitude  # 0..1000
         self.chronicle = []
         self.roll_counter = {}
+        self.interventions = []  # (month_index, effect)
 
     def _roll(self, event_id):
         n = self.roll_counter.get(event_id, 0)
         self.roll_counter[event_id] = n + 1
         return keyed_roll(self.world_seed, event_id, n)
 
-    def intervene(self, effect):
-        apply_effect(self.state, effect)
-        self.chronicle.append({"kind": "intervention", "effect": effect})
+    def intervene(self, effect, at=None):
+        """介入を登録する。at=(年,月) の月初に適用。省略時は run 開始前。"""
+        idx = month_index(*at) if at else None
+        self.interventions.append((idx, effect))
 
-    def run(self, start, end):
-        """start/end は (year, month)。イベントは自月のターンで評価する。"""
+    def run(self, start=None, end=None):
+        period = self.state.get("period", {})
+        start = start or tuple(period.get("start", (1560, 5)))
+        end = end or tuple(period.get("end", (1562, 12)))
+        self.roll_counter = {}
         by_month = {}
+        lo, hi = month_index(*start), month_index(*end)
+        prev = lo
         for ev in self.events:
             d = ev["date"]
-            by_month.setdefault(month_index(d["year"], d.get("month")), []).append(ev)
-        idx, last = month_index(*start), month_index(*end)
-        while idx <= last:
+            earliest = month_index(d["year"], d.get("month") if d.get("precision") == "month" or d.get("month") else 1)
+            latest = month_index(d["year"], d.get("month") if d.get("precision") in ("day", "month") and d.get("month") else 12)
+            # 精度が粗い日付は区間で持ち、order の先後関係を壊さない位置に置く（暦の契約 v0.8）
+            idx = max(earliest, prev)
+            if idx > latest or idx > hi:
+                self.chronicle.append({"kind": "out_of_range", "event_id": ev["id"],
+                                       "title": ev["title"]})
+                continue
+            prev = idx
+            by_month.setdefault(idx, []).append(ev)
+        idx = lo
+        while idx <= hi:
+            for iv_idx, eff in self.interventions:
+                if iv_idx is None or iv_idx == idx:
+                    apply_effect(self.state, eff)
+                    self.chronicle.append({"kind": "intervention", "month_index": idx, "effect": eff})
             for ev in by_month.get(idx, []):
                 self._fire(ev, idx)
             idx += 1
@@ -110,7 +139,8 @@ class Engine:
         judgement = ev.get("judgement")
         if judgement and self.amplitude > 0:
             band = BAND[judgement.get("margin", "normal")]
-            if self._roll(ev["id"]) < self.amplitude * band // 1000:
+            threshold = self.amplitude * band // 1000 + FACTOR_BONUS * len(factor_off)
+            if self._roll(ev["id"]) < min(threshold, 900):
                 entry["outcome"] = "reversed"  # 判定が反転した
                 self.chronicle.append(entry)
                 return
