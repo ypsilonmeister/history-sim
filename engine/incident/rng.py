@@ -1,7 +1,8 @@
 """用途別の決定的乱数（§11-5）。(purpose, scope_id) ごとに独立の通し番号を持つ。"""
 import hashlib
 
-RULE_VERSION = "e1-0.1"
+RULE_VERSION = "e3-0.1"
+RNG_SALT = "e1-0.1"
 
 
 class PurposeRNG:
@@ -14,6 +15,6 @@ class PurposeRNG:
         key = f"{purpose}:{scope_id}"
         seq = self.counters.get(key, 0)
         self.counters[key] = seq + 1
-        text = f"{RULE_VERSION}:{self.world_seed}:{purpose}:{scope_id}:{seq}"
+        text = f"{RNG_SALT}:{self.world_seed}:{purpose}:{scope_id}:{seq}"
         value = int.from_bytes(hashlib.sha256(text.encode("utf-8")).digest()[:8], "big") % 1000
         return value, {"purpose": purpose, "scope_id": scope_id, "seq": seq, "value": value}

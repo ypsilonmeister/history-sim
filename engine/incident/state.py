@@ -36,11 +36,12 @@ def is_friendly(state, a, b):
 
 
 def free_commanders(state, fid):
-    """指揮を取れる生存者を (leadership, valor, intellect) の高い順で返す。"""
+    """指揮を取れる成人の生存者を (leadership, valor, intellect) の高い順で返す。"""
     found = [
         pid
         for pid, p in state["persons"].items()
-        if p["alive"] and p["faction"] == fid and p["active_campaign_id"] is None
+        if (p["alive"] and p["faction"] == fid and p["active_campaign_id"] is None
+            and not p.get("minor", False))
     ]
 
     def key(pid):
@@ -64,6 +65,19 @@ def canonical_state_hash(state):
     data["relations"] = sorted(relations, key=lambda r: json.dumps(r, sort_keys=True))
     for region in data.get("regions", {}).values():
         region["neighbors"] = sorted(region["neighbors"])
+    if "lineage" in data and isinstance(data["lineage"], dict):
+        lin = data["lineage"]
+        if "unions" in lin:
+            unions = [
+                dict(u, a=min(u["a"], u["b"]), b=max(u["a"], u["b"]))
+                for u in lin["unions"]
+            ]
+            lin["unions"] = sorted(unions, key=lambda u: json.dumps(u, sort_keys=True, ensure_ascii=False))
+        if "memberships" in lin:
+            lin["memberships"] = sorted(
+                lin["memberships"],
+                key=lambda m: json.dumps(m, sort_keys=True, ensure_ascii=False),
+            )
     text = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -105,7 +119,12 @@ def validate_invariants(state):
             require(f[field] >= 0, f"negative factions.{fid}.{field}")
         require(f["exhaustion"] <= 100, f"factions.{fid}.exhaustion > 100")
         head = f["head"]
-        require(head is None or persons[head]["alive"], f"factions.{fid} has a dead head")
+        if head is not None:
+            require(head in persons, f"factions.{fid} head {head} not in persons")
+            require(persons[head]["alive"], f"factions.{fid} has a dead head")
+            require(persons[head]["faction"] == fid, f"factions.{fid} head {head} of another faction")
+        for hid in f.get("heirs", ()):
+            require(hid in persons, f"factions.{fid} heir {hid} not in persons")
         if not f["exists"]:
             require(f["status"] == "extinct" and head is None, f"factions.{fid} extinct but has status/head")
 
@@ -116,6 +135,7 @@ def validate_invariants(state):
             require(c["troops_active"] > 0, f"active campaign {cid} has no troops")
             require(exists(c["attacker"]), f"active campaign {cid} of a non-existing faction")
             require(commander["alive"], f"active campaign {cid} has a dead commander")
+            require(not commander.get("minor", False), f"active campaign {cid} has a minor commander")
             require(commander["faction"] == c["attacker"], f"campaign {cid} commander of another faction")
             require(commander["active_campaign_id"] == cid, f"campaign {cid} commander link broken")
             if c["phase"] == "occupying":
@@ -125,6 +145,8 @@ def validate_invariants(state):
             require(c["troops_active"] == 0 and c["supply_carried"] == 0, f"terminal campaign {cid} holds forces")
 
     for pid, p in persons.items():
+        if p["alive"] and p["faction"] is not None:
+            require(exists(p["faction"]), f"living person {pid} belongs to non-existing faction {p['faction']}")
         cid = p["active_campaign_id"]
         if cid is not None:
             require(p["alive"], f"dead person {pid} is on a campaign")
@@ -133,3 +155,30 @@ def validate_invariants(state):
                 c is not None and c["phase"] in ACTIVE_PHASES and c["commander"] == pid,
                 f"persons.{pid}.active_campaign_id is stale",
             )
+
+    for rel in state.get("relations", ()):
+        for fid in rel["between"]:
+            require(exists(fid), f"relation includes non-existing faction {fid}")
+
+    for bid, b in state.get("births", {}).items():
+        if b["status"] == "pending":
+            require(bid not in persons, f"pending birth {bid} already exists in persons")
+
+    parentage = (state.get("lineage") or {}).get("parentage") or {}
+    color = {}
+
+    def check_cycle(node):
+        color[node] = 1
+        entry = parentage.get(node)
+        if entry:
+            for field in ("father", "mother"):
+                parent = entry.get(field)
+                if parent is not None:
+                    require(color.get(parent) != 1, f"lineage cycle involving {parent}")
+                    if color.get(parent, 0) == 0 and parent in parentage:
+                        check_cycle(parent)
+        color[node] = 2
+
+    for child in sorted(parentage):
+        if color.get(child, 0) == 0:
+            check_cycle(child)
