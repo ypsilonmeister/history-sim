@@ -1,0 +1,91 @@
+{
+  "comment": "汎用イベントテンプレート（DESIGN.md 4-4 / ENGINE_S1_SPEC.md）。すべてモデル創作であり史実記録ではない。効果は generic_state 専用に限定する（隔離規則）",
+  "templates": [
+    {
+      "id": "gen-border-skirmish",
+      "type": "border_skirmish",
+      "title_template": "{actor_a}・{actor_b}の国境小競り合い",
+      "conditions": [
+        {
+          "type": "relation",
+          "kind": "war"
+        }
+      ],
+      "context_slots": [
+        "relation",
+        "vanished_event"
+      ],
+      "effects": [
+        {
+          "type": "generic_counter",
+          "key": "border_skirmish_count",
+          "delta": 1
+        },
+        {
+          "type": "generic_flag",
+          "flag": "recent_border_skirmish",
+          "value": true
+        }
+      ],
+      "fiction_note": "モデル創作: 敵対関係にある勢力間の国境小競り合いテンプレート（史実記録ではない）",
+      "fiction_level": "low"
+    },
+    {
+      "id": "gen-ikki",
+      "type": "ikki",
+      "title_template": "{region}での一揆発生",
+      "conditions": [
+        {
+          "type": "region_controlled"
+        }
+      ],
+      "context_slots": [
+        "relation",
+        "vanished_event"
+      ],
+      "effects": [
+        {
+          "type": "generic_counter",
+          "key": "ikki_count",
+          "delta": 1
+        },
+        {
+          "type": "generic_flag",
+          "flag": "recent_ikki",
+          "value": true
+        }
+      ],
+      "fiction_note": "モデル創作: 領国内での一揆発生テンプレート（史実記録ではない）",
+      "fiction_level": "medium"
+    },
+    {
+      "id": "gen-intrigue",
+      "type": "intrigue",
+      "title_template": "{actor_a}による{actor_b}への調略",
+      "conditions": [
+        {
+          "type": "relation",
+          "kind": "war"
+        }
+      ],
+      "context_slots": [
+        "relation",
+        "vanished_event"
+      ],
+      "effects": [
+        {
+          "type": "generic_counter",
+          "key": "intrigue_count",
+          "delta": 1
+        },
+        {
+          "type": "generic_flag",
+          "flag": "recent_intrigue",
+          "value": true
+        }
+      ],
+      "fiction_note": "モデル創作: 敵対勢力間での調略工作テンプレート（史実記録ではない）",
+      "fiction_level": "medium"
+    }
+  ]
+}

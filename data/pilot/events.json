@@ -147,6 +147,63 @@
         }
       ],
       "id": "evt-1560-okehazama",
+      "fallbacks": [
+        {
+          "id": "fb-1560-okehazama-field-battle",
+          "title": "尾張国境での野戦（義元迂回進軍・代替形）",
+          "preconditions": [
+            {
+              "person": "imagawa-yoshimoto",
+              "type": "alive",
+              "basis": "model",
+              "hard": true
+            },
+            {
+              "person": "oda-nobunaga",
+              "type": "alive",
+              "basis": "model",
+              "hard": true
+            },
+            {
+              "faction": "imagawa",
+              "type": "faction_exists",
+              "basis": "model",
+              "hard": true
+            },
+            {
+              "faction": "oda",
+              "type": "faction_exists",
+              "basis": "model",
+              "hard": true
+            },
+            {
+              "between": [
+                "imagawa",
+                "oda"
+              ],
+              "kind": "war",
+              "type": "relation",
+              "basis": "model",
+              "hard": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "flag",
+              "flag": "okehazama_alt_field_battle",
+              "value": true,
+              "basis": "model"
+            },
+            {
+              "type": "morale",
+              "faction": "oda",
+              "delta": 5
+            }
+          ],
+          "fiction_note": "モデル創作: 敵対関係は継続しつつも史実の進軍前提（駿河領有等）を欠く状況で尾張方面へ迂回進出した場合の代替野戦。史実記録ではない",
+          "fiction_level": "medium"
+        }
+      ],
       "judgement": {
         "margin": "close",
         "tuning_note": "際どい勝利のため最小帯域。兵力の絶対値は判定に使わず、状態差 f の余裕として表す"
