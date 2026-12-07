@@ -81,12 +81,13 @@ def _is_int(value):
 
 
 def _is_finite_nonneg_number(value):
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(value)
-        and value >= 0
-    )
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return value >= 0
+    if isinstance(value, float):
+        return math.isfinite(value) and value >= 0
+    return False
 
 
 def _is_nonempty_str(value):

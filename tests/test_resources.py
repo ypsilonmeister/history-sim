@@ -739,6 +739,20 @@ class TestValidateResourcesNegative(unittest.TestCase):
         errors3 = validate_resources(doc3, region_ids3, ledger3)
         self.assertTrue(errors3)
 
+        # float に収まらない巨大整数でも OverflowError を出さない
+        doc_big, region_ids_big, ledger_big = make_valid_fixture()
+        find_record(doc_big, "R-OW-POP-1")["range"] = {"low": 10**400, "high": 10**401}
+        find_record(doc_big, "R-OW-KOKU-2")["derived_from"][0]["factor_range"] = {
+            "low": 1,
+            "high": 10**400,
+        }
+        self.assertEqual(validate_resources(doc_big, region_ids_big, ledger_big), [])
+
+        doc_big_neg, region_ids_bn, ledger_bn = make_valid_fixture()
+        find_record(doc_big_neg, "R-OW-POP-1")["range"] = {"low": -(10**400), "high": 10**400}
+        errors_bn = validate_resources(doc_big_neg, region_ids_bn, ledger_bn)
+        self.assertTrue(errors_bn)
+
         # 列挙値フィールドに unhashable 型（list / dict）が入っても例外で落ちずエラーを返す
         for bad_val in (["bad"], {"bad": 1}):
             # レコード側の列挙値 4 フィールド

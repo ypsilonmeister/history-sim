@@ -239,32 +239,35 @@ DESIGN.md 7章（v0.8）の規約に従い、1 資料につき 1 ID・単一の 
 |---|---|---|---|---|---|---|---|
 | RS-1 | 慶長三年国別石高（Web サイト「史料部屋」織豊期ページ） | Gohshi（典拠記載: 国立公文書館デジタルアーカイブ『日本国総目録』） | 一覧表 No.23（三河）・No.24（尾張）・No.25（美濃） | `secondary` | `unverified` | `viewed` | 2026-12-08 |
 | RS-2 | 国別人口・石高推移表（Web 公開表） | サイト運営者（転記元記載: 藤井譲治・小学館『日本歴史大事典4』2001年刊、関山直太郎・『大日本租税志』巻25ほか） | 国別人口推移表（享保6年欄）・国別石高推移表（慶長3年欄）および末尾註 | `secondary` | `unverified` | `viewed` | 2026-12-08 |
-| RS-3 | 近代以前の日本の人口統計（Wikipedia 日本語版） | Wikipedia 執筆者（典拠記載: 鬼頭宏 1996年／社会工学研究所 1974年） | 令制国別人口表（慶長3年石高欄・1600年推定人口〔鬼頭宏〕欄） | `secondary` | `compiled` | `viewed` | 2026-12-08 |
+| RS-3 | 近代以前の日本の人口統計（Wikipedia 日本語版） | Wikipedia 執筆者（典拠記載: 鬼頭宏 1996年・2000年／社会工学研究所 1974年／ファリス／斎藤修 2000年） | 令制国別人口表（慶長3年石高欄・1600年推定人口〔鬼頭宏1996年〕欄）および本文「安土桃山時代〜江戸時代前期」節 | `secondary` | `compiled` | `viewed` | 2026-12-08 |
 | RS-4 | 江戸時代の日本の人口統計（Wikipedia 日本語版） | Wikipedia 執筆者（典拠記載: 関山直太郎『近世日本の人口構造』等） | 全国国別人口表（享保6年〔1721年〕欄） | `secondary` | `compiled` | `viewed` | 2026-12-08 |
 | RS-5 | 文禄・慶長 : 日本軍の合戦・進軍（肥前名護屋城公式 Web サイト） | 肥前名護屋城歴史ツーリズム協議会（佐賀県立名護屋城博物館 特別企画展展示図録 改変） | 「文禄の役」の「軍役」節（役高100石につき九州大名5人、中国・四国大名4人） | `secondary` | `official_secondary` | `viewed` | 2026-12-08 |
 
 ### 資源主張表（`R-*`）
 
-`data/pilot/resources.json` の全 33 レコード（3国×7レコード＝21件、6城砦×2指標＝12件）と 1対1 で対応する。`suruga` は `granularity: "out_of_scope"`（Issue #17 対象外）のためレコードを持たない。
+`data/pilot/resources.json` の全 36 レコード（3国×8レコード＝24件、6城砦×2指標＝12件）と 1対1 で対応する。`suruga` は `granularity: "out_of_scope"`（Issue #17 対象外）のためレコードを持たない。
 
 | claim_id | 地域 | 指標 | `status` | 値・単位 | 対象年 | `evidence_type` | `confidence` | 理由・備考 |
 |---|---|---|---|---|---|---|---|---|
 | R-OW-POP-1 | `owari`（尾張国一円） | `population` | `attested` | `554,561`（`persons`） | 1721 | `unverified` | `probable` | 享保6年（1721年）幕府全国人口調査値（RS-2・RS-4 で一致確認、原著未照合） |
-| R-OW-POP-2 | `owari`（尾張国一円） | `population` | `provisional` | `220,000..310,000`（`persons`） | 1560 | `model` | `null` | 1600年鬼頭推計 312,000人（RS-3）の0.7〜1.0倍による40年遡及暫定幅 |
+| R-OW-POP-2 | `owari`（尾張国一円） | `population` | `estimated` | `312,000..432,000`（`persons`） | 1600 | `compiled` | `probable` | 1600年刊行推計レンジ（RS-3）。下限は鬼頭宏1996年国別値 312,000人、上限は鬼頭2000・ファリス・斎藤2000の全国推計上限（1,700万人 / 1,227.3万人 ≒ 1.385倍）を当てたモデル仮定按分 |
+| R-OW-POP-3 | `owari`（尾張国一円） | `population` | `provisional` | `220,000..430,000`（`persons`） | 1560 | `model` | `null` | `R-OW-POP-2`（1600年推定人口レンジ）の0.7〜1.0倍による40年遡及暫定幅 |
 | R-OW-KOKU-1 | `owari`（尾張国一円） | `kokudaka` | `attested` | `571,737`（`koku`） | 1598 | `unverified` | `probable` | 慶長3年（1598年）国別石高（RS-1・RS-2・RS-3 で整数部一致、RS-3 は `.40` 端数あり、原典未照合） |
 | R-OW-KOKU-2 | `owari`（尾張国一円） | `kokudaka` | `provisional` | `400,000..570,000`（`koku`） | 1560 | `model` | `null` | `R-OW-KOKU-1` の0.7〜1.0倍による38年遡及暫定幅 |
 | R-OW-MOBB-1 | `owari`（尾張国一円） | `mobilization_base` | `provisional` | `2.0..5.0`（`persons_per_100koku`） | 1560 | `model` | `null` | 1592年文禄の役軍役規定（4〜5人/100石、RS-5）を参照した32年遡及・他地域援用暫定幅 |
 | R-OW-MOBT-1 | `owari`（尾張国一円） | `mobilizable_troops` | `provisional` | `8,000..28,500`（`persons`） | 1560 | `model` | `null` | `R-OW-KOKU-2` × `R-OW-MOBB-1` / 100 による派生暫定幅 |
 | R-OW-FLD-1 | `owari`（尾張国一円） | `field_troops` | `unknown` | `null`（`persons`） | 1560 | `unverified` | `null` | 作戦別の数値であり地域初期値ではない。E1・E8 兵力は地域資源へ転用しない |
 | R-MN-POP-1 | `mino`（美濃国一円） | `population` | `attested` | `545,919`（`persons`） | 1721 | `unverified` | `probable` | 享保6年（1721年）幕府全国人口調査値（RS-2・RS-4 で一致確認、原著未照合） |
-| R-MN-POP-2 | `mino`（美濃国一円） | `population` | `provisional` | `210,000..300,000`（`persons`） | 1560 | `model` | `null` | 1600年鬼頭推計 300,600人（RS-3）の0.7〜1.0倍による40年遡及暫定幅 |
+| R-MN-POP-2 | `mino`（美濃国一円） | `population` | `estimated` | `300,600..416,000`（`persons`） | 1600 | `compiled` | `probable` | 1600年刊行推計レンジ（RS-3）。下限は鬼頭宏1996年国別値 300,600人、上限は鬼頭2000・ファリス・斎藤2000の全国推計上限（1,700万人 / 1,227.3万人 ≒ 1.385倍）を当てたモデル仮定按分 |
+| R-MN-POP-3 | `mino`（美濃国一円） | `population` | `provisional` | `210,000..420,000`（`persons`） | 1560 | `model` | `null` | `R-MN-POP-2`（1600年推定人口レンジ）の0.7〜1.0倍による40年遡及暫定幅 |
 | R-MN-KOKU-1 | `mino`（美濃国一円） | `kokudaka` | `attested` | `540,000`（`koku`） | 1598 | `unverified` | `probable` | 慶長3年（1598年）国別石高（RS-1・RS-2・RS-3 で一致確認、原典未照合） |
 | R-MN-KOKU-2 | `mino`（美濃国一円） | `kokudaka` | `provisional` | `380,000..540,000`（`koku`） | 1560 | `model` | `null` | `R-MN-KOKU-1` の0.7〜1.0倍による38年遡及暫定幅 |
 | R-MN-MOBB-1 | `mino`（美濃国一円） | `mobilization_base` | `provisional` | `2.0..5.0`（`persons_per_100koku`） | 1560 | `model` | `null` | 1592年文禄の役軍役規定（4〜5人/100石、RS-5）を参照した32年遡及・他地域援用暫定幅 |
 | R-MN-MOBT-1 | `mino`（美濃国一円） | `mobilizable_troops` | `provisional` | `7,600..27,000`（`persons`） | 1560 | `model` | `null` | `R-MN-KOKU-2` × `R-MN-MOBB-1` / 100 による派生暫定幅 |
 | R-MN-FLD-1 | `mino`（美濃国一円） | `field_troops` | `unknown` | `null`（`persons`） | 1560 | `unverified` | `null` | 作戦別の数値であり地域初期値ではない。E8 兵力は地域資源へ転用しない |
 | R-MK-POP-1 | `mikawa`（三河国一円） | `population` | `attested` | `416,204`（`persons`） | 1721 | `unverified` | `probable` | 享保6年（1721年）幕府全国人口調査値（RS-2・RS-4 で一致確認、原著未照合） |
-| R-MK-POP-2 | `mikawa`（三河国一円） | `population` | `provisional` | `120,000..170,000`（`persons`） | 1560 | `model` | `null` | 1600年鬼頭推計 167,700人（RS-3）の0.7〜1.0倍による40年遡及暫定幅（西三河表示とのずれは下記限界に記載） |
+| R-MK-POP-2 | `mikawa`（三河国一円） | `population` | `estimated` | `167,700..232,000`（`persons`） | 1600 | `compiled` | `probable` | 1600年刊行推計レンジ（RS-3）。下限は鬼頭宏1996年国別値 167,700人、上限は鬼頭2000・ファリス・斎藤2000の全国推計上限（1,700万人 / 1,227.3万人 ≒ 1.385倍）を当てたモデル仮定按分（西三河表示とのずれは下記限界に記載） |
+| R-MK-POP-3 | `mikawa`（三河国一円） | `population` | `provisional` | `120,000..230,000`（`persons`） | 1560 | `model` | `null` | `R-MK-POP-2`（1600年推定人口レンジ）の0.7〜1.0倍による40年遡及暫定幅（西三河表示とのずれは下記限界に記載） |
 | R-MK-KOKU-1 | `mikawa`（三河国一円） | `kokudaka` | `attested` | `290,715..290,750`（`koku`） | 1598 | `unverified` | `probable` | 慶長3年（1598年）国別石高。RS-2・RS-3 は 290,715石、RS-1 は 290,750石と35石の差異があるため並記レンジで記録（原典未照合） |
 | R-MK-KOKU-2 | `mikawa`（三河国一円） | `kokudaka` | `provisional` | `200,000..290,000`（`koku`） | 1560 | `model` | `null` | `R-MK-KOKU-1` の0.7〜1.0倍による38年遡及暫定幅 |
 | R-MK-MOBB-1 | `mikawa`（三河国一円） | `mobilization_base` | `provisional` | `2.0..5.0`（`persons_per_100koku`） | 1560 | `model` | `null` | 1592年文禄の役軍役規定（4〜5人/100石、RS-5）を参照した32年遡及・他地域援用暫定幅 |
@@ -286,7 +289,7 @@ DESIGN.md 7章（v0.8）の規約に従い、1 資料につき 1 ID・単一の 
 ### 推定手順
 
 1. **石高（`kokudaka`）の2レコード分割**: 慶長3年（1598年）の国別石高を原レコード（`status: "attested"`, `data_year: 1598`, `applies_to_year: 1598`, `retroactive: false`, `method_category: "source_value"`）として記録し、1560年へ当てる幅を別レコード（`status: "provisional"`, `data_year: 1598`, `applies_to_year: 1560`, `retroactive: true`, `method_category: "later_value_backapplication"`, `derived_from` で原レコードを参照、遡及係数 `0.7..1.0`）に分けた。三河国の慶長3年値については `RS-2`/`RS-3`（290,715石）と `RS-1`（290,750石）の35石差を原典未照合のまま単一値に潰さず並記レンジとした。
-2. **人口（`population`）の根拠分離**: 享保6年（1721年）幕府全国人口調査値を原レコード（`status: "attested"`, `data_year: 1721`, `applies_to_year: 1721`）として記録し、1560年については `RS-3` 収録の1600年鬼頭推計（尾張 312,000・美濃 300,600・三河 167,700）に 0.7〜1.0 倍の遡及モデル幅を掛けた暫定レコード（`status: "provisional"`, `data_year: 1600`, `applies_to_year: 1560`, `retroactive: true`）を分離した。
+2. **人口（`population`）の3レコード分離**: 享保6年（1721年）幕府全国人口調査値を原レコード（`R-*-POP-1`: `status: "attested"`, `data_year: 1721`, `applies_to_year: 1721`）とし、1600年の刊行推計値を別レコード（`R-*-POP-2`: `status: "estimated"`, `method_category: "published_estimate"`, `data_year: 1600`, `applies_to_year: 1600`, `retroactive: false`）として独立させた。`R-*-POP-2` の下限は `RS-3` 令制国別人口表の鬼頭宏（1996年）値（尾張 312,000・美濃 300,600・三河 167,700）、上限は `RS-3` 本文の1600年全国推計上方修正・推計間差（鬼頭宏2000年 1,432万〜1,547万人、ファリス 1,500万〜1,700万人、斎藤修2000年 1,700万人）を踏まえ、1996年全国計 1,227.3万人との全国比（`17,000,000 / 12,273,000 ≒ 1.385`倍）を国別値へ当てたモデル仮定按分値（千人単位丸め）とした。そのうえで 1560年暫定レコード（`R-*-POP-3`: `status: "provisional"`, `data_year: 1600`, `applies_to_year: 1560`, `retroactive: true`）を `derived_from: [R-*-POP-2]`＋`factor_range: 0.7..1.0` で構造的に接続した。
 3. **動員基盤（`mobilization_base`）と維持/動員可能兵力（`mobilizable_troops`）**: `RS-5`（佐賀県立名護屋城博物館・文禄の役軍役規定、役高100石につき4〜5人）を上限参照とし、純戦闘員比・地域差を見込んで `2.0..5.0 persons_per_100koku` の暫定幅（`status: "provisional"`, `data_year: 1592`, `retroactive: true`）を置いた。`mobilizable_troops` は `R-*-KOKU-2` と `R-*-MOBB-1` の `derived_from` 派生として算出し、係数がモデル仮定であるため派生先も `provisional` / `evidence_type: "model"` に留めた。
 
 ### 遡及適用の限界と地理粒度のずれ
@@ -299,8 +302,9 @@ DESIGN.md 7章（v0.8）の規約に従い、1 資料につき 1 ID・単一の 
 
 ### 不明一覧・要閲覧資料（原典照合・今後の精査対象）
 
-- **レコード構成の内訳（計 33 件＋対象外 1 地域）**:
+- **レコード構成の内訳（計 36 件＋対象外 1 地域）**:
   - 後年の原レコード（`attested`）: 6 件（3国の1598年石高・1721年人口）
+  - 1600年刊行推計レンジ（`estimated`）: 3 件（3国の1600年推定人口 `R-*-POP-2`）
   - 1560年暫定幅（`provisional` / `model`）: 12 件（3国の人口・石高・動員基盤・動員可能兵力）
   - 定義上の `unknown`: 3 件（3国の `field_troops`）
   - 粒度上の `unknown`: 12 件（城・砦 6 ノードの `population` / `kokudaka`）
