@@ -42,7 +42,11 @@ export function DualChronicle({ run, stepIndex, focus, onJump }: {
     ...generics.map((step) => ({ order: step.stepIndex, ev: undefined, step })),
   ].filter((i) => {
     if (filter === 'generic') return i.step?.entry?.kind === 'generic';
-    if (filter === 'diverged') return i.step || (results[i.ev!.id]?.outcome ?? 'fired') !== 'fired';
+    if (filter === 'diverged') {
+      if (i.step) return true;
+      const r = results[i.ev!.id];
+      return !!r && r.stepIndex <= stepIndex && r.outcome !== 'fired';
+    }
     return true;
   }).sort((a, b) => a.order - b.order);
 

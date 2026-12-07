@@ -20,9 +20,11 @@ export function ToolDialog({ tool, run, step, initialTarget, onCommit, onClose, 
   onClose: () => void;
   onPreview: (events: string[], target?: string) => void;
 }) {
-  const next = defaultApplyPos(step.monthPos)!;
-  const [redoMonth, setRedoMonth] = useState(false);
-  const applyPos = redoMonth ? step.monthPos : next;
+  // 最終月は翌月がない（開いたまま再生が最終月へ進むこともある）ので当月のやり直しに固定する
+  const next = defaultApplyPos(step.monthPos);
+  const [redoChosen, setRedoMonth] = useState(false);
+  const redoMonth = redoChosen || next === null;
+  const applyPos = redoChosen || next === null ? step.monthPos : next;
   const list = useMemo(() => candidates(run, tool, applyPos), [run, tool, applyPos]);
   const [key, setKey] = useState(() => list.find((c) => c.target === initialTarget && !c.blocked)?.key);
   const chosen: Candidate | undefined = list.find((c) => c.key === key && !c.blocked);
@@ -51,7 +53,9 @@ export function ToolDialog({ tool, run, step, initialTarget, onCommit, onClose, 
     <Modal title={`${TOOLS[tool].icon} ${TOOLS[tool].name} — ${TOOLS[tool].hint}`} onClose={onClose} className="side">
       <fieldset className="apply-at">
         <legend>適用する時点</legend>
-        <label><input type="radio" checked={!redoMonth} onChange={() => setRedoMonth(false)} /> {monthLabel(next)} 月初</label>
+        {next !== null && (
+          <label><input type="radio" checked={!redoMonth} onChange={() => setRedoMonth(false)} /> {monthLabel(next)} 月初</label>
+        )}
         {step.monthPos >= 0 && (
           <label><input type="radio" checked={redoMonth} onChange={() => setRedoMonth(true)} /> 当月（{monthLabel(step.monthPos)}）月初からやり直す</label>
         )}

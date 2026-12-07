@@ -130,7 +130,7 @@ export function App() {
       sim.touch();
       const target = e.target as HTMLElement;
       if (document.querySelector('dialog[open]')) return;
-      sim.setMode('strategy');
+      if (!target.closest('[data-keepmode]')) sim.setMode('strategy');
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         if (target.matches('input[type="number"], input[type="text"]')) return;
         e.preventDefault();

@@ -12,7 +12,11 @@ export function WorldSettingsDrawer({ sim, settings, onSettings, onDelete, onSpe
   sim: Simulation; settings: ViewSettings; onSettings: (s: ViewSettings) => void;
   onDelete: (id: string) => void; onSpecimens: () => void; onClose: () => void;
 }) {
-  const [draft, setDraft] = useState<WorldConfig>(sim.config);
+  // 編集する項目だけを持つ。全体を写すと、この画面で削除した手入れが切り替え時に復活する
+  const [draft, setDraft] = useState<Pick<WorldConfig, 'worldSeed' | 'rngSeed' | 'amplitude' | 'pullbackRate'>>(() => {
+    const { worldSeed, rngSeed, amplitude, pullbackRate } = sim.config;
+    return { worldSeed, rngSeed, amplitude, pullbackRate };
+  });
   const number = (key: 'worldSeed' | 'rngSeed' | 'amplitude', label: string, max: number) => (
     <label>{label}
       <input type="number" min="0" max={max} step="1" value={draft[key]}
@@ -36,7 +40,7 @@ export function WorldSettingsDrawer({ sim, settings, onSettings, onDelete, onSpe
           </select>
         </label>
         <button type="button" className="vermilion" disabled={!dirty}
-          onClick={() => { sim.commit(draft, '世界線設定の変更'); onClose(); }}>世界線を切り替える</button>
+          onClick={() => { sim.commit({ ...sim.config, ...draft }, '世界線設定の変更'); onClose(); }}>世界線を切り替える</button>
       </section>
       <section className="form">
         <h2>表示</h2>
@@ -56,7 +60,7 @@ export function WorldSettingsDrawer({ sim, settings, onSettings, onDelete, onSpe
       <ul className="interventions">
         {sim.branches.map((b) => (
           <li key={b.id}>
-            <span>「{b.label}」の前の世界（{b.stepIndex === 0 ? '開始前' : monthLabel(sim.run.steps[Math.min(b.stepIndex, sim.last)].monthPos)}）</span>
+            <span>「{b.label}」の前の世界（{b.stepIndex === 0 ? '開始前' : monthLabel(b.monthPos)}）</span>
             <button type="button" onClick={() => { sim.restore(b); onClose(); }}>この世界へ戻る</button>
           </li>
         ))}

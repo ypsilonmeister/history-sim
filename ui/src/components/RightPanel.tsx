@@ -1,6 +1,6 @@
 import { EVENTS, EVENT_BY_ID } from '../engine/pack';
 import { eventResults, type LayerDivergence } from '../engine/timeline';
-import { relationViolations, violationText } from '../engine/tools';
+import { actionPoints, relationViolations, violationText } from '../engine/tools';
 import { CHALLENGES } from '../data/challenges';
 import { monthLabel } from '../data/calendar';
 import { CASTLES, EVENT_GEO } from '../data/geography';
@@ -133,6 +133,7 @@ function Regions(p: Props) {
   const selected = p.selection?.kind === 'region' ? p.selection.id : 'owari';
   const results = eventResults(p.run);
   const controller = p.step.state.regions[selected].controller;
+  const ap = actionPoints(p.run.config.interventions, p.step.monthPos);
   const history = p.run.steps.slice(0, p.step.stepIndex + 1)
     .flatMap((s) => s.regionChanges.filter((c) => c.region === selected).map((c) => ({ ...c, step: s })));
   const related = EVENTS.filter((e) => [...e.preconditions, ...e.effects].some((i) => 'region' in i && i.region === selected)
@@ -146,7 +147,8 @@ function Regions(p: Props) {
         <h3><Crest faction={controller} /> {regionName(selected)}</h3>
         <p>支配: {factionName(controller)}家{p.ghost.regions[selected].controller !== controller && `（史実では${factionName(p.ghost.regions[selected].controller)}家）`}</p>
         <p className="note">{p.step.state.regions[selected].note}</p>
-        <button type="button" className="gold" onClick={p.onWater}>ここに水やりする</button>
+        <button type="button" className="gold" disabled={!ap.usable} title={ap.usable ? undefined : ap.note}
+          onClick={p.onWater}>ここに水やりする</button>
       </section>
       <h4>支配の移り変わり</h4>
       <ul>

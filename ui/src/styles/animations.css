@@ -2,6 +2,7 @@
    指定がない場合は最終状態をそのまま表示する。 */
 [data-motion='full'] {
   & .camera { transition: transform 350ms ease; }
+  & .map.dragging .camera { transition: none; }
   & .flag .cloth { transform-box: fill-box; transform-origin: left center; animation: sway 3.2s ease-in-out infinite; }
   & .flag-raise { animation: raise 800ms ease-out; }
   & .repaint { animation: spread 900ms ease-out; }

@@ -94,6 +94,7 @@ export function StrategicMap(p: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [unit, setUnit] = useState(0.8);
   const drag = useRef<{ x: number; y: number; view: View; moved: boolean } | null>(null);
+  const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
     const el = svgRef.current!;
@@ -122,8 +123,10 @@ export function StrategicMap(p: Props) {
     const dy = e.clientY - d.y;
     if (!d.moved && Math.hypot(dx, dy) < 6) return;
     d.moved = true;
+    setDragging(true);
     p.onView({ k: d.view.k, cx: d.view.cx - dx / (unit * d.view.k), cy: d.view.cy - dy / (unit * d.view.k) });
   };
+  const endDrag = () => setDragging(false);
   const onWheel = (e: WheelEvent) => {
     p.onView?.({ cx, cy, k: Math.max(0.85, Math.min(2.6, k * (e.deltaY < 0 ? 1.12 : 0.89))) });
   };
@@ -162,8 +165,9 @@ export function StrategicMap(p: Props) {
   };
 
   return (
-    <svg ref={svgRef} className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="group"
+    <svg ref={svgRef} className={dragging ? 'map dragging' : 'map'} viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="group"
       aria-label="尾張・美濃・三河の戦略地図" onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+      onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={endDrag}
       onWheel={onWheel} onKeyDownCapture={() => { drag.current = null; }}>
       <defs>
         <pattern id={`${uid}-ghost`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">

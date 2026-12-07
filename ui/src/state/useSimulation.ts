@@ -84,7 +84,7 @@ export function useSimulation() {
   /** 新しい世界を確定する。position は移動先の月（-1 は開始前） */
   const commit = (next: WorldConfig, label: string, position: number = step.monthPos) => {
     const nextRun = runSimulation(next);
-    setHistory((h) => commitWorld(h, next, index, label));
+    setHistory((h) => commitWorld(h, next, index, step.monthPos, label));
     setStepIndex(position < 0 ? 0 : nextRun.monthEndStepIndex[position]);
     stop();
   };
@@ -98,7 +98,7 @@ export function useSimulation() {
   };
 
   const restore = (branch: WorldBranch) => {
-    setHistory((h) => commitWorld(h, branch.config, index, '分岐履歴から復帰する前'));
+    setHistory((h) => commitWorld(h, branch.config, index, step.monthPos, '分岐履歴から復帰する前'));
     setStepIndex(branch.stepIndex);
     stop();
   };

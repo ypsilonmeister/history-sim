@@ -33,7 +33,7 @@ export function EndingModal({ sim, onSave, savedNote, onSettings, onSpecimens }:
         ? run.config.interventions.map((iv) => <span key={iv.id} className="tag">{iv.label}</span>) : 'なし'}</p>
       <div className="row">
         <button type="button" className="gold" onClick={onSave}>{savedNote || '標本保存'}</button>
-        <button type="button" onClick={() => { sim.closeEnding(); sim.goTo(0); }}>最初から再生</button>
+        <button type="button" onClick={() => { sim.closeEnding(); sim.goTo(0); sim.setPlaying(true); }}>最初から再生</button>
         <button type="button" onClick={onSettings}>条件を変える</button>
         <button type="button" onClick={onSpecimens}>標本箱</button>
       </div>

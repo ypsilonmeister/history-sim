@@ -1,15 +1,17 @@
 /** 非破壊の世界線履歴。確定操作のたびに直前の世界を退避する。 */
 import type { WorldConfig } from '../engine/types';
 
-export interface WorldBranch { id: number; config: WorldConfig; stepIndex: number; label: string }
+export interface WorldBranch { id: number; config: WorldConfig; stepIndex: number; monthPos: number; label: string }
 export interface WorldHistory { config: WorldConfig; branches: WorldBranch[]; nextId: number }
 
 export const createHistory = (config: WorldConfig): WorldHistory => ({ config, branches: [], nextId: 1 });
 
-export function commitWorld(h: WorldHistory, next: WorldConfig, stepIndex: number, label: string): WorldHistory {
+export function commitWorld(
+  h: WorldHistory, next: WorldConfig, stepIndex: number, monthPos: number, label: string,
+): WorldHistory {
   return {
     config: next,
-    branches: [...h.branches, { id: h.nextId, config: h.config, stepIndex, label }],
+    branches: [...h.branches, { id: h.nextId, config: h.config, stepIndex, monthPos, label }],
     nextId: h.nextId + 1,
   };
 }

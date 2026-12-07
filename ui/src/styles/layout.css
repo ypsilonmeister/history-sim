@@ -219,7 +219,9 @@ dialog.modal.side { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; widt
     grid-template-areas: 'hud hud' 'map side' 'deck deck';
   }
   .hud-faction, .hud-seed, .omen, .log, .mobile-bar, .sheet-handle { display: none; }
-  .side, .mode-observe .side { display: flex; position: static; }
+  .side { display: flex; position: static; }
+  .app.mode-observe { grid-template-columns: minmax(0, 1fr) 0; }
+  .mode-observe .side { display: none; }
   .deck { display: none; }
   .side-tools { display: flex; }
   .observe-bar, .mode-observe .observe-bar { grid-area: deck; display: grid; grid-template-columns: 3fr 2fr; gap: 8px; align-items: center; padding: 2px 8px; }
