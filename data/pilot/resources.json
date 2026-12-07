@@ -1,0 +1,706 @@
+{
+  "schema_version": 1,
+  "calendar": "wareki_month",
+  "usage": "initial_and_sensitivity_only",
+  "reference_date": {
+    "year": 1560,
+    "month": 5
+  },
+  "sources": [],
+  "regions": [
+    {
+      "region_id": "owari",
+      "granularity": "province",
+      "metrics": {
+        "population": [
+          {
+            "claim_id": "R-OW-POP-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "尾張国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "1560年時点の尾張国人口を直接示す同時代史料は確認できず、近世人口統計・長期推計の本文および統計表も本作業環境から直接閲覧できないため不明とする（検索抜粋や記憶のみで数値を補わない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "本文・表の直接閲覧が未実施。閲覧後は推計手法（後世人口調査逆算・刊行推計・石高換算）を method_category で区別しレンジで記録する",
+            "searched": [
+              "社会工学研究所編『日本列島における人口分布の長期時系列分析 : 時系列推計と要因分析』（1974年）",
+              "鬼頭宏『人口から読む日本の歴史』（講談社学術文庫、2000年）",
+              "William Wayne Farris, Japan's Medieval Population: Famine, Fertility, and Warfare in a Transformative Age (University of Hawai'i Press, 2006)",
+              "関山直太郎『近世日本の人口構造』（吉川弘文館、1958年）"
+            ]
+          }
+        ],
+        "kokudaka": [
+          {
+            "claim_id": "R-OW-KOKU-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "尾張国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "1560年時点の尾張国一円を網羅する検地帳は確認できず、慶長3年（1598年）検地目録所収の国別石高（『大日本租税志』等）や自治体史の本文・表も本作業環境から直接閲覧できないため不明とする",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "本文・表の直接閲覧が未実施。後年の太閤検地高を確認できた場合も1598年原レコードと1560年遡及推定レコードに2分割し、検地基準・開発差・表高と内高の差を注記する必要がある。initial_state.json の owari.kokudaka（500）はモデル指数であり無関係",
+            "searched": [
+              "大蔵省（野中準等編）『大日本租税志』（慶長3年検地目録・国別石高）",
+              "『愛知県史』（通史編・資料編 織豊・近世）",
+              "『名古屋市史』"
+            ]
+          }
+        ],
+        "mobilization_base": [
+          {
+            "claim_id": "R-OW-MOBB-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons_per_100koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "尾張国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "1560年時点の織田氏における石高あたり軍役基準を示す一次史料は未確認であり、比較参照となる豊臣政権・江戸幕府初期の軍役規定や関連研究論文の本文・表も本作業環境から直接閲覧できないため不明とする",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "本文・表の直接閲覧が未実施。1560年は石高制成立以前であり、後年または他地域の軍役規定を援用する場合は遡及適用・地域外援用の注記が必要",
+            "searched": [
+              "佐賀県立名護屋城博物館解説（豊臣政権・文禄の役軍役規定）",
+              "『徳川禁令考』『御触書寛保集成』（慶安2年軍役人数割）",
+              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
+            ]
+          }
+        ],
+        "mobilizable_troops": [
+          {
+            "claim_id": "R-OW-MOBT-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "尾張国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "算出の元となる尾張国の石高（R-OW-KOKU-1）および動員基盤係数（R-OW-MOBB-1）のいずれも本文直接閲覧による裏付けが未実施のため不明とする",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "石高と軍役係数の両方が確認できた段階で derived_from による派生レンジとして記録する。initial_state.json の oda.strength はモデル指数であり転用しない",
+            "searched": [
+              "大蔵省（野中準等編）『大日本租税志』（国別石高）",
+              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
+            ]
+          }
+        ],
+        "field_troops": [
+          {
+            "claim_id": "R-OW-FLD-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "尾張国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "実働兵力は作戦別の数値であり地域の初期資源ではないため不明とする。台帳 E1・E8 に記された合戦兵力は作戦の参考値であり地域資源へ転用しない",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "作戦単位で変動する変数であり、地域初期値として固定しない",
+            "searched": []
+          }
+        ]
+      }
+    },
+    {
+      "region_id": "mino",
+      "granularity": "province",
+      "metrics": {
+        "population": [
+          {
+            "claim_id": "R-MN-POP-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "美濃国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "1560年時点の美濃国人口を直接示す同時代史料は確認できず、近世人口統計・長期推計の本文および統計表も本作業環境から直接閲覧できないため不明とする（検索抜粋や記憶のみで数値を補わない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "本文・表の直接閲覧が未実施。閲覧後は推計手法を method_category で区別しレンジで記録する",
+            "searched": [
+              "社会工学研究所編『日本列島における人口分布の長期時系列分析 : 時系列推計と要因分析』（1974年）",
+              "鬼頭宏『人口から読む日本の歴史』（講談社学術文庫、2000年）",
+              "William Wayne Farris, Japan's Medieval Population: Famine, Fertility, and Warfare in a Transformative Age (University of Hawai'i Press, 2006)",
+              "関山直太郎『近世日本の人口構造』（吉川弘文館、1958年）"
+            ]
+          }
+        ],
+        "kokudaka": [
+          {
+            "claim_id": "R-MN-KOKU-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "美濃国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "1560年時点の美濃国一円を網羅する検地帳は確認できず、慶長3年（1598年）検地目録所収の国別石高（『大日本租税志』等）や『岐阜県史』の本文・表も本作業環境から直接閲覧できないため不明とする",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "本文・表の直接閲覧が未実施。後年の太閤検地高を確認できた場合も1598年原レコードと1560年遡及推定レコードに2分割して記録する必要がある",
+            "searched": [
+              "大蔵省（野中準等編）『大日本租税志』（慶長3年検地目録・国別石高）",
+              "『岐阜県史』（通史編・史料編 中世・近世）"
+            ]
+          }
+        ],
+        "mobilization_base": [
+          {
+            "claim_id": "R-MN-MOBB-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons_per_100koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "美濃国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "1560年時点の斎藤氏における石高あたり軍役基準を示す一次史料は未確認であり、比較参照となる軍役規定・研究論文の本文および表も本作業環境から直接閲覧できないため不明とする",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "本文・表の直接閲覧が未実施。後年または他地域の軍役規定を援用する場合は遡及適用・地域外援用の注記が必要",
+            "searched": [
+              "『岐阜県史』（斎藤氏関係史料）",
+              "『徳川禁令考』『御触書寛保集成』（慶安2年軍役人数割）",
+              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
+            ]
+          }
+        ],
+        "mobilizable_troops": [
+          {
+            "claim_id": "R-MN-MOBT-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "美濃国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "算出の元となる美濃国の石高（R-MN-KOKU-1）および動員基盤係数（R-MN-MOBB-1）のいずれも本文直接閲覧による裏付けが未実施のため不明とする",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "石高と軍役係数の両方が確認できた段階で派生レンジとして記録する。initial_state.json の saito.strength はモデル指数であり転用しない",
+            "searched": [
+              "大蔵省（野中準等編）『大日本租税志』（国別石高）",
+              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
+            ]
+          }
+        ],
+        "field_troops": [
+          {
+            "claim_id": "R-MN-FLD-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "美濃国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "実働兵力は作戦別の数値であり地域の初期資源ではないため不明とする。台帳 E8（森部の戦い）の斎藤方兵力は作戦の参考値であり地域資源へ転用しない",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "作戦単位で変動する変数であり、地域初期値として固定しない",
+            "searched": []
+          }
+        ]
+      }
+    },
+    {
+      "region_id": "mikawa",
+      "granularity": "province",
+      "metrics": {
+        "population": [
+          {
+            "claim_id": "R-MK-POP-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "三河国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "1560年時点の三河国人口を直接示す同時代史料は確認できず、近世人口統計・長期推計の本文および統計表も本作業環境から直接閲覧できないため不明とする（検索抜粋や記憶のみで数値を補わない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "本文・表の直接閲覧が未実施。また mikawa ノードは UI では「西三河」と表示され kaminogo が別ノードになっているが、資源データは三河一国で記録する（郡別出典が確認できた場合のみ sub_area 付きレコードを追加する）",
+            "searched": [
+              "社会工学研究所編『日本列島における人口分布の長期時系列分析 : 時系列推計と要因分析』（1974年）",
+              "鬼頭宏『人口から読む日本の歴史』（講談社学術文庫、2000年）",
+              "William Wayne Farris, Japan's Medieval Population: Famine, Fertility, and Warfare in a Transformative Age (University of Hawai'i Press, 2006)",
+              "関山直太郎『近世日本の人口構造』（吉川弘文館、1958年）"
+            ]
+          }
+        ],
+        "kokudaka": [
+          {
+            "claim_id": "R-MK-KOKU-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "三河国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "1560年時点の三河国一円を網羅する検地帳は確認できず、慶長3年（1598年）検地目録所収の国別石高（『大日本租税志』等）や『愛知県史』『新編岡崎市史』の本文・表も本作業環境から直接閲覧できないため不明とする",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "本文・表の直接閲覧が未実施。UI の「西三河」表示および kaminogo 別ノードとの地理粒度差は三河一国記録を原則とし、郡別出典確認時のみ sub_area で追記する",
+            "searched": [
+              "大蔵省（野中準等編）『大日本租税志』（慶長3年検地目録・国別石高）",
+              "『愛知県史』（通史編・資料編 織豊・近世）",
+              "『新編岡崎市史』"
+            ]
+          }
+        ],
+        "mobilization_base": [
+          {
+            "claim_id": "R-MK-MOBB-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons_per_100koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "三河国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "1560年時点の今川氏・松平氏における石高あたり軍役基準を示す一次史料は未確認であり、比較参照となる軍役規定・研究論文の本文および表も本作業環境から直接閲覧できないため不明とする",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "本文・表の直接閲覧が未実施。1560年時点の今川・松平領国は貫高・俵高系統の知行形態を含み、石高制下の軍役基準とは直接対応しない",
+            "searched": [
+              "『愛知県史』『新編岡崎市史』（今川・松平氏軍役関係史料）",
+              "『徳川禁令考』『御触書寛保集成』（慶安2年軍役人数割）",
+              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
+            ]
+          }
+        ],
+        "mobilizable_troops": [
+          {
+            "claim_id": "R-MK-MOBT-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "三河国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "算出の元となる三河国の石高（R-MK-KOKU-1）および動員基盤係数（R-MK-MOBB-1）のいずれも本文直接閲覧による裏付けが未実施のため不明とする",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "石高と軍役係数の両方が確認できた段階で派生レンジとして記録する。initial_state.json の matsudaira.strength / imagawa.strength はモデル指数であり転用しない",
+            "searched": [
+              "大蔵省（野中準等編）『大日本租税志』（国別石高）",
+              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
+            ]
+          }
+        ],
+        "field_troops": [
+          {
+            "claim_id": "R-MK-FLD-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "三河国一円",
+            "sub_area": null,
+            "method_category": null,
+            "method": "実働兵力は作戦別の数値であり地域の初期資源ではないため不明とする。台帳 E1 に記された今川軍兵力等は作戦の参考値であり地域資源へ転用しない",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "作戦単位で変動する変数であり、地域初期値として固定しない",
+            "searched": []
+          }
+        ]
+      }
+    },
+    {
+      "region_id": "marune",
+      "granularity": "castle_or_fort",
+      "included_in": "owari",
+      "metrics": {
+        "population": [
+          {
+            "claim_id": "R-MR-POP-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "丸根砦（尾張国内）",
+            "method_category": null,
+            "method": "城砦地点単位の人口推定根拠が存在せず、尾張国（owari）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ],
+        "kokudaka": [
+          {
+            "claim_id": "R-MR-KOKU-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "丸根砦（尾張国内）",
+            "method_category": null,
+            "method": "城砦地点単位の石高推定根拠が存在せず、尾張国（owari）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ]
+      }
+    },
+    {
+      "region_id": "washizu",
+      "granularity": "castle_or_fort",
+      "included_in": "owari",
+      "metrics": {
+        "population": [
+          {
+            "claim_id": "R-WS-POP-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "鷲津砦（尾張国内）",
+            "method_category": null,
+            "method": "城砦地点単位の人口推定根拠が存在せず、尾張国（owari）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ],
+        "kokudaka": [
+          {
+            "claim_id": "R-WS-KOKU-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "鷲津砦（尾張国内）",
+            "method_category": null,
+            "method": "城砦地点単位の石高推定根拠が存在せず、尾張国（owari）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ]
+      }
+    },
+    {
+      "region_id": "narumi",
+      "granularity": "castle_or_fort",
+      "included_in": "owari",
+      "metrics": {
+        "population": [
+          {
+            "claim_id": "R-NR-POP-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "鳴海城（尾張国内）",
+            "method_category": null,
+            "method": "城砦地点単位の人口推定根拠が存在せず、尾張国（owari）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ],
+        "kokudaka": [
+          {
+            "claim_id": "R-NR-KOKU-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "鳴海城（尾張国内）",
+            "method_category": null,
+            "method": "城砦地点単位の石高推定根拠が存在せず、尾張国（owari）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ]
+      }
+    },
+    {
+      "region_id": "otaka",
+      "granularity": "castle_or_fort",
+      "included_in": "owari",
+      "metrics": {
+        "population": [
+          {
+            "claim_id": "R-OT-POP-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "大高城（尾張国内）",
+            "method_category": null,
+            "method": "城砦地点単位の人口推定根拠が存在せず、尾張国（owari）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ],
+        "kokudaka": [
+          {
+            "claim_id": "R-OT-KOKU-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "大高城（尾張国内）",
+            "method_category": null,
+            "method": "城砦地点単位の石高推定根拠が存在せず、尾張国（owari）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ]
+      }
+    },
+    {
+      "region_id": "okazaki",
+      "granularity": "castle_or_fort",
+      "included_in": "mikawa",
+      "metrics": {
+        "population": [
+          {
+            "claim_id": "R-OK-POP-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "岡崎城（三河国内）",
+            "method_category": null,
+            "method": "城砦地点単位の人口推定根拠が存在せず、三河国（mikawa）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ],
+        "kokudaka": [
+          {
+            "claim_id": "R-OK-KOKU-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "岡崎城（三河国内）",
+            "method_category": null,
+            "method": "城砦地点単位の石高推定根拠が存在せず、三河国（mikawa）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ]
+      }
+    },
+    {
+      "region_id": "kaminogo",
+      "granularity": "castle_or_fort",
+      "included_in": "mikawa",
+      "metrics": {
+        "population": [
+          {
+            "claim_id": "R-KM-POP-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "persons",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "上之郷城（三河国内）",
+            "method_category": null,
+            "method": "城砦地点単位の人口推定根拠が存在せず、三河国（mikawa）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ],
+        "kokudaka": [
+          {
+            "claim_id": "R-KM-KOKU-1",
+            "status": "unknown",
+            "range": null,
+            "unit": "koku",
+            "data_year": null,
+            "applies_to_year": 1560,
+            "geography": "上之郷城（三河国内）",
+            "method_category": null,
+            "method": "城砦地点単位の石高推定根拠が存在せず、三河国（mikawa）に包含されるため不明とする（親国の値を配分しない）",
+            "derived_from": [],
+            "source_ids": [],
+            "evidence_type": "unverified",
+            "confidence": null,
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "城砦粒度のノードであり二重計上と創作を避けるため独立値を持たない",
+            "searched": []
+          }
+        ]
+      }
+    },
+    {
+      "region_id": "suruga",
+      "granularity": "out_of_scope",
+      "reason": "Issue #17 の対象外（縦切りの資源データ対象は尾張・美濃・三河の3国およびその領域内拠点に限定）"
+    }
+  ]
+}
