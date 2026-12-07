@@ -1,5 +1,5 @@
 {
-  "comment": "パイロット構造化データ v0.2（台帳 v0.3 準拠、E5 の過程イベント追加・E3 の家督扱いを修正）",
+  "comment": "パイロット構造化データ v0.3（W-122 なぎ敵対的チェックの P0 指摘を反映: 森部は14日交戦に訂正、sole_rule はモデル仮説として明示）",
   "events": [
     {
       "claims_ref": [
@@ -127,7 +127,9 @@
         {
           "type": "flag",
           "flag": "ujizane_sole_rule",
-          "value": true
+          "value": true,
+          "basis": "model_hypothesis",
+          "note": "氏真の単独統治への移行は採用した解釈であり史実確定ではない（W-122）"
         }
       ],
       "id": "evt-1560-okehazama",
@@ -286,10 +288,11 @@
         "E8"
       ],
       "date": {
+        "year": 1561,
         "month": 5,
-        "original": "永禄4年5月13日",
+        "original": "永禄4年5月14日（13日に西美濃へ侵攻開始、翌14日に交戦）",
         "precision": "day",
-        "year": 1561
+        "julian": "1561-06-26"
       },
       "effects": [
         {
@@ -331,7 +334,8 @@
           "type": "relation"
         }
       ],
-      "title": "森部の戦い"
+      "title": "森部の戦い",
+      "fiction_note": "W-122（なぎ敵対的チェック）で判明: 『信長公記』首巻では13日が侵攻開始、交戦と長井・日比野の討死は14日。当初の13日発火は誤りとして訂正"
     },
     {
       "id": "evt-1561-hostage-killing",
