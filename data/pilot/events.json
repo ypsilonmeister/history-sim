@@ -343,6 +343,11 @@
           "delta": 10,
           "faction": "oda",
           "type": "morale"
+        },
+        {
+          "type": "flag",
+          "flag": "moribe_battle",
+          "value": true
         }
       ],
       "id": "evt-1561-moribe",
@@ -478,6 +483,50 @@
         }
       ],
       "title": "織田・松平の和睦（いわゆる清洲同盟の第一段）"
+    },
+    {
+      "id": "evt-1562-moribe-withdrawal",
+      "title": "森部後の和議と織田方の撤退",
+      "order": 80,
+      "date": {
+        "year": 1562,
+        "month": 2,
+        "original": "永禄5年2月",
+        "precision": "month"
+      },
+      "layer": "L2",
+      "claims_ref": [
+        "E8"
+      ],
+      "preconditions": [
+        {
+          "type": "flag",
+          "flag": "moribe_battle",
+          "value": true,
+          "basis": "source",
+          "hard": true
+        },
+        {
+          "type": "alive",
+          "person": "oda-nobunaga",
+          "basis": "source",
+          "hard": true
+        },
+        {
+          "type": "alive",
+          "person": "saito-tatsuoki",
+          "basis": "source",
+          "hard": true
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "flag": "mino_front_stalemate",
+          "value": true
+        }
+      ],
+      "fiction_note": "台帳 E8 の「信長撤退後も駐留軍の攻撃が続き、和議と織田方の撤退は翌年2月」に基づく。和議の原文照合は未実施（W-122）"
     }
   ]
 }
