@@ -1,6 +1,8 @@
 """月次の閉ループを構成する過程（§11-1）。各関数の docstring が read/write の契約。"""
 from dataclasses import dataclass
+import json
 
+from . import lineage
 from .state import active_campaigns, faction_total_troops, free_commanders, is_friendly
 
 
@@ -51,7 +53,7 @@ class Context:
     def set(self, diffs, section, key, field, value):
         """diffs が None の場合は記録しない（経済など、インシデントを伴わない更新）。"""
         target = self.state[section][key]
-        before = target[field]
+        before = target.get(field)
         if before == value:
             return
         target[field] = value
@@ -129,6 +131,7 @@ def advance_economy_and_supply(ctx):
     persons.active_campaign_id（全滅による中止のみ）
     """
     state, cfg = ctx.state, ctx.config
+    lineage.sync_minors(state, ctx.month_index, cfg.ADULT_AGE)
     regions, factions = state["regions"], state["factions"]
 
     produced = {}
@@ -242,6 +245,8 @@ def evaluate_decisions(snapshot, config, rng, amplitude):
             reason = f["status"]
         elif head is None or not persons[head]["alive"]:
             reason = "no_living_head"
+        elif persons[head].get("minor", False):
+            reason = "minor_head"
         elif f["exhaustion"] >= cfg.MAX_EXHAUSTION_FOR_INVASION:
             reason = "exhausted"
         elif f["maintainable_troops"] < cfg.MIN_INVASION_TROOPS:
@@ -372,35 +377,266 @@ def kill_person(ctx, pid, cause, reason):
     record = ctx.emit("person_died", roles={"person": pid, "faction": ctx.state["persons"][pid]["faction"]},
                       causal_links=[cause], outcome={"reason": reason})
     ctx.set(record["state_diffs"], "persons", pid, "alive", False)
-    ctx.pending_deaths.append((pid, record["incident_id"]))
+    ctx.set(record["state_diffs"], "persons", pid, "died_month", ctx.month_index)
+    ctx.set(record["state_diffs"], "persons", pid, "death_incident_id", record["incident_id"])
+    ctx.pending_deaths.append((pid, record["incident_id"], record))
 
 
 # ---------------------------------------------------------------- Stage 4
 
 def resolve_deaths_and_succession(ctx):
-    """read: persons, factions, regions, campaigns
-    write: factions.{head,status,exists,treasury_supply}, persons.{role,faction,active_campaign_id},
+    """read: persons, factions, regions, campaigns, lineage, births, relations
+    write: factions.{head,status,exists,treasury_supply,regency_incident_id,
+    extinct_month,extinct_incident_id}, persons.{role,faction,active_campaign_id},
     regions.{controller,occupier,occupying_campaign_id,occupation_months,garrison,
-    mobilizable_troops,supply_stock}, campaigns.{phase,troops_active,supply_carried}
+    mobilizable_troops,supply_stock}, campaigns.{phase,troops_active,supply_carried},
+    relations
     """
     state = ctx.state
     deaths, ctx.pending_deaths = ctx.pending_deaths, []
+    if not deaths:
+        return
 
-    for pid, death_id in deaths:
+    for pid, death_id, death_record in deaths:
         is_head = any(f["head"] == pid for f in state["factions"].values())
-        state["persons"][pid]["role"] = "former_head" if is_head else "deceased"
+        ctx.set(death_record["state_diffs"], "persons", pid, "role",
+                "former_head" if is_head else "deceased")
 
-    # 継承より先に、死者が指揮する作戦をすべて止める
-    for pid, death_id in deaths:
+    # 継承より先に、死者が指揮する作戦をすべて止める（作戦ID順で入力順に依らない）
+    dead_map = {pid: death_id for pid, death_id, _ in deaths}
+    for cid, c in active_campaigns(state):
+        if c["commander"] in dead_map:
+            _abort_campaign(ctx, cid, dead_map[c["commander"]])
+    for pid, _, death_record in deaths:
+        ctx.set(death_record["state_diffs"], "persons", pid, "active_campaign_id", None)
+
+    targets = {}
+    for fid in sorted(state["factions"]):
+        f = state["factions"][fid]
+        if f["exists"] and f["head"] in dead_map:
+            targets[fid] = {"mode": "head_died", "cause_id": dead_map[f["head"]]}
+    if targets:
+        _resolve_factions(ctx, targets)
+
+
+def resolve_births_and_regencies(ctx):
+    """read: births, lineage, persons, factions, regions, campaigns, relations
+    write: births.*, persons.*, lineage.*, factions.*, regions.*, campaigns.*, relations
+    """
+    born_this_month = lineage.resolve_births(ctx)
+    targets = {
+        fid: {"mode": "regency_reeval", "cause_id": None}
+        for fid, f in ctx.state["factions"].items()
+        if f["exists"] and f["status"] == "regency"
+    }
+    if targets:
+        _resolve_factions(ctx, targets, born_this_month=born_this_month)
+
+
+def _inc_order(inc_id):
+    try:
+        parts = inc_id.split("-")
+        return (int(parts[1]), int(parts[2]))
+    except (AttributeError, IndexError, ValueError):
+        return None
+
+
+def _resolve_factions(ctx, targets, born_this_month=None):
+    """対象勢力を 4 段階（判定 → 継承・摂政 → 断絶1段 → 断絶2段）で一括処理する。"""
+    state = ctx.state
+    fids = sorted(targets)
+
+    # 1. 判定（状態を変えない）
+    plans = {}
+    for fid in fids:
+        f = state["factions"][fid]
+        mode = targets[fid]["mode"]
+        successor, candidates = lineage.evaluate_heirs(state, fid, ctx.month_index)
+        if successor is not None:
+            plans[fid] = ("succeed", successor, candidates, None)
+            continue
+        hs = f["heir_status"]
+        if hs in ("partial", "unknown"):
+            action = "regency_unknown" if mode == "head_died" else "stay_regency"
+            plans[fid] = (action, None, candidates, None)
+        else:
+            pending = lineage.pregnant_heirs(state, fid, ctx.month_index, ctx.config.GESTATION_MONTHS)
+            if pending:
+                action = "regency_pending_birth" if mode == "head_died" else "stay_regency"
+                plans[fid] = (action, None, candidates, pending)
+            else:
+                plans[fid] = ("extinct", None, candidates, None)
+
+    # 2. 継承と摂政を sorted(fid) 順に反映
+    extinct_fids = []
+    for fid in fids:
+        action, successor, candidates, pending = plans[fid]
+        f = state["factions"][fid]
+        mode = targets[fid]["mode"]
+        cause_id = targets[fid]["cause_id"]
+
+        if action == "succeed":
+            if mode == "head_died":
+                roles = {"faction": fid, "predecessor": f["head"], "successor": successor}
+                links = [cause_id]
+            else:
+                roles = {"faction": fid, "predecessor": None, "successor": successor}
+                links = []
+                if born_this_month and successor in born_this_month:
+                    links.append(born_this_month[successor])
+                if f.get("regency_incident_id"):
+                    links.append(f["regency_incident_id"])
+            record = ctx.emit(
+                "succession",
+                roles=roles,
+                causal_links=links,
+                outcome={"candidates": candidates},
+            )
+            diffs = record["state_diffs"]
+            ctx.set(diffs, "factions", fid, "head", successor)
+            ctx.set(diffs, "factions", fid, "status", "active")
+            ctx.set(diffs, "factions", fid, "regency_incident_id", None)
+            ctx.set(diffs, "persons", successor, "role", "head")
+        elif action == "regency_unknown":
+            roles = {"faction": fid, "predecessor": f["head"]}
+            record = ctx.emit(
+                "succession_unknown",
+                roles=roles,
+                causal_links=[cause_id],
+                outcome={"reason": "heirs_unknown", "candidates": candidates},
+            )
+            diffs = record["state_diffs"]
+            ctx.set(diffs, "factions", fid, "head", None)
+            ctx.set(diffs, "factions", fid, "status", "regency")
+            ctx.set(diffs, "factions", fid, "regency_incident_id", record["incident_id"])
+        elif action == "regency_pending_birth":
+            roles = {"faction": fid, "predecessor": f["head"]}
+            record = ctx.emit(
+                "succession_pending_birth",
+                roles=roles,
+                causal_links=[cause_id],
+                outcome={"pending": pending, "candidates": candidates},
+            )
+            diffs = record["state_diffs"]
+            ctx.set(diffs, "factions", fid, "head", None)
+            ctx.set(diffs, "factions", fid, "status", "regency")
+            ctx.set(diffs, "factions", fid, "regency_incident_id", record["incident_id"])
+        elif action == "extinct":
+            extinct_fids.append(fid)
+
+    if not extinct_fids:
+        return
+
+    # 3. 断絶の第 1 段: exists=False、作戦中止、占領解除
+    extinct_records = {}
+    for fid in extinct_fids:
+        f = state["factions"][fid]
+        mode = targets[fid]["mode"]
+        cause_id = targets[fid]["cause_id"]
+        if mode == "head_died":
+            roles = {"faction": fid, "predecessor": f["head"]}
+            links = [cause_id]
+        else:
+            roles = {"faction": fid, "predecessor": None}
+            regency_id = f.get("regency_incident_id")
+            regency_ord = _inc_order(regency_id) if regency_id else None
+            links = [regency_id] if regency_id else []
+            births = state.get("births") or {}
+            for bid in sorted(births):
+                b = births[bid]
+                cid = b.get("cancel_incident_id")
+                if b["status"] == "cancelled" and b.get("heir_to") == fid and cid:
+                    cid_ord = _inc_order(cid)
+                    if regency_ord is None or cid_ord is None or cid_ord >= regency_ord:
+                        if cid not in links:
+                            links.append(cid)
+
+        record = ctx.emit("faction_extinct", roles=roles, causal_links=links)
+        extinct_records[fid] = record
+        diffs = record["state_diffs"]
+        ctx.set(diffs, "factions", fid, "exists", False)
+        ctx.set(diffs, "factions", fid, "status", "extinct")
+        ctx.set(diffs, "factions", fid, "head", None)
+        ctx.set(diffs, "factions", fid, "extinct_month", ctx.month_index)
+        ctx.set(diffs, "factions", fid, "extinct_incident_id", record["incident_id"])
+        ctx.set(diffs, "factions", fid, "regency_incident_id", None)
+
+        abort_cause = cause_id or record["incident_id"]
         for cid, c in active_campaigns(state):
-            if c["commander"] == pid:
-                _abort_campaign(ctx, cid, death_id)
-        state["persons"][pid]["active_campaign_id"] = None
+            if c["attacker"] == fid:
+                _abort_campaign(ctx, cid, abort_cause)
+        for rid in sorted(state["regions"]):
+            if state["regions"][rid]["occupier"] == fid:
+                _clear_occupation(ctx, diffs, rid)
 
-    for pid, death_id in deaths:
-        for fid in sorted(state["factions"]):
-            if state["factions"][fid]["head"] == pid:
-                _succeed(ctx, fid, death_id)
+    # 4. 断絶の第 2 段: 吸収先決定、地域・物資・人物・relations の処分
+    for fid in extinct_fids:
+        f = state["factions"][fid]
+        record = extinct_records[fid]
+        diffs = record["state_diffs"]
+        candidates = plans[fid][2]
+        transfer_cause = targets[fid]["cause_id"] or record["incident_id"]
+
+        absorbed_by = None
+        for cand in f.get("absorbers", ()):
+            if cand != fid and cand in state["factions"] and state["factions"][cand]["exists"]:
+                absorbed_by = cand
+                break
+
+        regions_outcome = {}
+        for rid in sorted(state["regions"]):
+            r = state["regions"][rid]
+            if r["controller"] != fid:
+                continue
+            if r["occupier"] is not None:
+                new_owner = r["occupier"]
+                _transfer_control(ctx, r["occupying_campaign_id"], transfer_cause)
+                regions_outcome[rid] = {"disposition": "occupied", "controller": new_owner}
+            elif absorbed_by is not None:
+                ctx.set(diffs, "regions", rid, "controller", absorbed_by)
+                regions_outcome[rid] = {"disposition": "absorbed", "controller": absorbed_by}
+            else:
+                _disperse(diffs, "regions", rid, "garrison", r["garrison"])
+                _disperse(diffs, "regions", rid, "mobilizable", r["mobilizable_troops"])
+                ctx.set(diffs, "regions", rid, "controller", None)
+                ctx.set(diffs, "regions", rid, "garrison", 0)
+                ctx.set(diffs, "regions", rid, "mobilizable_troops", 0)
+                regions_outcome[rid] = {"disposition": "fragmented", "controller": None}
+
+        if absorbed_by is not None:
+            treasury = f["treasury_supply"]
+            if treasury > 0:
+                ctx.set(diffs, "factions", absorbed_by, "treasury_supply",
+                        state["factions"][absorbed_by]["treasury_supply"] + treasury)
+                ctx.set(diffs, "factions", fid, "treasury_supply", 0)
+
+        for pid in sorted(state["persons"]):
+            p = state["persons"][pid]
+            if p["alive"] and p["faction"] == fid:
+                ctx.set(diffs, "persons", pid, "faction", absorbed_by)
+                ctx.set(diffs, "persons", pid, "role", "retainer")
+                ctx.set(diffs, "persons", pid, "active_campaign_id", None)
+
+        removed_rels = []
+        kept_rels = []
+        for rel in state["relations"]:
+            if fid in rel["between"]:
+                removed_rels.append(dict(rel, between=sorted(rel["between"])))
+            else:
+                kept_rels.append(rel)
+        if removed_rels:
+            removed_rels.sort(
+                key=lambda rel: json.dumps(rel, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
+            state["relations"] = kept_rels
+            for rel in removed_rels:
+                diffs.append({"path": "relations", "before": rel, "after": None})
+
+        record["outcome"] = {
+            "disposition": "absorbed" if absorbed_by is not None else "fragmented",
+            "absorbed_by": absorbed_by,
+            "regions": regions_outcome,
+            "candidates": candidates,
+        }
 
 
 def _abort_campaign(ctx, cid, cause):
@@ -417,64 +653,6 @@ def _abort_campaign(ctx, cid, cause):
     if held:
         _clear_occupation(ctx, record["state_diffs"], c["target"])
     return_campaign_forces(ctx, record["state_diffs"], cid, "aborted")
-
-
-def _succeed(ctx, fid, death_id):
-    state = ctx.state
-    f = state["factions"][fid]
-    roles = {"faction": fid, "predecessor": f["head"]}
-
-    if f["heir_status"] == "known":
-        for heir in f["heirs"]:
-            person = state["persons"].get(heir)
-            if person and person["alive"] and person["faction"] == fid:
-                record = ctx.emit("succession", roles=dict(roles, successor=heir), causal_links=[death_id])
-                ctx.set(record["state_diffs"], "factions", fid, "head", heir)
-                ctx.set(record["state_diffs"], "persons", heir, "role", "head")
-                return
-    elif f["heir_status"] == "unknown":
-        record = ctx.emit("succession_unknown", roles=roles, causal_links=[death_id])
-        ctx.set(record["state_diffs"], "factions", fid, "head", None)
-        ctx.set(record["state_diffs"], "factions", fid, "status", "regency")
-        return
-
-    _extinguish(ctx, fid, roles, death_id)
-
-
-def _extinguish(ctx, fid, roles, death_id):
-    state = ctx.state
-    record = ctx.emit("faction_extinct", roles=roles, causal_links=[death_id])
-    diffs = record["state_diffs"]
-    ctx.set(diffs, "factions", fid, "exists", False)
-    ctx.set(diffs, "factions", fid, "status", "extinct")
-    ctx.set(diffs, "factions", fid, "head", None)
-
-    for cid, c in active_campaigns(state):
-        if c["attacker"] == fid:
-            _abort_campaign(ctx, cid, death_id)
-    for rid in sorted(state["regions"]):
-        if state["regions"][rid]["occupier"] == fid:
-            _clear_occupation(ctx, diffs, rid)
-
-    for pid in sorted(state["persons"]):
-        p = state["persons"][pid]
-        if p["alive"] and p["faction"] == fid:
-            ctx.set(diffs, "persons", pid, "faction", None)
-            ctx.set(diffs, "persons", pid, "role", "retainer")
-            ctx.set(diffs, "persons", pid, "active_campaign_id", None)
-
-    for rid in sorted(state["regions"]):
-        r = state["regions"][rid]
-        if r["controller"] != fid:
-            continue
-        if r["occupier"] is not None:
-            _transfer_control(ctx, r["occupying_campaign_id"], death_id)
-        else:
-            _disperse(diffs, "regions", rid, "garrison", r["garrison"])
-            _disperse(diffs, "regions", rid, "mobilizable", r["mobilizable_troops"])
-            ctx.set(diffs, "regions", rid, "controller", None)
-            ctx.set(diffs, "regions", rid, "garrison", 0)
-            ctx.set(diffs, "regions", rid, "mobilizable_troops", 0)
 
 
 def _transfer_control(ctx, cid, cause):
@@ -532,6 +710,9 @@ def resolve_conflicts_and_launch(ctx, intents):
             continue
 
         commander_id = intent.commander_id
+        if commander.get("minor", False):
+            reject(intent, "commander_minor")
+            continue
         if commander["active_campaign_id"] is not None:
             free = free_commanders(state, fid)
             if not free:
@@ -785,7 +966,8 @@ def _resolve_marching(ctx, cid):
         if fallen:
             resolve_deaths_and_succession(ctx)
 
-    # 6. 戦略目的の判定
+    # 6. 戦略目的の判定（戦闘中の断絶による持ち主変化を反映するため holder を取り直す）
+    holder = target["occupier"] if target["occupier"] is not None else target["controller"]
     liberation = target["controller"] == attacker
     if c["phase"] == "aborted":
         objective = "aborted_commander_died"
@@ -798,8 +980,12 @@ def _resolve_marching(ctx, cid):
     elif (c["troops_active"] < cfg.MIN_OCCUPATION_GARRISON
           or c["supply_carried"] < cfg.MIN_OCCUPATION_SUPPLY):
         objective = "failed_insufficient_force_or_supply"
+    elif liberation:
+        objective = "liberated"
+    elif holder is not None and is_friendly(state, attacker, holder):
+        objective = "aborted_ally_occupied"
     else:
-        objective = "liberated" if liberation else "occupied"
+        objective = "occupied"
     succeeded = objective in ("occupied", "liberated")
     c["objective_outcome"] = objective
     record["outcome"] = {

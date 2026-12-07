@@ -1,0 +1,383 @@
+{
+  "calendar": "wareki_month",
+  "persons": [
+    {
+      "id": "saito-tatsuoki",
+      "name": "斎藤龍興",
+      "birth": [1548, 1],
+      "add": null,
+      "source": {
+        "claim_id": "G-3",
+        "evidence_type": "model",
+        "confidence": null,
+        "fiction_note": "E4（S-D）の永禄4年（1561）14歳継承から数え年で逆算した推論（天文17年＝1548年）。出生月は台帳未確認のため1月をモデル仮置き"
+      }
+    },
+    {
+      "id": "matsudaira-nobuyasu",
+      "name": "松平信康",
+      "birth": [1559, 3],
+      "add": null,
+      "source": {
+        "claim_id": "G-5",
+        "evidence_type": "unverified",
+        "confidence": "probable",
+        "fiction_note": "永禄2年3月6日生とする二次編纂（原典未照合）。1560年5月時点で幼少"
+      }
+    },
+    {
+      "id": "endo-yoshitaka",
+      "name": "遠藤慶隆",
+      "birth": [1550, 1],
+      "add": {
+        "faction": "saito",
+        "stats": {
+          "ambition": 40,
+          "leadership": 45,
+          "valor": 42,
+          "intellect": 45,
+          "politics": 40,
+          "loyalty": 70
+        }
+      },
+      "source": {
+        "claim_id": "G-9",
+        "evidence_type": "model",
+        "confidence": null,
+        "fiction_note": "E10 10-3（S-L）の永禄5年（1562）13歳継承から数え年で逆算した推論（天文19年＝1550年）。出生月（1月）および能力値は調整値（史実ではない）"
+      }
+    }
+  ],
+  "parentage": [
+    {
+      "child": "imagawa-ujizane",
+      "father": "imagawa-yoshimoto",
+      "mother": null,
+      "source": {
+        "claim_id": "G-1",
+        "evidence_type": "compiled",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "child": "saito-tatsuoki",
+      "father": "saito-yoshitatsu",
+      "mother": null,
+      "source": {
+        "claim_id": "G-2",
+        "evidence_type": "official_secondary",
+        "confidence": "confirmed",
+        "fiction_note": null
+      }
+    },
+    {
+      "child": "matsudaira-nobuyasu",
+      "father": "matsudaira-motoyasu",
+      "mother": "tsukiyama-dono",
+      "source": {
+        "claim_id": "G-4",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "child": "udono-ujinaga",
+      "father": "udono-nagateru",
+      "mother": null,
+      "source": {
+        "claim_id": "G-7",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "child": "udono-ujitsugu",
+      "father": "udono-nagateru",
+      "mother": null,
+      "source": {
+        "claim_id": "G-7",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "child": "endo-yoshitaka",
+      "father": "endo-morikazu",
+      "mother": null,
+      "source": {
+        "claim_id": "G-8",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    }
+  ],
+  "memberships": [
+    {
+      "person": "imagawa-yoshimoto",
+      "house": "house-imagawa",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-1",
+        "evidence_type": "compiled",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "person": "imagawa-ujizane",
+      "house": "house-imagawa",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-1",
+        "evidence_type": "compiled",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "person": "saito-yoshitatsu",
+      "house": "house-saito",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-2",
+        "evidence_type": "official_secondary",
+        "confidence": "confirmed",
+        "fiction_note": null
+      }
+    },
+    {
+      "person": "saito-tatsuoki",
+      "house": "house-saito",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-2",
+        "evidence_type": "official_secondary",
+        "confidence": "confirmed",
+        "fiction_note": null
+      }
+    },
+    {
+      "person": "matsudaira-motoyasu",
+      "house": "house-matsudaira",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-4",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "person": "matsudaira-nobuyasu",
+      "house": "house-matsudaira",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-4",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "person": "tsukiyama-dono",
+      "house": "house-matsudaira",
+      "kind": "marriage",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-6",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": "婚姻開始月・終了月は原典未照合のため無制限区間（from/to とも null）"
+      }
+    },
+    {
+      "person": "oda-nobunaga",
+      "house": "house-oda",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-10",
+        "evidence_type": "official_secondary",
+        "confidence": "confirmed",
+        "fiction_note": null
+      }
+    },
+    {
+      "person": "udono-nagateru",
+      "house": "house-udono",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-7",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "person": "udono-ujinaga",
+      "house": "house-udono",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-7",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "person": "udono-ujitsugu",
+      "house": "house-udono",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-7",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "person": "endo-morikazu",
+      "house": "house-endo",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-8",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    },
+    {
+      "person": "endo-yoshitaka",
+      "house": "house-endo",
+      "kind": "birth",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-8",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": null
+      }
+    }
+  ],
+  "unions": [
+    {
+      "a": "matsudaira-motoyasu",
+      "b": "tsukiyama-dono",
+      "from": null,
+      "to": null,
+      "source": {
+        "claim_id": "G-6",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": "婚姻開始月（弘治3年正月説あり）は原典未照合のため無制限区間とし、1559年9月受胎を包含"
+      }
+    }
+  ],
+  "factions": [
+    {
+      "id": "imagawa",
+      "house": "house-imagawa",
+      "heirs": [],
+      "heir_status": "partial",
+      "absorbers": [],
+      "source": {
+        "claim_id": "G-11",
+        "evidence_type": "model",
+        "confidence": null,
+        "fiction_note": "初期状態で氏真が当主（E3）。氏真の次代後継候補・吸収先は現台帳未確認のため空一覧＋partial"
+      }
+    },
+    {
+      "id": "saito",
+      "house": "house-saito",
+      "heirs": ["saito-tatsuoki"],
+      "heir_status": "partial",
+      "absorbers": [],
+      "source": {
+        "claim_id": "G-12",
+        "evidence_type": "official_secondary",
+        "confidence": "confirmed",
+        "fiction_note": "E4（S-D）により龍興を第1候補。他候補の網羅性は未調査のため partial、吸収先は史料裏付けなしのため空"
+      }
+    },
+    {
+      "id": "matsudaira",
+      "house": "house-matsudaira",
+      "heirs": ["matsudaira-nobuyasu"],
+      "heir_status": "partial",
+      "absorbers": [],
+      "source": {
+        "claim_id": "G-13",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": "E9 9-3（S-O）等により信康を第1候補。他候補の網羅性は未調査のため partial、吸収先は史料裏付けなしのため空"
+      }
+    },
+    {
+      "id": "oda",
+      "house": "house-oda",
+      "heirs": [],
+      "heir_status": "partial",
+      "absorbers": [],
+      "source": {
+        "claim_id": "G-14",
+        "evidence_type": "model",
+        "confidence": null,
+        "fiction_note": "織田家の後継候補・吸収先は現台帳に未記載のため空一覧＋partial（創作で埋めない）"
+      }
+    }
+  ],
+  "births": [
+    {
+      "child": "matsudaira-kamehime",
+      "name": "亀姫",
+      "father": "matsudaira-motoyasu",
+      "mother": "tsukiyama-dono",
+      "house": "house-matsudaira",
+      "window": [[1560, 6], [1560, 6]],
+      "stats": {
+        "ambition": 30,
+        "leadership": 25,
+        "valor": 15,
+        "intellect": 55,
+        "politics": 45,
+        "loyalty": 80
+      },
+      "heir_to": null,
+      "source": {
+        "claim_id": "G-15",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "fiction_note": "永禄3年6月4日誕生は S-R による。能力値は調整値（史実ではない）"
+      }
+    }
+  ]
+}

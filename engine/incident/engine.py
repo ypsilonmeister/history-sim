@@ -6,7 +6,7 @@ import copy
 from dataclasses import asdict, dataclass, field
 
 from ..core import month_index
-from . import processes
+from . import lineage, processes
 from .rng import RULE_VERSION, PurposeRNG
 from .state import validate_invariants
 
@@ -45,6 +45,8 @@ class IncidentConfig:
     MIN_OCCUPATION_GARRISON: int = 150
     MIN_OCCUPATION_SUPPLY: int = 10
     CONSOLIDATION_MONTHS: int = 2
+    ADULT_AGE: int = 15
+    GESTATION_MONTHS: int = 9
     DEFAULT_GARRISON_COMMANDER: dict = field(
         default_factory=lambda: {"leadership": 30, "valor": 30, "intellect": 30})
     TERRAIN_DEFENSE: dict = field(
@@ -56,15 +58,19 @@ def _to_index(when):
 
 
 class IncidentEngine:
-    def __init__(self, state, world_seed=0, amplitude=0, interventions=None, config=None):
+    def __init__(self, state, world_seed=0, amplitude=0, interventions=None, config=None,
+                 _minor_ref_month=None):
         if not isinstance(amplitude, int) or amplitude < 0:
             raise ValueError("amplitude must be a non-negative integer")
+        self.config = config or IncidentConfig()
         self.state = copy.deepcopy(state)
+        ref_month = (_to_index(self.state["period"]["start"])
+                     if _minor_ref_month is None else _minor_ref_month)
+        lineage.sync_minors(self.state, ref_month, self.config.ADULT_AGE)
         validate_invariants(self.state)
         self.world_seed = world_seed
         self.amplitude = amplitude
         self.interventions = copy.deepcopy(interventions or [])
-        self.config = config or IncidentConfig()
         self.current_month = None  # 最後に処理した月
         self.decision_log = []
         self.ctx = processes.Context(
@@ -96,6 +102,9 @@ class IncidentEngine:
         # 介入で死んだ当主・指揮官は直後の後始末で整合するため、この間は検査しない
         processes.apply_interventions(ctx, self.interventions)
         processes.resolve_deaths_and_succession(ctx)
+        validate_invariants(self.state)
+
+        processes.resolve_births_and_regencies(ctx)
         validate_invariants(self.state)
 
         processes.resolve_conflicts_and_launch(ctx, intents)
@@ -136,7 +145,8 @@ class IncidentEngine:
         if snap["rule_version"] != RULE_VERSION:
             raise ValueError(f"snapshot rule_version {snap['rule_version']} != {RULE_VERSION}")
         engine = cls(snap["state"], snap["world_seed"], snap["amplitude"],
-                     snap["interventions"], IncidentConfig(**snap["config"]))
+                     snap["interventions"], IncidentConfig(**snap["config"]),
+                     _minor_ref_month=snap["current_month"])
         engine.current_month = snap["current_month"]
         engine.decision_log = snap["decision_log"]
         engine.ctx.chronicle = snap["chronicle"]
