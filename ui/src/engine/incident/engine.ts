@@ -1,0 +1,188 @@
+/**
+ * 月次ループの進行、年代記、保存と再開。
+ * 入力は現在の世界状態と介入だけで、史実パターン・未来の時系列・発生日は受け取らない（§11-6）。
+ */
+import * as lineage from './lineage.ts';
+import * as processes from './processes.ts';
+import { IncidentValueError, req } from './pycompat.ts';
+import { PurposeRNG, RULE_VERSION } from './rng.ts';
+import { validateInvariants } from './state.ts';
+import type {
+  ConfigValues, DecisionLogEntry, Incident, Intervention, Snapshot, State, When,
+} from './types.ts';
+
+export interface IncidentConfig extends ConfigValues {}
+
+/** すべて人工世界での因果契約の検証に使う仮値（史実の推定値ではない）。 */
+export class IncidentConfig {
+  constructor(overrides: Partial<ConfigValues> = {}) {
+    const values: ConfigValues = {
+      REGION_SUPPLY_SHARE_PERCENT: 70,
+      MOBILIZATION_RATE_PERMILLE: 100,
+      TROOPS_PER_SUPPLY: 10,
+      TROOPS_PER_SUPPLY_UPKEEP: 20,
+      SUPPLY_PER_100_TROOPS: 5,
+      MAX_MONTHLY_RECRUIT: 150,
+      MAX_MONTHLY_GARRISON_REINFORCE: 100,
+      EXHAUSTION_DECAY: 5,
+      OVER_CAPACITY_EXHAUSTION: 5,
+      STARVATION_ATTRITION_PERCENT: 25,
+      MAX_EXHAUSTION_FOR_INVASION: 70,
+      MIN_INVASION_TROOPS: 200,
+      COMMIT_RATIO_PERCENT: 75,
+      MIN_LAUNCH_SUPPLY: 20,
+      LAUNCH_SUPPLY_MONTHS: 3,
+      OVER_CAPACITY_SCORE_PENALTY: 20,
+      INVASION_THRESHOLD: 120,
+      NO_SUPPLY_POWER_PERCENT: 75,
+      BASE_LOSS_PERMILLE: 200,
+      MIN_LOSS_PERMILLE: 50,
+      MAX_LOSS_PERMILLE: 650,
+      DEFEAT_EXHAUSTION_GAIN: 20,
+      BATTLE_DEVASTATION: 10,
+      DECISIVE_LOSS_PERCENT: 40,
+      // これ未満の守備隊には指名の指揮官を付けない（ごく少数の全滅で当主が死なないように）
+      MIN_NAMED_DEFENDER_TROOPS: 50,
+      MAX_RESIDUAL_GARRISON_FOR_OCCUPATION: 100,
+      MIN_OCCUPATION_GARRISON: 150,
+      MIN_OCCUPATION_SUPPLY: 10,
+      CONSOLIDATION_MONTHS: 2,
+      ADULT_AGE: 15,
+      GESTATION_MONTHS: 9,
+      DEFAULT_GARRISON_COMMANDER: { leadership: 30, valor: 30, intellect: 30 },
+      TERRAIN_DEFENSE: { plain: 0, hill: 15, mountain: 30, fort: 40 },
+    };
+    for (const key of Object.keys(overrides)) {
+      if (!Object.hasOwn(values, key)) throw new IncidentValueError(`unknown config key: ${key}`);
+    }
+    Object.assign(this, values, overrides);
+  }
+}
+
+function toIndex(when: When): number {
+  if (typeof when === 'number') return when;
+  if (!Array.isArray(when) || when.length !== 2) throw new IncidentValueError('expected month index or [year, month]');
+  return lineage.monthIndex(when[0], when[1]);
+}
+
+export interface EngineOptions {
+  worldSeed?: number;
+  amplitude?: number;
+  interventions?: Intervention[];
+  config?: IncidentConfig;
+  /** fromSnapshot 用: 幼少判定の基準月。 */
+  minorRefMonth?: number | null;
+}
+
+export class IncidentEngine {
+  readonly config: IncidentConfig;
+  readonly state: State;
+  readonly worldSeed: number;
+  readonly amplitude: number;
+  readonly interventions: Intervention[];
+  currentMonth: number | null = null; // 最後に処理した月
+  decisionLog: DecisionLogEntry[] = [];
+  readonly ctx: processes.Context;
+
+  constructor(state: State, options: EngineOptions = {}) {
+    const { worldSeed = 0, amplitude = 0, interventions, config, minorRefMonth = null } = options;
+    if (!Number.isSafeInteger(amplitude) || amplitude < 0) {
+      throw new IncidentValueError('amplitude must be a non-negative integer');
+    }
+    const rng = new PurposeRNG(worldSeed);
+    this.config = config ?? new IncidentConfig();
+    this.state = structuredClone(state);
+    const refMonth = minorRefMonth ?? toIndex(req(req(this.state, 'period'), 'start'));
+    lineage.syncMinors(this.state, refMonth, this.config.ADULT_AGE);
+    validateInvariants(this.state);
+    this.worldSeed = worldSeed;
+    this.amplitude = amplitude;
+    this.interventions = structuredClone(interventions ?? []);
+    this.ctx = new processes.Context(this.state, this.config, rng, amplitude, []);
+  }
+
+  get chronicle(): Incident[] {
+    return this.ctx.chronicle;
+  }
+
+  get rngCounters(): Record<string, number> {
+    return this.ctx.rng.counters;
+  }
+
+  stepMonth(idx: number): void {
+    if (this.currentMonth !== null && idx !== this.currentMonth + 1) {
+      throw new IncidentValueError(`months must be processed once, in order (got ${idx} after ${this.currentMonth})`);
+    }
+    const ctx = this.ctx;
+    ctx.month_index = idx;
+
+    processes.advanceEconomyAndSupply(ctx);
+    validateInvariants(this.state);
+
+    const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
+    const [intents, trace] = processes.evaluateDecisions(
+      structuredClone(this.state), this.config, scratch, this.amplitude);
+    ctx.rng.counters = scratch.counters;
+    this.decisionLog.push({ month_index: idx, factions: trace });
+
+    // 介入で死んだ当主・指揮官は直後の後始末で整合するため、この間は検査しない
+    processes.applyInterventions(ctx, this.interventions);
+    processes.resolveDeathsAndSuccession(ctx);
+    validateInvariants(this.state);
+
+    processes.resolveBirthsAndRegencies(ctx);
+    validateInvariants(this.state);
+
+    processes.resolveConflictsAndLaunch(ctx, intents);
+    validateInvariants(this.state);
+
+    processes.resolveCampaignsAndBattles(ctx);
+    validateInvariants(this.state);
+    this.currentMonth = idx;
+  }
+
+  /** start/end は月番号か [year, month]。省略時は続きの月から期間末まで。 */
+  run(start?: When | null, end?: When | null): State {
+    const period = this.state.period;
+    const from = start ?? (this.currentMonth === null ? req(period, 'start') : this.currentMonth + 1);
+    const to = toIndex(end ?? req(period, 'end'));
+    for (let idx = toIndex(from); idx <= to; idx++) this.stepMonth(idx);
+    return this.state;
+  }
+
+  toSnapshot(): Snapshot {
+    return structuredClone({
+      rule_version: RULE_VERSION,
+      world_seed: this.worldSeed,
+      amplitude: this.amplitude,
+      config: { ...this.config },
+      current_month: this.currentMonth,
+      state: this.state,
+      rng_counters: this.rngCounters,
+      chronicle: this.chronicle,
+      decision_log: this.decisionLog,
+      interventions: this.interventions,
+      next_incident_seq: this.ctx.next_incident_seq,
+    });
+  }
+
+  static fromSnapshot(snapshot: Snapshot): IncidentEngine {
+    const snap = structuredClone(snapshot);
+    if (req(snap, 'rule_version') !== RULE_VERSION) {
+      throw new IncidentValueError(`snapshot rule_version ${snap.rule_version} != ${RULE_VERSION}`);
+    }
+    const engine = new IncidentEngine(req(snap, 'state'), {
+      worldSeed: req(snap, 'world_seed'),
+      amplitude: req(snap, 'amplitude'),
+      interventions: req(snap, 'interventions'),
+      config: new IncidentConfig(req(snap, 'config')),
+      minorRefMonth: req(snap, 'current_month'),
+    });
+    engine.currentMonth = snap.current_month;
+    engine.decisionLog = req(snap, 'decision_log');
+    engine.ctx.chronicle = req(snap, 'chronicle');
+    engine.ctx.next_incident_seq = req(snap, 'next_incident_seq');
+    engine.ctx.rng.counters = req(snap, 'rng_counters');
+    return engine;
+  }
+}

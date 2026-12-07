@@ -11,4 +11,31 @@ npm run preview    # dist/ を配信
 ```
 
 - `src/engine/` は UI に依存しない `engine/core.py` の移植。意味論を変えるときは両方を直し、`parity.test.ts` で一致を確認する。
+- `src/engine/incident/` は発生型エンジン `engine/incident/` の移植（画面には未接続）。上の台本型とは独立で、共有するのは `sha256.ts` だけ。詳しくは次節。
 - 操作キー: Space で再生／一時停止、← → で1ステップ移動、Ctrl+Z で直前の世界線へ戻る。
+
+## 発生型エンジン（`src/engine/incident/`）
+
+正本は Python。React / DOM / `node:*` に依存せず、状態・記録のキー名は Python のままなので、スナップショット（JSON）を相互に読める。
+
+```sh
+npx vitest run src/engine/incident/              # Python とのパリティ（python3 が必要）
+npx playwright install chromium && npm run test:browser   # headless Chromium での実行確認
+python3 scripts/gen_incident_fixtures.py         # fixtures.json の再生成（--check でずれを検出）
+```
+
+### 版と保証範囲
+
+一致を保証するのは、`rule_version = e3-0.1` かつ `rng_salt = e1-0.1` の下で、fixture と差分スイープが通る入力のうち、下の言語差に当たらないもの。Python・TS・fixture の版がずれるとテストが失敗し、版の違うスナップショットは読み込みを拒否する。版を上げるときは Python を先に変え、TS を追随させ、fixture を再生成する。版を上げずに Python の意味論を変えた場合は、パリティテストが差分として検出できる範囲に限られる。
+
+### 言語差（移植できなかった意味論）
+
+1. 安全整数（±(2^53−1)）を超える値、非整数、0 以下の除数になる状態計算は、TS では例外にする（Python は続ける場合がある）。
+2. JS は `1` と `1.0` を区別できない。Python が拒否する float の介入値 `5.0` を TS は受け入れる。
+3. Python は `bool` を `int` として受け入れる（介入値・`amplitude`）。TS は拒否する。
+4. 例外は種類（`ValueError`↔`IncidentValueError`、`KeyError`↔`MissingKeyError`、`InvariantViolationError`）を合わせるだけで、型名と文面は一致しない。型そのものが壊れた入力（配列の位置に文字列など）では種類も保証しない。
+5. Python は `world_seed` の型を検査しない。TS は安全整数だけを受ける。float の `1.0` は Python では `"1.0"` として乱数キーに入るが、JSON を読んだ TS では `1` になり、**例外にならず乱数がずれる**。相互読込の保証は整数の seed に限る。
+6. 出生中止の原因を集める ID の解析で、Python の `int()` が受ける前後の空白・`+`・`_` を TS は受けない（エンジンが作る ID には現れない）。
+7. `canonical_state_hash` は安全整数でない数値を含む状態を TS では拒否する（Python は float もハッシュする）。
+8. 未知の config キーは、TS では `IncidentValueError`（Python は `TypeError`）。
+9. `__proto__` という ID は TS では扱えない。

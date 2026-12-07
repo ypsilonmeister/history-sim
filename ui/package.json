@@ -8,7 +8,8 @@
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -19,6 +20,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/browser-playwright": "^5.1.2",
+    "playwright": "^1.65.2",
     "typescript": "~5.9",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

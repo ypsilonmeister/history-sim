@@ -1,0 +1,1087 @@
+/** 月次の閉ループを構成する過程（§11-1）。read/write の契約は engine/incident/processes.py の docstring が正本。 */
+import * as lineage from './lineage.ts';
+import {
+  compareStr, compareTuple, deepEqual, floorDiv, IncidentValueError, pyJson, req, safeInt, sortedKeys,
+} from './pycompat.ts';
+import { activeCampaigns, factionTotalTroops, freeCommanders, isFriendly } from './state.ts';
+import type {
+  ConfigValues, DecisionEntry, Incident, Intervention, InvasionIntent, Region, Relation, RngTrace, State, StateDiff,
+} from './types.ts';
+
+export interface Rng {
+  counters: Record<string, number>;
+  roll(purpose: string, scopeId: string): [number, RngTrace];
+}
+
+interface EmitArgs {
+  campaignId?: string | null;
+  regionId?: string | null;
+  roles?: Incident['roles'];
+  causalLinks?: (string | null | undefined)[];
+  preStateRef?: Record<string, unknown>;
+  outcome?: Record<string, unknown>;
+}
+
+export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births';
+
+/** 過程が共有する実行文脈。状態の書込みは set() を通して差分を記録する。 */
+export class Context {
+  state: State;
+  config: ConfigValues;
+  rng: Rng;
+  amplitude: number;
+  chronicle: Incident[];
+  next_incident_seq: number;
+  month_index = null as unknown as number;
+  pending_deaths: [string, string, Incident][] = [];
+
+  constructor(state: State, config: ConfigValues, rng: Rng, amplitude: number, chronicle: Incident[],
+    nextIncidentSeq = 1) {
+    this.state = state;
+    this.config = config;
+    this.rng = rng;
+    this.amplitude = amplitude;
+    this.chronicle = chronicle;
+    this.next_incident_seq = nextIncidentSeq;
+  }
+
+  emit(kind: string, args: EmitArgs = {}): Incident {
+    const record: Incident = {
+      incident_id: `inc-${this.month_index}-${String(this.next_incident_seq).padStart(4, '0')}`,
+      kind,
+      month_index: this.month_index,
+      campaign_id: args.campaignId ?? null,
+      region_id: args.regionId ?? null,
+      roles: args.roles ?? {},
+      causal_links: (args.causalLinks ?? []).filter((link): link is string => !!link),
+      pre_state_ref: args.preStateRef ?? {},
+      outcome: args.outcome ?? {},
+      state_diffs: [],
+      rng_traces: [],
+    };
+    this.next_incident_seq += 1;
+    this.chronicle.push(record);
+    return record;
+  }
+
+  /** diffs が null の場合は記録しない。 */
+  set(diffs: StateDiff[] | null, section: Section, key: string, field: string, value: unknown): void {
+    const entities = req(this.state, section) as Record<string, object>;
+    const target = req(entities, key) as Record<string, unknown>;
+    const before = Object.hasOwn(target, field) ? target[field] : null;
+    if (deepEqual(before, value)) return;
+    target[field] = value;
+    if (diffs !== null) diffs.push({ path: `${section}.${key}.${field}`, before, after: value });
+  }
+}
+
+function disperse(diffs: StateDiff[], section: string, key: string, label: string, amount: number): void {
+  if (amount) diffs.push({ path: `${section}.${key}.dispersed_${label}`, before: 0, after: amount });
+}
+
+function clearOccupation(ctx: Context, diffs: StateDiff[], rid: string): void {
+  ctx.set(diffs, 'regions', rid, 'occupier', null);
+  ctx.set(diffs, 'regions', rid, 'occupying_campaign_id', null);
+  ctx.set(diffs, 'regions', rid, 'occupation_months', 0);
+}
+
+function closeCampaign(ctx: Context, diffs: StateDiff[], cid: string, phase: string): void {
+  const c = req(ctx.state.campaigns, cid);
+  ctx.set(diffs, 'campaigns', cid, 'troops_active', 0);
+  ctx.set(diffs, 'campaigns', cid, 'supply_carried', 0);
+  ctx.set(diffs, 'campaigns', cid, 'phase', phase);
+  if (req(ctx.state.persons, c.commander).active_campaign_id === cid) {
+    ctx.set(diffs, 'persons', c.commander, 'active_campaign_id', null);
+  }
+}
+
+/** 3段階の帰還先: 出撃元 → 自領（ID順で最初） → 離散。作戦を phase で閉じる。 */
+export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: string, phase: string): void {
+  const state = ctx.state;
+  const c = req(state.campaigns, cid);
+  const fid = c.attacker;
+  const alive = req(state.factions, fid).exists;
+  let home: string | null = null;
+  if (alive) {
+    for (const rid of [req(c, 'origin'), ...sortedKeys(state.regions)]) {
+      const r = req(state.regions, rid);
+      if (r.controller === fid && r.occupier === null) {
+        home = rid;
+        break;
+      }
+    }
+  }
+  if (home !== null) {
+    const r = state.regions[home];
+    ctx.set(diffs, 'regions', home, 'mobilizable_troops', safeInt(r.mobilizable_troops + c.troops_active));
+    ctx.set(diffs, 'regions', home, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
+  } else {
+    disperse(diffs, 'campaigns', cid, 'troops', c.troops_active);
+    disperse(diffs, 'campaigns', cid, 'supply', c.supply_carried);
+    if (alive) {
+      const f = state.factions[fid];
+      ctx.set(diffs, 'factions', fid, 'treasury_supply', safeInt(f.treasury_supply + c.supply_carried));
+    }
+  }
+  closeCampaign(ctx, diffs, cid, phase);
+}
+
+function retreat(ctx: Context, cid: string, phase: string, cause: string | null | undefined,
+  objective: string | null = null): void {
+  const c = req(ctx.state.campaigns, cid);
+  if (objective) c.objective_outcome = objective;
+  const record = ctx.emit('retreat', {
+    campaignId: cid,
+    regionId: req(c, 'target'),
+    roles: { attacker: c.attacker, attacker_commander: c.commander },
+    causalLinks: [cause],
+    preStateRef: { attacker_troops: c.troops_active },
+    outcome: { phase, objective_outcome: req(c, 'objective_outcome') },
+  });
+  returnCampaignForces(ctx, record.state_diffs, cid, phase);
+}
+
+// ---------------------------------------------------------------- Stage 1
+
+export function advanceEconomyAndSupply(ctx: Context): void {
+  const { state, config: cfg } = ctx;
+  lineage.syncMinors(state, ctx.month_index, cfg.ADULT_AGE);
+  const { regions, factions } = state;
+
+  const produced = new Map<string, number>();
+  for (const rid of sortedKeys(regions)) {
+    const r = regions[rid];
+    let amount = 0;
+    if (r.controller !== null && r.occupier === null) {
+      amount = floorDiv(r.kokudaka * (100 - r.devastation), 1000);
+      const share = floorDiv(amount * cfg.REGION_SUPPLY_SHARE_PERCENT, 100);
+      r.supply_stock = safeInt(r.supply_stock + share);
+      const f = req(factions, r.controller);
+      f.treasury_supply = safeInt(f.treasury_supply + safeInt(amount - share));
+    }
+    produced.set(rid, amount);
+  }
+
+  const popCeiling = (r: Region) =>
+    floorDiv(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation), 100000);
+
+  const overCapacity = new Set<string>();
+  for (const fid of sortedKeys(factions)) {
+    const f = factions[fid];
+    if (!f.exists) continue;
+    let maintainable = 0;
+    for (const [rid, r] of Object.entries(regions)) {
+      if (r.controller === fid && r.occupier === null) {
+        const upkeep = safeInt(safeInt(r.supply_stock + produced.get(rid)!) * cfg.TROOPS_PER_SUPPLY_UPKEEP);
+        maintainable = safeInt(maintainable + Math.min(popCeiling(r), upkeep));
+      }
+    }
+    f.maintainable_troops = maintainable;
+    if (factionTotalTroops(state, fid) > f.maintainable_troops) {
+      overCapacity.add(fid);
+      f.exhaustion = Math.min(100, safeInt(f.exhaustion + cfg.OVER_CAPACITY_EXHAUSTION));
+    }
+  }
+
+  for (const rid of sortedKeys(regions)) {
+    const r = regions[rid];
+    const fid = r.controller;
+    if (fid === null || r.occupier !== null) continue;
+    const ceiling = popCeiling(r);
+    let field = 0;
+    for (const [, c] of activeCampaigns(state)) {
+      if (req(c, 'origin') === rid) field = safeInt(field + c.troops_active);
+    }
+    const headroom = safeInt(ceiling - safeInt(safeInt(r.mobilizable_troops + r.garrison) + field));
+    if (!overCapacity.has(fid) && headroom > 0 && r.supply_stock > 0) {
+      const recruited = Math.min(headroom, safeInt(r.supply_stock * cfg.TROOPS_PER_SUPPLY), cfg.MAX_MONTHLY_RECRUIT);
+      r.supply_stock = safeInt(r.supply_stock - floorDiv(recruited + cfg.TROOPS_PER_SUPPLY - 1, cfg.TROOPS_PER_SUPPLY));
+      r.mobilizable_troops = safeInt(r.mobilizable_troops + recruited);
+    }
+    const shortfall = safeInt(floorDiv(ceiling, 2) - r.garrison);
+    if (shortfall > 0 && r.mobilizable_troops > 0) {
+      const transfer = Math.min(cfg.MAX_MONTHLY_GARRISON_REINFORCE, shortfall, r.mobilizable_troops);
+      r.mobilizable_troops = safeInt(r.mobilizable_troops - transfer);
+      r.garrison = safeInt(r.garrison + transfer);
+    }
+  }
+
+  for (const [cid, c] of activeCampaigns(state)) {
+    if (c.phase !== 'occupying') continue;
+    const originId = req(c, 'origin');
+    const origin = req(regions, originId);
+    const faction = req(factions, c.attacker);
+    const need = Math.max(1, floorDiv(c.troops_active * cfg.SUPPLY_PER_100_TROOPS, 100));
+    c.supply_line_ok = origin.controller === c.attacker && origin.occupier === null;
+    if (c.supply_line_ok) {
+      const stores = [
+        [origin as unknown as Record<string, number>, 'supply_stock'],
+        [faction as unknown as Record<string, number>, 'treasury_supply'],
+      ] as const;
+      for (const [store, field] of stores) {
+        const draw = Math.max(0, Math.min(safeInt(need - c.supply_carried), store[field]));
+        store[field] = safeInt(store[field] - draw);
+        c.supply_carried = safeInt(c.supply_carried + draw);
+      }
+    }
+    if (c.supply_carried >= need) {
+      c.supply_carried = safeInt(c.supply_carried - need);
+      continue;
+    }
+
+    const record = ctx.emit('supply_exhausted', {
+      campaignId: cid,
+      regionId: req(c, 'target'),
+      roles: { attacker: c.attacker, attacker_commander: c.commander },
+      causalLinks: [c.last_incident_id],
+      preStateRef: { attacker_troops: c.troops_active, supply_carried: c.supply_carried, need },
+    });
+    const diffs = record.state_diffs;
+    const attrition = Math.min(c.troops_active,
+      Math.max(1, floorDiv(c.troops_active * cfg.STARVATION_ATTRITION_PERCENT, 100)));
+    ctx.set(diffs, 'campaigns', cid, 'supply_carried', 0);
+    ctx.set(diffs, 'campaigns', cid, 'troops_active', safeInt(c.troops_active - attrition));
+    ctx.set(diffs, 'regions', originId, 'population', Math.max(0, safeInt(origin.population - attrition)));
+    clearOccupation(ctx, diffs, c.target);
+    record.outcome = { attrition };
+    c.last_incident_id = record.incident_id;
+    if (c.troops_active === 0) closeCampaign(ctx, diffs, cid, 'aborted');
+    else ctx.set(diffs, 'campaigns', cid, 'phase', 'retreating');
+  }
+
+  const busy = new Set(activeCampaigns(state).map(([, c]) => c.attacker));
+  for (const fid of sortedKeys(factions)) {
+    const f = factions[fid];
+    if (f.exists && !busy.has(fid) && !overCapacity.has(fid)) {
+      f.exhaustion = Math.max(0, safeInt(f.exhaustion - cfg.EXHAUSTION_DECAY));
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Stage 2
+
+/** snapshot は読むだけ。rng は呼び出し側が渡す複製で、通し番号の更新は呼び出し側が反映する。 */
+export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number):
+  [InvasionIntent[], DecisionEntry[]] {
+  const { factions, persons, regions } = snapshot;
+  const intents: InvasionIntent[] = [];
+  const trace: DecisionEntry[] = [];
+
+  for (const fid of sortedKeys(factions)) {
+    const f = factions[fid];
+    const head = f.head;
+    let reason: string | null = null;
+    if (!f.exists) reason = 'extinct';
+    else if (req(f, 'status') !== 'active') reason = f.status;
+    else if (head === null || !req(persons, head).alive) reason = 'no_living_head';
+    else if (persons[head].minor) reason = 'minor_head';
+    else if (f.exhaustion >= cfg.MAX_EXHAUSTION_FOR_INVASION) reason = 'exhausted';
+    else if (f.maintainable_troops < cfg.MIN_INVASION_TROOPS) reason = 'cannot_maintain_army';
+    if (reason) {
+      trace.push({ faction: fid, reason });
+      continue;
+    }
+
+    let commander = head!;
+    if (persons[head!].active_campaign_id !== null) {
+      const free = freeCommanders(snapshot, fid);
+      if (!free.length) {
+        trace.push({ faction: fid, reason: 'no_available_commander' });
+        continue;
+      }
+      commander = free[0];
+    }
+
+    const stats = req(persons[head!], 'stats');
+    const leaderScore = floorDiv(
+      req(stats, 'ambition') * 40 + req(stats, 'leadership') * 30 + req(stats, 'intellect') * 30, 100);
+    const over = factionTotalTroops(snapshot, fid) > f.maintainable_troops;
+    const penalty = safeInt(f.exhaustion + (over ? cfg.OVER_CAPACITY_SCORE_PENALTY : 0));
+
+    // [-score, target, origin, troops, supply]
+    const candidates: [number, string, string, number, number][] = [];
+    const noiseByTarget = new Map<string, number>();
+    const rngTraces: RngTrace[] = [];
+    for (const originId of sortedKeys(regions)) {
+      const origin = regions[originId];
+      if (origin.controller !== fid || origin.occupier !== null) continue;
+      const troops = floorDiv(origin.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100);
+      if (troops < cfg.MIN_INVASION_TROOPS || origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY) continue;
+      const supply = Math.min(origin.supply_stock, Math.max(
+        cfg.MIN_LAUNCH_SUPPLY,
+        floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS * cfg.LAUNCH_SUPPLY_MONTHS, 100),
+      ));
+      for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
+        const target = req(regions, targetId);
+        const holder = target.occupier !== null ? target.occupier : target.controller;
+        if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
+        const visible = target.occupier !== null
+          ? req(snapshot.campaigns, target.occupying_campaign_id!).troops_active
+          : target.garrison;
+        if (!noiseByTarget.has(targetId)) {
+          let noise = 0;
+          if (amplitude) {
+            const [roll, rngTrace] = rng.roll('decision', `${fid}:${targetId}`);
+            rngTraces.push(rngTrace);
+            noise = floorDiv((roll - 500) * amplitude, 5000);
+          }
+          noiseByTarget.set(targetId, noise);
+        }
+        const strength = floorDiv(troops * 100, Math.max(1, visible + 100));
+        const score = safeInt(safeInt(safeInt(strength + leaderScore) - penalty) + noiseByTarget.get(targetId)!);
+        candidates.push([safeInt(-score), targetId, originId, troops, supply]);
+      }
+    }
+
+    const entry: DecisionEntry = { faction: fid, rng_traces: rngTraces };
+    const best = candidates.length ? [...candidates].sort(compareTuple)[0] : null;
+    if (best === null) {
+      entry.reason = 'no_candidate';
+    } else {
+      const [negScore, targetId, originId, troops, supply] = best;
+      const score = safeInt(-negScore);
+      if (score < cfg.INVASION_THRESHOLD) {
+        Object.assign(entry, { reason: 'below_threshold', score });
+      } else {
+        intents.push({
+          attacker_id: fid, deciding_head_id: head!, commander_id: commander, origin_region: originId,
+          target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: score,
+        });
+        Object.assign(entry, { reason: 'invade', score, origin: originId, target: targetId });
+      }
+    }
+    trace.push(entry);
+  }
+  return [intents, trace];
+}
+
+// ---------------------------------------------------------------- Stage 3
+
+const RESOURCE_FIELDS: Record<string, [Section, readonly string[]]> = {
+  region: ['regions', ['population', 'kokudaka', 'devastation', 'garrison', 'mobilizable_troops', 'supply_stock']],
+  faction: ['factions', ['treasury_supply', 'maintainable_troops', 'exhaustion']],
+  campaign: ['campaigns', ['troops_active', 'supply_carried']],
+};
+
+const isNonNegativeInt = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+
+export function applyInterventions(ctx: Context, interventions: Intervention[]): void {
+  const state = ctx.state;
+  for (const iv of interventions) {
+    if (req(iv, 'month_index') !== ctx.month_index) continue;
+    const kind = iv.kind ?? null;
+    let pid = '';
+    if (kind === 'kill_person' || kind === 'set_stat') {
+      pid = req(iv, 'person_id');
+      if (!Object.hasOwn(state.persons, pid)) throw new IncidentValueError(`unknown person: ${pid}`);
+    }
+    if (kind === 'kill_person') {
+      if (state.persons[pid].alive) killPerson(ctx, pid, null, 'intervention');
+    } else if (kind === 'set_stat') {
+      const stats = req(state.persons[pid], 'stats');
+      const stat = req(iv, 'stat');
+      const value = req(iv, 'value');
+      if (!Object.hasOwn(stats, stat) || !isNonNegativeInt(value)) {
+        throw new IncidentValueError(`invalid stat intervention: ${JSON.stringify(iv)}`);
+      }
+      const record = ctx.emit('intervention', { roles: { person: pid } });
+      record.state_diffs.push({ path: `persons.${pid}.stats.${stat}`, before: stats[stat], after: value });
+      stats[stat] = value;
+    } else if (kind === 'set_resource') {
+      const targetType = iv.target_type;
+      if (targetType === undefined || !Object.hasOwn(RESOURCE_FIELDS, targetType)) {
+        throw new IncidentValueError(`unknown target_type: ${targetType}`);
+      }
+      const [section, fields] = RESOURCE_FIELDS[targetType];
+      const key = req(iv, 'target_id');
+      const field = req(iv, 'field');
+      const value = req(iv, 'value');
+      if (!Object.hasOwn(req(state, section) as object, key) || !fields.includes(field)) {
+        throw new IncidentValueError(`unknown target or field: ${JSON.stringify(iv)}`);
+      }
+      if (!isNonNegativeInt(value)) {
+        throw new IncidentValueError(`resource value must be a non-negative integer: ${JSON.stringify(iv)}`);
+      }
+      if ((field === 'devastation' || field === 'exhaustion') && value > 100) {
+        throw new IncidentValueError(`${field} must be <= 100: ${JSON.stringify(iv)}`);
+      }
+      if (section === 'campaigns') {
+        const active = ['marching', 'occupying', 'retreating'].includes(req(state.campaigns[key], 'phase'));
+        if (active && field === 'troops_active' && value === 0) {
+          throw new IncidentValueError('an active campaign needs troops_active > 0');
+        }
+        if (!active && value !== 0) throw new IncidentValueError('a terminal campaign cannot hold forces');
+      }
+      const record = ctx.emit('intervention');
+      ctx.set(record.state_diffs, section, key, field, value);
+    } else {
+      throw new IncidentValueError(`unknown intervention kind: ${kind}`);
+    }
+  }
+}
+
+/** 死亡を記録する。後始末は resolveDeathsAndSuccession が行う。 */
+export function killPerson(ctx: Context, pid: string, cause: string | null, reason: string): void {
+  const record = ctx.emit('person_died', {
+    roles: { person: pid, faction: req(req(ctx.state.persons, pid), 'faction') },
+    causalLinks: [cause],
+    outcome: { reason },
+  });
+  ctx.set(record.state_diffs, 'persons', pid, 'alive', false);
+  ctx.set(record.state_diffs, 'persons', pid, 'died_month', ctx.month_index);
+  ctx.set(record.state_diffs, 'persons', pid, 'death_incident_id', record.incident_id);
+  ctx.pending_deaths.push([pid, record.incident_id, record]);
+}
+
+// ---------------------------------------------------------------- Stage 4
+
+export function resolveDeathsAndSuccession(ctx: Context): void {
+  const state = ctx.state;
+  const deaths = ctx.pending_deaths;
+  ctx.pending_deaths = [];
+  if (!deaths.length) return;
+
+  for (const [pid, , deathRecord] of deaths) {
+    const isHead = Object.values(state.factions).some((f) => f.head === pid);
+    ctx.set(deathRecord.state_diffs, 'persons', pid, 'role', isHead ? 'former_head' : 'deceased');
+  }
+
+  // 継承より先に、死者が指揮する作戦をすべて止める（作戦ID順で入力順に依らない）
+  const deadMap = new Map<string | null, string>(deaths.map(([pid, deathId]) => [pid, deathId]));
+  for (const [cid, c] of activeCampaigns(state)) {
+    if (deadMap.has(c.commander)) abortCampaign(ctx, cid, deadMap.get(c.commander)!);
+  }
+  for (const [pid, , deathRecord] of deaths) {
+    ctx.set(deathRecord.state_diffs, 'persons', pid, 'active_campaign_id', null);
+  }
+
+  const targets = new Map<string, Target>();
+  for (const fid of sortedKeys(state.factions)) {
+    const f = state.factions[fid];
+    if (f.exists && deadMap.has(f.head)) targets.set(fid, { mode: 'head_died', causeId: deadMap.get(f.head)! });
+  }
+  if (targets.size) resolveFactions(ctx, targets);
+}
+
+export function resolveBirthsAndRegencies(ctx: Context): void {
+  const bornThisMonth = lineage.resolveBirths(ctx);
+  const targets = new Map<string, Target>();
+  for (const [fid, f] of Object.entries(ctx.state.factions)) {
+    if (f.exists && req(f, 'status') === 'regency') targets.set(fid, { mode: 'regency_reeval', causeId: null });
+  }
+  if (targets.size) resolveFactions(ctx, targets, bornThisMonth);
+}
+
+interface Target {
+  mode: 'head_died' | 'regency_reeval';
+  causeId: string | null;
+}
+
+interface Plan {
+  action: 'succeed' | 'regency_unknown' | 'regency_pending_birth' | 'stay_regency' | 'extinct';
+  successor: string | null;
+  candidates: lineage.HeirCandidate[];
+  pending: string[] | null;
+}
+
+function incOrder(incId: unknown): [number, number] | null {
+  if (typeof incId !== 'string') return null;
+  const parts = incId.split('-');
+  const isInt = (s: string | undefined): s is string => s !== undefined && /^\d+$/.test(s);
+  return isInt(parts[1]) && isInt(parts[2]) ? [Number(parts[1]), Number(parts[2])] : null;
+}
+
+/** 対象勢力を 4 段階（判定 → 継承・摂政 → 断絶1段 → 断絶2段）で一括処理する。 */
+function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMonth?: Map<string, string>): void {
+  const state = ctx.state;
+  const fids = [...targets.keys()].sort(compareStr);
+
+  // 1. 判定（状態を変えない）
+  const plans = new Map<string, Plan>();
+  for (const fid of fids) {
+    const f = state.factions[fid];
+    const { mode } = targets.get(fid)!;
+    const [successor, candidates] = lineage.evaluateHeirs(state, fid, ctx.month_index);
+    if (successor !== null) {
+      plans.set(fid, { action: 'succeed', successor, candidates, pending: null });
+      continue;
+    }
+    const hs = req(f, 'heir_status');
+    if (hs === 'partial' || hs === 'unknown') {
+      const action = mode === 'head_died' ? 'regency_unknown' : 'stay_regency';
+      plans.set(fid, { action, successor: null, candidates, pending: null });
+    } else {
+      const pending = lineage.pregnantHeirs(state, fid, ctx.month_index, ctx.config.GESTATION_MONTHS);
+      if (pending.length) {
+        const action = mode === 'head_died' ? 'regency_pending_birth' : 'stay_regency';
+        plans.set(fid, { action, successor: null, candidates, pending });
+      } else {
+        plans.set(fid, { action: 'extinct', successor: null, candidates, pending: null });
+      }
+    }
+  }
+
+  // 2. 継承と摂政を fid 順に反映
+  const extinctFids: string[] = [];
+  for (const fid of fids) {
+    const { action, successor, candidates, pending } = plans.get(fid)!;
+    const f = state.factions[fid];
+    const { mode, causeId } = targets.get(fid)!;
+
+    if (action === 'succeed') {
+      let roles: Incident['roles'];
+      let links: (string | null)[];
+      if (mode === 'head_died') {
+        roles = { faction: fid, predecessor: f.head, successor };
+        links = [causeId];
+      } else {
+        roles = { faction: fid, predecessor: null, successor };
+        links = [];
+        if (bornThisMonth?.has(successor!)) links.push(bornThisMonth.get(successor!)!);
+        if (f.regency_incident_id) links.push(f.regency_incident_id);
+      }
+      const record = ctx.emit('succession', { roles, causalLinks: links, outcome: { candidates } });
+      const diffs = record.state_diffs;
+      ctx.set(diffs, 'factions', fid, 'head', successor);
+      ctx.set(diffs, 'factions', fid, 'status', 'active');
+      ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
+      ctx.set(diffs, 'persons', successor!, 'role', 'head');
+    } else if (action === 'regency_unknown' || action === 'regency_pending_birth') {
+      const unknown = action === 'regency_unknown';
+      const record = ctx.emit(unknown ? 'succession_unknown' : 'succession_pending_birth', {
+        roles: { faction: fid, predecessor: f.head },
+        causalLinks: [causeId],
+        outcome: unknown ? { reason: 'heirs_unknown', candidates } : { pending, candidates },
+      });
+      const diffs = record.state_diffs;
+      ctx.set(diffs, 'factions', fid, 'head', null);
+      ctx.set(diffs, 'factions', fid, 'status', 'regency');
+      ctx.set(diffs, 'factions', fid, 'regency_incident_id', record.incident_id);
+    } else if (action === 'extinct') {
+      extinctFids.push(fid);
+    }
+  }
+
+  if (!extinctFids.length) return;
+
+  // 3. 断絶の第 1 段: exists=false、作戦中止、占領解除
+  const extinctRecords = new Map<string, Incident>();
+  for (const fid of extinctFids) {
+    const f = state.factions[fid];
+    const { mode, causeId } = targets.get(fid)!;
+    let roles: Incident['roles'];
+    let links: (string | null)[];
+    if (mode === 'head_died') {
+      roles = { faction: fid, predecessor: f.head };
+      links = [causeId];
+    } else {
+      roles = { faction: fid, predecessor: null };
+      const regencyId = f.regency_incident_id;
+      const regencyOrd = regencyId ? incOrder(regencyId) : null;
+      links = regencyId ? [regencyId] : [];
+      const births = state.births ?? {};
+      for (const bid of sortedKeys(births)) {
+        const b = births[bid];
+        const cid = b.cancel_incident_id;
+        if (req(b, 'status') === 'cancelled' && b.heir_to === fid && cid) {
+          const cidOrd = incOrder(cid);
+          if (regencyOrd === null || cidOrd === null || compareTuple(cidOrd, regencyOrd) >= 0) {
+            if (!links.includes(cid)) links.push(cid);
+          }
+        }
+      }
+    }
+
+    const record = ctx.emit('faction_extinct', { roles, causalLinks: links });
+    extinctRecords.set(fid, record);
+    const diffs = record.state_diffs;
+    ctx.set(diffs, 'factions', fid, 'exists', false);
+    ctx.set(diffs, 'factions', fid, 'status', 'extinct');
+    ctx.set(diffs, 'factions', fid, 'head', null);
+    ctx.set(diffs, 'factions', fid, 'extinct_month', ctx.month_index);
+    ctx.set(diffs, 'factions', fid, 'extinct_incident_id', record.incident_id);
+    ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
+
+    const abortCause = causeId || record.incident_id;
+    for (const [cid, c] of activeCampaigns(state)) {
+      if (c.attacker === fid) abortCampaign(ctx, cid, abortCause);
+    }
+    for (const rid of sortedKeys(state.regions)) {
+      if (state.regions[rid].occupier === fid) clearOccupation(ctx, diffs, rid);
+    }
+  }
+
+  // 4. 断絶の第 2 段: 吸収先決定、地域・物資・人物・relations の処分
+  for (const fid of extinctFids) {
+    const f = state.factions[fid];
+    const record = extinctRecords.get(fid)!;
+    const diffs = record.state_diffs;
+    const { candidates } = plans.get(fid)!;
+    const transferCause = targets.get(fid)!.causeId || record.incident_id;
+
+    let absorbedBy: string | null = null;
+    for (const cand of f.absorbers ?? []) {
+      if (cand !== fid && Object.hasOwn(state.factions, cand) && state.factions[cand].exists) {
+        absorbedBy = cand;
+        break;
+      }
+    }
+
+    const regionsOutcome: Record<string, { disposition: string; controller: string | null }> = {};
+    for (const rid of sortedKeys(state.regions)) {
+      const r = state.regions[rid];
+      if (r.controller !== fid) continue;
+      if (r.occupier !== null) {
+        const newOwner = r.occupier;
+        transferControl(ctx, r.occupying_campaign_id!, transferCause);
+        regionsOutcome[rid] = { disposition: 'occupied', controller: newOwner };
+      } else if (absorbedBy !== null) {
+        ctx.set(diffs, 'regions', rid, 'controller', absorbedBy);
+        regionsOutcome[rid] = { disposition: 'absorbed', controller: absorbedBy };
+      } else {
+        disperse(diffs, 'regions', rid, 'garrison', r.garrison);
+        disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
+        ctx.set(diffs, 'regions', rid, 'controller', null);
+        ctx.set(diffs, 'regions', rid, 'garrison', 0);
+        ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
+        regionsOutcome[rid] = { disposition: 'fragmented', controller: null };
+      }
+    }
+
+    if (absorbedBy !== null) {
+      const treasury = f.treasury_supply;
+      if (treasury > 0) {
+        ctx.set(diffs, 'factions', absorbedBy, 'treasury_supply',
+          safeInt(state.factions[absorbedBy].treasury_supply + treasury));
+        ctx.set(diffs, 'factions', fid, 'treasury_supply', 0);
+      }
+    }
+
+    for (const pid of sortedKeys(state.persons)) {
+      const p = state.persons[pid];
+      if (p.alive && p.faction === fid) {
+        ctx.set(diffs, 'persons', pid, 'faction', absorbedBy);
+        ctx.set(diffs, 'persons', pid, 'role', 'retainer');
+        ctx.set(diffs, 'persons', pid, 'active_campaign_id', null);
+      }
+    }
+
+    const removed: Relation[] = [];
+    const kept: Relation[] = [];
+    for (const rel of req(state, 'relations')) {
+      if (req(rel, 'between').includes(fid)) removed.push({ ...rel, between: [...rel.between].sort(compareStr) });
+      else kept.push(rel);
+    }
+    if (removed.length) {
+      const key = (rel: Relation) => pyJson(rel, { compact: true, ensureAscii: false });
+      removed.sort((a, b) => compareStr(key(a), key(b)));
+      state.relations = kept;
+      for (const rel of removed) diffs.push({ path: 'relations', before: rel, after: null });
+    }
+
+    record.outcome = {
+      disposition: absorbedBy !== null ? 'absorbed' : 'fragmented',
+      absorbed_by: absorbedBy,
+      regions: regionsOutcome,
+      candidates,
+    };
+  }
+}
+
+function abortCampaign(ctx: Context, cid: string, cause: string): void {
+  const c = req(ctx.state.campaigns, cid);
+  const held = c.phase === 'occupying'
+    && req(ctx.state.regions, req(c, 'target')).occupying_campaign_id === cid;
+  c.objective_outcome = 'aborted_commander_died';
+  const record = ctx.emit('retreat', {
+    campaignId: cid,
+    regionId: req(c, 'target'),
+    roles: { attacker: c.attacker, attacker_commander: c.commander },
+    causalLinks: [cause],
+    preStateRef: { attacker_troops: c.troops_active },
+    outcome: { phase: 'aborted', objective_outcome: c.objective_outcome },
+  });
+  if (held) clearOccupation(ctx, record.state_diffs, c.target);
+  returnCampaignForces(ctx, record.state_diffs, cid, 'aborted');
+}
+
+/** 占領軍を守備隊にして支配を確定する。旧支配者の兵は離散し、現地の物資は残る。 */
+function transferControl(ctx: Context, cid: string, cause: string | null | undefined): void {
+  const state = ctx.state;
+  const c = req(state.campaigns, cid);
+  const rid = req(c, 'target');
+  const r = req(state.regions, rid);
+  const record = ctx.emit('control_changed', {
+    campaignId: cid,
+    regionId: rid,
+    roles: { attacker: c.attacker, defender: r.controller, attacker_commander: c.commander },
+    causalLinks: [cause],
+    preStateRef: { controller: r.controller, occupier: r.occupier },
+    outcome: { controller: c.attacker },
+  });
+  const diffs = record.state_diffs;
+  disperse(diffs, 'regions', rid, 'garrison', r.garrison);
+  disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
+  ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
+  ctx.set(diffs, 'regions', rid, 'controller', c.attacker);
+  clearOccupation(ctx, diffs, rid);
+  ctx.set(diffs, 'regions', rid, 'garrison', c.troops_active);
+  ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
+  closeCampaign(ctx, diffs, cid, 'completed');
+}
+
+// ---------------------------------------------------------------- Stage 5
+
+export function resolveConflictsAndLaunch(ctx: Context, intents: InvasionIntent[]): void {
+  const { state, config: cfg } = ctx;
+  const persons = state.persons;
+
+  const reject = (intent: InvasionIntent, reason: string) => {
+    ctx.emit('intent_rejected', {
+      regionId: intent.target_region,
+      roles: { attacker: intent.attacker_id, attacker_commander: intent.commander_id },
+      outcome: { reason, origin: intent.origin_region },
+    });
+  };
+
+  const approved = new Map<string, string[]>(); // target -> [campaign_id]
+  const key = (i: InvasionIntent) => [-i.priority_score, i.attacker_id, i.target_region, i.origin_region];
+  const ordered = [...intents].sort((a, b) => compareTuple(key(a), key(b)));
+  for (const intent of ordered) {
+    const fid = intent.attacker_id;
+    const faction = req(state.factions, fid);
+    const head = req(persons, intent.deciding_head_id);
+    const commander = req(persons, intent.commander_id);
+    if (!(faction.exists && req(faction, 'status') === 'active' && head.alive
+      && faction.head === intent.deciding_head_id
+      && commander.alive && commander.faction === fid)) {
+      reject(intent, 'head_or_commander_dead');
+      continue;
+    }
+
+    let commanderId = intent.commander_id;
+    if (commander.minor) {
+      reject(intent, 'commander_minor');
+      continue;
+    }
+    if (commander.active_campaign_id !== null) {
+      const free = freeCommanders(state, fid);
+      if (!free.length) {
+        reject(intent, 'no_available_commander');
+        continue;
+      }
+      commanderId = free[0];
+    }
+
+    const cid = `cmp-${ctx.month_index}-${fid}-${intent.target_region}`;
+    if (Object.hasOwn(state.campaigns, cid)) {
+      reject(intent, 'duplicate_campaign');
+      continue;
+    }
+    const origin = req(state.regions, intent.origin_region);
+    if (origin.controller !== fid || origin.occupier !== null) {
+      reject(intent, 'origin_unavailable');
+      continue;
+    }
+    const troops = Math.min(safeInt(intent.troops_requested), origin.mobilizable_troops);
+    const supply = Math.min(safeInt(intent.supply_requested), origin.supply_stock);
+    if (troops < cfg.MIN_INVASION_TROOPS || supply < cfg.MIN_LAUNCH_SUPPLY) {
+      reject(intent, 'insufficient_resources');
+      continue;
+    }
+
+    const record = ctx.emit('invasion_launched', {
+      campaignId: cid,
+      regionId: intent.target_region,
+      roles: { attacker: fid, attacker_commander: commanderId },
+      preStateRef: {
+        origin: intent.origin_region,
+        mobilizable_troops: origin.mobilizable_troops,
+        supply_stock: origin.supply_stock,
+      },
+      outcome: { troops, supply },
+    });
+    const diffs = record.state_diffs;
+    ctx.set(diffs, 'regions', intent.origin_region, 'mobilizable_troops',
+      safeInt(origin.mobilizable_troops - troops));
+    ctx.set(diffs, 'regions', intent.origin_region, 'supply_stock', safeInt(origin.supply_stock - supply));
+    state.campaigns[cid] = {
+      attacker: fid,
+      commander: commanderId,
+      origin: intent.origin_region,
+      target: intent.target_region,
+      troops_active: troops,
+      supply_carried: supply,
+      supply_line_ok: true,
+      phase: 'marching',
+      contested: false,
+      objective_outcome: null,
+      launch_month: ctx.month_index,
+      last_incident_id: record.incident_id,
+    };
+    ctx.set(diffs, 'persons', commanderId, 'active_campaign_id', cid);
+    if (!approved.has(intent.target_region)) approved.set(intent.target_region, []);
+    approved.get(intent.target_region)!.push(cid);
+  }
+
+  for (const target of [...approved.keys()].sort(compareStr)) {
+    const cids = approved.get(target)!;
+    if (cids.length < 2) continue;
+    const order = initiativeOrder(state, cids);
+    for (const cid of order) state.campaigns[cid].contested = true;
+    ctx.emit('conflict_resolved', {
+      regionId: target,
+      causalLinks: order.map((cid) => state.campaigns[cid].last_incident_id),
+      outcome: { order },
+    });
+  }
+}
+
+function initiativeOrder(state: State, cids: string[]): string[] {
+  return cids
+    .map((cid) => {
+      const c = state.campaigns[cid];
+      const stats = req(req(state.persons, c.commander), 'stats');
+      const score = safeInt(safeInt(req(stats, 'leadership') + req(stats, 'intellect')) + floorDiv(c.troops_active, 10));
+      return [-score, c.attacker, cid] as const;
+    })
+    .sort(compareTuple)
+    .map((key) => key[2]);
+}
+
+// ---------------------------------------------------------------- Stage 6
+
+export function resolveCampaignsAndBattles(ctx: Context): void {
+  const { state, config: cfg } = ctx;
+  const occupying = activeCampaigns(state).filter(([, c]) => c.phase === 'occupying').map(([cid]) => cid);
+
+  // 6a: 撤退の確定
+  for (const [cid, c] of activeCampaigns(state)) {
+    if (c.phase === 'retreating') retreat(ctx, cid, 'retreated', c.last_incident_id);
+  }
+
+  // 6b: 進軍中の作戦
+  const byTarget = new Map<string, string[]>();
+  for (const [cid, c] of activeCampaigns(state)) {
+    if (c.phase === 'marching') {
+      const target = req(c, 'target');
+      if (!byTarget.has(target)) byTarget.set(target, []);
+      byTarget.get(target)!.push(cid);
+    }
+  }
+  const minCid = (cids: string[]) => [...cids].sort(compareStr)[0];
+  for (const cids of [...byTarget.values()].sort((a, b) => compareStr(minCid(a), minCid(b)))) {
+    for (const cid of initiativeOrder(state, cids)) {
+      if (state.campaigns[cid].phase === 'marching') resolveMarching(ctx, cid);
+    }
+  }
+
+  // 6c: 占領の定着
+  for (const cid of occupying) {
+    const c = state.campaigns[cid];
+    if (c.phase !== 'occupying') continue;
+    const r = req(state.regions, req(c, 'target'));
+    if (safeInt(r.occupation_months + 1) >= cfg.CONSOLIDATION_MONTHS) {
+      transferControl(ctx, cid, c.last_incident_id);
+    } else {
+      r.occupation_months = safeInt(r.occupation_months + 1);
+    }
+  }
+}
+
+function resolveMarching(ctx: Context, cid: string): void {
+  const { state, config: cfg } = ctx;
+  const persons = state.persons;
+  const c = state.campaigns[cid];
+  const attacker = c.attacker;
+  const rid = req(c, 'target');
+  const target = req(state.regions, rid);
+
+  let holder = target.occupier !== null ? target.occupier : target.controller;
+  if (holder === attacker || (holder !== null && isFriendly(state, attacker, holder))) {
+    retreat(ctx, cid, 'retreated', c.last_incident_id, 'aborted_ally_occupied');
+    return;
+  }
+
+  const record = ctx.emit('battle', { campaignId: cid, regionId: rid, causalLinks: [c.last_incident_id] });
+  const battleId = record.incident_id;
+  c.last_incident_id = battleId;
+  const diffs = record.state_diffs;
+
+  // 1. 守備側の特定
+  const occCid = target.occupying_campaign_id;
+  let defCommander: string | null = null;
+  let defFaction: string | null;
+  let defTroops: number;
+  let defHasSupply: boolean;
+  if (occCid !== null) {
+    const occ = req(state.campaigns, occCid);
+    defFaction = target.occupier;
+    defTroops = occ.troops_active;
+    defCommander = occ.commander;
+    defHasSupply = occ.supply_carried > 0;
+  } else {
+    defFaction = target.controller;
+    if (defFaction !== null && target.supply_stock > 0 && target.mobilizable_troops > 0) {
+      const levy = Math.min(floorDiv(target.mobilizable_troops, 2),
+        safeInt(target.supply_stock * cfg.TROOPS_PER_SUPPLY));
+      ctx.set(diffs, 'regions', rid, 'mobilizable_troops', safeInt(target.mobilizable_troops - levy));
+      ctx.set(diffs, 'regions', rid, 'garrison', safeInt(target.garrison + levy));
+    }
+    defTroops = target.garrison;
+    defHasSupply = target.supply_stock > 0;
+    if (defTroops > 0 && defFaction !== null) {
+      if (target.supply_stock > 0) {
+        const used = Math.min(target.supply_stock,
+          Math.max(1, floorDiv(defTroops * cfg.SUPPLY_PER_100_TROOPS, 100)));
+        ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(target.supply_stock - used));
+      }
+      if (defTroops >= cfg.MIN_NAMED_DEFENDER_TROOPS) {
+        const free = freeCommanders(state, defFaction);
+        defCommander = free.length ? free[0] : null;
+      }
+    }
+  }
+
+  record.roles = {
+    attacker, defender: defFaction,
+    attacker_commander: c.commander, defender_commander: defCommander,
+  };
+  record.pre_state_ref = {
+    attacker_troops: c.troops_active, defender_troops: defTroops,
+    controller: target.controller, occupier: target.occupier,
+  };
+
+  // 2. 攻撃側の行軍・戦闘の補給
+  const need = Math.max(1, floorDiv(c.troops_active * cfg.SUPPLY_PER_100_TROOPS, 100));
+  const atkHasSupply = c.supply_carried >= need;
+  ctx.set(diffs, 'campaigns', cid, 'supply_carried', atkHasSupply ? safeInt(c.supply_carried - need) : 0);
+
+  // 3-5. 戦闘・損耗・指揮官の生死
+  let atkLosses = 0;
+  let defLosses = 0;
+  let battleOutcome = 'attacker_victory';
+  let defenderRemaining = 0;
+  if (defTroops > 0) {
+    const atkInitial = c.troops_active;
+    const a = req(req(persons, c.commander), 'stats');
+    const d = defCommander ? req(req(persons, defCommander), 'stats') : cfg.DEFAULT_GARRISON_COMMANDER;
+    const modifier = (s: Record<string, number>) =>
+      safeInt(safeInt(safeInt(100 + req(s, 'leadership')) + floorDiv(req(s, 'valor'), 2))
+        + floorDiv(req(s, 'intellect'), 2));
+    let atkMod = modifier(a);
+    if (!atkHasSupply) atkMod = floorDiv(atkMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
+    let defMod = safeInt(modifier(d) + req(cfg.TERRAIN_DEFENSE, req(target, 'terrain')));
+    if (!defHasSupply) defMod = floorDiv(defMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
+    const atkPower = Math.max(1, floorDiv(atkInitial * atkMod, 100));
+    const defEff = Math.max(1, floorDiv(defTroops * defMod, 100));
+    let swing = 0;
+    if (ctx.amplitude) {
+      const [roll, trace] = ctx.rng.roll('battle', cid);
+      record.rng_traces.push(trace);
+      swing = floorDiv((roll - 500) * ctx.amplitude, 2500);
+    }
+    const atkEff = Math.max(1, floorDiv(atkPower * (100 + swing), 100));
+
+    if (atkEff > floorDiv(defEff * 110, 100)) battleOutcome = 'attacker_victory';
+    else if (defEff > floorDiv(atkEff * 110, 100)) battleOutcome = 'defender_victory';
+    else battleOutcome = 'stalemate';
+
+    const losses = (troops: number, own: number, enemy: number) => {
+      let permille = floorDiv(cfg.BASE_LOSS_PERMILLE * enemy, own);
+      permille = Math.min(cfg.MAX_LOSS_PERMILLE, Math.max(cfg.MIN_LOSS_PERMILLE, permille));
+      return Math.min(troops, Math.max(1, floorDiv(troops * permille, 1000)));
+    };
+
+    atkLosses = losses(atkInitial, atkEff, defEff);
+    defLosses = losses(defTroops, defEff, atkEff);
+
+    const originId = req(c, 'origin');
+    const origin = req(state.regions, originId);
+    ctx.set(diffs, 'campaigns', cid, 'troops_active', safeInt(atkInitial - atkLosses));
+    ctx.set(diffs, 'regions', originId, 'population', Math.max(0, safeInt(origin.population - atkLosses)));
+    if (occCid !== null) {
+      const home = req(state.campaigns[occCid], 'origin');
+      ctx.set(diffs, 'campaigns', occCid, 'troops_active', safeInt(defTroops - defLosses));
+      ctx.set(diffs, 'regions', home, 'population',
+        Math.max(0, safeInt(req(state.regions, home).population - defLosses)));
+    } else {
+      ctx.set(diffs, 'regions', rid, 'garrison', safeInt(defTroops - defLosses));
+      ctx.set(diffs, 'regions', rid, 'population', Math.max(0, safeInt(target.population - defLosses)));
+    }
+    // 敗死の後始末で兵が戻る前の値を、占領判定に使う
+    defenderRemaining = safeInt(defTroops - defLosses);
+    ctx.set(diffs, 'regions', rid, 'devastation',
+      Math.min(100, safeInt(target.devastation + cfg.BATTLE_DEVASTATION)));
+
+    const gain = cfg.DEFEAT_EXHAUSTION_GAIN;
+    const gains: [string | null, number][] = battleOutcome === 'attacker_victory' ? [[defFaction, gain]]
+      : battleOutcome === 'defender_victory' ? [[attacker, gain]]
+        : [[attacker, floorDiv(gain, 2)], [defFaction, floorDiv(gain, 2)]];
+    for (const [fid, amount] of gains) {
+      if (fid !== null) {
+        ctx.set(diffs, 'factions', fid, 'exhaustion',
+          Math.min(100, safeInt(req(state.factions, fid).exhaustion + amount)));
+      }
+    }
+
+    const fallen: [string, string][] = [];
+    const commanders: [string | null, number, number][] = [
+      [c.commander, atkInitial, atkLosses],
+      [defCommander, defTroops, defLosses],
+    ];
+    for (const [pid, initial, lost] of commanders) {
+      if (pid === null) continue;
+      if (initial - lost === 0) {
+        fallen.push([pid, 'wipeout']);
+      } else if (ctx.amplitude && safeInt(lost * 100) >= safeInt(initial * cfg.DECISIVE_LOSS_PERCENT)) {
+        const [roll, trace] = ctx.rng.roll('battle_casualty', `${cid}:${pid}`);
+        record.rng_traces.push(trace);
+        if (roll < safeInt(ctx.amplitude * 2)) fallen.push([pid, 'battle']);
+      }
+    }
+    for (const [pid, reason] of fallen) killPerson(ctx, pid, battleId, reason);
+    if (fallen.length) resolveDeathsAndSuccession(ctx);
+  }
+
+  // 6. 戦略目的の判定（戦闘中の断絶による持ち主変化を反映するため holder を取り直す）
+  holder = target.occupier !== null ? target.occupier : target.controller;
+  const liberation = target.controller === attacker;
+  let objective: string;
+  if (c.phase === 'aborted') objective = 'aborted_commander_died';
+  else if (battleOutcome === 'stalemate') objective = 'stalemate_withdrawal';
+  else if (battleOutcome === 'defender_victory') objective = 'repulsed';
+  else if (defenderRemaining > cfg.MAX_RESIDUAL_GARRISON_FOR_OCCUPATION) objective = 'failed_garrison_held';
+  else if (c.troops_active < cfg.MIN_OCCUPATION_GARRISON || c.supply_carried < cfg.MIN_OCCUPATION_SUPPLY) {
+    objective = 'failed_insufficient_force_or_supply';
+  } else if (liberation) objective = 'liberated';
+  else if (holder !== null && isFriendly(state, attacker, holder)) objective = 'aborted_ally_occupied';
+  else objective = 'occupied';
+  const succeeded = objective === 'occupied' || objective === 'liberated';
+  c.objective_outcome = objective;
+  record.outcome = {
+    battle_outcome: battleOutcome, objective_outcome: objective,
+    attacker_losses: atkLosses, defender_losses: defLosses,
+  };
+
+  // 先客の占領軍: 追い落とされたか、守りきれない兵数なら撤退
+  if (occCid !== null && state.campaigns[occCid].phase === 'occupying') {
+    if (succeeded || state.campaigns[occCid].troops_active < cfg.MIN_OCCUPATION_GARRISON) {
+      clearOccupation(ctx, diffs, rid);
+      retreat(ctx, occCid, 'retreated', battleId);
+    }
+  }
+
+  if (objective === 'occupied') {
+    ctx.set(diffs, 'regions', rid, 'occupier', attacker);
+    ctx.set(diffs, 'regions', rid, 'occupying_campaign_id', cid);
+    ctx.set(diffs, 'regions', rid, 'occupation_months', 1);
+    ctx.set(diffs, 'campaigns', cid, 'phase', 'occupying');
+  } else if (objective === 'liberated') {
+    ctx.set(diffs, 'regions', rid, 'garrison', safeInt(target.garrison + c.troops_active));
+    ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(target.supply_stock + c.supply_carried));
+    closeCampaign(ctx, diffs, cid, 'completed');
+  } else if (c.phase === 'marching') {
+    retreat(ctx, cid, 'retreated', battleId);
+  }
+}
