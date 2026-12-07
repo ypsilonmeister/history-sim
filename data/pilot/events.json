@@ -175,6 +175,16 @@
               "type": "faction_exists",
               "basis": "model",
               "hard": true
+            },
+            {
+              "between": [
+                "imagawa",
+                "oda"
+              ],
+              "kind": "war",
+              "type": "relation",
+              "basis": "model",
+              "hard": true
             }
           ],
           "effects": [
@@ -190,7 +200,7 @@
               "delta": 5
             }
           ],
-          "fiction_note": "モデル創作: 義元が史実の進軍経路・開戦前提を満たさない状況で尾張方面へ迂回進出した場合の代替野戦。史実記録ではない",
+          "fiction_note": "モデル創作: 敵対関係は継続しつつも史実の進軍前提（駿河領有等）を欠く状況で尾張方面へ迂回進出した場合の代替野戦。史実記録ではない",
           "fiction_level": "medium"
         }
       ],

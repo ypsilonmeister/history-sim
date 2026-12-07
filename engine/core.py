@@ -272,6 +272,14 @@ class Engine:
             copy.deepcopy(generic_templates) if generic_templates else [],
             key=lambda t: t["id"],
         )
+        for tpl in self.generic_templates:
+            for eff in tpl.get("effects", []):
+                t = eff.get("type")
+                if t not in ALLOWED_GENERIC_EFFECT_TYPES:
+                    raise IsolationError(
+                        f"generic template '{tpl.get('id')}' effect type '{t}' violates isolation rule "
+                        f"(allowed: {sorted(ALLOWED_GENERIC_EFFECT_TYPES)})"
+                    )
         if pullback_rates is None:
             self.pullback_rates = dict(DEFAULT_PULLBACK_RATES)
         elif isinstance(pullback_rates, (int, float)):
@@ -358,8 +366,10 @@ class Engine:
         """hard 前提が崩れた史実イベントに対し、fallbacks を定義順に試す（DESIGN 3-3）。"""
         for fb in ev.get("fallbacks", []):
             level = fb.get("fiction_level")
-            if level is not None and level not in FICTION_LEVELS:
-                raise ValueError(f"invalid fiction_level '{level}' in fallback '{fb.get('id')}'")
+            if level not in FICTION_LEVELS:
+                raise ValueError(f"invalid or missing fiction_level '{level}' in fallback '{fb.get('id')}'")
+            if not fb.get("fiction_note"):
+                raise ValueError(f"missing fiction_note in fallback '{fb.get('id')}'")
             fb_hard = [c for c in fb.get("preconditions", []) if c.get("hard", True)]
             if all(check(self.state, c) for c in fb_hard):
                 self._taint_from_event(ev)

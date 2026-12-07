@@ -5,6 +5,7 @@ from pathlib import Path
 from engine.core import (
     Engine,
     IsolationError,
+    apply_generic_effect,
     historical_value_at,
     load_generic_templates,
     load_pack,
@@ -137,20 +138,94 @@ class TestS1(unittest.TestCase):
         self.assertEqual(eng.state["quantities"]["oda.strength"]["value"], 300.0)
         self.assertGreater(eng.state["quantities"]["saito.strength"]["value"], 70.0)
 
-        # 2) 介入でイベントが消滅したとき、そのイベントに関与した勢力の量も taint され引き戻されない
-        st2 = copy.deepcopy(STATE)
-        st2["quantities"]["imagawa.strength"]["value"] = 350.0  # 史実200->110からずらす
-        eng2 = Engine(st2, copy.deepcopy(EVENTS))
-        eng2.intervene({"type": "death", "person": "imagawa-yoshimoto"}, at=(1560, 5))
-        eng2.run()
-        self.assertIn("imagawa", eng2.tainted_entities)
-        self.assertEqual(eng2.state["quantities"]["imagawa.strength"]["value"], 350.0)
+        # 2) 介入なしで消滅したイベントに関与した対象が taint され引き戻されない
+        vanish_ev = {
+            "id": "evt-custom-vanish-taint",
+            "title": "無介入消滅テスト",
+            "order": 1,
+            "date": {"year": 1560, "month": 5, "original": "テスト", "precision": "month"},
+            "layer": "L3",
+            "preconditions": [
+                {"type": "flag", "flag": "never_set_flag", "value": True, "hard": True},
+                {"type": "faction_exists", "faction": "oda", "hard": False},
+            ],
+            "effects": [{"type": "morale", "faction": "oda", "delta": 5}],
+        }
+        st_v = copy.deepcopy(STATE)
+        st_v["quantities"]["oda.strength"]["value"] = 20.0
+        st_v["quantities"]["saito.strength"]["value"] = 20.0
+        eng_v = Engine(st_v, [vanish_ev])
+        c_v = eng_v.run()
+        self.assertEqual(c_v[0]["outcome"], "vanished")
+        self.assertIn("oda", eng_v.tainted_entities)
+        self.assertEqual(eng_v.state["quantities"]["oda.strength"]["value"], 20.0)
+        self.assertGreater(eng_v.state["quantities"]["saito.strength"]["value"], 70.0)
+
+        # 3) 介入なしで反転（振幅あり）したイベントに関与した対象が taint され引き戻されない
+        reverse_ev = {
+            "id": "evt-custom-reverse-taint",
+            "title": "無介入反転テスト",
+            "order": 1,
+            "date": {"year": 1560, "month": 5, "original": "テスト", "precision": "month"},
+            "layer": "L3",
+            "preconditions": [
+                {"type": "faction_exists", "faction": "oda", "hard": True},
+            ],
+            "judgement": {"margin": "close"},
+            "effects": [{"type": "morale", "faction": "oda", "delta": 5}],
+        }
+        reversed_checked = False
+        for seed in range(50):
+            st_r = copy.deepcopy(STATE)
+            st_r["quantities"]["oda.strength"]["value"] = 20.0
+            st_r["quantities"]["saito.strength"]["value"] = 20.0
+            eng_r = Engine(st_r, [reverse_ev], world_seed=seed, amplitude=1000)
+            c_r = eng_r.run()
+            if c_r[0]["outcome"] == "reversed":
+                self.assertIn("oda", eng_r.tainted_entities)
+                self.assertEqual(eng_r.state["quantities"]["oda.strength"]["value"], 20.0)
+                self.assertGreater(eng_r.state["quantities"]["saito.strength"]["value"], 70.0)
+                reversed_checked = True
+                break
+        self.assertTrue(reversed_checked, "amplitude=1000 で反転するシードが見つからない")
+
+        # 4) 介入なしで代替発火したイベントに関与した対象が taint され引き戻されない
+        fb_ev = {
+            "id": "evt-custom-fallback-taint",
+            "title": "無介入代替発火テスト",
+            "order": 1,
+            "date": {"year": 1560, "month": 5, "original": "テスト", "precision": "month"},
+            "layer": "L3",
+            "preconditions": [
+                {"type": "flag", "flag": "never_set_flag", "value": True, "hard": True},
+            ],
+            "effects": [],
+            "fallbacks": [
+                {
+                    "id": "fb-taint-oda",
+                    "title": "織田関与の代替形",
+                    "preconditions": [{"type": "faction_exists", "faction": "oda", "hard": True}],
+                    "effects": [{"type": "morale", "faction": "oda", "delta": 5}],
+                    "fiction_note": "テスト用代替",
+                    "fiction_level": "low",
+                }
+            ],
+        }
+        st_f = copy.deepcopy(STATE)
+        st_f["quantities"]["oda.strength"]["value"] = 20.0
+        st_f["quantities"]["saito.strength"]["value"] = 20.0
+        eng_f = Engine(st_f, [fb_ev])
+        c_f = eng_f.run()
+        self.assertEqual(c_f[0]["outcome"], "fallback")
+        self.assertIn("oda", eng_f.tainted_entities)
+        self.assertEqual(eng_f.state["quantities"]["oda.strength"]["value"], 20.0)
+        self.assertGreater(eng_f.state["quantities"]["saito.strength"]["value"], 70.0)
 
     def test_t9_fallback_fires_when_partial_precondition_breaks(self):
-        # 桶狭間の前提のうち「今川と織田の war 関係」だけを除去（義元・信長は生存）
+        # 1) 桶狭間の前提のうち「今川の駿河領有」だけを崩す（両者生存・war 関係は維持）→ 代替形が発火
         eng = Engine(copy.deepcopy(STATE), copy.deepcopy(EVENTS))
         eng.intervene(
-            {"type": "relation_remove", "between": ["imagawa", "oda"], "kind": "war"},
+            {"type": "control", "region": "suruga", "faction": "saito"},
             at=(1560, 5),
         )
         chronicle = eng.run()
@@ -162,10 +237,26 @@ class TestS1(unittest.TestCase):
         self.assertTrue(okehazama["fiction_note"])
         self.assertTrue(eng.state["flags"].get("okehazama_alt_field_battle"))
 
-        # 複数 fallbacks の定義順評価と、全不成立時の vanished 確認
-        custom_ev = {
-            "id": "evt-custom-fb",
-            "title": "代替順テスト",
+        # 2) 外交介入で今川・織田の war を除去し alliance を結んだ場合は野戦代替形にならず vanished
+        eng_peace = Engine(copy.deepcopy(STATE), copy.deepcopy(EVENTS))
+        eng_peace.intervene(
+            {"type": "relation_remove", "between": ["imagawa", "oda"], "kind": "war"},
+            at=(1560, 5),
+        )
+        eng_peace.intervene(
+            {"type": "relation_add", "between": ["imagawa", "oda"], "kind": "alliance"},
+            at=(1560, 5),
+        )
+        c_peace = eng_peace.run()
+        okehazama_peace = [e for e in c_peace
+                           if e["kind"] == "event" and e["event_id"] == "evt-1560-okehazama"][0]
+        self.assertEqual(okehazama_peace["outcome"], "vanished")
+        self.assertFalse(eng_peace.state["flags"].get("okehazama_alt_field_battle", False))
+
+        # 3) 複数 fallbacks が両方成立する場合、定義順の1件目が選ばれる
+        both_ok_ev = {
+            "id": "evt-custom-fb-order",
+            "title": "代替定義順テスト",
             "order": 1,
             "date": {"year": 1560, "month": 5, "original": "テスト", "precision": "month"},
             "layer": "L3",
@@ -173,15 +264,15 @@ class TestS1(unittest.TestCase):
             "effects": [],
             "fallbacks": [
                 {
-                    "id": "fb-1-impossible",
-                    "title": "不成立の代替1",
-                    "preconditions": [{"type": "flag", "flag": "also_missing", "value": True, "hard": True}],
-                    "effects": [],
+                    "id": "fb-1-first",
+                    "title": "成立する代替1",
+                    "preconditions": [{"type": "alive", "person": "oda-nobunaga", "hard": True}],
+                    "effects": [{"type": "flag", "flag": "fb1_ran", "value": True}],
                     "fiction_note": "テスト用代替1",
                     "fiction_level": "low",
                 },
                 {
-                    "id": "fb-2-ok",
+                    "id": "fb-2-second",
                     "title": "成立する代替2",
                     "preconditions": [{"type": "alive", "person": "oda-nobunaga", "hard": True}],
                     "effects": [{"type": "flag", "flag": "fb2_ran", "value": True}],
@@ -190,14 +281,52 @@ class TestS1(unittest.TestCase):
                 },
             ],
         }
-        eng2 = Engine(copy.deepcopy(STATE), [custom_ev])
+        eng2 = Engine(copy.deepcopy(STATE), [both_ok_ev])
         c2 = eng2.run((1560, 5), (1560, 5))
         self.assertEqual(c2[0]["outcome"], "fallback")
-        self.assertEqual(c2[0]["fallback_id"], "fb-2-ok")
-        self.assertTrue(eng2.state["flags"].get("fb2_ran"))
+        self.assertEqual(c2[0]["fallback_id"], "fb-1-first")
+        self.assertTrue(eng2.state["flags"].get("fb1_ran"))
+        self.assertFalse(eng2.state["flags"].get("fb2_ran", False))
+
+        # 4) 全 fallbacks が不成立なら vanished になる
+        all_fail_ev = {
+            "id": "evt-custom-fb-all-fail",
+            "title": "代替全不成立テスト",
+            "order": 1,
+            "date": {"year": 1560, "month": 5, "original": "テスト", "precision": "month"},
+            "layer": "L3",
+            "preconditions": [{"type": "flag", "flag": "missing_main", "value": True, "hard": True}],
+            "effects": [],
+            "fallbacks": [
+                {
+                    "id": "fb-fail-1",
+                    "title": "不成立1",
+                    "preconditions": [{"type": "flag", "flag": "missing_1", "value": True, "hard": True}],
+                    "effects": [],
+                    "fiction_note": "テスト用不成立1",
+                    "fiction_level": "low",
+                },
+                {
+                    "id": "fb-fail-2",
+                    "title": "不成立2",
+                    "preconditions": [{"type": "flag", "flag": "missing_2", "value": True, "hard": True}],
+                    "effects": [],
+                    "fiction_note": "テスト用不成立2",
+                    "fiction_level": "medium",
+                },
+            ],
+        }
+        eng3 = Engine(copy.deepcopy(STATE), [all_fail_ev])
+        c3 = eng3.run((1560, 5), (1560, 5))
+        self.assertEqual(c3[0]["outcome"], "vanished")
 
     def test_t10_generic_events_never_block_history_and_enforce_isolation(self):
-        # 1) 複数の rng_seed で無介入実行しても、全史実イベントが史実どおり発火する
+        # 1) 複数の rng_seed で無介入実行しても、史実発火順および史実状態がテンプレートなしと完全一致する
+        eng_base = Engine(copy.deepcopy(STATE), copy.deepcopy(EVENTS),
+                          world_seed=0, amplitude=0, generic_templates=None)
+        eng_base.run()
+
+        historical_state_keys = ("persons", "factions", "regions", "relations", "flags")
         total_generics = 0
         for rseed in range(5):
             eng = Engine(copy.deepcopy(STATE), copy.deepcopy(EVENTS),
@@ -208,28 +337,63 @@ class TestS1(unittest.TestCase):
             fired = [e["event_id"] for e in chronicle
                      if e["kind"] == "event" and e.get("outcome") == "fired"]
             self.assertEqual(fired, EXPECTED_ORDER)
+            for key in historical_state_keys:
+                self.assertEqual(eng.state[key], eng_base.state[key],
+                                 f"generic events mutated historical state '{key}' (rng_seed={rseed})")
             generics = [e for e in chronicle if e["kind"] == "generic"]
             total_generics += len(generics)
         self.assertGreater(total_generics, 0)
 
-        # 2) 隔離規則の強制: 史実状態（persons/factions/regions/relations/flags）を書き換える
-        #    effect を持つ汎用テンプレートは IsolationError を送出する
-        bad_templates = [
-            {
-                "id": "gen-illegal",
+        # 2) apply_effect が受け付ける全 type を apply_generic_effect / Engine に渡しても IsolationError
+        all_historical_effects = [
+            {"type": "death", "person": "oda-nobunaga"},
+            {"type": "succession", "faction": "oda", "new_head": "oda-nobunaga"},
+            {"type": "control", "region": "owari", "faction": "imagawa"},
+            {"type": "flag", "flag": "illegal_flag", "value": True},
+            {"type": "morale", "faction": "oda", "delta": 10},
+            {"type": "relation_remove", "between": ["imagawa", "oda"], "kind": "war"},
+            {"type": "relation_add", "between": ["imagawa", "oda"], "kind": "alliance"},
+            {"type": "quantity_set", "key": "oda.strength", "value": 999.0},
+            {"type": "quantity_delta", "key": "oda.strength", "delta": 50.0},
+        ]
+        for eff in all_historical_effects:
+            st_check = copy.deepcopy(STATE)
+            with self.assertRaises(IsolationError, msg=f"apply_generic_effect allowed {eff['type']}"):
+                apply_generic_effect(st_check, eff)
+            bad_tpl = [{
+                "id": f"gen-illegal-{eff['type']}",
                 "type": "illegal",
                 "title_template": "不正イベント",
                 "conditions": [{"type": "relation", "kind": "war"}],
-                "effects": [{"type": "death", "person": "oda-nobunaga"}],
+                "effects": [
+                    {"type": "generic_flag", "flag": "should_not_apply", "value": True},
+                    eff,
+                ],
                 "fiction_note": "隔離違反テスト",
                 "fiction_level": "high",
-            }
-        ]
-        eng_bad = Engine(copy.deepcopy(STATE), copy.deepcopy(EVENTS),
-                         generic_templates=bad_templates, rng_seed=0)
-        eng_bad.intervene({"type": "death", "person": "imagawa-yoshimoto"}, at=(1560, 5))
-        with self.assertRaises(IsolationError):
-            eng_bad.run()
+            }]
+            with self.assertRaises(IsolationError, msg=f"Engine.__init__ allowed {eff['type']}"):
+                Engine(copy.deepcopy(STATE), copy.deepcopy(EVENTS), generic_templates=bad_tpl)
+
+        # 3) world_seed と rng_seed の分離: 振幅ありでも rng_seed を変えて史実側 outcome が不変、
+        #    かつ汎用イベント列は rng_seed に応じて変化しうる
+        eng_amp_base = Engine(copy.deepcopy(STATE), copy.deepcopy(EVENTS),
+                              world_seed=7, amplitude=500, generic_templates=None)
+        c_amp_base = eng_amp_base.run()
+        base_outcomes = [(e["event_id"], e["outcome"]) for e in c_amp_base if e["kind"] == "event"]
+        generic_traces = set()
+        for rseed in range(10):
+            eng_amp = Engine(copy.deepcopy(STATE), copy.deepcopy(EVENTS),
+                             world_seed=7, amplitude=500,
+                             generic_templates=copy.deepcopy(TEMPLATES),
+                             rng_seed=rseed)
+            c_amp = eng_amp.run()
+            outcomes = [(e["event_id"], e["outcome"]) for e in c_amp if e["kind"] == "event"]
+            self.assertEqual(outcomes, base_outcomes)
+            trace = tuple((e["month_index"], e["template_id"], tuple(e["actors"]), e["region"])
+                          for e in c_amp if e["kind"] == "generic")
+            generic_traces.add(trace)
+        self.assertGreater(len(generic_traces), 1, "generic generation did not vary with rng_seed")
 
     def test_t11_generic_event_generated_in_vanished_branch_with_context(self):
         # テンプレートは最低3種（小競り合い／一揆／調略）かつ創作注記を持つ
