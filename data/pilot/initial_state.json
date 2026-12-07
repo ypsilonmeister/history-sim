@@ -52,6 +52,7 @@
     "hibino-kiyozane": {
       "alive": true,
       "faction": "saito",
+      "name": "日比野清実",
       "role": "retainer",
       "stats": {
         "ambition": 30,
@@ -66,6 +67,7 @@
     "imagawa-ujizane": {
       "alive": true,
       "faction": "imagawa",
+      "name": "今川氏真",
       "role": "head",
       "stats": {
         "ambition": 40,
@@ -80,6 +82,7 @@
     "imagawa-yoshimoto": {
       "alive": true,
       "faction": "imagawa",
+      "name": "今川義元",
       "role": "de_facto_leader",
       "stats": {
         "ambition": 85,
@@ -109,6 +112,7 @@
     "matsudaira-motoyasu": {
       "alive": true,
       "faction": "matsudaira",
+      "name": "松平元康",
       "role": "head",
       "stats": {
         "ambition": 80,
@@ -138,6 +142,7 @@
     "nagai-michiyasu": {
       "alive": true,
       "faction": "saito",
+      "name": "長井衛安",
       "role": "retainer",
       "stats": {
         "ambition": 30,
@@ -152,6 +157,7 @@
     "oda-hidetoshi": {
       "alive": true,
       "faction": "oda",
+      "name": "織田秀敏",
       "role": "retainer",
       "stats": {
         "ambition": 25,
@@ -166,6 +172,7 @@
     "oda-nobunaga": {
       "alive": true,
       "faction": "oda",
+      "name": "織田信長",
       "role": "head",
       "stats": {
         "ambition": 98,
@@ -195,6 +202,7 @@
     "saito-tatsuoki": {
       "alive": true,
       "faction": "saito",
+      "name": "斎藤龍興",
       "role": "heir",
       "stats": {
         "ambition": 45,
@@ -209,6 +217,7 @@
     "saito-yoshitatsu": {
       "alive": true,
       "faction": "saito",
+      "name": "斎藤義龍",
       "role": "head",
       "stats": {
         "ambition": 85,
@@ -223,6 +232,7 @@
     "sakuma-morishige": {
       "alive": true,
       "faction": "oda",
+      "name": "佐久間盛重",
       "role": "retainer",
       "stats": {
         "ambition": 20,
