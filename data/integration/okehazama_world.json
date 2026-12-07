@@ -1,0 +1,344 @@
+{
+  "meta": {
+    "artificial": true,
+    "provisional_note": "E2 統合確認用の仮値。資源・兵力・能力値は史実の推定値ではない。data/pilot/initial_state.json との差異: 今川の当主を義元（後継 氏真）とした（pilot は家督譲渡後の氏真が当主、義元は de_facto_leader）。地域は駿河・三河・尾張・美濃の4つに簡略化し、能力値は桶狭間の条件が起きるよう独自に置いた。"
+  },
+  "period": {
+    "start": [
+      1560,
+      5
+    ],
+    "end": [
+      1562,
+      12
+    ]
+  },
+  "factions": {
+    "imagawa": {
+      "exists": true,
+      "status": "active",
+      "head": "imagawa-yoshimoto",
+      "heir_status": "known",
+      "heirs": [
+        "imagawa-ujizane"
+      ],
+      "house": "imagawa-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "oda": {
+      "exists": true,
+      "status": "active",
+      "head": "oda-nobunaga",
+      "heir_status": "known",
+      "heirs": [
+        "oda-nobutada"
+      ],
+      "house": "oda-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "matsudaira": {
+      "exists": true,
+      "status": "active",
+      "head": "matsudaira-motoyasu",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "matsudaira-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "saito": {
+      "exists": true,
+      "status": "active",
+      "head": "saito-yoshitatsu",
+      "heir_status": "known",
+      "heirs": [
+        "saito-tatsuoki"
+      ],
+      "house": "saito-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    }
+  },
+  "persons": {
+    "imagawa-yoshimoto": {
+      "name": "今川義元",
+      "alive": true,
+      "faction": "imagawa",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 90,
+        "leadership": 40,
+        "valor": 30,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18234
+    },
+    "imagawa-ujizane": {
+      "name": "今川氏真",
+      "alive": true,
+      "faction": "imagawa",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 30,
+        "leadership": 30,
+        "valor": 30,
+        "intellect": 40,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18457
+    },
+    "oda-nobunaga": {
+      "name": "織田信長",
+      "alive": true,
+      "faction": "oda",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 90,
+        "leadership": 95,
+        "valor": 90,
+        "intellect": 90,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18414
+    },
+    "oda-nobutada": {
+      "name": "織田信忠",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18685
+    },
+    "matsudaira-motoyasu": {
+      "name": "松平元康",
+      "alive": true,
+      "faction": "matsudaira",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 60,
+        "leadership": 70,
+        "valor": 70,
+        "intellect": 75,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18517
+    },
+    "saito-yoshitatsu": {
+      "name": "斎藤義龍",
+      "alive": true,
+      "faction": "saito",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 65,
+        "valor": 60,
+        "intellect": 60,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18330
+    },
+    "saito-tatsuoki": {
+      "name": "斎藤龍興",
+      "alive": true,
+      "faction": "saito",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 40,
+        "leadership": 30,
+        "valor": 30,
+        "intellect": 30,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18577
+    }
+  },
+  "regions": {
+    "suruga": {
+      "controller": "imagawa",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "mikawa"
+      ],
+      "terrain": "plain",
+      "population": 9000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 450,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "mikawa": {
+      "controller": "imagawa",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "suruga",
+        "owari"
+      ],
+      "terrain": "plain",
+      "population": 15000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 750,
+      "mobilizable_troops": 750,
+      "supply_stock": 300
+    },
+    "owari": {
+      "controller": "oda",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "mikawa",
+        "mino"
+      ],
+      "terrain": "hill",
+      "population": 9000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 700,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "mino": {
+      "controller": "saito",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "owari"
+      ],
+      "terrain": "hill",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 800,
+      "mobilizable_troops": 100,
+      "supply_stock": 100
+    }
+  },
+  "relations": [
+    {
+      "between": [
+        "imagawa",
+        "oda"
+      ],
+      "kind": "war"
+    },
+    {
+      "between": [
+        "matsudaira",
+        "imagawa"
+      ],
+      "kind": "subordinate"
+    },
+    {
+      "between": [
+        "oda",
+        "saito"
+      ],
+      "kind": "war"
+    }
+  ],
+  "campaigns": {},
+  "flags": {},
+  "lineage": {
+    "parentage": {
+      "imagawa-ujizane": {
+        "father": "imagawa-yoshimoto",
+        "mother": null
+      },
+      "oda-nobutada": {
+        "father": "oda-nobunaga",
+        "mother": null
+      },
+      "saito-tatsuoki": {
+        "father": "saito-yoshitatsu",
+        "mother": null
+      }
+    },
+    "memberships": [
+      {
+        "person": "imagawa-yoshimoto",
+        "house": "imagawa-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "imagawa-ujizane",
+        "house": "imagawa-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "oda-nobunaga",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "oda-nobutada",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "matsudaira-motoyasu",
+        "house": "matsudaira-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "saito-yoshitatsu",
+        "house": "saito-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "saito-tatsuoki",
+        "house": "saito-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      }
+    ],
+    "unions": []
+  },
+  "births": {}
+}
