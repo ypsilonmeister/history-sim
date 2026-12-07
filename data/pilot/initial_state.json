@@ -34,6 +34,21 @@
     ]
   },
   "persons": {
+    "endo-morikazu": {
+      "alive": true,
+      "faction": "saito",
+      "name": "遠藤盛数",
+      "role": "lord",
+      "stats": {
+        "ambition": 72,
+        "intellect": 62,
+        "leadership": 66,
+        "loyalty": 65,
+        "politics": 57,
+        "valor": 60
+      },
+      "tuning_note": "郡上八幡城主。斎藤方"
+    },
     "hibino-kiyozane": {
       "alive": true,
       "faction": "saito",
@@ -49,10 +64,40 @@
       "faction": "imagawa",
       "role": "de_facto_leader"
     },
+    "kamehime": {
+      "alive": true,
+      "faction": "matsudaira",
+      "name": "亀姫",
+      "role": "daughter",
+      "stats": {
+        "ambition": 20,
+        "intellect": 40,
+        "leadership": 20,
+        "loyalty": 80,
+        "politics": 35,
+        "valor": 5
+      },
+      "tuning_note": "元康の長女。駿府に人質として在留"
+    },
     "matsudaira-motoyasu": {
       "alive": true,
       "faction": "matsudaira",
       "role": "head"
+    },
+    "matsudaira-nobuyasu": {
+      "alive": true,
+      "faction": "matsudaira",
+      "name": "松平信康",
+      "role": "heir",
+      "stats": {
+        "ambition": 40,
+        "intellect": 45,
+        "leadership": 35,
+        "loyalty": 80,
+        "politics": 30,
+        "valor": 40
+      },
+      "tuning_note": "元康の嫡男（竹千代）。駿府に人質として在留"
     },
     "nagai-michiyasu": {
       "alive": true,
@@ -69,6 +114,21 @@
       "faction": "oda",
       "role": "head"
     },
+    "okabe-motonobu": {
+      "alive": true,
+      "faction": "imagawa",
+      "name": "岡部元信",
+      "role": "castellan",
+      "stats": {
+        "ambition": 30,
+        "intellect": 66,
+        "leadership": 72,
+        "loyalty": 90,
+        "politics": 58,
+        "valor": 70
+      },
+      "tuning_note": "鳴海城主"
+    },
     "saito-tatsuoki": {
       "alive": true,
       "faction": "saito",
@@ -83,9 +143,73 @@
       "alive": true,
       "faction": "oda",
       "role": "retainer"
+    },
+    "tsukiyama-dono": {
+      "alive": true,
+      "faction": "matsudaira",
+      "name": "築山殿",
+      "role": "wife",
+      "stats": {
+        "ambition": 55,
+        "intellect": 65,
+        "leadership": 30,
+        "loyalty": 70,
+        "politics": 60,
+        "valor": 10
+      },
+      "tuning_note": "元康の正室。1560年時点で駿府に人質として在留"
+    },
+    "udono-nagateru": {
+      "alive": true,
+      "faction": "imagawa",
+      "name": "鵜殿長照",
+      "role": "castellan",
+      "stats": {
+        "ambition": 35,
+        "intellect": 74,
+        "leadership": 68,
+        "loyalty": 92,
+        "politics": 55,
+        "valor": 62
+      },
+      "tuning_note": "今川への忠誠で知られる。母は義元の妹"
+    },
+    "udono-ujinaga": {
+      "alive": true,
+      "faction": "imagawa",
+      "name": "鵜殿氏長",
+      "role": "heir",
+      "stats": {
+        "ambition": 30,
+        "intellect": 50,
+        "leadership": 40,
+        "loyalty": 70,
+        "politics": 45,
+        "valor": 45
+      },
+      "tuning_note": "長照の子。義元の孫"
+    },
+    "udono-ujitsugu": {
+      "alive": true,
+      "faction": "imagawa",
+      "name": "鵜殿氏次",
+      "role": "heir",
+      "stats": {
+        "ambition": 28,
+        "intellect": 48,
+        "leadership": 38,
+        "loyalty": 70,
+        "politics": 44,
+        "valor": 42
+      },
+      "tuning_note": "長照の子。氏長の弟"
     }
   },
   "regions": {
+    "kaminogo": {
+      "controller": "imagawa",
+      "name": "上之郷城"
+    },
     "marune": {
       "controller": "oda",
       "note": "丸根砦"
@@ -96,6 +220,10 @@
     },
     "mino": {
       "controller": "saito"
+    },
+    "narumi": {
+      "controller": "imagawa",
+      "name": "鳴海城"
     },
     "okazaki": {
       "controller": "imagawa",

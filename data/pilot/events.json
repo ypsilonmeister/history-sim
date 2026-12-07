@@ -527,6 +527,230 @@
         }
       ],
       "fiction_note": "台帳 E8 の「信長撤退後も駐留軍の攻撃が続き、和議と織田方の撤退は翌年2月」に基づく。和議の原文照合は未実施（W-122）"
+    },
+    {
+      "id": "evt-1560-imagawa-withdrawal",
+      "title": "今川方の尾張撤退",
+      "layer": "L2",
+      "order": 42,
+      "date": {
+        "year": 1560,
+        "month": null,
+        "original": "永禄3年（1560）",
+        "precision": "year"
+      },
+      "claims_ref": [
+        "11-1",
+        "11-2",
+        "11-3"
+      ],
+      "preconditions": [
+        {
+          "type": "dead",
+          "basis": "source",
+          "hard": true,
+          "person": "imagawa-yoshimoto"
+        },
+        {
+          "type": "alive",
+          "basis": "source",
+          "hard": false,
+          "person": "okabe-motonobu"
+        }
+      ],
+      "effects": [
+        {
+          "type": "control",
+          "region": "otaka",
+          "faction": "oda"
+        },
+        {
+          "type": "control",
+          "region": "narumi",
+          "faction": "oda"
+        },
+        {
+          "type": "flag",
+          "flag": "imagawa_withdrew_owari",
+          "value": true
+        }
+      ],
+      "fiction_note": "鳴海は交渉の末の撤退と伝わる（台帳11-3）。月は未特定"
+    },
+    {
+      "id": "evt-1562-kiyosu-visit",
+      "title": "元康の清洲訪問（伝承）",
+      "layer": "L3",
+      "order": 75,
+      "date": {
+        "year": 1562,
+        "month": 1,
+        "original": "永禄5年正月15日（伝承）",
+        "precision": "month"
+      },
+      "claims_ref": [
+        "12-1"
+      ],
+      "preconditions": [
+        {
+          "type": "relation",
+          "basis": "source",
+          "hard": true,
+          "between": [
+            "oda",
+            "matsudaira"
+          ],
+          "kind": "peace"
+        },
+        {
+          "type": "alive",
+          "basis": "source",
+          "hard": true,
+          "person": "matsudaira-motoyasu"
+        },
+        {
+          "type": "alive",
+          "basis": "source",
+          "hard": true,
+          "person": "oda-nobunaga"
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "flag": "kiyosu_visit",
+          "value": true
+        }
+      ],
+      "fiction_note": "後世編纂に基づく伝承。必須イベントではない"
+    },
+    {
+      "id": "evt-1562-kaminogo",
+      "title": "上之郷城の陥落",
+      "layer": "L2",
+      "order": 85,
+      "date": {
+        "year": 1562,
+        "month": 2,
+        "original": "永禄5年2月",
+        "precision": "month"
+      },
+      "claims_ref": [
+        "9-1",
+        "9-2"
+      ],
+      "preconditions": [
+        {
+          "type": "alive",
+          "basis": "source",
+          "hard": true,
+          "person": "udono-nagateru"
+        },
+        {
+          "type": "controls",
+          "basis": "source",
+          "hard": true,
+          "region": "kaminogo",
+          "faction": "imagawa"
+        },
+        {
+          "type": "relation",
+          "basis": "inference",
+          "hard": false,
+          "between": [
+            "oda",
+            "matsudaira"
+          ],
+          "kind": "peace"
+        }
+      ],
+      "effects": [
+        {
+          "type": "death",
+          "person": "udono-nagateru"
+        },
+        {
+          "type": "control",
+          "region": "kaminogo",
+          "faction": "matsudaira"
+        },
+        {
+          "type": "flag",
+          "flag": "udono_sons_captured",
+          "value": true
+        }
+      ],
+      "fiction_note": "攻城の担い手の細部は編纂で差があるため前提にしない"
+    },
+    {
+      "id": "evt-1562-hostage-exchange",
+      "title": "人質交換と妻子の帰還",
+      "layer": "L2",
+      "order": 90,
+      "date": {
+        "year": 1562,
+        "month": null,
+        "original": "永禄5年（1562）",
+        "precision": "year"
+      },
+      "claims_ref": [
+        "9-3"
+      ],
+      "preconditions": [
+        {
+          "type": "flag",
+          "basis": "source",
+          "hard": true,
+          "flag": "udono_sons_captured",
+          "value": true
+        },
+        {
+          "type": "alive",
+          "basis": "source",
+          "hard": true,
+          "person": "imagawa-ujizane"
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "flag": "family_returned",
+          "value": true
+        }
+      ],
+      "fiction_note": "交換の申し出がどちらからかは編纂で差がある"
+    },
+    {
+      "id": "evt-1562-morikazu-death",
+      "title": "遠藤盛数の死",
+      "layer": "L3",
+      "order": 95,
+      "date": {
+        "year": 1562,
+        "month": null,
+        "original": "永禄5年（1562）",
+        "precision": "year"
+      },
+      "claims_ref": [
+        "10-1",
+        "10-2",
+        "10-3"
+      ],
+      "preconditions": [
+        {
+          "type": "alive",
+          "basis": "source",
+          "hard": true,
+          "person": "endo-morikazu"
+        }
+      ],
+      "effects": [
+        {
+          "type": "death",
+          "person": "endo-morikazu"
+        }
+      ],
+      "fiction_note": "死因は病没説と討死説が併存（台帳10-2）。判定・前提には使わない"
     }
   ]
 }
