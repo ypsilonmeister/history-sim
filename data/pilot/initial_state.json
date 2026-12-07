@@ -52,17 +52,44 @@
     "hibino-kiyozane": {
       "alive": true,
       "faction": "saito",
-      "role": "retainer"
+      "role": "retainer",
+      "stats": {
+        "ambition": 30,
+        "intellect": 50,
+        "leadership": 60,
+        "loyalty": 85,
+        "politics": 40,
+        "valor": 70
+      },
+      "tuning_note": "能力値は調整値（史実ではない）"
     },
     "imagawa-ujizane": {
       "alive": true,
       "faction": "imagawa",
-      "role": "head"
+      "role": "head",
+      "stats": {
+        "ambition": 40,
+        "intellect": 55,
+        "leadership": 45,
+        "loyalty": 70,
+        "politics": 50,
+        "valor": 35
+      },
+      "tuning_note": "能力値は調整値（史実ではない）"
     },
     "imagawa-yoshimoto": {
       "alive": true,
       "faction": "imagawa",
-      "role": "de_facto_leader"
+      "role": "de_facto_leader",
+      "stats": {
+        "ambition": 85,
+        "intellect": 78,
+        "leadership": 82,
+        "loyalty": 90,
+        "politics": 85,
+        "valor": 65
+      },
+      "tuning_note": "能力値は調整値（史実ではない）"
     },
     "kamehime": {
       "alive": true,
@@ -82,7 +109,16 @@
     "matsudaira-motoyasu": {
       "alive": true,
       "faction": "matsudaira",
-      "role": "head"
+      "role": "head",
+      "stats": {
+        "ambition": 80,
+        "intellect": 88,
+        "leadership": 85,
+        "loyalty": 85,
+        "politics": 90,
+        "valor": 72
+      },
+      "tuning_note": "能力値は調整値（史実ではない）"
     },
     "matsudaira-nobuyasu": {
       "alive": true,
@@ -102,17 +138,44 @@
     "nagai-michiyasu": {
       "alive": true,
       "faction": "saito",
-      "role": "retainer"
+      "role": "retainer",
+      "stats": {
+        "ambition": 30,
+        "intellect": 48,
+        "leadership": 58,
+        "loyalty": 85,
+        "politics": 42,
+        "valor": 66
+      },
+      "tuning_note": "能力値は調整値（史実ではない）"
     },
     "oda-hidetoshi": {
       "alive": true,
       "faction": "oda",
-      "role": "retainer"
+      "role": "retainer",
+      "stats": {
+        "ambition": 25,
+        "intellect": 40,
+        "leadership": 55,
+        "loyalty": 90,
+        "politics": 30,
+        "valor": 65
+      },
+      "tuning_note": "能力値は調整値（史実ではない）"
     },
     "oda-nobunaga": {
       "alive": true,
       "faction": "oda",
-      "role": "head"
+      "role": "head",
+      "stats": {
+        "ambition": 98,
+        "intellect": 95,
+        "leadership": 92,
+        "loyalty": 90,
+        "politics": 88,
+        "valor": 78
+      },
+      "tuning_note": "能力値は調整値（史実ではない）"
     },
     "okabe-motonobu": {
       "alive": true,
@@ -132,17 +195,44 @@
     "saito-tatsuoki": {
       "alive": true,
       "faction": "saito",
-      "role": "heir"
+      "role": "heir",
+      "stats": {
+        "ambition": 45,
+        "intellect": 45,
+        "leadership": 40,
+        "loyalty": 60,
+        "politics": 35,
+        "valor": 38
+      },
+      "tuning_note": "能力値は調整値（史実ではない）"
     },
     "saito-yoshitatsu": {
       "alive": true,
       "faction": "saito",
-      "role": "head"
+      "role": "head",
+      "stats": {
+        "ambition": 85,
+        "intellect": 72,
+        "leadership": 78,
+        "loyalty": 80,
+        "politics": 60,
+        "valor": 75
+      },
+      "tuning_note": "能力値は調整値（史実ではない）"
     },
     "sakuma-morishige": {
       "alive": true,
       "faction": "oda",
-      "role": "retainer"
+      "role": "retainer",
+      "stats": {
+        "ambition": 20,
+        "intellect": 45,
+        "leadership": 62,
+        "loyalty": 95,
+        "politics": 30,
+        "valor": 78
+      },
+      "tuning_note": "能力値は調整値（史実ではない）"
     },
     "tsukiyama-dono": {
       "alive": true,

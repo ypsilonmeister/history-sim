@@ -112,9 +112,18 @@
           "value": true,
           "basis": "inference",
           "hard": false
+        },
+        {
+          "type": "stat",
+          "basis": "model",
+          "hard": false,
+          "person": "sakuma-morishige",
+          "stat": "leadership",
+          "gte": 60
         }
       ],
-      "title": "丸根・鷲津両砦の陥落"
+      "title": "丸根・鷲津両砦の陥落",
+      "fiction_note": "能力値の factor 前提（モデル仮説）を追加: 能力値を下げると factor 不成立となり、揺らぎがある場合に反転しやすくなる"
     },
     {
       "claims_ref": [
@@ -239,9 +248,18 @@
           "type": "relation",
           "basis": "source",
           "hard": true
+        },
+        {
+          "type": "stat",
+          "basis": "model",
+          "hard": false,
+          "person": "oda-nobunaga",
+          "stat": "intellect",
+          "gte": 75
         }
       ],
-      "title": "桶狭間の戦い"
+      "title": "桶狭間の戦い",
+      "fiction_note": "能力値の factor 前提（モデル仮説）を追加: 能力値を下げると factor 不成立となり、揺らぎがある場合に反転しやすくなる"
     },
     {
       "claims_ref": [
@@ -436,10 +454,18 @@
           "type": "relation",
           "basis": "source",
           "hard": true
+        },
+        {
+          "type": "stat",
+          "basis": "model",
+          "hard": false,
+          "person": "oda-nobunaga",
+          "stat": "leadership",
+          "gte": 70
         }
       ],
       "title": "森部の戦い",
-      "fiction_note": "W-122（なぎ敵対的チェック）で判明: 『信長公記』首巻では13日が侵攻開始、交戦と長井・日比野の討死は14日。当初の13日発火は誤りとして訂正"
+      "fiction_note": "W-122（なぎ敵対的チェック）で判明: 『信長公記』首巻では13日が侵攻開始、交戦と長井・日比野の討死は14日。当初の13日発火は誤りとして訂正 能力値の factor 前提（モデル仮説）を追加: 能力値を下げると factor 不成立となり、揺らぎがある場合に反転しやすくなる"
     },
     {
       "id": "evt-1561-hostage-killing",

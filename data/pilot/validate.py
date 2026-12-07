@@ -26,6 +26,8 @@ def check(state, cond):
         return state["factions"][cond["faction"]]["exists"] is True
     if t == "flag":
         return state["flags"].get(cond["flag"], False) == cond["value"]
+    if t == "stat":
+        return state["persons"][cond["person"]].get("stats", {}).get(cond["stat"], 0) >= cond["gte"]
     if t == "relation":
         return any(
             set(r["between"]) == set(cond["between"]) and r["kind"] == cond["kind"]
