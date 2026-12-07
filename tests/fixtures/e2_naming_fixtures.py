@@ -84,6 +84,17 @@ def with_twin(unique=True, drop=(), only_twin=False):
     return build_registry(data)
 
 
+def with_twin_params(**params):
+    """写し側の述語 params だけを差し替えたレジストリ（交差一致の検証用）。"""
+    data = registry_data()
+    twin = copy.deepcopy(data["patterns"][0])
+    twin.update(pattern_id=TWIN, display_name="検証用の写し")
+    for predicate in twin["predicates"]:
+        predicate["params"] = {**predicate["params"], **params.get(predicate["id"], {})}
+    data["patterns"].append(twin)
+    return build_registry(data)
+
+
 def case(case_id, incidents, expected, world_ref=None, registry=None):
     return {"id": case_id, "incidents": incidents, "world": world() if world_ref is None else world_ref,
             "registry": registry, "expected": expected}
@@ -191,6 +202,23 @@ def _cases():
     yield case("F15d-disjoint", [battle(), death(), battle("b2"), death("d2", "b2")],
                {_key(pattern=TWIN): EXACT_OK, _key("b2", TWIN): EXACT_OK},
                world("b1", "b2"), with_twin(unique=False, only_twin=True))
+
+    # 2パターン×2候補: 弱い交差一致が、直接は競合しない照合どうしを橋渡しする
+    yield case("F15e-bridged-exact",
+               [battle(), death(), battle("b2", outcome="stalemate"), death("d2", "b2")],
+               {_key(): EXACT_OK, _key("b2"): SUPERSEDED,
+                _key(pattern=TWIN): SUPERSEDED, _key("b2", TWIN): EXACT_OK},
+               world("b1", "b2"),
+               with_twin_params(p_battle_outcome={"equals": "stalemate"}))
+    yield case("F15e-bridged-partial",
+               [battle(), death(), battle("b2", month=18710, region="mino_north", outcome="stalemate")],
+               {_key(): EXACT_OK, _key("b2"): NO,
+                _key(pattern=TWIN): SUPERSEDED, _key("b2", TWIN): PARTIAL_OK},
+               world("b1", "b2"),
+               with_twin_params(
+                   p_battle_outcome={"equals": "stalemate"},
+                   p_time_window={"start_month_index": 18700, "end_month_index": 18726},
+                   p_location={"exact_regions": ["mino_north"], "allow_neighbor_hops": 0}))
 
     yield case("F16", [battle(attacker="saito", generated_name="桶狭間の戦い")], one(NO))
 

@@ -63,36 +63,56 @@ def _rank(match):
     return (1 if match.status == EXACT else 0, match.match_confidence)
 
 
-def _components(eligible, unique_ids):
-    """候補の重複、または一意パターンの同一性で結ばれた連結成分。"""
-    def linked(a, b):
-        return (bool(set(a.candidate_incident_ids) & set(b.candidate_incident_ids))
-                or (a.pattern_id == b.pattern_id and a.pattern_id in unique_ids))
+def _linked(a, b, unique_ids):
+    """直接の競合: 候補が重なる、または一意パターンが同じ。"""
+    return (bool(set(a.candidate_incident_ids) & set(b.candidate_incident_ids))
+            or (a.pattern_id == b.pattern_id and a.pattern_id in unique_ids))
 
-    remaining = list(eligible)
+
+def _components(matches, unique_ids):
+    """直接の競合で結ばれた連結成分。"""
+    remaining = list(matches)
     while remaining:
         group = [remaining.pop(0)]
         for member in group:  # group は走査中に伸びる
-            near = [m for m in remaining if linked(member, m)]
+            near = [m for m in remaining if _linked(member, m, unique_ids)]
             group += near
             remaining = [m for m in remaining if m not in near]
-        yield sorted(group, key=lambda m: m.match_id)
+        yield group
+
+
+def _decide(eligible, unique_ids):
+    """順位の高い層から確定し、(同順位の勝者群, それに直接阻まれた照合) の組を返す。
+
+    上位の確定済み照合と直接競合するものは敗者になる。敗者は下位を阻まないため、
+    弱い照合を介してつながるだけの照合どうしは互いに影響しない。
+    """
+    decided = []
+    for rank in sorted({_rank(m) for m in eligible}, reverse=True):
+        free = []
+        for m in (m for m in eligible if _rank(m) == rank):
+            blockers = [losers for heads, losers in decided
+                        if any(_linked(m, head, unique_ids) for head in heads)]
+            for losers in blockers:
+                losers.append(m)
+            if not blockers:
+                free.append(m)
+        decided += [(heads, []) for heads in _components(free, unique_ids)]
+    return decided
 
 
 def _resolve(matches, unique_ids):
-    """競合グループごとに resolution_state を確定し、競合記録を返す。"""
+    """resolution_state を確定し、勝者群ごとの競合記録を返す。"""
     eligible = [m for m in matches if m.status in (EXACT, PARTIAL)]
     states, conflicts = {}, []
-    for group in _components(eligible, unique_ids):
+    for winners, losers in _decide(eligible, unique_ids):
+        group = sorted(winners + losers, key=lambda m: m.match_id)
         if len(group) == 1:
             continue
-        best = max(_rank(m) for m in group)
-        winners = [m for m in group if _rank(m) == best]
-        for m in group:
-            if _rank(m) != best:
-                states[m.match_id] = "superseded"
-            else:
-                states[m.match_id] = "accepted" if len(winners) == 1 else "contested"
+        for m in winners:
+            states[m.match_id] = "accepted" if len(winners) == 1 else "contested"
+        for m in losers:
+            states[m.match_id] = "superseded"
         pattern_ids = tuple(sorted({m.pattern_id for m in group}))
         if {m.status for m in group} == {EXACT, PARTIAL}:
             conflict_type = "exact_vs_partial"
@@ -102,11 +122,11 @@ def _resolve(matches, unique_ids):
             conflict_type = "multi_candidate_same_pattern"
         if len(winners) > 1:
             policy = "defer_on_tie"
-            reason = f"{len(winners)} matches tie at rank {best}; left contested"
+            reason = f"{len(winners)} matches tie at rank {_rank(winners[0])}; left contested"
         else:
             policy = ("exact_beats_partial" if conflict_type == "exact_vs_partial"
                       else "higher_match_confidence")
-            reason = f"{winners[0].match_id} is the only match at rank {best}"
+            reason = f"{winners[0].match_id} outranks the matches in direct conflict with it"
         match_ids = tuple(m.match_id for m in group)
         conflicts.append(ConflictRecord(
             conflict_id="conflict::" + "|".join(match_ids),

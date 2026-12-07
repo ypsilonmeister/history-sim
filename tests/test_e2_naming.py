@@ -74,7 +74,7 @@ class T07Classification(unittest.TestCase):
         ids = {c["id"].split("-")[0] for c in CASES}
         expected = {f"F{n:02d}" for n in range(1, 17)} - {"F15"}
         expected |= {"F04b", "F09b", "F11b", "F11c", "F11d", "F12b", "F12c", "F14b", "F14c",
-                     "F15a", "F15b", "F15c", "F15d"}
+                     "F15a", "F15b", "F15c", "F15d", "F15e"}
         self.assertEqual(ids, expected)
 
     def test_exact_keeps_confidences_and_ids_separate(self):
@@ -155,6 +155,33 @@ class T07Classification(unittest.TestCase):
         self.assertEqual([m.match_confidence for m in run_case(BY_ID["F15d-three"]).matches],
                          [0.9, 0.9, 0.8])
         self.assertEqual(run_case(BY_ID["F15d-disjoint"]).conflicts, ())
+
+    def test_weaker_cross_match_does_not_bridge_independent_matches(self):
+        b1, b2, b1_twin, b2_twin = ("b1", OKE), ("b2", OKE), ("b1", TWIN), ("b2", TWIN)
+        exact = ("exact_vs_partial", "exact_beats_partial")
+        gap = ("multi_candidate_same_pattern", "higher_match_confidence")
+        expected = {
+            # case: (注釈されるインシデント, {勝者: (種類と方針, 直接の敗者)})
+            "F15e-bridged-exact": (
+                {"b1", "d1", "b2", "d2"},
+                {b1: (exact, [b2, b1_twin]), b2_twin: (exact, [b2, b1_twin])}),
+            "F15e-bridged-partial": (
+                {"b1", "d1", "b2"},
+                {b1: (exact, [b1_twin]), b2_twin: (gap, [b1_twin])}),
+        }
+        for case_id, (annotated, records) in expected.items():
+            with self.subTest(case=case_id):
+                report = run_case(BY_ID[case_id])
+
+                def match_id(key):
+                    return find(report, *key).match_id
+
+                self.assertEqual(set(report.incident_annotations), annotated)
+                self.assertEqual(
+                    {c.winner_match_id: ((c.conflict_type, c.resolution_policy), set(c.match_ids))
+                     for c in report.conflicts},
+                    {match_id(w): (kind, {match_id(k) for k in [w, *losers]})
+                     for w, (kind, losers) in records.items()})
 
     def test_result_does_not_depend_on_input_order(self):
         for c in CASES:
