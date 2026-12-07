@@ -227,7 +227,7 @@ describe('能力値編集と影響プレビュー', () => {
 
   it('S0 が参照する能力は3件', () => {
     expect(STAT_REFS.map((r) => `${r.person}.${r.stat}>=${r.gte}`)).toEqual([
-      'sakuma-morishige.leadership>=60', 'oda-nobunaga.intellect>=75', 'oda-nobunaga.leadership>=70',
+      'matsudaira-motoyasu.leadership>=65', 'oda-nobunaga.intellect>=75', 'oda-nobunaga.leadership>=70',
     ]);
   });
 
@@ -244,11 +244,15 @@ describe('能力値編集と影響プレビュー', () => {
     expect(p.crossings[0].message).toContain('結果が変化する見込み');
   });
 
-  it('振幅300 seed0 で佐久間の統率を下げると丸根・鷲津が反転する', () => {
+  it('振幅300 seed0 で攻め手（元康）の統率を下げると丸根・鷲津が反転し、守備側（佐久間）を下げても変わらない', () => {
     const base = runSimulation(cfg({ amplitude: 300 }));
-    const next = runSimulation(cfg({ amplitude: 300, statOverrides: { 'sakuma-morishige': { leadership: 50 } } }));
-    expect(diffRuns(base, next).events).toContainEqual(
+    const attackerWeak = runSimulation(cfg({ amplitude: 300, statOverrides: { 'matsudaira-motoyasu': { leadership: 30 } } }));
+    expect(diffRuns(base, attackerWeak).events).toContainEqual(
       expect.objectContaining({ eventId: 'evt-1560-marune-washizu', from: 'fired', to: 'reversed' }),
+    );
+    const defenderWeak = runSimulation(cfg({ amplitude: 300, statOverrides: { 'sakuma-morishige': { leadership: 30 } } }));
+    expect(diffRuns(base, defenderWeak).events).not.toContainEqual(
+      expect.objectContaining({ eventId: 'evt-1560-marune-washizu' }),
     );
   });
 });
