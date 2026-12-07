@@ -183,15 +183,15 @@ def validate_resources(doc, region_ids, ledger_text) -> list[str]:
                     errors.append(f"{prefix}: checked_on が不正な日付です（{checked_on}）")
 
             sclass = src.get("source_class")
-            if sclass not in SOURCE_CLASSES:
+            if not isinstance(sclass, str) or sclass not in SOURCE_CLASSES:
                 errors.append(f"{prefix}: source_class が不正です（{sclass!r}）")
 
             sev = src.get("evidence_type")
-            if sev not in SOURCE_EVIDENCE_TYPES:
+            if not isinstance(sev, str) or sev not in SOURCE_EVIDENCE_TYPES:
                 errors.append(f"{prefix}: evidence_type が不正です（{sev!r}）")
 
             access = src.get("access")
-            if access not in ACCESS_VALUES:
+            if not isinstance(access, str) or access not in ACCESS_VALUES:
                 errors.append(f"{prefix}: access は 'viewed' または 'cited_only' が必要（実際: {access!r}）")
 
             if access == "cited_only" and sev != "unverified":
@@ -234,7 +234,7 @@ def validate_resources(doc, region_ids, ledger_text) -> list[str]:
             seen_regions.add(rid)
 
             gran = reg.get("granularity")
-            if gran not in GRANULARITIES:
+            if not isinstance(gran, str) or gran not in GRANULARITIES:
                 errors.append(f"{rprefix}: granularity が不正です（{gran!r}）")
                 continue
 
@@ -384,7 +384,7 @@ def validate_resources(doc, region_ids, ledger_text) -> list[str]:
 
                     # status 別の許容表（4-4）と searched（4-3 / 検査7）
                     status = rec.get("status")
-                    if "status" in rec and status not in STATUS_VALUES:
+                    if "status" in rec and (not isinstance(status, str) or status not in STATUS_VALUES):
                         errors.append(f"{rec_label}: status が不正です（{status!r}）")
                         continue
 
@@ -397,16 +397,16 @@ def validate_resources(doc, region_ids, ledger_text) -> list[str]:
                     dy = rec.get("data_year")
                     mc = rec.get("method_category")
 
-                    if "evidence_type" in rec and ev_type not in RECORD_EVIDENCE_TYPES:
+                    if "evidence_type" in rec and (not isinstance(ev_type, str) or ev_type not in RECORD_EVIDENCE_TYPES):
                         errors.append(f"{rec_label}: evidence_type が不正です（{ev_type!r}）")
-                    if "confidence" in rec and conf is not None and conf not in CONFIDENCE_VALUES:
+                    if "confidence" in rec and conf is not None and (not isinstance(conf, str) or conf not in CONFIDENCE_VALUES):
                         errors.append(f"{rec_label}: confidence が不正です（{conf!r}）")
                     if ev_type == "unverified" and conf == "confirmed":
                         errors.append(f"{rec_label}: evidence_type='unverified' に confidence='confirmed' は不可")
 
                     # method_category の指標適合
                     if mc is not None:
-                        if mc not in METHOD_CATEGORY_METRICS:
+                        if not isinstance(mc, str) or mc not in METHOD_CATEGORY_METRICS:
                             errors.append(f"{rec_label}: method_category が不正です（{mc!r}）")
                         elif mname not in METHOD_CATEGORY_METRICS[mc]:
                             errors.append(
@@ -427,9 +427,9 @@ def validate_resources(doc, region_ids, ledger_text) -> list[str]:
                             errors.append(f"{rec_label}: searched は status='unknown' だけが持てます")
 
                     if status == "attested":
-                        if "evidence_type" in rec and ev_type not in SOURCE_EVIDENCE_TYPES:
+                        if "evidence_type" in rec and (not isinstance(ev_type, str) or ev_type not in SOURCE_EVIDENCE_TYPES):
                             errors.append(f"{rec_label}: attested に evidence_type='{ev_type}' は不可")
-                        if "confidence" in rec and conf not in CONFIDENCE_VALUES:
+                        if "confidence" in rec and (not isinstance(conf, str) or conf not in CONFIDENCE_VALUES):
                             errors.append(f"{rec_label}: attested は confidence が必須（confirmed/probable/tradition）")
                         if "range" in rec:
                             _validate_range_obj(rng, False, f"{rec_label}.range", errors)
@@ -448,9 +448,9 @@ def validate_resources(doc, region_ids, ledger_text) -> list[str]:
                             errors.append(f"{rec_label}: attested の retroactive は false である必要があります")
 
                     elif status == "estimated":
-                        if "evidence_type" in rec and ev_type not in SOURCE_EVIDENCE_TYPES:
+                        if "evidence_type" in rec and (not isinstance(ev_type, str) or ev_type not in SOURCE_EVIDENCE_TYPES):
                             errors.append(f"{rec_label}: estimated に evidence_type='{ev_type}' は不可")
-                        if "confidence" in rec and conf not in {"probable", "tradition"}:
+                        if "confidence" in rec and (not isinstance(conf, str) or conf not in {"probable", "tradition"}):
                             errors.append(f"{rec_label}: estimated の confidence は probable または tradition のみ許可（confirmed/null 不可）")
                         if "range" in rec:
                             _validate_range_obj(rng, True, f"{rec_label}.range", errors)
@@ -458,7 +458,7 @@ def validate_resources(doc, region_ids, ledger_text) -> list[str]:
                             errors.append(f"{rec_label}: estimated は source_ids が 1 件以上必要")
                         if "data_year" in rec and not _is_int(dy):
                             errors.append(f"{rec_label}: estimated の data_year は整数が必要")
-                        if "method_category" in rec and (mc in {None, "source_value", "model_assumption"}):
+                        if "method_category" in rec and (mc is None or (isinstance(mc, str) and mc in {"source_value", "model_assumption"})):
                             errors.append(f"{rec_label}: estimated に method_category={mc!r} は不可")
 
                     elif status == "provisional":
@@ -470,7 +470,7 @@ def validate_resources(doc, region_ids, ledger_text) -> list[str]:
                             _validate_range_obj(rng, True, f"{rec_label}.range", errors)
                         if "data_year" in rec and dy is not None and not _is_int(dy):
                             errors.append(f"{rec_label}: provisional の data_year は整数または null が必要")
-                        if "method_category" in rec and (mc in {None, "source_value", "published_estimate"}):
+                        if "method_category" in rec and (mc is None or (isinstance(mc, str) and mc in {"source_value", "published_estimate"})):
                             errors.append(f"{rec_label}: provisional に method_category={mc!r} は不可")
 
                     elif status == "unknown":
@@ -596,11 +596,15 @@ def validate_resources(doc, region_ids, ledger_text) -> list[str]:
                 errors.append(
                     f"{cid}: 派生元に evidence_type='unverified' があるため、estimated の evidence_type も 'unverified' にする必要があります"
                 )
-        elif status in {"attested", "estimated"} and valid_sids:
-            src_ev_types = {source_map[s].get("evidence_type") for s in valid_sids}
-            if ev_type not in src_ev_types:
+        elif isinstance(status, str) and status in {"attested", "estimated"} and valid_sids:
+            src_ev_types = {
+                source_map[s].get("evidence_type")
+                for s in valid_sids
+                if isinstance(source_map[s].get("evidence_type"), str)
+            }
+            if not isinstance(ev_type, str) or ev_type not in src_ev_types:
                 errors.append(
-                    f"{cid}: evidence_type='{ev_type}' が source_ids の出典 evidence_type ({sorted(x for x in src_ev_types if x)}) と一致しません"
+                    f"{cid}: evidence_type='{ev_type}' が source_ids の出典 evidence_type ({sorted(src_ev_types)}) と一致しません"
                 )
 
         # data_year 下限（元の非 null data_year の最大値以上）

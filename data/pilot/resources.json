@@ -6,7 +6,68 @@
     "year": 1560,
     "month": 5
   },
-  "sources": [],
+  "sources": [
+    {
+      "id": "RS-1",
+      "title": "慶長三年国別石高（Web サイト「史料部屋」織豊期ページ）",
+      "author_or_editor": "Gohshi（Web サイト「史料部屋」運営者）",
+      "publication": "Web 公開表（典拠記載: 国立公文書館デジタルアーカイブ『日本国総目録【日本國六拾余州御検地御蔵納金銀納高目録】』）",
+      "url": "https://shiryobeya.com/shokuho/keicho3kokudaka.html",
+      "locator": "一覧表 No.23（三河国）・No.24（尾張国）・No.25（美濃国）",
+      "source_class": "secondary",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-08",
+      "access": "viewed"
+    },
+    {
+      "id": "RS-2",
+      "title": "国別人口・石高推移表",
+      "author_or_editor": "サイト運営者（転記元記載: 藤井譲治作成・小学館『日本歴史大事典4』2001年刊、人口表典拠: 関山直太郎『近世日本の人口構造』1958年、石高表典拠: 『大日本租税志』巻25ほか）",
+      "publication": "Web 公開表（小学館『日本歴史大事典4』2001年刊の転記）",
+      "url": "http://sito.ehoh.net/zinko.html",
+      "locator": "国別人口推移表（享保6年欄）・国別石高推移表（慶長3年欄）の尾張・美濃・三河行および末尾註",
+      "source_class": "secondary",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-08",
+      "access": "viewed"
+    },
+    {
+      "id": "RS-3",
+      "title": "近代以前の日本の人口統計",
+      "author_or_editor": "Wikipedia 日本語版執筆者（表の典拠記載: 鬼頭宏 1996年／社会工学研究所 1974年、慶長3年石高併載）",
+      "publication": "Wikipedia 日本語版",
+      "url": "https://ja.wikipedia.org/wiki/%E8%BF%91%E4%BB%A3%E4%BB%A5%E5%89%8D%E3%81%AE%E6%97%A5%E6%9C%AC%E3%81%AE%E4%BA%BA%E5%8F%A3%E7%B5%B1%E8%A8%88",
+      "locator": "令制国別人口表（慶長3年石高欄・1600年推定人口〔鬼頭宏〕欄の尾張・三河・美濃行）",
+      "source_class": "secondary",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-08",
+      "access": "viewed"
+    },
+    {
+      "id": "RS-4",
+      "title": "江戸時代の日本の人口統計",
+      "author_or_editor": "Wikipedia 日本語版執筆者（享保6年国別人口表は関山直太郎『近世日本の人口構造』等を典拠として集計）",
+      "publication": "Wikipedia 日本語版",
+      "url": "https://ja.wikipedia.org/wiki/%E6%B1%9F%E6%88%B8%E6%99%82%E4%BB%A3%E3%81%AE%E6%97%A5%E6%9C%AC%E3%81%AE%E4%BA%BA%E5%8F%A3%E7%B5%B1%E8%A8%88",
+      "locator": "全国国別人口表（享保6年〔1721年〕欄の尾張・三河・美濃行）",
+      "source_class": "secondary",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-08",
+      "access": "viewed"
+    },
+    {
+      "id": "RS-5",
+      "title": "文禄・慶長 : 日本軍の合戦・進軍 | 肥前名護屋城（佐賀県立名護屋城博物館 特別企画展「秀吉と文禄・慶長の役」展示図録 改変）",
+      "author_or_editor": "肥前名護屋城歴史ツーリズム協議会（佐賀県立名護屋城博物館 特別企画展展示図録 改変）",
+      "publication": "肥前名護屋城公式 Web サイト（2016年）",
+      "url": "http://hizen-nagoya.jp/bunroku_keicho/kassen.html",
+      "locator": "「文禄の役」の「軍役」節（役高100石につき九州大名5人、中国・四国大名4人の記述）",
+      "source_class": "secondary",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-08",
+      "access": "viewed"
+    }
+  ],
   "regions": [
     {
       "region_id": "owari",
@@ -15,105 +76,181 @@
         "population": [
           {
             "claim_id": "R-OW-POP-1",
-            "status": "unknown",
-            "range": null,
+            "status": "attested",
+            "range": {
+              "low": 554561,
+              "high": 554561
+            },
             "unit": "persons",
-            "data_year": null,
+            "data_year": 1721,
+            "applies_to_year": 1721,
+            "geography": "尾張国一円",
+            "sub_area": null,
+            "method_category": "source_value",
+            "method": "享保6年（1721年）の幕府全国人口調査における尾張国人口（554,561人）を RS-2・RS-4 の両表で一致確認のうえ原レコードとして記録",
+            "derived_from": [],
+            "source_ids": [
+              "RS-2",
+              "RS-4"
+            ],
+            "evidence_type": "unverified",
+            "confidence": "probable",
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "1721年の幕府調査値であり武家・公家・寺社関係等を原則除く領民人口。1560年から約160年後で17世紀の人口急増期を挟む。関山直太郎原著の直接照合は未実施のため unverified に留める"
+          },
+          {
+            "claim_id": "R-OW-POP-2",
+            "status": "provisional",
+            "range": {
+              "low": 220000,
+              "high": 310000
+            },
+            "unit": "persons",
+            "data_year": 1600,
             "applies_to_year": 1560,
             "geography": "尾張国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "1560年時点の尾張国人口を直接示す同時代史料は確認できず、近世人口統計・長期推計の本文および統計表も本作業環境から直接閲覧できないため不明とする（検索抜粋や記憶のみで数値を補わない）",
+            "method_category": "later_value_backapplication",
+            "method": "RS-3 収録の鬼頭宏による1600年尾張国推定人口（312,000人）を基準に、1560年までの40年間の人口増加と推計モデル差を見込んで約0.7〜1.0倍（22万〜31万人）の感度分析用暫定幅を置く",
             "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "source_ids": [
+              "RS-3"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "本文・表の直接閲覧が未実施。閲覧後は推計手法（後世人口調査逆算・刊行推計・石高換算）を method_category で区別しレンジで記録する",
-            "searched": [
-              "社会工学研究所編『日本列島における人口分布の長期時系列分析 : 時系列推計と要因分析』（1974年）",
-              "鬼頭宏『人口から読む日本の歴史』（講談社学術文庫、2000年）",
-              "William Wayne Farris, Japan's Medieval Population: Famine, Fertility, and Warfare in a Transformative Age (University of Hawai'i Press, 2006)",
-              "関山直太郎『近世日本の人口構造』（吉川弘文館、1958年）"
-            ]
+            "retroactive": true,
+            "retroactive_note": "1600年推定人口（鬼頭宏、312,000人）を1560年へ40年遡及適用。戦乱・開発・推計モデル間の差を見込み、0.7〜1.0倍のモデル仮定幅を置いた",
+            "limitations": "1560年時点の同時代人口史料は存在せず、1600年値自体も後世調査（1750年等）からの逆算推計である。0.7〜1.0倍の遡及係数はモデル仮定であり、鬼頭宏・社会工学研究所原著の直接照合は未実施"
           }
         ],
         "kokudaka": [
           {
             "claim_id": "R-OW-KOKU-1",
-            "status": "unknown",
-            "range": null,
+            "status": "attested",
+            "range": {
+              "low": 571737,
+              "high": 571737
+            },
             "unit": "koku",
-            "data_year": null,
+            "data_year": 1598,
+            "applies_to_year": 1598,
+            "geography": "尾張国一円",
+            "sub_area": null,
+            "method_category": "source_value",
+            "method": "慶長3年（1598年）国別石高の尾張国値（571,737石）を RS-1・RS-2・RS-3 で一致確認（RS-3 は小数表記 571,737.40石）し、整数石の原レコードとして記録",
+            "derived_from": [],
+            "source_ids": [
+              "RS-1",
+              "RS-2",
+              "RS-3"
+            ],
+            "evidence_type": "unverified",
+            "confidence": "probable",
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "慶長3年の表高であり実収（内高）ではない。RS-3 には0.40石の端数表記がある。原典（国立公文書館『日本国総目録』・『大日本租税志』巻25）の直接照合は未実施のため unverified とする。initial_state.json の owari.kokudaka（500）はモデル指数であり無関係"
+          },
+          {
+            "claim_id": "R-OW-KOKU-2",
+            "status": "provisional",
+            "range": {
+              "low": 400000,
+              "high": 570000
+            },
+            "unit": "koku",
+            "data_year": 1598,
             "applies_to_year": 1560,
             "geography": "尾張国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "1560年時点の尾張国一円を網羅する検地帳は確認できず、慶長3年（1598年）検地目録所収の国別石高（『大日本租税志』等）や自治体史の本文・表も本作業環境から直接閲覧できないため不明とする",
-            "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "method_category": "later_value_backapplication",
+            "method": "R-OW-KOKU-1（慶長3年国高 571,737石）に0.7〜1.0の遡及係数幅を乗じ、有効数字2桁で丸めた1560年暫定石高レンジ（40万〜57万石）",
+            "derived_from": [
+              {
+                "claim_id": "R-OW-KOKU-1",
+                "factor_range": {
+                  "low": 0.7,
+                  "high": 1.0
+                },
+                "note": "比（無次元）。1598年太閤検地高から1560年への38年遡及にあたり、戦乱復興・新田開発・検地基準（太閤検地の打出）差を見込んだモデル仮定幅（70%〜100%）"
+              }
+            ],
+            "source_ids": [
+              "RS-1",
+              "RS-2",
+              "RS-3"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "本文・表の直接閲覧が未実施。後年の太閤検地高を確認できた場合も1598年原レコードと1560年遡及推定レコードに2分割し、検地基準・開発差・表高と内高の差を注記する必要がある。initial_state.json の owari.kokudaka（500）はモデル指数であり無関係",
-            "searched": [
-              "大蔵省（野中準等編）『大日本租税志』（慶長3年検地目録・国別石高）",
-              "『愛知県史』（通史編・資料編 織豊・近世）",
-              "『名古屋市史』"
-            ]
+            "retroactive": true,
+            "retroactive_note": "1598年太閤検地高（R-OW-KOKU-1）を1560年へ38年遡及適用。検地竿・枡の統一、治水・新田開発、表高と内高の差がある",
+            "limitations": "1560年は石高制成立以前であり同時代の尾張一国検地帳は存在しない。0.7〜1.0の遡及係数はモデル仮定であり、感度分析用の暫定幅として扱う"
           }
         ],
         "mobilization_base": [
           {
             "claim_id": "R-OW-MOBB-1",
-            "status": "unknown",
-            "range": null,
+            "status": "provisional",
+            "range": {
+              "low": 2.0,
+              "high": 5.0
+            },
             "unit": "persons_per_100koku",
-            "data_year": null,
+            "data_year": 1592,
             "applies_to_year": 1560,
             "geography": "尾張国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "1560年時点の織田氏における石高あたり軍役基準を示す一次史料は未確認であり、比較参照となる豊臣政権・江戸幕府初期の軍役規定や関連研究論文の本文・表も本作業環境から直接閲覧できないため不明とする",
+            "method_category": "levy_case",
+            "method": "豊臣政権・文禄の役（1592年）の渡海大名軍役規定（役高100石につき九州大名5人、中国・四国大名4人、RS-5）を上限参照とし、純戦闘員比・遠隔軽役・1560年段階の動員体制差を見込んで100石あたり2.0〜5.0人の暫定幅を置く",
             "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "source_ids": [
+              "RS-5"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "本文・表の直接閲覧が未実施。1560年は石高制成立以前であり、後年または他地域の軍役規定を援用する場合は遡及適用・地域外援用の注記が必要",
-            "searched": [
-              "佐賀県立名護屋城博物館解説（豊臣政権・文禄の役軍役規定）",
-              "『徳川禁令考』『御触書寛保集成』（慶安2年軍役人数割）",
-              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
-            ]
+            "retroactive": true,
+            "retroactive_note": "1592年（文禄の役）の豊臣政権軍役規定（RS-5）を1560年尾張へ32年遡及・他地域援用したモデル仮定幅",
+            "limitations": "1560年時点の織田氏の石高あたり軍役一次史料は未確認であり、石高制成立以前の動員体制と直接一致しない。RS-5 の4〜5人は陣夫・水夫を含む総動員人数であり純戦闘員のみではない"
           }
         ],
         "mobilizable_troops": [
           {
             "claim_id": "R-OW-MOBT-1",
-            "status": "unknown",
-            "range": null,
+            "status": "provisional",
+            "range": {
+              "low": 8000,
+              "high": 28500
+            },
             "unit": "persons",
-            "data_year": null,
+            "data_year": 1598,
             "applies_to_year": 1560,
             "geography": "尾張国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "算出の元となる尾張国の石高（R-OW-KOKU-1）および動員基盤係数（R-OW-MOBB-1）のいずれも本文直接閲覧による裏付けが未実施のため不明とする",
-            "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "method_category": "kokudaka_levy",
+            "method": "R-OW-KOKU-2（400,000〜570,000石）を100で割り、R-OW-MOBB-1（2.0〜5.0人/100石）を乗じた暫定レンジ（8,000〜28,500人）",
+            "derived_from": [
+              {
+                "claim_id": "R-OW-KOKU-2",
+                "factor_range": null,
+                "note": ""
+              },
+              {
+                "claim_id": "R-OW-MOBB-1",
+                "factor_range": null,
+                "note": ""
+              }
+            ],
+            "source_ids": [
+              "RS-1",
+              "RS-2",
+              "RS-3",
+              "RS-5"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "石高と軍役係数の両方が確認できた段階で derived_from による派生レンジとして記録する。initial_state.json の oda.strength はモデル指数であり転用しない",
-            "searched": [
-              "大蔵省（野中準等編）『大日本租税志』（国別石高）",
-              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
-            ]
+            "retroactive": true,
+            "retroactive_note": "元データ R-OW-KOKU-1（1598年）および R-OW-MOBB-1（1592年）の遡及適用を引き継ぐ",
+            "limitations": "石高の遡及仮定と軍役係数の他地域・後年援用による二重の不確実性を含む暫定幅。非戦闘員（陣夫等）を含み得る。initial_state.json の oda.strength はモデル指数であり無関係"
           }
         ],
         "field_troops": [
@@ -147,104 +284,181 @@
         "population": [
           {
             "claim_id": "R-MN-POP-1",
-            "status": "unknown",
-            "range": null,
+            "status": "attested",
+            "range": {
+              "low": 545919,
+              "high": 545919
+            },
             "unit": "persons",
-            "data_year": null,
+            "data_year": 1721,
+            "applies_to_year": 1721,
+            "geography": "美濃国一円",
+            "sub_area": null,
+            "method_category": "source_value",
+            "method": "享保6年（1721年）の幕府全国人口調査における美濃国人口（545,919人）を RS-2・RS-4 の両表で一致確認のうえ原レコードとして記録",
+            "derived_from": [],
+            "source_ids": [
+              "RS-2",
+              "RS-4"
+            ],
+            "evidence_type": "unverified",
+            "confidence": "probable",
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "1721年の幕府調査値であり武家・公家・寺社関係等を原則除く領民人口。1560年から約160年後で17世紀の人口急増期を挟む。関山直太郎原著の直接照合は未実施のため unverified に留める"
+          },
+          {
+            "claim_id": "R-MN-POP-2",
+            "status": "provisional",
+            "range": {
+              "low": 210000,
+              "high": 300000
+            },
+            "unit": "persons",
+            "data_year": 1600,
             "applies_to_year": 1560,
             "geography": "美濃国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "1560年時点の美濃国人口を直接示す同時代史料は確認できず、近世人口統計・長期推計の本文および統計表も本作業環境から直接閲覧できないため不明とする（検索抜粋や記憶のみで数値を補わない）",
+            "method_category": "later_value_backapplication",
+            "method": "RS-3 収録の鬼頭宏による1600年美濃国推定人口（300,600人）を基準に、1560年までの40年間の人口増加と推計モデル差を見込んで約0.7〜1.0倍（21万〜30万人）の感度分析用暫定幅を置く",
             "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "source_ids": [
+              "RS-3"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "本文・表の直接閲覧が未実施。閲覧後は推計手法を method_category で区別しレンジで記録する",
-            "searched": [
-              "社会工学研究所編『日本列島における人口分布の長期時系列分析 : 時系列推計と要因分析』（1974年）",
-              "鬼頭宏『人口から読む日本の歴史』（講談社学術文庫、2000年）",
-              "William Wayne Farris, Japan's Medieval Population: Famine, Fertility, and Warfare in a Transformative Age (University of Hawai'i Press, 2006)",
-              "関山直太郎『近世日本の人口構造』（吉川弘文館、1958年）"
-            ]
+            "retroactive": true,
+            "retroactive_note": "1600年推定人口（鬼頭宏、300,600人）を1560年へ40年遡及適用。戦乱・開発・推計モデル間の差を見込み、0.7〜1.0倍のモデル仮定幅を置いた",
+            "limitations": "1560年時点の同時代人口史料は存在せず、1600年値自体も後世調査（1750年等）からの逆算推計である。0.7〜1.0倍の遡及係数はモデル仮定であり、鬼頭宏・社会工学研究所原著の直接照合は未実施"
           }
         ],
         "kokudaka": [
           {
             "claim_id": "R-MN-KOKU-1",
-            "status": "unknown",
-            "range": null,
+            "status": "attested",
+            "range": {
+              "low": 540000,
+              "high": 540000
+            },
             "unit": "koku",
-            "data_year": null,
+            "data_year": 1598,
+            "applies_to_year": 1598,
+            "geography": "美濃国一円",
+            "sub_area": null,
+            "method_category": "source_value",
+            "method": "慶長3年（1598年）国別石高の美濃国値（540,000石）を RS-1・RS-2・RS-3 で一致確認のうえ原レコードとして記録",
+            "derived_from": [],
+            "source_ids": [
+              "RS-1",
+              "RS-2",
+              "RS-3"
+            ],
+            "evidence_type": "unverified",
+            "confidence": "probable",
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "慶長3年の表高（概数54万石）であり実収（内高）ではない。原典（国立公文書館『日本国総目録』・『大日本租税志』巻25）の直接照合は未実施のため unverified とする"
+          },
+          {
+            "claim_id": "R-MN-KOKU-2",
+            "status": "provisional",
+            "range": {
+              "low": 380000,
+              "high": 540000
+            },
+            "unit": "koku",
+            "data_year": 1598,
             "applies_to_year": 1560,
             "geography": "美濃国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "1560年時点の美濃国一円を網羅する検地帳は確認できず、慶長3年（1598年）検地目録所収の国別石高（『大日本租税志』等）や『岐阜県史』の本文・表も本作業環境から直接閲覧できないため不明とする",
-            "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "method_category": "later_value_backapplication",
+            "method": "R-MN-KOKU-1（慶長3年国高 540,000石）に0.7〜1.0の遡及係数幅を乗じ、有効数字2桁で丸めた1560年暫定石高レンジ（38万〜54万石）",
+            "derived_from": [
+              {
+                "claim_id": "R-MN-KOKU-1",
+                "factor_range": {
+                  "low": 0.7,
+                  "high": 1.0
+                },
+                "note": "比（無次元）。1598年太閤検地高から1560年への38年遡及にあたり、戦乱復興・新田開発・検地基準（太閤検地の打出）差を見込んだモデル仮定幅（70%〜100%）"
+              }
+            ],
+            "source_ids": [
+              "RS-1",
+              "RS-2",
+              "RS-3"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "本文・表の直接閲覧が未実施。後年の太閤検地高を確認できた場合も1598年原レコードと1560年遡及推定レコードに2分割して記録する必要がある",
-            "searched": [
-              "大蔵省（野中準等編）『大日本租税志』（慶長3年検地目録・国別石高）",
-              "『岐阜県史』（通史編・史料編 中世・近世）"
-            ]
+            "retroactive": true,
+            "retroactive_note": "1598年太閤検地高（R-MN-KOKU-1）を1560年へ38年遡及適用。検地竿・枡の統一、治水・新田開発、表高と内高の差がある",
+            "limitations": "1560年は石高制成立以前であり同時代の美濃一国検地帳は存在しない。0.7〜1.0の遡及係数はモデル仮定であり、感度分析用の暫定幅として扱う"
           }
         ],
         "mobilization_base": [
           {
             "claim_id": "R-MN-MOBB-1",
-            "status": "unknown",
-            "range": null,
+            "status": "provisional",
+            "range": {
+              "low": 2.0,
+              "high": 5.0
+            },
             "unit": "persons_per_100koku",
-            "data_year": null,
+            "data_year": 1592,
             "applies_to_year": 1560,
             "geography": "美濃国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "1560年時点の斎藤氏における石高あたり軍役基準を示す一次史料は未確認であり、比較参照となる軍役規定・研究論文の本文および表も本作業環境から直接閲覧できないため不明とする",
+            "method_category": "levy_case",
+            "method": "豊臣政権・文禄の役（1592年）の渡海大名軍役規定（役高100石につき九州大名5人、中国・四国大名4人、RS-5）を上限参照とし、純戦闘員比・遠隔軽役・1560年段階の動員体制差を見込んで100石あたり2.0〜5.0人の暫定幅を置く",
             "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "source_ids": [
+              "RS-5"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "本文・表の直接閲覧が未実施。後年または他地域の軍役規定を援用する場合は遡及適用・地域外援用の注記が必要",
-            "searched": [
-              "『岐阜県史』（斎藤氏関係史料）",
-              "『徳川禁令考』『御触書寛保集成』（慶安2年軍役人数割）",
-              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
-            ]
+            "retroactive": true,
+            "retroactive_note": "1592年（文禄の役）の豊臣政権軍役規定（RS-5）を1560年美濃へ32年遡及・他地域援用したモデル仮定幅",
+            "limitations": "1560年時点の斎藤氏の石高あたり軍役一次史料は未確認であり、石高制成立以前の動員体制と直接一致しない。RS-5 の4〜5人は陣夫・水夫を含む総動員人数であり純戦闘員のみではない"
           }
         ],
         "mobilizable_troops": [
           {
             "claim_id": "R-MN-MOBT-1",
-            "status": "unknown",
-            "range": null,
+            "status": "provisional",
+            "range": {
+              "low": 7600,
+              "high": 27000
+            },
             "unit": "persons",
-            "data_year": null,
+            "data_year": 1598,
             "applies_to_year": 1560,
             "geography": "美濃国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "算出の元となる美濃国の石高（R-MN-KOKU-1）および動員基盤係数（R-MN-MOBB-1）のいずれも本文直接閲覧による裏付けが未実施のため不明とする",
-            "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "method_category": "kokudaka_levy",
+            "method": "R-MN-KOKU-2（380,000〜540,000石）を100で割り、R-MN-MOBB-1（2.0〜5.0人/100石）を乗じた暫定レンジ（7,600〜27,000人）",
+            "derived_from": [
+              {
+                "claim_id": "R-MN-KOKU-2",
+                "factor_range": null,
+                "note": ""
+              },
+              {
+                "claim_id": "R-MN-MOBB-1",
+                "factor_range": null,
+                "note": ""
+              }
+            ],
+            "source_ids": [
+              "RS-1",
+              "RS-2",
+              "RS-3",
+              "RS-5"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "石高と軍役係数の両方が確認できた段階で派生レンジとして記録する。initial_state.json の saito.strength はモデル指数であり転用しない",
-            "searched": [
-              "大蔵省（野中準等編）『大日本租税志』（国別石高）",
-              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
-            ]
+            "retroactive": true,
+            "retroactive_note": "元データ R-MN-KOKU-1（1598年）および R-MN-MOBB-1（1592年）の遡及適用を引き継ぐ",
+            "limitations": "石高の遡及仮定と軍役係数の他地域・後年援用による二重の不確実性を含む暫定幅。非戦闘員（陣夫等）を含み得る。initial_state.json の saito.strength はモデル指数であり無関係"
           }
         ],
         "field_troops": [
@@ -278,105 +492,181 @@
         "population": [
           {
             "claim_id": "R-MK-POP-1",
-            "status": "unknown",
-            "range": null,
+            "status": "attested",
+            "range": {
+              "low": 416204,
+              "high": 416204
+            },
             "unit": "persons",
-            "data_year": null,
+            "data_year": 1721,
+            "applies_to_year": 1721,
+            "geography": "三河国一円",
+            "sub_area": null,
+            "method_category": "source_value",
+            "method": "享保6年（1721年）の幕府全国人口調査における三河国人口（416,204人）を RS-2・RS-4 の両表で一致確認のうえ原レコードとして記録",
+            "derived_from": [],
+            "source_ids": [
+              "RS-2",
+              "RS-4"
+            ],
+            "evidence_type": "unverified",
+            "confidence": "probable",
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "1721年の幕府調査値であり武家・公家・寺社関係等を原則除く領民人口。1560年から約160年後で17世紀の人口急増期を挟む。関山直太郎原著の直接照合は未実施のため unverified に留める。mikawa ノードは UI では「西三河」表示だが資源データは三河一国で記録する"
+          },
+          {
+            "claim_id": "R-MK-POP-2",
+            "status": "provisional",
+            "range": {
+              "low": 120000,
+              "high": 170000
+            },
+            "unit": "persons",
+            "data_year": 1600,
             "applies_to_year": 1560,
             "geography": "三河国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "1560年時点の三河国人口を直接示す同時代史料は確認できず、近世人口統計・長期推計の本文および統計表も本作業環境から直接閲覧できないため不明とする（検索抜粋や記憶のみで数値を補わない）",
+            "method_category": "later_value_backapplication",
+            "method": "RS-3 収録の鬼頭宏による1600年三河国推定人口（167,700人）を基準に、1560年までの40年間の人口増加と推計モデル差を見込んで約0.7〜1.0倍（12万〜17万人）の感度分析用暫定幅を置く",
             "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "source_ids": [
+              "RS-3"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "本文・表の直接閲覧が未実施。また mikawa ノードは UI では「西三河」と表示され kaminogo が別ノードになっているが、資源データは三河一国で記録する（郡別出典が確認できた場合のみ sub_area 付きレコードを追加する）",
-            "searched": [
-              "社会工学研究所編『日本列島における人口分布の長期時系列分析 : 時系列推計と要因分析』（1974年）",
-              "鬼頭宏『人口から読む日本の歴史』（講談社学術文庫、2000年）",
-              "William Wayne Farris, Japan's Medieval Population: Famine, Fertility, and Warfare in a Transformative Age (University of Hawai'i Press, 2006)",
-              "関山直太郎『近世日本の人口構造』（吉川弘文館、1958年）"
-            ]
+            "retroactive": true,
+            "retroactive_note": "1600年推定人口（鬼頭宏、167,700人）を1560年へ40年遡及適用。戦乱・開発・推計モデル間の差を見込み、0.7〜1.0倍のモデル仮定幅を置いた",
+            "limitations": "1560年時点の同時代人口史料は存在せず、1600年値自体も後世調査（1750年等）からの逆算推計である。0.7〜1.0倍の遡及係数はモデル仮定であり、鬼頭宏・社会工学研究所原著の直接照合は未実施。UI の「西三河」表示および kaminogo 別ノードとの地理粒度差は三河一国記録を原則とする"
           }
         ],
         "kokudaka": [
           {
             "claim_id": "R-MK-KOKU-1",
-            "status": "unknown",
-            "range": null,
+            "status": "attested",
+            "range": {
+              "low": 290715,
+              "high": 290750
+            },
             "unit": "koku",
-            "data_year": null,
+            "data_year": 1598,
+            "applies_to_year": 1598,
+            "geography": "三河国一円",
+            "sub_area": null,
+            "method_category": "source_value",
+            "method": "慶長3年（1598年）国別石高の三河国値について、RS-2（『日本歴史大事典4』経由・『大日本租税志』巻25系）および RS-3 は 290,715石、RS-1（国立公文書館『日本国総目録』系）は 290,750石と35石の差異があるため、原典未照合段階では単一値に丸めず両値を包含するレンジ（290,715〜290,750石）で記録",
+            "derived_from": [],
+            "source_ids": [
+              "RS-1",
+              "RS-2",
+              "RS-3"
+            ],
+            "evidence_type": "unverified",
+            "confidence": "probable",
+            "retroactive": false,
+            "retroactive_note": null,
+            "limitations": "出典間で35石の不一致（290,715石 vs 290,750石）があり、原典（『大日本租税志』巻25および国立公文書館『日本国総目録』）の直接照合が未実施のため並記レンジ・unverified とする。慶長3年の表高であり実収ではない。UI の「西三河」表示および kaminogo 別ノードとの地理粒度差は三河一国記録を原則とする"
+          },
+          {
+            "claim_id": "R-MK-KOKU-2",
+            "status": "provisional",
+            "range": {
+              "low": 200000,
+              "high": 290000
+            },
+            "unit": "koku",
+            "data_year": 1598,
             "applies_to_year": 1560,
             "geography": "三河国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "1560年時点の三河国一円を網羅する検地帳は確認できず、慶長3年（1598年）検地目録所収の国別石高（『大日本租税志』等）や『愛知県史』『新編岡崎市史』の本文・表も本作業環境から直接閲覧できないため不明とする",
-            "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "method_category": "later_value_backapplication",
+            "method": "R-MK-KOKU-1（慶長3年国高 290,715〜290,750石）に0.7〜1.0の遡及係数幅を乗じ、有効数字2桁で丸めた1560年暫定石高レンジ（20万〜29万石）",
+            "derived_from": [
+              {
+                "claim_id": "R-MK-KOKU-1",
+                "factor_range": {
+                  "low": 0.7,
+                  "high": 1.0
+                },
+                "note": "比（無次元）。1598年太閤検地高から1560年への38年遡及にあたり、戦乱復興・新田開発・検地基準（太閤検地の打出）差を見込んだモデル仮定幅（70%〜100%）"
+              }
+            ],
+            "source_ids": [
+              "RS-1",
+              "RS-2",
+              "RS-3"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "本文・表の直接閲覧が未実施。UI の「西三河」表示および kaminogo 別ノードとの地理粒度差は三河一国記録を原則とし、郡別出典確認時のみ sub_area で追記する",
-            "searched": [
-              "大蔵省（野中準等編）『大日本租税志』（慶長3年検地目録・国別石高）",
-              "『愛知県史』（通史編・資料編 織豊・近世）",
-              "『新編岡崎市史』"
-            ]
+            "retroactive": true,
+            "retroactive_note": "1598年太閤検地高（R-MK-KOKU-1）を1560年へ38年遡及適用。検地竿・枡の統一、治水・新田開発、表高と内高の差がある",
+            "limitations": "1560年は石高制成立以前であり同時代の三河一国検地帳は存在しない。0.7〜1.0の遡及係数はモデル仮定であり、感度分析用の暫定幅として扱う。西三河・東三河の分割は郡別出典の直接確認時に sub_area で追記する"
           }
         ],
         "mobilization_base": [
           {
             "claim_id": "R-MK-MOBB-1",
-            "status": "unknown",
-            "range": null,
+            "status": "provisional",
+            "range": {
+              "low": 2.0,
+              "high": 5.0
+            },
             "unit": "persons_per_100koku",
-            "data_year": null,
+            "data_year": 1592,
             "applies_to_year": 1560,
             "geography": "三河国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "1560年時点の今川氏・松平氏における石高あたり軍役基準を示す一次史料は未確認であり、比較参照となる軍役規定・研究論文の本文および表も本作業環境から直接閲覧できないため不明とする",
+            "method_category": "levy_case",
+            "method": "豊臣政権・文禄の役（1592年）の渡海大名軍役規定（役高100石につき九州大名5人、中国・四国大名4人、RS-5）を上限参照とし、純戦闘員比・遠隔軽役・1560年段階の動員体制差を見込んで100石あたり2.0〜5.0人の暫定幅を置く",
             "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "source_ids": [
+              "RS-5"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "本文・表の直接閲覧が未実施。1560年時点の今川・松平領国は貫高・俵高系統の知行形態を含み、石高制下の軍役基準とは直接対応しない",
-            "searched": [
-              "『愛知県史』『新編岡崎市史』（今川・松平氏軍役関係史料）",
-              "『徳川禁令考』『御触書寛保集成』（慶安2年軍役人数割）",
-              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
-            ]
+            "retroactive": true,
+            "retroactive_note": "1592年（文禄の役）の豊臣政権軍役規定（RS-5）を1560年三河へ32年遡及・他地域援用したモデル仮定幅",
+            "limitations": "1560年時点の今川・松平領国は貫高・俵高系統の知行形態を含み石高制下の軍役基準と直接対応しない。RS-5 の4〜5人は陣夫・水夫を含む総動員人数であり純戦闘員のみではない"
           }
         ],
         "mobilizable_troops": [
           {
             "claim_id": "R-MK-MOBT-1",
-            "status": "unknown",
-            "range": null,
+            "status": "provisional",
+            "range": {
+              "low": 4000,
+              "high": 14500
+            },
             "unit": "persons",
-            "data_year": null,
+            "data_year": 1598,
             "applies_to_year": 1560,
             "geography": "三河国一円",
             "sub_area": null,
-            "method_category": null,
-            "method": "算出の元となる三河国の石高（R-MK-KOKU-1）および動員基盤係数（R-MK-MOBB-1）のいずれも本文直接閲覧による裏付けが未実施のため不明とする",
-            "derived_from": [],
-            "source_ids": [],
-            "evidence_type": "unverified",
+            "method_category": "kokudaka_levy",
+            "method": "R-MK-KOKU-2（200,000〜290,000石）を100で割り、R-MK-MOBB-1（2.0〜5.0人/100石）を乗じた暫定レンジ（4,000〜14,500人）",
+            "derived_from": [
+              {
+                "claim_id": "R-MK-KOKU-2",
+                "factor_range": null,
+                "note": ""
+              },
+              {
+                "claim_id": "R-MK-MOBB-1",
+                "factor_range": null,
+                "note": ""
+              }
+            ],
+            "source_ids": [
+              "RS-1",
+              "RS-2",
+              "RS-3",
+              "RS-5"
+            ],
+            "evidence_type": "model",
             "confidence": null,
-            "retroactive": false,
-            "retroactive_note": null,
-            "limitations": "石高と軍役係数の両方が確認できた段階で派生レンジとして記録する。initial_state.json の matsudaira.strength / imagawa.strength はモデル指数であり転用しない",
-            "searched": [
-              "大蔵省（野中準等編）『大日本租税志』（国別石高）",
-              "高木昭作『日本近世国家史の研究』（岩波書店、1990年）"
-            ]
+            "retroactive": true,
+            "retroactive_note": "元データ R-MK-KOKU-1（1598年）および R-MK-MOBB-1（1592年）の遡及適用を引き継ぐ",
+            "limitations": "石高の遡及仮定と軍役係数の他地域・後年援用による二重の不確実性を含む暫定幅。非戦闘員（陣夫等）を含み得る。initial_state.json の matsudaira.strength / imagawa.strength はモデル指数であり無関係"
           }
         ],
         "field_troops": [

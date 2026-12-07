@@ -739,6 +739,35 @@ class TestValidateResourcesNegative(unittest.TestCase):
         errors3 = validate_resources(doc3, region_ids3, ledger3)
         self.assertTrue(errors3)
 
+        # 列挙値フィールドに unhashable 型（list / dict）が入っても例外で落ちずエラーを返す
+        for bad_val in (["bad"], {"bad": 1}):
+            # レコード側の列挙値 4 フィールド
+            for field in ("status", "evidence_type", "confidence", "method_category"):
+                d, rids, ldg = make_valid_fixture()
+                find_record(d, "R-OW-KOKU-1")[field] = copy.deepcopy(bad_val)
+                errs = validate_resources(d, rids, ldg)
+                self.assertTrue(any(field in e for e in errs), (field, bad_val, errs))
+
+            # estimated / provisional の method_category に unhashable 型
+            for cid in ("R-OW-KOKU-2", "R-OW-MOBB-1"):
+                d, rids, ldg = make_valid_fixture()
+                find_record(d, cid)["method_category"] = copy.deepcopy(bad_val)
+                errs = validate_resources(d, rids, ldg)
+                self.assertTrue(any("method_category" in e for e in errs), (cid, bad_val, errs))
+
+            # 地域の granularity
+            d, rids, ldg = make_valid_fixture()
+            d["regions"][0]["granularity"] = copy.deepcopy(bad_val)
+            errs = validate_resources(d, rids, ldg)
+            self.assertTrue(any("granularity" in e for e in errs), (bad_val, errs))
+
+            # 出典側の列挙値 3 フィールド
+            for field in ("source_class", "evidence_type", "access"):
+                d, rids, ldg = make_valid_fixture()
+                d["sources"][0][field] = copy.deepcopy(bad_val)
+                errs = validate_resources(d, rids, ldg)
+                self.assertTrue(any(field in e for e in errs), (field, bad_val, errs))
+
     def test_additional_field_and_constraint_edges(self):
         # claim_id の指標略号と置かれた配列が不一致
         doc, region_ids, ledger = make_valid_fixture()
