@@ -1,5 +1,5 @@
 {
-  "comment": "パイロット構造化データ v0.3（W-122 なぎ敵対的チェックの P0 指摘を反映: 森部は14日交戦に訂正、sole_rule はモデル仮説として明示）",
+  "comment": "パイロット構造化データ v0.4（設計 v0.8: 前提条件に根拠種別 basis と硬さ hard を導入。basis=model は硬い必要条件にせず factor として扱う）",
   "events": [
     {
       "claims_ref": [
@@ -24,12 +24,16 @@
       "preconditions": [
         {
           "person": "matsudaira-motoyasu",
-          "type": "alive"
+          "type": "alive",
+          "basis": "source",
+          "hard": true
         },
         {
           "faction": "imagawa",
           "region": "otaka",
-          "type": "controls"
+          "type": "controls",
+          "basis": "source",
+          "hard": true
         },
         {
           "between": [
@@ -37,7 +41,9 @@
             "imagawa"
           ],
           "kind": "subordinate",
-          "type": "relation"
+          "type": "relation",
+          "basis": "source",
+          "hard": true
         }
       ],
       "title": "元康の大高城兵糧入れ"
@@ -82,22 +88,30 @@
       "preconditions": [
         {
           "person": "sakuma-morishige",
-          "type": "alive"
+          "type": "alive",
+          "basis": "source",
+          "hard": true
         },
         {
           "faction": "oda",
           "region": "marune",
-          "type": "controls"
+          "type": "controls",
+          "basis": "source",
+          "hard": true
         },
         {
           "faction": "oda",
           "region": "washizu",
-          "type": "controls"
+          "type": "controls",
+          "basis": "source",
+          "hard": true
         },
         {
           "flag": "otaka_supplied",
           "type": "flag",
-          "value": true
+          "value": true,
+          "basis": "inference",
+          "hard": false
         }
       ],
       "title": "丸根・鷲津両砦の陥落"
@@ -142,16 +156,22 @@
       "preconditions": [
         {
           "person": "imagawa-yoshimoto",
-          "type": "alive"
+          "type": "alive",
+          "basis": "source",
+          "hard": true
         },
         {
           "person": "oda-nobunaga",
-          "type": "alive"
+          "type": "alive",
+          "basis": "source",
+          "hard": true
         },
         {
           "faction": "imagawa",
           "region": "suruga",
-          "type": "controls"
+          "type": "controls",
+          "basis": "source",
+          "hard": true
         },
         {
           "between": [
@@ -159,7 +179,9 @@
             "oda"
           ],
           "kind": "war",
-          "type": "relation"
+          "type": "relation",
+          "basis": "source",
+          "hard": true
         }
       ],
       "title": "桶狭間の戦い"
@@ -192,16 +214,22 @@
       "preconditions": [
         {
           "person": "matsudaira-motoyasu",
-          "type": "alive"
+          "type": "alive",
+          "basis": "source",
+          "hard": true
         },
         {
           "flag": "otaka_supplied",
           "type": "flag",
-          "value": true
+          "value": true,
+          "basis": "inference",
+          "hard": false
         },
         {
           "person": "imagawa-yoshimoto",
-          "type": "dead"
+          "type": "dead",
+          "basis": "source",
+          "hard": true
         }
       ],
       "title": "元康の岡崎入城"
@@ -223,12 +251,16 @@
       "preconditions": [
         {
           "type": "alive",
-          "person": "matsudaira-motoyasu"
+          "person": "matsudaira-motoyasu",
+          "basis": "source",
+          "hard": true
         },
         {
           "type": "flag",
           "flag": "motoyasu_independent_base",
-          "value": true
+          "value": true,
+          "basis": "inference",
+          "hard": true
         }
       ],
       "effects": [
@@ -274,11 +306,15 @@
       "preconditions": [
         {
           "person": "saito-yoshitatsu",
-          "type": "alive"
+          "type": "alive",
+          "basis": "source",
+          "hard": true
         },
         {
           "faction": "saito",
-          "type": "faction_exists"
+          "type": "faction_exists",
+          "basis": "model",
+          "hard": false
         }
       ],
       "title": "斎藤義龍の死と龍興の継承"
@@ -319,11 +355,15 @@
       "preconditions": [
         {
           "person": "saito-yoshitatsu",
-          "type": "dead"
+          "type": "dead",
+          "basis": "inference",
+          "hard": false
         },
         {
           "person": "oda-nobunaga",
-          "type": "alive"
+          "type": "alive",
+          "basis": "source",
+          "hard": true
         },
         {
           "between": [
@@ -331,7 +371,9 @@
             "saito"
           ],
           "kind": "war",
-          "type": "relation"
+          "type": "relation",
+          "basis": "source",
+          "hard": true
         }
       ],
       "title": "森部の戦い",
@@ -355,11 +397,15 @@
         {
           "type": "flag",
           "flag": "mikawa_consolidated",
-          "value": true
+          "value": true,
+          "basis": "model",
+          "hard": false
         },
         {
           "type": "alive",
-          "person": "imagawa-ujizane"
+          "person": "imagawa-ujizane",
+          "basis": "source",
+          "hard": true
         }
       ],
       "effects": [
@@ -406,21 +452,29 @@
       "preconditions": [
         {
           "person": "oda-nobunaga",
-          "type": "alive"
+          "type": "alive",
+          "basis": "source",
+          "hard": true
         },
         {
           "person": "matsudaira-motoyasu",
-          "type": "alive"
+          "type": "alive",
+          "basis": "source",
+          "hard": true
         },
         {
           "flag": "motoyasu_independent_base",
           "type": "flag",
-          "value": true
+          "value": true,
+          "basis": "inference",
+          "hard": false
         },
         {
           "type": "flag",
           "flag": "relations_broken",
-          "value": true
+          "value": true,
+          "basis": "model",
+          "hard": false
         }
       ],
       "title": "織田・松平の和睦（いわゆる清洲同盟の第一段）"

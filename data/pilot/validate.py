@@ -4,6 +4,7 @@
 初期状態にイベントを order 順に適用し、各イベントの前提条件が
 その時点の状態で満たされるかを確認する。
 「史実初期状態から全イベントが史実順に発火できる」ことの最小検証。
+設計 v0.8: 硬い前提（hard）のみ発火を妨げ、factor は不成立でも発火する（寄与として記録）。
 """
 import copy
 import json
@@ -64,14 +65,18 @@ def main():
     failed = 0
     for ev in events:
         state = copy.deepcopy(state)
-        bad = [c for c in ev["preconditions"] if not check(state, c)]
+        hard = [c for c in ev["preconditions"] if c.get("hard", True)]
+        factors = [c for c in ev["preconditions"] if not c.get("hard", True)]
+        bad = [c for c in hard if not check(state, c)]
+        soft_off = [c for c in factors if not check(state, c)]
         if bad:
             failed += 1
-            print(f"NG {ev['id']} ({ev['title']}): 前提不成立 {bad}")
+            print(f"NG {ev['id']} ({ev['title']}): 硬い前提が不成立 {bad}")
         else:
             for eff in ev["effects"]:
                 apply(state, eff)
-            print(f"OK {ev['id']} ({ev['title']})")
+            note = f" / factor不成立 {len(soft_off)}件（発火は妨げない）" if soft_off else ""
+            print(f"OK {ev['id']} ({ev['title']}){note}")
     print(f"\n{len(events) - failed}/{len(events)} 件が史実順に発火可能")
     sys.exit(1 if failed else 0)
 
