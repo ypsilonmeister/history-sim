@@ -1,0 +1,62 @@
+{
+  "version": "s0-patterns-0.1",
+  "dictionaries": {
+    "aliases": {
+      "regions": {"bishu": "owari", "dengaku-hazama": "dengakuhazama", "oke-hazama": "okehazama"},
+      "factions": {"imagawa-ke": "imagawa", "oda-ke": "oda"},
+      "persons": {"yoshimoto": "imagawa-yoshimoto", "nobunaga": "oda-nobunaga"}
+    },
+    "geography_hierarchy": {
+      "okehazama": "owari",
+      "dengakuhazama": "owari",
+      "otaka": "owari",
+      "narumi": "owari"
+    }
+  },
+  "patterns": [
+    {
+      "pattern_id": "pat-1560-okehazama",
+      "version": "0.1",
+      "display_name": "桶狭間の戦い",
+      "partial_display_template": "桶狭間の戦いに相当する出来事",
+      "primary_kind": "battle",
+      "unique_per_world": true,
+      "composite_chain": {
+        "chain_kinds": ["person_died"],
+        "max_chain_months": 2,
+        "max_causal_depth": 4,
+        "require_causal_link": true
+      },
+      "source_confidence": {
+        "evidence_type": "official_secondary",
+        "confidence": "confirmed",
+        "claims_ref": ["E1"],
+        "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施（ledger.md v0.1）"
+      },
+      "predicates": [
+        {"id": "p_battle_kind", "category": "incident_kind", "exact_required": true, "partial_core": true,
+         "params": {"kind": "battle"}},
+        {"id": "p_attacker_faction", "category": "party_role", "exact_required": true, "partial_core": true,
+         "params": {"role": "attacker", "entity": "factions", "equals": "imagawa"}},
+        {"id": "p_defender_faction", "category": "party_role", "exact_required": true, "partial_core": true,
+         "params": {"role": "defender", "entity": "factions", "equals": "oda"}},
+        {"id": "p_time_window", "category": "time_window", "exact_required": true, "partial_core": true,
+         "params": {"start_month_index": 18724, "end_month_index": 18726}},
+        {"id": "p_location", "category": "location", "exact_required": true, "partial_core": false,
+         "params": {"exact_regions": ["owari"], "allow_neighbor_hops": 1}},
+        {"id": "p_attacker_leader", "category": "party_role", "exact_required": true, "partial_core": false,
+         "params": {"role": "attacker_commander", "entity": "persons", "equals": "imagawa-yoshimoto"}},
+        {"id": "p_defender_leader", "category": "party_role", "exact_required": true, "partial_core": false,
+         "params": {"role": "defender_commander", "entity": "persons", "equals": "oda-nobunaga"}},
+        {"id": "p_battle_outcome", "category": "outcome", "exact_required": true, "partial_core": false,
+         "params": {"type": "battle_outcome", "equals": "defender_victory"}},
+        {"id": "p_yoshimoto_battle_death", "category": "outcome", "exact_required": true, "partial_core": false,
+         "params": {"type": "causal_person_death", "target_person": "imagawa-yoshimoto",
+                    "allowed_reasons": ["battle", "wipeout"]}},
+        {"id": "p_pre_state", "category": "pre_state", "exact_required": true, "partial_core": false,
+         "params": {"persons_alive": ["imagawa-yoshimoto", "oda-nobunaga"],
+                    "relation_not_friendly": [["imagawa", "oda"]]}}
+      ]
+    }
+  ]
+}
