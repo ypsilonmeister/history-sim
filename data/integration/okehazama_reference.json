@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "provisional": true,
+    "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施。一部の地域支配は時期の境界が未確定のため採点対象外。",
+    "unverified_items": [
+      "三河の支配が今川から松平へ移る時期は未確定（期末状態の採点対象外）",
+      "美濃の期末帰属は未確定（期末状態の採点対象外）"
+    ]
+  },
+  "reference_facts": [
+    {
+      "id": "imagawa_invaded_owari_in_window",
+      "check_type": "battle",
+      "params": {
+        "window": [
+          18724,
+          18726
+        ],
+        "attacker": "imagawa",
+        "defender": "oda",
+        "region": "owari"
+      }
+    },
+    {
+      "id": "oda_won_owari_battle",
+      "check_type": "battle_outcome",
+      "ref": "imagawa_invaded_owari_in_window",
+      "params": {
+        "equals": "defender_victory"
+      }
+    },
+    {
+      "id": "yoshimoto_died_in_owari_battle",
+      "check_type": "death_from_battle",
+      "ref": "oda_won_owari_battle",
+      "params": {
+        "person": "imagawa-yoshimoto",
+        "reasons": [
+          "battle",
+          "wipeout"
+        ]
+      }
+    },
+    {
+      "id": "ujizane_succeeded_imagawa",
+      "check_type": "succession_after_death",
+      "ref": "yoshimoto_died_in_owari_battle",
+      "params": {
+        "faction": "imagawa",
+        "successor": "imagawa-ujizane"
+      }
+    }
+  ],
+  "historical_series": [
+    {
+      "id": "owari_held_by_oda",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "owari",
+        "controller": "oda"
+      },
+      "scored_in_fitting": true,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "suruga_held_by_imagawa",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "suruga",
+        "controller": "imagawa"
+      },
+      "scored_in_fitting": true,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "imagawa_head_ujizane",
+      "window": [
+        18726,
+        18756
+      ],
+      "check_type": "faction_head",
+      "params": {
+        "faction": "imagawa",
+        "head": "imagawa-ujizane"
+      },
+      "scored_in_fitting": true,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "oda_head_nobunaga",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "faction_head",
+      "params": {
+        "faction": "oda",
+        "head": "oda-nobunaga"
+      },
+      "scored_in_fitting": true,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "owari_battle_1560",
+      "window": [
+        18724,
+        18726
+      ],
+      "check_type": "battle_in_region",
+      "params": {
+        "region": "owari",
+        "attacker": "imagawa"
+      },
+      "scored_in_fitting": false,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "yoshimoto_dead_after_1560",
+      "window": [
+        18726,
+        18756
+      ],
+      "check_type": "person_alive",
+      "params": {
+        "person": "imagawa-yoshimoto",
+        "alive": false
+      },
+      "scored_in_fitting": false,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "mikawa_held_by_matsudaira",
+      "window": [
+        18745,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "mikawa",
+        "controller": "matsudaira"
+      },
+      "scored_in_fitting": false,
+      "verified": false,
+      "source_note": "独立の厳密な月は未確定"
+    },
+    {
+      "id": "mino_held_by_saito",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "mino",
+        "controller": "saito"
+      },
+      "scored_in_fitting": false,
+      "verified": false,
+      "source_note": "期末の帰属は未確定"
+    }
+  ],
+  "final_state": {
+    "region_controllers": {
+      "owari": "oda",
+      "suruga": "imagawa"
+    },
+    "faction_heads": {
+      "oda": "oda-nobunaga",
+      "imagawa": "imagawa-ujizane"
+    },
+    "persons_alive": {
+      "oda-nobunaga": true,
+      "imagawa-yoshimoto": false
+    }
+  },
+  "counterfactual_check": {
+    "seed": 0,
+    "amplitude": 0,
+    "immediate_month": 18725,
+    "secondary_month": 18728,
+    "interventions": [
+      {
+        "month_index": 18725,
+        "kind": "set_stat",
+        "person_id": "oda-nobunaga",
+        "stat": "leadership",
+        "value": 10
+      },
+      {
+        "month_index": 18725,
+        "kind": "set_stat",
+        "person_id": "oda-nobunaga",
+        "stat": "valor",
+        "value": 10
+      },
+      {
+        "month_index": 18725,
+        "kind": "set_stat",
+        "person_id": "oda-nobunaga",
+        "stat": "intellect",
+        "value": 10
+      }
+    ]
+  }
+}

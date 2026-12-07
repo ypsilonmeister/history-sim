@@ -1,0 +1,733 @@
+{
+  "cases": [
+    {
+      "id": "positive-death",
+      "category": "positive",
+      "incidents": [
+        {
+          "incident_id": "b1",
+          "kind": "battle",
+          "month_index": 18725,
+          "campaign_id": "cmp-1",
+          "region_id": "owari",
+          "roles": {
+            "attacker": "imagawa",
+            "defender": "oda",
+            "attacker_commander": "imagawa-yoshimoto",
+            "defender_commander": "oda-nobunaga"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "defender_victory"
+          }
+        },
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18725,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "imagawa-yoshimoto",
+            "faction": "imagawa"
+          },
+          "causal_links": [
+            "b1"
+          ],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "battle"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "owari": {
+            "neighbors": [
+              "mikawa"
+            ]
+          },
+          "mikawa": {
+            "neighbors": [
+              "owari"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18727,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18725": {
+              "persons": {
+                "imagawa-yoshimoto": {
+                  "alive": true
+                },
+                "oda-nobunaga": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "imagawa",
+                    "oda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-okehazama",
+          "primary_incident_id": "b1",
+          "status": "exact",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "near-negative-attacker",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "b1",
+          "kind": "battle",
+          "month_index": 18725,
+          "campaign_id": "cmp-1",
+          "region_id": "owari",
+          "roles": {
+            "attacker": "saito",
+            "defender": "oda",
+            "attacker_commander": "saito-yoshitatsu",
+            "defender_commander": "oda-nobunaga"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "defender_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "owari": {
+            "neighbors": [
+              "mikawa"
+            ]
+          },
+          "mikawa": {
+            "neighbors": [
+              "owari"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18727,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18725": {
+              "persons": {
+                "imagawa-yoshimoto": {
+                  "alive": true
+                },
+                "oda-nobunaga": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "imagawa",
+                    "oda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-okehazama",
+          "primary_incident_id": "b1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "near-negative-defender",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "b1",
+          "kind": "battle",
+          "month_index": 18725,
+          "campaign_id": "cmp-1",
+          "region_id": "owari",
+          "roles": {
+            "attacker": "imagawa",
+            "defender": "saito",
+            "attacker_commander": "imagawa-yoshimoto",
+            "defender_commander": "saito-yoshitatsu"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "defender_victory"
+          }
+        },
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18725,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "imagawa-yoshimoto",
+            "faction": "imagawa"
+          },
+          "causal_links": [
+            "b1"
+          ],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "battle"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "owari": {
+            "neighbors": [
+              "mikawa"
+            ]
+          },
+          "mikawa": {
+            "neighbors": [
+              "owari"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18727,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18725": {
+              "persons": {
+                "imagawa-yoshimoto": {
+                  "alive": true
+                },
+                "oda-nobunaga": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "imagawa",
+                    "oda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-okehazama",
+          "primary_incident_id": "b1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "near-negative-late",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "b1",
+          "kind": "battle",
+          "month_index": 18727,
+          "campaign_id": "cmp-1",
+          "region_id": "owari",
+          "roles": {
+            "attacker": "imagawa",
+            "defender": "oda",
+            "attacker_commander": "imagawa-yoshimoto",
+            "defender_commander": "oda-nobunaga"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "defender_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "owari": {
+            "neighbors": [
+              "mikawa"
+            ]
+          },
+          "mikawa": {
+            "neighbors": [
+              "owari"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18730,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18725": {
+              "persons": {
+                "imagawa-yoshimoto": {
+                  "alive": true
+                },
+                "oda-nobunaga": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "imagawa",
+                    "oda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-okehazama",
+          "primary_incident_id": "b1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "partial-survived",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "b1",
+          "kind": "battle",
+          "month_index": 18725,
+          "campaign_id": "cmp-1",
+          "region_id": "owari",
+          "roles": {
+            "attacker": "imagawa",
+            "defender": "oda",
+            "attacker_commander": "imagawa-yoshimoto",
+            "defender_commander": "oda-nobunaga"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "defender_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "owari": {
+            "neighbors": [
+              "mikawa"
+            ]
+          },
+          "mikawa": {
+            "neighbors": [
+              "owari"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18727,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18725": {
+              "persons": {
+                "imagawa-yoshimoto": {
+                  "alive": true
+                },
+                "oda-nobunaga": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "imagawa",
+                    "oda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-okehazama",
+          "primary_incident_id": "b1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "partial-survived-post-state",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "b1",
+          "kind": "battle",
+          "month_index": 18725,
+          "campaign_id": "cmp-1",
+          "region_id": "owari",
+          "roles": {
+            "attacker": "imagawa",
+            "defender": "oda",
+            "attacker_commander": "imagawa-yoshimoto",
+            "defender_commander": "oda-nobunaga"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "defender_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "owari": {
+            "neighbors": [
+              "mikawa"
+            ]
+          },
+          "mikawa": {
+            "neighbors": [
+              "owari"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18725,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18725": {
+              "persons": {
+                "imagawa-yoshimoto": {
+                  "alive": true
+                },
+                "oda-nobunaga": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "imagawa",
+                    "oda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        },
+        "post_state_snapshots": {
+          "by_month": {
+            "18727": {
+              "persons": {
+                "imagawa-yoshimoto": {
+                  "alive": true
+                },
+                "oda-nobunaga": {
+                  "alive": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-okehazama",
+          "primary_incident_id": "b1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "partial-outcome",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "b1",
+          "kind": "battle",
+          "month_index": 18725,
+          "campaign_id": "cmp-1",
+          "region_id": "owari",
+          "roles": {
+            "attacker": "imagawa",
+            "defender": "oda",
+            "attacker_commander": "imagawa-yoshimoto",
+            "defender_commander": "oda-nobunaga"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        },
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18725,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "imagawa-yoshimoto",
+            "faction": "imagawa"
+          },
+          "causal_links": [
+            "b1"
+          ],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "battle"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "owari": {
+            "neighbors": [
+              "mikawa"
+            ]
+          },
+          "mikawa": {
+            "neighbors": [
+              "owari"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18727,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18725": {
+              "persons": {
+                "imagawa-yoshimoto": {
+                  "alive": true
+                },
+                "oda-nobunaga": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "imagawa",
+                    "oda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-okehazama",
+          "primary_incident_id": "b1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "missing-observation",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "b1",
+          "kind": "battle",
+          "month_index": 18725,
+          "campaign_id": "cmp-1",
+          "region_id": "owari",
+          "roles": {
+            "attacker": "imagawa",
+            "defender": "oda",
+            "attacker_commander": "imagawa-yoshimoto",
+            "defender_commander": "oda-nobunaga"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "defender_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "owari": {
+            "neighbors": [
+              "mikawa"
+            ]
+          },
+          "mikawa": {
+            "neighbors": [
+              "owari"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18725,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18725": {
+              "persons": {
+                "imagawa-yoshimoto": {
+                  "alive": true
+                },
+                "oda-nobunaga": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "imagawa",
+                    "oda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-okehazama",
+          "primary_incident_id": "b1",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    },
+    {
+      "id": "missing-pre-state",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "b1",
+          "kind": "battle",
+          "month_index": 18725,
+          "campaign_id": "cmp-1",
+          "region_id": "owari",
+          "roles": {
+            "attacker": "imagawa",
+            "defender": "oda",
+            "attacker_commander": "imagawa-yoshimoto",
+            "defender_commander": "oda-nobunaga"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "defender_victory"
+          }
+        },
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18725,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "imagawa-yoshimoto",
+            "faction": "imagawa"
+          },
+          "causal_links": [
+            "b1"
+          ],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "battle"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "owari": {
+            "neighbors": [
+              "mikawa"
+            ]
+          },
+          "mikawa": {
+            "neighbors": [
+              "owari"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18727,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-okehazama",
+          "primary_incident_id": "b1",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    }
+  ]
+}

@@ -265,7 +265,9 @@ def evaluate_decisions(snapshot, config, rng, amplitude):
             commander = free[0]
 
         stats = persons[head]["stats"]
-        leader_score = (stats["ambition"] * 40 + stats["leadership"] * 30 + stats["intellect"] * 30) // 100
+        leader_score = (stats["ambition"] * cfg.LEADER_WEIGHT_AMBITION
+                        + stats["leadership"] * cfg.LEADER_WEIGHT_LEADERSHIP
+                        + stats["intellect"] * cfg.LEADER_WEIGHT_INTELLECT) // 100
         over = faction_total_troops(snapshot, fid) > f["maintainable_troops"]
         penalty = f["exhaustion"] + (cfg.OVER_CAPACITY_SCORE_PENALTY if over else 0)
 
@@ -907,9 +909,9 @@ def _resolve_marching(ctx, cid):
             swing = ((roll - 500) * ctx.amplitude) // 2500
         atk_eff = max(1, (atk_power * (100 + swing)) // 100)
 
-        if atk_eff > (def_eff * 110) // 100:
+        if atk_eff > (def_eff * cfg.BATTLE_DECISIVE_RATIO_PERCENT) // 100:
             battle_outcome = "attacker_victory"
-        elif def_eff > (atk_eff * 110) // 100:
+        elif def_eff > (atk_eff * cfg.BATTLE_DECISIVE_RATIO_PERCENT) // 100:
             battle_outcome = "defender_victory"
         else:
             battle_outcome = "stalemate"
@@ -959,7 +961,7 @@ def _resolve_marching(ctx, cid):
             elif ctx.amplitude and lost * 100 >= initial * cfg.DECISIVE_LOSS_PERCENT:
                 roll, trace = ctx.rng.roll("battle_casualty", f"{cid}:{pid}")
                 record["rng_traces"].append(trace)
-                if roll < ctx.amplitude * 2:
+                if roll < ctx.amplitude * cfg.CASUALTY_AMP_MULTIPLIER:
                     fallen.append((pid, "battle"))
         for pid, reason in fallen:
             kill_person(ctx, pid, battle_id, reason)
