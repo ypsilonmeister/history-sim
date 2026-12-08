@@ -28,7 +28,8 @@ export interface TraceTarget {
   tier: TraceTier;
   in_digest: boolean;
   pattern_id?: string;
-  rule?: { any_of: RuleItem[]; after_event?: string };
+  /** follows は、after_event と同じ作戦か、その出来事を直接の原因とすることを要求する。 */
+  rule?: { any_of: RuleItem[]; after_event?: string; follows?: boolean };
   parent?: string;
   reason?: string;
 }
@@ -68,7 +69,9 @@ export function parseTraceTargets(data: unknown): TraceTargets {
         fail(id, 'rule item needs kind, region_ids and window');
       }
     }
-    const after = t.rule!.after_event;
+    const { after_event: after, follows } = t.rule!;
+    if (follows !== undefined && typeof follows !== 'boolean') fail(id, 'follows must be a boolean');
+    if (follows && after === undefined) fail(id, 'follows needs after_event');
     if (after === undefined) continue;
     const before = byId.get(after);
     // equivalent は order 順に割り当てるので、後ろや自分は参照できない
@@ -127,11 +130,11 @@ export function assignTargets(run: IntegrationResult, { targets }: TraceTargets)
 
   const byId = new Map(run.chronicle.map((i) => [i.incident_id, i]));
   const used = new Set<string>();
-  const month = new Map<string, number>(); // 割り当てた目標の出来事の月
+  const primaries = new Map<string, Incident>(); // 割り当てた目標の主となる出来事
   const assign = (id: string, primary: Incident, incidentIds: string[]) => {
     out[id].passed = true;
     out[id].incident_ids = [...incidentIds];
-    month.set(id, primary.month_index);
+    primaries.set(id, primary);
     for (const incidentId of incidentIds) used.add(incidentId);
   };
 
@@ -140,7 +143,8 @@ export function assignTargets(run: IntegrationResult, { targets }: TraceTargets)
     const candidates = run.namingReport.matches.filter((m) => m.pattern_id === target.pattern_id
       && (m.status === 'exact' || m.status === 'partial')
       && (m.resolution_state === 'accepted'
-        || (target.tier === 'partial' && m.resolution_state === 'contested' && samePatternTie(run, m))));
+        || (target.tier === 'partial' && m.resolution_state === 'contested' && samePatternTie(run, m)))
+      && !m.candidate_incident_ids.some((id) => used.has(id)));
     const entry = out[target.event_id];
     entry.exact = candidates.some((m) => m.status === 'exact');
     entry.partial_or_better = candidates.length > 0;
@@ -152,10 +156,13 @@ export function assignTargets(run: IntegrationResult, { targets }: TraceTargets)
 
   for (const target of scored) {
     if (target.tier !== 'equivalent') continue;
-    const { any_of: items, after_event: after } = target.rule!;
-    const from = after === undefined ? -Infinity : month.get(after);
-    if (from === undefined) continue;
-    const [found] = run.chronicle.filter((i) => !used.has(i.incident_id) && i.month_index >= from
+    const { any_of: items, after_event: after, follows } = target.rule!;
+    const prior = after === undefined ? undefined : primaries.get(after);
+    if (after !== undefined && !prior) continue;
+    const linked = (i: Incident) => (prior!.campaign_id !== null && i.campaign_id === prior!.campaign_id)
+      || i.causal_links.some((link) => out[after!].incident_ids.includes(link));
+    const [found] = run.chronicle.filter((i) => !used.has(i.incident_id)
+      && (!prior || i.month_index >= prior.month_index) && (!follows || linked(i))
       && items.some((item) => ruleMatches(item, i))).sort(earliest);
     if (found) assign(target.event_id, found, [found.incident_id]);
   }

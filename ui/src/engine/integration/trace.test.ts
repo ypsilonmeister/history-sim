@@ -42,6 +42,7 @@ const battle = (id: string, month: number, attacker: string, defender: string, r
 /** 全目標の出来事がそろった人工の年代記。 */
 const FULL: Incident[] = [
   battle('b-oke', 18725, 'imagawa', 'oda', 'owari', {
+    campaign_id: 'c-oke',
     roles: {
       attacker: 'imagawa', defender: 'oda', attacker_commander: 'imagawa-yoshimoto', defender_commander: 'oda-nobunaga',
     },
@@ -49,16 +50,17 @@ const FULL: Incident[] = [
   }),
   incident('d-yoshimoto', 'person_died', 18725, { person: 'imagawa-yoshimoto' },
     { causal_links: ['b-oke'], outcome: { reason: 'battle' } }),
-  incident('r-imagawa', 'retreat', 18725, { attacker: 'imagawa' }, { region_id: 'owari' }),
+  incident('r-imagawa', 'retreat', 18725, { attacker: 'imagawa' },
+    { region_id: 'owari', campaign_id: 'c-oke', causal_links: ['d-yoshimoto'] }),
   incident('v-matsudaira', 'vassal_independence', 18725, { faction: 'matsudaira', overlord: 'imagawa' },
     { region_id: 'mikawa' }),
   battle('b-mikawa', 18730, 'imagawa', 'matsudaira', 'mikawa'),
   incident('d-yoshitatsu', 'person_died', 18737, { person: 'saito-yoshitatsu' }, { outcome: { reason: 'illness' } }),
   incident('s-tatsuoki', 'succession', 18737, { faction: 'saito', successor: 'saito-tatsuoki' },
     { causal_links: ['d-yoshitatsu'] }),
-  battle('b-moribe', 18737, 'oda', 'saito', 'mino'),
+  battle('b-moribe', 18737, 'oda', 'saito', 'mino', { campaign_id: 'c-moribe' }),
   incident('a-peace', 'alliance_formed', 18741, { factions: ['matsudaira', 'oda'] }),
-  incident('r-oda', 'retreat', 18746, { attacker: 'oda' }, { region_id: 'mino' }),
+  incident('r-oda', 'retreat', 18746, { attacker: 'oda' }, { region_id: 'mino', campaign_id: 'c-moribe' }),
   battle('b-kaminogo', 18746, 'matsudaira', 'imagawa', 'east_mikawa'),
 ];
 
@@ -104,6 +106,8 @@ describe('目標データ', () => {
       expect(broken(WITHDRAWAL, (t) => { t.rule.after_event = after; })).toThrow(/bad after_event/);
     }
     expect(broken(KAMINOGO, (t) => { t.rule.after_event = WITHDRAWAL; })).not.toThrow();
+    expect(broken(WITHDRAWAL, (t) => { delete t.rule.after_event; })).toThrow(/follows needs after_event/);
+    expect(broken(WITHDRAWAL, (t) => { t.rule.follows = 'yes'; })).toThrow(/follows must be/);
     expect(broken(OKE, (t) => { delete t.pattern_id; })).toThrow(/needs pattern_id/);
     expect(broken('evt-1562-kiyosu-visit', (t) => { delete t.reason; })).toThrow(/needs reason/);
     expect(broken('evt-1560-otaka-supply', (t) => { t.parent = 'evt-x'; })).toThrow(/parent/);
@@ -138,6 +142,56 @@ describe('割り当て', () => {
     const early = artificial(FULL.map((i) => (i.incident_id === 'r-oda' ? { ...i, month_index: 18730 } : i)));
     expect(passedIds(early)).toContain(MORIBE);
     expect(passedIds(early)).not.toContain(MORIBE_END);
+  });
+
+  it('撤退は、前提の合戦と同じ作戦か、その合戦を直接の原因とするものだけを数える', () => {
+    const retreats = (extra: Partial<Incident>) => passedIds(artificial(FULL.map((i) =>
+      (i.kind === 'retreat' ? { ...i, campaign_id: 'c-other', causal_links: ['d-other'], ...extra } : i))));
+    for (const unrelated of [retreats({}), retreats({ campaign_id: null })]) {
+      expect(unrelated).toContain(MORIBE);
+      expect(unrelated).not.toContain(MORIBE_END);
+      expect(unrelated).not.toContain(WITHDRAWAL);
+    }
+    expect(retreats({ causal_links: ['b-moribe'] })).toContain(MORIBE_END);
+    expect(retreats({ causal_links: ['d-yoshimoto'] })).toContain(WITHDRAWAL);
+    // 作戦 ID が両方とも無いことは、同じ作戦の根拠にしない
+    const unknown = artificial(FULL.map((i) => ({ ...i, campaign_id: null })));
+    expect(passedIds(unknown)).not.toContain(MORIBE_END);
+  });
+
+  it('同じパターンを指す2目標は、同じ出来事を二重に使わない', () => {
+    // id は複合一致の構成要素。主の出来事以外が重なる場合も使わない
+    for (const id of [OKE, MORIBE]) {
+      const data = structuredClone(TARGETS);
+      const source = data.targets.find((t) => t.event_id === id)!;
+      Object.assign(data.targets.find((t) => t.event_id === PEACE)!,
+        { tier: source.tier, pattern_id: source.pattern_id });
+      expect(assignTargets(artificial(FULL), data)[id].passed).toBe(true);
+      expect(assignTargets(artificial(FULL), data)[PEACE])
+        .toMatchObject({ passed: false, exact: false, partial_or_better: false, incident_ids: [] });
+    }
+    // 出来事が2件あれば、それぞれに1件ずつ割り当てる
+    const data = structuredClone(TARGETS);
+    data.targets.find((t) => t.event_id === PEACE)!.pattern_id = 'pat-1561-moribe';
+    const twice = assignTargets(artificial([
+      battle('b-early', 18736, 'oda', 'saito', 'mino'), battle('b-late', 18739, 'oda', 'saito', 'mino'),
+    ]), data);
+    expect([twice[MORIBE].incident_ids, twice[PEACE].incident_ids]).toStrictEqual([['b-early'], ['b-late']]);
+  });
+
+  it('複合一致の一部だけが使用済みでも割り当てない', () => {
+    const data = structuredClone(TARGETS);
+    data.targets.find((t) => t.event_id === PEACE)!.pattern_id = 'pat-1561-moribe';
+    const run = artificial(FULL);
+    const match = (ids: string[]) => ({
+      match_id: ids.join('+'), pattern_id: 'pat-1561-moribe', primary_incident_id: ids[0],
+      candidate_incident_ids: ids, status: 'exact', resolution_state: 'accepted',
+    });
+    run.namingReport = {
+      matches: [match(['b-moribe', 'd-yoshitatsu']), match(['b-mikawa', 'd-yoshitatsu'])], conflicts: [],
+    } as unknown as NamingReport;
+    // 早い b-mikawa 側が先に取り、共有する d-yoshitatsu を持つもう一方は残らない
+    expect(assignTargets(run, data)[PEACE].passed).toBe(false);
   });
 
   it('目標段位に届かない出来事は不合格で、観測は残る', () => {
