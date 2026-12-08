@@ -23,7 +23,8 @@ const FACT_LABELS: Record<string, string> = {
 };
 
 const NAME_ONLY = new Set(['time_window', 'location']);
-const UNNAMED_PRIORITY: Record<string, number> = { faction_extinct: 0, person_died: 1, control_changed: 2, vassal_independence: 2, battle: 3 };
+const UNNAMED_PRIORITY: Record<string, number> = { faction_extinct: 0, person_died: 1, control_changed: 2, vassal_independence: 2, battle: 3,
+  rebellion_succeeded: 1, rebellion_failed: 2, rebellion_reconciled: 3 };
 
 function factWindowStart(reference: Reference, id: string): number {
   let fact = reference.reference_facts.find((f) => f.id === id);

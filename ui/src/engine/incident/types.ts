@@ -243,8 +243,16 @@ export interface VassalIndependenceIntent {
   priority_score: number;
 }
 
+export interface RebellionIntent {
+  readonly kind: 'rebellion';
+  person_id: string;
+  faction_id: string;
+  deciding_head_id: string;
+  priority_score: number;
+}
+
 export type RepertoireIntent = AllianceProposalIntent | DefectionIntent | IntrigueIntent | InfiltrationIntent
-  | VassalIndependenceIntent;
+  | VassalIndependenceIntent | RebellionIntent;
 export type AnyIntent = InvasionIntent | RepertoireIntent;
 
 export interface DecisionEntry {
@@ -340,6 +348,14 @@ export interface ConfigValues {
   LOYALTY_VICTORY_GAIN: number;
   LOYALTY_DEFEAT_LOSS: number;
   LOYALTY_GRUDGE_LOSS: number;
+  REBELLION_MAX_LOYALTY: number;
+  REBELLION_MIN_AMBITION: number;
+  REBELLION_SUCCESS_MARGIN: number;
+  REBELLION_FAILURE_MARGIN: number;
+  REBELLION_KILL_MAX_LOYALTY: number;
+  REBELLION_ELDERLY_HEAD_BONUS: number;
+  REBELLION_RECONCILED_LOYALTY_GAIN: number;
+  REBELLION_RECONCILED_EXHAUSTION_GAIN: number;
   DEFAULT_GARRISON_COMMANDER: Record<string, number>;
   TERRAIN_DEFENSE: Record<string, number>;
 }

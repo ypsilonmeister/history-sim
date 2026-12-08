@@ -7,6 +7,7 @@ import type { NamingReport, PatternMatch } from '../naming/index.ts';
 
 export const UNNAMED_MAJOR_KINDS = [
   'battle', 'person_died', 'faction_extinct', 'control_changed', 'vassal_independence',
+  'rebellion_succeeded', 'rebellion_failed', 'rebellion_reconciled',
 ] as const;
 export type MajorKind = (typeof UNNAMED_MAJOR_KINDS)[number];
 export const isMajorKind = (kind: string): kind is MajorKind => (UNNAMED_MAJOR_KINDS as readonly string[]).includes(kind);

@@ -110,9 +110,9 @@ export function applyBattleLoyalty(ctx: Context, diffs: StateDiff[], fid: string
   }
 }
 
-/** 身内を殺された家臣の遺恨。 */
-export function applyGrudge(ctx: Context, diffs: StateDiff[], dead: string, cause: string): void {
-  for (const pid of sortedKeys(ctx.state.persons)) {
+/** 勢力 fid の家臣のうち、身内を殺された人物の遺恨。 */
+export function applyGrudge(ctx: Context, diffs: StateDiff[], fid: string, dead: string, cause: string): void {
+  for (const pid of membersOf(ctx.state, fid)) {
     if (isRetainer(ctx.state, pid) && isCloseKin(ctx.state, pid, dead, ctx.month_index)) {
       shiftLoyalty(ctx, diffs, pid, -ctx.config.LOYALTY_GRUDGE_LOSS, 'grudge', [cause]);
     }

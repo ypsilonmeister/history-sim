@@ -12,7 +12,7 @@ import {
 } from './state.ts';
 import type {
   AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefectionIntent, Incident, InfiltrationIntent,
-  Intervention, IntrigueIntent, InvasionIntent, Region, Relation, RngTrace, State, StateDiff, VassalIndependenceIntent,
+  Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, Relation, RngTrace, State, StateDiff, VassalIndependenceIntent,
 } from './types.ts';
 
 export interface Rng {
@@ -422,7 +422,7 @@ function applySetRelation(ctx: Context, iv: Intervention): void {
 }
 
 /** 死亡を記録する。後始末は resolveDeathsAndSuccession が行う。 */
-export function killPerson(ctx: Context, pid: string, cause: string | null, reason: string): void {
+export function killPerson(ctx: Context, pid: string, cause: string | null, reason: string): Incident {
   const record = ctx.emit('person_died', {
     roles: { person: pid, faction: req(req(ctx.state.persons, pid), 'faction') },
     causalLinks: [cause],
@@ -432,6 +432,7 @@ export function killPerson(ctx: Context, pid: string, cause: string | null, reas
   ctx.set(record.state_diffs, 'persons', pid, 'died_month', ctx.month_index);
   ctx.set(record.state_diffs, 'persons', pid, 'death_incident_id', record.incident_id);
   ctx.pending_deaths.push([pid, record.incident_id, record]);
+  return record;
 }
 
 // ---------------------------------------------------------------- 自然死
@@ -798,7 +799,7 @@ function transferControl(ctx: Context, cid: string, cause: string | null | undef
 // ---------------------------------------------------------------- Stage 5
 
 /**
- * 5a 従属勢力の自立 → 5b 同盟 → 5c 離反 → 5d 調略 → 5e 浸透 → 5f 侵攻の順に解決する。
+ * 謀反 → 5a 従属勢力の自立 → 5b 同盟 → 5c 離反 → 5d 調略 → 5e 浸透 → 5f 侵攻の順に解決する。
  * read: intents（全種別の混在リスト）, 現在の状態
  * write: relations, persons.*, factions.*, lineage.memberships, infiltrations, regions.*,
  * campaigns.*
@@ -810,6 +811,7 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
   const intrigues: IntrigueIntent[] = [];
   const infiltrations: InfiltrationIntent[] = [];
   const independences: VassalIndependenceIntent[] = [];
+  const rebellions: RebellionIntent[] = [];
   for (const intent of intents) {
     switch (intent.kind) {
       case 'alliance': alliances.push(intent); break;
@@ -817,10 +819,13 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
       case 'intrigue': intrigues.push(intent); break;
       case 'infiltration': infiltrations.push(intent); break;
       case 'vassal_independence': independences.push(intent); break;
+      case 'rebellion': rebellions.push(intent); break;
       default: invasions.push(intent);
     }
   }
   const aggression = repertoire.hostilePairs(ctx.state, invasions, intrigues);
+  // 当主の座の争いを先に決め、代わった当主の下で当月の外交・出陣を再検証する
+  repertoire.resolveRebellions(ctx, rebellions);
   // 自立が同盟より先なのは、当月に自立した勢力にも外交の待機を効かせるため。
   // 家臣の離反より先なので、家臣の独立先は本拠を除いた残りから選び直される
   repertoire.resolveVassalIndependence(ctx, independences);

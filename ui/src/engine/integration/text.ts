@@ -50,12 +50,13 @@ export const KIND_LABELS: Record<string, string> = {
   infiltration_exposed: '浸透発覚', infiltration_completed: '浸透完了', infiltration_aborted: '浸透中断',
   infiltration_retargeted: '浸透対象変更',
   vassal_independence: '自立', loyalty_wavered: '忠誠の揺らぎ',
+  rebellion_succeeded: '謀反', rebellion_failed: '謀反失敗', rebellion_reconciled: '謀反の和解',
 };
 
 /** intent_rejected は outcome.kind で行動を分ける（侵攻は kind なし）。 */
 const REJECTED_LABELS: Record<string, string> = {
   invasion: '出陣見送り', defection: '離反見送り', intrigue: '調略見送り', infiltration: '浸透見送り',
-  vassal_independence: '自立見送り',
+  vassal_independence: '自立見送り', rebellion: '謀反見送り',
 };
 
 export const RELATION_LABELS: Record<string, string> = {
@@ -64,6 +65,7 @@ export const RELATION_LABELS: Record<string, string> = {
 
 const ROLE_LABELS: Record<string, string> = {
   head: '当主', retainer: '家臣', former_head: '先代当主', deceased: '故人', de_facto_leader: '実権者',
+  exiled: '亡命',
 };
 
 const PHASE_LABELS: Record<string, string> = {
@@ -77,6 +79,7 @@ export const OUTCOME_LABELS: Record<string, string> = {
 
 export const REASON_LABELS: Record<string, string> = {
   battle: '戦死', wipeout: '全滅に伴う戦死', intervention: '手入れによる死亡', illness: '病死',
+  rebellion: '謀反による死亡',
 };
 
 export const STAT_LABELS: Record<string, string> = {
@@ -95,6 +98,7 @@ export const FIELD_LABELS: Record<string, string> = {
   overlord: '宗主', home_region: '本拠', head_changed_month: '当主交代の月',
   head_change_incident_id: '当主交代の記録', independent_since_month: '自立の月',
   mortality_load: '病の積算', mortality_limit: '寿命の限度', favored_heir: '寵愛する後継',
+  head: '当主', heirs: '後継候補',
 };
 
 /** 作戦・浸透の ID（cmp-月-勢力-地域）。独立勢力を含むときだけ読み替える。 */
@@ -147,6 +151,15 @@ export function incidentTitle(incident: Incident, state: Pick<State, 'persons'>)
       return `${faction('faction')}の自立（${faction('overlord')}から・${region}）`;
     case 'loyalty_wavered':
       return `${person('person')}の忠誠の揺らぎ（${faction('faction')}・忠誠 ${outcome.loyalty}）`;
+    case 'rebellion_succeeded':
+      return `${person('person')}の謀反（${faction('faction')}・${person('head')}を${
+        outcome.fate === 'killed' ? '討つ' : outcome.destination
+          ? `追放し${factionLabel(String(outcome.destination), state)}へ` : '追放'}）`;
+    case 'rebellion_failed':
+      return `${person('person')}の謀反失敗（${faction('faction')}・${
+        outcome.fate === 'killed' ? '討ち死に' : `${factionLabel(String(outcome.destination), state)}へ逃亡`}）`;
+    case 'rebellion_reconciled':
+      return `${person('person')}の謀反は和解（${faction('faction')}）`;
     case 'defection_failed':
       return `${person('person')}の離反未遂（${faction('faction')}）`;
     case 'intrigue_succeeded':
@@ -164,7 +177,8 @@ export function incidentTitle(incident: Incident, state: Pick<State, 'persons'>)
         kind === 'infiltration_progressed' ? `・進捗 ${outcome.progress}` : ''}）`;
     case 'intent_rejected': {
       const action = String(outcome.kind ?? 'invasion');
-      const who = action === 'invasion' ? faction('attacker') : action === 'defection' ? person('person')
+      const who = action === 'invasion' ? faction('attacker')
+        : action === 'defection' || action === 'rebellion' ? person('person')
         : action === 'vassal_independence' ? faction('faction') : faction('actor');
       const where = action === 'intrigue' ? intrigueTarget() : incident.region_id ? region : null;
       return `${who}の${REJECTED_LABELS[action] ?? '行動見送り'}${where ? `（${where}）` : ''}`;
@@ -182,7 +196,7 @@ function valueLabel(field: string, value: unknown, state: Named): string {
     case 'faction': case 'subverted_by': case 'controller': case 'occupier': case 'target_faction': case 'overlord':
       return factionLabel(s, state);
     case 'home_region': return regionLabel(s);
-    case 'favored_heir': return state.persons[s]?.name ?? s;
+    case 'favored_heir': case 'head': return state.persons[s]?.name ?? s;
     case 'head_changed_month': case 'independent_since_month': return monthLabel(Number(value));
     case 'head_change_incident_id': return 'あり';
     case 'role': return ROLE_LABELS[s] ?? s;
@@ -219,6 +233,11 @@ export function diffLabel({ path, before, after }: StateDiff, state: Pick<State,
   const parts = path.split('.');
   const [section, id] = parts;
   const field = parts[parts.length - 1];
+  if (field === 'heirs') {
+    const names = (v: unknown) => (Array.isArray(v) && v.length
+      ? v.map((pid) => personLabel(state, pid)).join('・') : 'なし');
+    return `${factionFullLabel(id, state)} ${FIELD_LABELS.heirs} ${names(before)} → ${names(after)}`;
+  }
   if ([before, after].some((v) => v !== null && typeof v === 'object')) {
     const head = path === 'relations' ? '関係' : path === 'lineage.memberships' ? '家の所属'
       : section === 'infiltrations' ? '浸透' : '勢力';
