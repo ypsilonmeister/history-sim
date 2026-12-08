@@ -6,6 +6,7 @@ import { unverifiedReference } from './gates.ts';
 import { floatRepr, pySum, signed4 } from './pyformat.ts';
 import { FINAL_RATES, finalStateAlignment, seriesAlignment, validateReference, type Reference } from './referenceFacts.ts';
 import { namingRates, runWithNaming, UNVERIFIED_SCOPE, type IntegrationResult } from './runner.ts';
+import { defaultTraceTargets, exactPatternIds, type TraceTargets } from './trace.ts';
 
 export type Params = Record<string, number>;
 export type SearchSpace = Record<string, number[]>;
@@ -75,9 +76,9 @@ function branchDiversity(results: IntegrationResult[]): number {
 const average = (values: number[]) => pySum(values) / values.length;
 
 function evaluator(
-  world: State, reference: Reference, registry: PatternRegistry, amplitudes: number[], weights: Weights,
+  world: State, reference: Reference, registry: PatternRegistry, patternIds: string[], amplitudes: number[],
+  weights: Weights,
 ) {
-  const patternIds = registry.patterns.map((p) => p.pattern_id);
   const cache = new Map<string, Evaluation>();
   const evaluate = (config: IncidentConfig, seeds: number[]): Evaluation => {
     const byAmplitude = new Map<number, IntegrationResult[]>();
@@ -262,6 +263,7 @@ export interface FitOptions {
   mode?: string;
   weights?: Partial<Weights>;
   maxRounds?: number;
+  traceTargets?: TraceTargets;
 }
 
 export function fitParameters(world: State, reference: Reference, options: FitOptions = {}) {
@@ -269,7 +271,7 @@ export function fitParameters(world: State, reference: Reference, options: FitOp
   const {
     registry = defaultRegistry(), searchSpace, trainSeeds: train = [...Array(12).keys()],
     evalSeeds: heldOut = [...Array(12).keys()].map((i) => 100 + i), amplitudes = [0, 10, 20, 40, 80],
-    mode = 'coordinate', weights: given = {}, maxRounds = 5,
+    mode = 'coordinate', weights: given = {}, maxRounds = 5, traceTargets = defaultTraceTargets(),
   } = options;
   const space: SearchSpace = Object.fromEntries(Object.entries(
     searchSpace && Object.keys(searchSpace).length ? searchSpace : DEFAULT_SEARCH_SPACE,
@@ -288,13 +290,15 @@ export function fitParameters(world: State, reference: Reference, options: FitOp
   }
 
   const warnings: string[] = [];
-  if (weights.naming > 0 && registry.patterns.length < MIN_PATTERNS_FOR_NAMING_OBJECTIVE) {
+  // 命名率は exact 対象だけで数える。出来事ごとのトレースは目的関数に入れない（§11-12）
+  const patternIds = exactPatternIds(registry, traceTargets);
+  if (weights.naming > 0 && patternIds.length < MIN_PATTERNS_FOR_NAMING_OBJECTIVE) {
     warnings.push(
-      `w_naming=${floatRepr(weights.naming)} だが登録パターンは ${registry.patterns.length} 件。命名率の最適化は`
+      `w_naming=${floatRepr(weights.naming)} だが命名率の対象パターンは ${patternIds.length} 件。命名率の最適化は`
       + '単一の出来事への直接報酬に近く、§11-12（保守側）と緊張する。採否は ゆうや の判断事項。');
   }
 
-  const evaluate = evaluator(world, reference, registry, [...new Set(amplitudes)], weights);
+  const evaluate = evaluator(world, reference, registry, patternIds, [...new Set(amplitudes)], weights);
   const defaults = new IncidentConfig() as unknown as Params;
   const baseline: Params = Object.fromEntries(Object.keys(space).map((n) => [n, defaults[n]]));
   const { best, bestResult: bestTrain, history, rounds } = search(evaluate, space, baseline, train, mode, maxRounds);

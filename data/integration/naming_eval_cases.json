@@ -728,6 +728,960 @@
           "resolution_state": "deferred"
         }
       ]
+    },
+    {
+      "id": "okazaki-positive",
+      "category": "positive",
+      "incidents": [
+        {
+          "incident_id": "v1",
+          "kind": "vassal_independence",
+          "month_index": 18725,
+          "campaign_id": null,
+          "region_id": "mikawa",
+          "roles": {
+            "faction": "matsudaira",
+            "overlord": "imagawa",
+            "person": "matsudaira-motoyasu"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-motoyasu-okazaki",
+          "primary_incident_id": "v1",
+          "status": "exact",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "okazaki-other-overlord",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "v1",
+          "kind": "vassal_independence",
+          "month_index": 18725,
+          "campaign_id": null,
+          "region_id": "mikawa",
+          "roles": {
+            "faction": "matsudaira",
+            "overlord": "saito",
+            "person": "matsudaira-motoyasu"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-motoyasu-okazaki",
+          "primary_incident_id": "v1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "okazaki-late",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "v1",
+          "kind": "vassal_independence",
+          "month_index": 18730,
+          "campaign_id": null,
+          "region_id": "mikawa",
+          "roles": {
+            "faction": "matsudaira",
+            "overlord": "imagawa",
+            "person": "matsudaira-motoyasu"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-motoyasu-okazaki",
+          "primary_incident_id": "v1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "okazaki-other-region",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "v1",
+          "kind": "vassal_independence",
+          "month_index": 18725,
+          "campaign_id": null,
+          "region_id": "suruga",
+          "roles": {
+            "faction": "matsudaira",
+            "overlord": "imagawa",
+            "person": "matsudaira-motoyasu"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-motoyasu-okazaki",
+          "primary_incident_id": "v1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "okazaki-no-overlord",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "v1",
+          "kind": "vassal_independence",
+          "month_index": 18725,
+          "campaign_id": null,
+          "region_id": "mikawa",
+          "roles": {
+            "faction": "matsudaira",
+            "person": "matsudaira-motoyasu"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1560-motoyasu-okazaki",
+          "primary_incident_id": "v1",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    },
+    {
+      "id": "yoshitatsu-positive",
+      "category": "positive",
+      "incidents": [
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "saito-yoshitatsu",
+            "faction": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "illness"
+          }
+        },
+        {
+          "incident_id": "s1",
+          "kind": "succession",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "faction": "saito",
+            "predecessor": "saito-yoshitatsu",
+            "successor": "saito-tatsuoki"
+          },
+          "causal_links": [
+            "d1"
+          ],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-yoshitatsu-death",
+          "primary_incident_id": "d1",
+          "status": "exact",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "yoshitatsu-battle-death",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "saito-yoshitatsu",
+            "faction": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "battle"
+          }
+        },
+        {
+          "incident_id": "s1",
+          "kind": "succession",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "faction": "saito",
+            "predecessor": "saito-yoshitatsu",
+            "successor": "saito-tatsuoki"
+          },
+          "causal_links": [
+            "d1"
+          ],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-yoshitatsu-death",
+          "primary_incident_id": "d1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "yoshitatsu-other-successor",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "saito-yoshitatsu",
+            "faction": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "illness"
+          }
+        },
+        {
+          "incident_id": "s1",
+          "kind": "succession",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "faction": "saito",
+            "predecessor": "saito-yoshitatsu",
+            "successor": "oda-nobunaga"
+          },
+          "causal_links": [
+            "d1"
+          ],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-yoshitatsu-death",
+          "primary_incident_id": "d1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "yoshitatsu-no-succession",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "saito-yoshitatsu",
+            "faction": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "illness"
+          }
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-yoshitatsu-death",
+          "primary_incident_id": "d1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "yoshitatsu-late",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18742,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "saito-yoshitatsu",
+            "faction": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "illness"
+          }
+        },
+        {
+          "incident_id": "s1",
+          "kind": "succession",
+          "month_index": 18742,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "faction": "saito",
+            "predecessor": "saito-yoshitatsu",
+            "successor": "saito-tatsuoki"
+          },
+          "causal_links": [
+            "d1"
+          ],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-yoshitatsu-death",
+          "primary_incident_id": "d1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "yoshitatsu-no-reason",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "saito-yoshitatsu",
+            "faction": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        },
+        {
+          "incident_id": "s1",
+          "kind": "succession",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "faction": "saito",
+            "predecessor": "saito-yoshitatsu",
+            "successor": "saito-tatsuoki"
+          },
+          "causal_links": [
+            "d1"
+          ],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-yoshitatsu-death",
+          "primary_incident_id": "d1",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    },
+    {
+      "id": "yoshitatsu-no-successor",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "saito-yoshitatsu",
+            "faction": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "illness"
+          }
+        },
+        {
+          "incident_id": "s1",
+          "kind": "succession",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "faction": "saito",
+            "predecessor": "saito-yoshitatsu"
+          },
+          "causal_links": [
+            "d1"
+          ],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-yoshitatsu-death",
+          "primary_incident_id": "d1",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    },
+    {
+      "id": "yoshitatsu-unobserved-succession",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "saito-yoshitatsu",
+            "faction": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "illness"
+          }
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18738,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-yoshitatsu-death",
+          "primary_incident_id": "d1",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    },
+    {
+      "id": "moribe-positive",
+      "category": "positive",
+      "incidents": [
+        {
+          "incident_id": "m1",
+          "kind": "battle",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": "mino",
+          "roles": {
+            "attacker": "oda",
+            "defender": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-moribe",
+          "primary_incident_id": "m1",
+          "status": "exact",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "moribe-in-owari",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "m1",
+          "kind": "battle",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": "owari",
+          "roles": {
+            "attacker": "oda",
+            "defender": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-moribe",
+          "primary_incident_id": "m1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "moribe-reversed",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "m1",
+          "kind": "battle",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": "mino",
+          "roles": {
+            "attacker": "saito",
+            "defender": "oda"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-moribe",
+          "primary_incident_id": "m1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "moribe-late",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "m1",
+          "kind": "battle",
+          "month_index": 18745,
+          "campaign_id": null,
+          "region_id": "mino",
+          "roles": {
+            "attacker": "oda",
+            "defender": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-moribe",
+          "primary_incident_id": "m1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "moribe-no-region",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "m1",
+          "kind": "battle",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "attacker": "oda",
+            "defender": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-moribe",
+          "primary_incident_id": "m1",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    },
+    {
+      "id": "peace-positive",
+      "category": "positive",
+      "incidents": [
+        {
+          "incident_id": "a1",
+          "kind": "alliance_formed",
+          "month_index": 18741,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "factions": [
+              "matsudaira",
+              "oda"
+            ]
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-oda-matsudaira-peace",
+          "primary_incident_id": "a1",
+          "status": "exact",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "peace-other-party",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "a1",
+          "kind": "alliance_formed",
+          "month_index": 18741,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "factions": [
+              "oda",
+              "saito"
+            ]
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-oda-matsudaira-peace",
+          "primary_incident_id": "a1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "peace-late",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "a1",
+          "kind": "alliance_formed",
+          "month_index": 18747,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "factions": [
+              "matsudaira",
+              "oda"
+            ]
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-oda-matsudaira-peace",
+          "primary_incident_id": "a1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "peace-no-parties",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "a1",
+          "kind": "alliance_formed",
+          "month_index": 18741,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {},
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-oda-matsudaira-peace",
+          "primary_incident_id": "a1",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    },
+    {
+      "id": "yoshitatsu-no-causal-link",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "d1",
+          "kind": "person_died",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "person": "saito-yoshitatsu",
+            "faction": "saito"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "reason": "illness"
+          }
+        },
+        {
+          "incident_id": "s1",
+          "kind": "succession",
+          "month_index": 18737,
+          "campaign_id": null,
+          "region_id": null,
+          "roles": {
+            "faction": "saito",
+            "predecessor": "saito-yoshitatsu",
+            "successor": "saito-tatsuoki"
+          },
+          "causal_links": null,
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-yoshitatsu-death",
+          "primary_incident_id": "d1",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
     }
   ]
 }

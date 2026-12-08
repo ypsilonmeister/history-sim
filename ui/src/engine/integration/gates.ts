@@ -9,6 +9,7 @@ import {
   type CounterfactualSpec, type Reference,
 } from './referenceFacts.ts';
 import { namingRates, runWithNaming, UNVERIFIED_SCOPE, type IntegrationResult, type RunOptions } from './runner.ts';
+import { defaultTraceTargets, exactPatternIds, traceReport, type TraceTargets } from './trace.ts';
 import { anonymizedWorld, restoreIds, restoreMonths, stripDisplay, timeShiftedWorld } from './transforms.ts';
 
 const CATEGORIES = ['positive', 'near_negative', 'partial', 'missing_data'];
@@ -70,7 +71,10 @@ function classification(cases: Rec[], registry: PatternRegistry) {
   };
 }
 
-function generation(runs: Runs, reference: Reference, patternIds: string[], zero: IntegrationResult) {
+function generation(
+  runs: Runs, reference: Reference, registry: PatternRegistry, targets: TraceTargets, zero: IntegrationResult,
+) {
+  const patternIds = registry.patterns.map((p) => p.pattern_id);
   const byAmplitude: Record<string, Rec> = {};
   for (const [amplitude, results] of runs) {
     const ok = results.filter((r) => !r.abortedOnInvariantViolation);
@@ -95,7 +99,7 @@ function generation(runs: Runs, reference: Reference, patternIds: string[], zero
     byAmplitude[String(amplitude)] = entry;
   }
 
-  const patterns = Object.fromEntries(patternIds.map((pid) => {
+  const patterns = Object.fromEntries(exactPatternIds(registry, targets).map((pid) => {
     const diagnostic = Object.hasOwn(zero.diagnostics, pid) ? zero.diagnostics[pid] : null;
     return [pid, {
       passed: diagnostic?.best_status === 'exact' && diagnostic.best_resolution_state === 'accepted',
@@ -113,9 +117,11 @@ function generation(runs: Runs, reference: Reference, patternIds: string[], zero
     by_amplitude: byAmplitude,
     amplitude_zero_exact_gate: {
       passed,
-      reason: passed ? '振幅0で全パターンが exact' : `振幅0で exact に未達: ${reasons.join('; ')}`,
+      reason: passed ? '振幅0で exact 対象の全パターンが exact'
+        : entries.length ? `振幅0で exact に未達: ${reasons.join('; ')}` : 'exact 対象のパターンがない',
       patterns,
     },
+    trace: traceReport(runs, zero, targets),
   };
 }
 
@@ -310,6 +316,7 @@ export interface GateOptions {
   seeds?: number[];
   amplitudes?: number[];
   config?: IncidentConfig;
+  traceTargets?: TraceTargets;
   /** 4軸の集計に使った run を、追加の集計へ渡す。 */
   onRuns?: (runs: Runs) => void;
 }
@@ -318,10 +325,9 @@ export function evaluateFourAxes(world: State, reference: Reference, options: Ga
   validateReference(reference);
   const {
     registry = defaultRegistry(), classificationCases = [], seeds = [...Array(20).keys()],
-    amplitudes = [0, 10, 20, 40, 80], config, onRuns,
+    amplitudes = [0, 10, 20, 40, 80], config, onRuns, traceTargets = defaultTraceTargets(),
   } = options;
   if (!seeds.length || !amplitudes.length) throw new Error('seeds and amplitudes must not be empty');
-  const patternIds = registry.patterns.map((p) => p.pattern_id);
   const run = (worldSeed: number, amplitude: number) =>
     runWithNaming(world, { worldSeed, amplitude, config, registry, catchInvariantErrors: true });
   const runs: Runs = new Map();
@@ -332,7 +338,7 @@ export function evaluateFourAxes(world: State, reference: Reference, options: Ga
   return {
     seeds,
     amplitudes,
-    generation: generation(runs, reference, patternIds, zero),
+    generation: generation(runs, reference, registry, traceTargets, zero),
     classification: classification(classificationCases, registry),
     world: {
       invariant_violation_count: violations.length,

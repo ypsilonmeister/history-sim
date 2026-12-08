@@ -3,9 +3,11 @@ import { parseArgs } from 'node:util';
 import { fitParameters, METRICS, type FitReport } from '../src/engine/integration/fitting.ts';
 import { pyRepr } from '../src/engine/integration/pyformat.ts';
 import { validateReference } from '../src/engine/integration/referenceFacts.ts';
+import { parseTraceTargets } from '../src/engine/integration/trace.ts';
 import { buildRegistry } from '../src/engine/naming/index.ts';
 import {
-  DEFAULT_PATTERNS, DEFAULT_REFERENCE, DEFAULT_WORLD, emit, float, inputHashes, intList, readJson, table, userPath,
+  DEFAULT_PATTERNS, DEFAULT_REFERENCE, DEFAULT_TRACE_TARGETS, DEFAULT_WORLD, emit, float, inputHashes, intList,
+  readJson, table, userPath,
 } from './cli-common.ts';
 
 type Report = FitReport & { inputs_sha256: Record<string, string> };
@@ -48,7 +50,7 @@ export function main(argv: string[]): void {
     args: argv,
     options: {
       world: { type: 'string' }, reference: { type: 'string' }, patterns: { type: 'string' },
-      'search-space': { type: 'string' }, amplitudes: { type: 'string', default: '0,10,20,40,80' },
+      'trace-targets': { type: 'string' }, 'search-space': { type: 'string' }, amplitudes: { type: 'string', default: '0,10,20,40,80' },
       'train-seeds': { type: 'string', default: '0:12' }, 'eval-seeds': { type: 'string', default: '100:112' },
       mode: { type: 'string', default: 'coordinate' }, 'w-series': { type: 'string', default: '0.4' },
       'w-state': { type: 'string', default: '0.4' }, 'w-diversity': { type: 'string', default: '0.2' },
@@ -60,12 +62,14 @@ export function main(argv: string[]): void {
     world: path(values.world, DEFAULT_WORLD),
     reference: path(values.reference, DEFAULT_REFERENCE),
     patterns: path(values.patterns, DEFAULT_PATTERNS),
+    trace_targets: path(values['trace-targets'], DEFAULT_TRACE_TARGETS),
   };
   if (values['search-space']) paths.search_space = userPath(values['search-space']);
   const weight = (text: string) => (text.trim() === '' ? NaN : Number(text));
   const report: Report = {
     ...fitParameters(readJson(paths.world), validateReference(readJson(paths.reference)), {
       registry: buildRegistry(readJson(paths.patterns)),
+      traceTargets: parseTraceTargets(readJson(paths.trace_targets)),
       searchSpace: paths.search_space ? readJson(paths.search_space) : null,
       trainSeeds: intList(values['train-seeds']!),
       evalSeeds: intList(values['eval-seeds']!),

@@ -82,12 +82,16 @@ function bestKey(m: PatternMatch): (number | string)[] {
     m.primary_incident_id, m.match_id];
 }
 
+/** 時期窓が複数あるパターンでは、partial_core の広い窓を代表にする。 */
+export function coreTimeWindow(pattern?: HistoryPattern): [number, number] | null {
+  const windows = (pattern?.predicates ?? []).filter((p) => p.category === 'time_window');
+  const chosen = windows.find((p) => p.partial_core) ?? windows[0];
+  return chosen ? [chosen.params.start_month_index, chosen.params.end_month_index] : null;
+}
+
 /** パターンの時期窓にある意思決定の要約。窓が無ければ全期間。 */
 function decisionSummary(log: DecisionLogEntry[], pattern?: HistoryPattern): string {
-  let window: [number, number] | null = null;
-  for (const p of pattern?.predicates ?? []) {
-    if (p.category === 'time_window') window = [p.params.start_month_index, p.params.end_month_index];
-  }
+  const window = coreTimeWindow(pattern);
   const parts: string[] = [];
   for (const entry of log) {
     const month = entry.month_index;
@@ -178,7 +182,9 @@ export function runWithNaming(initialState: State, options: RunOptions = {}): In
       relations: structuredClone(engine.state.relations),
       pre_state_snapshots: { by_month: preByMonth },
       post_state_snapshots: { by_month: postByMonth },
-      observation: { observed_through_month: engine.currentMonth, death_records_complete: true },
+      observation: {
+        observed_through_month: engine.currentMonth, death_records_complete: true, succession_records_complete: true,
+      },
     };
     const namer = new Namer(registry);
     report = namer.evaluate(structuredClone(engine.chronicle), worldRef);

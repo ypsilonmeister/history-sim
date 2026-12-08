@@ -1,0 +1,20 @@
+{
+  "meta": {"source": "data/pilot/events.json", "note": "計測の目標。エンジンの入力にしない（DESIGN.md §11-6・§11-12）"},
+  "targets": [
+    {"event_id": "evt-1560-otaka-supply", "order": 10, "tier": "subsumed", "parent": "evt-1560-okehazama", "in_digest": false},
+    {"event_id": "evt-1560-marune-washizu", "order": 20, "tier": "subsumed", "parent": "evt-1560-okehazama", "in_digest": false},
+    {"event_id": "evt-1560-okehazama", "order": 30, "tier": "exact", "pattern_id": "pat-1560-okehazama", "in_digest": true},
+    {"event_id": "evt-1560-motoyasu-okazaki", "order": 40, "tier": "partial", "pattern_id": "pat-1560-motoyasu-okazaki", "in_digest": false},
+    {"event_id": "evt-1560-imagawa-withdrawal", "order": 42, "tier": "equivalent", "rule": {"any_of": [{"kind": "retreat", "roles": {"attacker": "imagawa"}, "region_ids": ["owari"], "window": [18725, 18732], "outcome": {}}], "after_event": "evt-1560-okehazama"}, "in_digest": false},
+    {"event_id": "evt-1560-motoyasu-mikawa", "order": 45, "tier": "equivalent", "rule": {"any_of": [{"kind": "battle", "roles": {"attacker": "matsudaira", "defender": "imagawa"}, "region_ids": ["mikawa"], "window": [18726, 18744], "outcome": {}}, {"kind": "battle", "roles": {"attacker": "imagawa", "defender": "matsudaira"}, "region_ids": ["mikawa"], "window": [18726, 18744], "outcome": {}}], "after_event": "evt-1560-motoyasu-okazaki"}, "in_digest": false},
+    {"event_id": "evt-1561-yoshitatsu-death", "order": 50, "tier": "partial", "pattern_id": "pat-1561-yoshitatsu-death", "in_digest": false},
+    {"event_id": "evt-1561-moribe", "order": 60, "tier": "partial", "pattern_id": "pat-1561-moribe", "in_digest": false},
+    {"event_id": "evt-1561-hostage-killing", "order": 65, "tier": "subsumed", "parent": "evt-1560-motoyasu-okazaki", "in_digest": false},
+    {"event_id": "evt-1561-oda-matsudaira-peace", "order": 70, "tier": "partial", "pattern_id": "pat-1561-oda-matsudaira-peace", "in_digest": false},
+    {"event_id": "evt-1562-kiyosu-visit", "order": 75, "tier": "excluded", "reason": "伝承で、台本でも必須でない", "in_digest": false},
+    {"event_id": "evt-1562-moribe-withdrawal", "order": 80, "tier": "equivalent", "rule": {"any_of": [{"kind": "retreat", "roles": {"attacker": "oda"}, "region_ids": ["mino"], "window": [18725, 18756], "outcome": {}}], "after_event": "evt-1561-moribe"}, "in_digest": false},
+    {"event_id": "evt-1562-kaminogo", "order": 85, "tier": "equivalent", "rule": {"any_of": [{"kind": "battle", "roles": {"attacker": "matsudaira", "defender": "imagawa"}, "region_ids": ["east_mikawa"], "window": [18734, 18756], "outcome": {}}], "after_event": "evt-1560-motoyasu-okazaki"}, "in_digest": false},
+    {"event_id": "evt-1562-hostage-exchange", "order": 90, "tier": "excluded", "reason": "人質の仕組みが無い", "in_digest": false},
+    {"event_id": "evt-1562-morikazu-death", "order": 95, "tier": "excluded", "reason": "人物が統合用の世界にいない（人物追加時に見直す）", "in_digest": false}
+  ]
+}

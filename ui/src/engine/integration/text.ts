@@ -74,7 +74,7 @@ export const OUTCOME_LABELS: Record<string, string> = {
 };
 
 export const REASON_LABELS: Record<string, string> = {
-  battle: '戦死', wipeout: '全滅に伴う戦死', intervention: '手入れによる死亡',
+  battle: '戦死', wipeout: '全滅に伴う戦死', intervention: '手入れによる死亡', illness: '病死',
 };
 
 export const STAT_LABELS: Record<string, string> = {
@@ -251,6 +251,22 @@ export function formatDiff(expected: unknown, observed: unknown, state: Named): 
   };
   const e = expected as any;
   const o = observed as any;
+  const known = (v: unknown) => (v === null || v === undefined ? '不明' : word(v));
+  if (Array.isArray(e)) {
+    const list = (v: unknown) => (Array.isArray(v) ? v.map(known).join('・') : known(v));
+    return `当事者: 期待=${list(e)} / 実測=${list(o)}`;
+  }
+  if (e?.field !== undefined) {
+    const [label, names] = e.field === 'reason' ? ['死因', REASON_LABELS] as const : ['結果', OUTCOME_LABELS] as const;
+    const name = (v: unknown) => names[String(v)] ?? known(v);
+    return `${label}: 期待=${name(e.equals)} / 実測=${name(o)}`;
+  }
+  if (e?.successor !== undefined) {
+    const person = (v: unknown) => (typeof v === 'string' ? state.persons[v]?.name ?? WORLD.persons[v]?.name ?? v : '不明');
+    const actual = o === 'no_succession_record' ? '継承なし'
+      : Array.isArray(o) ? o.map((s) => person(s.successor)).join('、') : '不明';
+    return `継承: 期待=${factionFullLabel(e.faction, state)}は${person(e.successor)} / 実測=${actual}`;
+  }
   if (e?.target_person) {
     const actual = o === 'alive' || o === 'no_death_record' ? '生存'
       : Array.isArray(o) ? o.map((d) => `${REASON_LABELS[d.reason] ?? d.reason}（別の経緯）`).join('、') : word(o);
@@ -262,6 +278,6 @@ export function formatDiff(expected: unknown, observed: unknown, state: Named): 
       typeof o?.month_index === 'number' ? monthLabel(o.month_index) : '不明'}`;
   }
   if (e?.persons_alive) return '前提: 期待=当事者が生存し敵対している / 実測=満たしていない';
-  const label = OUTCOME_LABELS[String(e)] ? '勝敗' : state.persons[String(e)] ? '指揮官' : '当事者';
+  const label = OUTCOME_LABELS[String(e)] ? '勝敗' : state.persons[String(e)] ? '人物' : '当事者';
   return `${label}: 期待=${word(e)} / 実測=${word(o)}`;
 }
