@@ -6,8 +6,11 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   resolve: {
-    alias: { '@pilot-data': fileURLToPath(new URL('../data/pilot', import.meta.url)) },
+    alias: {
+      '@pilot-data': fileURLToPath(new URL('../data/pilot', import.meta.url)),
+      '@data': fileURLToPath(new URL('../data', import.meta.url)),
+    },
   },
-  // data/pilot はリポジトリルート配下の正本なので、開発サーバーから親ディレクトリを許可する
+  // data/ はリポジトリルート配下の正本なので、開発サーバーから親ディレクトリを許可する
   server: { fs: { allow: ['..'] } },
 });

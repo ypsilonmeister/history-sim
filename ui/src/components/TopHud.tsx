@@ -5,9 +5,9 @@ import { eventResults, type LayerDivergence } from '../engine/timeline';
 import type { Simulation } from '../state/useSimulation';
 import { Crest } from './Crest';
 
-export function TopHud({ sim, divergence, focus, onFocus, onLayer, onSettings, onSave, savedNote }: {
+export function TopHud({ sim, divergence, focus, onFocus, onLayer, onSettings, onSave, savedNote, onModeSwitch }: {
   sim: Simulation; divergence: LayerDivergence[]; focus: string; onFocus: (f: string) => void;
-  onLayer: () => void; onSettings: () => void; onSave: () => void; savedNote: string;
+  onLayer: () => void; onSettings: () => void; onSave: () => void; savedNote: string; onModeSwitch?: () => void;
 }) {
   const { step, config } = sim;
   const owned = Object.values(step.state.regions).filter((r) => r.controller === focus).length;
@@ -53,6 +53,7 @@ export function TopHud({ sim, divergence, focus, onFocus, onLayer, onSettings, o
         </button>
         <button type="button" onClick={onSettings}>設定</button>
         <button type="button" onClick={onSave}>{savedNote || '標本保存'}</button>
+        {onModeSwitch && <button type="button" onClick={onModeSwitch}>発生型へ</button>}
       </div>
     </header>
   );
