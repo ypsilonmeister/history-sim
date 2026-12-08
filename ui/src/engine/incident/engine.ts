@@ -25,6 +25,7 @@ export class IncidentConfig {
       SUPPLY_PER_100_TROOPS: 5,
       MAX_MONTHLY_RECRUIT: 150,
       MAX_MONTHLY_GARRISON_REINFORCE: 100,
+      DEVASTATION_RECOVERY: 1,
       EXHAUSTION_DECAY: 5,
       OVER_CAPACITY_EXHAUSTION: 5,
       STARVATION_ATTRITION_PERCENT: 25,
@@ -180,6 +181,7 @@ export class IncidentEngine {
     validateInvariants(this.state);
 
     processes.resolveCampaignsAndBattles(ctx);
+    processes.mobilizeReserves(ctx);
     validateInvariants(this.state);
     this.currentMonth = idx;
   }

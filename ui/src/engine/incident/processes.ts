@@ -100,7 +100,7 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
 
 /**
  * read: regions, factions, campaigns
- * write: regions.{supply_stock,mobilizable_troops,garrison,population,occupier,
+ * write: regions.{devastation,supply_stock,mobilizable_troops,garrison,population,occupier,
  * occupying_campaign_id,occupation_months}, factions.{treasury_supply,maintainable_troops,
  * exhaustion}, campaigns.{supply_carried,supply_line_ok,troops_active,phase},
  * persons.active_campaign_id（全滅による中止のみ）
@@ -109,6 +109,13 @@ export function advanceEconomyAndSupply(ctx: Context): void {
   const { state, config: cfg } = ctx;
   lineage.syncMinors(state, ctx.month_index, cfg.ADULT_AGE);
   const { regions, factions } = state;
+
+  // 戦場になっていない地域の戦禍は少しずつ戻る
+  const targeted = new Set(activeCampaigns(state).map(([, c]) => req(c, 'target')));
+  for (const rid of sortedKeys(regions)) {
+    const r = regions[rid];
+    if (!targeted.has(rid)) r.devastation = Math.max(0, safeInt(r.devastation - cfg.DEVASTATION_RECOVERY));
+  }
 
   const produced = new Map<string, number>();
   for (const rid of sortedKeys(regions)) {
@@ -1203,5 +1210,38 @@ function resolveMarching(ctx: Context, cid: string): void {
     closeCampaign(ctx, diffs, cid, 'completed');
   } else if (c.phase === 'marching') {
     retreat(ctx, cid, 'retreated', battleId);
+  }
+}
+
+// ---------------------------------------------------------------- 月末の動員
+
+/**
+ * 守備の下限を超える守備隊を出撃可能兵に移す。
+ * 下限は人口上限の半分と、隣接する交戦・敵対勢力が投入できる兵の大きい方。
+ * read: regions, relations（隣接地域は移す前の値） / write: regions.{garrison,mobilizable_troops}
+ */
+export function mobilizeReserves(ctx: Context): void {
+  const { state, config: cfg } = ctx;
+  const { regions } = state;
+  const enemies = (a: string, b: string) => state.relations.some((rel) =>
+    (rel.kind === 'war' || rel.kind === 'hostile') && rel.between.includes(a) && rel.between.includes(b));
+
+  const moves: [Region, number][] = [];
+  for (const rid of sortedKeys(regions)) {
+    const r = regions[rid];
+    const fid = r.controller;
+    if (fid === null || r.occupier !== null) continue;
+    let floor = floorDiv(floorDiv(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation), 100000), 2);
+    for (const n of req(r, 'neighbors')) {
+      const other = req(regions, n);
+      if (other.controller === null || other.occupier !== null || !enemies(fid, other.controller)) continue;
+      floor = Math.max(floor, floorDiv(other.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100));
+    }
+    const amount = Math.min(cfg.MAX_MONTHLY_GARRISON_REINFORCE, Math.max(0, safeInt(r.garrison - floor)));
+    if (amount > 0) moves.push([r, amount]);
+  }
+  for (const [r, amount] of moves) {
+    r.garrison = safeInt(r.garrison - amount);
+    r.mobilizable_troops = safeInt(r.mobilizable_troops + amount);
   }
 }
