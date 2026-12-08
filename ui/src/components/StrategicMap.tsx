@@ -414,7 +414,8 @@ function campaignArrows(state: State, monthEvents: Incident[]): Arrow[] {
     const back = i.kind === 'retreat';
     if (!back && i.kind !== 'invasion_launched') return [];
     const c = state.campaigns[i.campaign_id!];
-    if (!c || c.phase === (back ? 'retreating' : 'marching')) return [];
+    // 月末状態の矢印が同じ向きに出る作戦は足さない（占領中も往路）
+    if (!c || (back ? c.phase === 'retreating' : c.phase === 'marching' || c.phase === 'occupying')) return [];
     const troops = back ? i.pre_state_ref.attacker_troops : i.outcome.troops;
     return [{
       key: i.incident_id, attacker: c.attacker, origin: c.origin, target: c.target, back,
@@ -446,11 +447,13 @@ export function IncidentMap({ state, monthEvents, changedRegions }: {
       </g>
       {Object.entries(state.regions).map(([id, r]) => (TERRITORIES[id] && r.controller
         ? <path key={id} d={TERRITORIES[id]} fill={FACTIONS[r.controller]?.main} opacity="0.3" /> : null))}
-      {campaignArrows(state, monthEvents).map((a, i) => {
+      {campaignArrows(state, monthEvents).map((a, i, arrows) => {
         const from = sitePoint(a.back ? a.target : a.origin);
         const to = sitePoint(a.back ? a.origin : a.target);
         // 往路は上、復路は下に膨らませて重ならないようにする
-        const lift = (a.back ? 1 : -1) * (70 + Math.floor(i / 2) * 34);
+        // 同じ向きの中では順にずらす（チップは lift の半分だけ動くので、高さ24より広く取る）
+        const rank = arrows.slice(0, i).filter((x) => x.back === a.back).length;
+        const lift = (a.back ? 1 : -1) * (70 + rank * 52);
         const control: Point = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + lift];
         const chip: Point = [control[0], (from[1] + to[1]) / 2 + lift / 2];
         return (

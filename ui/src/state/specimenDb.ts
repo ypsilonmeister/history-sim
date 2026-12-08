@@ -11,8 +11,8 @@ const memory = new Map<string, IncidentSpecimen>();
 let persistent = true;
 let opening: Promise<IDBDatabase | null> | null = null;
 
-/** 直近の操作が IndexedDB に届いたか。false の間の標本はページを閉じると消える。 */
-export const isPersistent = () => persistent;
+/** false の間は、ページを閉じると消える標本がある（または保存先が使えない）。 */
+export const isPersistent = () => persistent && memory.size === 0;
 
 function open(): Promise<IDBDatabase | null> {
   opening ??= new Promise<IDBDatabase | null>((resolve) => {
@@ -61,8 +61,10 @@ export async function listSpecimens(): Promise<IncidentSpecimen[]> {
     .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 }
 
-export async function saveSpecimen(record: IncidentSpecimen): Promise<void> {
+/** この標本が IndexedDB に届いたら true、メモリへの一時保存なら false。 */
+export async function saveSpecimen(record: IncidentSpecimen): Promise<boolean> {
   await withStore<unknown>('readwrite', (s) => s.put(record), () => memory.set(record.id, record));
+  return !memory.has(record.id);
 }
 
 export async function deleteSpecimen(id: string): Promise<void> {

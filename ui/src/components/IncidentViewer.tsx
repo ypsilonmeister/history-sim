@@ -27,9 +27,9 @@ export function IncidentViewer({ onScripted }: { onScripted?: () => void }) {
 
   const specimenOfCurrent = () => makeIncidentSpecimen(run, settings, registry);
   const save = async () => {
-    await saveSpecimen(specimenOfCurrent());
+    const stored = await saveSpecimen(specimenOfCurrent());
     await reload();
-    setSavedNote(isPersistent() ? '保存しました' : '一時保存のみ（閉じると消えます）');
+    setSavedNote(stored ? '保存しました' : '一時保存のみ（閉じると消えます）');
   };
   const choices = (): IncidentSpecimen[] => [
     { ...specimenOfCurrent(), id: 'current', title: '現在の世界線' },

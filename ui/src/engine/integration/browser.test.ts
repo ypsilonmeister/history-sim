@@ -1,5 +1,5 @@
 /** node:* なしの完走と、IndexedDB への保存。npm test（Node）でも拾われるので DB の検証は実ブラウザだけで行う。 */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { clearSpecimens, deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../../state/specimenDb.ts';
 import { makeIncidentSpecimen } from '../../state/specimens.ts';
 import { defaultRegistry } from '../naming/index.ts';
@@ -34,5 +34,27 @@ describe.skipIf(typeof indexedDB === 'undefined')('標本の IndexedDB 保存', 
     expect((await listSpecimens()).map((s) => s.id)).toStrictEqual([older.id]);
     await clearSpecimens();
     expect(await listSpecimens()).toStrictEqual([]);
+  });
+
+  it('書き込みに失敗した標本が残る間は、再読込しても非永続のまま', async () => {
+    await clearSpecimens();
+    const lost = makeIncidentSpecimen(run, settings, defaultRegistry(), new Date('2026-01-01T00:00:00Z'));
+    const kept = makeIncidentSpecimen(run, settings, defaultRegistry(), new Date('2026-02-01T00:00:00Z'));
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    try {
+      expect(await saveSpecimen(lost)).toBe(false);
+    } finally {
+      put.mockRestore();
+    }
+    expect((await listSpecimens()).map((s) => s.id)).toStrictEqual([lost.id]);
+    expect(isPersistent()).toBe(false);
+    // 後から成功した保存は「保存できた」と返すが、一時保存が残る限り警告は出し続ける
+    expect(await saveSpecimen(kept)).toBe(true);
+    expect(isPersistent()).toBe(false);
+    await deleteSpecimen(lost.id);
+    expect(isPersistent()).toBe(true);
+    await clearSpecimens();
   });
 });
