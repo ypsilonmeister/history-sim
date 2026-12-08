@@ -77,7 +77,7 @@ describe('4軸ゲート', () => {
   });
 
   it('4軸が成立する', () => {
-    expect(report.generation.amplitude_zero_exact_gate).toMatchObject({ passed: true, reason: '振幅0で全パターンが exact' });
+    expect(report.generation.amplitude_zero_exact_gate).toMatchObject({ passed: true, reason: '振幅0で exact 対象の全パターンが exact' });
     expect(report.classification).toMatchObject({ misclassified: 0, resolution_mismatches: [] });
     expect(Object.values(report.classification.categories).every((n) => n > 0)).toBe(true);
     expect(report.world).toMatchObject({

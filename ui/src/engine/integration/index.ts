@@ -5,4 +5,5 @@ export { KeyframeTimeline } from './keyframe.ts';
 export * from './referenceFacts.ts';
 export * from './runner.ts';
 export * from './text.ts';
+export * from './trace.ts';
 export { REFERENCE, WORLD, WORLD_ID } from './world.ts';

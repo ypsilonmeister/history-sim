@@ -4,8 +4,9 @@ import { compareTuple } from '../incident/pycompat.ts';
 import type { PatternRegistry } from '../naming/index.ts';
 import { acceptedMatches, diffChronicles, diffSummaries, isMajorKind, matchKeys, summarizeState, type ChronicleDiff, type SummaryDiff } from './compare.ts';
 import { checkReferenceFacts, holds, windowMonths, type Reference } from './referenceFacts.ts';
-import type { IntegrationResult } from './runner.ts';
+import { coreTimeWindow, type IntegrationResult } from './runner.ts';
 import { factionFullLabel, factionLabel, formatDiff, incidentTitle, monthLabel, personLabel, regionLabel } from './text.ts';
+import { assignTargets, defaultTraceTargets, type TraceTargets } from './trace.ts';
 
 export interface Deviation {
   /** 昇順で重要。[層, 層内の重さ, 月, 同順位を割る識別子] */
@@ -32,6 +33,7 @@ function factWindowStart(reference: Reference, id: string): number {
 
 export function historyDeviations(
   run: IntegrationResult, reference: Reference, registry: PatternRegistry,
+  targets: TraceTargets = defaultTraceTargets(),
 ): Deviation[] {
   const out: Deviation[] = [];
   const state: State = run.state;
@@ -47,14 +49,18 @@ export function historyDeviations(
       detail: '参照データの史実がこの世界では成立していません',
     });
   }
+  const assigned = assignTargets(run, targets);
   for (const pattern of registry.patterns) {
     const diagnostic = run.diagnostics[pattern.pattern_id];
     if (!diagnostic) continue;
+    // exact でない目標は、達成する段で in_digest を立てるまで見ない
+    const target = targets.targets.find((t) => t.pattern_id === pattern.pattern_id);
+    if (target && target.tier !== 'exact' && (!target.in_digest || assigned[target.event_id].passed)) continue;
     const accepted = (run.namingReport?.matches ?? [])
       .filter((m) => m.pattern_id === pattern.pattern_id && m.resolution_state === 'accepted');
     if (accepted.some((m) => m.status === 'exact')) continue;
     const failed = diagnostic.failed_predicates;
-    const window = pattern.predicates.find((p) => p.category === 'time_window')?.params.start_month_index ?? 0;
+    const window = coreTimeWindow(pattern)?.[0] ?? 0;
     const status = accepted.length ? '部分一致' : '未成立';
     out.push({
       rank: [1, accepted.length && failed.every((f) => NAME_ONLY.has(f.category)) ? 1 : 0, window, pattern.pattern_id],
@@ -83,8 +89,11 @@ export function historyDeviations(
 
   // 3. 命名されなかった大事件
   const keys = matchKeys(run.chronicle);
+  const traced = new Set(Object.values(assigned).flatMap((a) => a.incident_ids));
   for (const i of run.chronicle) {
-    if (!isMajorKind(i.kind) || acceptedMatches(run.namingReport, i.incident_id).length) continue;
+    if (!isMajorKind(i.kind) || traced.has(i.incident_id) || acceptedMatches(run.namingReport, i.incident_id).length) {
+      continue;
+    }
     out.push({
       rank: [3, UNNAMED_PRIORITY[i.kind], i.month_index, keys.get(i.incident_id)!],
       title: `史実にない大事件: ${incidentTitle(i, state)}`,

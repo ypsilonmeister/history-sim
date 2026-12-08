@@ -96,6 +96,21 @@ const partyRole: Evaluator = (ctx, params, primary) => {
   return result(observed === expected ? SATISFIED : VIOLATED, expected, observed);
 };
 
+/** 順序を無視した集合一致。 */
+const partySet: Evaluator = (ctx, params, primary) => {
+  const { role, entity } = params;
+  const canonSet = (values: string[]) => [...new Set(values.map((v) => ctx.canon(entity, v)))].sort(compareStr);
+  const expected = canonSet(params.equals);
+  const raw: unknown = get(primary.roles, role);
+  const values = isNone(raw) ? [] : [raw].flat();
+  if (!values.length || values.some(isNone)) {
+    return result(INDETERMINATE, expected, null, `${role} is unknown`, [`roles.${role}`]);
+  }
+  const observed = canonSet(values as string[]);
+  const same = observed.length === expected.length && observed.every((v, i) => v === expected[i]);
+  return result(same ? SATISFIED : VIOLATED, expected, observed);
+};
+
 const location: Evaluator = (ctx, params, primary) => {
   const exact = new Set<string>((params.exact_regions as string[]).map((r) => ctx.canon('regions', r)));
   const hops: number = params.allow_neighbor_hops;
@@ -315,6 +330,73 @@ const causalPersonDeath: Evaluator = (ctx, params, primary, dependents, pattern)
   return result(verdict, expected, observed, chosen.map((j) => j[1]).join('; '), chosen.flatMap((j) => j[2]));
 };
 
+/** 主イベントの outcome の1項目。 */
+const outcomeField: Evaluator = (_ctx, params, primary) => {
+  const { field } = params;
+  const expected = { field, equals: params.equals };
+  const observed = get(primary.outcome, field) ?? null;
+  if (observed === null) return result(INDETERMINATE, expected, null, `${field} is unknown`, [`outcome.${field}`]);
+  return result(observed === params.equals ? SATISFIED : VIOLATED, expected, observed);
+};
+
+function judgeSuccession(
+  ctx: EvaluationContext, succession: NamingIncident, primary: NamingIncident, successor: string,
+): Judgement {
+  const id = succession.incident_id;
+  const missing: string[] = [];
+  if (isNone(succession.roles?.faction)) missing.push(`roles.faction:${id}`);
+  const raw = succession.roles?.successor;
+  if (isNone(raw)) missing.push(`roles.successor:${id}`);
+  else if (ctx.canon('persons', raw as string) !== successor) return [VIOLATED, 'different successor', []];
+  missing.push(...[primary, succession].filter((i) => !monthResolved(i)).map(unresolvedField));
+  if (missing.length) return [INDETERMINATE, 'succession cannot be confirmed', missing];
+  return [SATISFIED, 'succeeded through the causal chain of this death', []];
+}
+
+/** 主イベント（死亡）に因果でつながる、指定した勢力の継承。 */
+const causalSuccession: Evaluator = (ctx, params, primary, dependents, pattern) => {
+  const faction = ctx.canon('factions', params.faction);
+  const successor = ctx.canon('persons', params.successor);
+  const expected = { faction, successor };
+  const chain = pattern.composite_chain!;
+  const mayBeFaction = (i: NamingIncident) =>
+    isNone(i.roles?.faction) || ctx.canon('factions', i.roles!.faction as string) === faction;
+  const seen = (list: NamingIncident[]) => list.map((i) => ({
+    incident_id: i.incident_id, month_index: i.month_index ?? null, successor: i.roles?.successor ?? null,
+  }));
+
+  const linked = dependents.filter((i) => i.kind === 'succession' && mayBeFaction(i));
+  if (linked.length) {
+    const judged = linked.map((i) => judgeSuccession(ctx, i, primary, successor));
+    const verdict = combine(judged.map((j) => j[0]), [SATISFIED, INDETERMINATE, VIOLATED]);
+    const chosen = judged.filter((j) => j[0] === verdict);
+    return result(verdict, expected, seen(linked), chosen.map((j) => j[1]).join('; '), chosen.flatMap((j) => j[2]));
+  }
+
+  // 因果が欠けていて、この死の継承かもしれない記録
+  const gaps: string[] = [];
+  for (const other of ctx.incidents) {
+    if (other.kind !== 'succession' || !mayBeFaction(other)) continue;
+    if (clearlyOutsideChain(primary, other, chain.max_chain_months)) continue;
+    const [reached, broken] = traceCauses(other, ctx.byId, pattern.primary_kind, chain.max_causal_depth);
+    if (!reached.size) gaps.push(...broken);
+  }
+  if (gaps.length) return result(INDETERMINATE, expected, 'unlinked_succession', 'causal path is missing', gaps);
+
+  if (!monthResolved(primary)) {
+    return result(INDETERMINATE, expected, 'no_succession_record', 'month unknown', [unresolvedField(primary)]);
+  }
+  const observation: Dict = ctx.world.observation || {};
+  const complete = Object.hasOwn(observation, 'succession_records_complete')
+    ? observation.succession_records_complete : true;
+  const through = observation.observed_through_month;
+  if (complete === true && Number.isInteger(through) && through >= primary.month_index! + chain.max_chain_months) {
+    return result(VIOLATED, expected, 'no_succession_record', 'no succession through the observation window');
+  }
+  return result(INDETERMINATE, expected, 'no_succession_record', 'succession is not confirmed',
+    ['observation_window_incomplete']);
+};
+
 /** 解決前状態の参照元を優先順で返す。実行後の現在状態は参照しない。 */
 function preStateSources(ctx: EvaluationContext, primary: NamingIncident): Dict[] {
   const snapshots: Dict = ctx.world.pre_state_snapshots || {};
@@ -377,11 +459,14 @@ const preState: Evaluator = (ctx, params, primary) => {
 const EVALUATORS: Record<string, Evaluator> = {
   incident_kind: incidentKind,
   party_role: partyRole,
+  party_set: partySet,
   location,
   time_window: timeWindow,
   pre_state: preState,
   battle_outcome: battleOutcome,
   causal_person_death: causalPersonDeath,
+  outcome_field: outcomeField,
+  causal_succession: causalSuccession,
 };
 
 export function evaluatePredicate(

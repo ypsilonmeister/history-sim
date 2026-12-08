@@ -1,5 +1,5 @@
 {
-  "version": "s0-patterns-0.1",
+  "version": "s0-patterns-0.2",
   "dictionaries": {
     "aliases": {
       "regions": {"bishu": "owari", "dengaku-hazama": "dengakuhazama", "oke-hazama": "okehazama"},
@@ -56,6 +56,73 @@
         {"id": "p_pre_state", "category": "pre_state", "exact_required": true, "partial_core": false,
          "params": {"persons_alive": ["imagawa-yoshimoto", "oda-nobunaga"],
                     "relation_not_friendly": [["imagawa", "oda"]]}}
+      ]
+    },
+    {
+      "pattern_id": "pat-1560-motoyasu-okazaki",
+      "version": "0.1",
+      "display_name": "松平元康の岡崎自立",
+      "partial_display_template": "松平元康の岡崎自立に相当する出来事",
+      "primary_kind": "vassal_independence",
+      "unique_per_world": true,
+      "source_confidence": {"evidence_type": "official_secondary", "confidence": "probable", "claims_ref": ["E2"], "source_note": "出典 S-A（岡崎入城）。自立と捉えるのはモデル上の解釈で、原史料の直接照合は未実施（ledger.md v0.1）"},
+      "predicates": [
+        {"id": "p_kind", "category": "incident_kind", "exact_required": true, "partial_core": true, "params": {"kind": "vassal_independence"}},
+        {"id": "p_faction", "category": "party_role", "exact_required": true, "partial_core": true, "params": {"role": "faction", "entity": "factions", "equals": "matsudaira"}},
+        {"id": "p_overlord", "category": "party_role", "exact_required": true, "partial_core": true, "params": {"role": "overlord", "entity": "factions", "equals": "imagawa"}},
+        {"id": "p_time_window", "category": "time_window", "exact_required": true, "partial_core": true, "params": {"start_month_index": 18713, "end_month_index": 18737}},
+        {"id": "p_time_near", "category": "time_window", "exact_required": true, "partial_core": false, "params": {"start_month_index": 18723, "end_month_index": 18727}},
+        {"id": "p_location", "category": "location", "exact_required": true, "partial_core": false, "params": {"exact_regions": ["mikawa"], "allow_neighbor_hops": 0}}
+      ]
+    },
+    {
+      "pattern_id": "pat-1561-yoshitatsu-death",
+      "version": "0.1",
+      "display_name": "斎藤義龍の病死と龍興の継承",
+      "partial_display_template": "斎藤義龍の病死と龍興の継承に相当する出来事",
+      "primary_kind": "person_died",
+      "unique_per_world": true,
+      "composite_chain": {"chain_kinds": ["succession"], "max_chain_months": 2, "max_causal_depth": 4, "require_causal_link": true},
+      "source_confidence": {"evidence_type": "official_secondary", "confidence": "probable", "claims_ref": ["E4"], "source_note": "出典 S-D（岐阜市公式）、S-E（二次編纂）。原史料の直接照合は未実施（ledger.md v0.1）"},
+      "predicates": [
+        {"id": "p_kind", "category": "incident_kind", "exact_required": true, "partial_core": true, "params": {"kind": "person_died"}},
+        {"id": "p_person", "category": "party_role", "exact_required": true, "partial_core": true, "params": {"role": "person", "entity": "persons", "equals": "saito-yoshitatsu"}},
+        {"id": "p_reason", "category": "outcome", "exact_required": true, "partial_core": true, "params": {"type": "outcome_field", "field": "reason", "equals": "illness"}},
+        {"id": "p_succession", "category": "outcome", "exact_required": true, "partial_core": true, "params": {"type": "causal_succession", "faction": "saito", "successor": "saito-tatsuoki"}},
+        {"id": "p_time_window", "category": "time_window", "exact_required": true, "partial_core": true, "params": {"start_month_index": 18725, "end_month_index": 18749}},
+        {"id": "p_time_near", "category": "time_window", "exact_required": true, "partial_core": false, "params": {"start_month_index": 18735, "end_month_index": 18739}}
+      ]
+    },
+    {
+      "pattern_id": "pat-1561-moribe",
+      "version": "0.1",
+      "display_name": "森部の戦い",
+      "partial_display_template": "森部の戦いに相当する出来事",
+      "primary_kind": "battle",
+      "unique_per_world": true,
+      "source_confidence": {"evidence_type": "official_secondary", "confidence": "probable", "claims_ref": ["E8"], "source_note": "出典 S-G（安八町公式）、W-122（『信長公記』公開翻刻の確認）。原本の照合は未実施（ledger.md v0.1）"},
+      "predicates": [
+        {"id": "p_kind", "category": "incident_kind", "exact_required": true, "partial_core": true, "params": {"kind": "battle"}},
+        {"id": "p_attacker", "category": "party_role", "exact_required": true, "partial_core": true, "params": {"role": "attacker", "entity": "factions", "equals": "oda"}},
+        {"id": "p_defender", "category": "party_role", "exact_required": true, "partial_core": true, "params": {"role": "defender", "entity": "factions", "equals": "saito"}},
+        {"id": "p_location", "category": "location", "exact_required": true, "partial_core": true, "params": {"exact_regions": ["mino"], "allow_neighbor_hops": 0}},
+        {"id": "p_time_window", "category": "time_window", "exact_required": true, "partial_core": true, "params": {"start_month_index": 18725, "end_month_index": 18749}},
+        {"id": "p_time_near", "category": "time_window", "exact_required": true, "partial_core": false, "params": {"start_month_index": 18735, "end_month_index": 18739}}
+      ]
+    },
+    {
+      "pattern_id": "pat-1561-oda-matsudaira-peace",
+      "version": "0.1",
+      "display_name": "織田・松平の和睦",
+      "partial_display_template": "織田・松平の和睦に相当する出来事",
+      "primary_kind": "alliance_formed",
+      "unique_per_world": true,
+      "source_confidence": {"evidence_type": "official_secondary", "confidence": "probable", "claims_ref": ["E6"], "source_note": "出典 S-A（国立公文書館デジタル展示）。原史料の直接照合は未実施（ledger.md v0.1）"},
+      "predicates": [
+        {"id": "p_kind", "category": "incident_kind", "exact_required": true, "partial_core": true, "params": {"kind": "alliance_formed"}},
+        {"id": "p_parties", "category": "party_set", "exact_required": true, "partial_core": true, "params": {"entity": "factions", "role": "factions", "equals": ["oda", "matsudaira"]}},
+        {"id": "p_time_window", "category": "time_window", "exact_required": true, "partial_core": true, "params": {"start_month_index": 18729, "end_month_index": 18753}},
+        {"id": "p_time_near", "category": "time_window", "exact_required": true, "partial_core": false, "params": {"start_month_index": 18739, "end_month_index": 18743}}
       ]
     }
   ]

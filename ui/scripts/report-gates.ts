@@ -4,11 +4,12 @@ import { deathTables } from '../src/engine/integration/deaths.ts';
 import { evaluateFourAxes, parseNamingEvalCases, type GateReport } from '../src/engine/integration/gates.ts';
 import { pyRepr } from '../src/engine/integration/pyformat.ts';
 import { validateReference } from '../src/engine/integration/referenceFacts.ts';
+import { parseTraceTargets, type TraceReport } from '../src/engine/integration/trace.ts';
 import { compareStr } from '../src/engine/incident/pycompat.ts';
 import { buildRegistry } from '../src/engine/naming/index.ts';
 import {
-  block, DEFAULT_EVAL_CASES, DEFAULT_PATTERNS, DEFAULT_REFERENCE, DEFAULT_WORLD, emit, float, inputHashes, intList,
-  readJson, table, userPath,
+  block, DEFAULT_EVAL_CASES, DEFAULT_PATTERNS, DEFAULT_REFERENCE, DEFAULT_TRACE_TARGETS, DEFAULT_WORLD, emit, float,
+  inputHashes, intList, readJson, table, userPath,
 } from './cli-common.ts';
 
 type Report = GateReport & {
@@ -24,6 +25,26 @@ function deathSection(tables: ReturnType<typeof deathTables>): string[] {
       t.rows.map((r) => [r.amplitude, r.scored_runs, r.window_death_runs, r.person_death_runs, r.battle_deaths,
         r.succession, r.succession_unknown, r.faction_extinct])),
   ]);
+}
+
+function traceSection(trace: TraceReport, amplitudes: number[]): string[] {
+  const zero = trace.amplitude_zero;
+  const columns = amplitudes.map((a) => `振幅${a}`);
+  const rate = (a: number, id: string) => trace.by_amplitude[String(a)][id];
+  // 値は「exact / partial 以上」か equivalent。合否は振幅0だけで出す
+  const cell = (a: number, id: string) => {
+    const r = rate(a, id);
+    return zero.targets[id].tier === 'equivalent' ? float(r.equivalent_rate)
+      : `${float(r.exact_rate)} / ${float(r.partial_or_better_rate)}`;
+  };
+  return ['', '### イベント別トレース率', '',
+    `- amplitude_zero.passed: **${pyRepr(zero.passed)}**（分母 ${trace.denominator}件）`,
+    '- exact・partial 目標は「exact 率 / partial 以上の率」、equivalent 目標は equivalent 率', '',
+    ...table(['出来事', '目標段位', '振幅0の合否', ...columns], Object.entries(zero.targets).map(([id, t]) =>
+      [id, t.tier, t.passed ? '成立' : '未達', ...amplitudes.map((a) => cell(a, id))])),
+    '', ...table(['subsumed（達成数に含めない）', '親', ...columns], Object.entries(trace.subsumed).map(([id, s]) =>
+      [id, s.parent, ...amplitudes.map((a) => float(s.by_amplitude[String(a)]))])),
+    '', ...table(['excluded', '理由'], Object.entries(trace.excluded).map(([id, reason]) => [id, reason]))];
 }
 
 function markdown(report: Report): string {
@@ -42,6 +63,7 @@ function markdown(report: Report): string {
   const facts = [...new Set(entries.flatMap((e) => Object.keys(e.reference_fact_rates ?? {})))].sort(compareStr);
   lines.push('', ...table(['参照事実', ...amplitudes.map((a) => `振幅${a}`)],
     facts.map((k) => [k, ...entries.map((e) => float(e.reference_fact_rates?.[k]))])));
+  lines.push(...traceSection(generation.trace, amplitudes));
   const b = report.classification;
   const ratios = (key: string) => key === 'precision' || key === 'recall';
   lines.push('', '## (b) 命名器の分類性能', '',
@@ -71,7 +93,7 @@ export function main(argv: string[]): void {
     args: argv,
     options: {
       world: { type: 'string' }, reference: { type: 'string' }, patterns: { type: 'string' },
-      'eval-cases': { type: 'string' }, seeds: { type: 'string', default: '0:20' },
+      'eval-cases': { type: 'string' }, 'trace-targets': { type: 'string' }, seeds: { type: 'string', default: '0:20' },
       amplitudes: { type: 'string', default: '0,10,20,40,80' }, deaths: { type: 'boolean', default: false },
       'out-json': { type: 'string' }, 'out-md': { type: 'string' },
     },
@@ -82,6 +104,7 @@ export function main(argv: string[]): void {
     reference: path(values.reference, DEFAULT_REFERENCE),
     patterns: path(values.patterns, DEFAULT_PATTERNS),
     eval_cases: path(values['eval-cases'], DEFAULT_EVAL_CASES),
+    trace_targets: path(values['trace-targets'], DEFAULT_TRACE_TARGETS),
   };
   const reference = validateReference(readJson(paths.reference));
   let deaths: ReturnType<typeof deathTables> | undefined;
@@ -91,6 +114,7 @@ export function main(argv: string[]): void {
       classificationCases: parseNamingEvalCases(readJson(paths.eval_cases)),
       seeds: intList(values.seeds!),
       amplitudes: intList(values.amplitudes!),
+      traceTargets: parseTraceTargets(readJson(paths.trace_targets)),
       onRuns: values.deaths ? (runs) => { deaths = deathTables(runs, reference); } : undefined,
     }),
     inputs_sha256: inputHashes(paths),

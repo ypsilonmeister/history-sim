@@ -10,6 +10,7 @@ export const DEFAULT_WORLD = data('integration/okehazama_world.json');
 export const DEFAULT_REFERENCE = data('integration/okehazama_reference.json');
 export const DEFAULT_PATTERNS = data('patterns/s0_patterns.json');
 export const DEFAULT_EVAL_CASES = data('integration/naming_eval_cases.json');
+export const DEFAULT_TRACE_TARGETS = data('integration/trace_targets.json');
 
 /** npm run は ui/ へ移動するので、相対パスは呼び出し元を基準にする。 */
 export const userPath = (path: string): string => resolve(process.env.INIT_CWD ?? process.cwd(), path);

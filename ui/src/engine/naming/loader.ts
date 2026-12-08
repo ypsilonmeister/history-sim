@@ -8,6 +8,7 @@ const ENTITY_KINDS = ['regions', 'factions', 'persons'] as const;
 const PARAMS: Record<string, string[]> = {
   incident_kind: ['kind'],
   party_role: ['role', 'entity', 'equals'],
+  party_set: ['role', 'entity', 'equals'],
   location: ['exact_regions', 'allow_neighbor_hops'],
   time_window: ['start_month_index', 'end_month_index'],
   pre_state: [],
@@ -15,6 +16,8 @@ const PARAMS: Record<string, string[]> = {
 const OUTCOME_PARAMS: Record<string, string[]> = {
   battle_outcome: ['equals'],
   causal_person_death: ['target_person', 'allowed_reasons'],
+  outcome_field: ['field', 'equals'],
+  causal_succession: ['faction', 'successor'],
 };
 
 export class PatternValidationError extends Error {
@@ -42,7 +45,12 @@ function predicate(raw: any, patternId: string): Predicate {
     needed = PARAMS[category];
   }
   for (const key of needed) require_(has(params, key), `${where}: params lacks ${key}`);
-  if (category === 'party_role') require_(['factions', 'persons'].includes(params.entity), `${where}: bad entity`);
+  if (category === 'party_role' || category === 'party_set') {
+    require_(['factions', 'persons'].includes(params.entity), `${where}: bad entity`);
+  }
+  if (category === 'party_set') {
+    require_(Array.isArray(params.equals) && params.equals.length, `${where}: equals must be a non-empty array`);
+  }
   if (category === 'time_window') {
     require_(params.start_month_index <= params.end_month_index, `${where}: empty window`);
   }
@@ -85,6 +93,10 @@ function pattern(raw: any): HistoryPattern {
   if (predicates.some((p) => p.params.type === 'causal_person_death')) {
     require_(chain !== null && chain.chain_kinds.includes('person_died'),
       `${where}: causal_person_death needs a person_died composite_chain`);
+  }
+  if (predicates.some((p) => p.params.type === 'causal_succession')) {
+    require_(chain !== null && chain.chain_kinds.includes('succession'),
+      `${where}: causal_succession needs a succession composite_chain`);
   }
 
   const source = raw.source_confidence;
