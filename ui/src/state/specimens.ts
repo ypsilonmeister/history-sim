@@ -4,7 +4,8 @@ import {
   acceptedMatches, isMajorKind, matchKeys, summarizeState, type FinalSummary, type MajorKind,
 } from '../engine/integration/compare.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
-import { factionLabel, formatDiff, incidentTitle, interventionLabel, monthLabel, regionLabel } from '../engine/integration/text.ts';
+import { compareStr } from '../engine/incident/pycompat.ts';
+import { factionFullLabel, factionLabel, formatDiff, incidentTitle, interventionLabel, monthLabel, regionLabel } from '../engine/integration/text.ts';
 import { WORLD_ID } from '../engine/integration/world.ts';
 import type { MatchStatus, PatternRegistry, ResolutionState } from '../engine/naming/index.ts';
 import { EVENT_BY_ID } from '../engine/pack';
@@ -109,7 +110,9 @@ export function describeInterventions(chronicle: Incident[], state: State, inter
   return interventions.map((iv) => {
     const record = chronicle.find((i) => i.kind === 'intervention' && i.month_index === iv.month_index
       && i.state_diffs.some((d) => (iv.kind === 'set_stat' ? d.path === `persons.${iv.person_id}.stats.${iv.stat}`
-        : d.path === `${iv.target_type}s.${iv.target_id}.${iv.field}`)));
+        : iv.kind === 'set_relation' ? d.path === 'relations'
+          && String(i.roles.factions) === String([...iv.between!].sort(compareStr))
+          : d.path === `${iv.target_type}s.${iv.target_id}.${iv.field}`)));
     return { monthIndex: iv.month_index, label: interventionLabel(iv, state, record?.state_diffs[0]?.before), intervention: iv };
   });
 }
@@ -187,6 +190,8 @@ export function compareWorlds(a: IncidentSpecimen, b: IncidentSpecimen) {
     return !p ? '—' : p.alive ? '生存' : `死亡${p.diedMonth ? `（${monthLabel(p.diedMonth)}）` : ''}`;
   };
   const keys = (pick: (s: IncidentSpecimen) => object) => union(Object.keys(pick(a)), Object.keys(pick(b)));
+  // 独立勢力の名前は人物名から作る
+  const people = { persons: { ...a.finalSummary.personStatuses, ...b.finalSummary.personStatuses } };
 
   return {
     chronicle: [
@@ -199,8 +204,8 @@ export function compareWorlds(a: IncidentSpecimen, b: IncidentSpecimen) {
       }),
     ],
     regions: keys((s) => s.finalSummary.regionControllers).map((id) => row(id, regionLabel(id),
-      factionLabel(a.finalSummary.regionControllers[id]), factionLabel(b.finalSummary.regionControllers[id]))),
-    factions: keys((s) => s.finalSummary.factionStatuses).map((id) => row(id, `${factionLabel(id)}家`, faction(a, id), faction(b, id))),
+      factionLabel(a.finalSummary.regionControllers[id], people), factionLabel(b.finalSummary.regionControllers[id], people))),
+    factions: keys((s) => s.finalSummary.factionStatuses).map((id) => row(id, factionFullLabel(id, people), faction(a, id), faction(b, id))),
     persons: keys((s) => s.finalSummary.personStatuses).map((id) => row(id,
       (a.finalSummary.personStatuses[id] ?? b.finalSummary.personStatuses[id]).name, person(a, id), person(b, id))),
   };

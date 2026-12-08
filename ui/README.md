@@ -33,7 +33,7 @@ python3 scripts/gen_incident_fixtures.py         # fixtures.json の再生成（
 
 ### 版と保証範囲
 
-一致を保証するのは、`rule_version = e3-0.2` かつ `rng_salt = e1-0.1` の下で、fixture と差分スイープが通る入力のうち、下の言語差に当たらないもの。Python・TS・fixture の版がずれるとテストが失敗し、版の違うスナップショットは読み込みを拒否する。版を上げるときは Python を先に変え、TS を追随させ、fixture を再生成する。版を上げずに Python の意味論を変えた場合は、パリティテストが差分として検出できる範囲に限られる。なお、Python 正本は E4 以降（`e4-0.2`）へ先行しており、E4 の TS 移植までは TS・fixture とも `e3-0.2` 止めの状態（`gen_incident_fixtures.py --check`、`src/engine/incident/parity.test.ts`、および `src/engine/integration/integration.test.ts` の `E2 統合の Python parity` は E4 差分で失敗する）。
+一致を保証するのは、`rule_version = e4-0.2` かつ `rng_salt = e1-0.1` の下で、fixture と差分スイープが通る入力のうち、下の言語差に当たらないもの。Python・TS・fixture の版がずれるとテストが失敗し、版の違うスナップショットは読み込みを拒否する。版を上げるときは Python を先に変え、TS を追随させ、fixture を再生成する。版を上げずに Python の意味論を変えた場合は、パリティテストが差分として検出できる範囲に限られる。
 
 ### 言語差（移植できなかった意味論）
 

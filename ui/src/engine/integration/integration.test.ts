@@ -7,7 +7,10 @@ import {
   checkpointScores, checkReferenceFacts, diffChronicles, diffSummaries, highlightIncidents, historyDeviations,
   interventionEffect, REFERENCE, runWithNaming, summarizeState, WORLD,
 } from './index.ts';
-import { compareWorlds, makeIncidentSpecimen } from '../../state/specimens.ts';
+import {
+  diffLabel, factionFullLabel, factionLabel, factionStatusLabel, formatDiff, incidentTitle, interventionLabel,
+} from './text.ts';
+import { compareWorlds, describeInterventions, makeIncidentSpecimen } from '../../state/specimens.ts';
 
 const MAY = 18725;
 const script = fileURLToPath(new URL('../../../scripts/naming_oracle.py', import.meta.url));
@@ -15,6 +18,10 @@ const stat = (person_id: string, name: string, value: number, month_index = MAY)
   ({ month_index, kind: 'set_stat', person_id, stat: name, value });
 
 const SCENARIO_A = [stat('oda-nobunaga', 'leadership', 30)];
+// 信長の統率を下げて義元を生かすと、不満を持つ氏真が独立する
+const INDEPENDENCE = [
+  ...SCENARIO_A, stat('imagawa-ujizane', 'loyalty', 0), stat('imagawa-ujizane', 'ambition', 100),
+];
 const RUNS: { name: string; seed: number; amplitude: number; interventions: Intervention[] }[] = [
   { name: '無介入', seed: 0, amplitude: 0, interventions: [] },
   { name: '信長の統率を下げる', seed: 0, amplitude: 0, interventions: SCENARIO_A },
@@ -23,6 +30,12 @@ const RUNS: { name: string; seed: number; amplitude: number; interventions: Inte
     name: '資源の手入れ', seed: 0, amplitude: 0, interventions: [
       { month_index: MAY, kind: 'set_resource', target_type: 'region', target_id: 'owari', field: 'garrison', value: 50 },
       { month_index: MAY + 3, kind: 'set_resource', target_type: 'faction', target_id: 'imagawa', field: 'exhaustion', value: 90 },
+    ],
+  },
+  { name: '氏真の独立', seed: 0, amplitude: 0, interventions: INDEPENDENCE },
+  {
+    name: '同盟の手入れ', seed: 0, amplitude: 0, interventions: [
+      { month_index: MAY, kind: 'set_relation', between: ['oda', 'imagawa'], relation: 'alliance' },
     ],
   },
   ...[1, 2, 3, 7].map((seed) => ({ name: `seed ${seed}`, seed, amplitude: 100, interventions: [] })),
@@ -119,7 +132,7 @@ describe('ダイジェスト・標本・比較', () => {
     const current = run(SCENARIO_A);
     const specimen = makeIncidentSpecimen(current, { worldSeed: 0, amplitude: 0, interventions: SCENARIO_A }, registry);
     expect(specimen.replay).toMatchObject({
-      worldId: 'okehazama_world', ruleVersion: 'e3-0.2', registryVersion: registry.registry_version,
+      worldId: 'okehazama_world', ruleVersion: 'e4-0.2', registryVersion: registry.registry_version,
       interventions: SCENARIO_A,
     });
     expect(specimen.namedEvents.some((e) => e.patternId === 'pat-1560-okehazama')).toBe(true);
@@ -136,5 +149,48 @@ describe('ダイジェスト・標本・比較', () => {
     expect(comparison.chronicle.some((r) => r.differs)).toBe(true);
     const same = compareWorlds(base, base);
     expect([...same.chronicle, ...same.regions, ...same.persons, ...same.factions].some((r) => r.differs)).toBe(false);
+  });
+});
+
+describe('E4 の表示（独立勢力・関係の手入れ）', () => {
+  const registry = defaultRegistry();
+  const current = run(INDEPENDENCE);
+  const ID = 'fac_ind_imagawa-ujizane';
+
+  it('独立勢力は「<人物名>方」で、「家」を重ねない', () => {
+    expect(factionLabel(ID)).toBe('今川氏真方');
+    expect(factionFullLabel(ID, current.state)).toBe('今川氏真方');
+    expect(factionFullLabel('oda')).toBe('織田家');
+    expect(factionLabel('fac_ind_nobody')).toBe('独立勢力');
+    expect(factionStatusLabel(baseline.state, ID)).toBe('未成立');
+    expect(formatDiff('imagawa', ID, current.state)).toBe('当事者: 期待=今川 / 実測=今川氏真方');
+  });
+
+  it('年代記・ダイジェスト・標本・比較に内部 ID が出ない', () => {
+    const titles = current.chronicle.map((i) => incidentTitle(i, current.state));
+    expect(titles).toContain('今川氏真の独立（今川から・駿河）');
+    expect(titles).toContain('織田の調略見送り（今川氏真）');
+    const specimen = makeIncidentSpecimen(current, { worldSeed: 0, amplitude: 0, interventions: INDEPENDENCE }, registry);
+    const base = makeIncidentSpecimen(baseline, { worldSeed: 0, amplitude: 0, interventions: [] }, registry);
+    const comparison = compareWorlds(base, specimen);
+    expect(comparison.factions.find((r) => r.id === ID)!.label).toBe('今川氏真方');
+    const shown = [
+      ...titles,
+      ...current.chronicle.flatMap((i) => i.state_diffs.map((d) => diffLabel(d, current.state))),
+      ...historyDeviations(current, REFERENCE, registry).flatMap((d) => [d.title, d.detail]),
+      ...Object.values(comparison).flat().flatMap((r) => [r.label, r.left, r.right]),
+      ...specimen.unnamedMajorIncidents.map((i) => i.summary),
+    ];
+    expect(shown.filter((line) => /fac_ind_|house_ind_|\[object|undefined/.test(String(line)))).toStrictEqual([]);
+  });
+
+  it('関係の手入れと忠誠未設定の表記', () => {
+    const ally: Intervention[] = [{ month_index: MAY, kind: 'set_relation', between: ['oda', 'imagawa'], relation: 'alliance' }];
+    const allied = run(ally);
+    const [log] = describeInterventions(allied.chronicle, allied.state, ally);
+    expect(log.label).toMatch(/投入: 織田と今川の関係 .+ → 同盟$/);
+    expect(interventionLabel(stat('oda-nobunaga', 'loyalty', 10), allied.state, null)).toContain('未設定 → 10');
+    expect(diffLabel({ path: 'persons.oda-nobunaga.stats.loyalty', before: null, after: 10 }, allied.state))
+      .toBe('織田信長 忠誠 未設定 → 10');
   });
 });

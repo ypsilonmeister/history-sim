@@ -1,6 +1,6 @@
 import { historyDeviations, interventionEffect } from '../engine/integration/digest.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
-import { factionLabel, incidentTitle, monthLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
+import { factionFullLabel, factionLabel, factionStatusLabel, incidentTitle, monthLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
 import { REFERENCE } from '../engine/integration/world.ts';
 import type { PatternRegistry } from '../engine/naming/index.ts';
 import { Modal } from './Modal';
@@ -16,9 +16,9 @@ export function IncidentEndingModal({ run, baseline, registry, interventions, sa
     ...effect.incidents.changed.map((c) => `結果が変化: ${monthLabel(c.after.month_index)} ${incidentTitle(c.after, run.state)}`),
     ...effect.incidents.added.map((i) => `新しく起きた: ${monthLabel(i.month_index)} ${incidentTitle(i, run.state)}`),
     ...effect.incidents.removed.map((i) => `起きなくなった: ${monthLabel(i.month_index)} ${incidentTitle(i, baseline.state)}`),
-    ...effect.final.regions.map((r) => `最終支配: ${regionLabel(r)} ${factionLabel(baseline.state.regions[r].controller)} → ${factionLabel(run.state.regions[r].controller)}`),
+    ...effect.final.regions.map((r) => `最終支配: ${regionLabel(r)} ${factionLabel(baseline.state.regions[r].controller, baseline.state)} → ${factionLabel(run.state.regions[r].controller, run.state)}`),
     ...effect.final.persons.map((p) => `生死: ${personLabel(run.state, p)} ${run.state.persons[p]?.alive ? '生存' : '死亡'}`),
-    ...effect.final.factions.map((f) => `${factionLabel(f)}家: ${run.state.factions[f].exists ? '存続' : '断絶'}`),
+    ...effect.final.factions.map((f) => `${factionFullLabel(f, run.state)}: ${factionStatusLabel(run.state, f)}`),
   ] : [];
   return (
     <Modal title="この世界の結末" onClose={onClose} className="iv-ending">

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { Intervention, State } from '../engine/incident/index.ts';
-import { factionLabel, FIELD_LABELS, monthLabel, regionLabel, STAT_LABELS } from '../engine/integration/text.ts';
+import { factionFullLabel, factionLabel, FIELD_LABELS, monthLabel, regionLabel, STAT_LABELS } from '../engine/integration/text.ts';
 import { Modal } from './Modal';
 
 type Kind = 'set_stat' | 'set_resource' | 'kill_person';
@@ -21,8 +21,8 @@ export function IncidentToolDialog({ state, targetMonth, onCommit, onClose }: {
   const campaigns = Object.entries(state.campaigns).filter(([, c]) => ACTIVE.includes(c.phase));
   const targets: Record<TargetType, [string, string][]> = {
     region: Object.keys(state.regions).map((id) => [id, regionLabel(id)]),
-    faction: Object.keys(state.factions).map((id) => [id, `${factionLabel(id)}家`]),
-    campaign: campaigns.map(([id, c]) => [id, `${factionLabel(c.attacker)}→${regionLabel(c.target)}`]),
+    faction: Object.keys(state.factions).map((id) => [id, factionFullLabel(id, state)]),
+    campaign: campaigns.map(([id, c]) => [id, `${factionLabel(c.attacker, state)}→${regionLabel(c.target)}`]),
   };
   const [kind, setKind] = useState<Kind>('set_stat');
   const [person, setPerson] = useState(alive[0]?.[0] ?? '');

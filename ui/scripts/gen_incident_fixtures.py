@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tests/fixtures/{e1,e3}_worlds.py と data/pilot/*.json から incident/fixtures.json を生成する。
+"""tests/fixtures/{e1,e3,e4}_worlds.py と data/pilot/*.json から incident/fixtures.json を生成する。
 
   python3 ui/scripts/gen_incident_fixtures.py          # 書き出す
   python3 ui/scripts/gen_incident_fixtures.py --check  # コミット済みの内容とずれていれば失敗する
@@ -20,6 +20,7 @@ from engine.incident import (RNG_SALT, RULE_VERSION, IncidentConfig, IncidentEng
                              PurposeRNG, canonical_state_hash)
 from tests.fixtures import e1_worlds as W  # noqa: E402
 from tests.fixtures import e3_worlds as W3  # noqa: E402
+from tests.fixtures import e4_worlds as E  # noqa: E402
 from tests.test_e1_incident import shuffled, two_theatres  # noqa: E402
 
 OUT = ROOT / "ui" / "src" / "engine" / "incident" / "fixtures.json"
@@ -492,6 +493,339 @@ def stage_cases():
     return cases
 
 
+# ---------------------------------------------------------------- E4
+
+NO_INTRIGUE = {"INTRIGUE_THRESHOLD": 999}
+
+
+def relate(a, b, kind):
+    return lambda w: w["relations"].append({"between": [a, b], "kind": kind})
+
+
+def relation_iv(a, b, kind, month=M):
+    return {"month_index": month, "kind": "set_relation", "between": [a, b], "relation": kind}
+
+
+def stats(pid, **values):
+    return lambda w: w["persons"][pid]["stats"].update(values)
+
+
+def third(commander="per_c1", neighbors=("reg_b1",), garrison=300):
+    """第三勢力 C（reg_c1）を足す。"""
+    def apply(w):
+        w["factions"]["fac_c"] = W.faction(commander)
+        w["persons"][commander] = W.person("fac_c", "head")
+        w["regions"]["reg_c1"] = E.quiet_region("fac_c", list(neighbors), garrison=garrison)
+        for rid in neighbors:
+            w["regions"][rid]["neighbors"].append("reg_c1")
+    return apply
+
+
+def infiltrate(**kwargs):
+    return lambda w: E.add_infiltration(w, **kwargs)
+
+
+def defect_world(ambition=60, loyalty=10, children=()):
+    """B の per_b2 が不満を持つ。reg_b1 が独立対象（reg_b2 が本拠）。"""
+    w = E.two_world()
+    w["factions"]["fac_b"]["house"] = "house_b"
+    w["persons"]["per_b2"]["stats"].update(ambition=ambition, loyalty=loyalty)
+    for child in children:
+        w["persons"][child] = W.person("fac_b")
+    w["lineage"] = {
+        "parentage": {child: {"father": "per_b2", "mother": None} for child in children},
+        "memberships": [member(p, "house_b") for p in ("per_b1", "per_b2", "per_b3", *children)],
+        "unions": [],
+    }
+    return w
+
+
+def chain_world():
+    """調略 → 独立 → 守りの分割 → 侵攻・占領 が続けて起きる名なし世界。"""
+    w = E.two_world()
+    w["persons"]["per_a1"]["stats"].update(ambition=40, leadership=40, intellect=90)
+    w["persons"]["per_b2"]["stats"].update(ambition=80, leadership=20, valor=20, intellect=50, loyalty=50)
+    w["regions"]["reg_a1"].update(population=14000, garrison=800, mobilizable_troops=600, supply_stock=400)
+    for rid in ("reg_b1", "reg_b2"):
+        w["regions"][rid].update(population=8000, garrison=800)
+    return w
+
+
+CHAIN_CONFIG = {"MAX_RESIDUAL_GARRISON_FOR_OCCUPATION": 1000}
+
+
+def non_bmp(world):
+    """UTF-16 順とコードポイント順が食い違う ID にする。"""
+    return json.loads(json.dumps(world, ensure_ascii=False)
+                      .replace("fac_a", "\U0001F600").replace("fac_b", "\uff21").replace("fac_c", "\uff5e")
+                      .replace("per_a2", "per_\U00020000").replace("per_b2", "per_\uff5e")
+                      .replace("reg_b1", "reg_\U0001D7CF").replace("reg_a1", "reg_\uff13"))
+
+
+def e4_cases():
+    two, threat, infil = E.two_world, E.threat_world, E.infiltration_world
+    occupy_b1 = camp("cmp-x", "fac_a", "per_a2", "reg_a1", "reg_b1", 300, 60, "occupying")
+    march_b1 = camp("cmp-x", "fac_a", "per_a2", "reg_a1", "reg_b1", 300, 60)
+    subvert = many(stats("per_a1", intellect=90), stats("per_b2", intellect=50, loyalty=50))
+    no_loyalty = lambda w: w["persons"]["per_b2"]["stats"].pop("loyalty")
+    cases = [
+        case("E4 共通の脅威と同盟", "e4", threat(), sweep=True),
+        case("E4 手入れで同盟（進軍中を撤収）", "e4", tweak(two(), march_b1),
+             interventions=[relation_iv("fac_a", "fac_b", "alliance")]),
+        case("E4 手入れで同盟（占領中を撤収）", "e4", tweak(two(), occupy_b1),
+             interventions=[relation_iv("fac_b", "fac_a", "alliance"), relation_iv("fac_a", "fac_b", "alliance", M + 1),
+                            relation_iv("fac_a", "fac_b", None, M + 2), relation_iv("fac_a", "fac_b", "war", M + 3)]),
+        case("E4 調略から離反", "e4", tweak(two(), subvert), sweep=True),
+        case("E4 忠誠未設定への手入れ", "e4", tweak(two(), no_loyalty),
+             interventions=[stat("per_b2", "loyalty", 80), stat("per_b2", "loyalty", 0, M + 1)]),
+        case("E4 寝返り", "e4", defect_world(), sweep=True),
+        case("E4 独立と子の随伴", "e4", defect_world(ambition=80, children=("per_b4",)), sweep=True),
+        case("E4 独立と子の生年順", "e4", tweak(defect_world(ambition=80, children=("per_b4", "per_b5", "per_b6")), many(
+            upd("persons", "per_b5", birth_month=M - 300), upd("persons", "per_b6", birth_month=M - 400)))),
+        case("E4 独立勢力の当主死亡で断絶", "e4", defect_world(ambition=80), interventions=[kill("per_b2", M + 2)]),
+        case("E4 系譜なしの独立", "e4", tweak(defect_world(ambition=80), lambda w: w.update(lineage=None))),
+        case("E4 作戦指揮中の離反", "e4", tweak(defect_world(ambition=80), camp(
+            "cmp-x", "fac_b", "per_b2", "reg_b1", "reg_a1", 300, 40))),
+        case("E4 摂政勢力からの離反", "e4", tweak(defect_world(), many(
+            upd("factions", "fac_b", head=None, status="regency", heir_status="unknown"),
+            upd("persons", "per_b1", role="retainer"))), amplitude=500),
+        case("E4 浸透の開始から完了", "e4", infil(), config=NO_INTRIGUE, sweep=True),
+        case("E4 浸透と地域調略", "e4", tweak(infil(), many(
+            upd("regions", "reg_b1", devastation=90), infiltrate())), sweep=True),
+        case("E4 工作員の死亡", "e4", tweak(infil(), infiltrate()), config=NO_INTRIGUE,
+             interventions=[kill("per_a2")]),
+        case("E4 工作員の当主就任", "e4", tweak(infil(), infiltrate()), config=NO_INTRIGUE,
+             interventions=[kill("per_a1")]),
+        case("E4 工作員の離反", "e4", tweak(infil(), infiltrate()), config=NO_INTRIGUE,
+             interventions=[stat("per_a2", "loyalty", 10)]),
+        case("E4 工作先と同盟", "e4", tweak(infil(), infiltrate()), config=NO_INTRIGUE,
+             interventions=[relation_iv("fac_a", "fac_b", "alliance")]),
+        case("E4 調略と独立と侵攻", "e4", chain_world(), config=CHAIN_CONFIG, sweep=True),
+        case("E4 非BMPのID 連鎖", "e4", non_bmp(chain_world()), config=CHAIN_CONFIG, seed=5, amplitude=300),
+        case("E4 非BMPのID 同盟", "e4", non_bmp(threat()), seed=5, amplitude=300),
+        case("E4 非BMPのID 浸透", "e4", non_bmp(infil()), config=NO_INTRIGUE, seed=5, amplitude=300),
+        case("E4 pilot 氏真の独立", "e4", W3.pilot_e3_world(), end=PILOT_END, sweep=True, interventions=[
+            stat("imagawa-ujizane", "loyalty", 0, PILOT_START),
+            stat("imagawa-ujizane", "ambition", 100, PILOT_START)]),
+    ]
+    bad = [
+        ("忠誠の超過", stat("per_a2", "loyalty", 101)),
+        ("同じ勢力の関係", relation_iv("fac_a", "fac_a", "war")),
+        ("未知の勢力の関係", relation_iv("fac_a", "fac_x", "war")),
+        ("未知の関係種別", relation_iv("fac_a", "fac_b", "friend")),
+        ("relation 欠落", {"month_index": M, "kind": "set_relation", "between": ["fac_a", "fac_b"]}),
+        ("between が1件", {"month_index": M, "kind": "set_relation", "between": ["fac_a"], "relation": "war"}),
+    ]
+    cases += [case(f"例外: E4 {name}", "error", two(), interventions=[iv]) for name, iv in bad]
+
+    def rel(*kinds):
+        return lambda w: w.update(relations=[{"between": ["fac_a", "fac_b"], "kind": k} for k in kinds])
+
+    def entry(**fields):
+        return lambda w: next(iter(w["infiltrations"].values())).update(fields)
+
+    def membership(**fields):
+        return lambda w: w.update(lineage={"memberships": [dict(member("per_a2"), **fields)]})
+
+    invalid = [
+        ("重複した関係", rel("alliance", "war")),
+        ("友好先への浸透", rel("alliance")),
+        ("1勢力の関係", lambda w: w.update(relations=[{"between": ["fac_a", "fac_a"], "kind": "war"}])),
+        ("死んだ工作員", upd("persons", "per_a2", alive=False)),
+        ("実権者の工作員", upd("persons", "per_a2", role="de_facto_leader")),
+        ("未知の浸透フェーズ", entry(phase="paused")),
+        ("進捗の超過", entry(progress=101)),
+        ("浸透先の勢力が古い", entry(target_faction=None)),
+        ("自領への浸透", entry(target_region="reg_a2")),
+        ("工作員の掛け持ち", lambda w: w["infiltrations"].update(
+            dup=dict(next(iter(w["infiltrations"].values())), target_region="reg_b2"))),
+        ("忠誠の範囲外", stats("per_b2", loyalty=101)),
+        ("消えた調略元", upd("persons", "per_b2", subverted_by="fac_x")),
+        ("不正な所属種別", membership(kind="unknown")),
+        ("逆転した所属期間", membership(**{"from": 5, "to": 4})),
+    ]
+    cases += [case(f"例外: E4 {name}", "error", tweak(infil(), many(infiltrate(), fn))) for name, fn in invalid]
+    return cases
+
+
+def alliance(a="fac_a", b="fac_b", score=100, head=None):
+    return {"kind": "alliance", "proposer_id": a, "deciding_head_id": head or f"per_{a[-1]}1",
+            "target_id": b, "priority_score": score}
+
+
+def defection(person="per_b2", origin="fac_b", mode="switch_faction", target="fac_a", score=100):
+    return {"kind": "defection", "person_id": person, "origin_faction_id": origin, "mode": mode,
+            "target_faction_id": target, "priority_score": score}
+
+
+def intrigue(target="per_b2", target_kind="person", actor="fac_a", head="per_a1", score=100):
+    return {"kind": "intrigue", "actor_id": actor, "deciding_head_id": head, "target_kind": target_kind,
+            "target_id": target, "priority_score": score}
+
+
+def infiltration(region="reg_b1", agent="per_a2", actor="fac_a", head="per_a1", score=130):
+    return {"kind": "infiltration", "actor_id": actor, "deciding_head_id": head, "agent_id": agent,
+            "target_region": region, "priority_score": score}
+
+
+def e4_stage_cases():
+    two, threat, infil = E.two_world, E.threat_world, E.infiltration_world
+    dies = [{"op": "kill", "person": "per_a1"}, "deaths"]
+    four = tweak(threat(), lambda w: (w["factions"].update(fac_d=W.faction("per_d1")),
+                                      w["persons"].update(per_d1=W.person("fac_d", "head"))))
+    invade_b1 = intent(300, 40, origin="reg_a1", target="reg_b1", score=150)
+
+    def occupied_b1(attacker, commander, origin):
+        w = infil()
+        if attacker == "fac_c":
+            third()(w)
+        W.add_campaign(w, "cmp-x", attacker=attacker, commander=commander, origin=origin,
+                       target="reg_b1", troops=200, supply=50, phase="occupying")
+        E.add_infiltration(w, progress=100)
+        return w
+
+    def two_actors():
+        w = tweak(infil(), third())
+        w["persons"]["per_c2"] = W.person("fac_c", intellect=90)
+        E.add_infiltration(w, progress=100)
+        E.add_infiltration(w, actor="fac_c", agent="per_c2", progress=100)
+        return w
+
+    def commander_conflict(spare):
+        w = infil()
+        if spare:
+            w["persons"]["per_a3"] = W.person("fac_a", leadership=10)
+        w["regions"]["reg_a2"]["neighbors"].append("reg_b2")
+        W.add_campaign(w, "cmp-x", attacker="fac_a", commander="per_a1", origin="reg_a2",
+                       target="reg_b2", troops=300, supply=40)
+        w["regions"]["reg_a1"].update(mobilizable_troops=400)
+        return w
+
+    def extinct_target():
+        return tweak(two(), many(stats("per_b2", loyalty=10), lambda w: w["factions"].update(
+            fac_x=W.faction(None, exists=False, status="extinct"))))
+
+    def ally_occupation():
+        w = tweak(infil(), many(infiltrate(), third()))
+        w["persons"]["per_c1"]["stats"].update(leadership=90, valor=90)
+        w["relations"] = [{"between": ["fac_a", "fac_c"], "kind": "alliance"},
+                          {"between": ["fac_b", "fac_c"], "kind": "war"}]
+        W.add_campaign(w, "cmp-x", attacker="fac_c", commander="per_c1", origin="reg_c1",
+                       target="reg_b1", troops=900, supply=200)
+        return w
+
+    cases = [
+        stage_case("同盟: 成立", threat(), [launch(alliance())]),
+        stage_case("同盟: 拒否", tweak(threat(), stats("per_b1", politics=20)), [launch(alliance())]),
+        stage_case("同盟: 戦時", tweak(threat(), relate("fac_a", "fac_b", "war")), [launch(alliance())]),
+        stage_case("同盟: 同月の侵攻", threat(), [launch(alliance(), intent(
+            300, 40, attacker="fac_b", commander="per_b1", origin="reg_b1", target="reg_a1", score=150))]),
+        stage_case("同盟: 同月の調略", threat(), [launch(alliance(), intrigue())]),
+        stage_case("同盟: 相互打診は1回", threat(), [launch(alliance(), alliance("fac_b", "fac_a", 90))]),
+        stage_case("同盟: 点数とIDの順", four, [launch(
+            alliance("fac_a", "fac_b", 95), alliance("fac_d", "fac_b", 120), alliance("fac_a", "fac_d", 95))]),
+        stage_case("同盟: 打診元の当主交代", threat(), dies + [launch(alliance())]),
+        stage_case("同盟: 片側だけ失効", threat(), dies + [launch(alliance(), alliance("fac_b", "fac_a", 90))]),
+        stage_case("同盟: 相手が摂政", tweak(threat(), many(
+            upd("factions", "fac_b", head=None, status="regency", heir_status="unknown"),
+            upd("persons", "per_b1", role="retainer"))), [launch(alliance())]),
+        stage_case("同盟: 揺らぎ", threat(), [launch(alliance())], amplitude=500, seed=3),
+        stage_case("同盟: 定着前に同盟", tweak(two(), many(
+            relate("fac_a", "fac_b", "truce"),
+            camp("cmp-x", "fac_a", "per_a2", "reg_a1", "reg_b1", 300, 60, "occupying"))), ["fight"]),
+        stage_case("侵攻: 指揮官が離反", extinct_target(), [launch(defection(), intent(
+            300, 40, attacker="fac_b", commander="per_b2", head="per_b1", origin="reg_b1", target="reg_a1"))]),
+        stage_case("侵攻: 自領が対象", two(), [launch(intent(300, 40, origin="reg_a1", target="reg_a2"))]),
+        stage_case("侵攻: 浸透完了先は見送り", tweak(infil(), infiltrate(progress=100)), [launch(invade_b1)]),
+        stage_case("離反: 本人が対象外", two(), [launch(defection())]),
+        stage_case("離反: 独立できない", tweak(defect_world(ambition=80), upd("regions", "reg_b2", controller="fac_a")),
+                   [launch(defection(mode="independence", target=None))]),
+        stage_case("離反: 移籍先が消滅", extinct_target(), [launch(defection(target="fac_x"))]),
+        stage_case("離反: 失敗", defect_world(ambition=10, loyalty=35), [launch(defection())]),
+        stage_case("離反: 調略元へ寝返る", tweak(defect_world(), upd("persons", "per_b2", subverted_by="fac_a")),
+                   [launch(defection())]),
+        stage_case("離反: 当月以降の所属は取り消す", tweak(defect_world(), lambda w: w["lineage"]["memberships"].append(
+            member("per_b2", "house_b", "adoption", M))), [launch(defection())]),
+        stage_case("離反: 独立の退避先なし", tweak(defect_world(ambition=80), upd("regions", "reg_b1", neighbors=["reg_a1"])),
+                   [launch(defection(mode="independence", target=None))]),
+        stage_case("調略: 当主が違う", two(), [launch(intrigue(head="per_a2"))]),
+        stage_case("調略: 兵糧不足", tweak(two(), upd("factions", "fac_a", treasury_supply=10)), [launch(intrigue())]),
+        stage_case("調略: 当主は対象外", two(), [launch(intrigue("per_b1"))]),
+        stage_case("調略: 人物の成功", tweak(two(), many(stats("per_a1", intellect=90), stats("per_b2", loyalty=40))),
+                   [launch(intrigue())]),
+        stage_case("調略: 人物の失敗", tweak(two(), many(
+            stats("per_a1", intellect=80), stats("per_b1", intellect=90), stats("per_b2", intellect=80, loyalty=65))),
+            [launch(intrigue())]),
+        stage_case("調略: 発覚", tweak(threat(), many(stats("per_a1", intellect=20), stats("per_b2", loyalty=60))),
+                   [launch(intrigue())]),
+        stage_case("調略: 地域の成功", tweak(two(), many(stats("per_a1", intellect=80), infiltrate(progress=10))),
+                   [launch(intrigue("reg_b1", "region"))]),
+        stage_case("調略: 無主地で発覚", tweak(two(), many(
+            upd("regions", "reg_b1", controller=None, garrison=500), stats("per_a1", intellect=10), infiltrate())),
+            [launch(intrigue("reg_b1", "region"))]),
+        stage_case("調略: 摂政の地域", tweak(two(), many(
+            upd("factions", "fac_b", head=None, status="regency", heir_status="unknown"), infiltrate())),
+            [launch(intrigue("reg_b1", "region"))]),
+        stage_case("調略: 揺らぎ", tweak(two(), stats("per_b2", loyalty=40)), [launch(intrigue())],
+                   amplitude=1000, seed=2),
+        stage_case("浸透: 当主が違う", infil(), [launch(infiltration(head="per_a2"))]),
+        stage_case("浸透: 工作員が当主", infil(), [launch(infiltration(agent="per_a1"))]),
+        stage_case("浸透: 兵糧不足で開始できない", tweak(infil(), upd("factions", "fac_a", treasury_supply=10)),
+                   [launch(infiltration())]),
+        stage_case("浸透: 自領", infil(), [launch(infiltration("reg_a2"))]),
+        stage_case("浸透: 友好先", tweak(infil(), relate("fac_a", "fac_b", "truce")), [launch(infiltration())]),
+        stage_case("浸透: 占領中", tweak(infil(), camp("cmp-x", "fac_a", "per_a1", "reg_a1", "reg_b1", 300, 60,
+                                                 "occupying")), [launch(infiltration())]),
+        stage_case("浸透: 隣接しない", infil(), [launch(infiltration("reg_b2"))]),
+        stage_case("浸透: 重複", tweak(infil(), many(
+            lambda w: w["persons"].update(per_a3=W.person("fac_a", intellect=80)), infiltrate())),
+            [launch(infiltration(agent="per_a3"))]),
+        stage_case("浸透: 停滞", tweak(infil(), many(stats("per_b1", intellect=80), infiltrate(progress=20))),
+                   [launch()], config={"INFILTRATION_BASE_PROGRESS": 0}),
+        stage_case("浸透: 発覚", tweak(infil(), many(
+            stats("per_b1", intellect=100), stats("per_a2", intellect=70), infiltrate())), [launch()]),
+        stage_case("浸透: 摂政の対象", tweak(infil(), many(
+            upd("factions", "fac_b", head=None, status="regency", heir_status="unknown"), infiltrate())), [launch()]),
+        stage_case("浸透: 揺らぎ", tweak(infil(), infiltrate()), [launch(), launch()], amplitude=1000, seed=4),
+        stage_case("浸透: 自軍占領の合流", occupied_b1("fac_a", "per_a1", "reg_a1"), [launch()]),
+        stage_case("浸透: 第三者占領の中止", occupied_b1("fac_c", "per_c1", "reg_c1"), [launch()]),
+        stage_case("浸透: 二勢力の同時完了", two_actors(), [launch()]),
+        stage_case("浸透: 維持費不足", tweak(infil(), many(upd("factions", "fac_a", treasury_supply=0), infiltrate())),
+                   ["infiltration_upkeep"]),
+        stage_case("浸透: 攻め落として中断", tweak(infil(), many(
+            infiltrate(), camp("cmp-x", "fac_a", "per_a1", "reg_a1", "reg_b1", 300, 60, "occupying"))), ["fight"]),
+        stage_case("浸透: 味方が占領して中断", ally_occupation(), ["fight"]),
+        stage_case("浸透: 足場を失う", tweak(infil(), many(
+            infiltrate(), third(neighbors=("reg_a1",)),
+            camp("cmp-x", "fac_c", "per_c1", "reg_c1", "reg_a1", 300, 60, "occupying"))), ["reconcile_infiltrations"]),
+        stage_case("浸透: 勢力が断絶", tweak(infil(), many(
+            infiltrate(), upd("factions", "fac_a", heir_status="none", heirs=[]))), dies),
+        stage_case("浸透: 工作員が使えない", tweak(infil(), infiltrate()), [
+            # 通常の解決経路では工作員は出陣しないため、状態を直接書き換えて分岐を通す
+            {"op": "patch", "path": ["persons", "per_a2", "minor"], "value": True}, "reconcile_infiltrations"]),
+        stage_case("浸透: 独立で対象変更", tweak(infil(), many(infiltrate(progress=61), stats("per_b2", ambition=80, loyalty=10))),
+                   [launch(defection(mode="independence", target=None))]),
+        stage_case("浸透: 対象の断絶（死亡なし）", tweak(infil(), many(
+            infiltrate(), upd("factions", "fac_b", head=None, status="regency", heir_status="none", heirs=[]),
+            upd("persons", "per_b1", role="retainer"), upd("persons", "per_a2", subverted_by="fac_b"))), ["births"]),
+        stage_case("浸透: 工作員は指揮できない", commander_conflict(False), [launch(infiltration(), invade_b1)]),
+        stage_case("浸透: 代わりの指揮官", commander_conflict(True), [launch(infiltration(), invade_b1)]),
+        stage_case("同盟と発覚の組合せ", tweak(threat(), many(
+            stats("per_b1", intellect=100), stats("per_a1", intellect=10), stats("per_b2", loyalty=60))),
+            [launch(alliance(), intrigue(score=80))]),
+        # E4 で生まれた勢力の合戦にも同じ戦死規則が効く
+        stage_case("戦死: 独立勢力の指揮官が敗死", tweak(defect_world(ambition=80), many(
+            lambda w: [p["stats"].update(leadership=60, valor=60, intellect=60) for p in w["persons"].values()],
+            upd("regions", "reg_b1", population=20000, mobilizable_troops=300, supply_stock=400),
+            upd("regions", "reg_a1", terrain="hill", garrison=900))),
+            [launch(defection(mode="independence", target=None)),
+             {"op": "patch", "path": ["regions", "reg_b1", "mobilizable_troops"], "value": 300},
+             launch(intent(300, 40, attacker="fac_ind_per_b2", commander="per_b2", origin="reg_b1",
+                           target="reg_a1")), "fight"]),
+    ]
+    return cases
+
+
 # ---------------------------------------------------------------- 系譜合成・直列化
 
 def genealogy_cases():
@@ -568,7 +902,7 @@ def browser_reference(cases):
 
 
 def render():
-    cases = e1_cases() + e3_cases() + pilot_cases()
+    cases = e1_cases() + e3_cases() + pilot_cases() + e4_cases()
     line = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     rows = lambda items: "[\n" + ",\n".join(line(i) for i in items) + "\n]"
     fields = {
@@ -578,7 +912,7 @@ def render():
         "rng_samples": rows(rng_samples()),
         "browser": line(browser_reference(cases)),
         "runs": rows(cases),
-        "stages": rows(stage_cases()),
+        "stages": rows(stage_cases() + e4_stage_cases()),
         "genealogy": rows(genealogy_cases()),
         "hashes": rows(hash_cases()),
     }

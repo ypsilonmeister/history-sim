@@ -77,8 +77,14 @@ function Castle({ site }: { site: Site }) {
   return <path className="keep" transform={`scale(${big})`} d="M-12 9V1H-8V-5H-11L0-14L11-5H8V1H12V9ZM-3 9V3H3V9Z" />;
 }
 
-function Flag({ faction, ghost = false }: { faction: string; ghost?: boolean }) {
-  const meta = FACTIONS[faction];
+/** 独立勢力は台帳にないので、代わりの配色と人物名の頭文字を使う。 */
+function factionMeta(faction: string, state?: Pick<State, 'persons'>) {
+  if (FACTIONS[faction]) return FACTIONS[faction];
+  return { main: '#6b5b47', accent: '#f5efe2', short: Array.from(factionLabel(faction, state))[0] };
+}
+
+function Flag({ faction, ghost = false, state }: { faction: string; ghost?: boolean; state?: Pick<State, 'persons'> }) {
+  const meta = factionMeta(faction, state);
   return (
     <g className={ghost ? 'ghost-flag' : 'flag'}>
       <line x1="0" y1="6" x2="0" y2="-30" />
@@ -408,7 +414,7 @@ interface Arrow {
 function campaignArrows(state: State, monthEvents: Incident[]): Arrow[] {
   const active = Object.entries(state.campaigns).filter(([, c]) => c.phase in PHASES).map(([cid, c]) => ({
     key: cid, attacker: c.attacker, origin: c.origin, target: c.target, back: c.phase === 'retreating',
-    label: `${factionLabel(c.attacker)} ${PHASES[c.phase]} ${c.troops_active}兵${c.supply_line_ok ? '' : ' ⚠補給切れ'}`,
+    label: `${factionLabel(c.attacker, state)} ${PHASES[c.phase]} ${c.troops_active}兵${c.supply_line_ok ? '' : ' ⚠補給切れ'}`,
   }));
   const moved = monthEvents.flatMap((i) => {
     const back = i.kind === 'retreat';
@@ -419,7 +425,7 @@ function campaignArrows(state: State, monthEvents: Incident[]): Arrow[] {
     const troops = back ? i.pre_state_ref.attacker_troops : i.outcome.troops;
     return [{
       key: i.incident_id, attacker: c.attacker, origin: c.origin, target: c.target, back,
-      label: `${factionLabel(c.attacker)} 当月${back ? '撤退' : '出陣'} ${troops}兵`,
+      label: `${factionLabel(c.attacker, state)} 当月${back ? '撤退' : '出陣'} ${troops}兵`,
     }];
   });
   return [...active, ...moved];
@@ -446,7 +452,7 @@ export function IncidentMap({ state, monthEvents, changedRegions }: {
         {RIVERS.map((r) => <path key={r.name} className="river" d={r.d} />)}
       </g>
       {Object.entries(state.regions).map(([id, r]) => (TERRITORIES[id] && r.controller
-        ? <path key={id} d={TERRITORIES[id]} fill={FACTIONS[r.controller]?.main} opacity="0.3" /> : null))}
+        ? <path key={id} d={TERRITORIES[id]} fill={factionMeta(r.controller, state).main} opacity="0.3" /> : null))}
       {campaignArrows(state, monthEvents).map((a, i, arrows) => {
         const from = sitePoint(a.back ? a.target : a.origin);
         const to = sitePoint(a.back ? a.origin : a.target);
@@ -459,7 +465,7 @@ export function IncidentMap({ state, monthEvents, changedRegions }: {
         return (
           <g key={a.key} className="campaign">
             <title>{`${a.label}（${regionLabel(a.origin)}→${regionLabel(a.target)}）`}</title>
-            <path className="march" markerEnd={`url(#${uid}-march)`} stroke={FACTIONS[a.attacker]?.main}
+            <path className="march" markerEnd={`url(#${uid}-march)`} stroke={factionMeta(a.attacker, state).main}
               strokeDasharray={a.back ? '14 8' : undefined}
               d={`M${from[0]} ${from[1]}Q${control[0]} ${control[1]} ${to[0]} ${to[1]}`} />
             <g transform={`translate(${chip[0]} ${chip[1]})`} className="chip">
@@ -476,19 +482,19 @@ export function IncidentMap({ state, monthEvents, changedRegions }: {
           <g key={id} transform={`translate(${x} ${y})`} data-region={id}>
             {changedRegions.includes(id) && <circle className="iv-changed" r="34" />}
             <Castle site={SITES[id]} />
-            {r.controller && <g transform="translate(14 0)"><Flag faction={r.controller} /></g>}
+            {r.controller && <g transform="translate(14 0)"><Flag faction={r.controller} state={state} /></g>}
             <g className="chip" transform="translate(0 26)">
               <rect x="-62" y="-11" width="124" height="22" rx="3" />
-              <text textAnchor="middle" y="4">{regionLabel(id)}（{factionLabel(r.controller)}）</text>
+              <text textAnchor="middle" y="4">{regionLabel(id)}（{factionLabel(r.controller, state)}）</text>
             </g>
             {r.occupier && (
               <g className="occupation">
-                <g transform="translate(-34 0)"><Flag faction={r.occupier} /></g>
+                <g transform="translate(-34 0)"><Flag faction={r.occupier} state={state} /></g>
                 <rect x="-50" y="42" width="100" height="8" fill="#f2ead9" stroke="#2a2119" />
-                <rect x="-50" y="42" width={(100 * progress) / months} height="8" fill={FACTIONS[r.occupier]?.main} />
+                <rect x="-50" y="42" width={(100 * progress) / months} height="8" fill={factionMeta(r.occupier, state).main} />
                 <g className="chip" transform="translate(0 62)">
                   <rect x="-66" y="-10" width="132" height="20" rx="3" />
-                  <text textAnchor="middle" y="4">{factionLabel(r.occupier)}の占領 {progress}/{months}</text>
+                  <text textAnchor="middle" y="4">{factionLabel(r.occupier, state)}の占領 {progress}/{months}</text>
                 </g>
               </g>
             )}

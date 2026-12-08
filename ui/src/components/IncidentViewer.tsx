@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { factionLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
+import { factionFullLabel, factionLabel, factionStatusLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
 import { defaultRegistry } from '../engine/naming/index.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
 import { describeInterventions, makeIncidentSpecimen, type IncidentSpecimen } from '../state/specimens.ts';
@@ -42,8 +42,8 @@ export function IncidentViewer({ onScripted }: { onScripted?: () => void }) {
 
   const logs = describeInterventions(run.chronicle, run.state, settings.interventions);
   const changes = settings.interventions.length ? [
-    ...sim.changed.regions.map((r) => `${regionLabel(r)}の支配: ${factionLabel(state.regions[r].controller)}`),
-    ...sim.changed.factions.map((f) => `${factionLabel(f)}家: ${state.factions[f].exists ? '存続' : '断絶'}`),
+    ...sim.changed.regions.map((r) => `${regionLabel(r)}の支配: ${factionLabel(state.regions[r].controller, state)}`),
+    ...sim.changed.factions.map((f) => `${factionFullLabel(f, state)}: ${factionStatusLabel(state, f)}`),
     ...sim.changed.persons.map((p) => `${personLabel(state, p)}: ${state.persons[p]?.alive ? '生存' : '死亡'}`),
   ] : [];
 

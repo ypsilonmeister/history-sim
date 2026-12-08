@@ -5,7 +5,7 @@ import type { PatternRegistry } from '../naming/index.ts';
 import { acceptedMatches, diffChronicles, diffSummaries, isMajorKind, matchKeys, summarizeState, type ChronicleDiff, type SummaryDiff } from './compare.ts';
 import { checkReferenceFacts, holds, windowMonths, type Reference } from './referenceFacts.ts';
 import type { IntegrationResult } from './runner.ts';
-import { factionLabel, formatDiff, incidentTitle, monthLabel, personLabel, regionLabel } from './text.ts';
+import { factionFullLabel, factionLabel, formatDiff, incidentTitle, monthLabel, personLabel, regionLabel } from './text.ts';
 
 export interface Deviation {
   /** 昇順で重要。[層, 層内の重さ, 月, 同順位を割る識別子] */
@@ -76,7 +76,7 @@ export function historyDeviations(
       rank: [2, -missed.length, missed[0], item.id],
       title: item.check_type === 'region_controller'
         ? `${regionLabel(params.region)}が${factionLabel(params.controller)}の支配でない期間 ${missed.length}か月`
-        : `${factionLabel(params.faction)}家の当主が${personLabel(state, params.head)}でない期間 ${missed.length}か月`,
+        : `${factionFullLabel(params.faction, state)}の当主が${personLabel(state, params.head)}でない期間 ${missed.length}か月`,
       detail: `最初の逸脱: ${monthLabel(missed[0])}`,
     });
   }

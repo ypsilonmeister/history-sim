@@ -1,11 +1,17 @@
 /** 月次の閉ループを構成する過程（§11-1）。read/write の契約は engine/incident/processes.py の docstring が正本。 */
+import { abortCampaign, clearOccupation, closeCampaign, disperse, returnCampaignForces } from './forces.ts';
 import * as lineage from './lineage.ts';
 import {
   compareStr, compareTuple, deepEqual, floorDiv, IncidentValueError, pyJson, req, safeInt, sortedKeys,
 } from './pycompat.ts';
-import { activeCampaigns, factionTotalTroops, freeCommanders, isFriendly } from './state.ts';
+import * as repertoire from './repertoire.ts';
+import {
+  activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isFriendly,
+  VALID_RELATION_KINDS,
+} from './state.ts';
 import type {
-  ConfigValues, DecisionEntry, Incident, Intervention, InvasionIntent, Region, Relation, RngTrace, State, StateDiff,
+  AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefectionIntent, Incident, InfiltrationIntent,
+  Intervention, IntrigueIntent, InvasionIntent, Region, Relation, RngTrace, State, StateDiff,
 } from './types.ts';
 
 export interface Rng {
@@ -22,7 +28,7 @@ interface EmitArgs {
   outcome?: Record<string, unknown>;
 }
 
-export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births';
+export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births' | 'infiltrations';
 
 /** 過程が共有する実行文脈。状態の書込みは set() を通して差分を記録する。 */
 export class Context {
@@ -73,57 +79,6 @@ export class Context {
     target[field] = value;
     if (diffs !== null) diffs.push({ path: `${section}.${key}.${field}`, before, after: value });
   }
-}
-
-function disperse(diffs: StateDiff[], section: string, key: string, label: string, amount: number): void {
-  if (amount) diffs.push({ path: `${section}.${key}.dispersed_${label}`, before: 0, after: amount });
-}
-
-function clearOccupation(ctx: Context, diffs: StateDiff[], rid: string): void {
-  ctx.set(diffs, 'regions', rid, 'occupier', null);
-  ctx.set(diffs, 'regions', rid, 'occupying_campaign_id', null);
-  ctx.set(diffs, 'regions', rid, 'occupation_months', 0);
-}
-
-function closeCampaign(ctx: Context, diffs: StateDiff[], cid: string, phase: string): void {
-  const c = req(ctx.state.campaigns, cid);
-  ctx.set(diffs, 'campaigns', cid, 'troops_active', 0);
-  ctx.set(diffs, 'campaigns', cid, 'supply_carried', 0);
-  ctx.set(diffs, 'campaigns', cid, 'phase', phase);
-  if (req(ctx.state.persons, c.commander).active_campaign_id === cid) {
-    ctx.set(diffs, 'persons', c.commander, 'active_campaign_id', null);
-  }
-}
-
-/** 3段階の帰還先: 出撃元 → 自領（ID順で最初） → 離散。作戦を phase で閉じる。 */
-export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: string, phase: string): void {
-  const state = ctx.state;
-  const c = req(state.campaigns, cid);
-  const fid = c.attacker;
-  const alive = req(state.factions, fid).exists;
-  let home: string | null = null;
-  if (alive) {
-    for (const rid of [req(c, 'origin'), ...sortedKeys(state.regions)]) {
-      const r = req(state.regions, rid);
-      if (r.controller === fid && r.occupier === null) {
-        home = rid;
-        break;
-      }
-    }
-  }
-  if (home !== null) {
-    const r = state.regions[home];
-    ctx.set(diffs, 'regions', home, 'mobilizable_troops', safeInt(r.mobilizable_troops + c.troops_active));
-    ctx.set(diffs, 'regions', home, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
-  } else {
-    disperse(diffs, 'campaigns', cid, 'troops', c.troops_active);
-    disperse(diffs, 'campaigns', cid, 'supply', c.supply_carried);
-    if (alive) {
-      const f = state.factions[fid];
-      ctx.set(diffs, 'factions', fid, 'treasury_supply', safeInt(f.treasury_supply + c.supply_carried));
-    }
-  }
-  closeCampaign(ctx, diffs, cid, phase);
 }
 
 function retreat(ctx: Context, cid: string, phase: string, cause: string | null | undefined,
@@ -262,7 +217,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
 
 /** snapshot は読むだけ。rng は呼び出し側が渡す複製で、通し番号の更新は呼び出し側が反映する。 */
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number):
-  [InvasionIntent[], DecisionEntry[]] {
+  [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
   const intents: InvasionIntent[] = [];
   const trace: DecisionEntry[] = [];
@@ -358,7 +313,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     }
     trace.push(entry);
   }
-  return [intents, trace];
+  return [[...intents, ...repertoire.evaluateIntents(snapshot, cfg, rng, amplitude)], trace];
 }
 
 // ---------------------------------------------------------------- Stage 3
@@ -387,11 +342,12 @@ export function applyInterventions(ctx: Context, interventions: Intervention[]):
       const stats = req(state.persons[pid], 'stats');
       const stat = req(iv, 'stat');
       const value = req(iv, 'value');
-      if (!Object.hasOwn(stats, stat) || !isNonNegativeInt(value)) {
+      if ((!Object.hasOwn(stats, stat) && stat !== 'loyalty') || !isNonNegativeInt(value)
+        || (stat === 'loyalty' && value > 100)) {
         throw new IncidentValueError(`invalid stat intervention: ${JSON.stringify(iv)}`);
       }
       const record = ctx.emit('intervention', { roles: { person: pid } });
-      record.state_diffs.push({ path: `persons.${pid}.stats.${stat}`, before: stats[stat], after: value });
+      record.state_diffs.push({ path: `persons.${pid}.stats.${stat}`, before: Object.hasOwn(stats, stat) ? stats[stat] : null, after: value });
       stats[stat] = value;
     } else if (kind === 'set_resource') {
       const targetType = iv.target_type;
@@ -420,9 +376,28 @@ export function applyInterventions(ctx: Context, interventions: Intervention[]):
       }
       const record = ctx.emit('intervention');
       ctx.set(record.state_diffs, section, key, field, value);
+    } else if (kind === 'set_relation') {
+      applySetRelation(ctx, iv);
     } else {
       throw new IncidentValueError(`unknown intervention kind: ${kind}`);
     }
+  }
+}
+
+function applySetRelation(ctx: Context, iv: Intervention): void {
+  const factions = ctx.state.factions;
+  const { between, relation = null } = iv;
+  if (!(Array.isArray(between) && between.length === 2 && between[0] !== between[1]
+    && between.every((fid) => Object.hasOwn(factions, fid) && factions[fid].exists)
+    && Object.hasOwn(iv, 'relation') && (relation === null || VALID_RELATION_KINDS.includes(relation)))) {
+    throw new IncidentValueError(`invalid relation intervention: ${JSON.stringify(iv)}`);
+  }
+  const [a, b] = between;
+  const record = ctx.emit('intervention', { roles: { factions: [...between].sort(compareStr) } });
+  repertoire.setPairRelation(ctx, record.state_diffs, a, b, relation);
+  if (relation !== null && FRIENDLY_KINDS.includes(relation)) {
+    repertoire.abortCampaignsBetween(ctx, a, b, record.incident_id);
+    repertoire.reconcileInfiltrations(ctx, record.incident_id);
   }
 }
 
@@ -467,6 +442,7 @@ export function resolveDeathsAndSuccession(ctx: Context): void {
     if (f.exists && deadMap.has(f.head)) targets.set(fid, { mode: 'head_died', causeId: deadMap.get(f.head)! });
   }
   if (targets.size) resolveFactions(ctx, targets);
+  repertoire.reconcileInfiltrations(ctx);
 }
 
 export function resolveBirthsAndRegencies(ctx: Context): void {
@@ -568,7 +544,10 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
     }
   }
 
-  if (!extinctFids.length) return;
+  if (!extinctFids.length) {
+    repertoire.reconcileInfiltrations(ctx);
+    return;
+  }
 
   // 3. 断絶の第 1 段: exists=false、作戦中止、占領解除
   const extinctRecords = new Map<string, Incident>();
@@ -639,7 +618,8 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
       if (r.controller !== fid) continue;
       if (r.occupier !== null) {
         const newOwner = r.occupier;
-        transferControl(ctx, r.occupying_campaign_id!, transferCause);
+        // 断絶処理の途中なので、浸透の整合は末尾でまとめて取る
+        transferControl(ctx, r.occupying_campaign_id!, transferCause, false);
         regionsOutcome[rid] = { disposition: 'occupied', controller: newOwner };
       } else if (absorbedBy !== null) {
         ctx.set(diffs, 'regions', rid, 'controller', absorbedBy);
@@ -691,28 +671,16 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
       regions: regionsOutcome,
       candidates,
     };
+    for (const pid of sortedKeys(state.persons)) {
+      if (state.persons[pid].subverted_by === fid) ctx.set(diffs, 'persons', pid, 'subverted_by', null);
+    }
   }
-}
 
-function abortCampaign(ctx: Context, cid: string, cause: string): void {
-  const c = req(ctx.state.campaigns, cid);
-  const held = c.phase === 'occupying'
-    && req(ctx.state.regions, req(c, 'target')).occupying_campaign_id === cid;
-  c.objective_outcome = 'aborted_commander_died';
-  const record = ctx.emit('retreat', {
-    campaignId: cid,
-    regionId: req(c, 'target'),
-    roles: { attacker: c.attacker, attacker_commander: c.commander },
-    causalLinks: [cause],
-    preStateRef: { attacker_troops: c.troops_active },
-    outcome: { phase: 'aborted', objective_outcome: c.objective_outcome },
-  });
-  if (held) clearOccupation(ctx, record.state_diffs, c.target);
-  returnCampaignForces(ctx, record.state_diffs, cid, 'aborted');
+  repertoire.reconcileInfiltrations(ctx);
 }
 
 /** 占領軍を守備隊にして支配を確定する。旧支配者の兵は離散し、現地の物資は残る。 */
-function transferControl(ctx: Context, cid: string, cause: string | null | undefined): void {
+function transferControl(ctx: Context, cid: string, cause: string | null | undefined, reconcile = true): void {
   const state = ctx.state;
   const c = req(state.campaigns, cid);
   const rid = req(c, 'target');
@@ -734,11 +702,35 @@ function transferControl(ctx: Context, cid: string, cause: string | null | undef
   ctx.set(diffs, 'regions', rid, 'garrison', c.troops_active);
   ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
   closeCampaign(ctx, diffs, cid, 'completed');
+  if (reconcile) repertoire.reconcileInfiltrations(ctx, record.incident_id);
 }
 
 // ---------------------------------------------------------------- Stage 5
 
-export function resolveConflictsAndLaunch(ctx: Context, intents: InvasionIntent[]): void {
+/** 5a 同盟 → 5b 離反 → 5c 調略 → 5d 浸透 → 5e 侵攻の順に解決する。intents は全種別の混在リスト。 */
+export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): void {
+  const invasions: InvasionIntent[] = [];
+  const alliances: AllianceProposalIntent[] = [];
+  const defections: DefectionIntent[] = [];
+  const intrigues: IntrigueIntent[] = [];
+  const infiltrations: InfiltrationIntent[] = [];
+  for (const intent of intents) {
+    switch (intent.kind) {
+      case 'alliance': alliances.push(intent); break;
+      case 'defection': defections.push(intent); break;
+      case 'intrigue': intrigues.push(intent); break;
+      case 'infiltration': infiltrations.push(intent); break;
+      default: invasions.push(intent);
+    }
+  }
+  repertoire.resolveAlliances(ctx, alliances, invasions, intrigues);
+  repertoire.resolveDefections(ctx, defections);
+  repertoire.resolveIntrigues(ctx, intrigues);
+  repertoire.resolveInfiltrations(ctx, infiltrations);
+  launchInvasions(ctx, invasions);
+}
+
+function launchInvasions(ctx: Context, intents: InvasionIntent[]): void {
   const { state, config: cfg } = ctx;
   const persons = state.persons;
 
@@ -759,9 +751,19 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: InvasionIntent[
     const head = req(persons, intent.deciding_head_id);
     const commander = req(persons, intent.commander_id);
     if (!(faction.exists && req(faction, 'status') === 'active' && head.alive
-      && faction.head === intent.deciding_head_id
-      && commander.alive && commander.faction === fid)) {
+      && faction.head === intent.deciding_head_id && commander.alive)) {
       reject(intent, 'head_or_commander_dead');
+      continue;
+    }
+    if (commander.faction !== fid) {
+      reject(intent, 'commander_defected');
+      continue;
+    }
+
+    const target = req(state.regions, intent.target_region);
+    const holder = target.occupier !== null ? target.occupier : target.controller;
+    if (holder === fid || (holder !== null && isFriendly(state, fid, holder))) {
+      reject(intent, 'target_already_friendly_or_owned');
       continue;
     }
 
@@ -770,7 +772,7 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: InvasionIntent[
       reject(intent, 'commander_minor');
       continue;
     }
-    if (commander.active_campaign_id !== null) {
+    if (commander.active_campaign_id !== null || isActiveInfiltrationAgent(state, commanderId)) {
       const free = freeCommanders(state, fid);
       if (!free.length) {
         reject(intent, 'no_available_commander');
@@ -888,7 +890,11 @@ export function resolveCampaignsAndBattles(ctx: Context): void {
     if (c.phase !== 'occupying') continue;
     const r = req(state.regions, req(c, 'target'));
     if (safeInt(r.occupation_months + 1) >= cfg.CONSOLIDATION_MONTHS) {
-      transferControl(ctx, cid, c.last_incident_id);
+      if (r.controller !== null && isFriendly(state, c.attacker, r.controller)) {
+        abortCampaign(ctx, cid, c.last_incident_id, 'aborted_alliance_formed');
+      } else {
+        transferControl(ctx, cid, c.last_incident_id);
+      }
     } else {
       r.occupation_months = safeInt(r.occupation_months + 1);
     }
@@ -1154,6 +1160,7 @@ function resolveMarching(ctx: Context, cid: string): void {
     ctx.set(diffs, 'regions', rid, 'occupying_campaign_id', cid);
     ctx.set(diffs, 'regions', rid, 'occupation_months', 1);
     ctx.set(diffs, 'campaigns', cid, 'phase', 'occupying');
+    repertoire.reconcileInfiltrations(ctx, battleId);
   } else if (objective === 'liberated') {
     ctx.set(diffs, 'regions', rid, 'garrison', safeInt(target.garrison + c.troops_active));
     ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(target.supply_stock + c.supply_carried));
