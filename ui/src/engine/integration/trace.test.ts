@@ -61,7 +61,7 @@ const FULL: Incident[] = [
   battle('b-moribe', 18737, 'oda', 'saito', 'mino', { campaign_id: 'c-moribe' }),
   incident('a-peace', 'alliance_formed', 18741, { factions: ['matsudaira', 'oda'] }),
   incident('r-oda', 'retreat', 18746, { attacker: 'oda' }, { region_id: 'mino', campaign_id: 'c-moribe' }),
-  battle('b-kaminogo', 18746, 'matsudaira', 'imagawa', 'east_mikawa'),
+  battle('b-kaminogo', 18746, 'matsudaira', 'imagawa', 'suruga'),
 ];
 
 const worldRef = {
@@ -238,15 +238,15 @@ describe('割り当て', () => {
 });
 
 describe('ゲートとフィット', () => {
-  it('現状の無介入は上之郷以外の8件が成立する', () => {
+  it('現状の無介入は9件すべてが成立する', () => {
     const report = evaluateFourAxes(WORLD, REFERENCE, { seeds: [0], amplitudes: [0] });
     const { trace, amplitude_zero_exact_gate: gate } = report.generation;
     expect(gate.passed).toBe(true);
     expect(Object.keys(gate.patterns)).toStrictEqual(['pat-1560-okehazama']);
     expect(trace.denominator).toBe(9);
-    expect(trace.amplitude_zero.passed).toBe(false);
+    expect(trace.amplitude_zero.passed).toBe(true);
     expect(Object.entries(trace.amplitude_zero.targets).filter(([, t]) => t.passed).map(([id]) => id))
-      .toStrictEqual([OKE, OKAZAKI, WITHDRAWAL, MIKAWA, DEATH, MORIBE, PEACE, MORIBE_END]);
+      .toStrictEqual([OKE, OKAZAKI, WITHDRAWAL, MIKAWA, DEATH, MORIBE, PEACE, MORIBE_END, KAMINOGO]);
     expect(trace.by_amplitude['0'][OKE])
       .toStrictEqual({ runs: 1, exact_rate: 1, partial_or_better_rate: 1, equivalent_rate: null });
     expect(trace.by_amplitude['0'][PEACE].partial_or_better_rate).toBe(1);
@@ -288,7 +288,7 @@ describe('ダイジェストと表示', () => {
   it('in_digest を立てた partial 目標だけを見て、割り当てがあれば逸脱にしない', () => {
     // 無介入の逸脱は目標に無い合戦だけ（目標に割り当てた自立・和睦は出ない）
     const base = titles(baseline, TARGETS);
-    expect(base).toHaveLength(12);
+    expect(base).toHaveLength(11);
     expect(base.filter((t) => !t.startsWith('史実にない大事件') || !t.includes('の合戦'))).toStrictEqual([]);
     // 超過兵が帰らない世界では森部が起きない
     const unmet = runWithNaming(WORLD, { config: new IncidentConfig({ OVER_CAPACITY_DISBAND: 0 }) });
