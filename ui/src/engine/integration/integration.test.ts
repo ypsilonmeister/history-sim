@@ -94,9 +94,10 @@ describe('ダイジェスト・標本・比較', () => {
   it('無介入のずれは目標に無い合戦だけで、手入れありは決定論的な順位で返す', () => {
     expect(historyDeviations(baseline, REFERENCE, registry)
       .map((d) => `${d.detail} ${d.title.replace(/・(?:[^・]*勝利|引き分け)・損害.*$/, '）')}`)).toStrictEqual([
-      ['1560-08', '尾張', '斎藤対織田'], ['1560-11', '尾張', '松平対織田'], ['1561-01', '尾張', '斎藤対織田'],
-      ['1561-02', '駿河', '松平対今川'], ['1561-06', '駿河', '松平対今川'], ['1561-09', '尾張', '斎藤対織田'],
-      ['1562-02', '駿河', '松平対今川'], ['1562-10', '駿河', '松平対今川'],
+      ['1560-07', '三河', '織田対松平'], ['1560-08', '尾張', '斎藤対織田'], ['1560-11', '尾張', '松平対織田'],
+      ['1561-01', '尾張', '斎藤対織田'], ['1561-01', '駿河', '松平対今川'], ['1561-06', '駿河', '松平対今川'],
+      ['1561-09', '尾張', '斎藤対織田'], ['1562-01', '駿河', '松平対今川'], ['1562-05', '駿河', '松平対今川'],
+      ['1562-08', '駿河', '松平対今川'], ['1562-09', '美濃', '織田対斎藤'], ['1562-10', '駿河', '松平対今川'],
     ].map(([month, region, sides]) => `${month} 史実にない大事件: ${region}の合戦（${sides}）`));
 
     const current = run(SCENARIO_A);
@@ -117,7 +118,7 @@ describe('ダイジェスト・標本・比較', () => {
     const current = run(SCENARIO_A);
     const specimen = makeIncidentSpecimen(current, { worldSeed: 0, amplitude: 0, interventions: SCENARIO_A }, registry);
     expect(specimen.replay).toMatchObject({
-      worldId: 'okehazama_world', ruleVersion: 'e4-0.4', registryVersion: registry.registry_version,
+      worldId: 'okehazama_world', ruleVersion: 'e4-0.5', registryVersion: registry.registry_version,
       interventions: SCENARIO_A,
     });
     expect(specimen.namedEvents.some((e) => e.patternId === 'pat-1560-okehazama')).toBe(true);

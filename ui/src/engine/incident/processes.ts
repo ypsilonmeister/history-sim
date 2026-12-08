@@ -100,6 +100,34 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
 // ---------------------------------------------------------------- Stage 1
 
 /**
+ * 維持できない勢力の兵を村へ帰す（§11-17）。占領されていない自領の兵だけが対象で、
+ * 総数 min(超過, OVER_CAPACITY_DISBAND, 対象の兵) を兵数に比例して最大剰余法で配る。人口は変えない。
+ * read: regions, factions, campaigns
+ * write: regions.{mobilizable_troops,garrison}
+ */
+function disbandExcess(state: State, cfg: ConfigValues, fid: string, maintainable: number): void {
+  const held = Object.entries(state.regions)
+    .filter(([, r]) => r.controller === fid && r.occupier === null)
+    .map(([rid, r]) => ({ rid, r, troops: safeInt(r.mobilizable_troops + r.garrison) }));
+  const total = held.reduce((sum, h) => safeInt(sum + h.troops), 0);
+  const count = Math.min(safeInt(factionTotalTroops(state, fid) - maintainable), cfg.OVER_CAPACITY_DISBAND, total);
+  if (count <= 0) return;
+  const shares = held.map((h) => {
+    const scaled = safeInt(count * h.troops);
+    return { ...h, quota: floorDiv(scaled, total), remainder: scaled % total };
+  });
+  let left = shares.reduce((rest, s) => safeInt(rest - s.quota), count);
+  shares.sort((a, b) => compareTuple([-a.remainder, -a.troops, a.rid], [-b.remainder, -b.troops, b.rid]));
+  for (const s of shares) {
+    const quota = left > 0 ? s.quota + 1 : s.quota;
+    left -= 1;
+    const mobile = Math.min(quota, s.r.mobilizable_troops);
+    s.r.mobilizable_troops = safeInt(s.r.mobilizable_troops - mobile);
+    s.r.garrison = safeInt(s.r.garrison - safeInt(quota - mobile));
+  }
+}
+
+/**
  * read: regions, factions, campaigns
  * write: regions.{devastation,supply_stock,mobilizable_troops,garrison,population,occupier,
  * occupying_campaign_id,occupation_months}, factions.{treasury_supply,maintainable_troops,
@@ -150,6 +178,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
     if (factionTotalTroops(state, fid) > f.maintainable_troops) {
       overCapacity.add(fid);
       f.exhaustion = Math.min(100, safeInt(f.exhaustion + cfg.OVER_CAPACITY_EXHAUSTION));
+      disbandExcess(state, cfg, fid, maintainable);
     }
   }
 

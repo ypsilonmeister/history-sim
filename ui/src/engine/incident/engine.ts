@@ -31,6 +31,8 @@ export class IncidentConfig {
       // 作戦が終わるたびに攻撃側が負う疲弊（出兵の歯止め）
       CAMPAIGN_END_EXHAUSTION: 20,
       OVER_CAPACITY_EXHAUSTION: 5,
+      // 超過した勢力が月に村へ帰す兵の上限。目標の結果を見て選んだ値で、探索の対象にしない（§11-17）
+      OVER_CAPACITY_DISBAND: 25,
       STARVATION_ATTRITION_PERCENT: 25,
       MAX_EXHAUSTION_FOR_INVASION: 70,
       MIN_INVASION_TROOPS: 200,

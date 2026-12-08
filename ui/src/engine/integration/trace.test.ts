@@ -1,7 +1,7 @@
 /** イベント別トレースの計測と、その表示・ゲート・フィットへの接続。 */
 import { describe, expect, it } from 'vitest';
 import events from '@data/pilot/events.json';
-import type { Incident } from '../incident/index.ts';
+import { IncidentConfig, type Incident } from '../incident/index.ts';
 import { buildRegistry, defaultRegistry, Namer, type NamingReport } from '../naming/index.ts';
 import { historyDeviations } from './digest.ts';
 import { fitParameters } from './fitting.ts';
@@ -238,7 +238,7 @@ describe('割り当て', () => {
 });
 
 describe('ゲートとフィット', () => {
-  it('現状の無介入は桶狭間・自立・今川の撤退・三河の戦い・義龍の死・和睦が成立する', () => {
+  it('現状の無介入は上之郷以外の8件が成立する', () => {
     const report = evaluateFourAxes(WORLD, REFERENCE, { seeds: [0], amplitudes: [0] });
     const { trace, amplitude_zero_exact_gate: gate } = report.generation;
     expect(gate.passed).toBe(true);
@@ -246,13 +246,18 @@ describe('ゲートとフィット', () => {
     expect(trace.denominator).toBe(9);
     expect(trace.amplitude_zero.passed).toBe(false);
     expect(Object.entries(trace.amplitude_zero.targets).filter(([, t]) => t.passed).map(([id]) => id))
-      .toStrictEqual([OKE, OKAZAKI, WITHDRAWAL, 'evt-1560-motoyasu-mikawa', DEATH, PEACE]);
+      .toStrictEqual([OKE, OKAZAKI, WITHDRAWAL, MIKAWA, DEATH, MORIBE, PEACE, MORIBE_END]);
     expect(trace.by_amplitude['0'][OKE])
       .toStrictEqual({ runs: 1, exact_rate: 1, partial_or_better_rate: 1, equivalent_rate: null });
     expect(trace.by_amplitude['0'][PEACE].partial_or_better_rate).toBe(1);
     expect(trace.subsumed['evt-1560-otaka-supply']).toStrictEqual({ parent: OKE, by_amplitude: { 0: 1 } });
     expect(trace.subsumed['evt-1561-hostage-killing']).toStrictEqual({ parent: OKAZAKI, by_amplitude: { 0: 1 } });
     expect(Object.keys(trace.excluded)).toHaveLength(3);
+  });
+
+  it('超過兵の帰農の値は探索の対象にできない', () => {
+    expect(() => fitParameters(WORLD, REFERENCE, { searchSpace: { OVER_CAPACITY_DISBAND: [25] } }))
+      .toThrow('not a general parameter: OVER_CAPACITY_DISBAND');
   });
 
   it('exact 対象は目標データで決まり、0件なら不合格', () => {
@@ -283,17 +288,21 @@ describe('ダイジェストと表示', () => {
   it('in_digest を立てた partial 目標だけを見て、割り当てがあれば逸脱にしない', () => {
     // 無介入の逸脱は目標に無い合戦だけ（目標に割り当てた自立・和睦は出ない）
     const base = titles(baseline, TARGETS);
-    expect(base).toHaveLength(8);
+    expect(base).toHaveLength(12);
     expect(base.filter((t) => !t.startsWith('史実にない大事件') || !t.includes('の合戦'))).toStrictEqual([]);
-    const shown = structuredClone(TARGETS);
-    shown.targets.find((t) => t.event_id === MORIBE)!.in_digest = true;
-    expect(titles(baseline, shown)).toStrictEqual(['森部の戦いは未成立', ...base]);
+    // 超過兵が帰らない世界では森部が起きない
+    const unmet = runWithNaming(WORLD, { config: new IncidentConfig({ OVER_CAPACITY_DISBAND: 0 }) });
+    const hidden = structuredClone(TARGETS);
+    hidden.targets.find((t) => t.event_id === MORIBE)!.in_digest = false;
+    const rest = titles(unmet, hidden);
+    expect(rest).not.toContain('森部の戦いは未成立');
+    expect(titles(unmet, TARGETS)).toStrictEqual(['森部の戦いは未成立', ...rest]);
     const moribe = { ...baseline, ...artificial(FULL), diagnostics: {
       'pat-1561-moribe': { ...baseline.diagnostics['pat-1561-moribe'] },
     } };
-    expect(titles(moribe, shown).some((t) => t.startsWith('森部の戦いは'))).toBe(false);
+    expect(titles(moribe, TARGETS).some((t) => t.startsWith('森部の戦いは'))).toBe(false);
     // 割り当てた出来事は「史実にない大事件」に出さない
-    expect(titles(moribe, shown).filter((t) => t.startsWith('史実にない大事件'))).toStrictEqual([]);
+    expect(titles(moribe, TARGETS).filter((t) => t.startsWith('史実にない大事件'))).toStrictEqual([]);
   });
 
   it('新しい述語の差分に内部 ID や undefined が出ない', () => {
