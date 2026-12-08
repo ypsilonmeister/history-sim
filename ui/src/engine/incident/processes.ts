@@ -294,8 +294,13 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
 
     const stats = req(persons[head!], 'stats');
     const leaderScore = floorDiv(
-      req(stats, 'ambition') * cfg.LEADER_WEIGHT_AMBITION + req(stats, 'leadership') * cfg.LEADER_WEIGHT_LEADERSHIP
-        + req(stats, 'intellect') * cfg.LEADER_WEIGHT_INTELLECT, 100);
+      safeInt(
+        safeInt(req(stats, 'ambition') * cfg.LEADER_WEIGHT_AMBITION)
+        + safeInt(req(stats, 'leadership') * cfg.LEADER_WEIGHT_LEADERSHIP)
+        + safeInt(req(stats, 'intellect') * cfg.LEADER_WEIGHT_INTELLECT),
+      ),
+      100,
+    );
     const over = factionTotalTroops(snapshot, fid) > f.maintainable_troops;
     const penalty = safeInt(f.exhaustion + (over ? cfg.OVER_CAPACITY_SCORE_PENALTY : 0));
 
@@ -890,6 +895,81 @@ export function resolveCampaignsAndBattles(ctx: Context): void {
   }
 }
 
+/**
+ * 敗北した指揮官の戦死危険度（揺らぎ加算前）を整数演算で求める。
+ *
+ * 参照する値:
+ * - 戦場地域の controller・terrain・neighbors
+ * - 隣接地域の controller・occupier
+ * - 自軍指揮官の能力（leadership・intellect）と追撃側指揮官の能力（leadership・valor）
+ */
+export function commanderDeathRisk(
+  state: State,
+  cfg: ConfigValues,
+  regionId: string,
+  ownFaction: string | null,
+  ownStats: Record<string, number>,
+  enemyStats: Record<string, number>,
+  initial: number,
+  lost: number,
+): number {
+  const regions = state.regions;
+  const target = req(regions, regionId);
+  let risk = floorDiv(safeInt(lost * 1000), initial);
+  const pursuit = safeInt(100 + floorDiv(safeInt(req(enemyStats, 'leadership') + req(enemyStats, 'valor')), 2));
+  const retreat = safeInt(100 + floorDiv(safeInt(req(ownStats, 'leadership') + req(ownStats, 'intellect')), 2));
+  risk = floorDiv(safeInt(risk * pursuit), retreat);
+  if (ownFaction !== null && target.controller === ownFaction) {
+    risk = floorDiv(safeInt(risk * cfg.HOME_REFUGE_PERCENT), 100);
+  } else {
+    const terrainMod = safeInt(100 + req(cfg.TERRAIN_DEFENSE, req(target, 'terrain')));
+    risk = floorDiv(safeInt(risk * terrainMod), 100);
+  }
+  const hasRoute = ownFaction !== null && req(target, 'neighbors').some((n) => {
+    const neighbor = req(regions, n);
+    return neighbor.controller === ownFaction && neighbor.occupier === null;
+  });
+  if (!hasRoute) {
+    risk = floorDiv(safeInt(risk * cfg.NO_ROUTE_RISK_PERCENT), 100);
+  }
+  return risk;
+}
+
+/**
+ * 戦闘後の指揮官1名の戦死理由（'wipeout' / 'battle' / null）を返す。
+ *
+ * 参照する値:
+ * - 戦場地域の controller・terrain・neighbors
+ * - 隣接地域の controller・occupier
+ * - 自軍指揮官の能力（leadership・intellect）と追撃側指揮官の能力（leadership・valor）
+ */
+export function evaluateCommanderCasualty(
+  ctx: Context,
+  cid: string,
+  regionId: string,
+  pid: string | null,
+  ownFaction: string | null,
+  ownStats: Record<string, number>,
+  enemyStats: Record<string, number>,
+  initial: number,
+  lost: number,
+  isLoser: boolean,
+  rngTraces: RngTrace[],
+): string | null {
+  if (pid === null) return null;
+  if (initial - lost === 0) return 'wipeout';
+  if (!isLoser) return null;
+  const cfg = ctx.config;
+  let risk = commanderDeathRisk(ctx.state, cfg, regionId, ownFaction, ownStats, enemyStats, initial, lost);
+  if (ctx.amplitude) {
+    const [roll, trace] = ctx.rng.roll('battle_casualty', `${cid}:${pid}`);
+    rngTraces.push(trace);
+    const jitter = floorDiv(safeInt(safeInt(500 - roll) * ctx.amplitude), cfg.CASUALTY_JITTER_DIVISOR);
+    risk = safeInt(risk + jitter);
+  }
+  return risk >= cfg.COMMANDER_DEATH_RISK ? 'battle' : null;
+}
+
 function resolveMarching(ctx: Context, cid: string): void {
   const { state, config: cfg } = ctx;
   const persons = state.persons;
@@ -984,8 +1064,8 @@ function resolveMarching(ctx: Context, cid: string): void {
     }
     const atkEff = Math.max(1, floorDiv(atkPower * (100 + swing), 100));
 
-    if (atkEff > floorDiv(defEff * cfg.BATTLE_DECISIVE_RATIO_PERCENT, 100)) battleOutcome = 'attacker_victory';
-    else if (defEff > floorDiv(atkEff * cfg.BATTLE_DECISIVE_RATIO_PERCENT, 100)) battleOutcome = 'defender_victory';
+    if (atkEff > floorDiv(safeInt(defEff * cfg.BATTLE_DECISIVE_RATIO_PERCENT), 100)) battleOutcome = 'attacker_victory';
+    else if (defEff > floorDiv(safeInt(atkEff * cfg.BATTLE_DECISIVE_RATIO_PERCENT), 100)) battleOutcome = 'defender_victory';
     else battleOutcome = 'stalemate';
 
     const losses = (troops: number, own: number, enemy: number) => {
@@ -1027,19 +1107,15 @@ function resolveMarching(ctx: Context, cid: string): void {
     }
 
     const fallen: [string, string][] = [];
-    const commanders: [string | null, number, number][] = [
-      [c.commander, atkInitial, atkLosses],
-      [defCommander, defTroops, defLosses],
+    const sides: [string | null, string | null, Record<string, number>, Record<string, number>, number, number, boolean][] = [
+      [c.commander, attacker, a, d, atkInitial, atkLosses, battleOutcome === 'defender_victory'],
+      [defCommander, defFaction, d, a, defTroops, defLosses, battleOutcome === 'attacker_victory'],
     ];
-    for (const [pid, initial, lost] of commanders) {
-      if (pid === null) continue;
-      if (initial - lost === 0) {
-        fallen.push([pid, 'wipeout']);
-      } else if (ctx.amplitude && safeInt(lost * 100) >= safeInt(initial * cfg.DECISIVE_LOSS_PERCENT)) {
-        const [roll, trace] = ctx.rng.roll('battle_casualty', `${cid}:${pid}`);
-        record.rng_traces.push(trace);
-        if (roll < safeInt(ctx.amplitude * cfg.CASUALTY_AMP_MULTIPLIER)) fallen.push([pid, 'battle']);
-      }
+    for (const [pid, ownFaction, ownStats, enemyStats, initial, lost, isLoser] of sides) {
+      const reason = evaluateCommanderCasualty(
+        ctx, cid, rid, pid, ownFaction, ownStats, enemyStats, initial, lost, isLoser, record.rng_traces,
+      );
+      if (reason !== null) fallen.push([pid!, reason]);
     }
     for (const [pid, reason] of fallen) killPerson(ctx, pid, battleId, reason);
     if (fallen.length) resolveDeathsAndSuccession(ctx);

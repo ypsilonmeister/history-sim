@@ -24,14 +24,12 @@ EXACT_SEED = (23, 80)  # (seed, amplitude): 義元が最初の合戦で戦死す
 
 
 class Okehazama(unittest.TestCase):
-    def test_amplitude_zero_is_partial_only_because_yoshimoto_survives(self):
+    def test_amplitude_zero_reproduces_exact_death_and_succession(self):
         result = run_with_naming(F.world())
         diagnostic = result.diagnostics[F.OKE]
-        self.assertEqual("partial", diagnostic.best_status)
-        self.assertEqual(["p_yoshimoto_battle_death"],
-                         [d["predicate_id"] for d in diagnostic.failed_predicates])
-        self.assertEqual("violated", diagnostic.failed_predicates[0]["verdict"])
-        self.assertTrue(diagnostic.failed_predicates[0]["detail"])
+        self.assertEqual("exact", diagnostic.best_status)
+        self.assertEqual((), diagnostic.failed_predicates)
+        self.assertEqual("imagawa-ujizane", result.state["factions"]["imagawa"]["head"])
 
     def test_exact_with_death_and_succession(self):
         seed, amplitude = EXACT_SEED
@@ -44,7 +42,12 @@ class Okehazama(unittest.TestCase):
         result = run_with_naming(F.world(), interventions=F.weaken("oda-nobunaga"))
         diagnostic = result.diagnostics[F.OKE]
         self.assertEqual("partial", diagnostic.best_status)
-        self.assertIn("p_battle_outcome", [d["predicate_id"] for d in diagnostic.failed_predicates])
+        failed = {d["predicate_id"]: d for d in diagnostic.failed_predicates}
+        self.assertIn("p_battle_outcome", failed)
+        self.assertEqual("violated", failed["p_battle_outcome"]["verdict"])
+        self.assertIn("p_yoshimoto_battle_death", failed)
+        self.assertEqual("violated", failed["p_yoshimoto_battle_death"]["verdict"])
+        self.assertTrue(failed["p_yoshimoto_battle_death"]["detail"])
 
     def test_no_invasion_records_decision_log(self):
         result = run_with_naming(F.world(), interventions=F.no_imagawa_troops(), end=F.MAY + 1)
@@ -109,9 +112,10 @@ class Connection(unittest.TestCase):
 
     def test_new_config_defaults_match_previous_constants(self):
         cfg = IncidentConfig()
-        self.assertEqual((40, 30, 30, 110, 2), (
+        self.assertEqual((40, 30, 30, 110, 650, 75, 140, 500), (
             cfg.LEADER_WEIGHT_AMBITION, cfg.LEADER_WEIGHT_LEADERSHIP, cfg.LEADER_WEIGHT_INTELLECT,
-            cfg.BATTLE_DECISIVE_RATIO_PERCENT, cfg.CASUALTY_AMP_MULTIPLIER))
+            cfg.BATTLE_DECISIVE_RATIO_PERCENT, cfg.COMMANDER_DEATH_RISK,
+            cfg.HOME_REFUGE_PERCENT, cfg.NO_ROUTE_RISK_PERCENT, cfg.CASUALTY_JITTER_DIVISOR))
 
 
 def rich_world():
@@ -186,10 +190,11 @@ class Gates(unittest.TestCase):
     def test_four_axes_are_reported(self):
         r = self.report
         gate = r["generation"]["amplitude_zero_exact_gate"]
-        self.assertFalse(gate["passed"])
-        self.assertIn("p_yoshimoto_battle_death", gate["reason"])
+        self.assertTrue(gate["passed"])
+        self.assertEqual("振幅0で全パターンが exact", gate["reason"])
         self.assertEqual({"0", "40"}, set(r["generation"]["by_amplitude"]))
-        self.assertEqual(1.0, r["generation"]["by_amplitude"]["0"]["naming"]["partial_rate"])
+        self.assertEqual(1.0, r["generation"]["by_amplitude"]["0"]["naming"]["exact_rate"])
+        self.assertEqual(0.0, r["generation"]["by_amplitude"]["0"]["naming"]["partial_rate"])
         self.assertEqual(0, r["classification"]["misclassified"])
         self.assertEqual([], r["classification"]["resolution_mismatches"])
         self.assertTrue(all(r["classification"]["categories"].values()))
@@ -235,7 +240,7 @@ class Gates(unittest.TestCase):
 
 
 class Fitting(unittest.TestCase):
-    SPACE = {"INVASION_THRESHOLD": [120, 140], "CASUALTY_AMP_MULTIPLIER": [2, 10]}
+    SPACE = {"INVASION_THRESHOLD": [120, 140], "COMMANDER_DEATH_RISK": [600, 700]}
 
     def fit(self, **kwargs):
         options = dict(train_seeds=[0, 1], eval_seeds=[100, 101], amplitudes=[0, 40],

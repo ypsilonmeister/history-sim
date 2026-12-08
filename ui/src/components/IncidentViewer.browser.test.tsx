@@ -30,13 +30,15 @@ describe('発生型ビューア', () => {
     await button('最後まで').click();
     await expect.poll(text).toContain('この世界の結末');
     expect(text()).toContain('史実から最もずれた点');
-    expect(text()).toContain('桶狭間の戦いは部分一致');
+    expect(text()).toContain('参照データの範囲では、ずれは見つかりません');
     expect(text()).toContain('手入れなし（無介入の基準世界線）');
     await button('閉じる').click();
     const chronicle = host.querySelector('.iv-chronicle')!;
-    expect(chronicle.textContent).toContain('桶狭間の戦いに相当する出来事');
-    expect(chronicle.textContent).toContain('結果: 期待=今川義元の戦死 / 実測=生存');
-    expect(chronicle.textContent).toContain('無名の大事件');
+    expect(chronicle.textContent).toContain('史実名');
+    expect(chronicle.textContent).toContain('桶狭間の戦い');
+    expect(chronicle.textContent).toContain('桶狭間の戦い の一部');
+    expect(chronicle.textContent).not.toContain('無名の大事件');
+    expect(chronicle.textContent).not.toContain('部分一致');
     await expect.element(button('手入れ')).toBeDisabled();
   });
 
@@ -57,6 +59,9 @@ describe('発生型ビューア', () => {
     await button('世界線を比較').click();
     await expect.poll(() => host.querySelectorAll('.iv-table tr[data-differs]').length).toBeGreaterThan(0);
     await button('閉じる').click();
+    const chronicle = host.querySelector('.iv-chronicle')!;
+    expect(chronicle.textContent).toContain('結果: 期待=今川義元の戦死 / 実測=生存');
+    expect(chronicle.textContent).toContain('無名の大事件');
     expect(host.querySelector('.iv-chronicle li[data-kind="control_changed"][data-mark]')).not.toBeNull();
 
     await button('標本箱（1）').click();

@@ -3,8 +3,8 @@ import json
 import random
 import unittest
 
-from engine.incident import (IncidentEngine, InvariantViolationError, InvasionIntent,
-                             canonical_state_hash, validate_invariants)
+from engine.incident import (IncidentConfig, IncidentEngine, InvariantViolationError,
+                             InvasionIntent, canonical_state_hash, validate_invariants)
 from engine.incident import processes
 from tests.fixtures import e1_worlds as W
 
@@ -210,6 +210,7 @@ class T03Resources(unittest.TestCase):
 
     def test_t03_liberation_adds_to_garrison(self):
         world = W.ab_world()
+        world["persons"]["per_a2"]["stats"].update(leadership=95, intellect=95)
         world["regions"]["reg_2"].update(mobilizable_troops=80, garrison=60)
         W.add_campaign(world, "cmp_occ", attacker="fac_a", commander="per_a2", origin="reg_1",
                        target="reg_2", troops=160, supply=10, phase="occupying")
@@ -481,7 +482,7 @@ class T09HeadDeath(unittest.TestCase):
         world["regions"]["reg_2"].update(garrison=400)
         W.add_campaign(world, "cmp_x", attacker="fac_a", commander="per_a1", origin="reg_1",
                        target="reg_2", troops=900, supply=200)
-        engine = stage_engine(world, amplitude=100)
+        engine = stage_engine(world, amplitude=100, config=IncidentConfig(COMMANDER_DEATH_RISK=0))
         engine.ctx.rng = FixedRNG()
         fight(engine)
         self.assertFalse(engine.state["factions"]["fac_b"]["exists"])

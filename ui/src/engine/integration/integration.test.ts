@@ -100,22 +100,26 @@ describe('引き戻しの体感確認（§11-10）', () => {
 describe('ダイジェスト・標本・比較', () => {
   const registry = defaultRegistry();
 
-  it('無介入でも史実からのずれを決定論的な順位で返す', () => {
-    const deviations = historyDeviations(baseline, REFERENCE, registry);
+  it('無介入は史実からのずれが 0 件で、手入れありは決定論的な順位で返す', () => {
+    expect(historyDeviations(baseline, REFERENCE, registry)).toStrictEqual([]);
+
+    const current = run(SCENARIO_A);
+    const deviations = historyDeviations(current, REFERENCE, registry);
+    expect(deviations.length).toBeGreaterThan(0);
     expect(deviations[0].title).toBe('桶狭間の戦いは部分一致');
     expect(deviations[0].detail).toBe('結果: 期待=今川義元の戦死 / 実測=生存');
     expect(deviations.map((d) => d.title)).toContain('今川義元が尾張の合戦で戦死しなかった');
     // 未検証の系列（三河の松平支配）は出さない
     expect(deviations.some((d) => d.title.includes('松平の支配'))).toBe(false);
     expect(deviations.some((d) => d.title.includes('当主が今川氏真でない'))).toBe(true);
-    expect(historyDeviations(run(), REFERENCE, registry)).toStrictEqual(deviations);
+    expect(historyDeviations(run(SCENARIO_A), REFERENCE, registry)).toStrictEqual(deviations);
   });
 
   it('標本が最小内容と再現条件を持つ', () => {
     const current = run(SCENARIO_A);
     const specimen = makeIncidentSpecimen(current, { worldSeed: 0, amplitude: 0, interventions: SCENARIO_A }, registry);
     expect(specimen.replay).toMatchObject({
-      worldId: 'okehazama_world', ruleVersion: 'e3-0.1', registryVersion: registry.registry_version,
+      worldId: 'okehazama_world', ruleVersion: 'e3-0.2', registryVersion: registry.registry_version,
       interventions: SCENARIO_A,
     });
     expect(specimen.namedEvents.some((e) => e.patternId === 'pat-1560-okehazama')).toBe(true);

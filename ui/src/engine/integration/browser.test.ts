@@ -12,7 +12,7 @@ describe('E2 統合の完走', () => {
   it('1560-05 から 1562-12 まで実行して命名つき年代記を作る', () => {
     expect([run.first, run.last, run.stateHashes.length]).toStrictEqual([18725, 18756, 32]);
     expect(run.namingReport!.matches.find((m) => m.resolution_state === 'accepted'))
-      .toMatchObject({ pattern_id: 'pat-1560-okehazama', status: 'partial' });
+      .toMatchObject({ pattern_id: 'pat-1560-okehazama', status: 'exact' });
   });
 });
 

@@ -1,7 +1,7 @@
 """用途別の決定的乱数（§11-5）。(purpose, scope_id) ごとに独立の通し番号を持つ。"""
 import hashlib
 
-RULE_VERSION = "e4-0.1"
+RULE_VERSION = "e4-0.2"
 RNG_SALT = "e1-0.1"
 
 
