@@ -1,4 +1,4 @@
-/** engine/incident の状態と記録の型。キー名は Python のまま（スナップショットを相互に読めるようにする）。 */
+/** engine/incident の状態と記録の型。キー名は Python 版のスネークケースのまま。 */
 
 export interface Person {
   alive: boolean;

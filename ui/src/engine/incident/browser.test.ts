@@ -10,7 +10,7 @@ import {
 } from './index';
 
 describe('pilot の期間末までの実行', () => {
-  it('32 か月を実行し、最終ハッシュが Python と一致する', () => {
+  it('32 か月を実行し、最終ハッシュが fixture と一致する', () => {
     const spec = fixtures.runs.find((c) => c.name === fixtures.browser.case)!;
     const engine = new IncidentEngine(spec.state as unknown as State, {
       worldSeed: spec.seed,

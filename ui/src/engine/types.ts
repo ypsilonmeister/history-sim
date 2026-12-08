@@ -110,7 +110,7 @@ export interface ChronicleEntry {
   context?: { vanished_event_id: string | null; relation: Relation | null };
 }
 
-/** chronicle 本体とは別に持つ UI 用の診断情報（Python とのフィールド一致を壊さないため） */
+/** chronicle 本体とは別に持つ UI 用の診断情報（年代記のフィールドを増やさないため） */
 export interface EventDiagnostic { failedHard: Condition[]; failedFactors: Condition[] }
 
 export type ToolKind = 'water' | 'prune' | 'seed' | 'support';

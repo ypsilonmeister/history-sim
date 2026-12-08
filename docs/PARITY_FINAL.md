@@ -153,3 +153,48 @@ for amp in (0, 10, 20, 40, 80):
            count("succession"), count("succession_unknown"), count("faction_extinct")]
     print("| " + " | ".join(map(str, row)) + " |")
 ```
+
+## golden への切り替え
+
+切替コミットで、live parity を golden（`ui/src/engine/golden/golden.json`、ケースごとの正規化 JSON の SHA-256）との比較に置き換え、`ui/scripts/{python_oracle,incident_oracle,naming_oracle,gen_incident_fixtures}.py` を削除した（git の履歴に残る）。
+
+golden を作った直後、削除前の oracle の出力と golden の対象の出力を直接比較した（正規化 JSON の一致）。エンジンのコードは照合したコミットから意味論を変えていない（コメントだけ）。
+
+| 群 | 件数 | Python との不一致 |
+|---|---|---|
+| scripted（台本型） | 8 | 0 |
+| incident_runs | 130 | 0 |
+| incident_stages | 99 | 0 |
+| incident_sweep | 1520 | 0 |
+| state_hashes | 3 | 0 |
+| py_json | 3 | 0 |
+| genealogy | 19 | 0 |
+| naming | 61 | 0 |
+| integration | 10 | 0 |
+
+命名器の入力のうち `tests/fixtures` と境界条件から Python が作っていた 52 件は、静的な `ui/src/engine/naming/cases.json` に書き出した。残り 9 件は `data/integration/naming_eval_cases.json` を直接読む。
+
+### テストの対応表
+
+切替前（Issue 着手時）は 8 ファイル、368 件成功 / 2 skip。計測系のテスト 12 件を足した照合時点が 380 / 2、切替後が 379 / 2（11 ファイル）。
+
+| 切替前 | 件数 | 切替後 | 件数 |
+|---|---|---|---|
+| `parity.test.ts`: 台本型の Python parity | 8 | `golden.test.ts`: 台本型の golden | 8 |
+| `parity.test.ts`: その他 | 19 | `golden.test.ts`: 同じ | 19 |
+| `incident/parity.test.ts`: 版（Python・TS・fixture の一致、版違いの拒否） | 2 | `incident/golden.test.ts`: 版（TS・fixture・golden の一致と fixture の導出行、版違いの拒否） | 2 |
+| 〃 乱数 | 1 | 同じ | 1 |
+| 〃 月次実行のパリティ | 133 | 月次実行の golden | 133 |
+| 〃 段階単位（戦死ステージの直接検証を含む） | 100 | 段階単位の golden（直接検証は TS の出力に対して行う） | 100 |
+| 〃 被覆（Python 出力と TS 出力） | 2 | 被覆（TS 出力）。**Python 側の 1 件は削除** | 1 |
+| 〃 表示 | 1 | 同じ | 1 |
+| 〃 差分スイープ | 1 | 同じ（golden と比較） | 1 |
+| 〃 言語間の途中再開（両方向） | 2 | **削除**し、TS 内の途中再開（JSON 往復）を追加 | 1 |
+| 〃 直列化と系譜合成（ハッシュ、`json.dumps` 4 形式、系譜合成） | 3 | ハッシュと `pyJson` 4 形式を 1 件にまとめ、系譜合成は同じ | 2 |
+| 〃 数値境界と言語差 | 5 | 同じ | 5 |
+| `naming/parity.test.ts` | 65 | `naming/golden.test.ts` | 65 |
+| `integration/integration.test.ts`: Python parity | 10 | `integration/golden.test.ts` | 10 |
+| `integration/integration.test.ts`: その他 | 9 | 同じ | 9 |
+| 地図座標・世界線・ブラウザ用 | 7（+2 skip） | 同じ | 7（+2 skip） |
+| （なし） | — | `integration/measure.test.ts`（計測系） | 12 |
+| （なし） | — | `golden/golden.test.ts`（群とケースの過不足、正規化 JSON） | 2 |

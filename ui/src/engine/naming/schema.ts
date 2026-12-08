@@ -1,4 +1,4 @@
-/** engine/naming/schema.py の移植。キー名は Python のまま（出力を直接照合できるようにする）。 */
+/** engine/naming/schema.py の移植。キー名は Python 版のスネークケースのまま。 */
 export const SATISFIED = 'satisfied';
 export const VIOLATED = 'violated';
 export const INDETERMINATE = 'indeterminate';
