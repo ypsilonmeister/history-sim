@@ -150,6 +150,7 @@
     },
     "saito-yoshitatsu": {
       "name": "斎藤義龍",
+      "health": "frail",
       "alive": true,
       "faction": "saito",
       "role": "head",

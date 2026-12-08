@@ -55,7 +55,7 @@ export const NAMING: NamingCase[] = [
 const MAY = 18725;
 const stat = (person_id: string, name: string, value: number): Intervention =>
   ({ month_index: MAY, kind: 'set_stat', person_id, stat: name, value });
-const SCENARIO_A = [stat('oda-nobunaga', 'leadership', 30)];
+const SCENARIO_A = [stat('oda-nobunaga', 'leadership', 0)];
 
 export const INTEGRATION: { name: string; seed: number; amplitude: number; interventions: Intervention[] }[] = [
   { name: '無介入', seed: 0, amplitude: 0, interventions: [] },
@@ -70,7 +70,9 @@ export const INTEGRATION: { name: string; seed: number; amplitude: number; inter
   {
     // 信長の統率を下げて義元を生かすと、不満を持つ氏真が独立する
     name: '氏真の独立', seed: 0, amplitude: 0,
-    interventions: [...SCENARIO_A, stat('imagawa-ujizane', 'loyalty', 0), stat('imagawa-ujizane', 'ambition', 100)],
+    interventions: [
+      stat('oda-nobunaga', 'leadership', 30), stat('imagawa-ujizane', 'loyalty', 0), stat('imagawa-ujizane', 'ambition', 100),
+    ],
   },
   {
     name: '同盟の手入れ', seed: 0, amplitude: 0, interventions: [

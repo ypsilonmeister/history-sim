@@ -5,15 +5,16 @@
  * 再検証してから行う（§11-5）。数値はすべて IncidentConfig の仮値。
  */
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
-import type { Context, Rng } from './processes.ts';
+import { applyGrudge, isHeirCandidate, isSlighted } from './loyalty.ts';
+import { type Context, killPerson, markHeadChange, resolveDeathsAndSuccession, type Rng } from './processes.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
   activeCampaigns, activeInfiltrations, factionTotalTroops, isActiveInfiltrationAgent, isFactionHead, isFriendly,
-  loyaltyOf, NON_AGENT_ROLES,
+  loyaltyOf, NON_AGENT_ROLES, validateInvariants,
 } from './state.ts';
 import type {
   AllianceProposalIntent, ConfigValues, DefectionIntent, Faction, Incident, Infiltration, InfiltrationIntent,
-  IntrigueIntent, InvasionIntent, Membership, RepertoireIntent, RngTrace, State, StateDiff, VassalIndependenceIntent,
+  IntrigueIntent, InvasionIntent, Membership, RebellionIntent, RepertoireIntent, RngTrace, State, StateDiff, VassalIndependenceIntent,
 } from './types.ts';
 
 const ENEMY_KINDS: readonly (string | null)[] = ['war', 'hostile'];
@@ -29,7 +30,10 @@ function rngDelta(rng: Rng, amplitude: number, purpose: string, scopeId: string,
   if (!amplitude) return 0;
   const [roll, trace] = rng.roll(purpose, scopeId);
   traces?.push(trace);
-  return floorDiv(safeInt((roll - 500) * amplitude), divisor);
+  // floor((roll - 500) * amplitude / divisor)。大きい振幅で積があふれないよう、振幅を商と余りに分ける
+  const centered = roll - 500;
+  const rest = amplitude % divisor;
+  return safeInt(centered * ((amplitude - rest) / divisor) + floorDiv(centered * rest, divisor));
 }
 
 /** 無主地・摂政中・当主死亡では代替値を返す。 */
@@ -202,7 +206,8 @@ export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, am
     }
   }
   for (const pid of sortedKeys(snapshot.persons)) {
-    const intent = planDefection(snapshot, cfg, pid);
+    // 謀反に立つ人物は、その月は外へ出ない
+    const intent = planRebellion(snapshot, cfg, pid) ?? planDefection(snapshot, cfg, pid);
     if (intent) intents.push(intent);
   }
   return intents;
@@ -426,6 +431,26 @@ function planDefection(state: State, cfg: ConfigValues, pid: string): DefectionI
   return { ...base, mode: 'switch_faction', target_faction_id: target };
 }
 
+/** 冷遇された後継候補で、忠誠が尽き野望があり、当主の座を争える状態。 */
+function rebelOk(state: State, cfg: ConfigValues, pid: string): boolean {
+  const p = req(state.persons, pid);
+  const fid = p.faction;
+  return req(p, 'alive') && !p.minor && fid !== null && !isFactionHead(state, pid) && p.active_campaign_id === null
+    && !isActiveInfiltrationAgent(state, pid) && canAct(state, fid) && isHeirCandidate(state, fid, pid)
+    && isSlighted(state, fid, pid) && loyaltyOf(p) <= cfg.REBELLION_MAX_LOYALTY
+    && req(p.stats, 'ambition') >= cfg.REBELLION_MIN_AMBITION;
+}
+
+function planRebellion(state: State, cfg: ConfigValues, pid: string): RebellionIntent | null {
+  if (!rebelOk(state, cfg, pid)) return null;
+  const p = state.persons[pid];
+  const fid = p.faction!;
+  return {
+    kind: 'rebellion', person_id: pid, faction_id: fid, deciding_head_id: state.factions[fid].head!,
+    priority_score: safeInt((cfg.REBELLION_MAX_LOYALTY - loyaltyOf(p)) * 2 + p.stats.ambition),
+  };
+}
+
 type IndependenceProblem = 'head_changed' | 'overlord_unavailable' | 'home_unavailable';
 
 /** 従属勢力が当主 headId の判断で自立できない理由。できるなら null。 */
@@ -546,6 +571,120 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
   }
 }
 
+// ---------------------------------------------------------------- Stage 5: 謀反
+
+function removeHeirs(ctx: Context, diffs: StateDiff[], fid: string, ...pids: string[]): void {
+  const heirs = req(ctx.state.factions, fid).heirs;
+  if (heirs?.some((pid) => pids.includes(pid))) {
+    ctx.set(diffs, 'factions', fid, 'heirs', heirs.filter((pid) => !pids.includes(pid)));
+  }
+}
+
+/** 他家へ移す。移り先が無ければ無所属になる。移った先では忠誠を仕切り直す。 */
+function leaveHouse(ctx: Context, diffs: StateDiff[], pid: string, origin: string, destination: string | null,
+  role: string): void {
+  movePerson(ctx, diffs, pid, origin, destination, role);
+  if (destination !== null) setLoyalty(ctx, diffs, pid, ctx.config.DEFECTION_NEW_LOYALTY);
+}
+
+/** 謀反の成功。先に当主を替える（逆順だと後継順位の先頭が継ぐ）。 */
+function overthrow(ctx: Context, record: Incident, fid: string, rebel: string, head: string, killed: boolean): void {
+  const { state } = ctx;
+  const diffs = record.state_diffs;
+  const succession = ctx.emit('succession', {
+    roles: { faction: fid, predecessor: head, successor: rebel }, causalLinks: [record.incident_id],
+  });
+  ctx.set(succession.state_diffs, 'factions', fid, 'head', rebel);
+  ctx.set(succession.state_diffs, 'persons', rebel, 'role', 'head');
+  markHeadChange(ctx, succession.state_diffs, fid, succession.incident_id);
+  setLoyalty(ctx, diffs, rebel, 100);
+  ctx.set(diffs, 'persons', rebel, 'subverted_by', null);
+  removeHeirs(ctx, diffs, fid, rebel, head);
+
+  if (killed) {
+    const death = killPerson(ctx, head, record.incident_id, 'rebellion');
+    resolveDeathsAndSuccession(ctx);
+    // 後始末は現在の当主かどうかで役を決めるので、討たれた当主は前当主に直す
+    state.persons[head].role = 'former_head';
+    death.state_diffs.find((d) => d.path === `persons.${head}.role`)!.after = 'former_head';
+    applyGrudge(ctx, diffs, fid, head, record.incident_id);
+  } else {
+    const cid = state.persons[head].active_campaign_id;
+    if (cid !== null) abortCampaign(ctx, cid, record.incident_id, 'aborted_commander_exiled');
+    const destination = record.outcome.destination as string | undefined;
+    leaveHouse(ctx, diffs, head, fid, destination ?? null, 'exiled');
+  }
+}
+
+/**
+ * read: intents, factions, persons, regions, lineage
+ * write: factions.{head,heirs,favored_heir,exhaustion}, persons.*, lineage.memberships, campaigns, regions,
+ * infiltrations
+ */
+export function resolveRebellions(ctx: Context, intents: RebellionIntent[]): void {
+  const { state, config: cfg } = ctx;
+  const key = (i: RebellionIntent) => [loyaltyOf(req(state.persons, i.person_id)), i.person_id];
+  const resolved = new Set<string>();
+  for (const intent of [...intents].sort((x, y) => compareTuple(key(x), key(y)))) {
+    const { person_id: pid, faction_id: fid, deciding_head_id: head } = intent;
+    const roles = { person: pid, faction: fid, head };
+    const reason = resolved.has(fid) ? 'rebellion_already_resolved'
+      : !(canAct(state, fid) && state.factions[fid].head === head) ? 'head_unavailable'
+        : !(state.persons[pid].faction === fid && rebelOk(state, cfg, pid)) ? 'person_unavailable' : null;
+    if (reason) {
+      reject(ctx, 'rebellion', reason, roles);
+      continue;
+    }
+    resolved.add(fid);
+
+    const p = state.persons[pid];
+    const lord = state.persons[head];
+    const loyalty = loyaltyOf(p);
+    const born = lord.birth_month ?? null;
+    const traces: RngTrace[] = [];
+    const margin = safeInt(floorDiv(req(p.stats, 'leadership') + req(p.stats, 'intellect'), 2)
+      + (cfg.REBELLION_MAX_LOYALTY - loyalty)
+      - floorDiv(req(lord.stats, 'politics') + req(lord.stats, 'leadership'), 2)
+      + floorDiv(state.factions[fid].exhaustion, 4)
+      + (born !== null && ctx.month_index - born >= 720 ? cfg.REBELLION_ELDERLY_HEAD_BONUS : 0)
+      + rngDelta(ctx.rng, ctx.amplitude, 'rebellion', `${pid}:${ctx.month_index}`, 2500, traces));
+
+    const success = margin >= cfg.REBELLION_SUCCESS_MARGIN;
+    const failure = margin < cfg.REBELLION_FAILURE_MARGIN;
+    const outcome: Record<string, unknown> = { margin };
+    if (success || failure) {
+      const killed = success && loyalty <= cfg.REBELLION_KILL_MAX_LOYALTY;
+      const leaving = success ? head : pid;
+      const destination = killed ? null : switchTarget(state, leaving, fid);
+      outcome.fate = success ? (killed ? 'killed' : 'exiled') : (destination === null ? 'killed' : 'fled');
+      if (destination !== null) outcome.destination = destination;
+    }
+    const record = ctx.emit(success ? 'rebellion_succeeded' : failure ? 'rebellion_failed' : 'rebellion_reconciled',
+      { roles, outcome });
+    record.rng_traces.push(...traces);
+    const diffs = record.state_diffs;
+
+    if (success) {
+      overthrow(ctx, record, fid, pid, head, outcome.fate === 'killed');
+    } else if (failure) {
+      removeHeirs(ctx, diffs, fid, pid);
+      if (outcome.fate === 'fled') {
+        leaveHouse(ctx, diffs, pid, fid, outcome.destination as string, 'retainer');
+      } else {
+        killPerson(ctx, pid, record.incident_id, 'rebellion');
+        resolveDeathsAndSuccession(ctx);
+        applyGrudge(ctx, diffs, fid, pid, record.incident_id);
+      }
+    } else {
+      setLoyalty(ctx, diffs, pid, Math.min(100, safeInt(loyalty + cfg.REBELLION_RECONCILED_LOYALTY_GAIN)));
+      ctx.set(diffs, 'factions', fid, 'exhaustion',
+        Math.min(100, safeInt(state.factions[fid].exhaustion + cfg.REBELLION_RECONCILED_EXHAUSTION_GAIN)));
+    }
+    reconcileInfiltrations(ctx, record.incident_id);
+    validateInvariants(state);
+  }
+}
+
 // ---------------------------------------------------------------- Stage 5a・5c: 従属勢力の自立と離反
 
 /** 隣接する占領されていない自領（ID順で最初）へ兵を退かせ、いなくなる分は離散させる。 */
@@ -662,7 +801,7 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
 }
 
 /** 所属を移し、元の家の家所属を前月で閉じる。血統（parentage）は変えない。 */
-function movePerson(ctx: Context, diffs: StateDiff[], pid: string, origin: string, newFaction: string,
+function movePerson(ctx: Context, diffs: StateDiff[], pid: string, origin: string, newFaction: string | null,
   role: string): void {
   const state = ctx.state;
   const house = req(state.factions, origin).house ?? null;

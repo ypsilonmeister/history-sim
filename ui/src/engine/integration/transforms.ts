@@ -72,7 +72,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
 
   out.meta = { anonymized: true };
   for (const f of Object.values<Rec>(out.factions)) {
-    fields(f, 'persons', 'head');
+    fields(f, 'persons', 'head', 'favored_heir');
     fields(f, 'houses', 'house');
     if ('heirs' in f) f.heirs = f.heirs.map((v: string) => sub('persons', v));
     if ('absorbers' in f) f.absorbers = f.absorbers.map((v: string) => sub('factions', v));

@@ -12,6 +12,10 @@ export interface Person {
   died_month?: number | null;
   death_incident_id?: string | null;
   subverted_by?: string | null;
+  /** 健康区分（無ければ normal）、自然死の積算と、振幅 > 0 で人物ごとに決める限度。 */
+  health?: 'robust' | 'normal' | 'frail';
+  mortality_load?: number;
+  mortality_limit?: number;
 }
 
 export interface Faction {
@@ -35,6 +39,8 @@ export interface Faction {
   head_changed_month?: number | null;
   head_change_incident_id?: string | null;
   independent_since_month?: number | null;
+  /** 当主が寵愛する後継。当主が代わると消える。 */
+  favored_heir?: string | null;
 }
 
 export interface Region {
@@ -237,8 +243,16 @@ export interface VassalIndependenceIntent {
   priority_score: number;
 }
 
+export interface RebellionIntent {
+  readonly kind: 'rebellion';
+  person_id: string;
+  faction_id: string;
+  deciding_head_id: string;
+  priority_score: number;
+}
+
 export type RepertoireIntent = AllianceProposalIntent | DefectionIntent | IntrigueIntent | InfiltrationIntent
-  | VassalIndependenceIntent;
+  | VassalIndependenceIntent | RebellionIntent;
 export type AnyIntent = InvasionIntent | RepertoireIntent;
 
 export interface DecisionEntry {
@@ -328,6 +342,20 @@ export interface ConfigValues {
   INFILTRATION_BASE_PROGRESS: number;
   INFILTRATION_EXPOSE_THRESHOLD: number;
   INFILTRATION_DEFECT_GARRISON_PERCENT: number;
+  LOYALTY_SLIGHTED_DECAY: number;
+  LOYALTY_KINSHIP_GAIN: number;
+  LOYALTY_SUCCESSION_DECAY: number;
+  LOYALTY_VICTORY_GAIN: number;
+  LOYALTY_DEFEAT_LOSS: number;
+  LOYALTY_GRUDGE_LOSS: number;
+  REBELLION_MAX_LOYALTY: number;
+  REBELLION_MIN_AMBITION: number;
+  REBELLION_SUCCESS_MARGIN: number;
+  REBELLION_FAILURE_MARGIN: number;
+  REBELLION_KILL_MAX_LOYALTY: number;
+  REBELLION_ELDERLY_HEAD_BONUS: number;
+  REBELLION_RECONCILED_LOYALTY_GAIN: number;
+  REBELLION_RECONCILED_EXHAUSTION_GAIN: number;
   DEFAULT_GARRISON_COMMANDER: Record<string, number>;
   TERRAIN_DEFENSE: Record<string, number>;
 }

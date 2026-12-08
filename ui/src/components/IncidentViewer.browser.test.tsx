@@ -47,15 +47,15 @@ describe('発生型ビューア', () => {
   it('手入れが即座に返り、因果が強調され、標本を保存して比較できる', async () => {
     await button('手入れ').click();
     await userEvent.selectOptions(page.getByRole('combobox', { name: '人物', exact: true }), 'oda-nobunaga');
-    await page.getByLabelText(/^値/).fill('30');
+    await page.getByLabelText(/^値/).fill('0');
     await button('この手入れを投入').click();
-    await expect.poll(text).toContain('統率(leadership) 95 → 30');
+    await expect.poll(text).toContain('統率(leadership) 95 → 0');
     expect(text()).toContain('当月の合戦および翌月以降の判断に反映');
     expect(host.querySelector('.iv-date')!.textContent).toBe('1560-05');
     expect(host.querySelector('.iv-chronicle li[data-mark="intervention"]')).not.toBeNull();
 
     await button('最後まで').click();
-    await expect.poll(text).toContain('最終支配: 尾張 織田 → 斎藤');
+    await expect.poll(text).toContain('最終支配: 尾張 織田 → 今川');
     await button('標本を保存').click();
     await expect.poll(text).toContain('保存しました');
     await button('世界線を比較').click();
@@ -102,13 +102,13 @@ describe('発生型ビューア', () => {
   it('出陣と同じ月に占領へ移った作戦は、占領中の矢印1本だけになる', async () => {
     await button('手入れ').click();
     await userEvent.selectOptions(page.getByRole('combobox', { name: '人物', exact: true }), 'oda-nobunaga');
-    await page.getByLabelText(/^値/).fill('30');
+    await page.getByLabelText(/^値/).fill('0');
     await button('この手入れを投入').click();
-    await expect.poll(text).toContain('統率(leadership) 95 → 30');
-    await page.getByRole('slider', { name: '表示月' }).fill('18753');
-    await expect.poll(() => host.querySelector('.iv-date')!.textContent).toBe('1562-09');
+    await expect.poll(text).toContain('統率(leadership) 95 → 0');
+    await page.getByRole('slider', { name: '表示月' }).fill('18750');
+    await expect.poll(() => host.querySelector('.iv-date')!.textContent).toBe('1562-06');
     const arrows = [...host.querySelectorAll('.campaign title')].map((t) => t.textContent);
-    expect(arrows.filter((t) => t!.startsWith('斎藤'))).toStrictEqual([expect.stringContaining('斎藤 占領中')]);
+    expect(arrows.filter((t) => t!.startsWith('今川'))).toStrictEqual([expect.stringContaining('今川 占領中')]);
   });
 
   it('同じ向きの作戦が複数あってもチップが重ならない', async () => {

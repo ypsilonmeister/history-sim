@@ -4,10 +4,11 @@ import { incidentTitle, diffLabel } from '../integration/text';
 import { anonymizedWorld, restoreIds, restoreMonths, timeShiftedWorld } from '../integration/transforms';
 import { closeCampaign } from './forces';
 import {
-  IncidentConfig, IncidentEngine, validateInvariants, type Intervention, type Region, type State,
+  IncidentConfig, IncidentEngine, validateInvariants, type Intervention, type RebellionIntent, type Region, type State,
 } from './index';
 import * as processes from './processes';
 import * as repertoire from './repertoire';
+import { advanceLoyalty } from './loyalty';
 
 const region = (controller: string, neighbors: string[], extra: Partial<Region> = {}): Region => ({
   controller, occupier: null, occupying_campaign_id: null, occupation_months: 0, neighbors, terrain: 'plain',
@@ -355,5 +356,616 @@ describe('自立後の外交の待機', () => {
     const engine = play(state, 1, []);
     expect(engine.state.factions.fac_ind_rebel).toBeDefined();
     expect(engine.state.factions.fac_ind_rebel.independent_since_month).toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------- 自然死
+
+describe('自然死', () => {
+  /** 生年のある当主と後継。head_a の月齢は months。 */
+  const aging = (months: number, health?: 'robust' | 'normal' | 'frail'): State => {
+    const state = twoSides();
+    state.relations = [];
+    state.factions.a = { ...state.factions.a, heir_status: 'known', heirs: ['heir_a'] };
+    state.persons.head_a = { ...person('a'), birth_month: START - months, ...(health ? { health } : {}) };
+    state.persons.heir_a = { ...person('a'), role: 'retainer' };
+    return state;
+  };
+
+  it('frail は24か月目に病死して継承が起き、生年の無い人物には積算が付かない', () => {
+    const engine = play(aging(360, 'frail'), 24, []);
+    const [death] = ofKind(engine, 'person_died');
+    expect(death).toMatchObject({ month_index: START + 23, roles: { person: 'head_a' }, outcome: { reason: 'illness' } });
+    expect(ofKind(engine, 'succession')[0]).toMatchObject({ causal_links: [death.incident_id] });
+    expect(engine.state.factions.a.head).toBe('heir_a');
+    expect(engine.state.persons.head_a.mortality_load).toBe(24 * 420);
+    expect(engine.state.persons.head_b).not.toHaveProperty('mortality_load');
+    expect(engine.rngCounters).toStrictEqual({});
+    expect(incidentTitle(death, engine.state)).toBe('head_aの病死');
+  });
+
+  it('normal の若い人物は期間内に死なない', () => {
+    const engine = play(aging(360), 36, []);
+    expect(ofKind(engine, 'person_died')).toStrictEqual([]);
+    expect(engine.state.persons.head_a.mortality_load).toBe(36 * 20);
+  });
+
+  it.each([
+    ['robust', 479, 10], ['robust', 480, 20], ['robust', 719, 20], ['robust', 720, 50],
+    ['normal', 479, 20], ['normal', 480, 40], ['normal', 719, 40], ['normal', 720, 100],
+    ['frail', 479, 420], ['frail', 720, 420],
+  ] as const)('%s の月齢 %i の増分は %i', (health, months, expected) => {
+    expect(play(aging(months, health), 1, []).state.persons.head_a.mortality_load).toBe(expected);
+  });
+
+  it('振幅 1000 でも限度は 5000〜15000 に収まり、人物ごとに1回だけ決まる', () => {
+    const limits = new Set<number>();
+    for (let seed = 0; seed < 40; seed++) {
+      const engine = new IncidentEngine(aging(360), { worldSeed: seed, amplitude: 1000 });
+      engine.stepMonth(START);
+      const limit = engine.state.persons.head_a.mortality_limit!;
+      engine.stepMonth(START + 1);
+      expect(engine.state.persons.head_a.mortality_limit).toBe(limit);
+      expect(engine.rngCounters['mortality:head_a']).toBe(1);
+      limits.add(limit);
+    }
+    expect([Math.min(...limits), Math.max(...limits)]).toStrictEqual([5000, 15000]);
+  });
+
+  it('受け付ける最大の振幅でも、中間値があふれず限度が上下限に収まる', () => {
+    const state: State = {
+      ...twoSides(), factions: {}, regions: {}, campaigns: {}, relations: [],
+      persons: { civilian: { ...person('a'), faction: null, role: 'retainer', birth_month: START - 360 } },
+    };
+    const engine = new IncidentEngine(state, { worldSeed: 0, amplitude: Number.MAX_SAFE_INTEGER });
+    engine.stepMonth(START);
+    expect(engine.state.persons.civilian.mortality_limit).toBe(15000);
+    expect(engine.state.persons.civilian.mortality_load).toBe(20);
+  });
+
+  it('作戦中の死は作戦を中止して継承する', () => {
+    const state = aging(360, 'frail');
+    state.persons.head_a = { ...state.persons.head_a, mortality_load: 9999, active_campaign_id: 'c1' };
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 300, supply_carried: 100,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    const engine = play(state, 1, []);
+    expect(ofKind(engine, 'retreat')[0].outcome).toMatchObject({ objective_outcome: 'aborted_commander_died' });
+    expect(engine.state.factions.a.head).toBe('heir_a');
+  });
+
+  it('保存と再開で積算と限度が一致する', () => {
+    const run = (engine: IncidentEngine, from: number, to: number) => {
+      for (let m = from; m < to; m++) engine.stepMonth(m);
+      return engine;
+    };
+    const build = () => new IncidentEngine(aging(360, 'frail'), { worldSeed: 3, amplitude: 80 });
+    const whole = run(build(), START, START + 30);
+    const resumed = run(IncidentEngine.fromSnapshot(run(build(), START, START + 5).toSnapshot()), START + 5, START + 30);
+    expect(resumed.toSnapshot()).toStrictEqual(whole.toSnapshot());
+  });
+
+  it.each([
+    ['health', 'sick'], ['mortality_load', -1], ['mortality_load', 1.5], ['mortality_limit', 0],
+  ])('不正な %s = %s は拒否する', (field, value) => {
+    const state = aging(360);
+    (state.persons.head_a as unknown as Record<string, unknown>)[field] = value;
+    expect(() => new IncidentEngine(state)).toThrow(field);
+  });
+});
+
+// ---------------------------------------------------------------- 忠誠の変動
+
+/**
+ * 当主 lord_a（50台）、嫡子 son（野望50・忠誠70）、寵愛される弟 fav、血縁のない家臣 aide。
+ * b は隣国。relations は空で、何もしなければ戦は起きない。
+ */
+function court(): State {
+  const retainer = (fid: string, stats: Record<string, number> = {}) =>
+    ({ ...person(fid), role: 'retainer', stats: { ...person(fid).stats, ...stats } });
+  return {
+    period: { start: [1, 1], end: [6, 12] },
+    factions: {
+      a: { ...faction('lord_a'), heir_status: 'known', heirs: ['son', 'fav'], favored_heir: 'fav' },
+      b: faction('head_b'),
+    },
+    persons: {
+      lord_a: { ...person('a'), birth_month: START - 600 },
+      son: retainer('a', { loyalty: 70 }),
+      fav: retainer('a'),
+      aide: retainer('a'),
+      head_b: person('b'),
+    },
+    regions: { r1: region('a', ['r2'], { garrison: 600 }), r2: region('b', ['r1']) },
+    relations: [],
+    campaigns: {},
+    lineage: {
+      parentage: { son: { father: 'lord_a', mother: null }, fav: { father: 'lord_a', mother: null } },
+      memberships: [], unions: [],
+    },
+  };
+}
+
+const loyalty = (engine: IncidentEngine, pid: string) => engine.state.persons[pid].stats.loyalty;
+/** 勾配だけを months か月進める。 */
+const drift = (state: State, months = 1) => {
+  const engine = new IncidentEngine(state);
+  for (let m = START; m < START + months; m++) {
+    engine.ctx.month_index = m;
+    advanceLoyalty(engine.ctx);
+  }
+  return engine;
+};
+
+describe('忠誠の勾配', () => {
+  it('冷遇は -2、寵愛される子は縁の +1、血縁のない家臣は動かない', () => {
+    const engine = drift(court());
+    expect(['son', 'fav', 'aide', 'lord_a'].map((p) => loyalty(engine, p))).toStrictEqual([68, 81, 80, 80]);
+    expect(engine.chronicle).toStrictEqual([]);
+  });
+
+  it('寵愛が無ければ嫡子も縁の +1。配偶者は期間内の婚姻だけ', () => {
+    const state = court();
+    delete state.factions.a.favored_heir;
+    state.lineage!.unions = [{ a: 'aide', b: 'lord_a', from: START + 1, to: START + 1 }];
+    expect(loyalty(drift(state), 'aide')).toBe(80);
+    const engine = drift(state, 3);
+    expect([loyalty(engine, 'son'), loyalty(engine, 'aide')]).toStrictEqual([73, 81]);
+  });
+
+  it('代替わりから12か月以内は -1 で、当主が代わると縁の効果は消える', () => {
+    const state = court();
+    delete state.factions.a.favored_heir;
+    state.factions.a.head = 'fav';
+    state.persons.fav.role = 'head';
+    state.persons.lord_a.role = 'retainer';
+    state.factions.a.head_changed_month = START - 11;
+    // son は新当主の兄弟（縁の対象外）、lord_a は新当主の父
+    const engine = drift(state, 3);
+    expect([loyalty(engine, 'son'), loyalty(engine, 'aide'), loyalty(engine, 'lord_a')]).toStrictEqual([68, 78, 81]);
+  });
+
+  it.each([
+    ['未成年', (s: State) => { s.persons.son.minor = true; }],
+    ['無所属', (s: State) => { s.persons.son.faction = null; }],
+    ['摂政中', (s: State) => { s.factions.a.head = null; s.factions.a.status = 'regency'; }],
+    ['死亡', (s: State) => { s.persons.son.alive = false; }],
+  ])('%sは動かない', (_name, change) => {
+    const state = court();
+    change(state);
+    expect(loyalty(drift(state), 'son')).toBe(70);
+  });
+
+  it('0 と 100 で止まり、変化が無ければ stats.loyalty を作らない', () => {
+    const state = court();
+    state.persons.son.stats.loyalty = 1;
+    delete state.persons.fav.stats.loyalty;
+    delete state.persons.aide.stats.loyalty;
+    const engine = drift(state, 30);
+    expect([loyalty(engine, 'son'), loyalty(engine, 'fav')]).toStrictEqual([0, 100]);
+    expect(engine.state.persons.aide.stats).not.toHaveProperty('loyalty');
+  });
+
+  it('忠誠を 100 に手入れしても、冷遇が続けば下がる', () => {
+    const engine = play(court(), 11,
+      [{ month_index: START, kind: 'set_stat', person_id: 'son', stat: 'loyalty', value: 100 }]);
+    expect(loyalty(engine, 'son')).toBe(80);
+  });
+
+  it('閾値を越えた月に1回だけ記録し、差分はその記録に載る', () => {
+    const engine = drift(court(), 25);
+    const [record, ...rest] = ofKind(engine, 'loyalty_wavered');
+    expect(rest).toStrictEqual([]);
+    expect(record).toMatchObject({
+      month_index: START + 17, roles: { person: 'son', faction: 'a', head: 'lord_a' }, causal_links: [],
+      outcome: { loyalty: 34, source: 'gradient' },
+      state_diffs: [{ path: 'persons.son.stats.loyalty', before: 36, after: 34 }],
+    });
+    expect(incidentTitle(record, engine.state)).toBe('sonの忠誠の揺らぎ（a・忠誠 34）');
+  });
+
+  it('調略と手入れで閾値を越えても記録しない', () => {
+    const engine = play(court(), 3,
+      [{ month_index: START, kind: 'set_stat', person_id: 'aide', stat: 'loyalty', value: 0 }]);
+    expect(ofKind(engine, 'loyalty_wavered')).toStrictEqual([]);
+  });
+});
+
+describe('寵愛の相手', () => {
+  it.each([
+    ['死亡', (s: State) => { s.persons.fav.alive = false; }],
+    ['離反', (s: State) => { s.persons.fav.faction = 'b'; }],
+  ])('%sすると無効になり、冷遇が止まる', (_name, change) => {
+    const state = court();
+    change(state);
+    expect(loyalty(drift(state), 'son')).toBe(71);
+  });
+
+  it('当主の交代と勢力の断絶で null になり、欄の無い勢力には書かない', () => {
+    const succeeded = play(court(), 1, [kill('lord_a')]);
+    expect(succeeded.state.factions.a).toMatchObject({ head: 'son', favored_heir: null });
+    const state = court();
+    state.factions.a = { ...state.factions.a, heirs: [], heir_status: 'none' };
+    state.lineage!.parentage = {};
+    const extinct = play(state, 1, [kill('lord_a')]);
+    expect(extinct.state.factions.a).toMatchObject({ exists: false, favored_heir: null });
+    const other = play(court(), 1, [kill('head_b')]);
+    expect(other.state.factions.b).not.toHaveProperty('favored_heir');
+  });
+
+  it('persons にない ID は拒否し、匿名化では ID を写像する', () => {
+    const state = court();
+    state.factions.a.favored_heir = 'nobody';
+    expect(() => new IncidentEngine(state)).toThrow('favored_heir');
+    const anon = anonymizedWorld(court());
+    expect(anon.world.factions[anon.maps.factions.a].favored_heir).toBe(anon.maps.persons.fav);
+  });
+});
+
+describe('合戦と忠誠', () => {
+  /** a が r2 へ進軍中。aide は指揮官、son（忠誠70）は a の家臣、man_b は b の家臣。 */
+  const war = (garrison: number, troops = 600): State => {
+    const state = court();
+    delete state.factions.a.favored_heir;
+    state.relations = [{ between: ['a', 'b'], kind: 'war' }];
+    state.regions.r2.garrison = garrison;
+    state.factions.b = { ...state.factions.b, heir_status: 'known', heirs: ['heir_b'] };
+    state.persons.heir_b = { ...person('b'), role: 'retainer' };
+    state.persons.man_b = { ...person('b'), role: 'retainer' };
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'aide', origin: 'r1', target: 'r2', troops_active: troops, supply_carried: 999,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    state.persons.aide.active_campaign_id = 'c1';
+    return state;
+  };
+  const fight = (state: State) => {
+    const engine = new IncidentEngine(state);
+    engine.ctx.month_index = START;
+    processes.resolveCampaignsAndBattles(engine.ctx);
+    validateInvariants(engine.state);
+    return engine;
+  };
+
+  it.each([
+    ['勝利と敗北', 100, 'attacker_victory', 72, 77],
+    ['敗北と勝利', 2000, 'defender_victory', 67, 82],
+  ])('%sは家臣に反映し、差分は合戦に載る（当主は動かない）', (_name, garrison, result, ours, theirs) => {
+    const engine = fight(war(garrison));
+    const [battle] = ofKind(engine, 'battle');
+    expect(battle.outcome.battle_outcome).toBe(result);
+    expect([loyalty(engine, 'son'), loyalty(engine, 'man_b'), loyalty(engine, 'head_b')])
+      .toStrictEqual([ours, theirs, 80]);
+    expect(battle.state_diffs.map((d) => d.path)).toContain('persons.son.stats.loyalty');
+  });
+
+  it.each([['引き分け', 550, 'stalemate'], ['無防備占領', 0, 'attacker_victory']])('%sは動かない', (_name, garrison, result) => {
+    const engine = fight(war(garrison));
+    expect(ofKind(engine, 'battle')[0].outcome.battle_outcome).toBe(result);
+    expect([loyalty(engine, 'son'), loyalty(engine, 'man_b')]).toStrictEqual([70, 80]);
+  });
+
+  it('この戦で当主になった人物は増減を受けない', () => {
+    const state = war(100, 3000);
+    Object.assign(state.persons.aide.stats, { leadership: 100, valor: 100 });
+    Object.assign(state.persons.head_b.stats, { leadership: 1, intellect: 0 });
+    Object.assign(state.persons.heir_b.stats, { leadership: 0, intellect: 0 });
+    state.persons.man_b.stats.leadership = 0; // 守備の指揮は当主が取る
+    state.persons.heir_b.stats.loyalty = 37;
+    const engine = fight(state);
+    expect(ofKind(engine, 'succession')[0].roles.successor).toBe('heir_b');
+    expect(loyalty(engine, 'heir_b')).toBe(37);
+    expect(ofKind(engine, 'loyalty_wavered')).toStrictEqual([]);
+  });
+
+  it('敗北で閾値を越えると、合戦を原因に記録する', () => {
+    const state = war(2000);
+    state.persons.son.stats.loyalty = 37;
+    const engine = fight(state);
+    const [record] = ofKind(engine, 'loyalty_wavered');
+    expect(record).toMatchObject({
+      causal_links: [ofKind(engine, 'battle')[0].incident_id], outcome: { loyalty: 34, source: 'battle' },
+      state_diffs: [],
+    });
+  });
+});
+
+// ---------------------------------------------------------------- 謀反
+
+/** 忠誠だけで margin が 35 − 忠誠 になる世界（能力値はすべて 50）。後継順位の先頭は弟。 */
+function feud(loyaltyValue = 25): State {
+  const state = court();
+  state.factions.a.heirs = ['fav', 'son'];
+  state.persons.son.stats.loyalty = loyaltyValue;
+  return state;
+}
+
+const rebellion = (person_id = 'son', deciding_head_id = 'lord_a'): RebellionIntent => ({
+  kind: 'rebellion', person_id, faction_id: 'a', deciding_head_id, priority_score: 70,
+});
+
+const rebel = (state: State, intents = [rebellion()]) => {
+  const engine = new IncidentEngine(state);
+  engine.ctx.month_index = START;
+  repertoire.resolveRebellions(engine.ctx, intents);
+  validateInvariants(engine.state);
+  return engine;
+};
+
+const rebellionIntents = (state: State) => {
+  const engine = new IncidentEngine(state);
+  return repertoire.evaluateIntents(engine.state, engine.config, null as never, 0, START)
+    .filter((i) => i.kind === 'rebellion' || i.kind === 'defection').map((i) => i.kind);
+};
+
+const outcomeKinds = (engine: IncidentEngine) => engine.chronicle.map((i) => i.kind);
+const troops = (engine: IncidentEngine) => Object.values(engine.state.regions)
+  .reduce((sum, r) => sum + r.garrison + r.mobilizable_troops, 0)
+  + Object.values(engine.state.campaigns).reduce((sum, c) => sum + c.troops_active, 0);
+
+describe('謀反の発火条件', () => {
+  it('冷遇された後継候補は、離反でなく謀反に立つ', () => {
+    expect(rebellionIntents(feud(35))).toStrictEqual(['rebellion']);
+  });
+
+  it.each([
+    ['冷遇されていない', (s: State) => { delete s.factions.a.favored_heir; }, ['defection']],
+    ['後継候補でない', (s: State) => {
+      s.factions.a.heirs = ['fav'];
+      delete s.lineage!.parentage!.son;
+    }, ['defection']],
+    ['忠誠が残っている', (s: State) => { s.persons.son.stats.loyalty = 36; }, []],
+    ['野望が足りない', (s: State) => { s.persons.son.stats.ambition = 49; }, ['defection']],
+    ['当主が動けない', (s: State) => { s.persons.lord_a.birth_month = START - 12; }, ['defection']],
+    ['本人が未成年', (s: State) => { s.persons.son.birth_month = START - 12; }, []],
+    ['本人が作戦中', (s: State) => {
+      s.persons.son.active_campaign_id = 'c1';
+      s.campaigns.c1 = {
+        attacker: 'a', commander: 'son', origin: 'r1', target: 'r2', troops_active: 100, supply_carried: 50,
+        supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+      };
+    }, ['defection']],
+  ])('%sと謀反は起きない', (_name, change, expected) => {
+    const state = feud(35);
+    change(state);
+    expect(rebellionIntents(state)).toStrictEqual(expected);
+  });
+});
+
+describe('謀反の結末', () => {
+  it('受け付ける最大の振幅でも、中間値があふれず margin を切り下げで出す', () => {
+    // seed 0・1・3 で出目の偏りが正負の両方になる
+    const signs = new Set<number>();
+    for (const worldSeed of [0, 1, 3]) {
+      const engine = new IncidentEngine(feud(), { worldSeed, amplitude: Number.MAX_SAFE_INTEGER });
+      engine.ctx.month_index = START;
+      repertoire.resolveRebellions(engine.ctx, [rebellion()]);
+      validateInvariants(engine.state);
+      const [record] = engine.chronicle;
+      const product = BigInt(record.rng_traces[0].value - 500) * BigInt(Number.MAX_SAFE_INTEGER);
+      const floored = product / 2500n - (product < 0n && product % 2500n !== 0n ? 1n : 0n);
+      expect(record.outcome.margin).toBe(10 + Number(floored));
+      signs.add(Math.sign(record.rng_traces[0].value - 500));
+    }
+    expect(signs).toStrictEqual(new Set([1, -1]));
+  });
+
+  it('忠誠が尽きていれば当主を討ち、後継順位でなく本人が継ぐ', () => {
+    const engine = rebel(feud(20));
+    const [record, succession, death] = engine.chronicle;
+    expect(outcomeKinds(engine)).toStrictEqual(['rebellion_succeeded', 'succession', 'person_died']);
+    expect(record).toMatchObject({
+      roles: { person: 'son', faction: 'a', head: 'lord_a' }, causal_links: [],
+      outcome: { margin: 15, fate: 'killed' },
+    });
+    expect(record.outcome).not.toHaveProperty('destination');
+    expect(succession).toMatchObject({
+      roles: { predecessor: 'lord_a', successor: 'son' }, causal_links: [record.incident_id],
+    });
+    expect(death).toMatchObject({ causal_links: [record.incident_id], outcome: { reason: 'rebellion' } });
+    expect(death.state_diffs.filter((d) => d.path === 'persons.lord_a.role'))
+      .toStrictEqual([{ path: 'persons.lord_a.role', before: 'head', after: 'former_head' }]);
+    expect(engine.state.persons.lord_a).toMatchObject({ alive: false, role: 'former_head' });
+    expect(engine.state.factions.a).toMatchObject({
+      head: 'son', heirs: ['fav'], favored_heir: null, head_changed_month: START,
+      head_change_incident_id: succession.incident_id,
+    });
+    expect(engine.state.persons.son).toMatchObject({ role: 'head', stats: { loyalty: 100 } });
+    // 討たれた当主の子（fav）は新当主への遺恨を持つ
+    expect(engine.state.persons.fav.stats.loyalty).toBe(50);
+    expect(record.state_diffs.map((d) => d.path)).toContain('persons.fav.stats.loyalty');
+  });
+
+  it('忠誠が残っていれば追放し、亡命先では翌月に離反しない', () => {
+    const state = feud(25);
+    state.factions.a.house = 'house_a';
+    state.lineage!.memberships = ['lord_a', 'son', 'fav'].map((p) => ({ person: p, house: 'house_a', kind: 'birth' }));
+    const engine = rebel(state);
+    expect(engine.chronicle[0]).toMatchObject({ outcome: { margin: 10, fate: 'exiled', destination: 'b' } });
+    expect(engine.state.persons.lord_a).toMatchObject({ faction: 'b', role: 'exiled', stats: { loyalty: 70 } });
+    expect(engine.state.lineage!.memberships!.find((m) => m.person === 'lord_a')!.to).toBe(START - 1);
+    expect(engine.state.persons.fav.stats.loyalty).toBe(80);
+    engine.stepMonth(START + 1);
+    expect(engine.chronicle.some((i) => i.kind.startsWith('defection'))).toBe(false);
+  });
+
+  it('逃げ先の無い追放は無所属になり、旧家の所属が閉じる', () => {
+    const state = feud(25);
+    state.factions.a.house = 'house_a';
+    state.lineage!.memberships = ['lord_a', 'son', 'fav'].map((p) => ({ person: p, house: 'house_a', kind: 'birth' }));
+    state.factions.b = { ...state.factions.b, status: 'regency', head: null };
+    const engine = rebel(state);
+    expect(engine.chronicle[0].outcome).toStrictEqual({ margin: 10, fate: 'exiled' });
+    expect(engine.state.persons.lord_a).toMatchObject({ faction: null, role: 'exiled' });
+    expect(engine.state.lineage!.memberships!.find((m) => m.person === 'lord_a')!.to).toBe(START - 1);
+    expect(incidentTitle(engine.chronicle[0], engine.state)).toBe('sonの謀反（a・lord_aを追放）');
+  });
+
+  it('指揮中の当主を追放すると作戦が止まり、兵は失われない', () => {
+    const state = feud(25);
+    state.persons.lord_a.active_campaign_id = 'c1';
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'lord_a', origin: 'r1', target: 'r2', troops_active: 300, supply_carried: 50,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    const before = troops(new IncidentEngine(state));
+    const engine = rebel(state);
+    expect(ofKind(engine, 'retreat')[0].outcome).toMatchObject({ objective_outcome: 'aborted_commander_exiled' });
+    expect(engine.state.persons.lord_a.active_campaign_id).toBeNull();
+    expect(troops(engine)).toBe(before);
+  });
+
+  it('拮抗すれば和解し、忠誠と疲弊が上がる（上限 100）', () => {
+    const state = feud(34);
+    state.factions.a.exhaustion = 4;
+    expect(rebel(state).chronicle[0]).toMatchObject({ kind: 'rebellion_reconciled', outcome: { margin: 2 } });
+    expect(rebel(state).state.factions.a).toMatchObject({ head: 'lord_a', exhaustion: 14, favored_heir: 'fav' });
+    expect(rebel(state).state.persons.son.stats.loyalty).toBe(54);
+    const tired = feud(34);
+    tired.factions.a.exhaustion = 95;
+    tired.persons.lord_a.stats.politics = 100;
+    tired.persons.lord_a.stats.leadership = 50;
+    expect(rebel(tired).state.factions.a.exhaustion).toBe(100);
+  });
+
+  const strongLord = (loyaltyValue = 34) => {
+    const state = feud(loyaltyValue);
+    Object.assign(state.persons.lord_a.stats, { politics: 100, leadership: 100 });
+    return state;
+  };
+
+  it('力が及ばなければ他家へ逃れ、翌月に離反しない', () => {
+    const engine = rebel(strongLord());
+    expect(engine.chronicle[0]).toMatchObject({
+      kind: 'rebellion_failed', outcome: { margin: -49, fate: 'fled', destination: 'b' },
+    });
+    expect(engine.state.persons.son).toMatchObject({ faction: 'b', role: 'retainer', stats: { loyalty: 70 } });
+    expect(engine.state.factions.a).toMatchObject({ head: 'lord_a', heirs: ['fav'], favored_heir: 'fav' });
+    engine.stepMonth(START + 1);
+    expect(engine.chronicle.some((i) => i.kind.startsWith('defection'))).toBe(false);
+  });
+
+  it('逃げ先が無ければ死に、残った身内は当主への遺恨を持つ', () => {
+    const state = strongLord();
+    state.factions.b = { ...state.factions.b, status: 'regency', head: null };
+    state.persons.wife = { ...person('a'), role: 'retainer' };
+    state.lineage!.unions = [{ a: 'son', b: 'wife', from: null, to: null }];
+    const engine = rebel(state);
+    expect(engine.chronicle[0]).toMatchObject({ outcome: { margin: -49, fate: 'killed' } });
+    expect(engine.state.persons.son).toMatchObject({ alive: false, role: 'deceased' });
+    expect(engine.state.persons.wife.stats.loyalty).toBe(50);
+    expect(engine.state.persons.fav.stats.loyalty).toBe(80);
+    expect(incidentTitle(ofKind(engine, 'person_died')[0], engine.state)).toBe('sonの謀反による死亡');
+  });
+
+  it('老いた当主は不利になる', () => {
+    const state = feud(34);
+    state.persons.lord_a.birth_month = START - 720;
+    expect(rebel(state).chronicle[0]).toMatchObject({ kind: 'rebellion_succeeded', outcome: { margin: 11 } });
+  });
+});
+
+describe('謀反の見送りと競合', () => {
+  // 隣国の調略などの見送りは数えない
+  const reasons = (engine: IncidentEngine) => ofKind(engine, 'intent_rejected')
+    .filter((i) => i.outcome.kind === 'rebellion' || i.outcome.kind === undefined).map((i) => i.outcome.reason);
+
+  it('同じ勢力では忠誠の低い1件だけを解決する', () => {
+    const state = feud(20);
+    state.factions.a.heirs = ['fav', 'son', 'third'];
+    state.persons.third = { ...person('a'), role: 'retainer', stats: { ...person('a').stats, loyalty: 10 } };
+    const engine = rebel(state, [rebellion('son'), rebellion('third')]);
+    expect(engine.state.factions.a.head).toBe('third');
+    expect(reasons(engine)).toStrictEqual(['rebellion_already_resolved']);
+    expect(incidentTitle(ofKind(engine, 'intent_rejected')[0], engine.state)).toBe('sonの謀反見送り');
+  });
+
+  it('判断した当主がいなければ head_unavailable、本人が条件を外れれば person_unavailable', () => {
+    expect(reasons(rebel(feud(), [rebellion('son', 'fav')]))).toStrictEqual(['head_unavailable']);
+    expect(reasons(rebel(feud(80)))).toStrictEqual(['person_unavailable']);
+  });
+
+  it('当主が同じ月に死んでも、本人が死んでも、不変条件を守って見送る', () => {
+    for (const [victim, reason] of [['lord_a', 'head_unavailable'], ['son', 'person_unavailable']]) {
+      const state = feud(20);
+      const engine = new IncidentEngine(state, { interventions: [kill(victim)] });
+      engine.stepMonth(START);
+      expect(reasons(engine)).toStrictEqual([reason]);
+      expect(ofKind(engine, 'rebellion_succeeded')).toStrictEqual([]);
+    }
+  });
+
+  it('当主が代わった勢力の同月の出陣は見送り、同じ人物の離反は重ならない', () => {
+    const engine = new IncidentEngine(feud(20));
+    engine.ctx.month_index = START;
+    processes.resolveConflictsAndLaunch(engine.ctx, [
+      { attacker_id: 'a', deciding_head_id: 'lord_a', commander_id: 'lord_a', origin_region: 'r1',
+        target_region: 'r2', troops_requested: 300, supply_requested: 30, priority_score: 200 },
+      rebellion(),
+    ]);
+    expect(reasons(engine)).toStrictEqual(['head_or_commander_dead']);
+    const month = play(feud(20), 1, []);
+    expect(month.chronicle.filter((i) => i.kind.startsWith('defection'))).toStrictEqual([]);
+    expect(ofKind(month, 'rebellion_succeeded')).toHaveLength(1);
+  });
+});
+
+describe('謀反までの経路', () => {
+  /** 嫡子の能力が当主を上回る世界。冷遇の勾配だけで忠誠が尽きる。 */
+  const path = (): State => {
+    const state = court();
+    Object.assign(state.persons.son.stats, { leadership: 70, intellect: 60 });
+    return state;
+  };
+
+  it('冷遇の減衰 → 忠誠の揺らぎ → 18か月目の謀反で、当主は追放される', () => {
+    const engine = play(path(), 20, []);
+    expect(engine.chronicle.filter((i) => ['loyalty_wavered', 'rebellion_succeeded', 'succession'].includes(i.kind))
+      .map((i) => [i.month_index - START, i.kind]))
+      .toStrictEqual([[17, 'loyalty_wavered'], [17, 'rebellion_succeeded'], [17, 'succession']]);
+    expect(ofKind(engine, 'rebellion_succeeded')[0].outcome).toMatchObject({ fate: 'exiled', destination: 'b' });
+    expect(engine.rngCounters).toStrictEqual({});
+  });
+
+  it('年代記の表記に内部の項目名や「当主 不在」が出ない', () => {
+    const state = path();
+    for (const [id, p] of Object.entries(state.persons)) p.name = `人${id.length}${id[0]}`;
+    const engine = play(state, 20, []);
+    const lines = engine.chronicle.flatMap((i) => [incidentTitle(i, engine.state),
+      ...i.state_diffs.map((d) => diffLabel(d, engine.state))]);
+    expect(lines).toContain('a家 後継候補 人3s・人3f → 人3f');
+    expect(lines.join('\n')).toContain('a家 当主 人6l → 人3s');
+    expect(lines.join('\n')).toContain('a家 寵愛する後継 人3f → なし');
+    expect(lines.join('\n')).toContain('立場 当主 → 亡命');
+    expect(lines.filter((l) => /当主 不在|favored_heir|heirs|lord_a|exiled|undefined|\[object/.test(l)))
+      .toStrictEqual([]);
+  });
+
+  it('保存と再開、匿名化と時間ずらしで同じ結果になる', () => {
+    const interventions: Intervention[] = [
+      { month_index: START + 2, kind: 'set_stat', person_id: 'son', stat: 'loyalty', value: 40 }];
+    const whole = play(path(), 20, interventions);
+    expect(ofKind(whole, 'rebellion_succeeded')).toHaveLength(1);
+    const resumed = IncidentEngine.fromSnapshot(play(path(), 4, interventions).toSnapshot());
+    for (let m = START + 4; m < START + 20; m++) resumed.stepMonth(m);
+    expect(resumed.toSnapshot()).toStrictEqual(whole.toSnapshot());
+
+    const anon = anonymizedWorld(path(), interventions);
+    expect(restoreIds(play(anon.world, 20, anon.interventions).chronicle, anon.maps)).toStrictEqual(whole.chronicle);
+
+    const shifted = timeShiftedWorld(path(), 100, interventions);
+    const later = new IncidentEngine(shifted.world, { interventions: shifted.interventions });
+    for (let m = START + 1200; m < START + 1220; m++) later.stepMonth(m);
+    expect(restoreMonths(later.chronicle)).toStrictEqual(whole.chronicle);
+  });
+
+  it('多シード・多振幅（500・1000 を含む）で不変条件違反が出ない', () => {
+    for (const amplitude of [10, 80, 500, 1000]) {
+      for (let seed = 0; seed < 20; seed++) {
+        const engine = new IncidentEngine(path(), { worldSeed: seed, amplitude });
+        for (let m = START; m < START + 40; m++) engine.stepMonth(m);
+      }
+    }
   });
 });

@@ -1,6 +1,7 @@
 /** 月次の閉ループを構成する過程（§11-1）。各関数の doc コメントが read/write の契約。 */
 import { abortCampaign, clearOccupation, closeCampaign, disperse, returnCampaignForces } from './forces.ts';
 import * as lineage from './lineage.ts';
+import { applyBattleLoyalty, membersOf } from './loyalty.ts';
 import {
   compareStr, compareTuple, deepEqual, floorDiv, IncidentValueError, pyJson, req, safeInt, sortedKeys,
 } from './pycompat.ts';
@@ -11,7 +12,7 @@ import {
 } from './state.ts';
 import type {
   AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefectionIntent, Incident, InfiltrationIntent,
-  Intervention, IntrigueIntent, InvasionIntent, Region, Relation, RngTrace, State, StateDiff, VassalIndependenceIntent,
+  Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, Relation, RngTrace, State, StateDiff, VassalIndependenceIntent,
 } from './types.ts';
 
 export interface Rng {
@@ -421,7 +422,7 @@ function applySetRelation(ctx: Context, iv: Intervention): void {
 }
 
 /** 死亡を記録する。後始末は resolveDeathsAndSuccession が行う。 */
-export function killPerson(ctx: Context, pid: string, cause: string | null, reason: string): void {
+export function killPerson(ctx: Context, pid: string, cause: string | null, reason: string): Incident {
   const record = ctx.emit('person_died', {
     roles: { person: pid, faction: req(req(ctx.state.persons, pid), 'faction') },
     causalLinks: [cause],
@@ -431,6 +432,51 @@ export function killPerson(ctx: Context, pid: string, cause: string | null, reas
   ctx.set(record.state_diffs, 'persons', pid, 'died_month', ctx.month_index);
   ctx.set(record.state_diffs, 'persons', pid, 'death_incident_id', record.incident_id);
   ctx.pending_deaths.push([pid, record.incident_id, record]);
+  return record;
+}
+
+// ---------------------------------------------------------------- 自然死
+
+/** 月ごとの積算量 [40歳未満, 40〜59歳, 60歳以上]。frail は24か月で限度に達する。 */
+const MORTALITY_INCREMENTS: Record<string, readonly [number, number, number]> = {
+  robust: [10, 20, 50],
+  normal: [20, 40, 100],
+  frail: [420, 420, 420],
+};
+const MORTALITY_LIMIT = 10000;
+const MORTALITY_SWING_PERCENT = 50;
+
+/** 振幅 > 0 では、人物ごとに最初の評価で1回だけ限度を決めて保存する。振幅 0 は乱数を引かない。 */
+function mortalityLimit(ctx: Context, pid: string): number {
+  const stored = ctx.state.persons[pid].mortality_limit;
+  if (stored !== undefined) return stored;
+  if (!ctx.amplitude) return MORTALITY_LIMIT;
+  const [roll] = ctx.rng.roll('mortality', pid);
+  // この振幅で出目 ±1 でも振れ幅の上下限に届く。先に丸めて積が安全整数を超えないようにする。
+  const amplitude = Math.min(ctx.amplitude, MORTALITY_SWING_PERCENT * 1000);
+  const swing = Math.min(MORTALITY_SWING_PERCENT,
+    Math.max(-MORTALITY_SWING_PERCENT, floorDiv((roll - 500) * amplitude, 1000)));
+  const limit = floorDiv(MORTALITY_LIMIT * (100 + swing), 100);
+  ctx.set(null, 'persons', pid, 'mortality_limit', limit);
+  return limit;
+}
+
+/**
+ * 生年のある生存者の積算を進め、限度に達した人物を病死させる。積算そのものは出来事にしない。
+ * read: persons / write: persons.{mortality_load,mortality_limit,alive,died_month,death_incident_id}
+ */
+export function advanceMortality(ctx: Context): void {
+  for (const pid of sortedKeys(ctx.state.persons)) {
+    const p = ctx.state.persons[pid];
+    const born = p.birth_month ?? null;
+    if (!p.alive || born === null) continue;
+    const age = ctx.month_index - born;
+    const load = safeInt((p.mortality_load ?? 0)
+      + MORTALITY_INCREMENTS[p.health ?? 'normal'][age < 480 ? 0 : age < 720 ? 1 : 2]);
+    const limit = mortalityLimit(ctx, pid);
+    ctx.set(null, 'persons', pid, 'mortality_load', load);
+    if (load >= limit) killPerson(ctx, pid, null, 'illness');
+  }
 }
 
 // ---------------------------------------------------------------- Stage 4
@@ -504,6 +550,13 @@ function incOrder(incId: unknown): [number, number] | null {
   return isInt(parts[1]) && isInt(parts[2]) ? [Number(parts[1]), Number(parts[2])] : null;
 }
 
+/** 当主が交代した月と原因は、従属勢力の自立と忠誠の勾配が読む。寵愛は当主個人のものなので消える。 */
+export function markHeadChange(ctx: Context, diffs: StateDiff[], fid: string, incidentId: string): void {
+  ctx.set(diffs, 'factions', fid, 'head_changed_month', ctx.month_index);
+  ctx.set(diffs, 'factions', fid, 'head_change_incident_id', incidentId);
+  ctx.set(diffs, 'factions', fid, 'favored_heir', null);
+}
+
 /** 対象勢力を 4 段階（判定 → 継承・摂政 → 断絶1段 → 断絶2段）で一括処理する。 */
 function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMonth?: Map<string, string>): void {
   const state = ctx.state;
@@ -534,12 +587,6 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
     }
   }
 
-  // 当主が交代した月と原因は、従属勢力の自立の判断が読む
-  const markHeadChange = (diffs: StateDiff[], fid: string, incidentId: string) => {
-    ctx.set(diffs, 'factions', fid, 'head_changed_month', ctx.month_index);
-    ctx.set(diffs, 'factions', fid, 'head_change_incident_id', incidentId);
-  };
-
   // 2. 継承と摂政を fid 順に反映
   const extinctFids: string[] = [];
   for (const fid of fids) {
@@ -565,7 +612,7 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
       ctx.set(diffs, 'factions', fid, 'status', 'active');
       ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
       ctx.set(diffs, 'persons', successor!, 'role', 'head');
-      markHeadChange(diffs, fid, record.incident_id);
+      markHeadChange(ctx, diffs, fid, record.incident_id);
     } else if (action === 'regency_unknown' || action === 'regency_pending_birth') {
       const unknown = action === 'regency_unknown';
       const record = ctx.emit(unknown ? 'succession_unknown' : 'succession_pending_birth', {
@@ -578,7 +625,7 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
       ctx.set(diffs, 'factions', fid, 'status', 'regency');
       ctx.set(diffs, 'factions', fid, 'regency_incident_id', record.incident_id);
       // 摂政が続く間の再判定（stay_regency）は交代に数えない
-      markHeadChange(diffs, fid, record.incident_id);
+      markHeadChange(ctx, diffs, fid, record.incident_id);
     } else if (action === 'extinct') {
       extinctFids.push(fid);
     }
@@ -626,6 +673,7 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
     ctx.set(diffs, 'factions', fid, 'extinct_month', ctx.month_index);
     ctx.set(diffs, 'factions', fid, 'extinct_incident_id', record.incident_id);
     ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
+    ctx.set(diffs, 'factions', fid, 'favored_heir', null);
 
     const abortCause = causeId || record.incident_id;
     for (const [cid, c] of activeCampaigns(state)) {
@@ -753,7 +801,7 @@ function transferControl(ctx: Context, cid: string, cause: string | null | undef
 // ---------------------------------------------------------------- Stage 5
 
 /**
- * 5a 従属勢力の自立 → 5b 同盟 → 5c 離反 → 5d 調略 → 5e 浸透 → 5f 侵攻の順に解決する。
+ * 謀反 → 5a 従属勢力の自立 → 5b 同盟 → 5c 離反 → 5d 調略 → 5e 浸透 → 5f 侵攻の順に解決する。
  * read: intents（全種別の混在リスト）, 現在の状態
  * write: relations, persons.*, factions.*, lineage.memberships, infiltrations, regions.*,
  * campaigns.*
@@ -765,6 +813,7 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
   const intrigues: IntrigueIntent[] = [];
   const infiltrations: InfiltrationIntent[] = [];
   const independences: VassalIndependenceIntent[] = [];
+  const rebellions: RebellionIntent[] = [];
   for (const intent of intents) {
     switch (intent.kind) {
       case 'alliance': alliances.push(intent); break;
@@ -772,10 +821,13 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
       case 'intrigue': intrigues.push(intent); break;
       case 'infiltration': infiltrations.push(intent); break;
       case 'vassal_independence': independences.push(intent); break;
+      case 'rebellion': rebellions.push(intent); break;
       default: invasions.push(intent);
     }
   }
   const aggression = repertoire.hostilePairs(ctx.state, invasions, intrigues);
+  // 当主の座の争いを先に決め、代わった当主の下で当月の外交・出陣を再検証する
+  repertoire.resolveRebellions(ctx, rebellions);
   // 自立が同盟より先なのは、当月に自立した勢力にも外交の待機を効かせるため。
   // 家臣の離反より先なので、家臣の独立先は本拠を除いた残りから選び直される
   repertoire.resolveVassalIndependence(ctx, independences);
@@ -1186,8 +1238,17 @@ function resolveMarching(ctx: Context, cid: string): void {
       );
       if (reason !== null) fallen.push([pid!, reason]);
     }
+    const decided = battleOutcome !== 'stalemate';
+    const loyaltySides: [string, string[], boolean][] = !decided ? [] : [
+      [attacker, membersOf(state, attacker), battleOutcome === 'attacker_victory'],
+      ...(defFaction === null ? [] : [
+        [defFaction, membersOf(state, defFaction), battleOutcome === 'defender_victory'] as [string, string[], boolean],
+      ]),
+    ];
     for (const [pid, reason] of fallen) killPerson(ctx, pid, battleId, reason);
     if (fallen.length) resolveDeathsAndSuccession(ctx);
+    // 継承の後なので、この戦で当主になった人物は増減を受けない
+    for (const [fid, members, won] of loyaltySides) applyBattleLoyalty(ctx, diffs, fid, members, won, battleId);
   }
 
   // 6. 戦略目的の判定（戦闘中の断絶による持ち主変化を反映するため holder を取り直す）
