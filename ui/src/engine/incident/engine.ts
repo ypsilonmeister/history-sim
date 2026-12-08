@@ -41,6 +41,12 @@ export class IncidentConfig {
       DEFEAT_EXHAUSTION_GAIN: 20,
       BATTLE_DEVASTATION: 10,
       DECISIVE_LOSS_PERCENT: 40,
+      // 侵攻判断の当主能力の重み（百分率）、合戦の優勢比（110 = 1.1倍）、大敗時の指揮官戦死係数
+      LEADER_WEIGHT_AMBITION: 40,
+      LEADER_WEIGHT_LEADERSHIP: 30,
+      LEADER_WEIGHT_INTELLECT: 30,
+      BATTLE_DECISIVE_RATIO_PERCENT: 110,
+      CASUALTY_AMP_MULTIPLIER: 2,
       // これ未満の守備隊には指名の指揮官を付けない（ごく少数の全滅で当主が死なないように）
       MIN_NAMED_DEFENDER_TROOPS: 50,
       MAX_RESIDUAL_GARRISON_FOR_OCCUPATION: 100,
