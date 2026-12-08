@@ -94,6 +94,7 @@ export const FIELD_LABELS: Record<string, string> = {
   dispersed_supply: '失った兵糧',
   overlord: '宗主', home_region: '本拠', head_changed_month: '当主交代の月',
   head_change_incident_id: '当主交代の記録', independent_since_month: '自立の月',
+  mortality_load: '病の積算', mortality_limit: '寿命の限度',
 };
 
 /** 作戦・浸透の ID（cmp-月-勢力-地域）。独立勢力を含むときだけ読み替える。 */

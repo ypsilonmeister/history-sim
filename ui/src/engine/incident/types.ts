@@ -12,6 +12,10 @@ export interface Person {
   died_month?: number | null;
   death_incident_id?: string | null;
   subverted_by?: string | null;
+  /** 健康区分（無ければ normal）、自然死の積算と、振幅 > 0 で人物ごとに決める限度。 */
+  health?: 'robust' | 'normal' | 'frail';
+  mortality_load?: number;
+  mortality_limit?: number;
 }
 
 export interface Faction {

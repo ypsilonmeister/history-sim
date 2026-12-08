@@ -238,7 +238,7 @@ describe('割り当て', () => {
 });
 
 describe('ゲートとフィット', () => {
-  it('現状の無介入は桶狭間・自立・今川の撤退・三河の戦い・和睦が成立する', () => {
+  it('現状の無介入は桶狭間・自立・今川の撤退・三河の戦い・義龍の死・和睦が成立する', () => {
     const report = evaluateFourAxes(WORLD, REFERENCE, { seeds: [0], amplitudes: [0] });
     const { trace, amplitude_zero_exact_gate: gate } = report.generation;
     expect(gate.passed).toBe(true);
@@ -246,7 +246,7 @@ describe('ゲートとフィット', () => {
     expect(trace.denominator).toBe(9);
     expect(trace.amplitude_zero.passed).toBe(false);
     expect(Object.entries(trace.amplitude_zero.targets).filter(([, t]) => t.passed).map(([id]) => id))
-      .toStrictEqual([OKE, OKAZAKI, WITHDRAWAL, 'evt-1560-motoyasu-mikawa', PEACE]);
+      .toStrictEqual([OKE, OKAZAKI, WITHDRAWAL, 'evt-1560-motoyasu-mikawa', DEATH, PEACE]);
     expect(trace.by_amplitude['0'][OKE])
       .toStrictEqual({ runs: 1, exact_rate: 1, partial_or_better_rate: 1, equivalent_rate: null });
     expect(trace.by_amplitude['0'][PEACE].partial_or_better_rate).toBe(1);
@@ -283,7 +283,7 @@ describe('ダイジェストと表示', () => {
   it('in_digest を立てた partial 目標だけを見て、割り当てがあれば逸脱にしない', () => {
     // 無介入の逸脱は目標に無い合戦だけ（目標に割り当てた自立・和睦は出ない）
     const base = titles(baseline, TARGETS);
-    expect(base).toHaveLength(9);
+    expect(base).toHaveLength(8);
     expect(base.filter((t) => !t.startsWith('史実にない大事件') || !t.includes('の合戦'))).toStrictEqual([]);
     const shown = structuredClone(TARGETS);
     shown.targets.find((t) => t.event_id === MORIBE)!.in_digest = true;

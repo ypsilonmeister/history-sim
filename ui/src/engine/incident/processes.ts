@@ -433,6 +433,48 @@ export function killPerson(ctx: Context, pid: string, cause: string | null, reas
   ctx.pending_deaths.push([pid, record.incident_id, record]);
 }
 
+// ---------------------------------------------------------------- 自然死
+
+/** 月ごとの積算量 [40歳未満, 40〜59歳, 60歳以上]。frail は24か月で限度に達する。 */
+const MORTALITY_INCREMENTS: Record<string, readonly [number, number, number]> = {
+  robust: [10, 20, 50],
+  normal: [20, 40, 100],
+  frail: [420, 420, 420],
+};
+const MORTALITY_LIMIT = 10000;
+const MORTALITY_SWING_PERCENT = 50;
+
+/** 振幅 > 0 では、人物ごとに最初の評価で1回だけ限度を決めて保存する。振幅 0 は乱数を引かない。 */
+function mortalityLimit(ctx: Context, pid: string): number {
+  const stored = ctx.state.persons[pid].mortality_limit;
+  if (stored !== undefined) return stored;
+  if (!ctx.amplitude) return MORTALITY_LIMIT;
+  const [roll] = ctx.rng.roll('mortality', pid);
+  const swing = Math.min(MORTALITY_SWING_PERCENT,
+    Math.max(-MORTALITY_SWING_PERCENT, floorDiv(safeInt((roll - 500) * ctx.amplitude), 1000)));
+  const limit = floorDiv(MORTALITY_LIMIT * (100 + swing), 100);
+  ctx.set(null, 'persons', pid, 'mortality_limit', limit);
+  return limit;
+}
+
+/**
+ * 生年のある生存者の積算を進め、限度に達した人物を病死させる。積算そのものは出来事にしない。
+ * read: persons / write: persons.{mortality_load,mortality_limit,alive,died_month,death_incident_id}
+ */
+export function advanceMortality(ctx: Context): void {
+  for (const pid of sortedKeys(ctx.state.persons)) {
+    const p = ctx.state.persons[pid];
+    const born = p.birth_month ?? null;
+    if (!p.alive || born === null) continue;
+    const age = ctx.month_index - born;
+    const load = safeInt((p.mortality_load ?? 0)
+      + MORTALITY_INCREMENTS[p.health ?? 'normal'][age < 480 ? 0 : age < 720 ? 1 : 2]);
+    const limit = mortalityLimit(ctx, pid);
+    ctx.set(null, 'persons', pid, 'mortality_load', load);
+    if (load >= limit) killPerson(ctx, pid, null, 'illness');
+  }
+}
+
 // ---------------------------------------------------------------- Stage 4
 
 /**

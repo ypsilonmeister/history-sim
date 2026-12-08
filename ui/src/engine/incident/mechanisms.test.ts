@@ -357,3 +357,88 @@ describe('自立後の外交の待機', () => {
     expect(engine.state.factions.fac_ind_rebel.independent_since_month).toBeUndefined();
   });
 });
+
+// ---------------------------------------------------------------- 自然死
+
+describe('自然死', () => {
+  /** 生年のある当主と後継。head_a の月齢は months。 */
+  const aging = (months: number, health?: 'robust' | 'normal' | 'frail'): State => {
+    const state = twoSides();
+    state.relations = [];
+    state.factions.a = { ...state.factions.a, heir_status: 'known', heirs: ['heir_a'] };
+    state.persons.head_a = { ...person('a'), birth_month: START - months, ...(health ? { health } : {}) };
+    state.persons.heir_a = { ...person('a'), role: 'retainer' };
+    return state;
+  };
+
+  it('frail は24か月目に病死して継承が起き、生年の無い人物には積算が付かない', () => {
+    const engine = play(aging(360, 'frail'), 24, []);
+    const [death] = ofKind(engine, 'person_died');
+    expect(death).toMatchObject({ month_index: START + 23, roles: { person: 'head_a' }, outcome: { reason: 'illness' } });
+    expect(ofKind(engine, 'succession')[0]).toMatchObject({ causal_links: [death.incident_id] });
+    expect(engine.state.factions.a.head).toBe('heir_a');
+    expect(engine.state.persons.head_a.mortality_load).toBe(24 * 420);
+    expect(engine.state.persons.head_b).not.toHaveProperty('mortality_load');
+    expect(engine.rngCounters).toStrictEqual({});
+    expect(incidentTitle(death, engine.state)).toBe('head_aの病死');
+  });
+
+  it('normal の若い人物は期間内に死なない', () => {
+    const engine = play(aging(360), 36, []);
+    expect(ofKind(engine, 'person_died')).toStrictEqual([]);
+    expect(engine.state.persons.head_a.mortality_load).toBe(36 * 20);
+  });
+
+  it.each([
+    ['robust', 479, 10], ['robust', 480, 20], ['robust', 719, 20], ['robust', 720, 50],
+    ['normal', 479, 20], ['normal', 480, 40], ['normal', 719, 40], ['normal', 720, 100],
+    ['frail', 479, 420], ['frail', 720, 420],
+  ] as const)('%s の月齢 %i の増分は %i', (health, months, expected) => {
+    expect(play(aging(months, health), 1, []).state.persons.head_a.mortality_load).toBe(expected);
+  });
+
+  it('振幅 1000 でも限度は 5000〜15000 に収まり、人物ごとに1回だけ決まる', () => {
+    const limits = new Set<number>();
+    for (let seed = 0; seed < 40; seed++) {
+      const engine = new IncidentEngine(aging(360), { worldSeed: seed, amplitude: 1000 });
+      engine.stepMonth(START);
+      const limit = engine.state.persons.head_a.mortality_limit!;
+      engine.stepMonth(START + 1);
+      expect(engine.state.persons.head_a.mortality_limit).toBe(limit);
+      expect(engine.rngCounters['mortality:head_a']).toBe(1);
+      limits.add(limit);
+    }
+    expect([Math.min(...limits), Math.max(...limits)]).toStrictEqual([5000, 15000]);
+  });
+
+  it('作戦中の死は作戦を中止して継承する', () => {
+    const state = aging(360, 'frail');
+    state.persons.head_a = { ...state.persons.head_a, mortality_load: 9999, active_campaign_id: 'c1' };
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 300, supply_carried: 100,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    const engine = play(state, 1, []);
+    expect(ofKind(engine, 'retreat')[0].outcome).toMatchObject({ objective_outcome: 'aborted_commander_died' });
+    expect(engine.state.factions.a.head).toBe('heir_a');
+  });
+
+  it('保存と再開で積算と限度が一致する', () => {
+    const run = (engine: IncidentEngine, from: number, to: number) => {
+      for (let m = from; m < to; m++) engine.stepMonth(m);
+      return engine;
+    };
+    const build = () => new IncidentEngine(aging(360, 'frail'), { worldSeed: 3, amplitude: 80 });
+    const whole = run(build(), START, START + 30);
+    const resumed = run(IncidentEngine.fromSnapshot(run(build(), START, START + 5).toSnapshot()), START + 5, START + 30);
+    expect(resumed.toSnapshot()).toStrictEqual(whole.toSnapshot());
+  });
+
+  it.each([
+    ['health', 'sick'], ['mortality_load', -1], ['mortality_load', 1.5], ['mortality_limit', 0],
+  ])('不正な %s = %s は拒否する', (field, value) => {
+    const state = aging(360);
+    (state.persons.head_a as unknown as Record<string, unknown>)[field] = value;
+    expect(() => new IncidentEngine(state)).toThrow(field);
+  });
+});

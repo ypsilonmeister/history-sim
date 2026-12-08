@@ -221,6 +221,7 @@ DESIGN.md 7章（v0.8）の規約に従い、1 資料につき 1 ID・単一の 
 | G-13 | 松平勢力（`matsudaira`）は `house-matsudaira` を持ち、後継第1候補を `matsudaira-nobuyasu`、`heir_status: "partial"`、`absorbers: []` とする | 継承資格・勢力設定 | S-O, S-R（E9 9-3） | `official_secondary` | `probable` | 信康を第1候補とする。他候補の網羅性は未調査のため `partial`、吸収先は史料裏付けなしのため空 |
 | G-14 | 織田勢力（`oda`）は `house-oda` を持ち、後継候補一覧は空・`heir_status: "partial"`・`absorbers: []` とする | 継承資格・勢力設定 | 台帳未記載 | `model` | `null` | 織田家の後継候補・吸収先は現台帳に裏付けがないため創作で埋めず、空一覧＋`partial` とする |
 | G-15 | 亀姫は永禄3年6月4日（`[1560, 6]`）に松平元康・築山殿の子（`house-matsudaira`、`heir_to: null`）として誕生予定であり、開始時（1560年5月）は未出生 | 出生予定 | S-R（E9 9-3） | `official_secondary` | `probable` | 新城市公式（`S-R`）により永禄3年6月4日（ユリウス暦1560年6月27日）誕生を確認。`window` は `[[1560, 6], [1560, 6]]`、能力値は調整値（史実ではない） |
+| G-16 | 統合用の世界（`data/integration/okehazama_world.json`）の斎藤義龍は健康区分 `frail` とする | 健康区分（モデルの初期条件） | S-D, S-E（パイロット E4） | `model` | `null` | 根拠は E4 の「永禄4年に33歳で病死（`probable`）」まで。持病があったことの史料的な裏付けは無く、死因は E4 で未確定。結果を知ったうえで置く初期条件で、死亡の時期の一致は保証しない（調整値。史実ではない） |
 
 ---
 

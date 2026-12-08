@@ -176,6 +176,7 @@ export class IncidentEngine {
 
     // 介入で死んだ当主・指揮官は直後の後始末で整合するため、この間は検査しない
     processes.applyInterventions(ctx, this.interventions);
+    processes.advanceMortality(ctx);
     processes.resolveDeathsAndSuccession(ctx);
     validateInvariants(this.state);
 

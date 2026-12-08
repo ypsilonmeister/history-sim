@@ -14,10 +14,10 @@ const MAY = 18725;
 const stat = (person_id: string, name: string, value: number, month_index = MAY): Intervention =>
   ({ month_index, kind: 'set_stat', person_id, stat: name, value });
 
-const SCENARIO_A = [stat('oda-nobunaga', 'leadership', 30)];
+const SCENARIO_A = [stat('oda-nobunaga', 'leadership', 0)];
 // 信長の統率を下げて義元を生かすと、不満を持つ氏真が独立する
 const INDEPENDENCE = [
-  ...SCENARIO_A, stat('imagawa-ujizane', 'loyalty', 0), stat('imagawa-ujizane', 'ambition', 100),
+  stat('oda-nobunaga', 'leadership', 30), stat('imagawa-ujizane', 'loyalty', 0), stat('imagawa-ujizane', 'ambition', 100),
 ];
 const run = (interventions: Intervention[] = []) => runWithNaming(WORLD, { interventions });
 const baseline = run();
@@ -43,7 +43,7 @@ describe('引き戻しの体感確認（§11-10）', () => {
   it('A: 小さな手入れ1回が即座に差分になり、最終支配まで届く', () => {
     const current = run(SCENARIO_A);
     expect(baseline.state.regions.owari.controller).toBe('oda');
-    expect(current.state.regions.owari.controller).toBe('saito');
+    expect(current.state.regions.owari.controller).toBe('imagawa');
     const diff = diffChronicles(baseline, current);
     const marks = highlightIncidents(current.chronicle, diff);
     const marked = current.chronicle.filter((i) => marks.has(i.incident_id));
@@ -96,7 +96,7 @@ describe('ダイジェスト・標本・比較', () => {
       .map((d) => `${d.detail} ${d.title.replace(/・(?:[^・]*勝利|引き分け)・損害.*$/, '）')}`)).toStrictEqual([
       ['1560-08', '尾張', '斎藤対織田'], ['1560-11', '尾張', '松平対織田'], ['1561-01', '尾張', '斎藤対織田'],
       ['1561-02', '駿河', '松平対今川'], ['1561-06', '駿河', '松平対今川'], ['1561-09', '尾張', '斎藤対織田'],
-      ['1562-02', '駿河', '松平対今川'], ['1562-05', '尾張', '斎藤対織田'], ['1562-10', '駿河', '松平対今川'],
+      ['1562-02', '駿河', '松平対今川'], ['1562-10', '駿河', '松平対今川'],
     ].map(([month, region, sides]) => `${month} 史実にない大事件: ${region}の合戦（${sides}）`));
 
     const current = run(SCENARIO_A);
@@ -117,13 +117,13 @@ describe('ダイジェスト・標本・比較', () => {
     const current = run(SCENARIO_A);
     const specimen = makeIncidentSpecimen(current, { worldSeed: 0, amplitude: 0, interventions: SCENARIO_A }, registry);
     expect(specimen.replay).toMatchObject({
-      worldId: 'okehazama_world', ruleVersion: 'e4-0.3', registryVersion: registry.registry_version,
+      worldId: 'okehazama_world', ruleVersion: 'e4-0.4', registryVersion: registry.registry_version,
       interventions: SCENARIO_A,
     });
     expect(specimen.namedEvents.some((e) => e.patternId === 'pat-1560-okehazama')).toBe(true);
     expect(specimen.unnamedMajorIncidents.some((i) => i.kind === 'control_changed')).toBe(true);
-    expect(specimen.interventionLogs[0].label).toContain('95 → 30');
-    expect(specimen.finalSummary.regionControllers.owari).toBe('saito');
+    expect(specimen.interventionLogs[0].label).toContain('95 → 0');
+    expect(specimen.finalSummary.regionControllers.owari).toBe('imagawa');
     expect(specimen.finalSummary.personStatuses['oda-nobunaga']).toBeDefined();
     expect(specimen.finalSummary.factionStatuses.saito.exists).toBe(true);
 

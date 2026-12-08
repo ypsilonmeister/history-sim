@@ -90,9 +90,10 @@ describe('4軸ゲート', () => {
   it('戦死率表は参照事実の ref を辿った窓で、4軸と同じ run から数える', () => {
     const [table] = deathTables(runs!, REFERENCE);
     expect(table).toMatchObject({ person: 'imagawa-yoshimoto', window: [18724, 18726], reasons: ['battle', 'wipeout'] });
+    // 継承は全勢力ぶん数える（run ごとに今川の戦死後と斎藤の病死後の2件）
     expect(table.rows[0]).toStrictEqual({
       amplitude: 0, scored_runs: 2, window_death_runs: 2, person_death_runs: 2, battle_deaths: 2,
-      succession: 2, succession_unknown: 0, faction_extinct: 0,
+      succession: 4, succession_unknown: 0, faction_extinct: 0,
     });
   });
 

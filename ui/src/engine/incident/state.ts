@@ -10,6 +10,7 @@ export const VALID_RELATION_KINDS: readonly string[] = ['war', 'alliance', 'subo
 export const INFILTRATION_PHASES: readonly string[] = ['active', 'completed', 'aborted', 'exposed'];
 export const NON_AGENT_ROLES: readonly string[] = ['head', 'de_facto_leader'];
 export const DEFAULT_LOYALTY = 80;
+export const HEALTH_KINDS: readonly string[] = ['robust', 'normal', 'frail'];
 
 const DISPLAY_KEYS: readonly string[] = ['name', 'tuning_note', 'provisional_note', 'comment'];
 
@@ -225,6 +226,12 @@ export function validateInvariants(state: State): void {
     require(loyalty >= 0 && loyalty <= 100, `persons.${pid} loyalty out of range`);
     const by = p.subverted_by ?? null;
     require(by === null || exists(by), `persons.${pid}.subverted_by is not an existing faction`);
+    require(p.health === undefined || HEALTH_KINDS.includes(p.health), `persons.${pid}.health is unknown`);
+    const load = p.mortality_load;
+    require(load === undefined || (Number.isSafeInteger(load) && load >= 0), `persons.${pid}.mortality_load is invalid`);
+    const limit = p.mortality_limit;
+    require(limit === undefined || (Number.isSafeInteger(limit) && limit >= 1),
+      `persons.${pid}.mortality_limit is invalid`);
   }
 
   const agents = new Set<string>();
