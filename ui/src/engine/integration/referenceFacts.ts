@@ -1,5 +1,7 @@
 /** 未命名の年代記・状態と参照データの比較（engine/integration/reference_facts.py の移植）。 */
-import type { Incident } from '../incident/index.ts';
+import type { Incident, Intervention } from '../incident/index.ts';
+import { req } from '../incident/pycompat.ts';
+import { pySum } from './pyformat.ts';
 import type { SeriesState } from './runner.ts';
 
 export interface ReferenceFact {
@@ -19,9 +21,40 @@ export interface SeriesItem {
   source_note: string;
 }
 
+export interface CounterfactualSpec {
+  seed: number;
+  amplitude: number;
+  immediate_month: number;
+  secondary_month: number;
+  interventions: Intervention[];
+}
+
 export interface Reference {
+  meta: { unverified_items?: string[] };
   reference_facts: ReferenceFact[];
   historical_series: SeriesItem[];
+  final_state: {
+    region_controllers?: Record<string, string | null>;
+    faction_heads?: Record<string, string | null>;
+    persons_alive?: Record<string, boolean>;
+  };
+  counterfactual_check: CounterfactualSpec;
+}
+
+// 目的関数に使ってよいのは状態の照合だけ（§11-12: 個別の出来事を直接の報酬にしない）
+const STATE_CHECKS = ['region_controller', 'faction_head'];
+const EVENT_CHECKS = ['battle_in_region', 'person_alive'];
+
+export function validateReference(reference: Reference): Reference {
+  for (const item of reference.historical_series) {
+    const kind = item.check_type;
+    if (![...STATE_CHECKS, ...EVENT_CHECKS].includes(kind)) throw new Error(`${item.id}: unknown check_type ${kind}`);
+    if (item.scored_in_fitting && !STATE_CHECKS.includes(kind)) {
+      throw new Error(`${item.id}: ${kind} must not be scored in fitting`);
+    }
+    if ('weight' in item) throw new Error(`${item.id}: per-item weight is not allowed`);
+  }
+  return reference;
 }
 
 function battles(chronicle: Incident[], params: Record<string, any>): Incident[] {
@@ -86,4 +119,42 @@ export function checkpointScores(
     }
   }
   return scores;
+}
+
+/** 状態チェックだけの均等平均。 */
+export function seriesAlignment(
+  chronicle: Incident[], seriesStates: Record<number, SeriesState>, reference: Reference,
+): number {
+  const scores = checkpointScores(chronicle, seriesStates, reference);
+  const used = reference.historical_series
+    .filter((i) => i.scored_in_fitting && STATE_CHECKS.includes(i.check_type) && Object.hasOwn(scores, i.id))
+    .map((i) => scores[i.id]);
+  return used.length ? pySum(used) / used.length : 0;
+}
+
+export interface FinalAlignment {
+  score: number;
+  region_controllers_rate: number | null;
+  faction_heads_rate: number | null;
+  persons_alive_rate: number | null;
+}
+
+export const FINAL_RATES = ['region_controllers_rate', 'faction_heads_rate', 'persons_alive_rate'] as const;
+
+/** 期末状態の一致率（全項目の均等平均）と 3 内訳。 */
+export function finalStateAlignment(state: SeriesState, reference: Reference): FinalAlignment {
+  const final = reference.final_state;
+  const groups = [
+    Object.entries(final.region_controllers ?? {}).map(([r, v]) => req(state.regions, r).controller === v),
+    Object.entries(final.faction_heads ?? {}).map(([f, v]) => req(state.factions, f).head === v),
+    Object.entries(final.persons_alive ?? {}).map(([p, v]) =>
+      Object.hasOwn(state.persons, p) && state.persons[p].alive === v),
+  ];
+  const rate = (items: boolean[]) => (items.length ? pySum(items) / items.length : null);
+  return {
+    score: rate(groups.flat()) ?? 0,
+    region_controllers_rate: rate(groups[0]),
+    faction_heads_rate: rate(groups[1]),
+    persons_alive_rate: rate(groups[2]),
+  };
 }

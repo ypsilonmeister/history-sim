@@ -1,0 +1,193 @@
+/**
+ * 固有名・年に依存した特別扱いがないことを調べる対照変換（DESIGN.md §11-6、T12）。
+ * 匿名化は元 ID の辞書順を保つ全単射にする（同点処理が ID 順のため）。
+ */
+import type { Intervention, State } from '../incident/index.ts';
+import { compareStr, req } from '../incident/pycompat.ts';
+
+const DISPLAY_KEYS = ['name', 'tuning_note', 'provisional_note', 'comment'];
+const PREFIXES = { factions: 'fac', persons: 'per', regions: 'reg', houses: 'hou' } as const;
+const KINDS = ['factions', 'persons', 'regions', 'houses'] as const;
+
+type Kind = (typeof KINDS)[number] | 'campaigns';
+export type IdMaps = Record<Kind, Record<string, string>>;
+type Rec = Record<string, any>;
+
+const isDict = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+export function stripDisplay<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(stripDisplay) as T;
+  if (!isDict(value)) return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([k]) => !DISPLAY_KEYS.includes(k)).map(([k, v]) => [k, stripDisplay(v)])) as T;
+}
+
+function houses(world: Rec): Set<string> {
+  const lineage = world.lineage || {};
+  const found = [
+    ...Object.values<Rec>(world.factions).map((f) => f.house),
+    ...(lineage.memberships ?? []).map((m: Rec) => m.house),
+    ...Object.values<Rec>(world.births || {}).map((b) => b.house),
+  ];
+  return new Set(found.filter((h) => h !== null && h !== undefined));
+}
+
+/** 事前配置の作戦 ID。実行時の形式なら写像後の ID で組み直し、それ以外も順序を保つ。 */
+function campaignIds(world: Rec, maps: Omit<IdMaps, 'campaigns'>): Record<string, string> {
+  const renamed: Record<string, string> = {};
+  Object.keys(world.campaigns || {}).sort(compareStr).forEach((cid, i) => {
+    const c = world.campaigns[cid];
+    if (cid === `cmp-${c.launch_month ?? 'None'}-${c.attacker}-${c.target}`) {
+      renamed[cid] = `cmp-${c.launch_month}-${req(maps.factions, c.attacker)}-${req(maps.regions, c.target)}`;
+    } else {
+      // 実行時に生成される "cmp-" 形式との前後関係を保つ接頭辞を選ぶ
+      const sep = compareStr(cid, 'cmp-') < 0 ? '+' : cid.startsWith('cmp-') ? '-0000-' : '~';
+      renamed[cid] = `cmp${sep}${String(i + 1).padStart(4, '0')}`;
+    }
+  });
+  return renamed;
+}
+
+/** 匿名化した世界・{種類: {元ID: 新ID}}・変換した介入を返す。入力は変更しない。 */
+export function anonymizedWorld(world: State, interventions: Intervention[] = []) {
+  const source = world as unknown as Rec;
+  const out: Rec = stripDisplay(structuredClone(source));
+  const ids = {
+    factions: new Set(Object.keys(source.factions)),
+    persons: new Set([...Object.keys(source.persons), ...Object.keys(source.births || {})]),
+    regions: new Set(Object.keys(source.regions)),
+    houses: houses(source),
+  };
+  const base = Object.fromEntries(KINDS.map((kind) => [kind, Object.fromEntries(
+    [...ids[kind]].sort(compareStr).map((old, i) => [old, `${PREFIXES[kind]}_${String(i + 1).padStart(4, '0')}`]),
+  )])) as Omit<IdMaps, 'campaigns'>;
+  const maps: IdMaps = { ...base, campaigns: campaignIds(source, base) };
+
+  const sub = (kind: Kind, value: string | null) => (value === null ? null : req(maps[kind], value));
+  const fields = (record: Rec, kind: Kind, ...keys: string[]) => {
+    for (const key of keys) if (key in record) record[key] = sub(kind, record[key]);
+  };
+  const rekey = (kind: Kind, table: Rec): Rec =>
+    Object.fromEntries(Object.entries(table).map(([k, v]) => [req(maps[kind], k), v]));
+
+  out.meta = { anonymized: true };
+  for (const f of Object.values<Rec>(out.factions)) {
+    fields(f, 'persons', 'head');
+    fields(f, 'houses', 'house');
+    if ('heirs' in f) f.heirs = f.heirs.map((v: string) => sub('persons', v));
+    if ('absorbers' in f) f.absorbers = f.absorbers.map((v: string) => sub('factions', v));
+  }
+  for (const p of Object.values<Rec>(out.persons)) {
+    fields(p, 'factions', 'faction');
+    fields(p, 'campaigns', 'active_campaign_id');
+  }
+  for (const r of Object.values<Rec>(out.regions)) {
+    r.neighbors = r.neighbors.map((n: string) => sub('regions', n));
+    fields(r, 'factions', 'controller', 'occupier');
+    fields(r, 'campaigns', 'occupying_campaign_id');
+  }
+  for (const rel of out.relations) rel.between = rel.between.map((f: string) => sub('factions', f));
+  for (const c of Object.values<Rec>(out.campaigns)) {
+    fields(c, 'factions', 'attacker');
+    fields(c, 'persons', 'commander');
+    fields(c, 'regions', 'origin', 'target');
+  }
+  const lineage = out.lineage || {};
+  for (const m of lineage.memberships ?? []) {
+    fields(m, 'persons', 'person');
+    fields(m, 'houses', 'house');
+  }
+  for (const u of lineage.unions ?? []) fields(u, 'persons', 'a', 'b');
+  if ('parentage' in lineage) {
+    for (const entry of Object.values<Rec>(lineage.parentage)) fields(entry, 'persons', 'father', 'mother');
+    lineage.parentage = rekey('persons', lineage.parentage);
+  }
+  if ('births' in out) {
+    for (const b of Object.values<Rec>(out.births)) {
+      fields(b, 'persons', 'father', 'mother');
+      fields(b, 'factions', 'heir_to');
+      fields(b, 'houses', 'house');
+    }
+    out.births = rekey('persons', out.births);
+  }
+  for (const kind of ['factions', 'persons', 'regions', 'campaigns'] as const) out[kind] = rekey(kind, out[kind]);
+
+  const converted = structuredClone(interventions) as unknown as Rec[];
+  for (const iv of converted) {
+    fields(iv, 'persons', 'person_id');
+    if ('target_id' in iv) fields(iv, `${iv.target_type}s` as Kind, 'target_id');
+  }
+  return { world: out as unknown as State, maps, interventions: converted as unknown as Intervention[] };
+}
+
+/** 匿名世界の出力（複合 ID や差分パスを含む）を元の ID へ戻す。 */
+export function restoreIds<T>(value: T, maps: IdMaps): T {
+  const inverse = new Map<string, string>();
+  for (const table of Object.values(maps)) for (const [old, renamed] of Object.entries(table)) inverse.set(renamed, old);
+  const ordered = [...inverse.keys()].sort((a, b) => b.length - a.length);
+  const pattern = new RegExp(ordered.map((k) => k.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')).join('|'), 'g');
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(walk);
+    if (isDict(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [walk(k), walk(x)]));
+    // 事前配置の作戦 ID は丸ごと一致で先に戻す
+    if (typeof v === 'string') return inverse.get(v) ?? v.replace(pattern, (m) => inverse.get(m)!);
+    return v;
+  };
+  return walk(value) as T;
+}
+
+const shift = (value: number | null, offset: number) => (value === null ? null : value + offset);
+
+/** 絶対月の欄をすべて平行移動する。occupation_months は期間なので動かさない。 */
+export function timeShiftedWorld(world: State, yearOffset = 100, interventions: Intervention[] = []) {
+  const out = structuredClone(world) as unknown as Rec;
+  const offset = yearOffset * 12;
+  for (const key of ['start', 'end']) out.period[key] = [out.period[key][0] + yearOffset, out.period[key][1]];
+  const lineage = out.lineage || {};
+  const targets: [Rec[], string[]][] = [
+    [Object.values(out.persons), ['birth_month', 'died_month']],
+    [lineage.memberships ?? [], ['from', 'to']],
+    [lineage.unions ?? [], ['from', 'to']],
+    [Object.values(out.factions), ['extinct_month']],
+    [Object.values(out.campaigns), ['launch_month']],
+  ];
+  for (const [records, keys] of targets) {
+    for (const record of records) {
+      for (const key of keys) if (key in record) record[key] = shift(record[key], offset);
+    }
+  }
+  for (const birth of Object.values<Rec>(out.births || {})) {
+    birth.window = birth.window.map((m: number | null) => shift(m, offset));
+  }
+  const converted = structuredClone(interventions);
+  for (const iv of converted) iv.month_index += offset;
+  return { world: out as unknown as State, interventions: converted };
+}
+
+const MONTH_KEYS = ['month_index', 'birth_month', 'died_month', 'extinct_month', 'launch_month', 'from', 'to'];
+
+/** 年号シフト世界の出力（年代記・状態）の絶対月を元へ戻す。 */
+export function restoreMonths<T>(value: T, yearOffset = 100): T {
+  const offset = -yearOffset * 12;
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(walk);
+    if (isDict(v)) {
+      const out: Rec = Object.fromEntries(Object.entries(v).map(([k, x]) => [walk(k), walk(x)]));
+      for (const key of MONTH_KEYS) if (Number.isInteger(out[key])) out[key] += offset;
+      if ('period' in out) {
+        out.period = Object.fromEntries(Object.entries<number[]>(out.period)
+          .map(([k, [y, m]]) => [k, [y - yearOffset, m]]));
+      }
+      if ('window' in out) out.window = out.window.map((m: number) => m + offset);
+      if (typeof out.path === 'string' && MONTH_KEYS.includes(out.path.split('.').at(-1)!)) {
+        for (const key of ['before', 'after']) out[key] = shift(req(out, key), offset);
+      }
+      return out;
+    }
+    if (typeof v === 'string') {
+      return v.replace(/(?<![\p{L}\p{N}_])(inc|cmp)-(\d+)-/gu, (_, p, n) => `${p}-${Number(n) + offset}-`);
+    }
+    return v;
+  };
+  return walk(value) as T;
+}

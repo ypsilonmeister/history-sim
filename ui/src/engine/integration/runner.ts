@@ -204,3 +204,25 @@ export function runWithNaming(initialState: State, options: RunOptions = {}): In
     last,
   };
 }
+
+/** run × pattern 単位の命名率。accepted のみを数え、contested は別に数える。 */
+export function namingRates(results: IntegrationResult[], patternIds: string[]) {
+  let exact = 0;
+  let partial = 0;
+  let contested = 0;
+  for (const result of results) {
+    for (const pid of patternIds) {
+      const matches = result.namingReport!.matches.filter((m) => m.pattern_id === pid);
+      const accepted = new Set(matches.filter((m) => m.resolution_state === 'accepted').map((m) => m.status));
+      if (accepted.has('exact')) exact += 1;
+      else if (accepted.has('partial')) partial += 1;
+      if (matches.some((m) => m.resolution_state === 'contested')) contested += 1;
+    }
+  }
+  const total = results.length * patternIds.length;
+  const rate = (n: number) => (total ? n / total : 0);
+  return {
+    exact_rate: rate(exact), partial_rate: rate(partial), contested_rate: rate(contested),
+    naming_rate_score: rate(exact + 0.5 * partial),
+  };
+}
