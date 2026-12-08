@@ -164,6 +164,11 @@ export function validateInvariants(state: State): void {
     for (const hid of f.heirs ?? []) {
       require(Object.hasOwn(persons, hid), `factions.${fid} heir ${hid} not in persons`);
     }
+    const overlord = f.overlord ?? null;
+    require(overlord === null || (overlord !== fid && exists(overlord)),
+      `factions.${fid}.overlord is not another existing faction`);
+    const home = f.home_region ?? null;
+    require(home === null || Object.hasOwn(regions, home), `factions.${fid}.home_region is not a region`);
     if (!req(f, 'exists')) {
       require(req(f, 'status') === 'extinct' && head === null, `factions.${fid} extinct but has status/head`);
     }

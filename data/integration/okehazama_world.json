@@ -1,7 +1,7 @@
 {
   "meta": {
     "artificial": true,
-    "provisional_note": "E2 統合確認用の仮値。資源・兵力・能力値は史実の推定値ではない。data/pilot/initial_state.json との差異: 今川の当主を義元（後継 氏真）とした（pilot は家督譲渡後の氏真が当主、義元は de_facto_leader）。地域は駿河・三河・尾張・美濃の4つに簡略化し、能力値は桶狭間の条件が起きるよう独自に置いた。"
+    "provisional_note": "E2 統合確認用の仮値。資源・兵力・能力値は史実の推定値ではない。data/pilot/initial_state.json との差異: 今川の当主を義元（後継 氏真）とした（pilot は家督譲渡後の氏真が当主、義元は de_facto_leader）。地域は駿河・三河・尾張・美濃の4つに簡略化し、能力値は桶狭間の条件が起きるよう独自に置いた（松平元康は pilot の値にそろえた）。地域の数値・隣接は従属勢力の自立（#38 S3）の追加前から変えていない。三河は西と東に分けていないので、東三河を指す計測目標（上之郷）は成立しない。"
   },
   "period": {
     "start": [
@@ -47,6 +47,8 @@
       "heir_status": "unknown",
       "heirs": [],
       "house": "matsudaira-house",
+      "overlord": "imagawa",
+      "home_region": "mikawa",
       "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0
@@ -137,12 +139,12 @@
       "role": "head",
       "active_campaign_id": null,
       "stats": {
-        "ambition": 60,
-        "leadership": 70,
-        "valor": 70,
-        "intellect": 75,
-        "politics": 50,
-        "loyalty": 70
+        "ambition": 80,
+        "leadership": 85,
+        "valor": 72,
+        "intellect": 88,
+        "politics": 90,
+        "loyalty": 85
       },
       "birth_month": 18517
     },

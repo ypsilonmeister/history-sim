@@ -47,12 +47,14 @@ describe('cutInsFor', () => {
     expect(cards[0].events).toContainEqual(expect.objectContaining({ id: 'd', note }));
   });
 
-  it('実データ: 無介入は完全一致1件、信長の統率30は部分一致と無名の大事件', () => {
+  it('実データ: 無介入は完全一致2件と部分一致1件、信長の統率30は部分一致と無名の大事件', () => {
     const all = (interventions: Intervention[]) => {
       const run = runWithNaming(WORLD, { interventions });
       return Array.from({ length: run.last - run.first + 1 }, (_, i) => cutInsFor(run, run.first + i)).flat();
     };
-    expect(all([]).map((c) => c.type)).toStrictEqual(['exact']);
+    expect(all([]).map((c) => c.type)).toStrictEqual([
+      'exact', 'exact', 'unnamed', 'unnamed', 'unnamed', 'partial', ...Array<string>(7).fill('unnamed'),
+    ]);
     const changed = all([{
       month_index: toIndex(WORLD.period.start), kind: 'set_stat', person_id: 'oda-nobunaga', stat: 'leadership', value: 30,
     }]);

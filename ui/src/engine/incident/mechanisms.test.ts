@@ -1,0 +1,359 @@
+/** 人工世界で、機構ごとの成立例と「条件を1つ外すと起きない例」を調べる（固有名・史実の年は使わない）。 */
+import { describe, expect, it } from 'vitest';
+import { incidentTitle, diffLabel } from '../integration/text';
+import { anonymizedWorld, restoreIds, restoreMonths, timeShiftedWorld } from '../integration/transforms';
+import { closeCampaign } from './forces';
+import {
+  IncidentConfig, IncidentEngine, validateInvariants, type Intervention, type Region, type State,
+} from './index';
+import * as processes from './processes';
+import * as repertoire from './repertoire';
+
+const region = (controller: string, neighbors: string[], extra: Partial<Region> = {}): Region => ({
+  controller, occupier: null, occupying_campaign_id: null, occupation_months: 0, neighbors, terrain: 'plain',
+  population: 4000, kokudaka: 1000, devastation: 0, garrison: 200, mobilizable_troops: 0, supply_stock: 50, ...extra,
+});
+
+const faction = (head: string) => ({
+  exists: true, status: 'active', head, heir_status: 'none', treasury_supply: 100, maintainable_troops: 0, exhaustion: 0,
+});
+
+const person = (fid: string) => ({
+  alive: true, faction: fid, role: 'head', active_campaign_id: null,
+  stats: { ambition: 50, leadership: 50, valor: 50, intellect: 50, politics: 50, loyalty: 80 },
+});
+
+function twoSides(overrides: Record<string, Partial<Region>> = {}): State {
+  return {
+    period: { start: [1, 1], end: [3, 12] },
+    factions: { a: faction('head_a'), b: faction('head_b') },
+    persons: { head_a: person('a'), head_b: person('b') },
+    regions: {
+      r1: region('a', ['r2'], { garrison: 600, ...overrides.r1 }),
+      r2: region('b', ['r1'], overrides.r2),
+    },
+    relations: [{ between: ['a', 'b'], kind: 'war' }],
+    campaigns: {},
+  };
+}
+
+const START = 12; // 1年1月
+
+describe('動員と復興', () => {
+  const mobilize = (state: State) => {
+    const engine = new IncidentEngine(state);
+    processes.mobilizeReserves(engine.ctx);
+    return engine.state.regions;
+  };
+
+  it('下限を超える守備隊を、月の上限まで出撃可能兵に移す', () => {
+    const regions = mobilize(twoSides());
+    expect([regions.r1.garrison, regions.r1.mobilizable_troops]).toStrictEqual([500, 100]);
+    // 下限（人口上限 400 の半分）以下は移さない
+    expect([regions.r2.garrison, regions.r2.mobilizable_troops]).toStrictEqual([200, 0]);
+  });
+
+  it('隣接する敵の投入可能兵が守備隊以上なら移さない。敵でなければ下限は人口上限の半分', () => {
+    const threatened = twoSides({ r2: { mobilizable_troops: 800 } });
+    expect(mobilize(threatened).r1.garrison).toBe(600);
+    expect(mobilize({ ...threatened, relations: [] }).r1.garrison).toBe(500);
+  });
+
+  it('地域の並び順を変えても同じ（隣接地域は移す前の値を読む）', () => {
+    const state = twoSides({ r1: { mobilizable_troops: 300 }, r2: { garrison: 400, mobilizable_troops: 300 } });
+    const reversed = { ...state, regions: Object.fromEntries(Object.entries(state.regions).reverse()) };
+    expect(mobilize(reversed)).toStrictEqual(mobilize(state));
+    expect([mobilize(state).r1.garrison, mobilize(state).r2.garrison]).toStrictEqual([500, 300]);
+  });
+
+  it('作戦の目標地域は戦禍が回復しない', () => {
+    const state = twoSides({ r1: { devastation: 20 }, r2: { devastation: 20 } });
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 300, supply_carried: 100,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    state.persons.head_a = { ...person('a'), active_campaign_id: 'c1' };
+    const engine = new IncidentEngine(state, { config: new IncidentConfig() });
+    engine.ctx.month_index = START;
+    processes.advanceEconomyAndSupply(engine.ctx);
+    expect([engine.state.regions.r1.devastation, engine.state.regions.r2.devastation]).toStrictEqual([19, 20]);
+  });
+});
+
+// ---------------------------------------------------------------- 従属勢力の自立
+
+/** 宗主 lord（当主 head_l、後継 heir_l）と、本拠 home を宣言した従属勢力 v。 */
+function vassalWorld(): State {
+  const vassal = (name: string) => ({ ...faction(`head_${name}`), overlord: 'lord', home_region: 'home' });
+  const ambitious = (fid: string) => ({ ...person(fid), stats: { ...person(fid).stats, ambition: 80 } });
+  return {
+    period: { start: [1, 1], end: [3, 12] },
+    factions: {
+      lord: { ...faction('head_l'), heir_status: 'known', heirs: ['heir_l'] },
+      v: vassal('v'),
+    },
+    persons: { head_l: person('lord'), heir_l: { ...person('lord'), role: 'retainer' }, head_v: ambitious('v') },
+    regions: {
+      capital: region('lord', ['home'], { kokudaka: 3000 }),
+      home: region('lord', ['capital'], { garrison: 301, mobilizable_troops: 100 }),
+      seat: region('v', []),
+    },
+    relations: [{ between: ['lord', 'v'], kind: 'subordinate' }],
+    campaigns: {},
+    lineage: { parentage: { heir_l: { father: 'head_l', mother: null } }, memberships: [], unions: [] },
+  };
+}
+
+const kill = (person_id: string, month_index = START): Intervention => ({ month_index, kind: 'kill_person', person_id });
+
+const play = (state: State, months: number, interventions: Intervention[] = [kill('head_l')]) => {
+  const engine = new IncidentEngine(state, { interventions });
+  for (let m = START; m < START + months; m++) engine.stepMonth(m);
+  return engine;
+};
+
+const ofKind = (engine: IncidentEngine, kind: string) => engine.chronicle.filter((i) => i.kind === kind);
+
+describe('従属勢力の自立', () => {
+  it('宗主の代替わりの翌月に、本拠を持って1回だけ自立する', () => {
+    const engine = play(vassalWorld(), 8);
+    const [record, ...rest] = ofKind(engine, 'vassal_independence');
+    expect(rest).toStrictEqual([]);
+    expect(record).toMatchObject({
+      month_index: START + 1, region_id: 'home', roles: { faction: 'v', overlord: 'lord', person: 'head_v' },
+      causal_links: [ofKind(engine, 'succession')[0].incident_id], outcome: { controller: 'v' },
+    });
+    expect(engine.state.regions.home.controller).toBe('v');
+    expect(engine.state.factions.v).toMatchObject({ overlord: null, independent_since_month: START + 1 });
+    expect(engine.state.relations).toStrictEqual([{ between: ['lord', 'v'], kind: 'hostile' }]);
+    expect(incidentTitle(record, engine.state)).toBe('vの自立（lordから・home）');
+    expect(record.state_diffs.map((d) => diffLabel(d, engine.state)).join())
+      .not.toMatch(/overlord|independent_since_month|undefined/);
+  });
+
+  it('兵は残す守備隊と隣の宗主領に分かれ、合計は変わらない', () => {
+    const engine = new IncidentEngine(vassalWorld());
+    engine.ctx.month_index = START;
+    engine.ctx.set(null, 'factions', 'lord', 'head_changed_month', START);
+    const total = () => Object.values(engine.state.regions)
+      .reduce((sum, r) => sum + r.garrison + r.mobilizable_troops, 0);
+    const before = total();
+    repertoire.resolveVassalIndependence(engine.ctx, [{
+      kind: 'vassal_independence', faction_id: 'v', overlord_id: 'lord', deciding_head_id: 'head_v', priority_score: 80,
+    }]);
+    validateInvariants(engine.state);
+    expect(total()).toBe(before);
+    expect(engine.state.regions.home).toMatchObject({ controller: 'v', garrison: 150, mobilizable_troops: 0 });
+    expect(engine.state.regions.capital).toMatchObject({ garrison: 351, mobilizable_troops: 100 });
+  });
+
+  it.each([
+    ['宗主の交代がない', (_s: State) => {}, [] as Intervention[]],
+    ['野望が足りない', (s: State) => { s.persons.head_v.stats.ambition = 69; }, [kill('head_l')]],
+    ['本拠が占領中', (s: State) => {
+      s.factions.x = faction('head_x');
+      s.persons.head_x = person('x');
+      s.regions.home = { ...s.regions.home, occupier: 'x', occupying_campaign_id: 'c1', occupation_months: 1 };
+      s.campaigns.c1 = {
+        attacker: 'x', commander: 'head_x', origin: 'home', target: 'home', troops_active: 500, supply_carried: 999,
+        supply_line_ok: true, phase: 'occupying', contested: false, objective_outcome: 'occupied', launch_month: START,
+      };
+      s.persons.head_x.active_campaign_id = 'c1';
+    }, [kill('head_l')]],
+  ])('%sと起きない', (_name, change, interventions) => {
+    const state = vassalWorld();
+    change(state);
+    expect(ofKind(play(state, 2, interventions), 'vassal_independence')).toStrictEqual([]);
+  });
+
+  it('宗主の交代から12か月を超えると起きない', () => {
+    const late = (age: number) => {
+      const state = vassalWorld();
+      state.factions.lord.head_changed_month = START - age;
+      return ofKind(play(state, 1, []), 'vassal_independence').length;
+    };
+    expect([late(12), late(13)]).toStrictEqual([1, 0]);
+  });
+
+  it('判断した当主が同じ月に交代したら見送る', () => {
+    const state = vassalWorld();
+    state.factions.v = { ...state.factions.v, heir_status: 'known', heirs: ['heir_v'] };
+    state.persons.heir_v = { ...person('v'), role: 'retainer' };
+    state.lineage!.parentage!.heir_v = { father: 'head_v', mother: null };
+    const engine = play(state, 2, [kill('head_l'), kill('head_v', START + 1)]);
+    expect(ofKind(engine, 'vassal_independence')).toStrictEqual([]);
+    const [rejected] = ofKind(engine, 'intent_rejected');
+    expect(rejected).toMatchObject({ region_id: 'home', outcome: { kind: 'vassal_independence', reason: 'head_changed' } });
+    expect(incidentTitle(rejected, engine.state)).toBe('vの自立見送り（home）');
+  });
+
+  it('同じ本拠の従属勢力が2つなら ID の小さい方だけが自立する', () => {
+    const state = vassalWorld();
+    state.factions.u = { ...state.factions.v, head: 'head_u' };
+    state.persons.head_u = { ...state.persons.head_v, faction: 'u', stats: { ...state.persons.head_v.stats, ambition: 75 } };
+    state.relations.push({ between: ['lord', 'u'], kind: 'subordinate' });
+    const engine = play(state, 2);
+    expect(ofKind(engine, 'vassal_independence').map((i) => i.roles.faction)).toStrictEqual(['u']);
+    expect(ofKind(engine, 'intent_rejected')[0])
+      .toMatchObject({ roles: { faction: 'v' }, outcome: { reason: 'home_unavailable' } });
+  });
+
+  it('家臣の独立と同じ月でも、独立先は本拠と重ならない', () => {
+    const state = vassalWorld();
+    state.regions.third = region('lord', ['capital'], { garrison: 100 });
+    state.regions.home.garrison = 900;
+    state.persons.rebel = { ...person('lord'), role: 'retainer', stats: { ...person('lord').stats, ambition: 100 } };
+    // 当月の手入れは翌月の判断に効くので、離反の意図は自立と同じ月に出る
+    const engine = play(state, 2,
+      [kill('head_l'), { month_index: START, kind: 'set_stat', person_id: 'rebel', stat: 'loyalty', value: 0 }]);
+    const month = engine.chronicle.filter((i) => i.month_index === START + 1);
+    expect(month.find((i) => i.kind === 'vassal_independence')!.region_id).toBe('home');
+    expect(engine.state.regions.home.controller).toBe('v');
+    expect(month.filter((i) => i.kind.startsWith('defection') || i.outcome.kind === 'defection')
+      .map((i) => i.region_id)).toStrictEqual(['third']);
+  });
+
+  it('従属側、続いて宗主が断絶しても違反がなく、従属先は解ける', () => {
+    const state = vassalWorld();
+    state.persons.head_v.stats.ambition = 10;
+    const vassalGone = play(state, 2, [kill('head_v')]);
+    expect(vassalGone.state.factions.v).toMatchObject({ exists: false, overlord: null });
+    const lordGone = play(state, 2, [kill('heir_l'), kill('head_l', START + 1)]);
+    expect(lordGone.state.factions.lord.exists).toBe(false);
+    expect(lordGone.state.factions.v.overlord).toBeNull();
+    const both = play(state, 3, [kill('head_v'), kill('heir_l'), kill('head_l', START + 1)]);
+    expect(Object.values(both.state.factions).map((f) => f.overlord ?? null)).toStrictEqual([null, null]);
+  });
+
+  it('保存と再開、匿名化と時間ずらしで同じ結果になる', () => {
+    const interventions = [kill('head_l')];
+    const whole = play(vassalWorld(), 10, interventions);
+    const resumed = IncidentEngine.fromSnapshot(play(vassalWorld(), 2, interventions).toSnapshot());
+    for (let m = START + 2; m < START + 10; m++) resumed.stepMonth(m);
+    expect(resumed.toSnapshot()).toStrictEqual(whole.toSnapshot());
+
+    const anon = anonymizedWorld(vassalWorld(), interventions);
+    const hidden = play(anon.world, 10, anon.interventions);
+    expect(restoreIds(hidden.chronicle, anon.maps)).toStrictEqual(whole.chronicle);
+
+    const shifted = timeShiftedWorld(vassalWorld(), 100, interventions);
+    const later = new IncidentEngine(shifted.world, { interventions: shifted.interventions });
+    for (let m = START + 1200; m < START + 1210; m++) later.stepMonth(m);
+    expect(restoreMonths(later.chronicle)).toStrictEqual(whole.chronicle);
+    expect(restoreMonths(later.state.factions)).toStrictEqual(whole.state.factions);
+  });
+});
+
+// ---------------------------------------------------------------- 出兵の歯止め
+
+describe('作戦終了の疲弊', () => {
+  it.each(['retreated', 'aborted', 'completed'])('%s のどれでも1回だけ加わる', (phase) => {
+    const state = twoSides();
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 300, supply_carried: 0,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    state.persons.head_a.active_campaign_id = 'c1';
+    const engine = new IncidentEngine(state);
+    closeCampaign(engine.ctx, [], 'c1', phase);
+    closeCampaign(engine.ctx, [], 'c1', phase);
+    expect(engine.state.factions.a.exhaustion).toBe(20);
+    expect(engine.state.factions.b.exhaustion).toBe(0);
+  });
+});
+
+// ---------------------------------------------------------------- 外交の待機
+
+describe('自立後の外交の待機', () => {
+  const SINCE = START;
+  /** 自立したての v と w に共通の強敵 e がいる。 */
+  const allies = (since: number | null): State => ({
+    period: { start: [1, 1], end: [3, 12] },
+    factions: {
+      e: faction('head_e'),
+      v: { ...faction('head_v'), independent_since_month: since },
+      w: faction('head_w'),
+    },
+    persons: Object.fromEntries(['e', 'v', 'w'].map((f) => [`head_${f}`,
+      { ...person(f), stats: { ...person(f).stats, politics: 90, ambition: 40 } }])),
+    regions: {
+      re: region('e', [], { garrison: 900 }), rv: region('v', []), rw: region('w', []),
+    },
+    relations: [{ between: ['e', 'v'], kind: 'war' }, { between: ['e', 'w'], kind: 'war' }],
+    campaigns: {},
+  });
+
+  const proposals = (month: number, since: number | null) =>
+    repertoire.evaluateIntents(allies(since), new IncidentConfig(), null as never, 0, month)
+      .filter((i) => i.kind === 'alliance').map((i) => i.proposer_id);
+
+  it('自立月 M に対し M+5 は打診せず、M+6 から打診する', () => {
+    expect(proposals(SINCE + 5, SINCE)).toStrictEqual(['w']);
+    expect(proposals(SINCE + 6, SINCE)).toStrictEqual(['v', 'w']);
+  });
+
+  it('受諾側が待機中なら乱数を使わず settling で断り、明ければ結ぶ', () => {
+    const respond = (month: number) => {
+      const engine = new IncidentEngine(allies(SINCE), { amplitude: 10 });
+      engine.ctx.month_index = month;
+      repertoire.resolveAlliances(engine.ctx, [{
+        kind: 'alliance', proposer_id: 'w', deciding_head_id: 'head_w', target_id: 'v', priority_score: 100,
+      }], new Set());
+      return [engine.chronicle[0], engine.rngCounters] as const;
+    };
+    const [early, counters] = respond(SINCE + 5);
+    expect(early).toMatchObject({ kind: 'alliance_rejected', outcome: { reason: 'settling', accept_score: null } });
+    expect(counters).toStrictEqual({});
+    expect(respond(SINCE + 6)[0].kind).toBe('alliance_formed');
+  });
+
+  it.each([
+    ['打診された側', 'w', 'v'],
+    ['打診した側', 'v', 'w'],
+  ])('自立が成立した月は、%sでも settling で断る', (_name, proposer, target) => {
+    const state = vassalWorld();
+    state.factions.w = faction('head_w');
+    state.persons.head_w = person('w');
+    state.regions.rw = region('w', []);
+    const engine = new IncidentEngine(state, { config: new IncidentConfig({ ALLIANCE_ACCEPT_THRESHOLD: -1000 }) });
+    engine.ctx.month_index = START;
+    engine.ctx.set(null, 'factions', 'lord', 'head_changed_month', START);
+    processes.resolveConflictsAndLaunch(engine.ctx, [
+      { kind: 'alliance', proposer_id: proposer, deciding_head_id: `head_${proposer}`, target_id: target,
+        priority_score: 100 },
+      { kind: 'vassal_independence', faction_id: 'v', overlord_id: 'lord', deciding_head_id: 'head_v',
+        priority_score: 80 },
+    ]);
+    expect(engine.chronicle.map((i) => [i.kind, i.outcome.reason ?? null]))
+      .toStrictEqual([['vassal_independence', null], ['alliance_rejected', 'settling']]);
+  });
+
+  it('自立する本拠を狙う出兵は、同じ月の宗主との同盟を妨げたままにする', () => {
+    const state = vassalWorld();
+    state.factions.w = faction('head_w');
+    state.persons.head_w = person('w');
+    state.regions.rw = region('w', ['home']);
+    const engine = new IncidentEngine(state, { config: new IncidentConfig({ ALLIANCE_ACCEPT_THRESHOLD: -1000 }) });
+    engine.ctx.month_index = START;
+    engine.ctx.set(null, 'factions', 'lord', 'head_changed_month', START);
+    processes.resolveConflictsAndLaunch(engine.ctx, [
+      { kind: 'alliance', proposer_id: 'w', deciding_head_id: 'head_w', target_id: 'lord', priority_score: 100 },
+      { kind: 'vassal_independence', faction_id: 'v', overlord_id: 'lord', deciding_head_id: 'head_v',
+        priority_score: 80 },
+      { attacker_id: 'w', deciding_head_id: 'head_w', commander_id: 'head_w', target_region: 'home',
+        origin_region: 'rw', troops_requested: 0, supply_requested: 0, priority_score: 1 },
+    ]);
+    expect(engine.chronicle.find((i) => i.kind === 'alliance_rejected')?.outcome.reason)
+      .toBe('conflicting_hostile_action');
+  });
+
+  it('家臣の独立でできた勢力は待機しない', () => {
+    const state = vassalWorld();
+    state.persons.rebel = {
+      ...person('lord'), role: 'retainer', stats: { ...person('lord').stats, ambition: 100, loyalty: 0 },
+    };
+    const engine = play(state, 1, []);
+    expect(engine.state.factions.fac_ind_rebel).toBeDefined();
+    expect(engine.state.factions.fac_ind_rebel.independent_since_month).toBeUndefined();
+  });
+});

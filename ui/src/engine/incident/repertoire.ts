@@ -13,7 +13,7 @@ import {
 } from './state.ts';
 import type {
   AllianceProposalIntent, ConfigValues, DefectionIntent, Faction, Incident, Infiltration, InfiltrationIntent,
-  IntrigueIntent, InvasionIntent, Membership, RepertoireIntent, RngTrace, State, StateDiff,
+  IntrigueIntent, InvasionIntent, Membership, RepertoireIntent, RngTrace, State, StateDiff, VassalIndependenceIntent,
 } from './types.ts';
 
 const ENEMY_KINDS: readonly (string | null)[] = ['war', 'hostile'];
@@ -186,15 +186,17 @@ export function advanceInfiltrationUpkeep(ctx: Context): void {
 // ---------------------------------------------------------------- Stage 2
 
 /** read: 月次の判断用スナップショット / write: なし。 */
-export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number): RepertoireIntent[] {
+export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
+  month: number): RepertoireIntent[] {
   const intents: RepertoireIntent[] = [];
   for (const fid of sortedKeys(snapshot.factions)) {
     if (!canAct(snapshot, fid)) continue;
     // 乱数の消費順は 同盟 → 調略 → 浸透
     for (const intent of [
-      proposeAlliance(snapshot, cfg, rng, amplitude, fid),
+      proposeAlliance(snapshot, cfg, rng, amplitude, fid, month),
       planIntrigue(snapshot, cfg, rng, amplitude, fid),
       planInfiltration(snapshot, cfg, rng, amplitude, fid),
+      planVassalIndependence(snapshot, cfg, fid, month),
     ]) {
       if (intent) intents.push(intent);
     }
@@ -243,8 +245,15 @@ function allianceScore(state: State, cfg: ConfigValues, a: string, b: string): n
 const best = <T extends (number | string)[]>(candidates: T[]): T | null =>
   (candidates.length ? [...candidates].sort(compareTuple)[0] : null);
 
-function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, a: string):
+/** 自立して間もない勢力は、まだ同盟を結ばない。 */
+function isSettling(state: State, cfg: ConfigValues, fid: string, month: number): boolean {
+  const since = req(state.factions, fid).independent_since_month ?? null;
+  return since !== null && month - since < cfg.DIPLOMACY_SETTLE_MONTHS;
+}
+
+function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, a: string, month: number):
   AllianceProposalIntent | null {
+  if (isSettling(state, cfg, a, month)) return null;
   const candidates: [number, string][] = [];
   for (const b of sortedKeys(state.factions)) {
     if (b === a || !canAct(state, b) || isFriendly(state, a, b) || relationKind(state, a, b) === 'war'
@@ -417,18 +426,66 @@ function planDefection(state: State, cfg: ConfigValues, pid: string): DefectionI
   return { ...base, mode: 'switch_faction', target_faction_id: target };
 }
 
-// ---------------------------------------------------------------- Stage 5a: 同盟
+type IndependenceProblem = 'head_changed' | 'overlord_unavailable' | 'home_unavailable';
+
+/** 従属勢力が当主 headId の判断で自立できない理由。できるなら null。 */
+function independenceProblem(state: State, cfg: ConfigValues, fid: string, overlord: string, headId: string,
+  month: number): IndependenceProblem | null {
+  const faction = req(state.factions, fid);
+  // 当主の交代・行動不能・野望の低下
+  if (!(canAct(state, fid) && faction.head === headId
+    && req(state.persons[headId].stats, 'ambition') >= cfg.INDEPENDENCE_MIN_AMBITION)) return 'head_changed';
+  const lord = req(state.factions, overlord);
+  const changed = lord.head_changed_month ?? null;
+  if (!(faction.overlord === overlord && lord.exists && relationKind(state, fid, overlord) === 'subordinate'
+    && changed !== null && month - changed <= cfg.SUCCESSION_UNSETTLED_MONTHS)) return 'overlord_unavailable';
+  const home = faction.home_region ?? null;
+  const r = home === null ? null : req(state.regions, home);
+  return r !== null && r.controller === overlord && r.occupier === null ? null : 'home_unavailable';
+}
+
+/** 宗主の代替わりが落ち着かないうちに、野望のある従属勢力が本拠を持って自立する。 */
+function planVassalIndependence(state: State, cfg: ConfigValues, fid: string, month: number):
+  VassalIndependenceIntent | null {
+  const faction = state.factions[fid];
+  const overlord = faction.overlord ?? null;
+  const head = faction.head!;
+  if (overlord === null || independenceProblem(state, cfg, fid, overlord, head, month)) return null;
+  return {
+    kind: 'vassal_independence', faction_id: fid, overlord_id: overlord, deciding_head_id: head,
+    priority_score: req(state.persons[head].stats, 'ambition'),
+  };
+}
+
+// ---------------------------------------------------------------- Stage 5b: 同盟
+
+/** 順序を無視した 2 者の組（Python の frozenset） */
+const setKey = (x: string | null, y: string | null) =>
+  JSON.stringify([...new Set([x, y])].map((v) => JSON.stringify(v)).sort(compareStr));
+
+/** 同月の敵対行動の組。支配・所属が変わる前（Stage 5 の冒頭）に集める。 */
+export function hostilePairs(state: State, invasions: InvasionIntent[], intrigues: IntrigueIntent[]): Set<string> {
+  const aggression = new Set<string>();
+  for (const i of invasions) {
+    const r = req(state.regions, i.target_region);
+    for (const f of [r.controller, r.occupier]) aggression.add(setKey(i.attacker_id, f));
+  }
+  for (const i of intrigues) {
+    const holder = i.target_kind === 'person'
+      ? req(req(state.persons, i.target_id), 'faction')
+      : req(req(state.regions, i.target_id), 'controller');
+    aggression.add(setKey(i.actor_id, holder));
+  }
+  return aggression;
+}
 
 /**
  * read: intents, factions, persons, regions, campaigns, relations
  * write: relations, campaigns（撤収）, infiltrations（中断）
  */
-export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent[], invasions: InvasionIntent[],
-  intrigues: IntrigueIntent[]): void {
+export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent[],
+  aggression: ReadonlySet<string>): void {
   const { state, config: cfg } = ctx;
-  // 順序を無視した 2 者の組（Python の frozenset）
-  const setKey = (x: string | null, y: string | null) =>
-    JSON.stringify([...new Set([x, y])].map((v) => JSON.stringify(v)).sort(compareStr));
   type Entry = { pair: [string, string]; list: AllianceProposalIntent[] };
   const pairs = new Map<string, Entry>();
   const stale = new Map<string, Entry>();
@@ -450,19 +507,6 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
     }
   }
 
-  // 同月の敵対行動。この段階では支配・所属はまだ変わっていない
-  const aggression = new Set<string>();
-  for (const i of invasions) {
-    const r = req(state.regions, i.target_region);
-    for (const f of [r.controller, r.occupier]) aggression.add(setKey(i.attacker_id, f));
-  }
-  for (const i of intrigues) {
-    const holder = i.target_kind === 'person'
-      ? req(req(state.persons, i.target_id), 'faction')
-      : req(req(state.regions, i.target_id), 'controller');
-    aggression.add(setKey(i.actor_id, holder));
-  }
-
   const rank = ({ pair, list }: Entry) => [-Math.max(...list.map((p) => p.priority_score)), ...pair];
   for (const [key, { pair, list }] of [...pairs].sort((x, y) => compareTuple(rank(x[1]), rank(y[1])))) {
     const [a, b] = pair;
@@ -480,6 +524,8 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
       reason = 'target_incapacitated';
     } else if (lapsed.has(key)) {
       reason = 'proposer_incapacitated';
+    } else if (pair.some((fid) => isSettling(state, cfg, fid, ctx.month_index))) {
+      reason = 'settling';
     } else {
       score = Math.min(...acceptors.map((fid) => allianceScore(state, cfg, fid, fid === a ? b : a)));
       score = safeInt(score + rngDelta(ctx.rng, ctx.amplitude, 'alliance_response',
@@ -500,7 +546,58 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
   }
 }
 
-// ---------------------------------------------------------------- Stage 5b: 離反
+// ---------------------------------------------------------------- Stage 5a・5c: 従属勢力の自立と離反
+
+/** 隣接する占領されていない自領（ID順で最初）へ兵を退かせ、いなくなる分は離散させる。 */
+function withdrawFrom(ctx: Context, diffs: StateDiff[], rid: string, owner: string, kept: number): void {
+  const { regions } = ctx.state;
+  const r = req(regions, rid);
+  const refuge = [...req(r, 'neighbors')].sort(compareStr).find((n) => {
+    const neighbor = req(regions, n);
+    return neighbor.controller === owner && neighbor.occupier === null;
+  });
+  if (refuge !== undefined) {
+    ctx.set(diffs, 'regions', refuge, 'garrison', safeInt(regions[refuge].garrison + r.garrison - kept));
+    ctx.set(diffs, 'regions', refuge, 'mobilizable_troops',
+      safeInt(regions[refuge].mobilizable_troops + r.mobilizable_troops));
+  } else {
+    disperse(diffs, 'regions', rid, 'troops', safeInt(r.garrison - kept + r.mobilizable_troops));
+  }
+}
+
+/**
+ * read: intents, factions, persons, regions, relations
+ * write: factions.{overlord,independent_since_month}, regions.{controller,garrison,mobilizable_troops},
+ * relations, infiltrations
+ */
+export function resolveVassalIndependence(ctx: Context, intents: VassalIndependenceIntent[]): void {
+  const { state, config: cfg } = ctx;
+  for (const intent of [...intents].sort((x, y) => compareStr(x.faction_id, y.faction_id))) {
+    const { faction_id: fid, overlord_id: overlord, deciding_head_id: head } = intent;
+    const rid = req(state.factions, fid).home_region ?? null;
+    const roles = { faction: fid, overlord, person: head };
+    const reason = independenceProblem(state, cfg, fid, overlord, head, ctx.month_index);
+    if (reason) {
+      reject(ctx, 'vassal_independence', reason, roles, rid);
+      continue;
+    }
+    const r = state.regions[rid!];
+    const kept = floorDiv(safeInt(r.garrison * cfg.INDEPENDENCE_GARRISON_KEEP_PERCENT), 100);
+    const record = ctx.emit('vassal_independence', {
+      regionId: rid, roles, causalLinks: [state.factions[overlord].head_change_incident_id],
+      outcome: { controller: fid, garrison_kept: kept },
+    });
+    const diffs = record.state_diffs;
+    withdrawFrom(ctx, diffs, rid!, overlord, kept);
+    ctx.set(diffs, 'regions', rid!, 'controller', fid);
+    ctx.set(diffs, 'regions', rid!, 'garrison', kept);
+    ctx.set(diffs, 'regions', rid!, 'mobilizable_troops', 0);
+    setPairRelation(ctx, diffs, fid, overlord, 'hostile');
+    ctx.set(diffs, 'factions', fid, 'overlord', null);
+    ctx.set(diffs, 'factions', fid, 'independent_since_month', ctx.month_index);
+    reconcileInfiltrations(ctx, record.incident_id);
+  }
+}
 
 /**
  * read: intents, persons, factions, regions, campaigns, lineage
@@ -620,18 +717,7 @@ function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: str
   ctx.set(diffs, 'factions', origin, 'treasury_supply', safeInt(treasury - transfer));
 
   const kept = floorDiv(safeInt(r.garrison * cfg.INDEPENDENCE_GARRISON_KEEP_PERCENT), 100);
-  const retreating = safeInt(r.garrison - kept + r.mobilizable_troops);
-  const refuge = [...req(r, 'neighbors')].sort(compareStr).find((n) => {
-    const neighbor = req(regions, n);
-    return neighbor.controller === origin && neighbor.occupier === null;
-  });
-  if (refuge !== undefined) {
-    ctx.set(diffs, 'regions', refuge, 'garrison', safeInt(regions[refuge].garrison + r.garrison - kept));
-    ctx.set(diffs, 'regions', refuge, 'mobilizable_troops',
-      safeInt(regions[refuge].mobilizable_troops + r.mobilizable_troops));
-  } else {
-    disperse(diffs, 'regions', rid, 'troops', retreating);
-  }
+  withdrawFrom(ctx, diffs, rid, origin, kept);
 
   const popCeiling = floorDiv(
     safeInt(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation)), 100000);
@@ -662,7 +748,7 @@ function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: str
   setPairRelation(ctx, diffs, newFid, origin, 'hostile');
 }
 
-// ---------------------------------------------------------------- Stage 5c: 調略
+// ---------------------------------------------------------------- Stage 5d: 調略
 
 /**
  * read: intents, factions, persons, regions, relations, infiltrations
@@ -740,7 +826,7 @@ export function resolveIntrigues(ctx: Context, intents: IntrigueIntent[]): void 
   }
 }
 
-// ---------------------------------------------------------------- Stage 5d: 浸透
+// ---------------------------------------------------------------- Stage 5e: 浸透
 
 /**
  * 既存の浸透の進捗 → 完了による支配移譲 → 新規開始。

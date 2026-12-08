@@ -29,6 +29,12 @@ export interface Faction {
   regency_incident_id?: string | null;
   extinct_month?: number | null;
   extinct_incident_id?: string | null;
+  /** 従属先の勢力と、自立するときに持って出る地域。 */
+  overlord?: string | null;
+  home_region?: string | null;
+  head_changed_month?: number | null;
+  head_change_incident_id?: string | null;
+  independent_since_month?: number | null;
 }
 
 export interface Region {
@@ -223,7 +229,16 @@ export interface InfiltrationIntent {
   priority_score: number;
 }
 
-export type RepertoireIntent = AllianceProposalIntent | DefectionIntent | IntrigueIntent | InfiltrationIntent;
+export interface VassalIndependenceIntent {
+  readonly kind: 'vassal_independence';
+  faction_id: string;
+  overlord_id: string;
+  deciding_head_id: string;
+  priority_score: number;
+}
+
+export type RepertoireIntent = AllianceProposalIntent | DefectionIntent | IntrigueIntent | InfiltrationIntent
+  | VassalIndependenceIntent;
 export type AnyIntent = InvasionIntent | RepertoireIntent;
 
 export interface DecisionEntry {
@@ -248,7 +263,9 @@ export interface ConfigValues {
   SUPPLY_PER_100_TROOPS: number;
   MAX_MONTHLY_RECRUIT: number;
   MAX_MONTHLY_GARRISON_REINFORCE: number;
+  DEVASTATION_RECOVERY: number;
   EXHAUSTION_DECAY: number;
+  CAMPAIGN_END_EXHAUSTION: number;
   OVER_CAPACITY_EXHAUSTION: number;
   STARVATION_ATTRITION_PERCENT: number;
   MAX_EXHAUSTION_FOR_INVASION: number;
@@ -299,6 +316,8 @@ export interface ConfigValues {
   DEFECTION_FAILED_EXHAUSTION_GAIN: number;
   INDEPENDENCE_TREASURY_SHARE_PERCENT: number;
   INDEPENDENCE_GARRISON_KEEP_PERCENT: number;
+  SUCCESSION_UNSETTLED_MONTHS: number;
+  DIPLOMACY_SETTLE_MONTHS: number;
   ALLIANCE_PROPOSE_THRESHOLD: number;
   ALLIANCE_ACCEPT_THRESHOLD: number;
   INFILTRATION_MIN_TREASURY: number;

@@ -1,6 +1,7 @@
 /** 作戦と占領の後始末。processes と repertoire の双方が使う（engine/incident/forces.py の移植）。 */
 import type { Context } from './processes.ts';
 import { req, safeInt, sortedKeys } from './pycompat.ts';
+import { ACTIVE_PHASES } from './state.ts';
 import type { StateDiff } from './types.ts';
 
 export function disperse(diffs: StateDiff[], section: string, key: string, label: string, amount: number): void {
@@ -15,6 +16,12 @@ export function clearOccupation(ctx: Context, diffs: StateDiff[], rid: string): 
 
 export function closeCampaign(ctx: Context, diffs: StateDiff[], cid: string, phase: string): void {
   const c = req(ctx.state.campaigns, cid);
+  // 進行中でなくなる瞬間に1回だけ、存続する攻撃側が疲弊する
+  const faction = req(ctx.state.factions, c.attacker);
+  if (ACTIVE_PHASES.includes(c.phase) && faction.exists) {
+    ctx.set(diffs, 'factions', c.attacker, 'exhaustion',
+      Math.min(100, safeInt(faction.exhaustion + ctx.config.CAMPAIGN_END_EXHAUSTION)));
+  }
   ctx.set(diffs, 'campaigns', cid, 'troops_active', 0);
   ctx.set(diffs, 'campaigns', cid, 'supply_carried', 0);
   ctx.set(diffs, 'campaigns', cid, 'phase', phase);

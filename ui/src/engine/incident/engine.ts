@@ -25,7 +25,10 @@ export class IncidentConfig {
       SUPPLY_PER_100_TROOPS: 5,
       MAX_MONTHLY_RECRUIT: 150,
       MAX_MONTHLY_GARRISON_REINFORCE: 100,
+      DEVASTATION_RECOVERY: 1,
       EXHAUSTION_DECAY: 5,
+      // 作戦が終わるたびに攻撃側が負う疲弊（出兵の歯止め）
+      CAMPAIGN_END_EXHAUSTION: 20,
       OVER_CAPACITY_EXHAUSTION: 5,
       STARVATION_ATTRITION_PERCENT: 25,
       MAX_EXHAUSTION_FOR_INVASION: 70,
@@ -80,6 +83,9 @@ export class IncidentConfig {
       DEFECTION_FAILED_EXHAUSTION_GAIN: 5,
       INDEPENDENCE_TREASURY_SHARE_PERCENT: 25,
       INDEPENDENCE_GARRISON_KEEP_PERCENT: 50,
+      // 従属勢力の自立: 宗主の当主交代から何か月まで機会があるか、自立後に同盟を結べない月数
+      SUCCESSION_UNSETTLED_MONTHS: 12,
+      DIPLOMACY_SETTLE_MONTHS: 6,
       ALLIANCE_PROPOSE_THRESHOLD: 90,
       ALLIANCE_ACCEPT_THRESHOLD: 80,
       INFILTRATION_MIN_TREASURY: 60,
@@ -164,7 +170,7 @@ export class IncidentEngine {
 
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
     const [intents, trace] = processes.evaluateDecisions(
-      structuredClone(this.state), this.config, scratch, this.amplitude);
+      structuredClone(this.state), this.config, scratch, this.amplitude, idx);
     ctx.rng.counters = scratch.counters;
     this.decisionLog.push({ month_index: idx, factions: trace });
 
@@ -180,6 +186,7 @@ export class IncidentEngine {
     validateInvariants(this.state);
 
     processes.resolveCampaignsAndBattles(ctx);
+    processes.mobilizeReserves(ctx);
     validateInvariants(this.state);
     this.currentMonth = idx;
   }

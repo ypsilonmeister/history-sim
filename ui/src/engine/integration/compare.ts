@@ -5,7 +5,9 @@ import type { Incident, State } from '../incident/index.ts';
 import { compareStr, pyJson } from '../incident/pycompat.ts';
 import type { NamingReport, PatternMatch } from '../naming/index.ts';
 
-export const UNNAMED_MAJOR_KINDS = ['battle', 'person_died', 'faction_extinct', 'control_changed'] as const;
+export const UNNAMED_MAJOR_KINDS = [
+  'battle', 'person_died', 'faction_extinct', 'control_changed', 'vassal_independence',
+] as const;
 export type MajorKind = (typeof UNNAMED_MAJOR_KINDS)[number];
 export const isMajorKind = (kind: string): kind is MajorKind => (UNNAMED_MAJOR_KINDS as readonly string[]).includes(kind);
 
