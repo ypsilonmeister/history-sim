@@ -1,6 +1,7 @@
 /** 月次の閉ループを構成する過程（§11-1）。各関数の doc コメントが read/write の契約。 */
 import { abortCampaign, clearOccupation, closeCampaign, disperse, returnCampaignForces } from './forces.ts';
 import * as lineage from './lineage.ts';
+import { applyBattleLoyalty, membersOf } from './loyalty.ts';
 import {
   compareStr, compareTuple, deepEqual, floorDiv, IncidentValueError, pyJson, req, safeInt, sortedKeys,
 } from './pycompat.ts';
@@ -546,6 +547,13 @@ function incOrder(incId: unknown): [number, number] | null {
   return isInt(parts[1]) && isInt(parts[2]) ? [Number(parts[1]), Number(parts[2])] : null;
 }
 
+/** 当主が交代した月と原因は、従属勢力の自立と忠誠の勾配が読む。寵愛は当主個人のものなので消える。 */
+export function markHeadChange(ctx: Context, diffs: StateDiff[], fid: string, incidentId: string): void {
+  ctx.set(diffs, 'factions', fid, 'head_changed_month', ctx.month_index);
+  ctx.set(diffs, 'factions', fid, 'head_change_incident_id', incidentId);
+  ctx.set(diffs, 'factions', fid, 'favored_heir', null);
+}
+
 /** 対象勢力を 4 段階（判定 → 継承・摂政 → 断絶1段 → 断絶2段）で一括処理する。 */
 function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMonth?: Map<string, string>): void {
   const state = ctx.state;
@@ -576,12 +584,6 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
     }
   }
 
-  // 当主が交代した月と原因は、従属勢力の自立の判断が読む
-  const markHeadChange = (diffs: StateDiff[], fid: string, incidentId: string) => {
-    ctx.set(diffs, 'factions', fid, 'head_changed_month', ctx.month_index);
-    ctx.set(diffs, 'factions', fid, 'head_change_incident_id', incidentId);
-  };
-
   // 2. 継承と摂政を fid 順に反映
   const extinctFids: string[] = [];
   for (const fid of fids) {
@@ -607,7 +609,7 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
       ctx.set(diffs, 'factions', fid, 'status', 'active');
       ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
       ctx.set(diffs, 'persons', successor!, 'role', 'head');
-      markHeadChange(diffs, fid, record.incident_id);
+      markHeadChange(ctx, diffs, fid, record.incident_id);
     } else if (action === 'regency_unknown' || action === 'regency_pending_birth') {
       const unknown = action === 'regency_unknown';
       const record = ctx.emit(unknown ? 'succession_unknown' : 'succession_pending_birth', {
@@ -620,7 +622,7 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
       ctx.set(diffs, 'factions', fid, 'status', 'regency');
       ctx.set(diffs, 'factions', fid, 'regency_incident_id', record.incident_id);
       // 摂政が続く間の再判定（stay_regency）は交代に数えない
-      markHeadChange(diffs, fid, record.incident_id);
+      markHeadChange(ctx, diffs, fid, record.incident_id);
     } else if (action === 'extinct') {
       extinctFids.push(fid);
     }
@@ -668,6 +670,7 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
     ctx.set(diffs, 'factions', fid, 'extinct_month', ctx.month_index);
     ctx.set(diffs, 'factions', fid, 'extinct_incident_id', record.incident_id);
     ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
+    ctx.set(diffs, 'factions', fid, 'favored_heir', null);
 
     const abortCause = causeId || record.incident_id;
     for (const [cid, c] of activeCampaigns(state)) {
@@ -1228,8 +1231,17 @@ function resolveMarching(ctx: Context, cid: string): void {
       );
       if (reason !== null) fallen.push([pid!, reason]);
     }
+    const decided = battleOutcome !== 'stalemate';
+    const loyaltySides: [string, string[], boolean][] = !decided ? [] : [
+      [attacker, membersOf(state, attacker), battleOutcome === 'attacker_victory'],
+      ...(defFaction === null ? [] : [
+        [defFaction, membersOf(state, defFaction), battleOutcome === 'defender_victory'] as [string, string[], boolean],
+      ]),
+    ];
     for (const [pid, reason] of fallen) killPerson(ctx, pid, battleId, reason);
     if (fallen.length) resolveDeathsAndSuccession(ctx);
+    // 継承の後なので、この戦で当主になった人物は増減を受けない
+    for (const [fid, members, won] of loyaltySides) applyBattleLoyalty(ctx, diffs, fid, members, won, battleId);
   }
 
   // 6. 戦略目的の判定（戦闘中の断絶による持ち主変化を反映するため holder を取り直す）

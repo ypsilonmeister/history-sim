@@ -39,6 +39,8 @@ export interface Faction {
   head_changed_month?: number | null;
   head_change_incident_id?: string | null;
   independent_since_month?: number | null;
+  /** 当主が寵愛する後継。当主が代わると消える。 */
+  favored_heir?: string | null;
 }
 
 export interface Region {
@@ -332,6 +334,12 @@ export interface ConfigValues {
   INFILTRATION_BASE_PROGRESS: number;
   INFILTRATION_EXPOSE_THRESHOLD: number;
   INFILTRATION_DEFECT_GARRISON_PERCENT: number;
+  LOYALTY_SLIGHTED_DECAY: number;
+  LOYALTY_KINSHIP_GAIN: number;
+  LOYALTY_SUCCESSION_DECAY: number;
+  LOYALTY_VICTORY_GAIN: number;
+  LOYALTY_DEFEAT_LOSS: number;
+  LOYALTY_GRUDGE_LOSS: number;
   DEFAULT_GARRISON_COMMANDER: Record<string, number>;
   TERRAIN_DEFENSE: Record<string, number>;
 }

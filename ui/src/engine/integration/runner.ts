@@ -1,6 +1,6 @@
 /** 発生器を回し、結果の写しを命名器へ渡す読み取り専用の接続（engine/integration/runner.py の移植）。 */
 import {
-  canonicalStateHash, IncidentConfig, IncidentEngine, InvariantViolationError, monthIndex,
+  canonicalStateHash, IncidentConfig, IncidentEngine, InvariantViolationError, loyaltyOf, monthIndex,
   type DecisionLogEntry, type Incident, type Intervention, type State, type When,
 } from '../incident/index.ts';
 import { compareTuple } from '../incident/pycompat.ts';
@@ -40,7 +40,8 @@ export interface PatternDiagnostic {
 export interface SeriesState {
   regions: Record<string, { controller: string | null }>;
   factions: Record<string, { head: string | null }>;
-  persons: Record<string, { alive: boolean }>;
+  /** loyalty は当主に対する月末の忠誠（忠誠の時系列）。 */
+  persons: Record<string, { alive: boolean; loyalty?: number }>;
 }
 
 export interface IntegrationResult {
@@ -136,7 +137,7 @@ export function explainPatternMatches(
 const seriesState = (state: State): SeriesState => ({
   regions: Object.fromEntries(Object.entries(state.regions).map(([k, r]) => [k, { controller: r.controller }])),
   factions: Object.fromEntries(Object.entries(state.factions).map(([k, f]) => [k, { head: f.head }])),
-  persons: Object.fromEntries(Object.entries(state.persons).map(([k, p]) => [k, { alive: p.alive }])),
+  persons: Object.fromEntries(Object.entries(state.persons).map(([k, p]) => [k, { alive: p.alive, loyalty: loyaltyOf(p) }])),
 });
 
 export function runWithNaming(initialState: State, options: RunOptions = {}): IntegrationResult {

@@ -3,6 +3,7 @@
  * 入力は現在の世界状態と介入だけで、史実パターン・未来の時系列・発生日は受け取らない（§11-6）。
  */
 import * as lineage from './lineage.ts';
+import { advanceLoyalty } from './loyalty.ts';
 import * as processes from './processes.ts';
 import * as repertoire from './repertoire.ts';
 import { IncidentValueError, req } from './pycompat.ts';
@@ -96,6 +97,13 @@ export class IncidentConfig {
       INFILTRATION_BASE_PROGRESS: 25,
       INFILTRATION_EXPOSE_THRESHOLD: 25,
       INFILTRATION_DEFECT_GARRISON_PERCENT: 30,
+      // 当主×家臣の忠誠: 月ごとの勾配（冷遇・縁・代替わり）と、出来事の増減（勝敗・遺恨）
+      LOYALTY_SLIGHTED_DECAY: 2,
+      LOYALTY_KINSHIP_GAIN: 1,
+      LOYALTY_SUCCESSION_DECAY: 1,
+      LOYALTY_VICTORY_GAIN: 2,
+      LOYALTY_DEFEAT_LOSS: 3,
+      LOYALTY_GRUDGE_LOSS: 30,
       DEFAULT_GARRISON_COMMANDER: { leadership: 30, valor: 30, intellect: 30 },
       TERRAIN_DEFENSE: { plain: 0, hill: 15, mountain: 30, fort: 40 },
     };
@@ -166,6 +174,7 @@ export class IncidentEngine {
 
     processes.advanceEconomyAndSupply(ctx);
     repertoire.advanceInfiltrationUpkeep(ctx);
+    advanceLoyalty(ctx);
     validateInvariants(this.state);
 
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);

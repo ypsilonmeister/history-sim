@@ -49,7 +49,7 @@ export const KIND_LABELS: Record<string, string> = {
   infiltration_started: '浸透開始', infiltration_progressed: '浸透進展', infiltration_stalled: '浸透停滞',
   infiltration_exposed: '浸透発覚', infiltration_completed: '浸透完了', infiltration_aborted: '浸透中断',
   infiltration_retargeted: '浸透対象変更',
-  vassal_independence: '自立',
+  vassal_independence: '自立', loyalty_wavered: '忠誠の揺らぎ',
 };
 
 /** intent_rejected は outcome.kind で行動を分ける（侵攻は kind なし）。 */
@@ -94,7 +94,7 @@ export const FIELD_LABELS: Record<string, string> = {
   dispersed_supply: '失った兵糧',
   overlord: '宗主', home_region: '本拠', head_changed_month: '当主交代の月',
   head_change_incident_id: '当主交代の記録', independent_since_month: '自立の月',
-  mortality_load: '病の積算', mortality_limit: '寿命の限度',
+  mortality_load: '病の積算', mortality_limit: '寿命の限度', favored_heir: '寵愛する後継',
 };
 
 /** 作戦・浸透の ID（cmp-月-勢力-地域）。独立勢力を含むときだけ読み替える。 */
@@ -145,6 +145,8 @@ export function incidentTitle(incident: Incident, state: Pick<State, 'persons'>)
         : `${person('person')}の離反（${faction('faction')}→${faction('target_faction')}）`;
     case 'vassal_independence':
       return `${faction('faction')}の自立（${faction('overlord')}から・${region}）`;
+    case 'loyalty_wavered':
+      return `${person('person')}の忠誠の揺らぎ（${faction('faction')}・忠誠 ${outcome.loyalty}）`;
     case 'defection_failed':
       return `${person('person')}の離反未遂（${faction('faction')}）`;
     case 'intrigue_succeeded':
@@ -180,6 +182,7 @@ function valueLabel(field: string, value: unknown, state: Named): string {
     case 'faction': case 'subverted_by': case 'controller': case 'occupier': case 'target_faction': case 'overlord':
       return factionLabel(s, state);
     case 'home_region': return regionLabel(s);
+    case 'favored_heir': return state.persons[s]?.name ?? s;
     case 'head_changed_month': case 'independent_since_month': return monthLabel(Number(value));
     case 'head_change_incident_id': return 'あり';
     case 'role': return ROLE_LABELS[s] ?? s;

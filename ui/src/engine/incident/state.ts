@@ -165,6 +165,8 @@ export function validateInvariants(state: State): void {
     for (const hid of f.heirs ?? []) {
       require(Object.hasOwn(persons, hid), `factions.${fid} heir ${hid} not in persons`);
     }
+    const favored = f.favored_heir ?? null;
+    require(favored === null || Object.hasOwn(persons, favored), `factions.${fid}.favored_heir not in persons`);
     const overlord = f.overlord ?? null;
     require(overlord === null || (overlord !== fid && exists(overlord)),
       `factions.${fid}.overlord is not another existing faction`);
