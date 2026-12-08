@@ -1,0 +1,100 @@
+/** 4軸ゲートの実測レポート（DESIGN.md §11-3）。npm run gates -- [引数] */
+import { parseArgs } from 'node:util';
+import { deathTables } from '../src/engine/integration/deaths.ts';
+import { evaluateFourAxes, parseNamingEvalCases, type GateReport } from '../src/engine/integration/gates.ts';
+import { pyRepr } from '../src/engine/integration/pyformat.ts';
+import { validateReference } from '../src/engine/integration/referenceFacts.ts';
+import { compareStr } from '../src/engine/incident/pycompat.ts';
+import { buildRegistry } from '../src/engine/naming/index.ts';
+import {
+  block, DEFAULT_EVAL_CASES, DEFAULT_PATTERNS, DEFAULT_REFERENCE, DEFAULT_WORLD, emit, float, inputHashes, intList,
+  readJson, table, userPath,
+} from './cli-common.ts';
+
+type Report = GateReport & {
+  inputs_sha256: Record<string, string>;
+  death_tables?: ReturnType<typeof deathTables>;
+};
+
+function deathSection(tables: ReturnType<typeof deathTables>): string[] {
+  return tables.flatMap((t) => [
+    '', `## 戦死率表: ${t.fact_id}`, '',
+    `- 対象=${t.person} 理由=${t.reasons.join(',')} 窓=${t.window[0]}..${t.window[1]}`, '',
+    ...table(['振幅', 'run', '窓内', '全期間', '戦死者', 'succession', 'succession_unknown', 'faction_extinct'],
+      t.rows.map((r) => [r.amplitude, r.scored_runs, r.window_death_runs, r.person_death_runs, r.battle_deaths,
+        r.succession, r.succession_unknown, r.faction_extinct])),
+  ]);
+}
+
+function markdown(report: Report): string {
+  const { generation, world } = report;
+  const gate = generation.amplitude_zero_exact_gate;
+  const lines = ['# 4軸ゲート実測', '', `seeds=${pyRepr(report.seeds)} amplitudes=${pyRepr(report.amplitudes)}`, '',
+    '## (a) 生成の妥当性', '',
+    `- amplitude_zero_exact_gate.passed: **${pyRepr(gate.passed)}** — ${gate.reason}`, ''];
+  // JS のオブジェクトは整数キーを昇順にするので、指定順は amplitudes から取る
+  const amplitudes = [...new Set(report.amplitudes)];
+  const entries = amplitudes.map((a) => generation.by_amplitude[String(a)]);
+  lines.push(...table(['振幅', 'run', '系列一致', '期末一致', 'exact', 'partial', 'contested'],
+    entries.map((e, i) => [amplitudes[i], e.scored_runs, float(e.series_alignment_score),
+      float(e.final_state_alignment_score), float(e.naming?.exact_rate), float(e.naming?.partial_rate),
+      float(e.naming?.contested_rate)])));
+  const facts = [...new Set(entries.flatMap((e) => Object.keys(e.reference_fact_rates ?? {})))].sort(compareStr);
+  lines.push('', ...table(['参照事実', ...amplitudes.map((a) => `振幅${a}`)],
+    facts.map((k) => [k, ...entries.map((e) => float(e.reference_fact_rates?.[k]))])));
+  const b = report.classification;
+  const ratios = (key: string) => key === 'precision' || key === 'recall';
+  lines.push('', '## (b) 命名器の分類性能', '',
+    `- cases=${b.case_count} ${pyRepr(b.categories)}`,
+    `- exact: ${pyRepr(b.exact, ratios)}`, `- misclassified=${b.misclassified}`, '');
+  lines.push(...table(['期待\\実際', ...Object.keys(b.confusion)],
+    Object.entries(b.confusion).map(([e, row]) => [e, ...Object.values(row)])));
+  const cf = world.counterfactual;
+  lines.push('', '## (c) 世界の妥当性', '',
+    `- invariant_violation_count: ${world.invariant_violation_count}`,
+    `- counterfactual.passed: ${pyRepr(cf.passed)}（直後差 ${pyRepr(cf.immediate_state_diff_ok)}`
+    + ` ${cf.immediate_diffs.length}件、二次効果 ${pyRepr(cf.secondary_effect_ok)}`
+    + ` ${pyRepr(cf.secondary_effect_categories)}）`,
+    `- anonymous_control_amp0_identical: ${pyRepr(world.anonymous_control_amp0_identical)}`,
+    `- time_shift_amp0_identical: ${pyRepr(world.time_shift_amp0_identical)}`, '');
+  lines.push(...block(world.anonymous_control_amp_gt0_note, (key) => key.includes('.')));
+  lines.push('', '## (d) 決定性と非干渉', '');
+  lines.push(...Object.entries(report.determinism).map(([k, v]) => `- ${k}: ${pyRepr(v)}`));
+  lines.push('', '## 未検証の範囲', '', ...report.unverified_scope.map((s) => `- ${s}`));
+  lines.push('', '## 入力 SHA-256', '', ...Object.entries(report.inputs_sha256).map(([k, v]) => `- ${k}: ${v}`));
+  if (report.death_tables) lines.push(...deathSection(report.death_tables));
+  return `${lines.join('\n')}\n`;
+}
+
+export function main(argv: string[]): void {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      world: { type: 'string' }, reference: { type: 'string' }, patterns: { type: 'string' },
+      'eval-cases': { type: 'string' }, seeds: { type: 'string', default: '0:20' },
+      amplitudes: { type: 'string', default: '0,10,20,40,80' }, deaths: { type: 'boolean', default: false },
+      'out-json': { type: 'string' }, 'out-md': { type: 'string' },
+    },
+  });
+  const path = (value: string | undefined, fallback: string) => (value ? userPath(value) : fallback);
+  const paths = {
+    world: path(values.world, DEFAULT_WORLD),
+    reference: path(values.reference, DEFAULT_REFERENCE),
+    patterns: path(values.patterns, DEFAULT_PATTERNS),
+    eval_cases: path(values['eval-cases'], DEFAULT_EVAL_CASES),
+  };
+  const reference = validateReference(readJson(paths.reference));
+  let deaths: ReturnType<typeof deathTables> | undefined;
+  const report: Report = {
+    ...evaluateFourAxes(readJson(paths.world), reference, {
+      registry: buildRegistry(readJson(paths.patterns)),
+      classificationCases: parseNamingEvalCases(readJson(paths.eval_cases)),
+      seeds: intList(values.seeds!),
+      amplitudes: intList(values.amplitudes!),
+      onRuns: values.deaths ? (runs) => { deaths = deathTables(runs, reference); } : undefined,
+    }),
+    inputs_sha256: inputHashes(paths),
+  };
+  if (deaths) report.death_tables = deaths;
+  emit(report, markdown(report), values['out-json'], values['out-md']);
+}

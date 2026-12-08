@@ -1,10 +1,8 @@
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { canonicalStateHash, validateInvariants, type Intervention } from '../incident/index.ts';
 import { defaultRegistry } from '../naming/index.ts';
 import {
-  checkpointScores, checkReferenceFacts, diffChronicles, diffSummaries, highlightIncidents, historyDeviations,
+  diffChronicles, diffSummaries, highlightIncidents, historyDeviations,
   interventionEffect, REFERENCE, runWithNaming, summarizeState, WORLD,
 } from './index.ts';
 import {
@@ -13,7 +11,6 @@ import {
 import { compareWorlds, describeInterventions, makeIncidentSpecimen } from '../../state/specimens.ts';
 
 const MAY = 18725;
-const script = fileURLToPath(new URL('../../../scripts/naming_oracle.py', import.meta.url));
 const stat = (person_id: string, name: string, value: number, month_index = MAY): Intervention =>
   ({ month_index, kind: 'set_stat', person_id, stat: name, value });
 
@@ -22,48 +19,8 @@ const SCENARIO_A = [stat('oda-nobunaga', 'leadership', 30)];
 const INDEPENDENCE = [
   ...SCENARIO_A, stat('imagawa-ujizane', 'loyalty', 0), stat('imagawa-ujizane', 'ambition', 100),
 ];
-const RUNS: { name: string; seed: number; amplitude: number; interventions: Intervention[] }[] = [
-  { name: '無介入', seed: 0, amplitude: 0, interventions: [] },
-  { name: '信長の統率を下げる', seed: 0, amplitude: 0, interventions: SCENARIO_A },
-  { name: '義元の死亡', seed: 0, amplitude: 0, interventions: [{ month_index: MAY, kind: 'kill_person', person_id: 'imagawa-yoshimoto' }] },
-  {
-    name: '資源の手入れ', seed: 0, amplitude: 0, interventions: [
-      { month_index: MAY, kind: 'set_resource', target_type: 'region', target_id: 'owari', field: 'garrison', value: 50 },
-      { month_index: MAY + 3, kind: 'set_resource', target_type: 'faction', target_id: 'imagawa', field: 'exhaustion', value: 90 },
-    ],
-  },
-  { name: '氏真の独立', seed: 0, amplitude: 0, interventions: INDEPENDENCE },
-  {
-    name: '同盟の手入れ', seed: 0, amplitude: 0, interventions: [
-      { month_index: MAY, kind: 'set_relation', between: ['oda', 'imagawa'], relation: 'alliance' },
-    ],
-  },
-  ...[1, 2, 3, 7].map((seed) => ({ name: `seed ${seed}`, seed, amplitude: 100, interventions: [] })),
-];
-
-const python = JSON.parse(execFileSync('python3', [script], {
-  input: JSON.stringify(RUNS.map((r) => ({ type: 'integration', ...r }))), encoding: 'utf-8',
-  maxBuffer: 512 * 1024 * 1024,
-})) as any[];
-
-const json = (value: unknown) => JSON.parse(JSON.stringify(value));
 const run = (interventions: Intervention[] = []) => runWithNaming(WORLD, { interventions });
 const baseline = run();
-
-describe('E2 統合の Python parity', () => {
-  it.each(RUNS.map((r, i) => [r.name, r, python[i]]))('%s', (_name, r, expected) => {
-    const result = runWithNaming(WORLD, { worldSeed: r.seed, amplitude: r.amplitude, interventions: r.interventions });
-    expect(result.stateHashes).toStrictEqual(expected.state_hashes);
-    expect(json(result.state)).toStrictEqual(expected.state);
-    expect(json(result.chronicle)).toStrictEqual(expected.chronicle);
-    expect(json(result.decisionLog)).toStrictEqual(expected.decision_log);
-    expect(result.rngCounters).toStrictEqual(expected.rng_counters);
-    expect(json(result.namingReport)).toStrictEqual(expected.report);
-    expect(json(result.diagnostics)).toStrictEqual(expected.diagnostics);
-    expect(checkReferenceFacts(result.chronicle, REFERENCE)).toStrictEqual(expected.reference_facts);
-    expect(checkpointScores(result.chronicle, result.seriesStates, REFERENCE)).toStrictEqual(expected.checkpoint_scores);
-  });
-});
 
 describe('キーフレーム', () => {
   it.each([['無介入', []], ['手入れあり', [...SCENARIO_A, stat('imagawa-ujizane', 'valor', 99, MAY + 13)]]] as const)(

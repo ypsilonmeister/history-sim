@@ -1,13 +1,13 @@
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { applyGenericEffect, Engine, IsolationError, keyedRoll } from './core';
+import golden from './golden/golden.json';
+import { digest, SCRIPTED, scriptedOutput } from './golden/producers';
 import { EVENTS, EVENT_BY_ID, INITIAL_STATE, TEMPLATES } from './pack';
 import { diffRuns, previewStats, STAT_REFS } from './preview';
 import { sha256 } from './sha256';
 import {
-  baselineRun, baselineStateAt, DEFAULT_CONFIG, divergenceAt, eventResults, runSimulation, START_INDEX, yearMonth,
+  baselineRun, baselineStateAt, DEFAULT_CONFIG, divergenceAt, eventResults, runSimulation,
 } from './timeline';
 import {
   actionPoints, addIntervention, canApplyTool, candidates, earned, isLedgerValid, relationViolations,
@@ -35,40 +35,11 @@ describe('sha256 / keyedRoll', () => {
   });
 });
 
-describe('Python 参照実装とのパリティ（年代記 + 全32か月の月末状態）', () => {
-  const cases: [string, WorldConfig][] = [
-    ['無介入', cfg()],
-    ['揺らぎ', cfg({ amplitude: 500, worldSeed: 7 })],
-    ['能力値変更', cfg({ amplitude: 300, worldSeed: 2, statOverrides: { 'oda-nobunaga': { intellect: 60 } } })],
-    ['代替発火', cfg({ interventions: [iv({ type: 'control', region: 'suruga', faction: 'matsudaira' })] })],
-    ['剪定と種まき', cfg({ interventions: [iv(CUT_WAR), iv(BASE_FLAG, 7)] })],
-    ['rng_seed と引き戻し0', cfg({ rngSeed: 11, pullbackRate: 0 })],
-    ['rng_seed 別系列', cfg({ rngSeed: 99, amplitude: 1000, worldSeed: 5 })],
-    ['当主交代と人質', cfg({ interventions: [iv({ type: 'succession', faction: 'oda', new_head: 'sakuma-morishige' }), iv(PEACE, 3)] })],
-  ];
-  const payload = cases.map(([, c]) => ({
-    ...c,
-    interventions: c.interventions.map((i) => {
-      const { year, month } = yearMonth(START_INDEX + i.monthPos);
-      return { at: [year, month], effect: i.effect };
-    }),
-  }));
-  const oracle = JSON.parse(execFileSync(
-    'python3', [fileURLToPath(new URL('../../scripts/python_oracle.py', import.meta.url))],
-    { input: JSON.stringify(payload), encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 },
-  ));
-
-  cases.forEach(([name, c], i) => {
-    it(name, () => {
-      const run = runSimulation(c);
-      expect(run.chronicle).toEqual(oracle[i].chronicle);
-      expect(run.months).toHaveLength(32);
-      run.months.forEach((m, p) => {
-        expect(m.state, `month ${p}`).toEqual(oracle[i].months[p].state);
-        expect(m.taintedEntities).toEqual(oracle[i].months[p].taintedEntities);
-        expect(m.taintedQuantities).toEqual(oracle[i].months[p].taintedQuantities);
-      });
-    });
+describe('台本型の golden（年代記 + 全32か月の月末状態）', () => {
+  it.each(SCRIPTED)('%s', (name, c) => {
+    const output = scriptedOutput(c);
+    expect(output.months).toHaveLength(32);
+    expect(digest(output)).toBe((golden.groups.scripted as Record<string, string>)[name]);
   });
 });
 

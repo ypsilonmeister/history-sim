@@ -1,4 +1,4 @@
-/** engine/core.py の忠実な移植。意味論を変える場合は Python 側と同時に変える（parity.test.ts が検出する）。 */
+/** 台本型エンジン（正本）。凍結した engine/core.py からの移植。意味論を変えたら golden を更新する（npm run golden）。 */
 import { sha256 } from './sha256';
 import type {
   ChronicleEntry, Condition, Effect, EventDiagnostic, GenericTemplate, HistoricalEvent, Layer,

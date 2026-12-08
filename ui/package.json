@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:browser": "vitest run --config vitest.browser.config.ts"
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "gates": "node scripts/run-ts.mjs scripts/report-gates.ts",
+    "fit": "node scripts/run-ts.mjs scripts/fit-params.ts",
+    "golden": "node scripts/run-ts.mjs scripts/update-golden.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

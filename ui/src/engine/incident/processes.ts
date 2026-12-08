@@ -1,4 +1,4 @@
-/** 月次の閉ループを構成する過程（§11-1）。read/write の契約は engine/incident/processes.py の docstring が正本。 */
+/** 月次の閉ループを構成する過程（§11-1）。各関数の doc コメントが read/write の契約。 */
 import { abortCampaign, clearOccupation, closeCampaign, disperse, returnCampaignForces } from './forces.ts';
 import * as lineage from './lineage.ts';
 import {
@@ -98,6 +98,13 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
 
 // ---------------------------------------------------------------- Stage 1
 
+/**
+ * read: regions, factions, campaigns
+ * write: regions.{supply_stock,mobilizable_troops,garrison,population,occupier,
+ * occupying_campaign_id,occupation_months}, factions.{treasury_supply,maintainable_troops,
+ * exhaustion}, campaigns.{supply_carried,supply_line_ok,troops_active,phase},
+ * persons.active_campaign_id（全滅による中止のみ）
+ */
 export function advanceEconomyAndSupply(ctx: Context): void {
   const { state, config: cfg } = ctx;
   lineage.syncMinors(state, ctx.month_index, cfg.ADULT_AGE);
@@ -215,7 +222,11 @@ export function advanceEconomyAndSupply(ctx: Context): void {
 
 // ---------------------------------------------------------------- Stage 2
 
-/** snapshot は読むだけ。rng は呼び出し側が渡す複製で、通し番号の更新は呼び出し側が反映する。 */
+/**
+ * read: 月次の判断用スナップショット / write: なし。
+ * rng は呼び出し側が渡す複製で、通し番号の更新は呼び出し側が反映する。
+ * 戻り値は (intents, trace)。
+ */
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number):
   [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
@@ -326,6 +337,7 @@ const RESOURCE_FIELDS: Record<string, [Section, readonly string[]]> = {
 
 const isNonNegativeInt = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 
+/** read: interventions, state / write: 対象エンティティの指定フィールド。 */
 export function applyInterventions(ctx: Context, interventions: Intervention[]): void {
   const state = ctx.state;
   for (const iv of interventions) {
@@ -416,6 +428,14 @@ export function killPerson(ctx: Context, pid: string, cause: string | null, reas
 
 // ---------------------------------------------------------------- Stage 4
 
+/**
+ * read: persons, factions, regions, campaigns, lineage, births, relations
+ * write: factions.{head,status,exists,treasury_supply,regency_incident_id,
+ * extinct_month,extinct_incident_id}, persons.{role,faction,active_campaign_id},
+ * regions.{controller,occupier,occupying_campaign_id,occupation_months,garrison,
+ * mobilizable_troops,supply_stock}, campaigns.{phase,troops_active,supply_carried},
+ * relations
+ */
 export function resolveDeathsAndSuccession(ctx: Context): void {
   const state = ctx.state;
   const deaths = ctx.pending_deaths;
@@ -445,6 +465,10 @@ export function resolveDeathsAndSuccession(ctx: Context): void {
   repertoire.reconcileInfiltrations(ctx);
 }
 
+/**
+ * read: births, lineage, persons, factions, regions, campaigns, relations
+ * write: births.*, persons.*, lineage.*, factions.*, regions.*, campaigns.*, relations
+ */
 export function resolveBirthsAndRegencies(ctx: Context): void {
   const bornThisMonth = lineage.resolveBirths(ctx);
   const targets = new Map<string, Target>();
@@ -707,7 +731,12 @@ function transferControl(ctx: Context, cid: string, cause: string | null | undef
 
 // ---------------------------------------------------------------- Stage 5
 
-/** 5a 同盟 → 5b 離反 → 5c 調略 → 5d 浸透 → 5e 侵攻の順に解決する。intents は全種別の混在リスト。 */
+/**
+ * 5a 同盟 → 5b 離反 → 5c 調略 → 5d 浸透 → 5e 侵攻の順に解決する。
+ * read: intents（全種別の混在リスト）, 現在の状態
+ * write: relations, persons.*, factions.*, lineage.memberships, infiltrations, regions.*,
+ * campaigns.*
+ */
 export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): void {
   const invasions: InvasionIntent[] = [];
   const alliances: AllianceProposalIntent[] = [];
@@ -859,6 +888,13 @@ function initiativeOrder(state: State, cids: string[]): string[] {
 
 // ---------------------------------------------------------------- Stage 6
 
+/**
+ * read: campaigns, regions, factions, persons, relations
+ * write: campaigns.*, regions.{garrison,mobilizable_troops,supply_stock,occupier,
+ * occupying_campaign_id,occupation_months,controller,population,devastation},
+ * persons.{alive,role,faction,active_campaign_id},
+ * factions.{exhaustion,treasury_supply,head,status,exists}
+ */
 export function resolveCampaignsAndBattles(ctx: Context): void {
   const { state, config: cfg } = ctx;
   const occupying = activeCampaigns(state).filter(([, c]) => c.phase === 'occupying').map(([cid]) => cid);
