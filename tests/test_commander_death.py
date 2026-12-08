@@ -5,6 +5,7 @@ from engine.incident import (IncidentConfig, IncidentEngine, processes,
                              validate_invariants)
 from tests.fixtures import e1_worlds as W1
 from tests.fixtures import e3_worlds as W3
+from tests.fixtures import e4_worlds as W4
 
 M = W1.START
 
@@ -348,6 +349,59 @@ class BattleDeathSuccessionTests(unittest.TestCase):
         self.assertIsNone(eng.state["regions"]["reg_2"]["occupying_campaign_id"])
         returned = 250 - battle["outcome"]["defender_losses"]
         self.assertEqual(eng.state["regions"]["reg_1"]["mobilizable_troops"], orig_mob + returned)
+
+
+class E4CommanderDeathCoexistenceTests(unittest.TestCase):
+    """Issue #29: E4 行動レパートリーと状態ベース戦死モデルの共存を検証する。"""
+
+    def test_same_month_intrigue_and_battle_death_with_succession_and_infiltration_reconcile(self):
+        """同一月に E4 の調略と合戦での状態ベース戦死・継承・浸透中止が破綻なく共存する。"""
+        world = W4.two_world()
+        # fac_a の per_a1 は高い知略で調略を実行でき、統率・武勇は低く他領丘陵の大敗で戦死する
+        world["persons"]["per_a1"]["stats"].update(intellect=90, leadership=40, valor=40)
+        world["persons"]["per_b1"]["stats"].update(leadership=90, valor=90, intellect=40)
+        world["persons"]["per_b2"]["stats"].update(intellect=50, loyalty=50)
+        world["regions"]["reg_b1"].update(garrison=900, population=9000, terrain="hill")
+        # 後継者 per_a2 が浸透中の状態で、当主 per_a1 が reg_b1 へ進軍している
+        iid = W4.add_infiltration(world, actor="fac_a", agent="per_a2", region="reg_b1", progress=10)
+        W1.add_campaign(world, "cmp_atk", attacker="fac_a", commander="per_a1",
+                        origin="reg_a1", target="reg_b1", troops=250, supply=80)
+
+        eng = IncidentEngine(world, world_seed=0, amplitude=0)
+        eng.step_month(W4.START)
+        validate_invariants(eng.state)
+
+        # 同一月に E4 調略成功・合戦・状態ベース戦死・後継継承・浸透中止（当主就任）がすべて記録される
+        intrigues = kinds(eng, "intrigue_succeeded")
+        self.assertGreaterEqual(len(intrigues), 1)
+        self.assertEqual(intrigues[0]["month_index"], W4.START)
+
+        battles = kinds(eng, "battle")
+        self.assertEqual(len(battles), 1)
+        battle = battles[0]
+        self.assertEqual(battle["month_index"], W4.START)
+        self.assertEqual(battle["outcome"]["battle_outcome"], "defender_victory")
+
+        deaths = [i for i in kinds(eng, "person_died") if i["roles"]["person"] == "per_a1"]
+        self.assertEqual(len(deaths), 1)
+        death = deaths[0]
+        self.assertEqual(death["outcome"]["reason"], "battle")
+        self.assertEqual(death["causal_links"], [battle["incident_id"]])
+        self.assertFalse(eng.state["persons"]["per_a1"]["alive"])
+
+        succs = kinds(eng, "succession")
+        self.assertEqual(len(succs), 1)
+        self.assertEqual(succs[0]["causal_links"], [death["incident_id"]])
+        self.assertEqual(eng.state["factions"]["fac_a"]["head"], "per_a2")
+
+        aborted = [i for i in kinds(eng, "infiltration_aborted") if i["outcome"]["infiltration_id"] == iid]
+        self.assertEqual(len(aborted), 1)
+        self.assertEqual(aborted[0]["outcome"]["reason"], "agent_became_head")
+        self.assertEqual(eng.state["infiltrations"][iid]["phase"], "aborted")
+
+        # 翌月以降も不変条件を保ったまま進行できる
+        eng.step_month(W4.START + 1)
+        validate_invariants(eng.state)
 
 
 if __name__ == "__main__":

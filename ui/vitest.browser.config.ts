@@ -5,7 +5,11 @@ import viteConfig from './vite.config.ts';
 // vitest.config.ts を土台にすると include が連結され、node:child_process を使うテストが混ざる
 export default mergeConfig(viteConfig, defineConfig({
   test: {
-    include: ['src/engine/incident/browser.test.ts'],
+    include: [
+      'src/engine/incident/browser.test.ts',
+      'src/engine/integration/browser.test.ts',
+      'src/components/IncidentViewer.browser.test.tsx',
+    ],
     browser: { enabled: true, provider: playwright(), headless: true, instances: [{ browser: 'chromium' }] },
   },
 }));

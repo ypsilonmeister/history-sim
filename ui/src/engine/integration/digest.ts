@@ -1,0 +1,129 @@
+/** 自動停止時のダイジェスト。「史実からのずれ」（参照データ基準）と「手入れによる変化」（無介入との差）を分ける。 */
+import type { Incident, State } from '../incident/index.ts';
+import { compareTuple } from '../incident/pycompat.ts';
+import type { PatternRegistry } from '../naming/index.ts';
+import { acceptedMatches, diffChronicles, diffSummaries, isMajorKind, matchKeys, summarizeState, type ChronicleDiff, type SummaryDiff } from './compare.ts';
+import { checkReferenceFacts, holds, windowMonths, type Reference } from './referenceFacts.ts';
+import type { IntegrationResult } from './runner.ts';
+import { factionLabel, formatDiff, incidentTitle, monthLabel, personLabel, regionLabel } from './text.ts';
+
+export interface Deviation {
+  /** 昇順で重要。[層, 層内の重さ, 月, 同順位を割る識別子] */
+  rank: (number | string)[];
+  title: string;
+  detail: string;
+}
+
+const FACT_LABELS: Record<string, string> = {
+  imagawa_invaded_owari_in_window: '今川の尾張侵攻の合戦が起きなかった',
+  oda_won_owari_battle: '尾張の合戦で織田が勝たなかった',
+  yoshimoto_died_in_owari_battle: '今川義元が尾張の合戦で戦死しなかった',
+  ujizane_succeeded_imagawa: '義元の戦死に続く今川氏真の継承が起きなかった',
+};
+
+const NAME_ONLY = new Set(['time_window', 'location']);
+const UNNAMED_PRIORITY: Record<string, number> = { faction_extinct: 0, person_died: 1, control_changed: 2, battle: 3 };
+
+function factWindowStart(reference: Reference, id: string): number {
+  let fact = reference.reference_facts.find((f) => f.id === id);
+  while (fact && !fact.params.window) fact = reference.reference_facts.find((f) => f.id === fact!.ref);
+  return fact?.params.window[0] ?? 0;
+}
+
+export function historyDeviations(
+  run: IntegrationResult, reference: Reference, registry: PatternRegistry,
+): Deviation[] {
+  const out: Deviation[] = [];
+  const state: State = run.state;
+
+  // 1. 参照事実の未達と、主要パターンの未成立／部分一致
+  const facts = checkReferenceFacts(run.chronicle, reference);
+  for (const [id, ok] of Object.entries(facts)) {
+    if (ok) continue;
+    const kind = reference.reference_facts.find((f) => f.id === id)!.check_type;
+    out.push({
+      rank: [1, kind === 'succession_after_death' ? 1 : 0, factWindowStart(reference, id), id],
+      title: FACT_LABELS[id] ?? `参照事実が未達: ${id}`,
+      detail: '参照データの史実がこの世界では成立していません',
+    });
+  }
+  for (const pattern of registry.patterns) {
+    const diagnostic = run.diagnostics[pattern.pattern_id];
+    if (!diagnostic) continue;
+    const accepted = (run.namingReport?.matches ?? [])
+      .filter((m) => m.pattern_id === pattern.pattern_id && m.resolution_state === 'accepted');
+    if (accepted.some((m) => m.status === 'exact')) continue;
+    const failed = diagnostic.failed_predicates;
+    const window = pattern.predicates.find((p) => p.category === 'time_window')?.params.start_month_index ?? 0;
+    const status = accepted.length ? '部分一致' : '未成立';
+    out.push({
+      rank: [1, accepted.length && failed.every((f) => NAME_ONLY.has(f.category)) ? 1 : 0, window, pattern.pattern_id],
+      title: `${pattern.display_name}は${status}`,
+      detail: failed.length ? failed.map((f) => (f.verdict === 'violated'
+        ? formatDiff(f.expected, f.observed, state) : `判定できない条件: ${f.predicate_id}`)).join('、')
+        : '該当する出来事がありません',
+    });
+  }
+
+  // 2. 検証済みの状態系列（支配・当主）の逸脱月数。出来事系は 1 と重複するので数えない
+  for (const item of reference.historical_series) {
+    if (!item.verified || (item.check_type !== 'region_controller' && item.check_type !== 'faction_head')) continue;
+    const missed = windowMonths(run.seriesStates, item.window)
+      .filter((m) => !holds(run.seriesStates[m], item.check_type, item.params));
+    if (!missed.length) continue;
+    const { params } = item;
+    out.push({
+      rank: [2, -missed.length, missed[0], item.id],
+      title: item.check_type === 'region_controller'
+        ? `${regionLabel(params.region)}が${factionLabel(params.controller)}の支配でない期間 ${missed.length}か月`
+        : `${factionLabel(params.faction)}家の当主が${personLabel(state, params.head)}でない期間 ${missed.length}か月`,
+      detail: `最初の逸脱: ${monthLabel(missed[0])}`,
+    });
+  }
+
+  // 3. 命名されなかった大事件
+  const keys = matchKeys(run.chronicle);
+  for (const i of run.chronicle) {
+    if (!isMajorKind(i.kind) || acceptedMatches(run.namingReport, i.incident_id).length) continue;
+    out.push({
+      rank: [3, UNNAMED_PRIORITY[i.kind], i.month_index, keys.get(i.incident_id)!],
+      title: `史実にない大事件: ${incidentTitle(i, state)}`,
+      detail: monthLabel(i.month_index),
+    });
+  }
+  return out.sort((a, b) => compareTuple(a.rank, b.rank));
+}
+
+export interface InterventionEffect {
+  naming: string[];
+  incidents: ChronicleDiff;
+  final: SummaryDiff;
+}
+
+/** 無介入の基準世界線（同じ seed・振幅）との差。大事件に絞る。 */
+export function interventionEffect(
+  baseline: IntegrationResult, current: IntegrationResult, registry: PatternRegistry,
+): InterventionEffect {
+  const describe = (run: IntegrationResult, patternId: string) => {
+    const accepted = (run.namingReport?.matches ?? [])
+      .filter((m) => m.pattern_id === patternId && m.resolution_state === 'accepted');
+    if (!accepted.length) return '未成立';
+    return accepted.map((m) => (m.status === 'exact' ? '完全一致'
+      : `部分一致（${m.diffs.map((d) => formatDiff(d.expected, d.observed, run.state)).join('、')}）`)).join('・');
+  };
+  const all = diffChronicles(baseline, current);
+  const major = (i: Incident) => isMajorKind(i.kind);
+  return {
+    naming: registry.patterns.flatMap((p) => {
+      const before = describe(baseline, p.pattern_id);
+      const after = describe(current, p.pattern_id);
+      return before === after ? [] : [`${p.display_name}: ${before} → ${after}`];
+    }),
+    incidents: {
+      added: all.added.filter(major),
+      removed: all.removed.filter(major),
+      changed: all.changed.filter((c) => major(c.after)),
+    },
+    final: diffSummaries(summarizeState(baseline.state), summarizeState(current.state)),
+  };
+}

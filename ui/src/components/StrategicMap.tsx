@@ -5,6 +5,8 @@ import {
   type Point, type Site,
 } from '../data/geography';
 import { FACTIONS, factionName, kindLabel, regionName } from '../data/metadata';
+import { IncidentConfig, type Incident, type State } from '../engine/incident/index.ts';
+import { factionLabel, regionLabel } from '../engine/integration/text.ts';
 import { eventResults } from '../engine/timeline';
 import type { SimState, SimulationRun, TimelineStep } from '../engine/types';
 import { CrestMark } from './Crest';
@@ -384,6 +386,115 @@ export function StrategicMap(p: Props) {
           </g>
         )}
       </g>
+    </svg>
+  );
+}
+
+const PHASES: Record<string, string> = { marching: '進軍中', occupying: '占領中', retreating: '撤退中' };
+
+interface Arrow {
+  key: string;
+  attacker: string;
+  origin: string;
+  target: string;
+  back: boolean;
+  label: string;
+}
+
+/**
+ * 月末に残る作戦と、当月中に出陣・撤退した作戦の矢印。
+ * 出陣から撤退までが同じ月で終わる作戦は月末状態に現れないので、年代記から補う。
+ */
+function campaignArrows(state: State, monthEvents: Incident[]): Arrow[] {
+  const active = Object.entries(state.campaigns).filter(([, c]) => c.phase in PHASES).map(([cid, c]) => ({
+    key: cid, attacker: c.attacker, origin: c.origin, target: c.target, back: c.phase === 'retreating',
+    label: `${factionLabel(c.attacker)} ${PHASES[c.phase]} ${c.troops_active}兵${c.supply_line_ok ? '' : ' ⚠補給切れ'}`,
+  }));
+  const moved = monthEvents.flatMap((i) => {
+    const back = i.kind === 'retreat';
+    if (!back && i.kind !== 'invasion_launched') return [];
+    const c = state.campaigns[i.campaign_id!];
+    // 月末状態の矢印が同じ向きに出る作戦は足さない（占領中も往路）
+    if (!c || (back ? c.phase === 'retreating' : c.phase === 'marching' || c.phase === 'occupying')) return [];
+    const troops = back ? i.pre_state_ref.attacker_troops : i.outcome.troops;
+    return [{
+      key: i.incident_id, attacker: c.attacker, origin: c.origin, target: c.target, back,
+      label: `${factionLabel(c.attacker)} 当月${back ? '撤退' : '出陣'} ${troops}兵`,
+    }];
+  });
+  return [...active, ...moved];
+}
+
+/** 発生型エンジンの地図。進行中の作戦（矢印）と占領の進捗を重ねる。 */
+export function IncidentMap({ state, monthEvents, changedRegions }: {
+  state: State; monthEvents: Incident[]; changedRegions: string[];
+}) {
+  const uid = useId().replace(/:/g, '');
+  const months = new IncidentConfig().CONSOLIDATION_MONTHS;
+  return (
+    <svg className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="group" aria-label="勢力図と進行中の作戦">
+      <defs>
+        <marker id={`${uid}-march`} viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+          <path d="M0 0L10 5L0 10Z" fill="context-stroke" />
+        </marker>
+      </defs>
+      <g aria-hidden="true">
+        <rect x="-500" y="-400" width="2000" height="1520" className="sea" />
+        <path d={LAND} className="land" />
+        {PLAINS.map((m) => <ellipse key={m.name} className="plain" cx={m.at[0]} cy={m.at[1]} rx={m.rx} ry={m.ry} />)}
+        {MOUNTAINS.map((m) => <ellipse key={m.name} className="hills" cx={m.at[0]} cy={m.at[1]} rx={m.rx} ry={m.ry} />)}
+        {RIVERS.map((r) => <path key={r.name} className="river" d={r.d} />)}
+      </g>
+      {Object.entries(state.regions).map(([id, r]) => (TERRITORIES[id] && r.controller
+        ? <path key={id} d={TERRITORIES[id]} fill={FACTIONS[r.controller]?.main} opacity="0.3" /> : null))}
+      {campaignArrows(state, monthEvents).map((a, i, arrows) => {
+        const from = sitePoint(a.back ? a.target : a.origin);
+        const to = sitePoint(a.back ? a.origin : a.target);
+        // 往路は上、復路は下に膨らませて重ならないようにする
+        // 同じ向きの中では順にずらす（チップは lift の半分だけ動くので、高さ24より広く取る）
+        const rank = arrows.slice(0, i).filter((x) => x.back === a.back).length;
+        const lift = (a.back ? 1 : -1) * (70 + rank * 52);
+        const control: Point = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + lift];
+        const chip: Point = [control[0], (from[1] + to[1]) / 2 + lift / 2];
+        return (
+          <g key={a.key} className="campaign">
+            <title>{`${a.label}（${regionLabel(a.origin)}→${regionLabel(a.target)}）`}</title>
+            <path className="march" markerEnd={`url(#${uid}-march)`} stroke={FACTIONS[a.attacker]?.main}
+              strokeDasharray={a.back ? '14 8' : undefined}
+              d={`M${from[0]} ${from[1]}Q${control[0]} ${control[1]} ${to[0]} ${to[1]}`} />
+            <g transform={`translate(${chip[0]} ${chip[1]})`} className="chip">
+              <rect x="-95" y="-13" width="190" height="24" rx="3" />
+              <text textAnchor="middle" y="4">{a.label}</text>
+            </g>
+          </g>
+        );
+      })}
+      {Object.entries(state.regions).map(([id, r]) => {
+        const [x, y] = sitePoint(id);
+        const progress = Math.min(r.occupation_months, months);
+        return (
+          <g key={id} transform={`translate(${x} ${y})`} data-region={id}>
+            {changedRegions.includes(id) && <circle className="iv-changed" r="34" />}
+            <Castle site={SITES[id]} />
+            {r.controller && <g transform="translate(14 0)"><Flag faction={r.controller} /></g>}
+            <g className="chip" transform="translate(0 26)">
+              <rect x="-62" y="-11" width="124" height="22" rx="3" />
+              <text textAnchor="middle" y="4">{regionLabel(id)}（{factionLabel(r.controller)}）</text>
+            </g>
+            {r.occupier && (
+              <g className="occupation">
+                <g transform="translate(-34 0)"><Flag faction={r.occupier} /></g>
+                <rect x="-50" y="42" width="100" height="8" fill="#f2ead9" stroke="#2a2119" />
+                <rect x="-50" y="42" width={(100 * progress) / months} height="8" fill={FACTIONS[r.occupier]?.main} />
+                <g className="chip" transform="translate(0 62)">
+                  <rect x="-66" y="-10" width="132" height="20" rx="3" />
+                  <text textAnchor="middle" y="4">{factionLabel(r.occupier)}の占領 {progress}/{months}</text>
+                </g>
+              </g>
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 }
