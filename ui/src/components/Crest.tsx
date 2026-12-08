@@ -22,9 +22,10 @@ export function CrestMark({ faction, x = 0, y = 0, size = 24 }:
   );
 }
 
-export function Crest({ faction, size = 22 }: { faction: string; size?: number }) {
+/** label は台帳にない勢力（独立勢力・無所属）の読み上げ名。内部 ID を出さない。 */
+export function Crest({ faction, size = 22, label }: { faction: string; size?: number; label?: string }) {
   return (
-    <svg width={size} height={size} viewBox="-12 -12 24 24" role="img" aria-label={`${FACTIONS[faction]?.name ?? faction}の紋`}>
+    <svg width={size} height={size} viewBox="-12 -12 24 24" role="img" aria-label={`${label ?? FACTIONS[faction]?.name ?? faction}の紋`}>
       <CrestMark faction={faction} />
     </svg>
   );

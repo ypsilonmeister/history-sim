@@ -1,5 +1,6 @@
 /** 発生型ビューアの再生・手入れ・無介入との差分。 */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { cutInsFor, type CutInCard } from '../adapter/incidentView.ts';
 import type { Intervention } from '../engine/incident/index.ts';
 import { diffChronicles, diffSummaries, highlightIncidents, summarizeState } from '../engine/integration/compare.ts';
 import { runWithNaming, type IntegrationResult } from '../engine/integration/runner.ts';
@@ -33,6 +34,8 @@ export function useIncidentSimulation() {
   const [speed, setSpeed] = useState<Speed>('標準');
   const [ending, setEnding] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
+  /** 表示待ちのカットイン。空になるまで再生も結末も待つ。 */
+  const [cutIns, setCutIns] = useState<CutInCard[]>([]);
 
   const goTo = useCallback((month: number) => {
     const next = Math.max(first - 1, Math.min(last, month));
@@ -41,14 +44,25 @@ export function useIncidentSimulation() {
     setEnding(next === last);
   }, [first, last]);
 
+  /** 月を1つ進め、その月のカットインを出す（再生と「次の月」）。 */
+  const advance = useCallback(() => {
+    if (viewMonth >= last) return;
+    setCutIns(cutInsFor(current, viewMonth + 1));
+    goTo(viewMonth + 1);
+  }, [current, viewMonth, last, goTo]);
+
+  const waiting = cutIns.length > 0;
   useEffect(() => {
-    if (!playing) return;
-    const timer = setTimeout(() => goTo(viewMonth + 1), SPEEDS[speed]);
+    if (!playing || waiting) return;
+    const timer = setTimeout(advance, SPEEDS[speed]);
     return () => clearTimeout(timer);
-  }, [playing, viewMonth, speed, goTo]);
+  }, [playing, waiting, speed, advance]);
 
   const togglePlay = () => {
-    if (!playing && viewMonth === last) setViewMonth(first - 1);
+    if (!playing && viewMonth === last) {
+      setViewMonth(first - 1);
+      setCutIns([]);
+    }
     setEnding(false);
     setPlaying(!playing);
   };
@@ -60,6 +74,7 @@ export function useIncidentSimulation() {
       setWorld({ settings: next, run: result });
       setPlaying(false);
       setEnding(false);
+      setCutIns([]);
       return result;
     } catch (error) {
       setNotice({ text: `再計算できないため変更を取り消しました: ${(error as Error).message}`, error: true });
@@ -78,6 +93,7 @@ export function useIncidentSimulation() {
     const result = apply({ ...settings, interventions });
     if (!result) return false;
     setViewMonth(targetMonth);
+    setCutIns(cutInsFor(result, targetMonth));
     const [{ label }] = describeInterventions(result.chronicle, result.state, [iv]);
     const diff = diffChronicles(baseline, result);
     const kept = interventions.filter((x) => x.month_index > targetMonth).length;
@@ -111,10 +127,14 @@ export function useIncidentSimulation() {
   const changed = useMemo(() => diffSummaries(summarizeState(baselineState), summarizeState(state)), [state, baselineState]);
 
   return {
-    settings, run: current, baseline, state, viewMonth, targetMonth, playing, speed, setSpeed, ending,
-    closeEnding: useCallback(() => setEnding(false), []), notice, diff, marks, changed,
+    settings, run: current, baseline, state, viewMonth, targetMonth, playing, speed, setSpeed,
+    ending: ending && !waiting,
+    cutIn: cutIns[0] ?? null,
+    dismissCutIn: useCallback(() => setCutIns((q) => q.slice(1)), []),
+    stepForward: () => { setPlaying(false); advance(); },
+    closeEnding: useCallback(() => setEnding(false), []), notice, diff, marks, changed, baselineState,
     dateLabel: viewMonth < first ? `${monthLabel(first)} 開始前` : monthLabel(viewMonth),
-    goTo: (month: number) => { setPlaying(false); goTo(month); },
+    goTo: (month: number) => { setPlaying(false); setCutIns([]); goTo(month); },
     togglePlay, intervene, removeIntervention, restart,
   };
 }

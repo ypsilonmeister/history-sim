@@ -3,15 +3,26 @@ import { factionFullLabel, factionLabel, factionStatusLabel, personLabel, region
 import { defaultRegistry } from '../engine/naming/index.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
 import { describeInterventions, makeIncidentSpecimen, type IncidentSpecimen } from '../state/specimens.ts';
-import { SPEEDS, useIncidentSimulation, type Speed } from '../state/useIncidentSimulation.ts';
-import { IncidentChronicle } from './IncidentChronicle';
+import { useIncidentSimulation } from '../state/useIncidentSimulation.ts';
+import { useMedia } from '../state/useMedia';
+import { IncidentCutIn } from './incident/CutIn';
+import { IncidentDeck } from './incident/Deck';
+import { IncidentHud } from './incident/Hud';
+import { IncidentPanel, type IncidentTab } from './incident/Panel';
 import { IncidentEndingModal } from './IncidentEndingModal';
 import { IncidentToolDialog } from './IncidentToolDialog';
 import { IncidentSpecimenBoxModal } from './SpecimenBoxModal';
-import { IncidentMap } from './StrategicMap';
+import { MapOverlayControls } from './MapOverlayControls';
+import { Modal } from './Modal';
+import { ALL_LAYERS, FULL_VIEW, IncidentMap, type GhostLevel, type Selection, type View } from './StrategicMap';
 import { WorldCompareModal } from './WorldCompareModal';
 
-type Panel = null | { kind: 'tool' } | { kind: 'specimens' } | { kind: 'compare'; left?: string };
+type Panel =
+  | null
+  | { kind: 'tool'; initial?: { person?: string; region?: string } }
+  | { kind: 'settings' }
+  | { kind: 'specimens' }
+  | { kind: 'compare'; left?: string };
 
 export function IncidentViewer({ onScripted }: { onScripted?: () => void }) {
   const sim = useIncidentSimulation();
@@ -20,6 +31,18 @@ export function IncidentViewer({ onScripted }: { onScripted?: () => void }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [specimens, setSpecimens] = useState<IncidentSpecimen[]>([]);
   const [savedNote, setSavedNote] = useState('');
+  const [mode, setMode] = useState<'strategy' | 'observe'>('strategy');
+  const [tab, setTab] = useState<IncidentTab>('年代記');
+  const [selection, setSelection] = useState<Selection>(null);
+  const [focus, setFocus] = useState('oda');
+  const [sheet, setSheet] = useState(false);
+  const [view, setView] = useState<View>(FULL_VIEW);
+  const [layers, setLayers] = useState(ALL_LAYERS);
+  const [ghostLevel, setGhostLevel] = useState<GhostLevel>('標準');
+  const [diffOnly, setDiffOnly] = useState(false);
+  const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
+  const [lessMotion, setLessMotion] = useState(false);
+  const reducedMotion = lessMotion || systemReduced;
 
   const reload = () => listSpecimens().then(setSpecimens);
   useEffect(() => { void reload(); }, []);
@@ -47,72 +70,88 @@ export function IncidentViewer({ onScripted }: { onScripted?: () => void }) {
     ...sim.changed.persons.map((p) => `${personLabel(state, p)}: ${state.persons[p]?.alive ? '生存' : '死亡'}`),
   ] : [];
 
-  return (
-    <div className="iv-app">
-      <header className="iv-head">
-        <strong className="iv-date num">{sim.dateLabel}</strong>
-        <div className="row" role="group" aria-label="再生">
-          <button type="button" onClick={() => sim.goTo(run.first - 1)}>最初へ</button>
-          <button type="button" onClick={() => sim.goTo(viewMonth - 1)} disabled={viewMonth < run.first}>前の月</button>
-          <button type="button" className="gold" onClick={sim.togglePlay}>{sim.playing ? '一時停止' : '再生'}</button>
-          <button type="button" onClick={() => sim.goTo(viewMonth + 1)} disabled={viewMonth >= run.last}>次の月</button>
-          <button type="button" onClick={() => sim.goTo(run.last)}>最後まで</button>
-          <input type="range" aria-label="表示月" min={run.first - 1} max={run.last} value={viewMonth}
-            aria-valuetext={sim.dateLabel} onChange={(e) => sim.goTo(Number(e.target.value))} />
-          <select aria-label="再生速度" value={sim.speed} onChange={(e) => sim.setSpeed(e.target.value as Speed)}>
-            {Object.keys(SPEEDS).map((s) => <option key={s}>{s}</option>)}
-          </select>
-        </div>
-        <form className="row" onSubmit={(e) => {
-          e.preventDefault();
-          const data = new FormData(e.currentTarget);
-          sim.restart({ ...settings, worldSeed: Number(data.get('seed')), amplitude: Number(data.get('amplitude')) },
-            '世界の設定を変えて最初から実行しました');
-        }} key={`${settings.worldSeed}-${settings.amplitude}`}>
-          <label>seed <input name="seed" type="number" min={0} step={1} required defaultValue={settings.worldSeed} /></label>
-          <label>振幅 <input name="amplitude" type="number" min={0} max={500} step={1} required defaultValue={settings.amplitude} /></label>
-          <button type="submit">再実行</button>
-        </form>
-        <div className="row">
-          <button type="button" className="gold" disabled={sim.targetMonth === null}
-            onClick={() => setPanel({ kind: 'tool' })}>手入れ</button>
-          <button type="button" onClick={() => void save()}>{savedNote || '標本保存'}</button>
-          <button type="button" onClick={() => setPanel({ kind: 'specimens' })}>標本箱（{specimens.length}）</button>
-          <button type="button" onClick={() => setPanel({ kind: 'compare' })}>比較</button>
-          {onScripted && <button type="button" onClick={onScripted}>台本型へ</button>}
-        </div>
-        {sim.targetMonth === null && (
-          <p className="note">最終月のため新規の手入れはできません（前の月へ戻して投入してください）</p>
-        )}
-      </header>
+  const observing = mode === 'observe';
+  const open = (next: Selection) => {
+    setSelection(next);
+    if (!next) return;
+    setTab(next.kind === 'person' ? '人物' : next.kind === 'region' ? '地域・城' : '勢力');
+    setMode('strategy');
+  };
+  const monthEvents = (chronicle: typeof run.chronicle) => chronicle.filter((i) => i.month_index === viewMonth);
+  const legend = Object.keys(state.factions).map((id) => ({ id, name: factionLabel(id, state) }));
+  const tool = (initial?: { person?: string; region?: string }) => setPanel({ kind: 'tool', initial });
 
-      <main className="iv-map">
-        <IncidentMap state={state} monthEvents={run.chronicle.filter((i) => i.month_index === viewMonth)}
-          changedRegions={settings.interventions.length ? sim.changed.regions : []} />
+  return (
+    <div className={`app iv-shell mode-${mode}${sheet ? ' sheet-open' : ''}`} data-motion={reducedMotion ? 'reduced' : 'full'}>
+      <IncidentHud sim={sim} focus={state.factions[focus] ? focus : 'oda'} onFocus={setFocus}
+        observing={observing} onObserve={() => setMode(observing ? 'strategy' : 'observe')}
+        specimenCount={specimens.length} savedNote={savedNote} onSave={() => void save()}
+        onSpecimens={() => setPanel({ kind: 'specimens' })} onCompare={() => setPanel({ kind: 'compare' })}
+        onSettings={() => setPanel({ kind: 'settings' })} onScripted={onScripted} />
+
+      <main className="stage-area iv-map">
+        <IncidentMap state={state} monthEvents={monthEvents(run.chronicle)}
+          changedRegions={settings.interventions.length ? sim.changed.regions : []}
+          ghost={sim.baselineState} ghostEvents={monthEvents(baseline.chronicle)} ghostLevel={ghostLevel}
+          diffOnly={diffOnly} layers={layers} view={view} onView={setView} selection={selection} onSelect={open}
+          onRelation={(between) => open({ kind: 'faction', id: between[0] })} />
+        <MapOverlayControls view={view} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
+          onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
+          layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
+        {sim.cutIn && <IncidentCutIn key={sim.cutIn.key} card={sim.cutIn} state={run.state} onDone={sim.dismissCutIn} />}
       </main>
 
-      <aside className="iv-side">
-        <div role="status" aria-live="polite">
-          {sim.notice && <p className={sim.notice.error ? 'notice warning' : 'notice'}>{sim.notice.text}</p>}
+      <aside className="side">
+        <button type="button" className="sheet-handle" onClick={() => setSheet(!sheet)} aria-expanded={sheet}>
+          {sheet ? '▼ 縮める' : '▲ 広げる'}
+        </button>
+        <div className="iv-status">
+          <div role="status" aria-live="polite">
+            {sim.notice && <p className={sim.notice.error ? 'notice warning' : 'notice'}>{sim.notice.text}</p>}
+          </div>
+          {logs.length > 0 && (
+            <details className="iv-interventions" open>
+              <summary>手入れ {logs.length} 件</summary>
+              <ul>
+                {logs.map((l, i) => (
+                  <li key={i}>{l.label} <button type="button" onClick={() => sim.removeIntervention(i)}>削除</button></li>
+                ))}
+              </ul>
+              <button type="button" onClick={() => sim.removeIntervention(null)}>すべて消す</button>
+              {changes.length > 0 && <p className="note">この月の無介入との違い: {changes.join('／')}</p>}
+            </details>
+          )}
         </div>
-        {logs.length > 0 && (
-          <details className="iv-interventions" open>
-            <summary>手入れ {logs.length} 件</summary>
-            <ul>
-              {logs.map((l, i) => (
-                <li key={i}>{l.label} <button type="button" onClick={() => sim.removeIntervention(i)}>削除</button></li>
-              ))}
-            </ul>
-            <button type="button" onClick={() => sim.removeIntervention(null)}>すべて消す</button>
-            {changes.length > 0 && <p className="note">この月の無介入との違い: {changes.join('／')}</p>}
-          </details>
-        )}
-        <IncidentChronicle run={run} registry={registry} viewMonth={viewMonth} marks={sim.marks} />
+        <IncidentPanel tab={tab} onTab={setTab} sim={sim} registry={registry} selection={selection} onSelect={open}
+          onTool={tool} />
       </aside>
 
+      <IncidentDeck sim={sim} onTool={() => tool()} />
+
       {panel?.kind === 'tool' && sim.targetMonth !== null && (
-        <IncidentToolDialog state={state} targetMonth={sim.targetMonth} onClose={() => setPanel(null)}
+        <IncidentToolDialog state={state} targetMonth={sim.targetMonth} initial={panel.initial} onClose={() => setPanel(null)}
           onCommit={(iv) => { sim.intervene(iv); setPanel(null); }} />
+      )}
+      {panel?.kind === 'settings' && (
+        <Modal title="設定" onClose={() => setPanel((p) => (p?.kind === 'settings' ? null : p))}>
+          <form className="form" onSubmit={(e) => {
+            e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            sim.restart({ ...settings, worldSeed: Number(data.get('seed')), amplitude: Number(data.get('amplitude')) },
+              '世界の設定を変えて最初から実行しました');
+            setPanel(null);
+          }}>
+            <label>seed <input name="seed" type="number" min={0} step={1} required defaultValue={settings.worldSeed} /></label>
+            <label>振幅 <input name="amplitude" type="number" min={0} max={500} step={1} required defaultValue={settings.amplitude} /></label>
+            <button type="submit">再実行</button>
+          </form>
+          <p>
+            <label>
+              <input type="checkbox" checked={reducedMotion} disabled={systemReduced}
+                onChange={(e) => setLessMotion(e.target.checked)} /> モーション軽減
+            </label>
+          </p>
+        </Modal>
       )}
       {panel?.kind === 'specimens' && (
         <IncidentSpecimenBoxModal specimens={specimens} registryVersion={registry.registry_version}
