@@ -294,7 +294,8 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
 
     const stats = req(persons[head!], 'stats');
     const leaderScore = floorDiv(
-      req(stats, 'ambition') * 40 + req(stats, 'leadership') * 30 + req(stats, 'intellect') * 30, 100);
+      req(stats, 'ambition') * cfg.LEADER_WEIGHT_AMBITION + req(stats, 'leadership') * cfg.LEADER_WEIGHT_LEADERSHIP
+        + req(stats, 'intellect') * cfg.LEADER_WEIGHT_INTELLECT, 100);
     const over = factionTotalTroops(snapshot, fid) > f.maintainable_troops;
     const penalty = safeInt(f.exhaustion + (over ? cfg.OVER_CAPACITY_SCORE_PENALTY : 0));
 
@@ -983,8 +984,8 @@ function resolveMarching(ctx: Context, cid: string): void {
     }
     const atkEff = Math.max(1, floorDiv(atkPower * (100 + swing), 100));
 
-    if (atkEff > floorDiv(defEff * 110, 100)) battleOutcome = 'attacker_victory';
-    else if (defEff > floorDiv(atkEff * 110, 100)) battleOutcome = 'defender_victory';
+    if (atkEff > floorDiv(defEff * cfg.BATTLE_DECISIVE_RATIO_PERCENT, 100)) battleOutcome = 'attacker_victory';
+    else if (defEff > floorDiv(atkEff * cfg.BATTLE_DECISIVE_RATIO_PERCENT, 100)) battleOutcome = 'defender_victory';
     else battleOutcome = 'stalemate';
 
     const losses = (troops: number, own: number, enemy: number) => {
@@ -1037,7 +1038,7 @@ function resolveMarching(ctx: Context, cid: string): void {
       } else if (ctx.amplitude && safeInt(lost * 100) >= safeInt(initial * cfg.DECISIVE_LOSS_PERCENT)) {
         const [roll, trace] = ctx.rng.roll('battle_casualty', `${cid}:${pid}`);
         record.rng_traces.push(trace);
-        if (roll < safeInt(ctx.amplitude * 2)) fallen.push([pid, 'battle']);
+        if (roll < safeInt(ctx.amplitude * cfg.CASUALTY_AMP_MULTIPLIER)) fallen.push([pid, 'battle']);
       }
     }
     for (const [pid, reason] of fallen) killPerson(ctx, pid, battleId, reason);

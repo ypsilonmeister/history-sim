@@ -1,0 +1,40 @@
+/* 発生型ビューア */
+.iv-app {
+  height: 100dvh; display: grid; overflow: hidden;
+  grid-template-columns: minmax(0, 60fr) minmax(320px, 40fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'head head' 'map side';
+}
+.iv-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 12px;
+  border-bottom: 1px solid var(--brass); & .row { margin: 0; align-items: center; } & input[type='number'] { width: 5em; } }
+.iv-date { font: 700 20px var(--serif); color: var(--brass-light); min-width: 9em; }
+.iv-map { grid-area: map; min-width: 0; min-height: 0; border-right: 2px solid var(--brass); }
+.iv-changed { fill: none; stroke: var(--gold); stroke-width: 6; stroke-dasharray: 8 5; }
+.iv-side { grid-area: side; display: flex; flex-direction: column; min-height: 0; padding: 0 10px; }
+.iv-interventions { flex: none; max-height: 26%; overflow: auto; }
+.iv-chronicle { flex: 1; min-height: 0; display: flex; flex-direction: column;
+  & ol { flex: 1; overflow: auto; list-style: none; padding: 0; overscroll-behavior: contain; }
+  & li { border-left: 3px solid transparent; padding: 3px 0 3px 7px; }
+  & li[data-mark] { border-left-color: var(--gold); background: #3a2f1277; }
+  & li p { margin: 0; } }
+.iv-chronicle-head { display: flex; justify-content: space-between; align-items: center; }
+.iv-badge { display: inline-block; border: 1px solid var(--brass); font-size: 10.5px; padding: 0 4px; margin-right: 4px;
+  &.exact { background: var(--gold); color: var(--ink); }
+  &.mark { border-color: var(--gold); color: var(--brass-light); }
+  &.unnamed { border-style: dashed; color: var(--muted); } }
+.iv-naming { border: 1px solid #6d5a2c; margin: 3px 0; padding: 3px 7px; }
+.iv-headline { border: 1px solid var(--gold); padding: 6px 8px; }
+dialog.modal.iv-wide { width: min(980px, 96vw); }
+.iv-table { overflow: auto; margin: 8px 0;
+  & table { width: 100%; border-collapse: collapse; }
+  & caption { text-align: left; font-family: var(--serif); color: var(--brass-light); }
+  & th, & td { border: 1px solid #6d5a2c; padding: 2px 6px; text-align: left; vertical-align: top; }
+  & tr[data-differs] { background: #3a2f12; } }
+
+@media (max-width: 768px) {
+  .iv-app { height: auto; min-height: 100dvh; overflow: visible; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 52dvh auto; grid-template-areas: 'head' 'map' 'side'; }
+  .iv-head button, .iv-head select { min-height: 44px; }
+  .iv-map { border-right: 0; }
+  .iv-chronicle ol { max-height: 60dvh; }
+}

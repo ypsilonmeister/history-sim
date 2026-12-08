@@ -1,0 +1,122 @@
+/** 発生型ビューアの再生・手入れ・無介入との差分。 */
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Intervention } from '../engine/incident/index.ts';
+import { diffChronicles, diffSummaries, highlightIncidents, summarizeState } from '../engine/integration/compare.ts';
+import { runWithNaming, type IntegrationResult } from '../engine/integration/runner.ts';
+import { monthLabel } from '../engine/integration/text.ts';
+import { WORLD } from '../engine/integration/world.ts';
+import { describeInterventions, type IncidentSettings } from './specimens.ts';
+
+export const SPEEDS = { ゆっくり: 1400, 標準: 700, 速い: 250 } as const;
+export type Speed = keyof typeof SPEEDS;
+
+const run = (s: IncidentSettings): IntegrationResult =>
+  runWithNaming(WORLD, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions });
+
+/** 同じ月の同じ対象への手入れは最新の値で上書きする。 */
+const slot = (iv: Intervention) =>
+  [iv.month_index, iv.kind, iv.person_id, iv.stat, iv.target_type, iv.target_id, iv.field].join('|');
+
+export function useIncidentSimulation() {
+  const [world, setWorld] = useState(() => {
+    const settings: IncidentSettings = { worldSeed: 0, amplitude: 0, interventions: [] };
+    return { settings, run: run(settings) };
+  });
+  const { settings } = world;
+  const current = world.run;
+  const { first, last } = current;
+  const baseline = useMemo(() => run({ worldSeed: settings.worldSeed, amplitude: settings.amplitude, interventions: [] }),
+    [settings.worldSeed, settings.amplitude]);
+  /** first - 1 は開始前。 */
+  const [viewMonth, setViewMonth] = useState(first - 1);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<Speed>('標準');
+  const [ending, setEnding] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
+
+  const goTo = useCallback((month: number) => {
+    const next = Math.max(first - 1, Math.min(last, month));
+    setViewMonth(next);
+    if (next === last) setPlaying(false);
+    setEnding(next === last);
+  }, [first, last]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => goTo(viewMonth + 1), SPEEDS[speed]);
+    return () => clearTimeout(timer);
+  }, [playing, viewMonth, speed, goTo]);
+
+  const togglePlay = () => {
+    if (!playing && viewMonth === last) setViewMonth(first - 1);
+    setEnding(false);
+    setPlaying(!playing);
+  };
+
+  /** 再計算に失敗したら（対象の作戦が消えた等）、世界は変えずに理由を出す。 */
+  const apply = (next: IncidentSettings): IntegrationResult | null => {
+    try {
+      const result = run(next);
+      setWorld({ settings: next, run: result });
+      setPlaying(false);
+      setEnding(false);
+      return result;
+    } catch (error) {
+      setNotice({ text: `再計算できないため変更を取り消しました: ${(error as Error).message}`, error: true });
+      return null;
+    }
+  };
+
+  /** 過去は書き換えないので、表示している月の翌月へ投入する。 */
+  const targetMonth = viewMonth < last ? viewMonth + 1 : null;
+
+  const intervene = (draft: Omit<Intervention, 'month_index'>): boolean => {
+    if (targetMonth === null) return false;
+    const iv = { ...draft, month_index: targetMonth } as Intervention;
+    const interventions = [...settings.interventions.filter((x) => slot(x) !== slot(iv)), iv]
+      .sort((a, b) => a.month_index - b.month_index);
+    const result = apply({ ...settings, interventions });
+    if (!result) return false;
+    setViewMonth(targetMonth);
+    const [{ label }] = describeInterventions(result.chronicle, result.state, [iv]);
+    const diff = diffChronicles(baseline, result);
+    const kept = interventions.filter((x) => x.month_index > targetMonth).length;
+    setNotice({
+      text: [
+        label,
+        iv.kind === 'kill_person' ? '' : '当月の合戦および翌月以降の判断に反映',
+        `無介入との差: 新規 ${diff.added.length}・消滅 ${diff.removed.length}・結果変化 ${diff.changed.length}`,
+        kept ? `今後の手入れ ${kept} 件を保持したまま再計算しました` : '',
+      ].filter(Boolean).join('｜'),
+    });
+    return true;
+  };
+
+  const removeIntervention = (index: number | null) => {
+    const interventions = index === null ? [] : settings.interventions.filter((_, i) => i !== index);
+    if (apply({ ...settings, interventions })) setNotice({ text: index === null ? '手入れをすべて消しました' : '手入れを削除しました' });
+  };
+
+  const restart = (next: IncidentSettings, text: string) => {
+    if (!apply(next)) return;
+    setViewMonth(first - 1);
+    setNotice({ text });
+  };
+
+  const state = useMemo(() => current.timeline.getStateAtMonth(viewMonth), [current, viewMonth]);
+  const baselineState = useMemo(() => baseline.timeline.getStateAtMonth(viewMonth), [baseline, viewMonth]);
+  const diff = useMemo(() => diffChronicles(baseline, current), [baseline, current]);
+  const marks = useMemo(() => (settings.interventions.length ? highlightIncidents(current.chronicle, diff) : new Map()),
+    [current, diff, settings.interventions]);
+  const changed = useMemo(() => diffSummaries(summarizeState(baselineState), summarizeState(state)), [state, baselineState]);
+
+  return {
+    settings, run: current, baseline, state, viewMonth, targetMonth, playing, speed, setSpeed, ending,
+    closeEnding: useCallback(() => setEnding(false), []), notice, diff, marks, changed,
+    dateLabel: viewMonth < first ? `${monthLabel(first)} 開始前` : monthLabel(viewMonth),
+    goTo: (month: number) => { setPlaying(false); goTo(month); },
+    togglePlay, intervene, removeIntervention, restart,
+  };
+}
+
+export type IncidentSimulation = ReturnType<typeof useIncidentSimulation>;

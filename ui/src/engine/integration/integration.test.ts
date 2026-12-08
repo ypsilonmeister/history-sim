@@ -1,0 +1,136 @@
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { canonicalStateHash, validateInvariants, type Intervention } from '../incident/index.ts';
+import { defaultRegistry } from '../naming/index.ts';
+import {
+  checkpointScores, checkReferenceFacts, diffChronicles, diffSummaries, highlightIncidents, historyDeviations,
+  interventionEffect, REFERENCE, runWithNaming, summarizeState, WORLD,
+} from './index.ts';
+import { compareWorlds, makeIncidentSpecimen } from '../../state/specimens.ts';
+
+const MAY = 18725;
+const script = fileURLToPath(new URL('../../../scripts/naming_oracle.py', import.meta.url));
+const stat = (person_id: string, name: string, value: number, month_index = MAY): Intervention =>
+  ({ month_index, kind: 'set_stat', person_id, stat: name, value });
+
+const SCENARIO_A = [stat('oda-nobunaga', 'leadership', 30)];
+const RUNS: { name: string; seed: number; amplitude: number; interventions: Intervention[] }[] = [
+  { name: '無介入', seed: 0, amplitude: 0, interventions: [] },
+  { name: '信長の統率を下げる', seed: 0, amplitude: 0, interventions: SCENARIO_A },
+  { name: '義元の死亡', seed: 0, amplitude: 0, interventions: [{ month_index: MAY, kind: 'kill_person', person_id: 'imagawa-yoshimoto' }] },
+  {
+    name: '資源の手入れ', seed: 0, amplitude: 0, interventions: [
+      { month_index: MAY, kind: 'set_resource', target_type: 'region', target_id: 'owari', field: 'garrison', value: 50 },
+      { month_index: MAY + 3, kind: 'set_resource', target_type: 'faction', target_id: 'imagawa', field: 'exhaustion', value: 90 },
+    ],
+  },
+  ...[1, 2, 3, 7].map((seed) => ({ name: `seed ${seed}`, seed, amplitude: 100, interventions: [] })),
+];
+
+const python = JSON.parse(execFileSync('python3', [script], {
+  input: JSON.stringify(RUNS.map((r) => ({ type: 'integration', ...r }))), encoding: 'utf-8',
+  maxBuffer: 512 * 1024 * 1024,
+})) as any[];
+
+const json = (value: unknown) => JSON.parse(JSON.stringify(value));
+const run = (interventions: Intervention[] = []) => runWithNaming(WORLD, { interventions });
+const baseline = run();
+
+describe('E2 統合の Python parity', () => {
+  it.each(RUNS.map((r, i) => [r.name, r, python[i]]))('%s', (_name, r, expected) => {
+    const result = runWithNaming(WORLD, { worldSeed: r.seed, amplitude: r.amplitude, interventions: r.interventions });
+    expect(result.stateHashes).toStrictEqual(expected.state_hashes);
+    expect(json(result.state)).toStrictEqual(expected.state);
+    expect(json(result.chronicle)).toStrictEqual(expected.chronicle);
+    expect(json(result.decisionLog)).toStrictEqual(expected.decision_log);
+    expect(result.rngCounters).toStrictEqual(expected.rng_counters);
+    expect(json(result.namingReport)).toStrictEqual(expected.report);
+    expect(json(result.diagnostics)).toStrictEqual(expected.diagnostics);
+    expect(checkReferenceFacts(result.chronicle, REFERENCE)).toStrictEqual(expected.reference_facts);
+    expect(checkpointScores(result.chronicle, result.seriesStates, REFERENCE)).toStrictEqual(expected.checkpoint_scores);
+  });
+});
+
+describe('キーフレーム', () => {
+  it.each([['無介入', []], ['手入れあり', [...SCENARIO_A, stat('imagawa-ujizane', 'valor', 99, MAY + 13)]]] as const)(
+    '全月の復元が通しの実行と一致する（%s）', (_name, interventions) => {
+      const result = run([...interventions]);
+      expect(result.last - result.first + 1).toBe(32);
+      expect(result.timeline.keyframes.size).toBe(7); // 開始前 + 6か月ごと5件 + 最終月
+      // 順不同に引いて LRU と再実行の両方を通す
+      for (const offset of [...Array(32).keys()].sort((a, b) => ((a * 13) % 32) - ((b * 13) % 32))) {
+        const state = result.timeline.getStateAtMonth(result.first + offset);
+        expect(canonicalStateHash(state)).toBe(result.stateHashes[offset]);
+        validateInvariants(state);
+      }
+      expect(result.timeline.getStateAtMonth(result.first - 1).campaigns).toStrictEqual({});
+      expect(() => result.timeline.getStateAtMonth(result.last + 1)).toThrow(RangeError);
+    });
+});
+
+describe('引き戻しの体感確認（§11-10）', () => {
+  it('A: 小さな手入れ1回が即座に差分になり、最終支配まで届く', () => {
+    const current = run(SCENARIO_A);
+    expect(baseline.state.regions.owari.controller).toBe('oda');
+    expect(current.state.regions.owari.controller).toBe('imagawa');
+    const diff = diffChronicles(baseline, current);
+    const marks = highlightIncidents(current.chronicle, diff);
+    const marked = current.chronicle.filter((i) => marks.has(i.incident_id));
+    expect(marked.some((i) => i.kind === 'intervention')).toBe(true);
+    expect(marked.some((i) => i.kind === 'control_changed')).toBe(true);
+    expect([...diff.changed.map((c) => c.after.kind), ...diff.added.map((i) => i.kind)]).toContain('battle');
+    const effect = interventionEffect(baseline, current, defaultRegistry());
+    expect(effect.final.regions).toContain('owari');
+    // B-2: 直接交戦していない斎藤家と美濃は変わらない
+    expect(effect.final.regions).not.toContain('mino');
+    expect(effect.final.factions).not.toContain('saito');
+    expect(effect.final.persons.filter((p) => p.startsWith('saito-'))).toStrictEqual([]);
+  });
+
+  it('B-1: 行動に効かない手入れは、通し番号がずれても差分0件', () => {
+    const current = run([stat('saito-yoshitatsu', 'politics', 10)]);
+    expect(current.chronicle.map((i) => i.incident_id)).not.toStrictEqual(baseline.chronicle.map((i) => i.incident_id));
+    expect(diffChronicles(baseline, current)).toStrictEqual({ added: [], removed: [], changed: [] });
+    expect(diffSummaries(summarizeState(baseline.state), summarizeState(current.state)))
+      .toStrictEqual({ regions: [], factions: [], persons: [] });
+  });
+});
+
+describe('ダイジェスト・標本・比較', () => {
+  const registry = defaultRegistry();
+
+  it('無介入でも史実からのずれを決定論的な順位で返す', () => {
+    const deviations = historyDeviations(baseline, REFERENCE, registry);
+    expect(deviations[0].title).toBe('桶狭間の戦いは部分一致');
+    expect(deviations[0].detail).toBe('結果: 期待=今川義元の戦死 / 実測=生存');
+    expect(deviations.map((d) => d.title)).toContain('今川義元が尾張の合戦で戦死しなかった');
+    // 未検証の系列（三河の松平支配）は出さない
+    expect(deviations.some((d) => d.title.includes('松平の支配'))).toBe(false);
+    expect(deviations.some((d) => d.title.includes('当主が今川氏真でない'))).toBe(true);
+    expect(historyDeviations(run(), REFERENCE, registry)).toStrictEqual(deviations);
+  });
+
+  it('標本が最小内容と再現条件を持つ', () => {
+    const current = run(SCENARIO_A);
+    const specimen = makeIncidentSpecimen(current, { worldSeed: 0, amplitude: 0, interventions: SCENARIO_A }, registry);
+    expect(specimen.replay).toMatchObject({
+      worldId: 'okehazama_world', ruleVersion: 'e3-0.1', registryVersion: registry.registry_version,
+      interventions: SCENARIO_A,
+    });
+    expect(specimen.namedEvents.some((e) => e.patternId === 'pat-1560-okehazama')).toBe(true);
+    expect(specimen.unnamedMajorIncidents.some((i) => i.kind === 'control_changed')).toBe(true);
+    expect(specimen.interventionLogs[0].label).toContain('95 → 30');
+    expect(specimen.finalSummary.regionControllers.owari).toBe('imagawa');
+    expect(specimen.finalSummary.personStatuses['oda-nobunaga']).toBeDefined();
+    expect(specimen.finalSummary.factionStatuses.saito.exists).toBe(true);
+
+    const base = makeIncidentSpecimen(baseline, { worldSeed: 0, amplitude: 0, interventions: [] }, registry);
+    const comparison = compareWorlds(base, specimen);
+    expect(comparison.regions.find((r) => r.id === 'owari')!.differs).toBe(true);
+    expect(comparison.regions.find((r) => r.id === 'mino')!.differs).toBe(false);
+    expect(comparison.chronicle.some((r) => r.differs)).toBe(true);
+    const same = compareWorlds(base, base);
+    expect([...same.chronicle, ...same.regions, ...same.persons, ...same.factions].some((r) => r.differs)).toBe(false);
+  });
+});

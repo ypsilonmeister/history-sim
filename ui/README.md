@@ -1,6 +1,6 @@
 # 戦国箱庭 — S0 ビューア
 
-`data/pilot/` の JSON を読み込んで動く静的アプリ（Vite + React + TypeScript）。
+`data/` の JSON を読み込んで動く静的アプリ（Vite + React + TypeScript）。既定の画面は発生型ビューア（`data/integration/`・`data/patterns/`）で、台本型（`data/pilot/`）は `?mode=scripted` かボタンで切り替える。
 
 ```sh
 npm ci
@@ -11,8 +11,15 @@ npm run preview    # dist/ を配信
 ```
 
 - `src/engine/` は UI に依存しない `engine/core.py` の移植。意味論を変えるときは両方を直し、`parity.test.ts` で一致を確認する。
-- `src/engine/incident/` は発生型エンジン `engine/incident/` の移植（画面には未接続）。上の台本型とは独立で、共有するのは `sha256.ts` だけ。詳しくは次節。
-- 操作キー: Space で再生／一時停止、← → で1ステップ移動、Ctrl+Z で直前の世界線へ戻る。
+- `src/engine/incident/` は発生型エンジン `engine/incident/` の移植。上の台本型とは独立で、共有するのは `sha256.ts` だけ。詳しくは次節。
+- 操作キー（台本型）: Space で再生／一時停止、← → で1ステップ移動、Ctrl+Z で直前の世界線へ戻る。
+
+## 発生型ビューア
+
+- `src/engine/naming/` は命名器 `engine/naming/` の移植、`src/engine/integration/` は `engine/integration/` のうち実行・参照照合の移植（4軸ゲートとフィッティングは移植していない）と、画面用のキーフレーム・世界線比較・ダイジェスト。正本は Python で、`parity.test.ts` と `integration.test.ts` が毎回 Python を実行して照合する。
+- 月末状態は6か月ごとのキーフレームから再実行して作る。月ごとの全スナップショットは持たない。
+- 標本は IndexedDB（`history-sim-viewer`）に保存する。台本型の標本（localStorage）とは別。
+- 発生型エンジンに引き戻し機構はない。手入れの反応は、同じ seed・振幅の無介入の世界との差分で示す。
 
 ## 発生型エンジン（`src/engine/incident/`）
 
