@@ -412,6 +412,17 @@ describe('自然死', () => {
     expect([Math.min(...limits), Math.max(...limits)]).toStrictEqual([5000, 15000]);
   });
 
+  it('受け付ける最大の振幅でも、中間値があふれず限度が上下限に収まる', () => {
+    const state: State = {
+      ...twoSides(), factions: {}, regions: {}, campaigns: {}, relations: [],
+      persons: { civilian: { ...person('a'), faction: null, role: 'retainer', birth_month: START - 360 } },
+    };
+    const engine = new IncidentEngine(state, { worldSeed: 0, amplitude: Number.MAX_SAFE_INTEGER });
+    engine.stepMonth(START);
+    expect(engine.state.persons.civilian.mortality_limit).toBe(15000);
+    expect(engine.state.persons.civilian.mortality_load).toBe(20);
+  });
+
   it('作戦中の死は作戦を中止して継承する', () => {
     const state = aging(360, 'frail');
     state.persons.head_a = { ...state.persons.head_a, mortality_load: 9999, active_campaign_id: 'c1' };

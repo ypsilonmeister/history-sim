@@ -452,8 +452,10 @@ function mortalityLimit(ctx: Context, pid: string): number {
   if (stored !== undefined) return stored;
   if (!ctx.amplitude) return MORTALITY_LIMIT;
   const [roll] = ctx.rng.roll('mortality', pid);
+  // この振幅で出目 ±1 でも振れ幅の上下限に届く。先に丸めて積が安全整数を超えないようにする。
+  const amplitude = Math.min(ctx.amplitude, MORTALITY_SWING_PERCENT * 1000);
   const swing = Math.min(MORTALITY_SWING_PERCENT,
-    Math.max(-MORTALITY_SWING_PERCENT, floorDiv(safeInt((roll - 500) * ctx.amplitude), 1000)));
+    Math.max(-MORTALITY_SWING_PERCENT, floorDiv((roll - 500) * amplitude, 1000)));
   const limit = floorDiv(MORTALITY_LIMIT * (100 + swing), 100);
   ctx.set(null, 'persons', pid, 'mortality_limit', limit);
   return limit;
