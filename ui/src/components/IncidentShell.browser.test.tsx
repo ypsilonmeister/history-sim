@@ -106,6 +106,19 @@ describe('戦略画面シェル', () => {
     await button('一時停止').click();
   });
 
+  it('「飛ばす」1回で閉じるカットインは1枚だけ', async () => {
+    await button('手入れ').click();
+    await userEvent.selectOptions(page.getByRole('combobox', { name: '種類' }), 'kill_person');
+    await userEvent.selectOptions(page.getByRole('combobox', { name: '人物', exact: true }), 'imagawa-ujizane');
+    await button('この手入れを投入').click();
+    await expect.poll(() => card()?.getAttribute('data-type')).toBe('exact');
+    expect(card()!.textContent).toContain('桶狭間の戦い');
+    await button('飛ばす').click();
+    expect(card()?.getAttribute('data-type')).toBe('unnamed');
+    await button('飛ばす').click();
+    expect(card()).toBeNull();
+  });
+
   it('手入れの差が HUD と地図のゴーストに出る', async () => {
     await expect.element(button('手入れ')).toBeInTheDocument();
     expect(text('.iv-diffcount')).toContain('新規0・消滅0・変化0');

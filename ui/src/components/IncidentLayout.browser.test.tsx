@@ -41,7 +41,7 @@ function onScreen(element: Element) {
   }
 }
 
-const SIZES = [[1366, 768], [1100, 700], [390, 844], [844, 390]] as const;
+const SIZES = [[1366, 768], [1100, 700], [769, 600], [390, 844], [844, 390]] as const;
 
 describe('レイアウト', () => {
   it.each(SIZES)('%i×%i で操作と年代記に届く', async (width, height) => {

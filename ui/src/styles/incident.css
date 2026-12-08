@@ -61,6 +61,10 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
 }
 @media (min-width: 769px) and (max-width: 1250px) and (min-height: 501px) {
   .app.iv-shell .iv-era { display: none; }
+  /* 769px でも右端の操作が切れないように詰め、差の件数は折り返す */
+  .app.iv-shell .iv-diffcount { white-space: normal; min-width: 7em; }
+  .app.iv-shell .hud-actions { gap: 3px;
+    & button { padding-inline: 5px; } }
 }
 /* 横向きは縦向きより後に書く（狭い横向きは両方に当たる） */
 @media (max-height: 500px) and (orientation: landscape) {

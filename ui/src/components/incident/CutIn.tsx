@@ -42,7 +42,8 @@ export function IncidentCutIn({ card, state, onDone }: { card: CutInCard; state:
             )}
           </>
         )}
-        <button type="button" onClick={onDone}>飛ばす</button>
+        {/* クリックは外側の onDone に届く。ここにも付けると1回で2枚飛ぶ */}
+        <button type="button">飛ばす</button>
       </div>
     </div>
   );
