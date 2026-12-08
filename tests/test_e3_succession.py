@@ -228,7 +228,7 @@ class TestV1ToV4BasicSuccession(unittest.TestCase):
             world2, "cmp_x", attacker="fac_a", commander="per_a1",
             origin="reg_1", target="reg_2", troops=900, supply=200,
         )
-        eng2 = stage_engine(world2, amplitude=100)
+        eng2 = stage_engine(world2, amplitude=100, config=IncidentConfig(COMMANDER_DEATH_RISK=0))
         eng2.ctx.rng = FixedKillRNG()
         # 同月の戦闘で per_b2 も先に死亡していた場合、per_b1 戦死で per_b3 へ直接継承
         processes.kill_person(eng2.ctx, "per_b2", None, "intervention")
@@ -493,7 +493,7 @@ class TestV9ToV10AbsorptionAndBattleExtinction(unittest.TestCase):
             world2, "cmp_atk", attacker="fac_a", commander="per_a1",
             origin="reg_1", target="reg_2", troops=900, supply=200,
         )
-        eng2 = stage_engine(world2, amplitude=100)
+        eng2 = stage_engine(world2, amplitude=100, config=IncidentConfig(COMMANDER_DEATH_RISK=0))
         eng2.ctx.rng = FixedKillRNG()
         processes.resolve_campaigns_and_battles(eng2.ctx)
         validate_invariants(eng2.state)
@@ -510,7 +510,7 @@ class TestV9ToV10AbsorptionAndBattleExtinction(unittest.TestCase):
             world3, "cmp_atk", attacker="fac_a", commander="per_a1",
             origin="reg_1", target="reg_2", troops=900, supply=200,
         )
-        eng3 = stage_engine(world3, amplitude=100)
+        eng3 = stage_engine(world3, amplitude=100, config=IncidentConfig(COMMANDER_DEATH_RISK=0))
         eng3.ctx.rng = FixedKillRNG()
         processes.resolve_campaigns_and_battles(eng3.ctx)
         validate_invariants(eng3.state)

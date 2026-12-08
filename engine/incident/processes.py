@@ -828,6 +828,60 @@ def resolve_campaigns_and_battles(ctx):
             r["occupation_months"] += 1
 
 
+def commander_death_risk(state, cfg, region_id, own_faction, own_stats, enemy_stats, initial, lost):
+    """敗北した指揮官の戦死危険度（揺らぎ加算前）を整数演算で求める。
+
+    参照する値:
+    - 戦場地域の controller・terrain・neighbors
+    - 隣接地域の controller・occupier
+    - 自軍指揮官の能力（leadership・intellect）と追撃側指揮官の能力（leadership・valor）
+    """
+    regions = state["regions"]
+    target = regions[region_id]
+    risk = (lost * 1000) // initial
+    pursuit = 100 + (enemy_stats["leadership"] + enemy_stats["valor"]) // 2
+    retreat = 100 + (own_stats["leadership"] + own_stats["intellect"]) // 2
+    risk = (risk * pursuit) // retreat
+    if own_faction is not None and target["controller"] == own_faction:
+        risk = (risk * cfg.HOME_REFUGE_PERCENT) // 100
+    else:
+        risk = (risk * (100 + cfg.TERRAIN_DEFENSE[target["terrain"]])) // 100
+    has_route = own_faction is not None and any(
+        regions[n]["controller"] == own_faction and regions[n]["occupier"] is None
+        for n in target["neighbors"]
+    )
+    if not has_route:
+        risk = (risk * cfg.NO_ROUTE_RISK_PERCENT) // 100
+    return risk
+
+
+def evaluate_commander_casualty(ctx, cid, region_id, pid, own_faction, own_stats, enemy_stats,
+                                initial, lost, is_loser, rng_traces):
+    """戦闘後の指揮官1名の戦死理由（"wipeout" / "battle" / None）を返す。
+
+    参照する値:
+    - 戦場地域の controller・terrain・neighbors
+    - 隣接地域の controller・occupier
+    - 自軍指揮官の能力（leadership・intellect）と追撃側指揮官の能力（leadership・valor）
+    """
+    if pid is None:
+        return None
+    if initial - lost == 0:
+        return "wipeout"
+    if not is_loser:
+        return None
+    cfg = ctx.config
+    risk = commander_death_risk(
+        ctx.state, cfg, region_id, own_faction, own_stats, enemy_stats, initial, lost)
+    if ctx.amplitude:
+        roll, trace = ctx.rng.roll("battle_casualty", f"{cid}:{pid}")
+        rng_traces.append(trace)
+        risk += ((500 - roll) * ctx.amplitude) // cfg.CASUALTY_JITTER_DIVISOR
+    if risk >= cfg.COMMANDER_DEATH_RISK:
+        return "battle"
+    return None
+
+
 def _resolve_marching(ctx, cid):
     state, cfg = ctx.state, ctx.config
     persons = state["persons"]
@@ -952,17 +1006,17 @@ def _resolve_marching(ctx, cid):
                         min(100, state["factions"][fid]["exhaustion"] + gain))
 
         fallen = []
-        for pid, initial, lost in ((c["commander"], atk_initial, atk_losses),
-                                   (def_commander, def_troops, def_losses)):
-            if pid is None:
-                continue
-            if initial - lost == 0:
-                fallen.append((pid, "wipeout"))
-            elif ctx.amplitude and lost * 100 >= initial * cfg.DECISIVE_LOSS_PERCENT:
-                roll, trace = ctx.rng.roll("battle_casualty", f"{cid}:{pid}")
-                record["rng_traces"].append(trace)
-                if roll < ctx.amplitude * cfg.CASUALTY_AMP_MULTIPLIER:
-                    fallen.append((pid, "battle"))
+        sides = (
+            (c["commander"], attacker, a, d, atk_initial, atk_losses, battle_outcome == "defender_victory"),
+            (def_commander, def_faction, d, a, def_troops, def_losses, battle_outcome == "attacker_victory"),
+        )
+        for pid, own_faction, own_stats, enemy_stats, initial, lost, is_loser in sides:
+            reason = evaluate_commander_casualty(
+                ctx, cid, rid, pid, own_faction, own_stats, enemy_stats,
+                initial, lost, is_loser, record["rng_traces"],
+            )
+            if reason is not None:
+                fallen.append((pid, reason))
         for pid, reason in fallen:
             kill_person(ctx, pid, battle_id, reason)
         if fallen:

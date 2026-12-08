@@ -206,6 +206,42 @@ describe('段階単位のパリティ', () => {
     expect(stageOracle[i].error).toBeNull();
     expect(stage(STAGES[i])).toStrictEqual(stageOracle[i]);
   });
+
+  it('戦死ステージの生死と乱数消費を Python 側出力で直接検証する', () => {
+    // ケース名ごとの期待: 戦闘死（person_died, reason === 'battle'）する人物 ID の一覧
+    const expectedBattleDeaths: Record<string, string[]> = {
+      戦闘中に守備側断絶: ['per_b1'],
+      戦闘中に攻撃側指揮官も戦死: ['per_a1'],
+      戦闘死の連鎖継承: ['per_b1'],
+      戦闘中断絶で攻撃側が吸収: ['per_b1'],
+      戦闘中断絶で友好勢力が吸収: ['per_b1'],
+      '戦死: 自領の敗戦は生存': [],
+      '戦死: 他領の丘陵で戦死': ['per_a1'],
+      '戦死: 他領・丘陵（閾値ちょうど）': ['per_a1'],
+      '戦死: 他領・山（閾値ちょうど）': ['per_a1'],
+      '戦死: 他領・城（閾値ちょうど）': ['per_a1'],
+      '戦死: 退路なし（隣が他勢力）': ['per_b1'],
+      '戦死: 退路なし（隣接自領が占領中）': ['per_b1'],
+      '戦死: 閾値境界 R で戦死': ['per_a1'],
+      '戦死: 閾値境界 R+1 で生存': [],
+      '戦死: 占領軍が守備側で戦死': ['per_a2'],
+      '戦死: 負の揺らぎは床除算で生存': [],
+      '戦死: 振幅0の敗戦は乱数を引かない': ['per_a1'],
+    };
+    const byName = new Map(STAGES.map((c, i) => [c.name, stageOracle[i]]));
+    for (const [name, expected] of Object.entries(expectedBattleDeaths)) {
+      const out = byName.get(name);
+      expect(out, `stage case missing: ${name}`).toBeDefined();
+      const died = (out.chronicle as any[])
+        .filter((inc) => inc.kind === 'person_died' && inc.outcome.reason === 'battle')
+        .map((inc) => inc.roles.person);
+      expect(died, name).toStrictEqual(expected);
+    }
+    const zeroAmp = byName.get('戦死: 振幅0の敗戦は乱数を引かない')!;
+    const traces = (zeroAmp.chronicle as any[]).flatMap((inc) => inc.rng_traces ?? []);
+    expect(traces.some((t: any) => t.purpose === 'battle_casualty')).toBe(false);
+    expect(Object.keys(zeroAmp.rng_counters).some((k) => k.startsWith('battle_casualty:'))).toBe(false);
+  });
 });
 
 describe('被覆', () => {

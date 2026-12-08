@@ -347,9 +347,9 @@ def intent(troops, supply, attacker="fac_a", commander="per_a1", head=None, orig
             "supply_requested": supply, "priority_score": score}
 
 
-def stage_case(name, state, ops, amplitude=0, seed=0, rng=None, interventions=()):
+def stage_case(name, state, ops, amplitude=0, seed=0, rng=None, interventions=(), config=None):
     ops = [{"op": op} if isinstance(op, str) else op for op in ops]
-    return {"name": name, "seed": seed, "amplitude": amplitude, "config": {}, "month": M, "rng": rng,
+    return {"name": name, "seed": seed, "amplitude": amplitude, "config": config or {}, "month": M, "rng": rng,
             "interventions": list(interventions), "state": state, "ops": ops + [{"op": "validate"}]}
 
 
@@ -394,7 +394,8 @@ def stage_cases():
             camp("cmp_y", "fac_b", "per_b1", "reg_3", "reg_2", 500, 100))), ["fight"]),
         stage_case("戦闘中に守備側断絶", tweak(ab(), many(
             upd("factions", "fac_b", heir_status="none", heirs=[]), upd("regions", "reg_2", garrison=400),
-            camp("cmp_x", "fac_a", "per_a1", "reg_1", "reg_2", 900, 200))), ["fight"], amplitude=100, rng="fixed"),
+            camp("cmp_x", "fac_a", "per_a1", "reg_1", "reg_2", 900, 200))),
+            ["fight"], amplitude=100, rng="fixed", config={"COMMANDER_DEATH_RISK": 0}),
         stage_case("戦闘中に攻撃側指揮官も戦死", tweak(ab(), many(
             upd("regions", "reg_2", garrison=900),
             camp("cmp_x", "fac_a", "per_a1", "reg_1", "reg_2", 300, 100))), ["fight"], amplitude=100, rng="fixed"),
@@ -403,7 +404,8 @@ def stage_cases():
             lambda w: w["lineage"]["memberships"].append(member("per_b3", "house_b")),
             upd("factions", "fac_b", heirs=["per_b2", "per_b3"]), upd("regions", "reg_2", garrison=100),
             camp("cmp_x", "fac_a", "per_a1", "reg_1", "reg_2", 900, 200))),
-            [{"op": "kill", "person": "per_b2"}, "deaths", "fight"], amplitude=100, rng="fixed"),
+            [{"op": "kill", "person": "per_b2"}, "deaths", "fight"],
+            amplitude=100, rng="fixed", config={"COMMANDER_DEATH_RISK": 0}),
         stage_case("吸収の収支", tweak(abc(), many(
             lambda w: w["factions"].update(fac_d=W.faction(None, heir_status="none", exists=False, status="extinct")),
             upd("factions", "fac_b", heir_status="none", heirs=[], absorbers=["fac_d", "fac_c"], treasury_supply=150),
@@ -416,12 +418,14 @@ def stage_cases():
         stage_case("戦闘中断絶で攻撃側が吸収", tweak(ab(), many(
             upd("factions", "fac_b", heir_status="none", heirs=[], absorbers=["fac_a"]),
             upd("regions", "reg_2", garrison=80),
-            camp("cmp_atk", "fac_a", "per_a1", "reg_1", "reg_2", 900, 200))), ["fight"], amplitude=100, rng="fixed"),
+            camp("cmp_atk", "fac_a", "per_a1", "reg_1", "reg_2", 900, 200))),
+            ["fight"], amplitude=100, rng="fixed", config={"COMMANDER_DEATH_RISK": 0}),
         stage_case("戦闘中断絶で友好勢力が吸収", tweak(abc(), many(
             lambda w: w["relations"].append({"between": ["fac_a", "fac_c"], "kind": "alliance"}),
             upd("factions", "fac_b", heir_status="none", heirs=[], absorbers=["fac_c"]),
             upd("regions", "reg_2", garrison=80),
-            camp("cmp_atk", "fac_a", "per_a1", "reg_1", "reg_2", 900, 200))), ["fight"], amplitude=100, rng="fixed"),
+            camp("cmp_atk", "fac_a", "per_a1", "reg_1", "reg_2", 900, 200))),
+            ["fight"], amplitude=100, rng="fixed", config={"COMMANDER_DEATH_RISK": 0}),
         stage_case("占領軍の指揮官戦死で友好領へ戻る", tweak(abc(), many(
             lambda w: w.update(relations=[{"between": ["fac_a", "fac_b"], "kind": "alliance"},
                                           {"between": ["fac_c", "fac_b"], "kind": "war"}]),
@@ -430,6 +434,60 @@ def stage_cases():
         stage_case("帰還先がない", tweak(abc(), many(
             upd("regions", "reg_1", controller="fac_c"),
             camp("cmp_x", "fac_a", "per_a1", "reg_1", "reg_2", 300, 40, "retreating"))), ["fight"]),
+    ]
+
+    # 新戦死モデルの分岐パリティケース（§4）
+    equal_stats = lambda w: [p["stats"].update(leadership=60, valor=60, intellect=60) for p in w["persons"].values()]
+    away_defeat = lambda terrain: tweak(ab(), many(
+        equal_stats,
+        upd("regions", "reg_2", terrain=terrain, garrison=900),
+        camp("cmp_x", "fac_a", "per_a1", "reg_1", "reg_2", 200, 100),
+    ))
+    cases += [
+        # 自領は生存（risk=487 < 650）／他領（丘陵）は戦死（risk=747 >= 650）
+        stage_case("戦死: 自領の敗戦は生存", tweak(ab(), many(
+            equal_stats,
+            upd("regions", "reg_2", terrain="plain", garrison=200),
+            camp("cmp_x", "fac_a", "per_a1", "reg_1", "reg_2", 900, 200),
+        )), ["fight"]),
+        stage_case("戦死: 他領の丘陵で戦死", away_defeat("hill"), ["fight"]),
+        # 他領の丘陵・山・城（各地形の正確な危険度 R を閾値にする）
+        stage_case("戦死: 他領・丘陵（閾値ちょうど）", away_defeat("hill"),
+                   ["fight"], config={"COMMANDER_DEATH_RISK": 747}),
+        stage_case("戦死: 他領・山（閾値ちょうど）", away_defeat("mountain"),
+                   ["fight"], config={"COMMANDER_DEATH_RISK": 845}),
+        stage_case("戦死: 他領・城（閾値ちょうど）", away_defeat("fort"),
+                   ["fight"], config={"COMMANDER_DEATH_RISK": 910}),
+        # 退路なし2種（隣が他勢力／自領だが占領中）: 487 * 140 // 100 = 681 >= 650
+        stage_case("戦死: 退路なし（隣が他勢力）", tweak(ab(), many(
+            equal_stats,
+            upd("regions", "reg_2", terrain="plain", garrison=200),
+            upd("regions", "reg_3", controller="fac_a"),
+            camp("cmp_x", "fac_a", "per_a1", "reg_1", "reg_2", 900, 200),
+        )), ["fight"]),
+        stage_case("戦死: 退路なし（隣接自領が占領中）", tweak(ab(), many(
+            equal_stats,
+            upd("regions", "reg_2", terrain="plain", garrison=200),
+            camp("cmp_blk", "fac_a", "per_a2", "reg_1", "reg_3", 300, 60, "occupying"),
+            camp("cmp_x", "fac_a", "per_a1", "reg_1", "reg_2", 900, 200),
+        )), ["fight"]),
+        # 閾値境界 R（747）と R+1（748）
+        stage_case("戦死: 閾値境界 R で戦死", away_defeat("hill"),
+                   ["fight"], config={"COMMANDER_DEATH_RISK": 747}),
+        stage_case("戦死: 閾値境界 R+1 で生存", away_defeat("hill"),
+                   ["fight"], config={"COMMANDER_DEATH_RISK": 748}),
+        # 占領軍が守備側（自勢力に occupier を使うため他領扱い: risk=747 >= 650）
+        stage_case("戦死: 占領軍が守備側で戦死", tweak(ab(), many(
+            equal_stats,
+            upd("regions", "reg_2", terrain="hill"),
+            camp("cmp_occ", "fac_a", "per_a2", "reg_1", "reg_2", 200, 100, "occupying"),
+            camp("cmp_lib", "fac_b", "per_b1", "reg_3", "reg_2", 900, 200),
+        )), ["fight"]),
+        # roll > 500 で割り切れない負の揺らぎ（seed=1, amp=80 -> roll=820, floor=-52 -> risk=695; trunc=-51 なら 696 で戦死）
+        stage_case("戦死: 負の揺らぎは床除算で生存", away_defeat("hill"),
+                   ["fight"], seed=1, amplitude=80, config={"COMMANDER_DEATH_RISK": 696}),
+        # 振幅0の敗戦は battle_casualty 乱数を引かない
+        stage_case("戦死: 振幅0の敗戦は乱数を引かない", away_defeat("hill"), ["fight"], amplitude=0),
     ]
     return cases
 

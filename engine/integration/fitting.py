@@ -11,8 +11,7 @@ from .runner import UNVERIFIED_SCOPE, naming_rates, run_with_naming
 DEFAULT_SEARCH_SPACE = {
     "INVASION_THRESHOLD": [100, 120, 140],
     "BASE_LOSS_PERMILLE": [200, 250, 300],
-    "DECISIVE_LOSS_PERCENT": [30, 40],
-    "CASUALTY_AMP_MULTIPLIER": [2, 5, 10],
+    "COMMANDER_DEATH_RISK": [600, 650, 700],
     "BATTLE_DECISIVE_RATIO_PERCENT": [105, 110, 120],
 }
 # 誰にでも同じ形で効く汎用パラメータだけを許す（§11-12）
