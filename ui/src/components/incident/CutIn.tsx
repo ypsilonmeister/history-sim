@@ -34,7 +34,7 @@ export function IncidentCutIn({ card, state, onDone }: { card: CutInCard; state:
               <div className="cutin-people">
                 {card.fallen.filter((id) => state.persons[id]).map((id) => (
                   <figure key={id}>
-                    <PortraitFrame id={id} person={portraitPerson(id, state.persons[id])} size={64} returned />
+                    <PortraitFrame person={portraitPerson(id, state.persons[id])} size={64} />
                     <figcaption>{state.persons[id].name}</figcaption>
                   </figure>
                 ))}

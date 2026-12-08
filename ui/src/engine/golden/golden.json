@@ -2,16 +2,6 @@
  "rule_version": "e4-0.2",
  "rng_salt": "e1-0.1",
  "groups": {
-  "scripted": {
-   "無介入": "e41ab9f58eebb75234d927779f78722d2d97f8f73d38cdf5b29b0a160365ba95",
-   "揺らぎ": "e41ab9f58eebb75234d927779f78722d2d97f8f73d38cdf5b29b0a160365ba95",
-   "能力値変更": "f21298169104f997eedd3a041a7ef96bfde9278a50c0747c71c8cf8e1e7c3eef",
-   "代替発火": "3146c40aa467adbc78544fd4b1c655f90215f84c0826f62c18874ca645b2e65d",
-   "剪定と種まき": "6006d8dfc46cc314108ce9cea32fd234436fb12517c0510e9d8dbf8ddc2ee580",
-   "rng_seed と引き戻し0": "ea1ed64cf2d8afe2f22e322debac9b5d1b2a687fc27a9adab0742d2414e569bd",
-   "rng_seed 別系列": "fdc9c04c3a82ccbf15016ffcd58fde0f999f2ec36fd1a6a2a80aae8b15f9eb53",
-   "当主交代と人質": "7d1519e60c34fea3a0ab3f26b8b6f84a3066337da1b3cf9fa90dee8644a5458a"
-  },
   "incident_runs": {
    "ab": "0b3b46d2f31bf83ee6e2135cfe77aa827871df723ced445a5bd844ace3c7a51d",
    "ab 守将が弱い": "e3afb0934e2016bc05af0dd26749521857bf72544e9de79c1dab37cb289cfd80",

@@ -12,8 +12,6 @@ import { REFERENCE, WORLD } from '../integration/world.ts';
 import namingCases from '../naming/cases.json';
 import { buildRegistry, defaultRegistry, Namer } from '../naming/index.ts';
 import { sha256 } from '../sha256.ts';
-import { DEFAULT_CONFIG, runSimulation } from '../timeline.ts';
-import type { Effect, Intervention as ScriptedIntervention, WorldConfig } from '../types.ts';
 import { GENEALOGY, genealogy, HASHES, run, RUNS, stage, STAGES, SWEEP } from './incidentRuns.ts';
 
 /** キーをコードポイント順にした JSON。命名器の確度などの float も扱う。 */
@@ -27,42 +25,6 @@ export function canonicalJson(value: unknown): string {
 
 export const digest = (value: unknown): string =>
   [...sha256(canonicalJson(value))].map((b) => b.toString(16).padStart(2, '0')).join('');
-
-// ---------------------------------------------------------------- 台本型
-
-const iv = (effect: Effect, monthPos = 0): ScriptedIntervention =>
-  ({ id: `${monthPos}-${JSON.stringify(effect)}`, monthPos, tool: 'water', effect, label: effect.type });
-const cfg = (patch: Partial<WorldConfig> = {}): WorldConfig => ({ ...DEFAULT_CONFIG, ...patch });
-
-export const SCRIPTED: [string, WorldConfig][] = [
-  ['無介入', cfg()],
-  ['揺らぎ', cfg({ amplitude: 500, worldSeed: 7 })],
-  ['能力値変更', cfg({ amplitude: 300, worldSeed: 2, statOverrides: { 'oda-nobunaga': { intellect: 60 } } })],
-  ['代替発火', cfg({ interventions: [iv({ type: 'control', region: 'suruga', faction: 'matsudaira' })] })],
-  ['剪定と種まき', cfg({
-    interventions: [
-      iv({ type: 'relation_remove', between: ['imagawa', 'oda'], kind: 'war' }),
-      iv({ type: 'flag', flag: 'motoyasu_independent_base', value: true }, 7),
-    ],
-  })],
-  ['rng_seed と引き戻し0', cfg({ rngSeed: 11, pullbackRate: 0 })],
-  ['rng_seed 別系列', cfg({ rngSeed: 99, amplitude: 1000, worldSeed: 5 })],
-  ['当主交代と人質', cfg({
-    interventions: [
-      iv({ type: 'succession', faction: 'oda', new_head: 'sakuma-morishige' }),
-      iv({ type: 'relation_add', between: ['oda', 'matsudaira'], kind: 'peace' }, 3),
-    ],
-  })],
-];
-
-export function scriptedOutput(config: WorldConfig) {
-  const result = runSimulation(config);
-  return {
-    chronicle: result.chronicle,
-    months: result.months.map(({ state, taintedEntities, taintedQuantities }) =>
-      ({ state, taintedEntities, taintedQuantities })),
-  };
-}
 
 // ---------------------------------------------------------------- 命名器
 
@@ -141,7 +103,6 @@ type Cases = [string, () => unknown][];
 
 /** 群ごとの [ケース名, 出力を作る関数]。 */
 export const GROUPS = {
-  scripted: SCRIPTED.map(([name, c]): Cases[number] => [name, () => scriptedOutput(c)]),
   incident_runs: RUNS.map((c): Cases[number] => [c.name, () => run(c)]),
   incident_stages: STAGES.map((c): Cases[number] => [c.name, () => stage(c)]),
   incident_sweep: SWEEP.map((c): Cases[number] => [`${c.name} seed=${c.seed} amplitude=${c.amplitude}`, () => run(c)]),

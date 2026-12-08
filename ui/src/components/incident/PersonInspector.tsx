@@ -19,7 +19,7 @@ export function IncidentPersonInspector({ id, sim, onTool }: {
   return (
     <article className="inspector">
       <header>
-        <PortraitFrame id={id} person={portraitPerson(id, person)} returned />
+        <PortraitFrame person={portraitPerson(id, person)} />
         <div>
           <h3>{person.name ?? id}</h3>
           <p>{personFactionLabel(person.faction, state)}・{ROLE_LABELS[person.role] ?? person.role}・{person.alive ? '生存' : '死亡'}</p>

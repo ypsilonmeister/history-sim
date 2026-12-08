@@ -30,7 +30,7 @@ const site = (id: string, name: string, lat: number, lon: number, kind: SiteKind
   ({ id, name, geo: [lat, lon], display: display ?? projectGeo(lat, lon), kind, region, label });
 
 /** 支配状態を持つ拠点（駿河はオフマップ表示） */
-export const CASTLES: Site[] = [
+const CASTLES: Site[] = [
   site('owari', '清洲城', 35.217, 136.844, 'honjo', 'owari', 'top'),
   site('mino', '稲葉山城', 35.434, 136.782, 'honjo', 'mino', 'right'),
   site('marune', '丸根砦', 35.068, 136.96, 'toride', 'marune', 'right', [504, 416]),
@@ -55,10 +55,6 @@ export const PLACES: Site[] = [
 
 export const SITES: Record<string, Site> =
   Object.fromEntries([...CASTLES, ...PLACES].map((s) => [s.id, s]));
-
-export const CLUSTER_IDS = ['narumi', 'washizu', 'otaka', 'marune', 'okehazama'];
-/** スマホで密集帯を1つのタップ対象にする矩形（x, y, w, h） */
-export const CLUSTER_RECT = { x: 375, y: 340, w: 190, h: 110 };
 
 const poly = (pts: [number, number][]) =>
   pts.map(([lat, lon], i) => `${i ? 'L' : 'M'}${projectGeo(lat, lon).map((v) => v.toFixed(1)).join(' ')}`).join('') + 'Z';
@@ -128,32 +124,12 @@ export const TERRITORIES: Record<string, string> = {
   okazaki: 'M560 480 L640 330 L760 300 L830 420 L800 540 L690 550 L600 560 L545 555 Z',
   kaminogo: 'M545 555 L600 560 L690 550 L760 600 L720 665 L600 675 L520 640 Z',
 };
-export const FORT_TERRITORY_RADIUS: Record<string, number> = { narumi: 30, otaka: 30, marune: 24, washizu: 24 };
 
 /** 勢力の代表点（関係線・人物チップの起点） */
 export const FACTION_ANCHOR: Record<string, Point> = {
   oda: [364, 273], saito: [318, 77], imagawa: [915, 400], matsudaira: [610, 500],
 };
 
-export interface March { from: string; to: string; faction: string }
-export const EVENT_GEO: Record<string, { at: string; marches: March[] }> = {
-  'evt-1560-otaka-supply': { at: 'otaka', marches: [{ from: 'okazaki', to: 'otaka', faction: 'matsudaira' }] },
-  'evt-1560-marune-washizu': { at: 'marune', marches: [{ from: 'otaka', to: 'marune', faction: 'imagawa' }, { from: 'narumi', to: 'washizu', faction: 'imagawa' }] },
-  'evt-1560-okehazama': { at: 'okehazama', marches: [{ from: 'suruga', to: 'okehazama', faction: 'imagawa' }, { from: 'atsuta', to: 'okehazama', faction: 'oda' }] },
-  'evt-1560-motoyasu-okazaki': { at: 'okazaki', marches: [{ from: 'otaka', to: 'okazaki', faction: 'matsudaira' }] },
-  'evt-1560-imagawa-withdrawal': { at: 'narumi', marches: [{ from: 'narumi', to: 'suruga', faction: 'imagawa' }] },
-  'evt-1560-motoyasu-mikawa': { at: 'mikawa', marches: [{ from: 'okazaki', to: 'mikawa', faction: 'matsudaira' }] },
-  'evt-1561-yoshitatsu-death': { at: 'mino', marches: [] },
-  'evt-1561-moribe': { at: 'moribe', marches: [{ from: 'owari', to: 'moribe', faction: 'oda' }] },
-  'evt-1561-hostage-killing': { at: 'suruga', marches: [] },
-  'evt-1561-oda-matsudaira-peace': { at: 'owari', marches: [] },
-  'evt-1562-moribe-withdrawal': { at: 'moribe', marches: [{ from: 'moribe', to: 'owari', faction: 'oda' }] },
-  'evt-1562-kiyosu-visit': { at: 'owari', marches: [{ from: 'okazaki', to: 'owari', faction: 'matsudaira' }] },
-  'evt-1562-kaminogo': { at: 'kaminogo', marches: [{ from: 'okazaki', to: 'kaminogo', faction: 'matsudaira' }] },
-  'evt-1562-hostage-exchange': { at: 'okazaki', marches: [{ from: 'suruga', to: 'okazaki', faction: 'matsudaira' }] },
-  'evt-1562-morikazu-death': { at: 'gujo', marches: [] },
-};
-
 /** 地図範囲外の地点は北端に置く */
 export const GUJO_EDGE: Point = [projectGeo(35.52, 136.96)[0], 16];
-export const sitePoint = (id: string): Point => (id === 'gujo' ? GUJO_EDGE : SITES[id].display);
+export const sitePoint = (id: string): Point => SITES[id].display;

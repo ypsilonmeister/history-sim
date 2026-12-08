@@ -1,6 +1,6 @@
 # 戦国箱庭 — S0 ビューア
 
-`data/` の JSON を読み込んで動く静的アプリ（Vite + React + TypeScript）。既定の画面は発生型ビューア（`data/integration/`・`data/patterns/`）で、台本型（`data/pilot/`）は `?mode=scripted` かボタンで切り替える。
+`data/` の JSON を読み込んで動く静的アプリ（Vite + React + TypeScript）。画面は発生型ビューア（`data/integration/`・`data/patterns/`）。
 
 ```sh
 npm ci
@@ -13,17 +13,16 @@ npm run build      # 型チェックして dist/ へ静的出力
 npm run preview    # dist/ を配信
 ```
 
-- `src/engine/` は UI に依存しないエンジンの**正本**（DESIGN.md §12）。Python の `engine/` は凍結した参照実装で、更新しない。`src/engine/` 直下は台本型。
-- `src/engine/incident/` は発生型エンジン。上の台本型とは独立で、共有するのは `sha256.ts` だけ。詳しくは次節。
-- 操作キー（台本型）: Space で再生／一時停止、← → で1ステップ移動、Ctrl+Z で直前の世界線へ戻る。
+- `src/engine/` は UI に依存しないエンジンの**正本**（DESIGN.md §12）。Python の `engine/` は凍結した参照実装で、更新しない。
+- `src/engine/incident/` は発生型エンジン。詳しくは「発生型エンジン」の節。
 
 ## 発生型ビューア
 
 - `src/engine/naming/` は命名器、`src/engine/integration/` は実行・参照照合・4軸ゲート・フィッティングと、画面用のキーフレーム・世界線比較・ダイジェスト。計測の CLI は `scripts/`（ファイル I/O は CLI 側だけで、`src/engine/` は `node:*` に依存しない）。
 - 月末状態は6か月ごとのキーフレームから再実行して作る。月ごとの全スナップショットは持たない。
-- 標本は IndexedDB（`history-sim-viewer`）に保存する。台本型の標本（localStorage）とは別。
+- 標本は IndexedDB（`history-sim-viewer`）に保存する。
 - 発生型エンジンに引き戻し機構はない。手入れの反応は、同じ seed・振幅の無介入の世界との差分で示す。地図のゴーストもこの無介入の世界で、史実ではない。
-- 画面は台本型と同じ戦略画面シェル（HUD・地図・右パネル・コマンドデッキ）。レイアウトは `styles/layout.css` を共有し、差分は `styles/incident.css` に書く。表示部品は `components/incident/`、エンジンの型から表示モデルを作る純関数は `src/adapter/`。
+- 画面は戦略画面シェル（HUD・地図・右パネル・コマンドデッキ）。シェルのレイアウトは `styles/layout.css`、発生型の指定は `styles/incident.css` に書く。表示部品は `components/incident/`、エンジンの型から表示モデルを作る純関数は `src/adapter/`。
 - 命名された大事件（完全一致・部分一致と差異）と無名の大事件は、再生・「次の月」・手入れの直後にカットインで出る。表示中は再生が止まる。
 - 操作部品は DOM に1つだけ置き、PC・観察モード・スマホ縦横はグリッドの切り替えで対応する。
 
@@ -38,7 +37,7 @@ npx playwright install chromium && npm run test:browser   # headless Chromium �
 
 ### 版と golden
 
-`src/engine/golden/golden.json` は、固定した入力（台本型・発生型・命名器・統合）の出力の SHA-256。テストはこれと比較して、意図しない意味論の変化を検出する。golden が示すのは「以前の TS と同じ」ことまでで、Python との一致の根拠は切替時の記録（[docs/PARITY_FINAL.md](../docs/PARITY_FINAL.md)）だけ。
+`src/engine/golden/golden.json` は、固定した入力（発生型・命名器・統合）の出力の SHA-256。テストはこれと比較して、意図しない意味論の変化を検出する。golden が示すのは「以前の TS と同じ」ことまでで、Python との一致の根拠は切替時の記録（[docs/PARITY_FINAL.md](../docs/PARITY_FINAL.md)）だけ。
 
 意味論を意図して変えるときの手順:
 

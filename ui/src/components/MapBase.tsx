@@ -1,5 +1,5 @@
 /**
- * 地図の下地。台本型と発生型で共有する。勢力圏や関係線が層の間に挟まるので、
+ * 地図の下地。勢力圏や関係線が層の間に挟まるので、
  * 1つにまとめず 地形 → 街道 → 地点 に分けている。
  */
 import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
@@ -74,7 +74,7 @@ export function MapTerrain({ clipId }: { clipId: string }) {
   );
 }
 
-/** <g> で包まない。台本型は進軍矢印を同じ <g> の兄弟に置く。 */
+/** <g> で包まない。作戦の矢印は同じ <g> の兄弟に置く。 */
 export function MapRoads() {
   return <>{ROADS.map((r) => <path key={r.name} className="road" d={r.d}><title>{r.name}</title></path>)}</>;
 }

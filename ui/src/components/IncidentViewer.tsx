@@ -24,7 +24,7 @@ type Panel =
   | { kind: 'specimens' }
   | { kind: 'compare'; left?: string };
 
-export function IncidentViewer({ onScripted }: { onScripted?: () => void }) {
+export function IncidentViewer() {
   const sim = useIncidentSimulation();
   const { run, baseline, settings, state, viewMonth } = sim;
   const registry = defaultRegistry();
@@ -87,7 +87,7 @@ export function IncidentViewer({ onScripted }: { onScripted?: () => void }) {
         observing={observing} onObserve={() => setMode(observing ? 'strategy' : 'observe')}
         specimenCount={specimens.length} savedNote={savedNote} onSave={() => void save()}
         onSpecimens={() => setPanel({ kind: 'specimens' })} onCompare={() => setPanel({ kind: 'compare' })}
-        onSettings={() => setPanel({ kind: 'settings' })} onScripted={onScripted} />
+        onSettings={() => setPanel({ kind: 'settings' })} />
 
       <main className="stage-area iv-map">
         <IncidentMap state={state} monthEvents={monthEvents(run.chronicle)}
