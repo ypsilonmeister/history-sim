@@ -4,12 +4,14 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import fixtures from './fixtures.json';
+import { diffLabel, incidentTitle, KIND_LABELS } from '../integration/text';
 import {
   applyGenealogy, canonicalStateHash, IncidentConfig, IncidentEngine, IncidentValueError, InvariantViolationError,
   MissingKeyError, monthIndex, PurposeRNG, RNG_SALT, RULE_VERSION, validateInvariants,
-  type ConfigValues, type GenealogyDoc, type Intervention, type InvasionIntent, type State,
+  type AnyIntent, type ConfigValues, type GenealogyDoc, type Intervention, type State,
 } from './index';
 import * as processes from './processes';
+import * as repertoire from './repertoire';
 import { compareStr, floorDiv, pyJson, safeInt } from './pycompat';
 
 interface RunCase {
@@ -27,7 +29,9 @@ interface RunCase {
 interface Op {
   op: string;
   person?: string;
-  intents?: InvasionIntent[];
+  intents?: AnyIntent[];
+  path?: [string, string, string];
+  value?: unknown;
 }
 
 type StageCase = Omit<RunCase, 'group' | 'sweep' | 'end'> & { month: number; rng: string | null; ops: Op[] };
@@ -112,6 +116,12 @@ function applyOp(engine: IncidentEngine, op: Op): void {
     births: () => processes.resolveBirthsAndRegencies(ctx),
     launch: () => processes.resolveConflictsAndLaunch(ctx, op.intents!),
     fight: () => processes.resolveCampaignsAndBattles(ctx),
+    infiltration_upkeep: () => repertoire.advanceInfiltrationUpkeep(ctx),
+    reconcile_infiltrations: () => repertoire.reconcileInfiltrations(ctx),
+    patch: () => {
+      const [section, key, field] = op.path!;
+      (engine.state as any)[section][key][field] = op.value;
+    },
     validate: () => validateInvariants(engine.state),
   };
   ops[op.op]();
@@ -227,6 +237,7 @@ describe('段階単位のパリティ', () => {
       '戦死: 占領軍が守備側で戦死': ['per_a2'],
       '戦死: 負の揺らぎは床除算で生存': [],
       '戦死: 振幅0の敗戦は乱数を引かない': ['per_a1'],
+      '戦死: 独立勢力の指揮官が敗死': ['per_b2'],
     };
     const byName = new Map(STAGES.map((c, i) => [c.name, stageOracle[i]]));
     for (const [name, expected] of Object.entries(expectedBattleDeaths)) {
@@ -245,8 +256,11 @@ describe('段階単位のパリティ', () => {
 });
 
 describe('被覆', () => {
-  it('インシデントと各種の理由がすべて Python 出力に現れる', () => {
-    const outputs = [...runOracle, ...stageOracle];
+  it.each([
+    ['Python', () => [...runOracle, ...stageOracle]],
+    ['TS', () => [...RUNS.map(run), ...STAGES.map(stage)] as any[]],
+  ])('インシデントと各種の理由がすべて %s 出力に現れる', (_side, produce) => {
+    const outputs: any[] = produce();
     const incidents: any[] = outputs.flatMap((o) => o.chronicle ?? []);
     const decisions: any[] = outputs.flatMap((o) => (o.decision_log ?? []).flatMap((m: any) => m.factions));
     const seen = (values: unknown[]) => [...new Set(values.filter((v) => v !== undefined && v !== null))].sort();
@@ -254,26 +268,61 @@ describe('被覆', () => {
       seen(incidents.filter((i) => i.kind === kind).map((i) => i.outcome[key]));
 
     expect(seen(incidents.map((i) => i.kind))).toStrictEqual([
-      'battle', 'birth_cancelled', 'conflict_resolved', 'control_changed', 'faction_extinct', 'intent_rejected',
-      'intervention', 'invasion_launched', 'person_born', 'person_died', 'retreat', 'succession',
+      'alliance_formed', 'alliance_rejected', 'battle', 'birth_cancelled', 'conflict_resolved', 'control_changed',
+      'defection_failed', 'defection_succeeded', 'faction_extinct', 'infiltration_aborted', 'infiltration_completed',
+      'infiltration_exposed', 'infiltration_progressed', 'infiltration_retargeted', 'infiltration_stalled',
+      'infiltration_started', 'intent_rejected', 'intervention', 'intrigue_exposed', 'intrigue_failed',
+      'intrigue_succeeded', 'invasion_launched', 'person_born', 'person_died', 'retreat', 'succession',
       'succession_pending_birth', 'succession_unknown', 'supply_exhausted',
     ]);
     expect(seen(incidents.map((i) => i.outcome.objective_outcome))).toStrictEqual([
-      'aborted_ally_occupied', 'aborted_commander_died', 'failed_garrison_held',
-      'failed_insufficient_force_or_supply', 'liberated', 'occupied', 'repulsed', 'stalemate_withdrawal',
+      'aborted_alliance_formed', 'aborted_ally_occupied', 'aborted_commander_defected', 'aborted_commander_died',
+      'aborted_control_changed', 'failed_garrison_held', 'failed_insufficient_force_or_supply', 'liberated',
+      'occupied', 'repulsed', 'stalemate_withdrawal',
+    ]);
+    expect(outcomes('alliance_rejected', 'reason')).toStrictEqual([
+      'at_war', 'conflicting_hostile_action', 'proposer_incapacitated', 'target_incapacitated', 'target_refused',
+    ]);
+    expect(outcomes('infiltration_aborted', 'reason')).toStrictEqual([
+      'actor_extinct', 'agent_became_head', 'agent_dead', 'agent_defected', 'agent_unavailable', 'allied_with_target',
+      'insufficient_supply', 'not_adjacent', 'occupied_by_ally', 'target_owned',
     ]);
     expect(outcomes('birth_cancelled', 'reason'))
       .toStrictEqual(['house_extinct', 'parent_dead', 'union_ended', 'window_closed']);
     expect(seen(incidents.flatMap((i) => (i.outcome.candidates ?? []).map((c: any) => c.reason))))
       .toStrictEqual(['dead', 'head_elsewhere', 'not_in_house', 'other_faction']);
-    expect(outcomes('intent_rejected', 'reason')).toStrictEqual([
-      'commander_minor', 'duplicate_campaign', 'head_or_commander_dead', 'insufficient_resources',
-      'no_available_commander', 'origin_unavailable',
+    const rejected = (kind: string | undefined) =>
+      seen(incidents.filter((i) => i.kind === 'intent_rejected' && i.outcome.kind === kind).map((i) => i.outcome.reason));
+    expect(rejected(undefined)).toStrictEqual([
+      'commander_defected', 'commander_minor', 'duplicate_campaign', 'head_or_commander_dead', 'insufficient_resources',
+      'no_available_commander', 'origin_unavailable', 'target_already_friendly_or_owned',
+    ]);
+    expect(rejected('defection')).toStrictEqual(['independence_unavailable', 'person_unavailable', 'target_unavailable']);
+    expect(rejected('intrigue')).toStrictEqual(['actor_unavailable', 'insufficient_supply', 'target_unavailable']);
+    expect(rejected('infiltration')).toStrictEqual([
+      'actor_unavailable', 'agent_unavailable', 'duplicate_infiltration', 'insufficient_supply', 'not_adjacent',
+      'target_friendly', 'target_occupied', 'target_owned',
     ]);
     expect(seen(decisions.map((d) => d.reason))).toStrictEqual([
       'below_threshold', 'cannot_maintain_army', 'exhausted', 'extinct', 'invade', 'minor_head',
       'no_available_commander', 'no_candidate', 'no_living_head', 'regency',
     ]);
+  });
+});
+
+describe('表示（全種別の出力を年代記の表記に通す）', () => {
+  it('生キーの種別名・独立勢力の内部 ID・[object Object] が出ない', () => {
+    const kinds = new Set<string>();
+    for (const out of [...RUNS.map(run), ...STAGES.map(stage)] as any[]) {
+      const state = (out.snapshot?.state ?? out.steps?.at(-1)?.state) as State | undefined;
+      for (const incident of out.chronicle ?? []) {
+        kinds.add(incident.kind);
+        const lines = [incidentTitle(incident, state!), ...incident.state_diffs.map((d: any) => diffLabel(d, state!))];
+        for (const line of lines) expect(line).not.toMatch(/fac_ind_|house_ind_|\[object|undefined|NaN/);
+        expect(lines[0]).not.toContain(incident.kind);
+      }
+    }
+    expect([...kinds].filter((k) => !(k in KIND_LABELS))).toStrictEqual([]);
   });
 });
 

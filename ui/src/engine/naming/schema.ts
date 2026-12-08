@@ -131,7 +131,7 @@ export interface NamingIncident {
   campaign_id?: string | null;
   region_id?: string | null;
   route_regions?: string[] | null;
-  roles?: Record<string, string | null> | null;
+  roles?: Record<string, string | string[] | null> | null;
   causal_links?: string[] | null;
   pre_state_ref?: Record<string, any> | null;
   outcome?: Record<string, unknown> | null;

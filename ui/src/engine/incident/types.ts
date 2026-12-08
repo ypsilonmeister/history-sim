@@ -11,6 +11,7 @@ export interface Person {
   birth_month?: number | null;
   died_month?: number | null;
   death_incident_id?: string | null;
+  subverted_by?: string | null;
 }
 
 export interface Faction {
@@ -103,6 +104,18 @@ export interface Birth {
   name?: string;
 }
 
+export interface Infiltration {
+  actor: string;
+  target_region: string;
+  target_faction: string | null;
+  agent: string;
+  progress: number;
+  phase: string;
+  start_month: number;
+  months_active: number;
+  last_incident_id?: string | null;
+}
+
 /** 月番号か [year, month]。 */
 export type When = number | number[];
 
@@ -115,6 +128,7 @@ export interface State {
   campaigns: Record<string, Campaign>;
   lineage?: Lineage;
   births?: Record<string, Birth>;
+  infiltrations?: Record<string, Infiltration>;
   meta?: unknown;
   flags?: unknown;
 }
@@ -138,7 +152,8 @@ export interface Incident {
   month_index: number;
   campaign_id: string | null;
   region_id: string | null;
-  roles: Record<string, string | null>;
+  /** 同盟の factions / proposers だけ配列。 */
+  roles: Record<string, string | string[] | null>;
   causal_links: string[];
   pre_state_ref: Record<string, unknown>;
   outcome: Record<string, unknown>;
@@ -155,9 +170,13 @@ export interface Intervention {
   target_type?: string;
   target_id?: string;
   field?: string;
+  between?: string[];
+  relation?: string | null;
 }
 
 export interface InvasionIntent {
+  /** 種別の判別用（内部のみ。省略は侵攻）。 */
+  readonly kind?: 'invasion';
   attacker_id: string;
   deciding_head_id: string;
   commander_id: string;
@@ -167,6 +186,45 @@ export interface InvasionIntent {
   supply_requested: number;
   priority_score: number;
 }
+
+export interface AllianceProposalIntent {
+  readonly kind: 'alliance';
+  proposer_id: string;
+  deciding_head_id: string;
+  target_id: string;
+  priority_score: number;
+}
+
+export interface DefectionIntent {
+  readonly kind: 'defection';
+  person_id: string;
+  origin_faction_id: string;
+  mode: 'switch_faction' | 'independence';
+  /** 独立では null。 */
+  target_faction_id: string | null;
+  priority_score: number;
+}
+
+export interface IntrigueIntent {
+  readonly kind: 'intrigue';
+  actor_id: string;
+  deciding_head_id: string;
+  target_kind: 'person' | 'region';
+  target_id: string;
+  priority_score: number;
+}
+
+export interface InfiltrationIntent {
+  readonly kind: 'infiltration';
+  actor_id: string;
+  deciding_head_id: string;
+  agent_id: string;
+  target_region: string;
+  priority_score: number;
+}
+
+export type RepertoireIntent = AllianceProposalIntent | DefectionIntent | IntrigueIntent | InfiltrationIntent;
+export type AnyIntent = InvasionIntent | RepertoireIntent;
 
 export interface DecisionEntry {
   faction: string;
@@ -221,6 +279,36 @@ export interface ConfigValues {
   CONSOLIDATION_MONTHS: number;
   ADULT_AGE: number;
   GESTATION_MONTHS: number;
+  REGENCY_DEFAULT_STAT: number;
+  MAX_EXHAUSTION_FOR_COVERT: number;
+  INTRIGUE_MIN_TREASURY: number;
+  INTRIGUE_SUPPLY_COST: number;
+  INTRIGUE_MAX_TARGET_LOYALTY: number;
+  INTRIGUE_THRESHOLD: number;
+  INTRIGUE_SUCCESS_MARGIN: number;
+  INTRIGUE_EXPOSE_MARGIN: number;
+  INTRIGUE_LOYALTY_DROP: number;
+  INTRIGUE_EXPOSED_LOYALTY_GAIN: number;
+  INTRIGUE_EXPOSED_EXHAUSTION_GAIN: number;
+  INTRIGUE_GARRISON_DROP: number;
+  INTRIGUE_INFILTRATION_BOOST: number;
+  DEFECTION_LOYALTY_THRESHOLD: number;
+  INDEPENDENCE_MIN_AMBITION: number;
+  DEFECTION_SUCCESS_MARGIN: number;
+  DEFECTION_NEW_LOYALTY: number;
+  DEFECTION_FAILED_EXHAUSTION_GAIN: number;
+  INDEPENDENCE_TREASURY_SHARE_PERCENT: number;
+  INDEPENDENCE_GARRISON_KEEP_PERCENT: number;
+  ALLIANCE_PROPOSE_THRESHOLD: number;
+  ALLIANCE_ACCEPT_THRESHOLD: number;
+  INFILTRATION_MIN_TREASURY: number;
+  INFILTRATION_LAUNCH_SUPPLY: number;
+  INFILTRATION_MONTHLY_SUPPLY: number;
+  INFILTRATION_MIN_AGENT_INTELLECT: number;
+  INFILTRATION_THRESHOLD: number;
+  INFILTRATION_BASE_PROGRESS: number;
+  INFILTRATION_EXPOSE_THRESHOLD: number;
+  INFILTRATION_DEFECT_GARRISON_PERCENT: number;
   DEFAULT_GARRISON_COMMANDER: Record<string, number>;
   TERRAIN_DEFENSE: Record<string, number>;
 }

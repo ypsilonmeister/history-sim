@@ -13,9 +13,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.dont_write_bytecode = True
 
-from engine.incident import (RNG_SALT, RULE_VERSION, IncidentConfig, IncidentEngine,  # noqa: E402
+from engine.incident import (RNG_SALT, RULE_VERSION, AllianceProposalIntent, DefectionIntent,  # noqa: E402
+                             IncidentConfig, IncidentEngine, InfiltrationIntent, IntrigueIntent,
                              InvariantViolationError, InvasionIntent, PurposeRNG, apply_genealogy,
-                             canonical_state_hash, processes, validate_invariants)
+                             canonical_state_hash, processes, repertoire, validate_invariants)
 
 ERRORS = (ValueError, InvariantViolationError, KeyError)
 
@@ -84,6 +85,15 @@ class FixedRNG:
         return value, {"purpose": purpose, "scope_id": scope_id, "seq": 0, "value": value}
 
 
+INTENTS = {"invasion": InvasionIntent, "alliance": AllianceProposalIntent, "defection": DefectionIntent,
+           "intrigue": IntrigueIntent, "infiltration": InfiltrationIntent}
+
+
+def build_intent(spec):
+    fields = dict(spec)
+    return INTENTS[fields.pop("kind", "invasion")](**fields)
+
+
 def apply_op(engine, op):
     ctx, kind = engine.ctx, op["op"]
     if kind == "economy":
@@ -97,9 +107,16 @@ def apply_op(engine, op):
     elif kind == "births":
         processes.resolve_births_and_regencies(ctx)
     elif kind == "launch":
-        processes.resolve_conflicts_and_launch(ctx, [InvasionIntent(**i) for i in op["intents"]])
+        processes.resolve_conflicts_and_launch(ctx, [build_intent(i) for i in op["intents"]])
     elif kind == "fight":
         processes.resolve_campaigns_and_battles(ctx)
+    elif kind == "infiltration_upkeep":
+        repertoire.advance_infiltration_upkeep(ctx)
+    elif kind == "reconcile_infiltrations":
+        repertoire.reconcile_infiltrations(ctx)
+    elif kind == "patch":
+        section, key, field = op["path"]
+        engine.state[section][key][field] = op["value"]
     elif kind == "validate":
         validate_invariants(engine.state)
     else:

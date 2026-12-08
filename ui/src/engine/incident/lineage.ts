@@ -3,8 +3,8 @@ import type { Context } from './processes.ts';
 import { IncidentValueError, req, safeInt, sortedKeys } from './pycompat.ts';
 import type { Birth, Person, State } from './types.ts';
 
-export const DEFAULT_HEIR_MEMBERSHIP_KINDS: readonly string[] = ['birth', 'adoption'];
-export const VALID_MEMBERSHIP_KINDS: readonly string[] = ['birth', 'adoption', 'marriage'];
+export const DEFAULT_HEIR_MEMBERSHIP_KINDS: readonly string[] = ['birth', 'adoption', 'founded'];
+export const VALID_MEMBERSHIP_KINDS: readonly string[] = ['birth', 'adoption', 'marriage', 'founded'];
 export const VALID_HEIR_STATUSES: readonly string[] = ['known', 'partial', 'unknown', 'none'];
 
 /** engine.core.month_index と同じ。 */

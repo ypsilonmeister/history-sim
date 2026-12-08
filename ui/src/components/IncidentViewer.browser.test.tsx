@@ -73,6 +73,30 @@ describe('発生型ビューア', () => {
     await expect.poll(text).toContain('の条件で再実行しました');
   });
 
+  it('独立勢力が生まれても地図・年代記・結末が人物名で表示される', async () => {
+    const change = async (person: string, stat: string, value: string) => {
+      await button('最初へ').click();
+      await button('手入れ').click();
+      await userEvent.selectOptions(page.getByRole('combobox', { name: '人物', exact: true }), person);
+      await userEvent.selectOptions(page.getByRole('combobox', { name: '能力', exact: true }), stat);
+      await page.getByLabelText(/^値/).fill(value);
+      await button('この手入れを投入').click();
+    };
+    await change('oda-nobunaga', 'leadership', '30');
+    await change('imagawa-ujizane', 'loyalty', '0');
+    await change('imagawa-ujizane', 'ambition', '100');
+    await page.getByRole('slider', { name: '表示月' }).fill('18727');
+    await expect.poll(() => host.querySelector('.iv-map')!.textContent).toContain('駿河（今川氏真方）');
+    await button('最後まで').click();
+    await expect.poll(text).toContain('この世界の結末');
+    expect(text()).toContain('今川氏真方: 断絶');
+    await button('閉じる').click();
+    const chronicle = host.querySelector('.iv-chronicle')!.textContent!;
+    expect(chronicle).toContain('今川氏真の独立');
+    expect(chronicle).toContain('調略見送り');
+    expect(text()).not.toMatch(/fac_ind_|\[object|undefined/);
+  });
+
   it('出陣と同じ月に占領へ移った作戦は、占領中の矢印1本だけになる', async () => {
     await button('手入れ').click();
     await userEvent.selectOptions(page.getByRole('combobox', { name: '人物', exact: true }), 'oda-nobunaga');

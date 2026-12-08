@@ -1,0 +1,884 @@
+/**
+ * E4 の行動レパートリー: 調略・離反・同盟打診・浸透（engine/incident/repertoire.py の移植）。
+ *
+ * evaluateIntents は月初スナップショットを読むだけで、書き込みは resolve* が最新状態を
+ * 再検証してから行う（§11-5）。数値はすべて IncidentConfig の仮値。
+ */
+import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
+import type { Context, Rng } from './processes.ts';
+import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
+import {
+  activeCampaigns, activeInfiltrations, factionTotalTroops, isActiveInfiltrationAgent, isFactionHead, isFriendly,
+  loyaltyOf, NON_AGENT_ROLES,
+} from './state.ts';
+import type {
+  AllianceProposalIntent, ConfigValues, DefectionIntent, Faction, Incident, Infiltration, InfiltrationIntent,
+  IntrigueIntent, InvasionIntent, Membership, RepertoireIntent, RngTrace, State, StateDiff,
+} from './types.ts';
+
+const ENEMY_KINDS: readonly (string | null)[] = ['war', 'hostile'];
+// 同盟の評価式の加減点
+const COMMON_ENEMY_BONUS = 40;
+const ADJACENT_THREAT_BONUS = 20;
+const HOSTILE_PENALTY = 50;
+
+// ---------------------------------------------------------------- 共通ヘルパ
+
+function rngDelta(rng: Rng, amplitude: number, purpose: string, scopeId: string, divisor: number,
+  traces: RngTrace[] | null = null): number {
+  if (!amplitude) return 0;
+  const [roll, trace] = rng.roll(purpose, scopeId);
+  traces?.push(trace);
+  return floorDiv(safeInt((roll - 500) * amplitude), divisor);
+}
+
+/** 無主地・摂政中・当主死亡では代替値を返す。 */
+function headStat(cfg: ConfigValues, state: State, fid: string | null, stat: string): number {
+  if (fid !== null && Object.hasOwn(state.factions, fid)) {
+    const head = req(state.factions[fid], 'head');
+    if (head !== null && req(req(state.persons, head), 'alive')) {
+      return req(req(state.persons[head], 'stats'), stat);
+    }
+  }
+  return cfg.REGENCY_DEFAULT_STAT;
+}
+
+/** set(between) == {a, b}。 */
+function samePair(between: string[], a: string, b: string): boolean {
+  return between.includes(a) && between.includes(b) && between.every((x) => x === a || x === b);
+}
+
+function relationKind(state: State, a: string, b: string): string | null {
+  const rel = req(state, 'relations').find((r) => samePair(req(r, 'between'), a, b));
+  return rel ? req(rel, 'kind') : null;
+}
+
+const isHostile = (state: State, a: string, b: string) => relationKind(state, a, b) === 'hostile';
+
+/** ペア {a, b} の関係を kind の 1 件に置き換える（null なら削除）。 */
+export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: string, kind: string | null): void {
+  const state = ctx.state;
+  const old = req(state, 'relations').filter((rel) => samePair(rel.between, a, b));
+  if (kind === null ? old.length === 0 : old.length === 1 && old[0].kind === kind) return;
+  const pair = [...new Set([a, b])].sort(compareStr);
+  const created = kind === null ? null : { between: pair, kind };
+  state.relations = state.relations.filter((rel) => !samePair(rel.between, a, b));
+  if (created !== null) state.relations.push(created);
+  const before = old.length ? { ...old[0], between: [...pair] } : null;
+  diffs.push({ path: 'relations', before, after: created ? { between: [...pair], kind } : null });
+}
+
+/** 相手の支配・占領地域へ向けて進軍中または占領中の作戦 ID。 */
+function campaignsBetween(state: State, a: string, b: string): string[] {
+  const found: string[] = [];
+  for (const [cid, c] of activeCampaigns(state)) {
+    if (c.phase === 'retreating' || (c.attacker !== a && c.attacker !== b)) continue;
+    const other = c.attacker === a ? b : a;
+    const r = req(state.regions, req(c, 'target'));
+    if (r.controller === other || r.occupier === other) found.push(cid);
+  }
+  return found;
+}
+
+export function abortCampaignsBetween(ctx: Context, a: string, b: string, cause: string): void {
+  for (const cid of campaignsBetween(ctx.state, a, b)) abortCampaign(ctx, cid, cause, 'aborted_alliance_formed');
+}
+
+/** 勢力が自分の意思で動ける: 存続・active・成人の当主が生存。 */
+function canAct(state: State, fid: string): boolean {
+  const f = req(state.factions, fid);
+  if (!(req(f, 'exists') && req(f, 'status') === 'active' && req(f, 'head') !== null)) return false;
+  const head = req(state.persons, f.head!);
+  return req(head, 'alive') && !head.minor;
+}
+
+function adjacentToOwn(state: State, fid: string, rid: string): boolean {
+  return Object.values(state.regions).some(
+    (r) => r.controller === fid && r.occupier === null && req(r, 'neighbors').includes(rid));
+}
+
+function isFreeAgent(state: State, pid: string, fid: string): boolean {
+  const p = req(state.persons, pid);
+  return req(p, 'alive') && p.faction === fid && !p.minor && !NON_AGENT_ROLES.includes(req(p, 'role'))
+    && !isFactionHead(state, pid) && p.active_campaign_id === null && !isActiveInfiltrationAgent(state, pid);
+}
+
+function setLoyalty(ctx: Context, diffs: StateDiff[], pid: string, value: number): void {
+  const stats = req(req(ctx.state.persons, pid), 'stats');
+  const before = Object.hasOwn(stats, 'loyalty') ? stats.loyalty : null;
+  if (before !== value) {
+    stats.loyalty = value;
+    diffs.push({ path: `persons.${pid}.stats.loyalty`, before, after: value });
+  }
+}
+
+function reject(ctx: Context, kind: string, reason: string, roles: Incident['roles'],
+  regionId: string | null = null): void {
+  ctx.emit('intent_rejected', { regionId, roles, outcome: { kind, reason } });
+}
+
+// ---------------------------------------------------------------- 浸透の整合
+
+function infiltrationAbortReason(state: State, i: Infiltration): string | null {
+  const { actor, agent, target_region: rid } = i;
+  const p = req(state.persons, agent);
+  if (!req(state.factions, actor).exists) return 'actor_extinct';
+  if (!req(p, 'alive')) return 'agent_dead';
+  if (p.faction !== actor) return 'agent_defected';
+  if (NON_AGENT_ROLES.includes(req(p, 'role')) || isFactionHead(state, agent)) return 'agent_became_head';
+  if (p.active_campaign_id !== null || p.minor) return 'agent_unavailable';
+  const r = req(state.regions, rid);
+  if (r.controller === actor) return 'target_owned';
+  if (r.controller !== null && isFriendly(state, actor, r.controller)) return 'allied_with_target';
+  if (r.occupier !== null && isFriendly(state, actor, r.occupier)) return 'occupied_by_ally';
+  if (!adjacentToOwn(state, actor, rid)) return 'not_adjacent';
+  return null;
+}
+
+function abortInfiltration(ctx: Context, iid: string, reason: string, cause: string | null = null): void {
+  const i = req(ctx.state.infiltrations!, iid);
+  const record = ctx.emit('infiltration_aborted', {
+    regionId: i.target_region,
+    roles: { actor: i.actor, agent: i.agent, target_faction: i.target_faction },
+    causalLinks: [cause, i.last_incident_id],
+    outcome: { infiltration_id: iid, reason, progress: i.progress },
+  });
+  ctx.set(record.state_diffs, 'infiltrations', iid, 'phase', 'aborted');
+  ctx.set(record.state_diffs, 'infiltrations', iid, 'last_incident_id', record.incident_id);
+}
+
+/** 支配・関係・人物の変化を進行中の浸透へ反映する。何度呼んでもよい。 */
+export function reconcileInfiltrations(ctx: Context, cause: string | null = null): void {
+  const state = ctx.state;
+  for (const [iid, i] of activeInfiltrations(state)) {
+    const reason = infiltrationAbortReason(state, i);
+    if (reason) {
+      const death = reason === 'agent_dead' ? state.persons[i.agent].death_incident_id ?? null : null;
+      abortInfiltration(ctx, iid, reason, cause || death);
+      continue;
+    }
+    const holder = state.regions[i.target_region].controller;
+    if (holder !== i.target_faction) {
+      const record = ctx.emit('infiltration_retargeted', {
+        regionId: i.target_region,
+        roles: { actor: i.actor, agent: i.agent, target_faction: holder },
+        causalLinks: [cause, i.last_incident_id],
+        outcome: { infiltration_id: iid },
+      });
+      const diffs = record.state_diffs;
+      ctx.set(diffs, 'infiltrations', iid, 'target_faction', holder);
+      ctx.set(diffs, 'infiltrations', iid, 'progress', floorDiv(i.progress, 2));
+      ctx.set(diffs, 'infiltrations', iid, 'last_incident_id', record.incident_id);
+    }
+  }
+}
+
+/** read: infiltrations, factions / write: factions.treasury_supply, infiltrations.phase */
+export function advanceInfiltrationUpkeep(ctx: Context): void {
+  const cost = ctx.config.INFILTRATION_MONTHLY_SUPPLY;
+  for (const [iid, i] of activeInfiltrations(ctx.state)) {
+    const faction = req(ctx.state.factions, i.actor);
+    if (faction.treasury_supply >= cost) faction.treasury_supply = safeInt(faction.treasury_supply - cost);
+    else abortInfiltration(ctx, iid, 'insufficient_supply');
+  }
+}
+
+// ---------------------------------------------------------------- Stage 2
+
+/** read: 月次の判断用スナップショット / write: なし。 */
+export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number): RepertoireIntent[] {
+  const intents: RepertoireIntent[] = [];
+  for (const fid of sortedKeys(snapshot.factions)) {
+    if (!canAct(snapshot, fid)) continue;
+    // 乱数の消費順は 同盟 → 調略 → 浸透
+    for (const intent of [
+      proposeAlliance(snapshot, cfg, rng, amplitude, fid),
+      planIntrigue(snapshot, cfg, rng, amplitude, fid),
+      planInfiltration(snapshot, cfg, rng, amplitude, fid),
+    ]) {
+      if (intent) intents.push(intent);
+    }
+  }
+  for (const pid of sortedKeys(snapshot.persons)) {
+    const intent = planDefection(snapshot, cfg, pid);
+    if (intent) intents.push(intent);
+  }
+  return intents;
+}
+
+function enemiesOf(state: State, fid: string): string[] {
+  return Object.keys(state.factions).filter(
+    (other) => other !== fid && state.factions[other].exists && ENEMY_KINDS.includes(relationKind(state, fid, other)));
+}
+
+/** a から見た [b との共通の強敵がいる, 隣接する敵の合計が自軍を上回る]。 */
+function strategicMotives(state: State, a: string, b: string): [boolean, boolean] {
+  const own = factionTotalTroops(state, a);
+  const enemies = enemiesOf(state, a);
+  const theirs = new Set(enemiesOf(state, b));
+  const common = enemies.some((e) => theirs.has(e) && e !== a && e !== b && factionTotalTroops(state, e) > own);
+  const regions = state.regions;
+  const adjacent = new Set<string | null>();
+  for (const r of Object.values(regions)) {
+    if (r.controller === a) {
+      for (const n of req(r, 'neighbors')) adjacent.add(req(regions, n).controller);
+    }
+  }
+  let total = 0;
+  for (const e of enemies) {
+    if (adjacent.has(e)) total = safeInt(total + factionTotalTroops(state, e));
+  }
+  return [common, total > own];
+}
+
+function allianceScore(state: State, cfg: ConfigValues, a: string, b: string): number {
+  const [common, adjacent] = strategicMotives(state, a, b);
+  return safeInt(headStat(cfg, state, a, 'politics')
+    + (common ? COMMON_ENEMY_BONUS : 0)
+    + (adjacent ? ADJACENT_THREAT_BONUS : 0)
+    - floorDiv(headStat(cfg, state, a, 'ambition'), 4)
+    - (isHostile(state, a, b) ? HOSTILE_PENALTY : 0));
+}
+
+const best = <T extends (number | string)[]>(candidates: T[]): T | null =>
+  (candidates.length ? [...candidates].sort(compareTuple)[0] : null);
+
+function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, a: string):
+  AllianceProposalIntent | null {
+  const candidates: [number, string][] = [];
+  for (const b of sortedKeys(state.factions)) {
+    if (b === a || !canAct(state, b) || isFriendly(state, a, b) || relationKind(state, a, b) === 'war'
+      || campaignsBetween(state, a, b).length || !strategicMotives(state, a, b).some(Boolean)) continue;
+    const score = safeInt(allianceScore(state, cfg, a, b)
+      + rngDelta(rng, amplitude, 'alliance_decision', `${a}:${b}`, 5000));
+    candidates.push([safeInt(-score), b]);
+  }
+  const top = best(candidates);
+  if (top === null || -top[0] < cfg.ALLIANCE_PROPOSE_THRESHOLD) return null;
+  return {
+    kind: 'alliance', proposer_id: a, deciding_head_id: state.factions[a].head!, target_id: top[1],
+    priority_score: safeInt(-top[0]),
+  };
+}
+
+function planIntrigue(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string):
+  IntrigueIntent | null {
+  const faction = state.factions[actor];
+  if (faction.treasury_supply < cfg.INTRIGUE_MIN_TREASURY || faction.exhaustion >= cfg.MAX_EXHAUSTION_FOR_COVERT) {
+    return null;
+  }
+  const intellect = headStat(cfg, state, actor, 'intellect');
+  const candidates: [number, 'person' | 'region', string][] = [];
+
+  const consider = (kind: 'person' | 'region', targetId: string, base: number) => {
+    const score = safeInt(base
+      + rngDelta(rng, amplitude, 'intrigue_decision', `${actor}:${kind}:${targetId}`, 5000));
+    candidates.push([safeInt(-score), kind, targetId]);
+  };
+
+  for (const pid of sortedKeys(state.persons)) {
+    const p = state.persons[pid];
+    if (intriguePersonOk(state, actor, pid) && loyaltyOf(p) <= cfg.INTRIGUE_MAX_TARGET_LOYALTY) {
+      consider('person', pid, safeInt(intellect + (cfg.INTRIGUE_MAX_TARGET_LOYALTY - loyaltyOf(p)) * 2
+        - floorDiv(req(p.stats, 'intellect'), 2)
+        - floorDiv(headStat(cfg, state, p.faction, 'intellect'), 2)));
+    }
+  }
+  const infiltrated = new Set(
+    activeInfiltrations(state).filter(([, i]) => i.actor === actor).map(([, i]) => i.target_region));
+  for (const rid of [...infiltrated].sort(compareStr)) {
+    if (intrigueRegionOk(state, actor, rid)) {
+      const r = state.regions[rid];
+      consider('region', rid, safeInt(intellect + r.devastation + 30
+        - floorDiv(headStat(cfg, state, r.controller, 'intellect'), 2)));
+    }
+  }
+
+  const top = best(candidates);
+  if (top === null || -top[0] < cfg.INTRIGUE_THRESHOLD) return null;
+  return {
+    kind: 'intrigue', actor_id: actor, deciding_head_id: faction.head!, target_kind: top[1], target_id: top[2],
+    priority_score: safeInt(-top[0]),
+  };
+}
+
+function intriguePersonOk(state: State, actor: string, pid: string): boolean {
+  const p = req(state.persons, pid);
+  const fid = p.faction;
+  return req(p, 'alive') && !p.minor && !isFactionHead(state, pid) && fid !== null && fid !== actor
+    && req(state.factions, fid).exists && !isFriendly(state, actor, fid);
+}
+
+function intrigueRegionOk(state: State, actor: string, rid: string): boolean {
+  const r = req(state.regions, rid);
+  const holder = r.controller;
+  return holder !== actor && r.occupier === null && (holder === null || !isFriendly(state, actor, holder))
+    && activeInfiltrations(state).some(([, i]) => i.actor === actor && i.target_region === rid);
+}
+
+function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string):
+  InfiltrationIntent | null {
+  const faction = state.factions[actor];
+  if (faction.exhaustion >= cfg.MAX_EXHAUSTION_FOR_COVERT || faction.treasury_supply < cfg.INFILTRATION_MIN_TREASURY) {
+    return null;
+  }
+  const persons = state.persons;
+  const agents: [number, number, string][] = [];
+  for (const [pid, p] of Object.entries(persons)) {
+    if (isFreeAgent(state, pid, actor) && req(p.stats, 'intellect') >= cfg.INFILTRATION_MIN_AGENT_INTELLECT) {
+      agents.push([-p.stats.intellect, -req(p.stats, 'politics'), pid]);
+    }
+  }
+  const chosen = best(agents);
+  if (chosen === null) return null;
+  const agent = chosen[2];
+  const base = safeInt(persons[agent].stats.intellect
+    + floorDiv(headStat(cfg, state, actor, 'intellect'), 2)
+    + floorDiv(headStat(cfg, state, actor, 'politics'), 2));
+
+  const candidates: [number, string][] = [];
+  for (const rid of sortedKeys(state.regions)) {
+    if (infiltrationTargetProblem(state, actor, rid)) continue;
+    const r = state.regions[rid];
+    const score = safeInt(base - floorDiv(headStat(cfg, state, r.controller, 'intellect'), 2)
+      - floorDiv(r.garrison, 10) + floorDiv(r.devastation, 2)
+      + rngDelta(rng, amplitude, 'infiltration_decision', `${actor}:${rid}`, 5000));
+    candidates.push([safeInt(-score), rid]);
+  }
+  const top = best(candidates);
+  if (top === null || -top[0] < cfg.INFILTRATION_THRESHOLD) return null;
+  return {
+    kind: 'infiltration', actor_id: actor, deciding_head_id: faction.head!, agent_id: agent, target_region: top[1],
+    priority_score: safeInt(-top[0]),
+  };
+}
+
+function infiltrationTargetProblem(state: State, actor: string, rid: string): string | null {
+  const r = req(state.regions, rid);
+  const holder = r.controller;
+  if (holder === actor) return 'target_owned';
+  if (holder !== null && isFriendly(state, actor, holder)) return 'target_friendly';
+  if (r.occupier !== null) return 'target_occupied';
+  if (!adjacentToOwn(state, actor, rid)) return 'not_adjacent';
+  if (activeInfiltrations(state).some(([, i]) => i.actor === actor && i.target_region === rid)) {
+    return 'duplicate_infiltration';
+  }
+  return null;
+}
+
+const freeRegions = (state: State, fid: string): string[] => sortedKeys(state.regions)
+  .filter((rid) => state.regions[rid].controller === fid && state.regions[rid].occupier === null);
+
+/** 本拠（石高最大）を除き、守備隊・石高の多い順で 1 地域。2 地域未満なら null。 */
+function independenceRegion(state: State, fid: string): string | null {
+  const regions = state.regions;
+  const owned = freeRegions(state, fid);
+  if (owned.length < 2) return null;
+  const capital = best(owned.map((rid) => [-regions[rid].kokudaka, rid]))![1];
+  return best(owned.filter((rid) => rid !== capital)
+    .map((rid) => [-regions[rid].garrison, -regions[rid].kokudaka, rid]))![2] as string;
+}
+
+function switchTarget(state: State, pid: string, origin: string): string | null {
+  const { factions, regions } = state;
+  const candidates = Object.keys(factions).filter(
+    (fid) => fid !== origin && factions[fid].exists && factions[fid].status === 'active');
+  if (!candidates.length) return null;
+  const subverter = req(state.persons, pid).subverted_by ?? null;
+  if (subverter !== null && candidates.includes(subverter)) return subverter;
+  const neighbors = new Set<string | null>();
+  for (const r of Object.values(regions)) {
+    if (r.controller === origin) {
+      for (const n of req(r, 'neighbors')) neighbors.add(req(regions, n).controller);
+    }
+  }
+  const near = candidates.filter((fid) => neighbors.has(fid));
+  return best((near.length ? near : candidates).map((fid) => [-factionTotalTroops(state, fid), fid]))![1] as string;
+}
+
+function defectorOk(state: State, cfg: ConfigValues, pid: string): boolean {
+  const p = req(state.persons, pid);
+  return req(p, 'alive') && !p.minor && !isFactionHead(state, pid) && p.faction !== null
+    && req(state.factions, p.faction).exists && loyaltyOf(p) <= cfg.DEFECTION_LOYALTY_THRESHOLD;
+}
+
+function planDefection(state: State, cfg: ConfigValues, pid: string): DefectionIntent | null {
+  if (!defectorOk(state, cfg, pid)) return null;
+  const p = state.persons[pid];
+  const origin = p.faction!;
+  const ambition = req(p.stats, 'ambition');
+  const urgency = safeInt((cfg.DEFECTION_LOYALTY_THRESHOLD - loyaltyOf(p)) * 2 + ambition);
+  const base = { kind: 'defection', person_id: pid, origin_faction_id: origin, priority_score: urgency } as const;
+  if (ambition >= cfg.INDEPENDENCE_MIN_AMBITION && independenceRegion(state, origin)) {
+    return { ...base, mode: 'independence', target_faction_id: null };
+  }
+  const target = switchTarget(state, pid, origin);
+  if (target === null) return null;
+  return { ...base, mode: 'switch_faction', target_faction_id: target };
+}
+
+// ---------------------------------------------------------------- Stage 5a: 同盟
+
+/**
+ * read: intents, factions, persons, regions, campaigns, relations
+ * write: relations, campaigns（撤収）, infiltrations（中断）
+ */
+export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent[], invasions: InvasionIntent[],
+  intrigues: IntrigueIntent[]): void {
+  const { state, config: cfg } = ctx;
+  // 順序を無視した 2 者の組（Python の frozenset）
+  const setKey = (x: string | null, y: string | null) =>
+    JSON.stringify([...new Set([x, y])].map((v) => JSON.stringify(v)).sort(compareStr));
+  type Entry = { pair: [string, string]; list: AllianceProposalIntent[] };
+  const pairs = new Map<string, Entry>();
+  const stale = new Map<string, Entry>();
+  for (const p of proposals) {
+    // 打診した当主が死亡・交代していれば、その提案は無効
+    const valid = canAct(state, p.proposer_id) && state.factions[p.proposer_id].head === p.deciding_head_id;
+    const pair = [p.proposer_id, p.target_id].sort(compareStr) as [string, string];
+    const key = JSON.stringify(pair);
+    const group = valid ? pairs : stale;
+    if (!group.has(key)) group.set(key, { pair, list: [] });
+    group.get(key)!.list.push(p);
+  }
+  // 有効な提案が一つも無い組は、拒否の記録だけ残す
+  const lapsed = new Set<string>();
+  for (const [key, entry] of stale) {
+    if (!pairs.has(key)) {
+      lapsed.add(key);
+      pairs.set(key, entry);
+    }
+  }
+
+  // 同月の敵対行動。この段階では支配・所属はまだ変わっていない
+  const aggression = new Set<string>();
+  for (const i of invasions) {
+    const r = req(state.regions, i.target_region);
+    for (const f of [r.controller, r.occupier]) aggression.add(setKey(i.attacker_id, f));
+  }
+  for (const i of intrigues) {
+    const holder = i.target_kind === 'person'
+      ? req(req(state.persons, i.target_id), 'faction')
+      : req(req(state.regions, i.target_id), 'controller');
+    aggression.add(setKey(i.actor_id, holder));
+  }
+
+  const rank = ({ pair, list }: Entry) => [-Math.max(...list.map((p) => p.priority_score)), ...pair];
+  for (const [key, { pair, list }] of [...pairs].sort((x, y) => compareTuple(rank(x[1]), rank(y[1])))) {
+    const [a, b] = pair;
+    if (isFriendly(state, a, b)) continue;
+    const proposers = [...new Set(list.map((p) => p.proposer_id))].sort(compareStr);
+    const acceptors = [...new Set(list.map((p) => p.target_id))].sort(compareStr);
+    const traces: RngTrace[] = [];
+    let score: number | null = null;
+    let reason: string | null = null;
+    if (relationKind(state, a, b) === 'war') {
+      reason = 'at_war';
+    } else if (aggression.has(setKey(a, b))) {
+      reason = 'conflicting_hostile_action';
+    } else if (!acceptors.every((fid) => canAct(state, fid))) {
+      reason = 'target_incapacitated';
+    } else if (lapsed.has(key)) {
+      reason = 'proposer_incapacitated';
+    } else {
+      score = Math.min(...acceptors.map((fid) => allianceScore(state, cfg, fid, fid === a ? b : a)));
+      score = safeInt(score + rngDelta(ctx.rng, ctx.amplitude, 'alliance_response',
+        `${a}:${b}:${ctx.month_index}`, 2500, traces));
+      if (score < cfg.ALLIANCE_ACCEPT_THRESHOLD) reason = 'target_refused';
+    }
+
+    const record = ctx.emit(reason ? 'alliance_rejected' : 'alliance_formed', {
+      roles: { factions: [...pair], proposers },
+      outcome: { reason, accept_score: score },
+    });
+    record.rng_traces.push(...traces);
+    if (reason === null) {
+      setPairRelation(ctx, record.state_diffs, a, b, 'alliance');
+      abortCampaignsBetween(ctx, a, b, record.incident_id);
+      reconcileInfiltrations(ctx, record.incident_id);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Stage 5b: 離反
+
+/**
+ * read: intents, persons, factions, regions, campaigns, lineage
+ * write: persons, factions, regions, campaigns, relations, lineage.memberships, infiltrations
+ */
+export function resolveDefections(ctx: Context, intents: DefectionIntent[]): void {
+  const { state, config: cfg } = ctx;
+  const key = (i: DefectionIntent) => [-i.priority_score, i.person_id];
+  for (const intent of [...intents].sort((x, y) => compareTuple(key(x), key(y)))) {
+    const pid = intent.person_id;
+    const origin = intent.origin_faction_id;
+    const independence = intent.mode === 'independence';
+    const roles: Incident['roles'] = { person: pid, faction: origin, target_faction: intent.target_faction_id };
+    const regionId = independence ? independenceRegion(state, origin) : null;
+    if (!(defectorOk(state, cfg, pid) && state.persons[pid].faction === origin)) {
+      reject(ctx, 'defection', 'person_unavailable', roles);
+      continue;
+    }
+    if (independence) {
+      if (regionId === null || Object.hasOwn(state.factions, `fac_ind_${pid}`)) {
+        reject(ctx, 'defection', 'independence_unavailable', roles);
+        continue;
+      }
+    } else {
+      const target = req(state.factions, intent.target_faction_id!);
+      if (!(target.exists && target.status === 'active')) {
+        reject(ctx, 'defection', 'target_unavailable', roles);
+        continue;
+      }
+    }
+
+    const p = state.persons[pid];
+    const traces: RngTrace[] = [];
+    const margin = safeInt((cfg.DEFECTION_LOYALTY_THRESHOLD - loyaltyOf(p)) * 2 + req(p.stats, 'ambition')
+      - headStat(cfg, state, origin, 'politics')
+      + rngDelta(ctx.rng, ctx.amplitude, 'defection', `${pid}:${ctx.month_index}`, 2500, traces));
+    const success = margin >= cfg.DEFECTION_SUCCESS_MARGIN;
+    const record = ctx.emit(success ? 'defection_succeeded' : 'defection_failed', {
+      regionId, roles, outcome: { mode: intent.mode, margin },
+    });
+    record.rng_traces.push(...traces);
+    const diffs = record.state_diffs;
+    if (!success) {
+      ctx.set(diffs, 'factions', origin, 'exhaustion',
+        Math.min(100, safeInt(state.factions[origin].exhaustion + cfg.DEFECTION_FAILED_EXHAUSTION_GAIN)));
+      continue;
+    }
+
+    if (p.active_campaign_id !== null) {
+      // 独立する地域へは帰還させない（兵力・物資は元勢力に残る）
+      abortCampaign(ctx, p.active_campaign_id, record.incident_id, 'aborted_commander_defected', regionId);
+    }
+    if (independence) {
+      foundFaction(ctx, diffs, pid, origin, regionId!);
+      record.roles.target_faction = `fac_ind_${pid}`;
+    } else {
+      movePerson(ctx, diffs, pid, origin, intent.target_faction_id!, 'retainer');
+      setLoyalty(ctx, diffs, pid, cfg.DEFECTION_NEW_LOYALTY);
+    }
+    reconcileInfiltrations(ctx, record.incident_id);
+  }
+}
+
+/** 所属を移し、元の家の家所属を前月で閉じる。血統（parentage）は変えない。 */
+function movePerson(ctx: Context, diffs: StateDiff[], pid: string, origin: string, newFaction: string,
+  role: string): void {
+  const state = ctx.state;
+  const house = req(state.factions, origin).house ?? null;
+  const lin = state.lineage;
+  if (house !== null && lin?.memberships?.length) {
+    const kept: Membership[] = [];
+    for (const m of lin.memberships) {
+      if (m.person === pid && m.house === house && ((m.to ?? null) === null || m.to! >= ctx.month_index)) {
+        const before = { ...m };
+        // 当月以降に始まる所属は取り消す
+        if ((m.from ?? null) !== null && m.from! >= ctx.month_index) {
+          diffs.push({ path: 'lineage.memberships', before, after: null });
+          continue;
+        }
+        m.to = ctx.month_index - 1;
+        diffs.push({ path: 'lineage.memberships', before, after: { ...m } });
+      }
+      kept.push(m);
+    }
+    lin.memberships = kept;
+  }
+  ctx.set(diffs, 'persons', pid, 'faction', newFaction);
+  ctx.set(diffs, 'persons', pid, 'role', role);
+  ctx.set(diffs, 'persons', pid, 'subverted_by', null);
+}
+
+/** 独立。兵力と物資は元勢力から移すだけで、新しくは作らない（§11-2）。 */
+function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: string, rid: string): void {
+  const { state, config: cfg } = ctx;
+  const newFid = `fac_ind_${pid}`;
+  const newHouse = `house_ind_${pid}`;
+  const { persons, regions } = state;
+  const r = regions[rid];
+
+  const birthOrder = (child: string) => {
+    const month = persons[child].birth_month ?? null;
+    return [month === null ? 1 : 0, month || 0, child];
+  };
+
+  const children = Object.entries(state.lineage?.parentage ?? {})
+    .filter(([child, parents]) => {
+      if (parents.father !== pid && parents.mother !== pid) return false;
+      const p = req(persons, child);
+      return p.alive && p.faction === origin && !isFactionHead(state, child) && p.active_campaign_id === null
+        && !isActiveInfiltrationAgent(state, child);
+    })
+    .map(([child]) => child)
+    .sort((x, y) => compareTuple(birthOrder(x), birthOrder(y)));
+
+  const treasury = req(state.factions, origin).treasury_supply;
+  const transfer = floorDiv(safeInt(treasury * cfg.INDEPENDENCE_TREASURY_SHARE_PERCENT), 100);
+  ctx.set(diffs, 'factions', origin, 'treasury_supply', safeInt(treasury - transfer));
+
+  const kept = floorDiv(safeInt(r.garrison * cfg.INDEPENDENCE_GARRISON_KEEP_PERCENT), 100);
+  const retreating = safeInt(r.garrison - kept + r.mobilizable_troops);
+  const refuge = [...req(r, 'neighbors')].sort(compareStr).find((n) => {
+    const neighbor = req(regions, n);
+    return neighbor.controller === origin && neighbor.occupier === null;
+  });
+  if (refuge !== undefined) {
+    ctx.set(diffs, 'regions', refuge, 'garrison', safeInt(regions[refuge].garrison + r.garrison - kept));
+    ctx.set(diffs, 'regions', refuge, 'mobilizable_troops',
+      safeInt(regions[refuge].mobilizable_troops + r.mobilizable_troops));
+  } else {
+    disperse(diffs, 'regions', rid, 'troops', retreating);
+  }
+
+  const popCeiling = floorDiv(
+    safeInt(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation)), 100000);
+  const faction: Faction = {
+    exists: true, status: 'active', head: pid, house: newHouse,
+    heir_status: children.length ? 'partial' : 'none', heirs: children,
+    treasury_supply: transfer,
+    maintainable_troops: Math.min(popCeiling, safeInt(r.supply_stock * cfg.TROOPS_PER_SUPPLY_UPKEEP)),
+    exhaustion: 0,
+  };
+  state.factions[newFid] = faction;
+  diffs.push({ path: `factions.${newFid}`, before: null, after: { ...faction, heirs: [...children] } });
+  ctx.set(diffs, 'regions', rid, 'controller', newFid);
+  ctx.set(diffs, 'regions', rid, 'garrison', kept);
+  ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
+
+  state.lineage ??= { parentage: {}, memberships: [], unions: [] };
+  const lin = state.lineage;
+  for (const [member, role] of [[pid, 'head'], ...children.map((child) => [child, 'retainer'])]) {
+    movePerson(ctx, diffs, member, origin, newFid, role);
+    const membership: Membership = {
+      person: member, house: newHouse, kind: 'founded', from: ctx.month_index, to: null,
+    };
+    (lin.memberships ??= []).push(membership);
+    diffs.push({ path: 'lineage.memberships', before: null, after: { ...membership } });
+  }
+  setLoyalty(ctx, diffs, pid, 100);
+  setPairRelation(ctx, diffs, newFid, origin, 'hostile');
+}
+
+// ---------------------------------------------------------------- Stage 5c: 調略
+
+/**
+ * read: intents, factions, persons, regions, relations, infiltrations
+ * write: factions.{treasury_supply,exhaustion}, persons.{stats.loyalty,subverted_by},
+ * regions.garrison, relations, infiltrations.progress
+ */
+export function resolveIntrigues(ctx: Context, intents: IntrigueIntent[]): void {
+  const { state, config: cfg } = ctx;
+  const key = (i: IntrigueIntent) => [-i.priority_score, i.actor_id, i.target_kind, i.target_id];
+  for (const intent of [...intents].sort((x, y) => compareTuple(key(x), key(y)))) {
+    const { actor_id: actor, target_kind: kind, target_id: targetId } = intent;
+    const onPerson = kind === 'person';
+    const regionId = onPerson ? null : targetId;
+    const roles = { actor, target_kind: kind, target: targetId };
+    const faction = req(state.factions, actor);
+    let reason: string | null = null;
+    if (!(canAct(state, actor) && faction.head === intent.deciding_head_id)) reason = 'actor_unavailable';
+    else if (faction.treasury_supply < cfg.INTRIGUE_SUPPLY_COST) reason = 'insufficient_supply';
+    else if (!(onPerson ? intriguePersonOk : intrigueRegionOk)(state, actor, targetId)) reason = 'target_unavailable';
+    if (reason) {
+      reject(ctx, 'intrigue', reason, roles, regionId);
+      continue;
+    }
+
+    const targetFaction = onPerson ? state.persons[targetId].faction : state.regions[targetId].controller;
+    const headIntellect = headStat(cfg, state, targetFaction, 'intellect');
+    let defense: number;
+    if (onPerson) {
+      const p = state.persons[targetId];
+      defense = floorDiv(safeInt(loyaltyOf(p) + req(p.stats, 'intellect') + headIntellect), 3);
+    } else {
+      defense = floorDiv(safeInt(headIntellect + Math.min(100, floorDiv(state.regions[targetId].garrison, 5))), 2);
+    }
+    const traces: RngTrace[] = [];
+    const margin = safeInt(headStat(cfg, state, actor, 'intellect') - defense
+      + rngDelta(ctx.rng, ctx.amplitude, 'intrigue', `${actor}:${kind}:${targetId}:${ctx.month_index}`, 2500, traces));
+    const result = margin >= cfg.INTRIGUE_SUCCESS_MARGIN ? 'intrigue_succeeded'
+      : margin >= cfg.INTRIGUE_EXPOSE_MARGIN ? 'intrigue_failed' : 'intrigue_exposed';
+    const record = ctx.emit(result, {
+      regionId, roles: { ...roles, target_faction: targetFaction }, outcome: { margin },
+    });
+    record.rng_traces.push(...traces);
+    const diffs = record.state_diffs;
+    ctx.set(diffs, 'factions', actor, 'treasury_supply',
+      safeInt(faction.treasury_supply - cfg.INTRIGUE_SUPPLY_COST));
+
+    if (result === 'intrigue_succeeded') {
+      if (onPerson) {
+        setLoyalty(ctx, diffs, targetId,
+          Math.max(0, safeInt(loyaltyOf(state.persons[targetId]) - cfg.INTRIGUE_LOYALTY_DROP)));
+        ctx.set(diffs, 'persons', targetId, 'subverted_by', actor);
+      } else {
+        for (const [iid, i] of activeInfiltrations(state)) {
+          if (i.actor === actor && i.target_region === targetId) {
+            ctx.set(diffs, 'infiltrations', iid, 'progress',
+              Math.min(100, safeInt(i.progress + cfg.INTRIGUE_INFILTRATION_BOOST)));
+          }
+        }
+        const region = state.regions[targetId];
+        const dropped = Math.min(region.garrison, cfg.INTRIGUE_GARRISON_DROP);
+        disperse(diffs, 'regions', targetId, 'garrison', dropped);
+        ctx.set(diffs, 'regions', targetId, 'garrison', safeInt(region.garrison - dropped));
+      }
+    } else if (result === 'intrigue_exposed') {
+      if (targetFaction !== null && relationKind(state, actor, targetFaction) !== 'war') {
+        setPairRelation(ctx, diffs, actor, targetFaction, 'hostile');
+      }
+      if (onPerson) {
+        setLoyalty(ctx, diffs, targetId,
+          Math.min(100, safeInt(loyaltyOf(state.persons[targetId]) + cfg.INTRIGUE_EXPOSED_LOYALTY_GAIN)));
+      }
+      ctx.set(diffs, 'factions', actor, 'exhaustion',
+        Math.min(100, safeInt(faction.exhaustion + cfg.INTRIGUE_EXPOSED_EXHAUSTION_GAIN)));
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Stage 5d: 浸透
+
+/**
+ * 既存の浸透の進捗 → 完了による支配移譲 → 新規開始。
+ * write: infiltrations, factions.treasury_supply, regions, campaigns, relations
+ */
+export function resolveInfiltrations(ctx: Context, intents: InfiltrationIntent[]): void {
+  reconcileInfiltrations(ctx);
+  for (const [iid] of activeInfiltrations(ctx.state)) advanceInfiltration(ctx, iid);
+  completeInfiltrations(ctx);
+  const key = (i: InfiltrationIntent) => [-i.priority_score, i.actor_id, i.target_region];
+  for (const intent of [...intents].sort((x, y) => compareTuple(key(x), key(y)))) startInfiltration(ctx, intent);
+}
+
+function advanceInfiltration(ctx: Context, iid: string): void {
+  const { state, config: cfg } = ctx;
+  const i = state.infiltrations![iid];
+  const { actor, target_faction: targetFaction } = i;
+  const agent = req(req(state.persons, i.agent).stats, 'intellect');
+  const defense = headStat(cfg, state, targetFaction, 'intellect');
+  const traces: RngTrace[] = [];
+  const scope = `${iid}:${ctx.month_index}`;
+  const progressDelta = rngDelta(ctx.rng, ctx.amplitude, 'infiltration_progress', scope, 2500, traces);
+  const exposeDelta = rngDelta(ctx.rng, ctx.amplitude, 'infiltration_expose', scope, 2500, traces);
+  const delta = Math.max(0, safeInt(cfg.INFILTRATION_BASE_PROGRESS + floorDiv(agent - defense, 2) + progressDelta));
+  const exposeScore = safeInt(defense - agent + exposeDelta);
+  const result = exposeScore >= cfg.INFILTRATION_EXPOSE_THRESHOLD ? 'infiltration_exposed'
+    : delta === 0 ? 'infiltration_stalled' : 'infiltration_progressed';
+
+  const record = ctx.emit(result, {
+    regionId: i.target_region,
+    roles: { actor, agent: i.agent, target_faction: targetFaction },
+    causalLinks: [i.last_incident_id],
+    outcome: { infiltration_id: iid, delta, expose_score: exposeScore },
+  });
+  record.rng_traces.push(...traces);
+  const diffs = record.state_diffs;
+  ctx.set(diffs, 'infiltrations', iid, 'last_incident_id', record.incident_id);
+  if (result === 'infiltration_exposed') {
+    ctx.set(diffs, 'infiltrations', iid, 'phase', 'exposed');
+    if (targetFaction !== null && relationKind(state, actor, targetFaction) !== 'war') {
+      setPairRelation(ctx, diffs, actor, targetFaction, 'hostile');
+    }
+    return;
+  }
+  ctx.set(diffs, 'infiltrations', iid, 'months_active', safeInt(i.months_active + 1));
+  if (result === 'infiltration_progressed') {
+    ctx.set(diffs, 'infiltrations', iid, 'progress', Math.min(100, safeInt(i.progress + delta)));
+  }
+  record.outcome.progress = i.progress;
+}
+
+function completeInfiltrations(ctx: Context): void {
+  const state = ctx.state;
+  const rank = ([iid, i]: [string, Infiltration]) =>
+    [-i.progress, -req(req(state.persons, i.agent).stats, 'intellect'), i.actor, iid];
+
+  const done = activeInfiltrations(state).filter(([, i]) => i.progress >= 100);
+  for (const rid of [...new Set(done.map(([, i]) => i.target_region))].sort(compareStr)) {
+    // 前の完了で中断・巻き戻しされた分は外す
+    const ready = done.filter(([, i]) => i.target_region === rid && i.phase === 'active' && i.progress >= 100);
+    if (ready.length) completeInfiltration(ctx, [...ready].sort((x, y) => compareTuple(rank(x), rank(y)))[0][0]);
+  }
+}
+
+function completeInfiltration(ctx: Context, iid: string): void {
+  const { state, config: cfg } = ctx;
+  const i = state.infiltrations![iid];
+  const { actor, target_region: rid } = i;
+  const r = req(state.regions, rid);
+  const completed = ctx.emit('infiltration_completed', {
+    regionId: rid,
+    roles: { actor, agent: i.agent, target_faction: r.controller },
+    causalLinks: [i.last_incident_id],
+    outcome: { infiltration_id: iid },
+  });
+  ctx.set(completed.state_diffs, 'infiltrations', iid, 'phase', 'completed');
+  ctx.set(completed.state_diffs, 'infiltrations', iid, 'last_incident_id', completed.incident_id);
+
+  const record = ctx.emit('control_changed', {
+    regionId: rid,
+    roles: { attacker: actor, defender: r.controller },
+    causalLinks: [completed.incident_id],
+    preStateRef: { controller: r.controller, occupier: r.occupier },
+    outcome: { controller: actor },
+  });
+  const diffs = record.state_diffs;
+  const occupier = r.occupier;
+  const occCid = r.occupying_campaign_id;
+  if (occupier !== null && occupier !== actor) {
+    abortCampaign(ctx, occCid!, record.incident_id, 'aborted_control_changed');
+  }
+
+  let defected = floorDiv(safeInt(r.garrison * cfg.INFILTRATION_DEFECT_GARRISON_PERCENT), 100);
+  disperse(diffs, 'regions', rid, 'garrison', safeInt(r.garrison - defected));
+  disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
+  ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
+  ctx.set(diffs, 'regions', rid, 'controller', actor);
+  if (occupier === actor) {
+    // 自軍の占領は定着させ、占領軍と携行物資を合流させる
+    const c = req(state.campaigns, occCid!);
+    record.campaign_id = occCid;
+    defected = safeInt(defected + c.troops_active);
+    ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
+    clearOccupation(ctx, diffs, rid);
+    closeCampaign(ctx, diffs, occCid!, 'completed');
+  }
+  ctx.set(diffs, 'regions', rid, 'garrison', defected);
+  reconcileInfiltrations(ctx, record.incident_id);
+}
+
+function startInfiltration(ctx: Context, intent: InfiltrationIntent): void {
+  const { state, config: cfg } = ctx;
+  const { actor_id: actor, agent_id: agent, target_region: rid } = intent;
+  const faction = req(state.factions, actor);
+  const roles = { actor, agent };
+  let reason: string | null;
+  if (!(canAct(state, actor) && faction.head === intent.deciding_head_id)) reason = 'actor_unavailable';
+  else if (!isFreeAgent(state, agent, actor)) reason = 'agent_unavailable';
+  else if (faction.treasury_supply < cfg.INFILTRATION_LAUNCH_SUPPLY) reason = 'insufficient_supply';
+  else reason = infiltrationTargetProblem(state, actor, rid);
+  if (reason) {
+    reject(ctx, 'infiltration', reason, roles, rid);
+    return;
+  }
+
+  const iid = `inf-${ctx.month_index}-${actor}-${rid}`;
+  const targetFaction = state.regions[rid].controller;
+  const record = ctx.emit('infiltration_started', {
+    regionId: rid, roles: { ...roles, target_faction: targetFaction }, outcome: { infiltration_id: iid },
+  });
+  const diffs = record.state_diffs;
+  ctx.set(diffs, 'factions', actor, 'treasury_supply',
+    safeInt(faction.treasury_supply - cfg.INFILTRATION_LAUNCH_SUPPLY));
+  const entry: Infiltration = {
+    actor, target_region: rid, target_faction: targetFaction, agent,
+    progress: 0, phase: 'active', start_month: ctx.month_index, months_active: 0,
+    last_incident_id: record.incident_id,
+  };
+  (state.infiltrations ??= {})[iid] = entry;
+  diffs.push({ path: `infiltrations.${iid}`, before: null, after: { ...entry } });
+}

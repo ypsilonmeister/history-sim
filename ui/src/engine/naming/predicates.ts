@@ -56,7 +56,7 @@ export class EvaluationContext {
 
   personOf(incident: NamingIncident): string | null {
     const value = incident.roles?.person;
-    return isNone(value) ? null : this.canon('persons', value);
+    return isNone(value) || Array.isArray(value) ? null : this.canon('persons', value);
   }
 
   ancestors(region: string): string[] {

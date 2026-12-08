@@ -1,0 +1,74 @@
+/** 作戦と占領の後始末。processes と repertoire の双方が使う（engine/incident/forces.py の移植）。 */
+import type { Context } from './processes.ts';
+import { req, safeInt, sortedKeys } from './pycompat.ts';
+import type { StateDiff } from './types.ts';
+
+export function disperse(diffs: StateDiff[], section: string, key: string, label: string, amount: number): void {
+  if (amount) diffs.push({ path: `${section}.${key}.dispersed_${label}`, before: 0, after: amount });
+}
+
+export function clearOccupation(ctx: Context, diffs: StateDiff[], rid: string): void {
+  ctx.set(diffs, 'regions', rid, 'occupier', null);
+  ctx.set(diffs, 'regions', rid, 'occupying_campaign_id', null);
+  ctx.set(diffs, 'regions', rid, 'occupation_months', 0);
+}
+
+export function closeCampaign(ctx: Context, diffs: StateDiff[], cid: string, phase: string): void {
+  const c = req(ctx.state.campaigns, cid);
+  ctx.set(diffs, 'campaigns', cid, 'troops_active', 0);
+  ctx.set(diffs, 'campaigns', cid, 'supply_carried', 0);
+  ctx.set(diffs, 'campaigns', cid, 'phase', phase);
+  if (req(ctx.state.persons, c.commander).active_campaign_id === cid) {
+    ctx.set(diffs, 'persons', c.commander, 'active_campaign_id', null);
+  }
+}
+
+/** 3段階の帰還先: 出撃元 → 自領（ID順で最初） → 離散。作戦を phase で閉じる。 */
+export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: string, phase: string,
+  excludeRegion: string | null = null): void {
+  const state = ctx.state;
+  const c = req(state.campaigns, cid);
+  const fid = c.attacker;
+  const alive = req(state.factions, fid).exists;
+  let home: string | null = null;
+  if (alive) {
+    for (const rid of [req(c, 'origin'), ...sortedKeys(state.regions)]) {
+      const r = req(state.regions, rid);
+      if (rid !== excludeRegion && r.controller === fid && r.occupier === null) {
+        home = rid;
+        break;
+      }
+    }
+  }
+  if (home !== null) {
+    const r = state.regions[home];
+    ctx.set(diffs, 'regions', home, 'mobilizable_troops', safeInt(r.mobilizable_troops + c.troops_active));
+    ctx.set(diffs, 'regions', home, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
+  } else {
+    disperse(diffs, 'campaigns', cid, 'troops', c.troops_active);
+    disperse(diffs, 'campaigns', cid, 'supply', c.supply_carried);
+    if (alive) {
+      const f = state.factions[fid];
+      ctx.set(diffs, 'factions', fid, 'treasury_supply', safeInt(f.treasury_supply + c.supply_carried));
+    }
+  }
+  closeCampaign(ctx, diffs, cid, phase);
+}
+
+export function abortCampaign(ctx: Context, cid: string, cause: string | null | undefined,
+  objective = 'aborted_commander_died', excludeRegion: string | null = null): void {
+  const c = req(ctx.state.campaigns, cid);
+  const held = c.phase === 'occupying'
+    && req(ctx.state.regions, req(c, 'target')).occupying_campaign_id === cid;
+  c.objective_outcome = objective;
+  const record = ctx.emit('retreat', {
+    campaignId: cid,
+    regionId: req(c, 'target'),
+    roles: { attacker: c.attacker, attacker_commander: c.commander },
+    causalLinks: [cause],
+    preStateRef: { attacker_troops: c.troops_active },
+    outcome: { phase: 'aborted', objective_outcome: c.objective_outcome },
+  });
+  if (held) clearOccupation(ctx, record.state_diffs, c.target);
+  returnCampaignForces(ctx, record.state_diffs, cid, 'aborted', excludeRegion);
+}

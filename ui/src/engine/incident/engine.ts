@@ -4,6 +4,7 @@
  */
 import * as lineage from './lineage.ts';
 import * as processes from './processes.ts';
+import * as repertoire from './repertoire.ts';
 import { IncidentValueError, req } from './pycompat.ts';
 import { PurposeRNG, RULE_VERSION } from './rng.ts';
 import { validateInvariants } from './state.ts';
@@ -58,6 +59,37 @@ export class IncidentConfig {
       CONSOLIDATION_MONTHS: 2,
       ADULT_AGE: 15,
       GESTATION_MONTHS: 9,
+      // E4: 調略・離反・同盟・浸透
+      REGENCY_DEFAULT_STAT: 30,
+      MAX_EXHAUSTION_FOR_COVERT: 70,
+      INTRIGUE_MIN_TREASURY: 30,
+      INTRIGUE_SUPPLY_COST: 20,
+      INTRIGUE_MAX_TARGET_LOYALTY: 65,
+      INTRIGUE_THRESHOLD: 60,
+      INTRIGUE_SUCCESS_MARGIN: 10,
+      INTRIGUE_EXPOSE_MARGIN: -15,
+      INTRIGUE_LOYALTY_DROP: 25,
+      INTRIGUE_EXPOSED_LOYALTY_GAIN: 10,
+      INTRIGUE_EXPOSED_EXHAUSTION_GAIN: 5,
+      INTRIGUE_GARRISON_DROP: 50,
+      INTRIGUE_INFILTRATION_BOOST: 20,
+      DEFECTION_LOYALTY_THRESHOLD: 35,
+      INDEPENDENCE_MIN_AMBITION: 70,
+      DEFECTION_SUCCESS_MARGIN: 20,
+      DEFECTION_NEW_LOYALTY: 70,
+      DEFECTION_FAILED_EXHAUSTION_GAIN: 5,
+      INDEPENDENCE_TREASURY_SHARE_PERCENT: 25,
+      INDEPENDENCE_GARRISON_KEEP_PERCENT: 50,
+      ALLIANCE_PROPOSE_THRESHOLD: 90,
+      ALLIANCE_ACCEPT_THRESHOLD: 80,
+      INFILTRATION_MIN_TREASURY: 60,
+      INFILTRATION_LAUNCH_SUPPLY: 25,
+      INFILTRATION_MONTHLY_SUPPLY: 15,
+      INFILTRATION_MIN_AGENT_INTELLECT: 65,
+      INFILTRATION_THRESHOLD: 120,
+      INFILTRATION_BASE_PROGRESS: 25,
+      INFILTRATION_EXPOSE_THRESHOLD: 25,
+      INFILTRATION_DEFECT_GARRISON_PERCENT: 30,
       DEFAULT_GARRISON_COMMANDER: { leadership: 30, valor: 30, intellect: 30 },
       TERRAIN_DEFENSE: { plain: 0, hill: 15, mountain: 30, fort: 40 },
     };
@@ -101,6 +133,7 @@ export class IncidentEngine {
     const rng = new PurposeRNG(worldSeed);
     this.config = config ?? new IncidentConfig();
     this.state = structuredClone(state);
+    this.state.infiltrations ??= {};
     const refMonth = minorRefMonth ?? toIndex(req(req(this.state, 'period'), 'start'));
     lineage.syncMinors(this.state, refMonth, this.config.ADULT_AGE);
     validateInvariants(this.state);
@@ -126,6 +159,7 @@ export class IncidentEngine {
     ctx.month_index = idx;
 
     processes.advanceEconomyAndSupply(ctx);
+    repertoire.advanceInfiltrationUpkeep(ctx);
     validateInvariants(this.state);
 
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);

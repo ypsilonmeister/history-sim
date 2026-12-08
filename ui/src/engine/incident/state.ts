@@ -1,10 +1,15 @@
 /** 状態の参照ヘルパ、正規化ハッシュ、不変条件の検査（§11-2, §11-7）。 */
 import { compareStr, compareTuple, pyJson, req, safeInt, sha256Strict, sortedKeys } from './pycompat.ts';
-import type { Campaign, State } from './types.ts';
+import { VALID_MEMBERSHIP_KINDS } from './lineage.ts';
+import type { Campaign, Infiltration, Person, State } from './types.ts';
 
 export const ACTIVE_PHASES: readonly string[] = ['marching', 'occupying', 'retreating'];
 export const TERMINAL_PHASES: readonly string[] = ['completed', 'retreated', 'aborted'];
 export const FRIENDLY_KINDS: readonly string[] = ['alliance', 'subordinate', 'truce'];
+export const VALID_RELATION_KINDS: readonly string[] = ['war', 'alliance', 'subordinate', 'truce', 'hostile'];
+export const INFILTRATION_PHASES: readonly string[] = ['active', 'completed', 'aborted', 'exposed'];
+export const NON_AGENT_ROLES: readonly string[] = ['head', 'de_facto_leader'];
+export const DEFAULT_LOYALTY = 80;
 
 const DISPLAY_KEYS: readonly string[] = ['name', 'tuning_note', 'provisional_note', 'comment'];
 
@@ -38,10 +43,32 @@ export function isFriendly(state: State, a: string, b: string): boolean {
   });
 }
 
+export const loyaltyOf = (person: Person): number => {
+  const stats = req(person, 'stats');
+  return Object.hasOwn(stats, 'loyalty') ? stats.loyalty : DEFAULT_LOYALTY;
+};
+
+/** role の表記がずれた入力でも当主を当主として扱う。 */
+export function isFactionHead(state: State, pid: string): boolean {
+  return req(req(state.persons, pid), 'role') === 'head' || Object.values(state.factions).some((f) => f.head === pid);
+}
+
+/** [infiltration_id, infiltration] を ID 順で返す（呼び出し時点の一覧。要素は生きた参照）。 */
+export function activeInfiltrations(state: State): [string, Infiltration][] {
+  const all = state.infiltrations ?? {};
+  return sortedKeys(all)
+    .map((iid): [string, Infiltration] => [iid, all[iid]])
+    .filter(([, i]) => req(i, 'phase') === 'active');
+}
+
+export const isActiveInfiltrationAgent = (state: State, pid: string): boolean =>
+  activeInfiltrations(state).some(([, i]) => i.agent === pid);
+
 /** 指揮を取れる成人の生存者を (leadership, valor, intellect) の高い順で返す。 */
 export function freeCommanders(state: State, fid: string): string[] {
   return Object.entries(state.persons)
-    .filter(([, p]) => req(p, 'alive') && p.faction === fid && p.active_campaign_id === null && !p.minor)
+    .filter(([pid, p]) => req(p, 'alive') && p.faction === fid && p.active_campaign_id === null && !p.minor
+      && !isActiveInfiltrationAgent(state, pid))
     .map(([pid, p]) => {
       const s = req(p, 'stats');
       return [-req(s, 'leadership'), -req(s, 'valor'), -req(s, 'intellect'), pid] as const;
@@ -176,10 +203,56 @@ export function validateInvariants(state: State): void {
     }
   }
 
+  const pairs = new Set<string>();
   for (const rel of state.relations ?? []) {
     for (const fid of req(rel, 'between')) {
       require(exists(fid), `relation includes non-existing faction ${fid}`);
     }
+    const pair = [...new Set(rel.between)].sort(compareStr);
+    require(pair.length === 2, `relation is not between two factions: ${rel.between}`);
+    const key = JSON.stringify(pair);
+    require(!pairs.has(key), `duplicate relation for ${pair}`);
+    pairs.add(key);
+  }
+
+  for (const [pid, p] of Object.entries(persons)) {
+    const loyalty = loyaltyOf(p);
+    require(loyalty >= 0 && loyalty <= 100, `persons.${pid} loyalty out of range`);
+    const by = p.subverted_by ?? null;
+    require(by === null || exists(by), `persons.${pid}.subverted_by is not an existing faction`);
+  }
+
+  const agents = new Set<string>();
+  for (const [iid, i] of Object.entries(state.infiltrations ?? {})) {
+    require(INFILTRATION_PHASES.includes(req(i, 'phase')), `infiltration ${iid} unknown phase`);
+    const progress = req(i, 'progress');
+    require(progress >= 0 && progress <= 100 && req(i, 'months_active') >= 0, `infiltration ${iid} out of range`);
+    if (i.phase !== 'active') continue;
+    const actor = req(i, 'actor');
+    const agent = req(i, 'agent');
+    require(exists(actor), `infiltration ${iid} of a non-existing faction`);
+    require(Object.hasOwn(regions, req(i, 'target_region')), `infiltration ${iid} unknown region`);
+    const region = regions[i.target_region];
+    const holder = region.controller;
+    require(holder !== actor, `infiltration ${iid} targets its own region`);
+    require(req(i, 'target_faction') === holder, `infiltration ${iid} target_faction is stale`);
+    for (const other of [holder, region.occupier]) {
+      require(other === null || !isFriendly(state, actor, other), `infiltration ${iid} targets a friendly faction`);
+    }
+    require(Object.hasOwn(persons, agent), `infiltration ${iid} unknown agent`);
+    const p = persons[agent];
+    require(p.alive && !p.minor && p.faction === actor && !NON_AGENT_ROLES.includes(req(p, 'role'))
+      && !isFactionHead(state, agent) && p.active_campaign_id === null,
+    `infiltration ${iid} has an unavailable agent`);
+    require(!agents.has(agent), `agent ${agent} holds two infiltrations`);
+    agents.add(agent);
+  }
+
+  for (const m of state.lineage?.memberships ?? []) {
+    require(VALID_MEMBERSHIP_KINDS.includes(req(m, 'kind')), `invalid membership kind: ${m.kind}`);
+    const start = m.from ?? null;
+    const end = m.to ?? null;
+    require(start === null || end === null || start <= end, `membership of ${m.person} ends before start`);
   }
 
   for (const [bid, b] of Object.entries(state.births ?? {})) {

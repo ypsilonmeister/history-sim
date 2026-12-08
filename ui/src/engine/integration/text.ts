@@ -1,11 +1,37 @@
 /** 年代記・標本・ダイジェストで共通に使う日本語の表記。 */
 import type { Incident, Intervention, State, StateDiff } from '../incident/index.ts';
+import { WORLD } from './world.ts';
 
 const REGIONS: Record<string, string> = { suruga: '駿河', mikawa: '三河', owari: '尾張', mino: '美濃' };
 const FACTION_NAMES: Record<string, string> = { oda: '織田', imagawa: '今川', saito: '斎藤', matsudaira: '松平' };
 
 export const regionLabel = (id: string | null | undefined) => (id ? REGIONS[id] ?? id : '所在不明');
-export const factionLabel = (id: string | null | undefined) => (id ? FACTION_NAMES[id] ?? id : 'なし');
+
+/** 人物名を引ける状態（標本の要約でもよい）。 */
+type Named = { persons: Record<string, { name?: string }> };
+
+const INDEPENDENT = 'fac_ind_';
+export const isIndependent = (id: string | null | undefined): id is string => !!id?.startsWith(INDEPENDENT);
+
+/** 独立勢力（fac_ind_<人物ID>）は「<人物名>方」。内部 ID は画面に出さない。 */
+export function factionLabel(id: string | null | undefined, state?: Named): string {
+  if (!id) return 'なし';
+  if (!isIndependent(id)) return FACTION_NAMES[id] ?? id;
+  const pid = id.slice(INDEPENDENT.length);
+  const name = state?.persons[pid]?.name ?? WORLD.persons[pid]?.name;
+  return name ? `${name}方` : '独立勢力';
+}
+
+/** 「織田家」。独立勢力には「家」を付けない。 */
+export const factionFullLabel = (id: string | null | undefined, state?: Named) =>
+  (isIndependent(id) ? factionLabel(id, state) : `${factionLabel(id)}家`);
+
+/** 片方の世界線にしかない独立勢力は「未成立」。 */
+export const factionStatusLabel = (state: Pick<State, 'factions'>, id: string) => {
+  const faction = state.factions[id];
+  return !faction ? '未成立' : faction.exists ? '存続' : '断絶';
+};
+
 export const personLabel = (state: Pick<State, 'persons'>, id: string | null | undefined) =>
   (id ? state.persons[id]?.name ?? id : '不明');
 
@@ -16,6 +42,31 @@ export const KIND_LABELS: Record<string, string> = {
   invasion_launched: '出陣', retreat: '撤退', succession: '継承', supply_exhausted: '兵站切れ',
   intervention: '手入れ', intent_rejected: '出陣見送り', conflict_resolved: '作戦競合の解消',
   person_born: '誕生', birth_cancelled: '出生の取り消し',
+  succession_unknown: '後継不明', succession_pending_birth: '出生待ちの摂政',
+  alliance_formed: '同盟成立', alliance_rejected: '同盟不成立',
+  defection_succeeded: '離反', defection_failed: '離反未遂',
+  intrigue_succeeded: '調略成功', intrigue_failed: '調略失敗', intrigue_exposed: '調略発覚',
+  infiltration_started: '浸透開始', infiltration_progressed: '浸透進展', infiltration_stalled: '浸透停滞',
+  infiltration_exposed: '浸透発覚', infiltration_completed: '浸透完了', infiltration_aborted: '浸透中断',
+  infiltration_retargeted: '浸透対象変更',
+};
+
+/** intent_rejected は outcome.kind で行動を分ける（侵攻は kind なし）。 */
+const REJECTED_LABELS: Record<string, string> = {
+  invasion: '出陣見送り', defection: '離反見送り', intrigue: '調略見送り', infiltration: '浸透見送り',
+};
+
+export const RELATION_LABELS: Record<string, string> = {
+  war: '交戦', alliance: '同盟', subordinate: '従属', truce: '停戦', hostile: '敵対',
+};
+
+const ROLE_LABELS: Record<string, string> = {
+  head: '当主', retainer: '家臣', former_head: '先代当主', deceased: '故人', de_facto_leader: '実権者',
+};
+
+const PHASE_LABELS: Record<string, string> = {
+  active: '進行中', completed: '完了', aborted: '中断', exposed: '発覚',
+  marching: '進軍中', occupying: '占領中', retreating: '撤退中', retreated: '撤退済み',
 };
 
 export const OUTCOME_LABELS: Record<string, string> = {
@@ -34,34 +85,119 @@ export const FIELD_LABELS: Record<string, string> = {
   population: '人口', kokudaka: '石高', devastation: '荒廃', garrison: '守備兵', mobilizable_troops: '動員可能兵',
   supply_stock: '備蓄兵糧', treasury_supply: '蔵の兵糧', maintainable_troops: '維持可能兵', exhaustion: '疲弊',
   troops_active: '作戦兵力', supply_carried: '携行兵糧',
+  faction: '所属', role: '立場', subverted_by: '調略元', controller: '支配', occupier: '占領者',
+  occupation_months: '占領月数', occupying_campaign_id: '占領作戦', active_campaign_id: '出陣中の作戦',
+  phase: '状況', progress: '進捗', months_active: '経過月数', target_faction: '対象勢力', last_incident_id: '直近の記録',
+  dispersed_troops: '離散兵', dispersed_garrison: '離散した守備兵', dispersed_mobilizable: '離散した動員兵',
+  dispersed_supply: '失った兵糧',
 };
+
+/** 作戦・浸透の ID（cmp-月-勢力-地域）。独立勢力を含むときだけ読み替える。 */
+function operationLabel(prefix: string, id: string, state?: Named): string {
+  const match = /^[a-z]+-\d+-(.+)-([^-]+)$/.exec(id);
+  if (!id.includes(INDEPENDENT)) return `${prefix} ${id}`;
+  return match ? `${prefix} ${factionLabel(match[1], state)}→${regionLabel(match[2])}` : prefix;
+}
+
+const text = (v: string | string[] | null | undefined) => (typeof v === 'string' ? v : null);
 
 /** 1件の出来事の要約（命名を使わない生成名）。 */
 export function incidentTitle(incident: Incident, state: Pick<State, 'persons'>): string {
-  const { kind, roles, outcome } = incident;
+  const { kind, outcome } = incident;
   const region = regionLabel(incident.region_id);
+  const role = (key: string) => text(incident.roles[key]);
+  const faction = (key: string) => factionLabel(role(key), state);
+  const person = (key: string) => personLabel(state, role(key));
+  const intrigueTarget = () => (role('target_kind') === 'person' ? person('target') : regionLabel(role('target')));
   switch (kind) {
     case 'battle':
-      return `${region}の合戦（${factionLabel(roles.attacker)}対${factionLabel(roles.defender)}・${OUTCOME_LABELS[String(outcome.battle_outcome)] ?? '結果不明'}${
+      return `${region}の合戦（${faction('attacker')}対${faction('defender')}・${OUTCOME_LABELS[String(outcome.battle_outcome)] ?? '結果不明'}${
         typeof outcome.attacker_losses === 'number' ? `・損害 ${outcome.attacker_losses}/${outcome.defender_losses}` : ''}）`;
     case 'person_died':
-      return `${personLabel(state, roles.person)}の${REASON_LABELS[String(outcome.reason)] ?? '死亡'}`;
+      return `${person('person')}の${REASON_LABELS[String(outcome.reason)] ?? '死亡'}`;
     case 'faction_extinct':
-      return `${factionLabel(roles.faction)}家の断絶`;
+      return `${factionFullLabel(role('faction'), state)}の断絶`;
     case 'control_changed':
       return `${region}の支配変化${incident.state_diffs.filter((d) => d.path.endsWith('.controller'))
-        .map((d) => `（${factionLabel(d.before as string | null)}→${factionLabel(d.after as string | null)}）`).join('')}`;
+        .map((d) => `（${factionLabel(d.before as string | null, state)}→${factionLabel(d.after as string | null, state)}）`).join('')}`;
     case 'invasion_launched':
-      return `${factionLabel(roles.attacker)}が${region}へ出陣`;
+      return `${faction('attacker')}が${region}へ出陣`;
     case 'retreat':
-      return `${factionLabel(roles.attacker)}の撤退（${region}）`;
+      return `${faction('attacker')}の撤退（${region}）`;
     case 'succession':
-      return `${factionLabel(roles.faction)}家の継承: ${personLabel(state, roles.successor)}`;
+      return `${factionFullLabel(role('faction'), state)}の継承: ${person('successor')}`;
     case 'supply_exhausted':
-      return `${factionLabel(roles.attacker)}の兵站切れ`;
+      return `${faction('attacker')}の兵站切れ`;
+    case 'alliance_formed':
+    case 'alliance_rejected': {
+      const pair = incident.roles.factions;
+      const names = Array.isArray(pair) ? pair.map((f) => factionLabel(f, state)).join('と') : '不明';
+      return `${names}の${KIND_LABELS[kind]}`;
+    }
+    case 'defection_succeeded':
+      return outcome.mode === 'independence'
+        ? `${person('person')}の独立（${faction('faction')}から・${region}）`
+        : `${person('person')}の離反（${faction('faction')}→${faction('target_faction')}）`;
+    case 'defection_failed':
+      return `${person('person')}の離反未遂（${faction('faction')}）`;
+    case 'intrigue_succeeded':
+    case 'intrigue_failed':
+    case 'intrigue_exposed':
+      return `${faction('actor')}の${KIND_LABELS[kind]}（${intrigueTarget()}）`;
+    case 'infiltration_started':
+    case 'infiltration_progressed':
+    case 'infiltration_stalled':
+    case 'infiltration_exposed':
+    case 'infiltration_completed':
+    case 'infiltration_aborted':
+    case 'infiltration_retargeted':
+      return `${faction('actor')}の${KIND_LABELS[kind]}（${region}${
+        kind === 'infiltration_progressed' ? `・進捗 ${outcome.progress}` : ''}）`;
+    case 'intent_rejected': {
+      const action = String(outcome.kind ?? 'invasion');
+      const who = action === 'invasion' ? faction('attacker') : action === 'defection' ? person('person') : faction('actor');
+      const where = action === 'intrigue' ? intrigueTarget() : incident.region_id ? region : null;
+      return `${who}の${REJECTED_LABELS[action] ?? '行動見送り'}${where ? `（${where}）` : ''}`;
+    }
     default:
       return `${KIND_LABELS[kind] ?? kind}${incident.region_id ? `（${region}）` : ''}`;
   }
+}
+
+/** 差分の値の表記。項目に応じて ID を名前にする。 */
+function valueLabel(field: string, value: unknown, state: Named): string {
+  if (value === null || value === undefined) return field in STAT_LABELS ? '未設定' : 'なし';
+  const s = String(value);
+  switch (field) {
+    case 'faction': case 'subverted_by': case 'controller': case 'occupier': case 'target_faction':
+      return factionLabel(s, state);
+    case 'role': return ROLE_LABELS[s] ?? s;
+    case 'phase': return PHASE_LABELS[s] ?? s;
+    case 'occupying_campaign_id': case 'active_campaign_id': return operationLabel('作戦', s, state);
+    default: return s;
+  }
+}
+
+/** state_diffs の before / after がオブジェクトになる区分の要約。 */
+function recordLabel(path: string, record: any, state: Named): string {
+  if (path === 'relations') {
+    return `${record.between.map((f: string) => factionLabel(f, state)).join('と')} ${RELATION_LABELS[record.kind] ?? record.kind}`;
+  }
+  if (path === 'lineage.memberships') {
+    const house = String(record.house);
+    const name = house.startsWith('house_ind_')
+      ? factionLabel(`${INDEPENDENT}${house.slice('house_ind_'.length)}`, state)
+      : `${factionLabel(house.replace(/^house[-_]/, ''), state)}家`;
+    return `${state.persons[record.person]?.name ?? record.person} ${name}（${
+      record.from === null || record.from === undefined ? '' : monthLabel(record.from)}〜${
+      record.to === null || record.to === undefined ? '' : monthLabel(record.to)}）`;
+  }
+  if (path.startsWith('infiltrations.')) {
+    return `${factionLabel(record.actor, state)}→${regionLabel(record.target_region)} ${
+      PHASE_LABELS[record.phase] ?? record.phase}・進捗 ${record.progress}`;
+  }
+  const fid = path.split('.')[1];
+  return `${factionFullLabel(fid, state)}（当主 ${state.persons[record.head]?.name ?? '不在'}）`;
 }
 
 /** 手入れの記録（state_diffs）の表記。path は「区分.対象.項目」。 */
@@ -69,31 +205,48 @@ export function diffLabel({ path, before, after }: StateDiff, state: Pick<State,
   const parts = path.split('.');
   const [section, id] = parts;
   const field = parts[parts.length - 1];
+  if ([before, after].some((v) => v !== null && typeof v === 'object')) {
+    const head = path === 'relations' ? '関係' : path === 'lineage.memberships' ? '家の所属'
+      : section === 'infiltrations' ? '浸透' : '勢力';
+    const side = (v: unknown) => (v === null ? 'なし' : recordLabel(path, v, state));
+    return `${head} ${side(before)} → ${side(after)}`;
+  }
   const target = section === 'persons' ? personLabel(state, id) : section === 'regions' ? regionLabel(id)
-    : section === 'factions' ? `${factionLabel(id)}家` : `作戦 ${id}`;
-  return `${target} ${STAT_LABELS[field] ?? FIELD_LABELS[field] ?? field} ${before} → ${after}`;
+    : section === 'factions' ? factionFullLabel(id, state)
+      : operationLabel(section === 'infiltrations' ? '浸透' : '作戦', id, state);
+  return `${target} ${STAT_LABELS[field] ?? FIELD_LABELS[field] ?? field} ${
+    valueLabel(field, before, state)} → ${valueLabel(field, after, state)}`;
 }
 
 /** 手入れ1件の表記。before があれば変更前後を併記する。 */
 export function interventionLabel(
   iv: Intervention, state: Pick<State, 'persons'>, before?: unknown,
 ): string {
-  const change = (value: unknown) => (before === undefined ? `→ ${value}` : `${before} → ${value}`);
+  const change = (value: unknown, word: (v: unknown) => unknown = (v) => v ?? '未設定') =>
+    (before === undefined ? `→ ${word(value)}` : `${word(before)} → ${word(value)}`);
   if (iv.kind === 'kill_person') return `${monthLabel(iv.month_index)} 投入: ${personLabel(state, iv.person_id)}を死亡させる`;
   if (iv.kind === 'set_stat') {
     return `${monthLabel(iv.month_index)} 投入: ${personLabel(state, iv.person_id)} ${STAT_LABELS[iv.stat!] ?? iv.stat}(${iv.stat}) ${change(iv.value)}`;
   }
+  if (iv.kind === 'set_relation') {
+    // before は差分のオブジェクト（{between, kind}）か、関係なしの null
+    const word = (v: unknown) => {
+      const kind = typeof v === 'object' && v !== null ? (v as { kind: string }).kind : v as string | null;
+      return kind ? RELATION_LABELS[kind] ?? kind : 'なし';
+    };
+    return `${monthLabel(iv.month_index)} 投入: ${iv.between!.map((f) => factionLabel(f, state)).join('と')}の関係 ${
+      change(iv.relation, word)}`;
+  }
   const target = iv.target_type === 'region' ? regionLabel(iv.target_id)
-    : iv.target_type === 'faction' ? `${factionLabel(iv.target_id)}家` : `作戦 ${iv.target_id}`;
+    : iv.target_type === 'faction' ? factionFullLabel(iv.target_id, state) : operationLabel('作戦', iv.target_id!, state);
   return `${monthLabel(iv.month_index)} 投入: ${target} ${FIELD_LABELS[iv.field!] ?? iv.field} ${change(iv.value)}`;
 }
-
-type Named = { persons: Record<string, { name?: string }> };
 
 /** 命名の差分1件を「項目: 期待=… / 実測=…」にする。項目は期待値の形から決める。 */
 export function formatDiff(expected: unknown, observed: unknown, state: Named): string {
   const word = (v: unknown) => {
     const s = String(v);
+    if (isIndependent(s)) return factionLabel(s, state);
     return OUTCOME_LABELS[s] ?? state.persons[s]?.name ?? FACTION_NAMES[s] ?? REGIONS[s] ?? s;
   };
   const e = expected as any;

@@ -1,4 +1,4 @@
-import { factionLabel, monthLabel, regionLabel } from '../engine/integration/text.ts';
+import { factionFullLabel, factionLabel, monthLabel, regionLabel } from '../engine/integration/text.ts';
 import type { IncidentSpecimen, Specimen } from '../state/specimens';
 import { Modal } from './Modal';
 import { staleVersions } from './WorldCompareModal';
@@ -65,10 +65,10 @@ export function IncidentSpecimenBoxModal({ specimens, registryVersion, persisten
                 {s.interventionLogs.map((l, i) => <li key={i}>{l.label}</li>)}
               </ul>
               <h3>最終勢力図と生死・断絶</h3>
-              <p>{Object.entries(s.finalSummary.regionControllers).map(([r, f]) => `${regionLabel(r)}=${factionLabel(f)}`).join('、')}</p>
+              <p>{Object.entries(s.finalSummary.regionControllers).map(([r, f]) => `${regionLabel(r)}=${factionLabel(f, { persons: s.finalSummary.personStatuses })}`).join('、')}</p>
               <p>生存: {people.filter((p) => p.alive).map((p) => p.name).join('、') || 'なし'}</p>
               <p>死亡: {people.filter((p) => !p.alive).map((p) => p.name).join('、') || 'なし'}</p>
-              <p>断絶: {extinct.map(([f]) => `${factionLabel(f)}家`).join('、') || 'なし'}</p>
+              <p>断絶: {extinct.map(([f]) => factionFullLabel(f, { persons: s.finalSummary.personStatuses })).join('、') || 'なし'}</p>
               <div className="row">
                 <button type="button" className="gold" onClick={() => onRestore(s)}>この条件で再実行</button>
                 <button type="button" onClick={() => onCompare(s)}>比較</button>
