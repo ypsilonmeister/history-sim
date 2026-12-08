@@ -734,6 +734,23 @@ describe('謀反の発火条件', () => {
 });
 
 describe('謀反の結末', () => {
+  it('受け付ける最大の振幅でも、中間値があふれず margin を切り下げで出す', () => {
+    // seed 0・1・3 で出目の偏りが正負の両方になる
+    const signs = new Set<number>();
+    for (const worldSeed of [0, 1, 3]) {
+      const engine = new IncidentEngine(feud(), { worldSeed, amplitude: Number.MAX_SAFE_INTEGER });
+      engine.ctx.month_index = START;
+      repertoire.resolveRebellions(engine.ctx, [rebellion()]);
+      validateInvariants(engine.state);
+      const [record] = engine.chronicle;
+      const product = BigInt(record.rng_traces[0].value - 500) * BigInt(Number.MAX_SAFE_INTEGER);
+      const floored = product / 2500n - (product < 0n && product % 2500n !== 0n ? 1n : 0n);
+      expect(record.outcome.margin).toBe(10 + Number(floored));
+      signs.add(Math.sign(record.rng_traces[0].value - 500));
+    }
+    expect(signs).toStrictEqual(new Set([1, -1]));
+  });
+
   it('忠誠が尽きていれば当主を討ち、後継順位でなく本人が継ぐ', () => {
     const engine = rebel(feud(20));
     const [record, succession, death] = engine.chronicle;

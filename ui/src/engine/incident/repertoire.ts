@@ -30,7 +30,10 @@ function rngDelta(rng: Rng, amplitude: number, purpose: string, scopeId: string,
   if (!amplitude) return 0;
   const [roll, trace] = rng.roll(purpose, scopeId);
   traces?.push(trace);
-  return floorDiv(safeInt((roll - 500) * amplitude), divisor);
+  // floor((roll - 500) * amplitude / divisor)。大きい振幅で積があふれないよう、振幅を商と余りに分ける
+  const centered = roll - 500;
+  const rest = amplitude % divisor;
+  return safeInt(centered * ((amplitude - rest) / divisor) + floorDiv(centered * rest, divisor));
 }
 
 /** 無主地・摂政中・当主死亡では代替値を返す。 */
