@@ -5,11 +5,11 @@ import { diffUntil } from '../../adapter/incidentView.ts';
 import { Crest } from '../Crest';
 
 export function IncidentHud({
-  sim, focus, onFocus, observing, onObserve, specimenCount, savedNote, onSave, onSpecimens, onCompare, onSettings, onScripted,
+  sim, focus, onFocus, observing, onObserve, specimenCount, savedNote, onSave, onSpecimens, onCompare, onSettings,
 }: {
   sim: IncidentSimulation; focus: string; onFocus: (f: string) => void; observing: boolean; onObserve: () => void;
   specimenCount: number; savedNote: string; onSave: () => void; onSpecimens: () => void; onCompare: () => void;
-  onSettings: () => void; onScripted?: () => void;
+  onSettings: () => void;
 }) {
   const { state, viewMonth, settings } = sim;
   // 開始前は最初の月の和暦を添える
@@ -43,7 +43,6 @@ export function IncidentHud({
         <button type="button" onClick={onCompare}>比較</button>
         <button type="button" aria-pressed={observing} onClick={onObserve}>{observing ? '戦略へ' : '観察へ'}</button>
         <button type="button" onClick={onSettings}>設定</button>
-        {onScripted && <button type="button" onClick={onScripted}>台本型へ</button>}
       </div>
     </header>
   );

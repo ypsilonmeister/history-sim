@@ -15,7 +15,7 @@
     "skipLibCheck": true,
     "types": ["node", "vite/client"],
     "baseUrl": ".",
-    "paths": { "@pilot-data/*": ["../data/pilot/*"], "@data/*": ["../data/*"] }
+    "paths": { "@data/*": ["../data/*"] }
   },
   "include": ["src", "scripts/**/*.ts", "vite.config.ts", "vitest.config.ts", "vitest.browser.config.ts"]
 }

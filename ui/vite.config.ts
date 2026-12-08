@@ -7,7 +7,6 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@pilot-data': fileURLToPath(new URL('../data/pilot', import.meta.url)),
       '@data': fileURLToPath(new URL('../data', import.meta.url)),
     },
   },

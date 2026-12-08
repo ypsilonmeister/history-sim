@@ -50,7 +50,7 @@ describe('レイアウト', () => {
     await expect.element(button('設定')).toBeInTheDocument();
     for (const mode of ['戦略', '観察']) {
       if (mode === '観察') await button('観察へ').click();
-      for (const name of ['最初へ', '再生', '次の月', '最後まで', '手入れ', '設定', '台本型へ']) {
+      for (const name of ['最初へ', '再生', '次の月', '最後まで', '手入れ', '設定']) {
         const element = [...host.querySelectorAll('button')].find((b) => b.textContent === name)!;
         // 開始前の「手入れ」「次の月」も含め、disabled でも位置は確かめる
         onScreen(element);

@@ -1,4 +1,4 @@
-/** 戦略画面シェルの表示: カットイン、パネル、再生の完走、台本型の回帰。 */
+/** 戦略画面シェルの表示: カットイン、パネル、再生の完走。 */
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -156,8 +156,8 @@ describe('戦略画面シェル', () => {
   it('独立勢力・無所属・故人の肖像は代替色と日本語表記になる', async () => {
     root.render(
       <>
-        <PortraitFrame id="x" person={{ name: '甲', alive: false, role: 'deceased', faction: 'fac_ind_x' }} returned />
-        <PortraitFrame id="y" person={{ name: '乙', alive: true, role: 'retainer', faction: '' }} returned />
+        <PortraitFrame person={{ name: '甲', alive: false, role: 'deceased', faction: 'fac_ind_x' }} />
+        <PortraitFrame person={{ name: '乙', alive: true, role: 'retainer', faction: '' }} />
         <Crest faction="" label="無所属" />
       </>,
     );
@@ -190,19 +190,5 @@ describe('戦略画面シェル', () => {
     root.unmount();
     mount();
     await expect.element(button('標本箱（1）')).toBeInTheDocument();
-  });
-
-  it('台本型は地図とパネルを描き、1か月進めて発生型へ戻れる', async () => {
-    await button('台本型へ').click();
-    await expect.element(page.getByRole('group', { name: '尾張・美濃・三河の戦略地図' })).toBeInTheDocument();
-    expect(host.querySelector('.panel .tabs')).not.toBeNull();
-    expect(host.querySelector('.map .land')).not.toBeNull();
-    expect(host.querySelectorAll('.map .road').length).toBeGreaterThan(0);
-    const before = text('.hud-date');
-    await button('1か月進む').first().click();
-    await button('1か月進む').first().click();
-    await expect.poll(() => text('.hud-date')).not.toBe(before);
-    await button('発生型へ').click();
-    await expect.element(button('台本型へ')).toBeInTheDocument();
   });
 });

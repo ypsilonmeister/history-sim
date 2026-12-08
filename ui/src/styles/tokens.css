@@ -10,7 +10,6 @@
   --text: #ece6d8;
   --muted: #a9a595;
   --vermilion: #c93b2b;
-  --bamboo: #4a9e7a;
   --ultramarine: #2f6ea8;
   --serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   --sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
@@ -38,15 +37,12 @@ button:disabled { opacity: 0.4; cursor: default; }
 button[aria-pressed='true'], button[aria-selected='true'] { background: var(--gold); color: var(--ink); }
 :focus-visible { outline: 3px solid var(--brass-light); outline-offset: 1px; }
 button.gold { border-color: var(--gold); color: var(--brass-light); }
-button.vermilion { background: var(--vermilion); border-color: #f0a090; color: #fff; }
 button.link { background: none; border: 0; padding: 0; text-decoration: underline; text-align: left; }
 .num { font-variant-numeric: tabular-nums; }
 .note { color: var(--muted); font-size: 11.5px; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .tag { display: inline-block; border: 1px solid currentColor; font-size: 10.5px; padding: 0 4px; margin-right: 3px; }
-.tag.gold { color: #8a6a12; }
 .notice { border: 1px solid var(--gold); background: #3a2f12; padding: 6px 8px; margin: 6px 0; }
-.notice button { margin: 4px 4px 0 0; }
 .warning { color: #ffd0c4; }
 .notice.warning { border-color: var(--vermilion); background: #3d1712; }
 .paper {
@@ -57,4 +53,3 @@ button.link { background: none; border: 0; padding: 0; text-decoration: underlin
   & .note { color: #6a6152; }
 }
 .paper.focus { box-shadow: 0 0 0 3px var(--gold); }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

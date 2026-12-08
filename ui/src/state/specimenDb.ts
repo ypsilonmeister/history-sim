@@ -1,6 +1,5 @@
 /**
  * 発生型の標本の保存先（IndexedDB）。使えない環境ではメモリへ退避し、isPersistent() で知らせる。
- * 台本型の標本（localStorage の history-sim.specimens）とは別。
  */
 import { INCIDENT_SPECIMEN_SCHEMA, type IncidentSpecimen } from './specimens.ts';
 

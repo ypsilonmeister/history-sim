@@ -5,7 +5,7 @@
 .iv-diffcount { font-size: 11.5px; color: var(--muted); }
 .hud-seed:is(span) { font-size: 11.5px; color: var(--muted); }
 
-/* 操作は DOM に1つだけなので、観察モードでもデッキを残す（.mode-observe .deck より詳細度を上げる） */
+/* 操作は DOM に1つだけなので、観察モードでもデッキを残す */
 .app.iv-shell .deck { display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 2px 14px; }
 .app.iv-shell .deck .iv-deck-row { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 240px;
   & input[type='range'] { flex: 1; min-width: 60px; } }

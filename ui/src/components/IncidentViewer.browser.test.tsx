@@ -119,15 +119,10 @@ describe('発生型ビューア', () => {
     boxes.slice(1).forEach((box, i) => expect(box.top).toBeGreaterThanOrEqual(boxes[i].bottom));
   });
 
-  it('進行中の作戦を矢印で描き、台本型へ切り替えられる', async () => {
+  it('進行中の作戦を矢印で描く', async () => {
     await button('次の月').click();
     // 1560-05 の今川は同じ月のうちに出陣して撤退する
     expect(host.querySelectorAll('.campaign .march')).toHaveLength(2);
     expect(host.querySelector('.iv-map')!.textContent).toContain('今川 当月出陣');
-    await button('台本型へ').click();
-    await expect.element(button('発生型へ')).toBeInTheDocument();
-    expect(location.search).toContain('mode=scripted');
-    await button('発生型へ').click();
-    await expect.element(button('台本型へ')).toBeInTheDocument();
   });
 });
