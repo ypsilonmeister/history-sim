@@ -1,0 +1,92 @@
+/** 発生型エンジンの型から画面の表示モデルを作る純関数（React に依存しない）。 */
+import { FACTION_ANCHOR, SITES, type Point } from '../data/geography.ts';
+import type { Incident, Person, State } from '../engine/incident/index.ts';
+import { acceptedMatches, isMajorKind, type ChronicleDiff } from '../engine/integration/compare.ts';
+import type { IntegrationResult } from '../engine/integration/runner.ts';
+import { factionLabel, formatDiff, incidentTitle } from '../engine/integration/text.ts';
+
+export const HEIR_LABELS: Record<string, string> = {
+  known: '決まっている', partial: '一部のみ判明', unknown: '不明', none: 'なし',
+};
+export const TERRAIN_LABELS: Record<string, string> = {
+  plain: '平地', hill: '丘陵', mountain: '山地', fort: '要害',
+};
+
+export type CutInCard =
+  | {
+    type: 'exact' | 'partial'; key: string; month: number; title: string; region: string | null;
+    diffs: string[]; events: string[]; fallen: string[];
+  }
+  | {
+    type: 'unnamed'; key: string; month: number;
+    events: { id: string; title: string; note: '競合' | '判定保留' | null }[];
+  };
+
+type CutInSource = Pick<IntegrationResult, 'chronicle' | 'namingReport' | 'state'>;
+
+/**
+ * その月に出すカットイン。命名は、構成する出来事が出そろう月（最も遅い月）に1回だけ出す。
+ * 命名に含まれない大事件は、同じ月の分を1枚の「無名の大事件」にまとめる。
+ */
+export function cutInsFor({ chronicle, namingReport, state }: CutInSource, month: number): CutInCard[] {
+  const byId = new Map(chronicle.map((i) => [i.incident_id, i]));
+  const matches = namingReport?.matches ?? [];
+  const cards: CutInCard[] = [];
+  for (const m of matches) {
+    if (m.resolution_state !== 'accepted' || (m.status !== 'exact' && m.status !== 'partial')) continue;
+    const parts = m.candidate_incident_ids.map((id) => byId.get(id)).filter((i): i is Incident => !!i);
+    if (!parts.length || Math.max(...parts.map((i) => i.month_index)) !== month) continue;
+    cards.push({
+      type: m.status, key: m.match_id, month, title: m.display_name!,
+      region: byId.get(m.primary_incident_id)?.region_id ?? null,
+      diffs: m.diffs.map((d) => formatDiff(d.expected, d.observed, state)),
+      events: parts.map((i) => incidentTitle(i, state)),
+      fallen: parts.filter((i) => i.kind === 'person_died').map((i) => i.roles.person as string),
+    });
+  }
+  const noteOf = (id: string) => {
+    const open = matches.find((m) => m.primary_incident_id === id
+      && (m.resolution_state === 'contested' || m.resolution_state === 'deferred'));
+    return !open ? null : open.resolution_state === 'contested' ? '競合' : '判定保留';
+  };
+  const unnamed = chronicle.filter((i) => i.month_index === month && isMajorKind(i.kind)
+    && !acceptedMatches(namingReport, i.incident_id).length);
+  if (unnamed.length) {
+    cards.push({
+      type: 'unnamed', key: `unnamed-${month}`, month,
+      events: unnamed.map((i) => ({ id: i.incident_id, title: incidentTitle(i, state), note: noteOf(i.incident_id) })),
+    });
+  }
+  return cards;
+}
+
+export const personFactionLabel = (faction: string | null, state: Pick<State, 'persons'>) =>
+  (faction ? factionLabel(faction, state) : '無所属');
+
+/** PortraitFrame が読む形。無所属は空文字（紋と帯は代替色になる）。 */
+export const portraitPerson = (id: string, person: Person) =>
+  ({ name: person.name ?? id, alive: person.alive, role: person.role, faction: person.faction ?? '' });
+
+/** 関係線と人物チップの起点。台帳にない勢力は支配地域の位置で、支配地がなければ null。 */
+export function factionAnchor(state: Pick<State, 'regions'>, faction: string): Point | null {
+  if (FACTION_ANCHOR[faction]) return FACTION_ANCHOR[faction];
+  const held = Object.keys(state.regions).find((id) => state.regions[id].controller === faction && SITES[id]);
+  return held ? SITES[held].display : null;
+}
+
+/** 人物がいずれかの役で登場する、表示月までの出来事。 */
+export const incidentsOfPerson = (chronicle: Incident[], person: string, month: number) =>
+  chronicle.filter((i) => i.month_index <= month && Object.values(i.roles).flat().includes(person));
+
+/** 表示月までの支配の移り変わり。 */
+export const controlHistory = (chronicle: Incident[], region: string, month: number) =>
+  chronicle.filter((i) => i.month_index <= month).flatMap((i) => i.state_diffs
+    .filter((d) => d.path === `regions.${region}.controller`)
+    .map((d) => ({ id: i.incident_id, month: i.month_index, from: d.before as string | null, to: d.after as string | null })));
+
+/** 無介入との差のうち、表示月までのもの。 */
+export const diffUntil = (diff: ChronicleDiff, month: number): ChronicleDiff => ({
+  added: diff.added.filter((i) => i.month_index <= month),
+  removed: diff.removed.filter((i) => i.month_index <= month),
+  changed: diff.changed.filter((c) => c.after.month_index <= month),
+});

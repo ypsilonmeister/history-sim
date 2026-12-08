@@ -14,8 +14,8 @@ const FIELDS: Record<TargetType, string[]> = {
 };
 const ACTIVE = ['marching', 'occupying', 'retreating'];
 
-export function IncidentToolDialog({ state, targetMonth, onCommit, onClose }: {
-  state: State; targetMonth: number; onCommit: (iv: Omit<Intervention, 'month_index'>) => void; onClose: () => void;
+export function IncidentToolDialog({ state, targetMonth, initial, onCommit, onClose }: {
+  state: State; targetMonth: number; initial?: { person?: string; region?: string }; onCommit: (iv: Omit<Intervention, 'month_index'>) => void; onClose: () => void;
 }) {
   const alive = Object.entries(state.persons).filter(([, p]) => p.alive);
   const campaigns = Object.entries(state.campaigns).filter(([, c]) => ACTIVE.includes(c.phase));
@@ -24,11 +24,11 @@ export function IncidentToolDialog({ state, targetMonth, onCommit, onClose }: {
     faction: Object.keys(state.factions).map((id) => [id, factionFullLabel(id, state)]),
     campaign: campaigns.map(([id, c]) => [id, `${factionLabel(c.attacker, state)}→${regionLabel(c.target)}`]),
   };
-  const [kind, setKind] = useState<Kind>('set_stat');
-  const [person, setPerson] = useState(alive[0]?.[0] ?? '');
+  const [kind, setKind] = useState<Kind>(initial?.region ? 'set_resource' : 'set_stat');
+  const [person, setPerson] = useState(alive.find(([id]) => id === initial?.person)?.[0] ?? alive[0]?.[0] ?? '');
   const [stat, setStat] = useState('leadership');
   const [type, setType] = useState<TargetType>('region');
-  const [target, setTarget] = useState(targets.region[0][0]);
+  const [target, setTarget] = useState(initial?.region ?? targets.region[0][0]);
   const [field, setField] = useState('garrison');
   const [input, setInput] = useState<string | null>(null);
 

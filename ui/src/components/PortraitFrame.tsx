@@ -22,16 +22,16 @@ function Silhouette({ role }: { role: string }) {
 }
 
 export function PortraitFrame({ id, person, size = 88, returned = false }:
-  { id: string; person: Person; size?: number; returned?: boolean }) {
+  { id: string; person: Pick<Person, 'name' | 'alive' | 'role' | 'faction'>; size?: number; returned?: boolean }) {
   const meta = FACTIONS[person.faction];
   return (
     <figure className={`portrait${person.alive ? '' : ' dead'}`} style={{ width: size }}>
       <svg viewBox="0 0 80 96" role="img" aria-label={`${person.name}（${ROLE_LABELS[person.role] ?? person.role}）`}>
         <rect width="80" height="96" fill="#d9ceb4" />
         <Silhouette role={person.role} />
-        <rect y="80" width="80" height="16" fill={meta?.main} />
+        <rect y="80" width="80" height="16" fill={meta?.main ?? '#555'} />
         <CrestMark faction={person.faction} x={13} y={84} size={20} />
-        <text x="46" y="92" textAnchor="middle" fontSize="10" fill={meta?.accent}>{ROLE_LABELS[person.role] ?? person.role}</text>
+        <text x="46" y="92" textAnchor="middle" fontSize="10" fill={meta?.accent ?? '#ccc'}>{ROLE_LABELS[person.role] ?? person.role}</text>
         {!person.alive && <><rect y="40" width="80" height="18" fill="#000c" /><text x="40" y="53" textAnchor="middle" fill="#fff" fontSize="12">死亡</text></>}
         {person.alive && !returned && HOSTAGES.has(id) && <><rect x="58" y="4" width="18" height="34" fill="#f2ead9" /><text x="67" y="18" textAnchor="middle" fontSize="11" fill="#1f1b18">在</text><text x="67" y="31" textAnchor="middle" fontSize="11" fill="#1f1b18">留</text></>}
       </svg>

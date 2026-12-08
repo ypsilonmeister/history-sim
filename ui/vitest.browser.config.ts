@@ -9,6 +9,8 @@ export default mergeConfig(viteConfig, defineConfig({
       'src/engine/incident/browser.test.ts',
       'src/engine/integration/browser.test.ts',
       'src/components/IncidentViewer.browser.test.tsx',
+      'src/components/IncidentShell.browser.test.tsx',
+      'src/components/IncidentLayout.browser.test.tsx',
     ],
     browser: { enabled: true, provider: playwright(), headless: true, instances: [{ browser: 'chromium' }] },
   },

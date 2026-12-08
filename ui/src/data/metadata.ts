@@ -37,7 +37,7 @@ export const STAT_LABELS: Record<StatKey, string> = {
 
 export const ROLE_LABELS: Record<string, string> = {
   head: '当主', former_head: '前当主', de_facto_leader: '実権者', castellan: '城主', lord: '城主',
-  retainer: '家臣', heir: '嗣子', wife: '正室', daughter: '息女',
+  retainer: '家臣', heir: '嗣子', wife: '正室', daughter: '息女', deceased: '故人',
 };
 
 export const OUTCOME_LABELS: Record<Outcome, string> = {

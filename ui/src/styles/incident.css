@@ -1,17 +1,31 @@
-/* 発生型ビューア */
-.iv-app {
-  height: 100dvh; display: grid; overflow: hidden;
-  grid-template-columns: minmax(0, 60fr) minmax(320px, 40fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  grid-template-areas: 'head head' 'map side';
-}
-.iv-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 12px;
-  border-bottom: 1px solid var(--brass); & .row { margin: 0; align-items: center; } & input[type='number'] { width: 5em; } }
-.iv-date { font: 700 20px var(--serif); color: var(--brass-light); min-width: 9em; }
-.iv-map { grid-area: map; min-width: 0; min-height: 0; border-right: 2px solid var(--brass); }
+/* 発生型ビューア。layout.css の戦略画面シェル（.app .hud .side .panel .deck .cutin）との差分。 */
+.app.iv-shell .iv-status { flex: none; max-height: 34%; overflow: auto; padding: 0 10px; }
+.app.iv-shell .panel { flex: 1 1 0; }
+.app.iv-shell .panel-body.iv-chronicle-tab { display: flex; flex-direction: column; overflow: hidden; }
+.iv-diffcount { font-size: 11.5px; color: var(--muted); }
+.hud-seed:is(span) { font-size: 11.5px; color: var(--muted); }
+
+/* 操作は DOM に1つだけなので、観察モードでもデッキを残す（.mode-observe .deck より詳細度を上げる） */
+.app.iv-shell .deck { display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 2px 14px; }
+.app.iv-shell .deck .iv-deck-row { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 240px;
+  & input[type='range'] { flex: 1; min-width: 60px; } }
+.app.iv-shell .deck .note { margin: 0; }
+.app.iv-shell .deck .ticker { flex: 0 0 100%; }
+.app.iv-shell.mode-observe .deck { flex-wrap: nowrap;
+  & .ticker { flex: 0 1 30%; }
+  & .note { display: none; } }
+
+/* layout.css にない関係の種類。色だけでなく線種でも区別する */
+.relation.alliance path:not(.relation-hit) { stroke: #1f7a55; stroke-width: 5; }
+.relation.truce path:not(.relation-hit) { stroke: var(--ultramarine); stroke-width: 3; stroke-dasharray: 14 5 3 5; }
+.relation.hostile path:not(.relation-hit) { stroke: var(--vermilion); stroke-width: 2.5; stroke-dasharray: 3 5; }
+
+.app.iv-shell .cutin-panel { max-height: 100%; overflow: auto; }
+.app.iv-shell .cutin.rank-B { max-height: 70%; }
+.app.iv-shell .cutin-list { margin: 4px 0; }
+.app.iv-shell .cutin-panel .note { color: #6a6152; }
+
 .iv-changed { fill: none; stroke: var(--gold); stroke-width: 6; stroke-dasharray: 8 5; }
-.iv-side { grid-area: side; display: flex; flex-direction: column; min-height: 0; padding: 0 10px; }
-.iv-interventions { flex: none; max-height: 26%; overflow: auto; }
 .iv-chronicle { flex: 1; min-height: 0; display: flex; flex-direction: column;
   & ol { flex: 1; overflow: auto; list-style: none; padding: 0; overscroll-behavior: contain; }
   & li { border-left: 3px solid transparent; padding: 3px 0 3px 7px; }
@@ -32,9 +46,34 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
   & tr[data-differs] { background: #3a2f12; } }
 
 @media (max-width: 768px) {
-  .iv-app { height: auto; min-height: 100dvh; overflow: visible; grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 52dvh auto; grid-template-areas: 'head' 'map' 'side'; }
-  .iv-head button, .iv-head select { min-height: 44px; }
-  .iv-map { border-right: 0; }
-  .iv-chronicle ol { max-height: 60dvh; }
+  .app.iv-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 46dvh auto minmax(0, 1fr);
+    grid-template-areas: 'hud' 'map' 'bar' 'side'; }
+  .app.iv-shell .hud-actions { flex-wrap: wrap; gap: 3px; margin-left: 0;
+    & button { padding-inline: 5px; } }
+  .app.iv-shell .deck { grid-area: bar; padding: 4px 8px; gap: 4px;
+    & button, & select { min-height: 44px; min-width: 44px; }
+    & input[type='range'] { min-height: 44px; }
+    & .transport { flex: 0 0 100%; & button { flex: 1; padding-inline: 2px; } }
+    & .iv-deck-row { flex: 0 0 100%; min-width: 0; } }
+  .app.iv-shell.mode-observe .deck { flex-wrap: wrap;
+    & .ticker { flex: 0 0 100%; }
+    & .note { display: block; } }
+}
+@media (min-width: 769px) and (max-width: 1250px) and (min-height: 501px) {
+  .app.iv-shell .iv-era { display: none; }
+}
+/* 横向きは縦向きより後に書く（狭い横向きは両方に当たる） */
+@media (max-height: 500px) and (orientation: landscape) {
+  .app.iv-shell { grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); grid-template-rows: 40px minmax(0, 1fr) 52px;
+    grid-template-areas: 'hud hud' 'map side' 'deck deck'; }
+  .app.iv-shell.mode-observe { grid-template-columns: minmax(0, 1fr) 0; }
+  .app.iv-shell .hud { flex-wrap: nowrap; white-space: nowrap; }
+  .app.iv-shell .hud-actions { flex-wrap: nowrap; }
+  .app.iv-shell :is(.iv-era, .hud-faction, .hud-seed, .iv-diffcount) { display: none; }
+  .app.iv-shell .deck { grid-area: deck; flex-wrap: nowrap; padding: 2px 8px; gap: 8px;
+    & button, & select { min-height: 32px; min-width: 0; }
+    & input[type='range'] { min-height: 0; }
+    & .transport { flex: none; }
+    & .iv-deck-row { flex: 1; min-width: 0; }
+    & .ticker, & .note { display: none; } }
 }

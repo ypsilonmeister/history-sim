@@ -12,8 +12,14 @@ const ZOOMS = [['広域', 0.85], ['標準', 1], ['近接', 1.85]] as const;
 export function MapOverlayControls(p: {
   view: View; onView: (v: View) => void; layers: Layers; onLayers: (l: Layers) => void;
   diffOnly: boolean; onDiffOnly: (v: boolean) => void; ghost: GhostLevel; onGhost: (g: GhostLevel) => void;
-  insetOpen: boolean; onInset: () => void;
+  /** 戦域拡大がない地図では省く。 */
+  insetOpen?: boolean; onInset?: () => void;
+  /** ゴーストが指すもの（レイヤー名と凡例）。 */
+  ghostName?: string; layerKeys?: LayerKey[]; legendFactions?: { id: string; name: string }[];
 }) {
+  const ghostName = p.ghostName ?? '史実';
+  const names = { ...LAYER_NAMES, ghost: `${ghostName}ゴースト` };
+  const factions = p.legendFactions ?? Object.entries(FACTIONS).map(([id, f]) => ({ id, name: f.name }));
   return (
     <>
       <div className="map-controls">
@@ -25,9 +31,9 @@ export function MapOverlayControls(p: {
         </div>
         <details className="layers">
           <summary>表示</summary>
-          {(Object.keys(LAYER_NAMES) as LayerKey[]).map((key) => (
+          {(p.layerKeys ?? Object.keys(LAYER_NAMES) as LayerKey[]).map((key) => (
             <label key={key}><input type="checkbox" checked={p.layers[key]}
-              onChange={(e) => p.onLayers({ ...p.layers, [key]: e.target.checked })} /> {LAYER_NAMES[key]}</label>
+              onChange={(e) => p.onLayers({ ...p.layers, [key]: e.target.checked })} /> {names[key]}</label>
           ))}
           <label>ゴースト濃度
             <select value={p.ghost} onChange={(e) => p.onGhost(e.target.value as GhostLevel)}>
@@ -36,11 +42,11 @@ export function MapOverlayControls(p: {
           </label>
           <label><input type="checkbox" checked={p.diffOnly} onChange={(e) => p.onDiffOnly(e.target.checked)} /> 差分だけ表示</label>
         </details>
-        <button type="button" aria-pressed={p.insetOpen} onClick={p.onInset}>戦域拡大</button>
+        {p.onInset && <button type="button" aria-pressed={p.insetOpen} onClick={p.onInset}>戦域拡大</button>}
       </div>
       <div className="legend">
-        {Object.entries(FACTIONS).map(([id, f]) => <span key={id}><Crest faction={id} size={14} />{f.name}</span>)}
-        <span className="legend-ghost">史実</span>
+        {factions.map((f) => <span key={f.id}><Crest faction={f.id} size={14} label={f.name} />{f.name}</span>)}
+        <span className="legend-ghost">{ghostName}</span>
         <small>戦略地図として密集域の間隔を調整</small>
       </div>
     </>

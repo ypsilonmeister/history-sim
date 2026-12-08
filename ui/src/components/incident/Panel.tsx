@@ -1,0 +1,175 @@
+import {
+  controlHistory, diffUntil, HEIR_LABELS, personFactionLabel, TERRAIN_LABELS,
+} from '../../adapter/incidentView.ts';
+import {
+  factionFullLabel, factionLabel, factionStatusLabel, FIELD_LABELS, incidentTitle, monthLabel, personLabel,
+  RELATION_LABELS, regionLabel,
+} from '../../engine/integration/text.ts';
+import type { PatternRegistry } from '../../engine/naming/index.ts';
+import type { IncidentSimulation } from '../../state/useIncidentSimulation.ts';
+import { Crest } from '../Crest';
+import { IncidentChronicle } from '../IncidentChronicle';
+import type { Selection } from '../StrategicMap';
+import { IncidentPersonInspector } from './PersonInspector';
+
+export const INCIDENT_TABS = ['戦況', '人物', '勢力', '地域・城', '年代記'] as const;
+export type IncidentTab = (typeof INCIDENT_TABS)[number];
+
+const PHASES: Record<string, string> = { marching: '進軍中', occupying: '占領中', retreating: '撤退中' };
+const REGION_FIELDS = ['population', 'kokudaka', 'devastation', 'garrison', 'mobilizable_troops', 'supply_stock'] as const;
+const FACTION_FIELDS = ['treasury_supply', 'maintainable_troops', 'exhaustion'] as const;
+
+interface Props {
+  tab: IncidentTab;
+  onTab: (t: IncidentTab) => void;
+  sim: IncidentSimulation;
+  registry: PatternRegistry;
+  selection: Selection;
+  onSelect: (s: Selection) => void;
+  onTool: (initial: { person?: string; region?: string }) => void;
+}
+
+function Status({ sim }: Props) {
+  const { state, run, baseline, viewMonth } = sim;
+  const campaigns = Object.entries(state.campaigns).filter(([, c]) => c.phase in PHASES);
+  const infiltrations = Object.entries(state.infiltrations ?? {}).filter(([, i]) => i.phase === 'active');
+  const diff = diffUntil(sim.diff, viewMonth);
+  const differences = [
+    ...diff.added.map((i) => ({ key: `a${i.incident_id}`, text: `新規: ${monthLabel(i.month_index)} ${incidentTitle(i, run.state)}` })),
+    ...diff.removed.map((i) => ({ key: `r${i.incident_id}`, text: `消滅: ${monthLabel(i.month_index)} ${incidentTitle(i, baseline.state)}` })),
+    ...diff.changed.map((c) => ({ key: `c${c.after.incident_id}`, text: `結果変化: ${monthLabel(c.after.month_index)} ${incidentTitle(c.after, run.state)}` })),
+  ];
+  return (
+    <div>
+      <h4>進行中の作戦</h4>
+      <ul>
+        {campaigns.map(([id, c]) => (
+          <li key={id}>{factionLabel(c.attacker, state)}: {regionLabel(c.origin)}→{regionLabel(c.target)} {PHASES[c.phase]} {c.troops_active}兵
+            （指揮 {personLabel(state, c.commander)}）{c.supply_line_ok ? '' : ' ⚠補給切れ'}</li>
+        ))}
+        {!campaigns.length && <li className="note">ありません</li>}
+      </ul>
+      <h4>進行中の浸透</h4>
+      <ul>
+        {infiltrations.map(([id, i]) => (
+          <li key={id}>{factionLabel(i.actor, state)}→{regionLabel(i.target_region)} 進捗 {i.progress}/100
+            （担当 {personLabel(state, i.agent)}）</li>
+        ))}
+        {!infiltrations.length && <li className="note">ありません</li>}
+      </ul>
+      <h4>無介入との差（新規 {diff.added.length}・消滅 {diff.removed.length}・結果変化 {diff.changed.length}）</h4>
+      <ul>
+        {differences.map((d) => <li key={d.key}>{d.text}</li>)}
+        {!differences.length && <li className="note">ここまで無介入の世界と同じです</li>}
+      </ul>
+    </div>
+  );
+}
+
+function People(p: Props) {
+  const { state } = p.sim;
+  const picked = p.selection?.kind === 'person' ? p.selection.id : 'oda-nobunaga';
+  const selected = state.persons[picked] ? picked : Object.keys(state.persons)[0];
+  return (
+    <div>
+      <div className="roster" role="group" aria-label="人物一覧">
+        {Object.entries(state.persons).map(([id, person]) => (
+          <button key={id} type="button" aria-pressed={id === selected} className={person.alive ? '' : 'dead'}
+            onClick={() => p.onSelect({ kind: 'person', id })}>
+            <Crest faction={person.faction ?? ''} size={16} label={personFactionLabel(person.faction, state)} /> {person.name ?? id}
+          </button>
+        ))}
+      </div>
+      <IncidentPersonInspector id={selected} sim={p.sim} onTool={(person) => p.onTool({ person })} />
+    </div>
+  );
+}
+
+function Factions(p: Props) {
+  const { state } = p.sim;
+  const person = (id: string) => (
+    <button type="button" className="link" onClick={() => p.onSelect({ kind: 'person', id })}>{personLabel(state, id)}</button>
+  );
+  return (
+    <div>
+      {Object.entries(state.factions).map(([id, f]) => {
+        const owned = Object.keys(state.regions).filter((r) => state.regions[r].controller === id);
+        const relations = state.relations.filter((r) => r.between.includes(id));
+        return (
+          <section key={id} className={`paper${p.selection?.id === id ? ' focus' : ''}`}>
+            <h3><Crest faction={id} label={factionLabel(id, state)} /> {factionFullLabel(id, state)}（{factionStatusLabel(state, id)}）</h3>
+            <p>当主: {f.head ? person(f.head) : '不在'}</p>
+            <p>後継: {HEIR_LABELS[f.heir_status] ?? f.heir_status}
+              {(f.heirs ?? []).filter((h) => state.persons[h]).map((h) => <span key={h}> {person(h)}</span>)}</p>
+            <p className="num">{FACTION_FIELDS.map((k) => `${FIELD_LABELS[k]} ${f[k]}`).join('／')}</p>
+            <p>支配 {owned.length}: {owned.map(regionLabel).join('、') || 'なし'}</p>
+            <p>{relations.map((r) => `${r.between.filter((x) => x !== id).map((x) => factionLabel(x, state)).join('・')}と${
+              RELATION_LABELS[r.kind] ?? r.kind}`).join(' ／ ') || '関係なし'}</p>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function Regions(p: Props) {
+  const { state, run, viewMonth, baselineState } = p.sim;
+  const selected = p.selection?.kind === 'region' && state.regions[p.selection.id] ? p.selection.id : 'owari';
+  const region = state.regions[selected];
+  const was = baselineState.regions[selected];
+  const history = controlHistory(run.chronicle, selected, viewMonth);
+  const differences = [
+    ...(was.controller !== region.controller
+      ? [`支配: ${factionLabel(was.controller, baselineState)} → ${factionLabel(region.controller, state)}`] : []),
+    ...(was.occupier !== region.occupier
+      ? [`占領者: ${factionLabel(was.occupier, baselineState)} → ${factionLabel(region.occupier, state)}`] : []),
+    ...REGION_FIELDS.filter((k) => was[k] !== region[k]).map((k) => `${FIELD_LABELS[k]}: ${was[k]} → ${region[k]}`),
+  ];
+  return (
+    <div>
+      <select value={selected} aria-label="地域・城を選ぶ" onChange={(e) => p.onSelect({ kind: 'region', id: e.target.value })}>
+        {Object.keys(state.regions).map((id) => <option key={id} value={id}>{regionLabel(id)}</option>)}
+      </select>
+      <section className="paper">
+        <h3><Crest faction={region.controller ?? ''} label={factionLabel(region.controller, state)} /> {regionLabel(selected)}</h3>
+        <p>支配: {factionLabel(region.controller, state)}</p>
+        {region.occupier && <p>占領: {factionLabel(region.occupier, state)}（{region.occupation_months}か月）</p>}
+        <p>地形: {TERRAIN_LABELS[region.terrain] ?? region.terrain}</p>
+        <p className="num">{REGION_FIELDS.map((k) => `${FIELD_LABELS[k]} ${region[k]}`).join('／')}</p>
+        <button type="button" className="gold" disabled={p.sim.targetMonth === null}
+          onClick={() => p.onTool({ region: selected })}>この地域に手入れする</button>
+      </section>
+      <h4>支配の移り変わり</h4>
+      <ul>
+        {history.map((h) => <li key={h.id}>{monthLabel(h.month)}: {factionLabel(h.from, run.state)} → {factionLabel(h.to, run.state)}</li>)}
+        {!history.length && <li className="note">変化はありません</li>}
+      </ul>
+      <h4>無介入との違い</h4>
+      <ul>
+        {differences.map((d) => <li key={d}>{d}</li>)}
+        {!differences.length && <li className="note">この月は同じです</li>}
+      </ul>
+    </div>
+  );
+}
+
+export function IncidentPanel(p: Props) {
+  return (
+    <section className="panel" aria-label="情報パネル">
+      <div className="tabs" role="tablist">
+        {INCIDENT_TABS.map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={p.tab === t} onClick={() => p.onTab(t)}>{t}</button>
+        ))}
+      </div>
+      <div className={p.tab === '年代記' ? 'panel-body iv-chronicle-tab' : 'panel-body'} role="tabpanel" aria-label={p.tab}>
+        {p.tab === '戦況' && <Status {...p} />}
+        {p.tab === '人物' && <People {...p} />}
+        {p.tab === '勢力' && <Factions {...p} />}
+        {p.tab === '地域・城' && <Regions {...p} />}
+        {p.tab === '年代記' && (
+          <IncidentChronicle run={p.sim.run} registry={p.registry} viewMonth={p.sim.viewMonth} marks={p.sim.marks} />
+        )}
+      </div>
+    </section>
+  );
+}
