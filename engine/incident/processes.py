@@ -2,8 +2,11 @@
 from dataclasses import dataclass
 import json
 
-from . import lineage
-from .state import active_campaigns, faction_total_troops, free_commanders, is_friendly
+from . import lineage, repertoire
+from .forces import (_abort_campaign, _clear_occupation, _close_campaign, _disperse,
+                     return_campaign_forces)
+from .state import (FRIENDLY_KINDS, VALID_RELATION_KINDS, active_campaigns, faction_total_troops,
+                    free_commanders, is_active_infiltration_agent, is_friendly)
 
 
 @dataclass(frozen=True)
@@ -59,52 +62,6 @@ class Context:
         target[field] = value
         if diffs is not None:
             diffs.append({"path": f"{section}.{key}.{field}", "before": before, "after": value})
-
-
-def _disperse(diffs, section, key, label, amount):
-    if amount:
-        diffs.append({"path": f"{section}.{key}.dispersed_{label}", "before": 0, "after": amount})
-
-
-def _clear_occupation(ctx, diffs, rid):
-    ctx.set(diffs, "regions", rid, "occupier", None)
-    ctx.set(diffs, "regions", rid, "occupying_campaign_id", None)
-    ctx.set(diffs, "regions", rid, "occupation_months", 0)
-
-
-def _close_campaign(ctx, diffs, cid, phase):
-    c = ctx.state["campaigns"][cid]
-    ctx.set(diffs, "campaigns", cid, "troops_active", 0)
-    ctx.set(diffs, "campaigns", cid, "supply_carried", 0)
-    ctx.set(diffs, "campaigns", cid, "phase", phase)
-    if ctx.state["persons"][c["commander"]]["active_campaign_id"] == cid:
-        ctx.set(diffs, "persons", c["commander"], "active_campaign_id", None)
-
-
-def return_campaign_forces(ctx, diffs, cid, phase):
-    """3段階の帰還先: 出撃元 → 自領（ID順で最初） → 離散。作戦を phase で閉じる。"""
-    state = ctx.state
-    c = state["campaigns"][cid]
-    fid = c["attacker"]
-    alive = state["factions"][fid]["exists"]
-    home = None
-    if alive:
-        for rid in [c["origin"]] + sorted(state["regions"]):
-            r = state["regions"][rid]
-            if r["controller"] == fid and r["occupier"] is None:
-                home = rid
-                break
-    if home is not None:
-        r = state["regions"][home]
-        ctx.set(diffs, "regions", home, "mobilizable_troops", r["mobilizable_troops"] + c["troops_active"])
-        ctx.set(diffs, "regions", home, "supply_stock", r["supply_stock"] + c["supply_carried"])
-    else:
-        _disperse(diffs, "campaigns", cid, "troops", c["troops_active"])
-        _disperse(diffs, "campaigns", cid, "supply", c["supply_carried"])
-        if alive:
-            f = state["factions"][fid]
-            ctx.set(diffs, "factions", fid, "treasury_supply", f["treasury_supply"] + c["supply_carried"])
-    _close_campaign(ctx, diffs, cid, phase)
 
 
 def _retreat(ctx, cid, phase, cause, objective=None):
@@ -315,6 +272,7 @@ def evaluate_decisions(snapshot, config, rng, amplitude):
                                           troops, supply, -neg_score))
             entry.update(reason="invade", score=-neg_score, origin=origin_id, target=target_id)
         trace.append(entry)
+    intents.extend(repertoire.evaluate_intents(snapshot, config, rng, amplitude))
     return intents, trace
 
 
@@ -345,11 +303,12 @@ def apply_interventions(ctx, interventions):
         elif kind == "set_stat":
             stats = state["persons"][pid]["stats"]
             stat, value = iv["stat"], iv["value"]
-            if stat not in stats or not isinstance(value, int) or value < 0:
+            if ((stat not in stats and stat != "loyalty") or not isinstance(value, int) or value < 0
+                    or (stat == "loyalty" and value > 100)):
                 raise ValueError(f"invalid stat intervention: {iv}")
             record = ctx.emit("intervention", roles={"person": pid})
             record["state_diffs"].append(
-                {"path": f"persons.{pid}.stats.{stat}", "before": stats[stat], "after": value})
+                {"path": f"persons.{pid}.stats.{stat}", "before": stats.get(stat), "after": value})
             stats[stat] = value
         elif kind == "set_resource":
             if iv.get("target_type") not in _RESOURCE_FIELDS:
@@ -370,8 +329,25 @@ def apply_interventions(ctx, interventions):
                     raise ValueError("a terminal campaign cannot hold forces")
             record = ctx.emit("intervention")
             ctx.set(record["state_diffs"], section, key, field, value)
+        elif kind == "set_relation":
+            _apply_set_relation(ctx, iv)
         else:
             raise ValueError(f"unknown intervention kind: {kind}")
+
+
+def _apply_set_relation(ctx, iv):
+    factions = ctx.state["factions"]
+    between, relation = iv.get("between"), iv.get("relation")
+    if not (isinstance(between, (list, tuple)) and len(between) == 2 and between[0] != between[1]
+            and all(fid in factions and factions[fid]["exists"] for fid in between)
+            and "relation" in iv and (relation is None or relation in VALID_RELATION_KINDS)):
+        raise ValueError(f"invalid relation intervention: {iv}")
+    a, b = between
+    record = ctx.emit("intervention", roles={"factions": sorted(between)})
+    repertoire.set_pair_relation(ctx, record["state_diffs"], a, b, relation)
+    if relation in FRIENDLY_KINDS:
+        repertoire.abort_campaigns_between(ctx, a, b, record["incident_id"])
+        repertoire.reconcile_infiltrations(ctx, cause=record["incident_id"])
 
 
 def kill_person(ctx, pid, cause, reason):
@@ -419,6 +395,7 @@ def resolve_deaths_and_succession(ctx):
             targets[fid] = {"mode": "head_died", "cause_id": dead_map[f["head"]]}
     if targets:
         _resolve_factions(ctx, targets)
+    repertoire.reconcile_infiltrations(ctx)
 
 
 def resolve_births_and_regencies(ctx):
@@ -527,6 +504,7 @@ def _resolve_factions(ctx, targets, born_this_month=None):
             extinct_fids.append(fid)
 
     if not extinct_fids:
+        repertoire.reconcile_infiltrations(ctx)
         return
 
     # 3. 断絶の第 1 段: exists=False、作戦中止、占領解除
@@ -592,7 +570,8 @@ def _resolve_factions(ctx, targets, born_this_month=None):
                 continue
             if r["occupier"] is not None:
                 new_owner = r["occupier"]
-                _transfer_control(ctx, r["occupying_campaign_id"], transfer_cause)
+                # 断絶処理の途中なので、浸透の整合は末尾でまとめて取る
+                _transfer_control(ctx, r["occupying_campaign_id"], transfer_cause, reconcile=False)
                 regions_outcome[rid] = {"disposition": "occupied", "controller": new_owner}
             elif absorbed_by is not None:
                 ctx.set(diffs, "regions", rid, "controller", absorbed_by)
@@ -640,24 +619,14 @@ def _resolve_factions(ctx, targets, born_this_month=None):
             "candidates": candidates,
         }
 
+        for pid in sorted(state["persons"]):
+            if state["persons"][pid].get("subverted_by") == fid:
+                ctx.set(diffs, "persons", pid, "subverted_by", None)
 
-def _abort_campaign(ctx, cid, cause):
-    c = ctx.state["campaigns"][cid]
-    held = c["phase"] == "occupying" and ctx.state["regions"][c["target"]]["occupying_campaign_id"] == cid
-    c["objective_outcome"] = "aborted_commander_died"
-    record = ctx.emit(
-        "retreat", campaign_id=cid, region_id=c["target"],
-        roles={"attacker": c["attacker"], "attacker_commander": c["commander"]},
-        causal_links=[cause],
-        pre_state_ref={"attacker_troops": c["troops_active"]},
-        outcome={"phase": "aborted", "objective_outcome": c["objective_outcome"]},
-    )
-    if held:
-        _clear_occupation(ctx, record["state_diffs"], c["target"])
-    return_campaign_forces(ctx, record["state_diffs"], cid, "aborted")
+    repertoire.reconcile_infiltrations(ctx)
 
 
-def _transfer_control(ctx, cid, cause):
+def _transfer_control(ctx, cid, cause, reconcile=True):
     """占領軍を守備隊にして支配を確定する。旧支配者の兵は離散し、現地の物資は残る。"""
     state = ctx.state
     c = state["campaigns"][cid]
@@ -679,14 +648,31 @@ def _transfer_control(ctx, cid, cause):
     ctx.set(diffs, "regions", rid, "garrison", c["troops_active"])
     ctx.set(diffs, "regions", rid, "supply_stock", r["supply_stock"] + c["supply_carried"])
     _close_campaign(ctx, diffs, cid, "completed")
+    if reconcile:
+        repertoire.reconcile_infiltrations(ctx, cause=record["incident_id"])
 
 
 # ---------------------------------------------------------------- Stage 5
 
 def resolve_conflicts_and_launch(ctx, intents):
-    """read: intents, 現在の状態
-    write: campaigns（作成）, regions.{mobilizable_troops,supply_stock}, persons.active_campaign_id
+    """5a 同盟 → 5b 離反 → 5c 調略 → 5d 浸透 → 5e 侵攻の順に解決する。
+    read: intents（全種別の混在リスト）, 現在の状態
+    write: relations, persons.*, factions.*, lineage.memberships, infiltrations, regions.*,
+    campaigns.*
     """
+    def only(cls):
+        return [i for i in intents if isinstance(i, cls)]
+
+    invasions = only(InvasionIntent)
+    repertoire.resolve_alliances(
+        ctx, only(repertoire.AllianceProposalIntent), invasions, only(repertoire.IntrigueIntent))
+    repertoire.resolve_defections(ctx, only(repertoire.DefectionIntent))
+    repertoire.resolve_intrigues(ctx, only(repertoire.IntrigueIntent))
+    repertoire.resolve_infiltrations(ctx, only(repertoire.InfiltrationIntent))
+    _launch_invasions(ctx, invasions)
+
+
+def _launch_invasions(ctx, intents):
     state, cfg = ctx.state, ctx.config
     persons = state["persons"]
 
@@ -706,16 +692,25 @@ def resolve_conflicts_and_launch(ctx, intents):
         head = persons[intent.deciding_head_id]
         commander = persons[intent.commander_id]
         if not (faction["exists"] and faction["status"] == "active" and head["alive"]
-                and faction["head"] == intent.deciding_head_id
-                and commander["alive"] and commander["faction"] == fid):
+                and faction["head"] == intent.deciding_head_id and commander["alive"]):
             reject(intent, "head_or_commander_dead")
+            continue
+        if commander["faction"] != fid:
+            reject(intent, "commander_defected")
+            continue
+
+        target = state["regions"][intent.target_region]
+        holder = target["occupier"] if target["occupier"] is not None else target["controller"]
+        if holder == fid or (holder is not None and is_friendly(state, fid, holder)):
+            reject(intent, "target_already_friendly_or_owned")
             continue
 
         commander_id = intent.commander_id
         if commander.get("minor", False):
             reject(intent, "commander_minor")
             continue
-        if commander["active_campaign_id"] is not None:
+        if (commander["active_campaign_id"] is not None
+                or is_active_infiltration_agent(state, commander_id)):
             free = free_commanders(state, fid)
             if not free:
                 reject(intent, "no_available_commander")
@@ -823,7 +818,10 @@ def resolve_campaigns_and_battles(ctx):
             continue
         r = state["regions"][c["target"]]
         if r["occupation_months"] + 1 >= cfg.CONSOLIDATION_MONTHS:
-            _transfer_control(ctx, cid, c.get("last_incident_id"))
+            if r["controller"] is not None and is_friendly(state, c["attacker"], r["controller"]):
+                _abort_campaign(ctx, cid, c.get("last_incident_id"), "aborted_alliance_formed")
+            else:
+                _transfer_control(ctx, cid, c.get("last_incident_id"))
         else:
             r["occupation_months"] += 1
 
@@ -1060,6 +1058,7 @@ def _resolve_marching(ctx, cid):
         ctx.set(diffs, "regions", rid, "occupying_campaign_id", cid)
         ctx.set(diffs, "regions", rid, "occupation_months", 1)
         ctx.set(diffs, "campaigns", cid, "phase", "occupying")
+        repertoire.reconcile_infiltrations(ctx, cause=battle_id)
     elif objective == "liberated":
         ctx.set(diffs, "regions", rid, "garrison", target["garrison"] + c["troops_active"])
         ctx.set(diffs, "regions", rid, "supply_stock", target["supply_stock"] + c["supply_carried"])

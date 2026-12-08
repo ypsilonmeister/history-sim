@@ -3,8 +3,8 @@ import copy
 
 from ..core import month_index
 
-DEFAULT_HEIR_MEMBERSHIP_KINDS = ("birth", "adoption")
-VALID_MEMBERSHIP_KINDS = ("birth", "adoption", "marriage")
+DEFAULT_HEIR_MEMBERSHIP_KINDS = ("birth", "adoption", "founded")
+VALID_MEMBERSHIP_KINDS = ("birth", "adoption", "marriage", "founded")
 VALID_HEIR_STATUSES = ("known", "partial", "unknown", "none")
 
 
