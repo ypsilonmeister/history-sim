@@ -6,7 +6,7 @@ import copy
 from dataclasses import asdict, dataclass, field
 
 from ..core import month_index
-from . import lineage, processes
+from . import lineage, processes, repertoire
 from .rng import RULE_VERSION, PurposeRNG
 from .state import validate_invariants
 
@@ -53,6 +53,37 @@ class IncidentConfig:
     CONSOLIDATION_MONTHS: int = 2
     ADULT_AGE: int = 15
     GESTATION_MONTHS: int = 9
+    # E4: 調略・離反・同盟・浸透
+    REGENCY_DEFAULT_STAT: int = 30
+    MAX_EXHAUSTION_FOR_COVERT: int = 70
+    INTRIGUE_MIN_TREASURY: int = 30
+    INTRIGUE_SUPPLY_COST: int = 20
+    INTRIGUE_MAX_TARGET_LOYALTY: int = 65
+    INTRIGUE_THRESHOLD: int = 60
+    INTRIGUE_SUCCESS_MARGIN: int = 10
+    INTRIGUE_EXPOSE_MARGIN: int = -15
+    INTRIGUE_LOYALTY_DROP: int = 25
+    INTRIGUE_EXPOSED_LOYALTY_GAIN: int = 10
+    INTRIGUE_EXPOSED_EXHAUSTION_GAIN: int = 5
+    INTRIGUE_GARRISON_DROP: int = 50
+    INTRIGUE_INFILTRATION_BOOST: int = 20
+    DEFECTION_LOYALTY_THRESHOLD: int = 35
+    INDEPENDENCE_MIN_AMBITION: int = 70
+    DEFECTION_SUCCESS_MARGIN: int = 20
+    DEFECTION_NEW_LOYALTY: int = 70
+    DEFECTION_FAILED_EXHAUSTION_GAIN: int = 5
+    INDEPENDENCE_TREASURY_SHARE_PERCENT: int = 25
+    INDEPENDENCE_GARRISON_KEEP_PERCENT: int = 50
+    ALLIANCE_PROPOSE_THRESHOLD: int = 90
+    ALLIANCE_ACCEPT_THRESHOLD: int = 80
+    INFILTRATION_MIN_TREASURY: int = 60
+    INFILTRATION_LAUNCH_SUPPLY: int = 25
+    INFILTRATION_MONTHLY_SUPPLY: int = 15
+    INFILTRATION_MIN_AGENT_INTELLECT: int = 65
+    INFILTRATION_THRESHOLD: int = 120
+    INFILTRATION_BASE_PROGRESS: int = 25
+    INFILTRATION_EXPOSE_THRESHOLD: int = 25
+    INFILTRATION_DEFECT_GARRISON_PERCENT: int = 30
     DEFAULT_GARRISON_COMMANDER: dict = field(
         default_factory=lambda: {"leadership": 30, "valor": 30, "intellect": 30})
     TERRAIN_DEFENSE: dict = field(
@@ -70,6 +101,7 @@ class IncidentEngine:
             raise ValueError("amplitude must be a non-negative integer")
         self.config = config or IncidentConfig()
         self.state = copy.deepcopy(state)
+        self.state.setdefault("infiltrations", {})
         ref_month = (_to_index(self.state["period"]["start"])
                      if _minor_ref_month is None else _minor_ref_month)
         lineage.sync_minors(self.state, ref_month, self.config.ADULT_AGE)
@@ -97,6 +129,7 @@ class IncidentEngine:
         ctx.month_index = idx
 
         processes.advance_economy_and_supply(ctx)
+        repertoire.advance_infiltration_upkeep(ctx)
         validate_invariants(self.state)
 
         scratch = PurposeRNG(self.world_seed, ctx.rng.counters)

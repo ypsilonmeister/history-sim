@@ -2,9 +2,15 @@
 import hashlib
 import json
 
+from .lineage import VALID_MEMBERSHIP_KINDS
+
 ACTIVE_PHASES = ("marching", "occupying", "retreating")
 TERMINAL_PHASES = ("completed", "retreated", "aborted")
 FRIENDLY_KINDS = ("alliance", "subordinate", "truce")
+VALID_RELATION_KINDS = ("war", "alliance", "subordinate", "truce", "hostile")
+INFILTRATION_PHASES = ("active", "completed", "aborted", "exposed")
+NON_AGENT_ROLES = ("head", "de_facto_leader")
+DEFAULT_LOYALTY = 80
 
 _DISPLAY_KEYS = ("name", "tuning_note", "provisional_note", "comment")
 
@@ -35,13 +41,32 @@ def is_friendly(state, a, b):
     )
 
 
+def loyalty_of(person):
+    return person["stats"].get("loyalty", DEFAULT_LOYALTY)
+
+
+def is_faction_head(state, pid):
+    """role の表記がずれた入力でも当主を当主として扱う。"""
+    return (state["persons"][pid]["role"] == "head"
+            or any(f["head"] == pid for f in state["factions"].values()))
+
+
+def active_infiltrations(state):
+    """(infiltration_id, infiltration) を ID 順で返す。"""
+    return [(iid, i) for iid, i in sorted(state.get("infiltrations", {}).items()) if i["phase"] == "active"]
+
+
+def is_active_infiltration_agent(state, pid):
+    return any(i["agent"] == pid for _, i in active_infiltrations(state))
+
+
 def free_commanders(state, fid):
     """指揮を取れる成人の生存者を (leadership, valor, intellect) の高い順で返す。"""
     found = [
         pid
         for pid, p in state["persons"].items()
         if (p["alive"] and p["faction"] == fid and p["active_campaign_id"] is None
-            and not p.get("minor", False))
+            and not p.get("minor", False) and not is_active_infiltration_agent(state, pid))
     ]
 
     def key(pid):
@@ -156,9 +181,49 @@ def validate_invariants(state):
                 f"persons.{pid}.active_campaign_id is stale",
             )
 
+    pairs = set()
     for rel in state.get("relations", ()):
         for fid in rel["between"]:
             require(exists(fid), f"relation includes non-existing faction {fid}")
+        pair = frozenset(rel["between"])
+        require(len(pair) == 2, f"relation is not between two factions: {rel['between']}")
+        require(pair not in pairs, f"duplicate relation for {sorted(pair)}")
+        pairs.add(pair)
+
+    for pid, p in persons.items():
+        require(0 <= loyalty_of(p) <= 100, f"persons.{pid} loyalty out of range")
+        by = p.get("subverted_by")
+        require(by is None or exists(by), f"persons.{pid}.subverted_by is not an existing faction")
+
+    agents = set()
+    for iid, i in state.get("infiltrations", {}).items():
+        require(i["phase"] in INFILTRATION_PHASES, f"infiltration {iid} unknown phase")
+        require(0 <= i["progress"] <= 100 and i["months_active"] >= 0, f"infiltration {iid} out of range")
+        if i["phase"] != "active":
+            continue
+        actor, agent = i["actor"], i["agent"]
+        require(exists(actor), f"infiltration {iid} of a non-existing faction")
+        require(i["target_region"] in regions, f"infiltration {iid} unknown region")
+        region = regions[i["target_region"]]
+        holder = region["controller"]
+        require(holder != actor, f"infiltration {iid} targets its own region")
+        require(i["target_faction"] == holder, f"infiltration {iid} target_faction is stale")
+        for other in (holder, region["occupier"]):
+            require(other is None or not is_friendly(state, actor, other),
+                    f"infiltration {iid} targets a friendly faction")
+        require(agent in persons, f"infiltration {iid} unknown agent")
+        p = persons[agent]
+        require(p["alive"] and not p.get("minor", False) and p["faction"] == actor
+                and p["role"] not in NON_AGENT_ROLES and not is_faction_head(state, agent)
+                and p["active_campaign_id"] is None,
+                f"infiltration {iid} has an unavailable agent")
+        require(agent not in agents, f"agent {agent} holds two infiltrations")
+        agents.add(agent)
+
+    for m in (state.get("lineage") or {}).get("memberships", ()):
+        require(m["kind"] in VALID_MEMBERSHIP_KINDS, f"invalid membership kind: {m['kind']}")
+        start, end = m.get("from"), m.get("to")
+        require(start is None or end is None or start <= end, f"membership of {m['person']} ends before start")
 
     for bid, b in state.get("births", {}).items():
         if b["status"] == "pending":
