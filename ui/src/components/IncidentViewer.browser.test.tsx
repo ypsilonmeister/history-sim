@@ -91,7 +91,7 @@ describe('発生型ビューア', () => {
     await expect.poll(() => host.querySelector('.iv-map')!.textContent).toContain('駿河（今川氏真方）');
     await button('最後まで').click();
     await expect.poll(text).toContain('この世界の結末');
-    expect(text()).toContain('今川氏真方: 存続');
+    expect(text()).toContain('今川氏真方: 断絶');
     await button('閉じる').click();
     const chronicle = host.querySelector('.iv-chronicle')!.textContent!;
     expect(chronicle).toContain('今川氏真の独立');

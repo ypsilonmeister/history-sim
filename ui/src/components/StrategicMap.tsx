@@ -102,7 +102,7 @@ function campaignArrows(state: State, monthEvents: Incident[]): Arrow[] {
   return [...active, ...moved];
 }
 
-/** 発生型の「西三河」（mikawa）は西三河・岡崎・上之郷を合わせた範囲。 */
+/** 発生型の「三河」は西三河・岡崎・上之郷を合わせた一国。 */
 const INCIDENT_SHAPES: Record<string, string> = {
   ...TERRITORIES,
   mikawa: [TERRITORIES.mikawa, TERRITORIES.okazaki, TERRITORIES.kaminogo].join(' '),

@@ -53,7 +53,7 @@ describe('cutInsFor', () => {
       return Array.from({ length: run.last - run.first + 1 }, (_, i) => cutInsFor(run, run.first + i)).flat();
     };
     expect(all([]).map((c) => c.type)).toStrictEqual([
-      'exact', 'exact', 'unnamed', 'unnamed', 'partial', ...Array<string>(10).fill('unnamed'),
+      'exact', 'exact', 'unnamed', 'unnamed', 'unnamed', 'partial', ...Array<string>(7).fill('unnamed'),
     ]);
     const changed = all([{
       month_index: toIndex(WORLD.period.start), kind: 'set_stat', person_id: 'oda-nobunaga', stat: 'leadership', value: 30,

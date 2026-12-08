@@ -40,7 +40,6 @@ const CASTLES: Site[] = [
   site('okazaki', '岡崎城', 34.956, 137.159, 'honjo', 'okazaki', 'right'),
   site('mikawa', '西三河', 34.985, 137.04, 'area', 'mikawa', 'bottom', [480, 540]),
   site('kaminogo', '上之郷城', 34.842, 137.213, 'shijo', 'kaminogo', 'right', [640, 625]),
-  site('east_mikawa', '東三河', 34.77, 137.39, 'area', 'east_mikawa', 'bottom', [850, 540]),
   site('suruga', '駿河・駿府', 34.97, 137.69, 'offmap', 'suruga', 'bottom', [944, 400]),
 ];
 
@@ -124,7 +123,6 @@ export const TERRITORIES: Record<string, string> = {
   mikawa: 'M520 465 L575 440 L580 300 L640 330 L560 480 L545 555 L520 640 L455 650 L440 560 L440 470 L470 450 Z',
   okazaki: 'M560 480 L640 330 L760 300 L830 420 L800 540 L690 550 L600 560 L545 555 Z',
   kaminogo: 'M545 555 L600 560 L690 550 L760 600 L720 665 L600 675 L520 640 Z',
-  east_mikawa: 'M760 300 L900 330 L920 600 L760 600 L690 550 L800 540 L830 420 Z',
 };
 
 /** 勢力の代表点（関係線・人物チップの起点） */
