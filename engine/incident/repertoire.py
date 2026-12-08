@@ -455,9 +455,15 @@ def resolve_alliances(ctx, proposals, invasions, intrigues):
     write: relations, campaigns（撤収）, infiltrations（中断）
     """
     state, cfg = ctx.state, ctx.config
-    pairs = {}
+    pairs, stale = {}, {}
     for p in proposals:
-        pairs.setdefault(tuple(sorted((p.proposer_id, p.target_id))), []).append(p)
+        # 打診した当主が死亡・交代していれば、その提案は無効
+        valid = (_can_act(state, p.proposer_id)
+                 and state["factions"][p.proposer_id]["head"] == p.deciding_head_id)
+        (pairs if valid else stale).setdefault(tuple(sorted((p.proposer_id, p.target_id))), []).append(p)
+    # 有効な提案が一つも無い組は、拒否の記録だけ残す
+    lapsed = {pair for pair in stale if pair not in pairs}
+    pairs.update((pair, stale[pair]) for pair in lapsed)
 
     # 同月の敵対行動。この段階では支配・所属はまだ変わっていない
     aggression = set()
@@ -482,7 +488,7 @@ def resolve_alliances(ctx, proposals, invasions, intrigues):
             reason = "conflicting_hostile_action"
         elif not all(_can_act(state, fid) for fid in acceptors):
             reason = "target_incapacitated"
-        elif not all(_can_act(state, fid) for fid in proposers):
+        elif pair in lapsed:
             reason = "proposer_incapacitated"
         else:
             score = min(_alliance_score(state, cfg, fid, b if fid == a else a) for fid in acceptors)
@@ -632,7 +638,9 @@ def _found_faction(ctx, diffs, pid, origin, rid):
     ctx.set(diffs, "regions", rid, "garrison", kept)
     ctx.set(diffs, "regions", rid, "mobilizable_troops", 0)
 
-    lin = state.setdefault("lineage", {"parentage": {}, "memberships": [], "unions": []})
+    if state.get("lineage") is None:
+        state["lineage"] = {"parentage": {}, "memberships": [], "unions": []}
+    lin = state["lineage"]
     for member, role in [(pid, "head")] + [(child, "retainer") for child in children]:
         _move_person(ctx, diffs, member, origin, new_fid, role)
         membership = {"person": member, "house": new_house, "kind": "founded",

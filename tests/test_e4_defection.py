@@ -139,6 +139,15 @@ class IndependenceTest(unittest.TestCase):
         kill(engine, "per_b2")
         self.assertFalse(engine.state["factions"]["fac_ind_per_b2"]["exists"])
 
+    def test_null_lineage_is_initialized(self):
+        world = defect_world(ambition=80)
+        world["lineage"] = None
+        engine = resolve(world)
+        self.assertEqual(len(E.records(engine, "defection_succeeded")), 1)
+        self.assertEqual(engine.state["lineage"]["memberships"],
+                         [{"person": "per_b2", "house": "house_ind_per_b2", "kind": "founded",
+                           "from": E.START, "to": None}])
+
     def test_single_region_means_switching(self):
         world = defect_world(ambition=80)
         world["regions"]["reg_b2"]["controller"] = "fac_a"

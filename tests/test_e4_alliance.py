@@ -75,6 +75,31 @@ class AllianceTest(unittest.TestCase):
                              [["fac_b", "fac_d"], ["fac_a", "fac_b"], ["fac_a", "fac_d"]])
 
 
+class SucceededProposerTest(unittest.TestCase):
+    """打診した当主が同月に死に、成人後継者が継いだ場合（§11-5）。"""
+
+    def resolve_after_death(self, proposals):
+        engine = E.engine_for(E.threat_world())
+        processes.kill_person(engine.ctx, "per_a1", None, "test")
+        processes.resolve_deaths_and_succession(engine.ctx)
+        self.assertEqual(engine.state["factions"]["fac_a"]["head"], "per_a2")
+        repertoire.resolve_alliances(engine.ctx, proposals, [], [])
+        E.check(engine)
+        return engine
+
+    def test_one_way_proposal_dies_with_the_head(self):
+        engine = self.resolve_after_death([proposal()])
+        self.assertEqual(reasons(engine), ["proposer_incapacitated"])
+        self.assertEqual(E.records(engine, "alliance_formed"), [])
+        self.assertIsNone(E.relation(engine.state, "fac_a", "fac_b"))
+
+    def test_mutual_proposal_keeps_only_the_living_side(self):
+        engine = self.resolve_after_death([proposal(), proposal("fac_b", "fac_a", 90)])
+        records = [r for r in engine.chronicle if r["roles"].get("factions") == ["fac_a", "fac_b"]]
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["roles"]["proposers"], ["fac_b"])
+
+
 def campaign_world(phase):
     world = E.two_world()
     W.add_campaign(world, "cmp-x", attacker="fac_a", commander="per_a2", origin="reg_a1",
