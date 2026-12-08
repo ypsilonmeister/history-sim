@@ -969,3 +969,125 @@ describe('謀反までの経路', () => {
     }
   });
 });
+
+// ---------------------------------------------------------------- 超過兵の帰農
+
+/** 勢力 a の地域を兵数で並べた世界。維持上限は地域あたり人口上限（400）なので、超過分は excess で指定する。 */
+function crowded(troops: number[], excess: number, ids = troops.map((_, i) => `r${String(i).padStart(2, '0')}`)): State {
+  const total = troops.reduce((sum, t) => sum + t, 0);
+  const capacity = total - excess;
+  const regions = Object.fromEntries(troops.map((t, i) => {
+    const share = Math.floor(capacity / troops.length) + (i < capacity % troops.length ? 1 : 0);
+    // 戦禍 0・人口 share*10 で、地域の人口上限がそのまま維持上限になる
+    return [ids[i], region('a', [], { garrison: t, population: share * 10 })];
+  }));
+  return { ...twoSides(), regions, relations: [] };
+}
+
+const economy = (state: State, config = new IncidentConfig()) => {
+  const engine = new IncidentEngine(state, { config });
+  engine.ctx.month_index = START;
+  processes.advanceEconomyAndSupply(engine.ctx);
+  return engine;
+};
+
+const troopsOf = (engine: IncidentEngine) => Object.fromEntries(Object.entries(engine.state.regions)
+  .map(([id, r]) => [id, r.garrison + r.mobilizable_troops]));
+
+const sum = (values: Record<string, number>) => Object.values(values).reduce((a, b) => a + b, 0);
+
+describe('超過兵の帰農', () => {
+  it.each([[100, 25], [25, 25], [9, 9]])('超過 %i は月に %i 減り、疲弊が 5 増える', (excess, count) => {
+    const engine = economy(crowded([1000], excess));
+    expect(troopsOf(engine).r00).toBe(1000 - count);
+    expect(engine.state.factions.a.exhaustion).toBe(5);
+  });
+
+  it.each([
+    ['500・500 で超過 25', [500, 500], 25, 25, { r00: 487, r01: 488 }],
+    ['600・400 で超過 9', [600, 400], 9, 9, { r00: 595, r01: 396 }],
+    ['地域が 25 を超える', Array<number>(30).fill(100), 40, 25, null],
+  ])('%s: 端数を配り切る', (_name, troops, excess, count, expected) => {
+    const result = troopsOf(economy(crowded(troops, excess)));
+    expect(sum(result)).toBe(troops.reduce((a, b) => a + b, 0) - count);
+    if (expected) expect(result).toStrictEqual(expected);
+    else expect(Object.values(result)).toStrictEqual([...Array(25).fill(99), ...Array(5).fill(100)]);
+  });
+
+  it('兵数が違う地域の配分は ID の順によらず、同じ兵数の端数は ID の昇順に配る', () => {
+    expect(troopsOf(economy(crowded([600, 400], 9, ['z', 'a'])))).toStrictEqual({ z: 595, a: 396 });
+    expect(troopsOf(economy(crowded([500, 500], 25, ['z', 'a'])))).toStrictEqual({ z: 488, a: 487 });
+  });
+
+  it('超過していない勢力は減らない', () => {
+    const engine = economy(crowded([1000], 0));
+    expect(troopsOf(engine).r00).toBe(1000);
+    expect(engine.state.factions.a.exhaustion).toBe(0);
+  });
+
+  it('出撃可能兵から先に減り、足りない分は守備隊から減る', () => {
+    const state = crowded([1000], 100);
+    Object.assign(state.regions.r00, { garrison: 990, mobilizable_troops: 10 });
+    const { r00 } = economy(state, new IncidentConfig({ MAX_MONTHLY_GARRISON_REINFORCE: 0 })).state.regions;
+    expect([r00.mobilizable_troops, r00.garrison]).toStrictEqual([0, 975]);
+  });
+
+  it('占領されている地域と作戦中の兵、人口は減らず、乱数も使わない', () => {
+    const state = crowded([500, 500], 100);
+    Object.assign(state.regions.r01, { occupier: 'b', occupying_campaign_id: 'c2', occupation_months: 1 });
+    state.campaigns.c2 = {
+      attacker: 'b', commander: 'head_b', origin: 'r01', target: 'r01', troops_active: 200, supply_carried: 100,
+      supply_line_ok: true, phase: 'occupying', contested: false, objective_outcome: null, launch_month: START,
+    };
+    state.persons.head_b = { ...person('b'), active_campaign_id: 'c2' };
+    state.persons.head_a = { ...person('a'), active_campaign_id: 'c1' };
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r00', target: 'r01', troops_active: 300, supply_carried: 100,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    const engine = economy(state);
+    expect(troopsOf(engine)).toStrictEqual({ r00: 475, r01: 500 });
+    expect(engine.state.campaigns.c1.troops_active).toBe(300);
+    expect(Object.values(engine.state.regions).map((r) => r.population))
+      .toStrictEqual(Object.values(state.regions).map((r) => r.population));
+    expect(engine.ctx.rng.counters).toStrictEqual({});
+    expect(engine.chronicle).toStrictEqual([]);
+  });
+
+  it('帰農した月は疲弊が増えて徴募せず、超過が解けた翌月から回復する', () => {
+    const engine = new IncidentEngine(crowded([1000], 20));
+    engine.stepMonth(START);
+    expect([troopsOf(engine).r00, engine.state.factions.a.exhaustion]).toStrictEqual([980, 5]);
+    engine.stepMonth(START + 1);
+    expect(engine.state.factions.a.exhaustion).toBe(0);
+  });
+
+  it.each([[25, 0], [26, 20]])('超過 %i は、同じ月の侵攻評価の超過の減点が %i になる', (excess, penalty) => {
+    const state = twoSides({ r1: { garrison: 0, mobilizable_troops: 1000, population: (1000 - excess) * 10,
+      kokudaka: 3000 } });
+    const score = (cfg: IncidentConfig) => {
+      const engine = economy(state, cfg);
+      // 超過の疲弊は点から除き、超過の減点だけを比べる
+      engine.state.factions.a.exhaustion = 0;
+      const [, entries] = processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 0, START);
+      return entries.find((e) => e.faction === 'a')!.score!;
+    };
+    const config = (OVER_CAPACITY_SCORE_PENALTY: number) =>
+      new IncidentConfig({ OVER_CAPACITY_SCORE_PENALTY, MAX_MONTHLY_GARRISON_REINFORCE: 0 });
+    expect(score(config(0)) - score(config(20))).toBe(penalty);
+  });
+
+  it('OVER_CAPACITY_DISBAND: 0 なら兵は減らない', () => {
+    const engine = economy(crowded([1000], 100), new IncidentConfig({ OVER_CAPACITY_DISBAND: 0 }));
+    expect(troopsOf(engine).r00).toBe(1000);
+    expect(engine.state.factions.a.exhaustion).toBe(5);
+  });
+
+  it('保存と再開で一致する', () => {
+    const whole = play(crowded([600, 400], 90), 4, []);
+    const resumed = IncidentEngine.fromSnapshot(play(crowded([600, 400], 90), 2, []).toSnapshot());
+    for (let m = START + 2; m < START + 4; m++) resumed.stepMonth(m);
+    expect(resumed.toSnapshot()).toStrictEqual(whole.toSnapshot());
+    expect(sum(troopsOf(whole))).toBe(1000 - 90);
+  });
+});
