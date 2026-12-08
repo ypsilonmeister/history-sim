@@ -76,6 +76,8 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(f, 'houses', 'house');
     if ('heirs' in f) f.heirs = f.heirs.map((v: string) => sub('persons', v));
     if ('absorbers' in f) f.absorbers = f.absorbers.map((v: string) => sub('factions', v));
+    fields(f, 'factions', 'overlord');
+    fields(f, 'regions', 'home_region');
   }
   for (const p of Object.values<Rec>(out.persons)) {
     fields(p, 'factions', 'faction');
@@ -148,7 +150,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [Object.values(out.persons), ['birth_month', 'died_month']],
     [lineage.memberships ?? [], ['from', 'to']],
     [lineage.unions ?? [], ['from', 'to']],
-    [Object.values(out.factions), ['extinct_month']],
+    [Object.values(out.factions), ['extinct_month', 'head_changed_month', 'independent_since_month']],
     [Object.values(out.campaigns), ['launch_month']],
   ];
   for (const [records, keys] of targets) {
@@ -164,7 +166,10 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
   return { world: out as unknown as State, interventions: converted };
 }
 
-const MONTH_KEYS = ['month_index', 'birth_month', 'died_month', 'extinct_month', 'launch_month', 'from', 'to'];
+const MONTH_KEYS = [
+  'month_index', 'birth_month', 'died_month', 'extinct_month', 'launch_month', 'head_changed_month',
+  'independent_since_month', 'from', 'to',
+];
 
 /** 年号シフト世界の出力（年代記・状態）の絶対月を元へ戻す。 */
 export function restoreMonths<T>(value: T, yearOffset = 100): T {

@@ -11,7 +11,7 @@ import {
 } from './state.ts';
 import type {
   AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefectionIntent, Incident, InfiltrationIntent,
-  Intervention, IntrigueIntent, InvasionIntent, Region, Relation, RngTrace, State, StateDiff,
+  Intervention, IntrigueIntent, InvasionIntent, Region, Relation, RngTrace, State, StateDiff, VassalIndependenceIntent,
 } from './types.ts';
 
 export interface Rng {
@@ -234,8 +234,8 @@ export function advanceEconomyAndSupply(ctx: Context): void {
  * rng は呼び出し側が渡す複製で、通し番号の更新は呼び出し側が反映する。
  * 戻り値は (intents, trace)。
  */
-export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number):
-  [AnyIntent[], DecisionEntry[]] {
+export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
+  month: number): [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
   const intents: InvasionIntent[] = [];
   const trace: DecisionEntry[] = [];
@@ -331,7 +331,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     }
     trace.push(entry);
   }
-  return [[...intents, ...repertoire.evaluateIntents(snapshot, cfg, rng, amplitude)], trace];
+  return [[...intents, ...repertoire.evaluateIntents(snapshot, cfg, rng, amplitude, month)], trace];
 }
 
 // ---------------------------------------------------------------- Stage 3
@@ -534,6 +534,12 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
     }
   }
 
+  // 当主が交代した月と原因は、従属勢力の自立の判断が読む
+  const markHeadChange = (diffs: StateDiff[], fid: string, incidentId: string) => {
+    ctx.set(diffs, 'factions', fid, 'head_changed_month', ctx.month_index);
+    ctx.set(diffs, 'factions', fid, 'head_change_incident_id', incidentId);
+  };
+
   // 2. 継承と摂政を fid 順に反映
   const extinctFids: string[] = [];
   for (const fid of fids) {
@@ -559,6 +565,7 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
       ctx.set(diffs, 'factions', fid, 'status', 'active');
       ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
       ctx.set(diffs, 'persons', successor!, 'role', 'head');
+      markHeadChange(diffs, fid, record.incident_id);
     } else if (action === 'regency_unknown' || action === 'regency_pending_birth') {
       const unknown = action === 'regency_unknown';
       const record = ctx.emit(unknown ? 'succession_unknown' : 'succession_pending_birth', {
@@ -570,6 +577,8 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
       ctx.set(diffs, 'factions', fid, 'head', null);
       ctx.set(diffs, 'factions', fid, 'status', 'regency');
       ctx.set(diffs, 'factions', fid, 'regency_incident_id', record.incident_id);
+      // 摂政が続く間の再判定（stay_regency）は交代に数えない
+      markHeadChange(diffs, fid, record.incident_id);
     } else if (action === 'extinct') {
       extinctFids.push(fid);
     }
@@ -705,6 +714,11 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
     for (const pid of sortedKeys(state.persons)) {
       if (state.persons[pid].subverted_by === fid) ctx.set(diffs, 'persons', pid, 'subverted_by', null);
     }
+    // 断絶した勢力の従属関係は、どちら側でも解く
+    ctx.set(diffs, 'factions', fid, 'overlord', null);
+    for (const other of sortedKeys(state.factions)) {
+      if (state.factions[other].overlord === fid) ctx.set(diffs, 'factions', other, 'overlord', null);
+    }
   }
 
   repertoire.reconcileInfiltrations(ctx);
@@ -739,7 +753,7 @@ function transferControl(ctx: Context, cid: string, cause: string | null | undef
 // ---------------------------------------------------------------- Stage 5
 
 /**
- * 5a 同盟 → 5b 離反 → 5c 調略 → 5d 浸透 → 5e 侵攻の順に解決する。
+ * 5a 同盟 → 5b 従属勢力の自立・離反 → 5c 調略 → 5d 浸透 → 5e 侵攻の順に解決する。
  * read: intents（全種別の混在リスト）, 現在の状態
  * write: relations, persons.*, factions.*, lineage.memberships, infiltrations, regions.*,
  * campaigns.*
@@ -750,16 +764,20 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
   const defections: DefectionIntent[] = [];
   const intrigues: IntrigueIntent[] = [];
   const infiltrations: InfiltrationIntent[] = [];
+  const independences: VassalIndependenceIntent[] = [];
   for (const intent of intents) {
     switch (intent.kind) {
       case 'alliance': alliances.push(intent); break;
       case 'defection': defections.push(intent); break;
       case 'intrigue': intrigues.push(intent); break;
       case 'infiltration': infiltrations.push(intent); break;
+      case 'vassal_independence': independences.push(intent); break;
       default: invasions.push(intent);
     }
   }
   repertoire.resolveAlliances(ctx, alliances, invasions, intrigues);
+  // 本拠の決まっている従属勢力が先。家臣の独立先は残りから選び直される
+  repertoire.resolveVassalIndependence(ctx, independences);
   repertoire.resolveDefections(ctx, defections);
   repertoire.resolveIntrigues(ctx, intrigues);
   repertoire.resolveInfiltrations(ctx, infiltrations);

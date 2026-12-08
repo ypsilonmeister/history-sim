@@ -1,7 +1,7 @@
 {
   "meta": {
     "artificial": true,
-    "provisional_note": "E2 統合確認用の仮値。資源・兵力・能力値は史実の推定値ではない。data/pilot/initial_state.json との差異: 今川の当主を義元（後継 氏真）とした（pilot は家督譲渡後の氏真が当主、義元は de_facto_leader）。地域は駿河・三河・尾張・美濃の4つに簡略化し、能力値は桶狭間の条件が起きるよう独自に置いた。"
+    "provisional_note": "E2 統合確認用の仮値。資源・兵力・能力値は史実の推定値ではない。data/pilot/initial_state.json との差異: 今川の当主を義元（後継 氏真）とした（pilot は家督譲渡後の氏真が当主、義元は de_facto_leader）。地域は駿河・三河・尾張・美濃の4つに簡略化し、能力値は桶狭間の条件が起きるよう独自に置いた（松平元康は pilot の値にそろえた）。地域は後に三河を西三河（mikawa、変更なし）と東三河（east_mikawa）に分けた。東三河は今川の駿河から人口・石高・物資を切り出したもので（今川の合計は不変、初期兵力は150増）、西三河側を割ると桶狭間の出兵条件が崩れるためこの切り方にした。"
   },
   "period": {
     "start": [
@@ -47,6 +47,8 @@
       "heir_status": "unknown",
       "heirs": [],
       "house": "matsudaira-house",
+      "overlord": "imagawa",
+      "home_region": "mikawa",
       "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0
@@ -137,12 +139,12 @@
       "role": "head",
       "active_campaign_id": null,
       "stats": {
-        "ambition": 60,
-        "leadership": 70,
-        "valor": 70,
-        "intellect": 75,
-        "politics": 50,
-        "loyalty": 70
+        "ambition": 80,
+        "leadership": 85,
+        "valor": 72,
+        "intellect": 88,
+        "politics": 90,
+        "loyalty": 85
       },
       "birth_month": 18517
     },
@@ -186,15 +188,32 @@
       "occupying_campaign_id": null,
       "occupation_months": 0,
       "neighbors": [
+        "east_mikawa"
+      ],
+      "terrain": "plain",
+      "population": 6000,
+      "kokudaka": 2000,
+      "devastation": 0,
+      "garrison": 300,
+      "mobilizable_troops": 200,
+      "supply_stock": 130
+    },
+    "east_mikawa": {
+      "controller": "imagawa",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "suruga",
         "mikawa"
       ],
       "terrain": "plain",
-      "population": 9000,
-      "kokudaka": 3000,
+      "population": 3000,
+      "kokudaka": 1000,
       "devastation": 0,
-      "garrison": 450,
-      "mobilizable_troops": 200,
-      "supply_stock": 200
+      "garrison": 150,
+      "mobilizable_troops": 150,
+      "supply_stock": 70
     },
     "mikawa": {
       "controller": "imagawa",
@@ -202,7 +221,7 @@
       "occupying_campaign_id": null,
       "occupation_months": 0,
       "neighbors": [
-        "suruga",
+        "east_mikawa",
         "owari"
       ],
       "terrain": "plain",
