@@ -298,13 +298,53 @@ describe('自立後の外交の待機', () => {
       engine.ctx.month_index = month;
       repertoire.resolveAlliances(engine.ctx, [{
         kind: 'alliance', proposer_id: 'w', deciding_head_id: 'head_w', target_id: 'v', priority_score: 100,
-      }], [], []);
+      }], new Set());
       return [engine.chronicle[0], engine.rngCounters] as const;
     };
     const [early, counters] = respond(SINCE + 5);
     expect(early).toMatchObject({ kind: 'alliance_rejected', outcome: { reason: 'settling', accept_score: null } });
     expect(counters).toStrictEqual({});
     expect(respond(SINCE + 6)[0].kind).toBe('alliance_formed');
+  });
+
+  it.each([
+    ['打診された側', 'w', 'v'],
+    ['打診した側', 'v', 'w'],
+  ])('自立が成立した月は、%sでも settling で断る', (_name, proposer, target) => {
+    const state = vassalWorld();
+    state.factions.w = faction('head_w');
+    state.persons.head_w = person('w');
+    state.regions.rw = region('w', []);
+    const engine = new IncidentEngine(state, { config: new IncidentConfig({ ALLIANCE_ACCEPT_THRESHOLD: -1000 }) });
+    engine.ctx.month_index = START;
+    engine.ctx.set(null, 'factions', 'lord', 'head_changed_month', START);
+    processes.resolveConflictsAndLaunch(engine.ctx, [
+      { kind: 'alliance', proposer_id: proposer, deciding_head_id: `head_${proposer}`, target_id: target,
+        priority_score: 100 },
+      { kind: 'vassal_independence', faction_id: 'v', overlord_id: 'lord', deciding_head_id: 'head_v',
+        priority_score: 80 },
+    ]);
+    expect(engine.chronicle.map((i) => [i.kind, i.outcome.reason ?? null]))
+      .toStrictEqual([['vassal_independence', null], ['alliance_rejected', 'settling']]);
+  });
+
+  it('自立する本拠を狙う出兵は、同じ月の宗主との同盟を妨げたままにする', () => {
+    const state = vassalWorld();
+    state.factions.w = faction('head_w');
+    state.persons.head_w = person('w');
+    state.regions.rw = region('w', ['home']);
+    const engine = new IncidentEngine(state, { config: new IncidentConfig({ ALLIANCE_ACCEPT_THRESHOLD: -1000 }) });
+    engine.ctx.month_index = START;
+    engine.ctx.set(null, 'factions', 'lord', 'head_changed_month', START);
+    processes.resolveConflictsAndLaunch(engine.ctx, [
+      { kind: 'alliance', proposer_id: 'w', deciding_head_id: 'head_w', target_id: 'lord', priority_score: 100 },
+      { kind: 'vassal_independence', faction_id: 'v', overlord_id: 'lord', deciding_head_id: 'head_v',
+        priority_score: 80 },
+      { attacker_id: 'w', deciding_head_id: 'head_w', commander_id: 'head_w', target_region: 'home',
+        origin_region: 'rw', troops_requested: 0, supply_requested: 0, priority_score: 1 },
+    ]);
+    expect(engine.chronicle.find((i) => i.kind === 'alliance_rejected')?.outcome.reason)
+      .toBe('conflicting_hostile_action');
   });
 
   it('家臣の独立でできた勢力は待機しない', () => {

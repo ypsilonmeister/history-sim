@@ -457,18 +457,35 @@ function planVassalIndependence(state: State, cfg: ConfigValues, fid: string, mo
   };
 }
 
-// ---------------------------------------------------------------- Stage 5a: 同盟
+// ---------------------------------------------------------------- Stage 5b: 同盟
+
+/** 順序を無視した 2 者の組（Python の frozenset） */
+const setKey = (x: string | null, y: string | null) =>
+  JSON.stringify([...new Set([x, y])].map((v) => JSON.stringify(v)).sort(compareStr));
+
+/** 同月の敵対行動の組。支配・所属が変わる前（Stage 5 の冒頭）に集める。 */
+export function hostilePairs(state: State, invasions: InvasionIntent[], intrigues: IntrigueIntent[]): Set<string> {
+  const aggression = new Set<string>();
+  for (const i of invasions) {
+    const r = req(state.regions, i.target_region);
+    for (const f of [r.controller, r.occupier]) aggression.add(setKey(i.attacker_id, f));
+  }
+  for (const i of intrigues) {
+    const holder = i.target_kind === 'person'
+      ? req(req(state.persons, i.target_id), 'faction')
+      : req(req(state.regions, i.target_id), 'controller');
+    aggression.add(setKey(i.actor_id, holder));
+  }
+  return aggression;
+}
 
 /**
  * read: intents, factions, persons, regions, campaigns, relations
  * write: relations, campaigns（撤収）, infiltrations（中断）
  */
-export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent[], invasions: InvasionIntent[],
-  intrigues: IntrigueIntent[]): void {
+export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent[],
+  aggression: ReadonlySet<string>): void {
   const { state, config: cfg } = ctx;
-  // 順序を無視した 2 者の組（Python の frozenset）
-  const setKey = (x: string | null, y: string | null) =>
-    JSON.stringify([...new Set([x, y])].map((v) => JSON.stringify(v)).sort(compareStr));
   type Entry = { pair: [string, string]; list: AllianceProposalIntent[] };
   const pairs = new Map<string, Entry>();
   const stale = new Map<string, Entry>();
@@ -490,19 +507,6 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
     }
   }
 
-  // 同月の敵対行動。この段階では支配・所属はまだ変わっていない
-  const aggression = new Set<string>();
-  for (const i of invasions) {
-    const r = req(state.regions, i.target_region);
-    for (const f of [r.controller, r.occupier]) aggression.add(setKey(i.attacker_id, f));
-  }
-  for (const i of intrigues) {
-    const holder = i.target_kind === 'person'
-      ? req(req(state.persons, i.target_id), 'faction')
-      : req(req(state.regions, i.target_id), 'controller');
-    aggression.add(setKey(i.actor_id, holder));
-  }
-
   const rank = ({ pair, list }: Entry) => [-Math.max(...list.map((p) => p.priority_score)), ...pair];
   for (const [key, { pair, list }] of [...pairs].sort((x, y) => compareTuple(rank(x[1]), rank(y[1])))) {
     const [a, b] = pair;
@@ -520,7 +524,7 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
       reason = 'target_incapacitated';
     } else if (lapsed.has(key)) {
       reason = 'proposer_incapacitated';
-    } else if (acceptors.some((fid) => isSettling(state, cfg, fid, ctx.month_index))) {
+    } else if (pair.some((fid) => isSettling(state, cfg, fid, ctx.month_index))) {
       reason = 'settling';
     } else {
       score = Math.min(...acceptors.map((fid) => allianceScore(state, cfg, fid, fid === a ? b : a)));
@@ -542,7 +546,7 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
   }
 }
 
-// ---------------------------------------------------------------- Stage 5b: 従属勢力の自立と離反
+// ---------------------------------------------------------------- Stage 5a・5c: 従属勢力の自立と離反
 
 /** 隣接する占領されていない自領（ID順で最初）へ兵を退かせ、いなくなる分は離散させる。 */
 function withdrawFrom(ctx: Context, diffs: StateDiff[], rid: string, owner: string, kept: number): void {
@@ -744,7 +748,7 @@ function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: str
   setPairRelation(ctx, diffs, newFid, origin, 'hostile');
 }
 
-// ---------------------------------------------------------------- Stage 5c: 調略
+// ---------------------------------------------------------------- Stage 5d: 調略
 
 /**
  * read: intents, factions, persons, regions, relations, infiltrations
@@ -822,7 +826,7 @@ export function resolveIntrigues(ctx: Context, intents: IntrigueIntent[]): void 
   }
 }
 
-// ---------------------------------------------------------------- Stage 5d: 浸透
+// ---------------------------------------------------------------- Stage 5e: 浸透
 
 /**
  * 既存の浸透の進捗 → 完了による支配移譲 → 新規開始。

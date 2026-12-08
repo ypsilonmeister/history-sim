@@ -753,7 +753,7 @@ function transferControl(ctx: Context, cid: string, cause: string | null | undef
 // ---------------------------------------------------------------- Stage 5
 
 /**
- * 5a 同盟 → 5b 従属勢力の自立・離反 → 5c 調略 → 5d 浸透 → 5e 侵攻の順に解決する。
+ * 5a 従属勢力の自立 → 5b 同盟 → 5c 離反 → 5d 調略 → 5e 浸透 → 5f 侵攻の順に解決する。
  * read: intents（全種別の混在リスト）, 現在の状態
  * write: relations, persons.*, factions.*, lineage.memberships, infiltrations, regions.*,
  * campaigns.*
@@ -775,9 +775,11 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
       default: invasions.push(intent);
     }
   }
-  repertoire.resolveAlliances(ctx, alliances, invasions, intrigues);
-  // 本拠の決まっている従属勢力が先。家臣の独立先は残りから選び直される
+  const aggression = repertoire.hostilePairs(ctx.state, invasions, intrigues);
+  // 自立が同盟より先なのは、当月に自立した勢力にも外交の待機を効かせるため。
+  // 家臣の離反より先なので、家臣の独立先は本拠を除いた残りから選び直される
   repertoire.resolveVassalIndependence(ctx, independences);
+  repertoire.resolveAlliances(ctx, alliances, aggression);
   repertoire.resolveDefections(ctx, defections);
   repertoire.resolveIntrigues(ctx, intrigues);
   repertoire.resolveInfiltrations(ctx, infiltrations);

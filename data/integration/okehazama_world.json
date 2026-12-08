@@ -1,7 +1,7 @@
 {
   "meta": {
     "artificial": true,
-    "provisional_note": "E2 統合確認用の仮値。資源・兵力・能力値は史実の推定値ではない。data/pilot/initial_state.json との差異: 今川の当主を義元（後継 氏真）とした（pilot は家督譲渡後の氏真が当主、義元は de_facto_leader）。地域は駿河・三河・尾張・美濃の4つに簡略化し、能力値は桶狭間の条件が起きるよう独自に置いた（松平元康は pilot の値にそろえた）。地域は後に三河を西三河（mikawa、変更なし）と東三河（east_mikawa）に分けた。東三河は今川の駿河から人口・石高・物資を切り出したもので（今川の合計は不変、初期兵力は150増）、西三河側を割ると桶狭間の出兵条件が崩れるためこの切り方にした。"
+    "provisional_note": "E2 統合確認用の仮値。資源・兵力・能力値は史実の推定値ではない。data/pilot/initial_state.json との差異: 今川の当主を義元（後継 氏真）とした（pilot は家督譲渡後の氏真が当主、義元は de_facto_leader）。地域は駿河・三河・尾張・美濃の4つに簡略化し、能力値は桶狭間の条件が起きるよう独自に置いた（松平元康は pilot の値にそろえた）。地域は後に三河を西三河（mikawa、変更なし）と東三河（east_mikawa）に分けた。東三河は今川の駿河の3分の1を切り出したもので、人口・石高・守備隊・出撃可能兵・物資を同じ比で分けた（端数は四捨五入、今川の合計はどれも不変）。旧三河ではなく駿河から切り出すのは仮の選択で、旧三河を二等分すると振幅0で桶狭間が起きない。"
   },
   "period": {
     "start": [
@@ -195,8 +195,8 @@
       "kokudaka": 2000,
       "devastation": 0,
       "garrison": 300,
-      "mobilizable_troops": 200,
-      "supply_stock": 130
+      "mobilizable_troops": 133,
+      "supply_stock": 133
     },
     "east_mikawa": {
       "controller": "imagawa",
@@ -212,8 +212,8 @@
       "kokudaka": 1000,
       "devastation": 0,
       "garrison": 150,
-      "mobilizable_troops": 150,
-      "supply_stock": 70
+      "mobilizable_troops": 67,
+      "supply_stock": 67
     },
     "mikawa": {
       "controller": "imagawa",
