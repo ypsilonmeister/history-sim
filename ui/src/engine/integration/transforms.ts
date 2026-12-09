@@ -168,6 +168,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [lineage.unions ?? [], ['from', 'to']],
     [Object.values(out.factions), ['extinct_month', 'head_changed_month', 'independent_since_month']],
     [Object.values(out.campaigns), ['launch_month']],
+    [Object.values(out.infiltrations || {}), ['start_month']],
     [Object.values<Rec>(out.factions).flatMap((f) => f.stub?.schedule ?? []), ['month_index']],
   ];
   for (const [records, keys] of targets) {
@@ -185,7 +186,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
 
 const MONTH_KEYS = [
   'month_index', 'birth_month', 'died_month', 'extinct_month', 'launch_month', 'head_changed_month',
-  'independent_since_month', 'from', 'to',
+  'independent_since_month', 'start_month', 'from', 'to',
 ];
 
 /** 年号シフト世界の出力（年代記・状態）の絶対月を元へ戻す。 */
@@ -207,7 +208,7 @@ export function restoreMonths<T>(value: T, yearOffset = 100): T {
       return out;
     }
     if (typeof v === 'string') {
-      return v.replace(/(?<![\p{L}\p{N}_])(inc|cmp)-(\d+)-/gu, (_, p, n) => `${p}-${Number(n) + offset}-`);
+      return v.replace(/(?<![\p{L}\p{N}_])(inc|cmp|inf)-(\d+)-/gu, (_, p, n) => `${p}-${Number(n) + offset}-`);
     }
     return v;
   };

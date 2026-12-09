@@ -1,12 +1,12 @@
 /** 4軸ゲートの実測レポート（DESIGN.md §11-3）。npm run gates -- [引数] */
 import { parseArgs } from 'node:util';
 import { deathTables } from '../src/engine/integration/deaths.ts';
-import { evaluateFourAxes, parseNamingEvalCases, type GateReport } from '../src/engine/integration/gates.ts';
+import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases, type GateReport } from '../src/engine/integration/gates.ts';
 import { pyRepr } from '../src/engine/integration/pyformat.ts';
 import { validateReference } from '../src/engine/integration/referenceFacts.ts';
 import { parseTraceTargets, type TraceReport } from '../src/engine/integration/trace.ts';
 import { compareStr } from '../src/engine/incident/pycompat.ts';
-import { buildRegistry } from '../src/engine/naming/index.ts';
+import { buildRegistry, mergePatternData } from '../src/engine/naming/index.ts';
 import {
   block, DEFAULT_EVAL_CASES, DEFAULT_PATTERNS, DEFAULT_REFERENCE, DEFAULT_TRACE_TARGETS, DEFAULT_WORLD, emit, float,
   inputHashes, intList, readJson, table, userPath,
@@ -95,6 +95,7 @@ export function main(argv: string[]): void {
       world: { type: 'string' }, reference: { type: 'string' }, patterns: { type: 'string' },
       'eval-cases': { type: 'string' }, 'trace-targets': { type: 'string' }, seeds: { type: 'string', default: '0:20' },
       amplitudes: { type: 'string', default: '0,10,20,40,80' }, deaths: { type: 'boolean', default: false },
+      'extra-patterns': { type: 'string' }, 'extra-eval-cases': { type: 'string' },
       'out-json': { type: 'string' }, 'out-md': { type: 'string' },
     },
   });
@@ -106,18 +107,26 @@ export function main(argv: string[]): void {
     eval_cases: path(values['eval-cases'], DEFAULT_EVAL_CASES),
     trace_targets: path(values['trace-targets'], DEFAULT_TRACE_TARGETS),
   };
+  // 追加ファイルは指定したときだけ読み、ハッシュを記録する
+  const extra: Record<string, string> = {};
+  if (values['extra-patterns']) extra.extra_patterns = userPath(values['extra-patterns']);
+  if (values['extra-eval-cases']) extra.extra_eval_cases = userPath(values['extra-eval-cases']);
   const reference = validateReference(readJson(paths.reference));
+  let patterns = readJson(paths.patterns);
+  if (extra.extra_patterns) patterns = mergePatternData(patterns, readJson(extra.extra_patterns));
+  let cases = readJson(paths.eval_cases);
+  if (extra.extra_eval_cases) cases = mergeEvalCases(cases, readJson(extra.extra_eval_cases));
   let deaths: ReturnType<typeof deathTables> | undefined;
   const report: Report = {
     ...evaluateFourAxes(readJson(paths.world), reference, {
-      registry: buildRegistry(readJson(paths.patterns)),
-      classificationCases: parseNamingEvalCases(readJson(paths.eval_cases)),
+      registry: buildRegistry(patterns),
+      classificationCases: parseNamingEvalCases(cases),
       seeds: intList(values.seeds!),
       amplitudes: intList(values.amplitudes!),
       traceTargets: parseTraceTargets(readJson(paths.trace_targets)),
       onRuns: values.deaths ? (runs) => { deaths = deathTables(runs, reference); } : undefined,
     }),
-    inputs_sha256: inputHashes(paths),
+    inputs_sha256: inputHashes({ ...paths, ...extra }),
   };
   if (deaths) report.death_tables = deaths;
   emit(report, markdown(report), values['out-json'], values['out-md']);

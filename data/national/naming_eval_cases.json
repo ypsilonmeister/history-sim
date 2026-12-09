@@ -1,0 +1,637 @@
+{
+  "cases": [
+    {
+      "id": "kawanakajima-positive",
+      "category": "positive",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18741,
+          "campaign_id": "cmp-k",
+          "region_id": "shinano_north",
+          "roles": {
+            "attacker": "uesugi",
+            "defender": "takeda",
+            "attacker_commander": "uesugi-kenshin"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "stalemate"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "shinano_north": {
+            "neighbors": [
+              "echigo"
+            ]
+          },
+          "echigo": {
+            "neighbors": [
+              "shinano_north"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18741": {
+              "persons": {
+                "takeda-harunobu": {
+                  "alive": true
+                },
+                "uesugi-kenshin": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "uesugi",
+                    "takeda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-kawanakajima4",
+          "primary_incident_id": "k1",
+          "status": "exact",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "kawanakajima-other-attacker",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18741,
+          "campaign_id": "cmp-k",
+          "region_id": "shinano_north",
+          "roles": {
+            "attacker": "hojo",
+            "defender": "takeda",
+            "attacker_commander": "hojo-ujimasa"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "stalemate"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "shinano_north": {
+            "neighbors": [
+              "echigo"
+            ]
+          },
+          "echigo": {
+            "neighbors": [
+              "shinano_north"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18741": {
+              "persons": {
+                "takeda-harunobu": {
+                  "alive": true
+                },
+                "uesugi-kenshin": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "uesugi",
+                    "takeda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-kawanakajima4",
+          "primary_incident_id": "k1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "kawanakajima-other-defender",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18741,
+          "campaign_id": "cmp-k",
+          "region_id": "shinano_north",
+          "roles": {
+            "attacker": "uesugi",
+            "defender": "hojo",
+            "attacker_commander": "uesugi-kenshin"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "stalemate"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "shinano_north": {
+            "neighbors": [
+              "echigo"
+            ]
+          },
+          "echigo": {
+            "neighbors": [
+              "shinano_north"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18741": {
+              "persons": {
+                "takeda-harunobu": {
+                  "alive": true
+                },
+                "uesugi-kenshin": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "uesugi",
+                    "takeda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-kawanakajima4",
+          "primary_incident_id": "k1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "kawanakajima-1562",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18753,
+          "campaign_id": "cmp-k",
+          "region_id": "shinano_north",
+          "roles": {
+            "attacker": "uesugi",
+            "defender": "takeda",
+            "attacker_commander": "uesugi-kenshin"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "stalemate"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "shinano_north": {
+            "neighbors": [
+              "echigo"
+            ]
+          },
+          "echigo": {
+            "neighbors": [
+              "shinano_north"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18753": {
+              "persons": {
+                "takeda-harunobu": {
+                  "alive": true
+                },
+                "uesugi-kenshin": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "uesugi",
+                    "takeda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-kawanakajima4",
+          "primary_incident_id": "k1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "kawanakajima-may",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18737,
+          "campaign_id": "cmp-k",
+          "region_id": "shinano_north",
+          "roles": {
+            "attacker": "uesugi",
+            "defender": "takeda",
+            "attacker_commander": "uesugi-kenshin"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "stalemate"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "shinano_north": {
+            "neighbors": [
+              "echigo"
+            ]
+          },
+          "echigo": {
+            "neighbors": [
+              "shinano_north"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18737": {
+              "persons": {
+                "takeda-harunobu": {
+                  "alive": true
+                },
+                "uesugi-kenshin": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "uesugi",
+                    "takeda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-kawanakajima4",
+          "primary_incident_id": "k1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "kawanakajima-in-echigo",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18741,
+          "campaign_id": "cmp-k",
+          "region_id": "echigo",
+          "roles": {
+            "attacker": "uesugi",
+            "defender": "takeda",
+            "attacker_commander": "uesugi-kenshin"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "stalemate"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "shinano_north": {
+            "neighbors": [
+              "echigo"
+            ]
+          },
+          "echigo": {
+            "neighbors": [
+              "shinano_north"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18741": {
+              "persons": {
+                "takeda-harunobu": {
+                  "alive": true
+                },
+                "uesugi-kenshin": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "uesugi",
+                    "takeda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-kawanakajima4",
+          "primary_incident_id": "k1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "kawanakajima-kakizaki",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18741,
+          "campaign_id": "cmp-k",
+          "region_id": "shinano_north",
+          "roles": {
+            "attacker": "uesugi",
+            "defender": "takeda",
+            "attacker_commander": "uesugi-kakizaki-kageie"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "stalemate"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "shinano_north": {
+            "neighbors": [
+              "echigo"
+            ]
+          },
+          "echigo": {
+            "neighbors": [
+              "shinano_north"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18741": {
+              "persons": {
+                "takeda-harunobu": {
+                  "alive": true
+                },
+                "uesugi-kenshin": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "uesugi",
+                    "takeda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-kawanakajima4",
+          "primary_incident_id": "k1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "kawanakajima-no-defender",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18741,
+          "campaign_id": "cmp-k",
+          "region_id": "shinano_north",
+          "roles": {
+            "attacker": "uesugi",
+            "attacker_commander": "uesugi-kenshin"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "stalemate"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "shinano_north": {
+            "neighbors": [
+              "echigo"
+            ]
+          },
+          "echigo": {
+            "neighbors": [
+              "shinano_north"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18741": {
+              "persons": {
+                "takeda-harunobu": {
+                  "alive": true
+                },
+                "uesugi-kenshin": {
+                  "alive": true
+                }
+              },
+              "relations": [
+                {
+                  "between": [
+                    "uesugi",
+                    "takeda"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-kawanakajima4",
+          "primary_incident_id": "k1",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    },
+    {
+      "id": "kawanakajima-no-pre-state",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18741,
+          "campaign_id": "cmp-k",
+          "region_id": "shinano_north",
+          "roles": {
+            "attacker": "uesugi",
+            "defender": "takeda",
+            "attacker_commander": "uesugi-kenshin"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "stalemate"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "shinano_north": {
+            "neighbors": [
+              "echigo"
+            ]
+          },
+          "echigo": {
+            "neighbors": [
+              "shinano_north"
+            ]
+          }
+        },
+        "observation": {
+          "observed_through_month": 18756,
+          "death_records_complete": true
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1561-kawanakajima4",
+          "primary_incident_id": "k1",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    }
+  ]
+}

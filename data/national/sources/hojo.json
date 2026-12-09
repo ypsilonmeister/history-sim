@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "comment": "仮勢力 北条の出典サイドカー"
+  },
+  "sources": [
+    {
+      "id": "S04",
+      "url": "https://scmh.jp/special_exhibition/20240427.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W03",
+      "url": "https://ja.wikipedia.org/wiki/北条氏政",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W04",
+      "url": "https://ja.wikipedia.org/wiki/北条氏康",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W09",
+      "url": "https://ja.wikipedia.org/wiki/甲相駿三国同盟",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    }
+  ],
+  "records": [
+    {
+      "id": "hojo-ujimasa",
+      "kind": "person",
+      "claim_id": "H-P01",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "生年と1559年12月の家督相続を Wikipedia で確認",
+      "source_ids": [
+        "W03"
+      ],
+      "verdict": "not_reviewed_here",
+      "month_assumed": true,
+      "life_history": {
+        "birth_year": 1538,
+        "death_year": 1590
+      },
+      "alternatives": [
+        {
+          "field": "birth_year",
+          "value": 1539,
+          "source_ids": [
+            "W03"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hojo-ujimasa",
+      "kind": "stats",
+      "claim_id": "H-P01",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値はモデルの固定値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "hojo-ujiyasu",
+      "kind": "person",
+      "claim_id": "H-P02",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "生没年を Wikipedia で確認",
+      "source_ids": [
+        "W04"
+      ],
+      "verdict": "not_reviewed_here",
+      "month_assumed": true,
+      "life_history": {
+        "birth_year": 1515,
+        "death_year": 1571
+      }
+    },
+    {
+      "id": "hojo-ujiyasu",
+      "kind": "stats",
+      "claim_id": "H-P02",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値はモデルの固定値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "hojo",
+      "kind": "faction",
+      "claim_id": "H-F01",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "仮勢力。Issue の文面に無い追加で、関東出兵の目標と三国同盟の相手として置く。予定は空",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "kozuke",
+      "kind": "region",
+      "claim_id": "H-R01",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "1560年の北条方の上野をまとめた仮ノード。人口・石高・兵・兵糧・地形・隣接はモデルの仮値（新規6地域で同じ資源）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "sagami",
+      "kind": "region",
+      "claim_id": "H-R02",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "仮勢力の配置。人口・石高・兵・兵糧・地形・隣接はモデルの仮値（新規6地域で同じ資源）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "imagawa-hojo",
+      "kind": "relation",
+      "claim_id": "H-D01",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "甲相駿三国同盟（1554年）",
+      "source_ids": [
+        "S04",
+        "W09"
+      ],
+      "verdict": "not_reviewed_here"
+    }
+  ]
+}

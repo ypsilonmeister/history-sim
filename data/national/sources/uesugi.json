@@ -1,0 +1,173 @@
+{
+  "meta": {
+    "comment": "仮勢力 上杉の出典サイドカー"
+  },
+  "sources": [
+    {
+      "id": "N01",
+      "url": "https://kawanakajima.nagano.jp/timeline",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "N02",
+      "url": "https://adeac.jp/chiba-city/texthtml/d100010/mp000010-100010/ht003050",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W01",
+      "url": "https://ja.wikipedia.org/wiki/小田原城の戦い_(1560年)",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W02",
+      "url": "https://ja.wikipedia.org/wiki/上杉謙信",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W05",
+      "url": "https://ja.wikipedia.org/wiki/柿崎景家",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    }
+  ],
+  "records": [
+    {
+      "id": "uesugi-kenshin",
+      "kind": "person",
+      "claim_id": "U-P01",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "生年（1530年1月）と没年を Wikipedia で確認",
+      "source_ids": [
+        "W02"
+      ],
+      "verdict": "not_reviewed_here",
+      "month_assumed": false,
+      "life_history": {
+        "birth_year": 1530,
+        "death_year": 1578
+      }
+    },
+    {
+      "id": "uesugi-kenshin",
+      "kind": "stats",
+      "claim_id": "U-P01",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値はモデルの固定値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "uesugi-kakizaki-kageie",
+      "kind": "person",
+      "claim_id": "U-P02",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "景虎の家臣、1561年の出陣を Wikipedia で確認。生年は書かない",
+      "source_ids": [
+        "W05"
+      ],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "uesugi-kakizaki-kageie",
+      "kind": "stats",
+      "claim_id": "U-P02",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値はモデルの固定値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "uesugi",
+      "kind": "faction",
+      "claim_id": "U-F01",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "仮勢力（DESIGN.md §11-18）。1560年の景虎に後継は置かない",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "uesugi-1560-etsuzan",
+      "kind": "schedule",
+      "claim_id": "U-S01",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "永禄3年8月の越山。春日山を出て上野の厩橋城に入る。",
+      "source_ids": [
+        "N02",
+        "W01"
+      ],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "uesugi-1560-etsuzan-withdraw",
+      "kind": "schedule",
+      "claim_id": "U-S02",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "モデル上の撤収月。史実の帰国は1561年6月で、エンジンは長期の滞陣を表せない。",
+      "source_ids": [
+        "N02"
+      ],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "uesugi-1561-kawanakajima",
+      "kind": "schedule",
+      "claim_id": "U-S03",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "永禄4年8月14日に春日山城を発つ（川中島へ出陣）。",
+      "source_ids": [
+        "N01"
+      ],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "uesugi-1561-kawanakajima-withdraw",
+      "kind": "schedule",
+      "claim_id": "U-S04",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "モデル上の撤収月。史実の帰陣日は軍記系で未確認。",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "echigo",
+      "kind": "region",
+      "claim_id": "U-R01",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "仮勢力の配置。人口・石高・兵・兵糧・地形・隣接はモデルの仮値（新規6地域で同じ資源）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "uesugi-hojo",
+      "kind": "relation",
+      "claim_id": "U-D01",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1560年8月からの越山で交戦。1560年5月時点の状態は未確定",
+      "source_ids": [
+        "N02",
+        "W01"
+      ],
+      "verdict": "not_reviewed_here"
+    }
+  ]
+}

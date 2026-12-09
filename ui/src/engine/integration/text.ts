@@ -2,8 +2,13 @@
 import type { Incident, Intervention, State, StateDiff } from '../incident/index.ts';
 import { WORLD } from './world.ts';
 
-const REGIONS: Record<string, string> = { suruga: '駿河', mikawa: '三河', owari: '尾張', mino: '美濃' };
-const FACTION_NAMES: Record<string, string> = { oda: '織田', imagawa: '今川', saito: '斎藤', matsudaira: '松平' };
+const REGIONS: Record<string, string> = {
+  suruga: '駿河', mikawa: '三河', owari: '尾張', mino: '美濃',
+  kai: '甲斐', shinano_south: '南信濃', shinano_north: '北信濃', echigo: '越後', kozuke: '上野', sagami: '相模',
+};
+const FACTION_NAMES: Record<string, string> = {
+  oda: '織田', imagawa: '今川', saito: '斎藤', matsudaira: '松平', takeda: '武田',
+};
 
 export const regionLabel = (id: string | null | undefined) => (id ? REGIONS[id] ?? id : '所在不明');
 

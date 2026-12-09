@@ -1,0 +1,388 @@
+{
+  "meta": {
+    "provisional": true,
+    "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施。一部の地域支配は時期の境界が未確定のため採点対象外。 全国版の追加項目は長野市の川中島年表・公的機関の人物解説と Wikipedia で、原史料の直接照合は未実施（sources/）。",
+    "unverified_items": [
+      "三河の支配が今川から松平へ移る時期は未確定（期末状態の採点対象外）",
+      "美濃の期末帰属は未確定（期末状態の採点対象外）",
+      "uesugi_attacked_takeda_at_kawanakajima は仮勢力の予定に依存する（自然発生の証拠ではない）",
+      "川中島周辺（shinano_north）は係争地で、支配は採点対象外"
+    ]
+  },
+  "reference_facts": [
+    {
+      "id": "imagawa_invaded_owari_in_window",
+      "check_type": "battle",
+      "params": {
+        "window": [
+          18724,
+          18726
+        ],
+        "attacker": "imagawa",
+        "defender": "oda",
+        "region": "owari"
+      }
+    },
+    {
+      "id": "oda_won_owari_battle",
+      "check_type": "battle_outcome",
+      "ref": "imagawa_invaded_owari_in_window",
+      "params": {
+        "equals": "defender_victory"
+      }
+    },
+    {
+      "id": "yoshimoto_died_in_owari_battle",
+      "check_type": "death_from_battle",
+      "ref": "oda_won_owari_battle",
+      "params": {
+        "person": "imagawa-yoshimoto",
+        "reasons": [
+          "battle",
+          "wipeout"
+        ]
+      }
+    },
+    {
+      "id": "ujizane_succeeded_imagawa",
+      "check_type": "succession_after_death",
+      "ref": "yoshimoto_died_in_owari_battle",
+      "params": {
+        "faction": "imagawa",
+        "successor": "imagawa-ujizane"
+      }
+    },
+    {
+      "id": "uesugi_attacked_takeda_at_kawanakajima",
+      "check_type": "battle",
+      "params": {
+        "window": [
+          18740,
+          18742
+        ],
+        "attacker": "uesugi",
+        "defender": "takeda",
+        "region": "shinano_north"
+      }
+    }
+  ],
+  "historical_series": [
+    {
+      "id": "owari_held_by_oda",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "owari",
+        "controller": "oda"
+      },
+      "scored_in_fitting": true,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "suruga_held_by_imagawa",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "suruga",
+        "controller": "imagawa"
+      },
+      "scored_in_fitting": true,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "imagawa_head_ujizane",
+      "window": [
+        18726,
+        18756
+      ],
+      "check_type": "faction_head",
+      "params": {
+        "faction": "imagawa",
+        "head": "imagawa-ujizane"
+      },
+      "scored_in_fitting": true,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "oda_head_nobunaga",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "faction_head",
+      "params": {
+        "faction": "oda",
+        "head": "oda-nobunaga"
+      },
+      "scored_in_fitting": true,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "owari_battle_1560",
+      "window": [
+        18724,
+        18726
+      ],
+      "check_type": "battle_in_region",
+      "params": {
+        "region": "owari",
+        "attacker": "imagawa"
+      },
+      "scored_in_fitting": false,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "yoshimoto_dead_after_1560",
+      "window": [
+        18726,
+        18756
+      ],
+      "check_type": "person_alive",
+      "params": {
+        "person": "imagawa-yoshimoto",
+        "alive": false
+      },
+      "scored_in_fitting": false,
+      "verified": true,
+      "source_note": "出典 S-A（国立公文書館デジタル展示）＋ S-C（暦換算照合）。原史料の直接照合は未実施"
+    },
+    {
+      "id": "mikawa_held_by_matsudaira",
+      "window": [
+        18745,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "mikawa",
+        "controller": "matsudaira"
+      },
+      "scored_in_fitting": false,
+      "verified": false,
+      "source_note": "独立の厳密な月は未確定"
+    },
+    {
+      "id": "mino_held_by_saito",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "mino",
+        "controller": "saito"
+      },
+      "scored_in_fitting": false,
+      "verified": false,
+      "source_note": "期末の帰属は未確定"
+    },
+    {
+      "id": "kai_held_by_takeda",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "kai",
+        "controller": "takeda"
+      },
+      "scored_in_fitting": true,
+      "verified": true,
+      "source_note": "山梨県埋蔵文化財センターの解説。原史料の直接照合は未実施"
+    },
+    {
+      "id": "shinano_south_held_by_takeda",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "shinano_south",
+        "controller": "takeda"
+      },
+      "scored_in_fitting": true,
+      "verified": true,
+      "source_note": "松本市・伊那市・上田市立博物館の解説。原史料の直接照合は未実施"
+    },
+    {
+      "id": "takeda_head_harunobu",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "faction_head",
+      "params": {
+        "faction": "takeda",
+        "head": "takeda-harunobu"
+      },
+      "scored_in_fitting": true,
+      "verified": true,
+      "source_note": "ジャパンサーチの人物解説。原史料の直接照合は未実施"
+    },
+    {
+      "id": "shinano_north_held_by_takeda",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "shinano_north",
+        "controller": "takeda"
+      },
+      "scored_in_fitting": false,
+      "verified": false,
+      "source_note": "係争地"
+    },
+    {
+      "id": "kawanakajima_battle_1561",
+      "window": [
+        18740,
+        18742
+      ],
+      "check_type": "battle_in_region",
+      "params": {
+        "region": "shinano_north",
+        "attacker": "uesugi"
+      },
+      "scored_in_fitting": false,
+      "verified": true,
+      "source_note": "長野市の川中島年表。予定に依存する出来事"
+    },
+    {
+      "id": "echigo_held_by_uesugi",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "echigo",
+        "controller": "uesugi"
+      },
+      "scored_in_fitting": false,
+      "verified": false,
+      "source_note": "仮勢力のモデル配置"
+    },
+    {
+      "id": "sagami_held_by_hojo",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "sagami",
+        "controller": "hojo"
+      },
+      "scored_in_fitting": false,
+      "verified": false,
+      "source_note": "仮勢力のモデル配置"
+    },
+    {
+      "id": "kozuke_held_by_hojo",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "kozuke",
+        "controller": "hojo"
+      },
+      "scored_in_fitting": false,
+      "verified": false,
+      "source_note": "仮勢力のモデル配置"
+    },
+    {
+      "id": "uesugi_head_kenshin",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "faction_head",
+      "params": {
+        "faction": "uesugi",
+        "head": "uesugi-kenshin"
+      },
+      "scored_in_fitting": false,
+      "verified": true,
+      "source_note": "Wikipedia。仮勢力の項目は採点しない（§11-18）"
+    },
+    {
+      "id": "hojo_head_ujimasa",
+      "window": [
+        18725,
+        18756
+      ],
+      "check_type": "faction_head",
+      "params": {
+        "faction": "hojo",
+        "head": "hojo-ujimasa"
+      },
+      "scored_in_fitting": false,
+      "verified": true,
+      "source_note": "Wikipedia。仮勢力の項目は採点しない（§11-18）"
+    }
+  ],
+  "final_state": {
+    "region_controllers": {
+      "owari": "oda",
+      "suruga": "imagawa",
+      "kai": "takeda",
+      "shinano_south": "takeda"
+    },
+    "faction_heads": {
+      "oda": "oda-nobunaga",
+      "imagawa": "imagawa-ujizane",
+      "takeda": "takeda-harunobu"
+    },
+    "persons_alive": {
+      "oda-nobunaga": true,
+      "imagawa-yoshimoto": false,
+      "takeda-harunobu": true
+    }
+  },
+  "counterfactual_check": {
+    "seed": 0,
+    "amplitude": 0,
+    "immediate_month": 18725,
+    "secondary_month": 18728,
+    "interventions": [
+      {
+        "month_index": 18725,
+        "kind": "set_stat",
+        "person_id": "oda-nobunaga",
+        "stat": "leadership",
+        "value": 10
+      },
+      {
+        "month_index": 18725,
+        "kind": "set_stat",
+        "person_id": "oda-nobunaga",
+        "stat": "valor",
+        "value": 10
+      },
+      {
+        "month_index": 18725,
+        "kind": "set_stat",
+        "person_id": "oda-nobunaga",
+        "stat": "intellect",
+        "value": 10
+      }
+    ]
+  }
+}

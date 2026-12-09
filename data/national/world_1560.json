@@ -1,0 +1,1206 @@
+{
+  "meta": {
+    "artificial": true,
+    "provisional_note": "全国版の第1単位（Issue #46）。資源・兵力・能力値は史実の推定値ではない。出典と確度は sources/ に置く。既存4勢力・人物・4地域は integration/okehazama_world.json と同じで、差は駿河・三河・美濃の隣接の追加と、勢力関係の追加だけ。"
+  },
+  "period": {
+    "start": [
+      1560,
+      5
+    ],
+    "end": [
+      1562,
+      12
+    ]
+  },
+  "factions": {
+    "imagawa": {
+      "exists": true,
+      "status": "active",
+      "head": "imagawa-yoshimoto",
+      "heir_status": "known",
+      "heirs": [
+        "imagawa-ujizane"
+      ],
+      "house": "imagawa-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "oda": {
+      "exists": true,
+      "status": "active",
+      "head": "oda-nobunaga",
+      "heir_status": "known",
+      "heirs": [
+        "oda-nobutada"
+      ],
+      "house": "oda-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "matsudaira": {
+      "exists": true,
+      "status": "active",
+      "head": "matsudaira-motoyasu",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "matsudaira-house",
+      "overlord": "imagawa",
+      "home_region": "mikawa",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "saito": {
+      "exists": true,
+      "status": "active",
+      "head": "saito-yoshitatsu",
+      "heir_status": "known",
+      "heirs": [
+        "saito-tatsuoki"
+      ],
+      "house": "saito-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "takeda": {
+      "exists": true,
+      "status": "active",
+      "head": "takeda-harunobu",
+      "heir_status": "known",
+      "heirs": [
+        "takeda-yoshinobu"
+      ],
+      "house": "takeda-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "uesugi": {
+      "exists": true,
+      "status": "active",
+      "head": "uesugi-kenshin",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "uesugi-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "上杉",
+      "stub": {
+        "replace_with": "uesugi",
+        "schedule": [
+          {
+            "id": "uesugi-1560-etsuzan",
+            "month_index": 18728,
+            "action": "invade",
+            "origin": "echigo",
+            "target": "kozuke",
+            "evidence_type": "official_secondary",
+            "comment": "永禄3年8月の越山。春日山を出て上野の厩橋城に入る。"
+          },
+          {
+            "id": "uesugi-1560-etsuzan-withdraw",
+            "month_index": 18729,
+            "action": "withdraw",
+            "target": "kozuke",
+            "evidence_type": "model",
+            "comment": "モデル上の撤収月。史実の帰国は1561年6月で、エンジンは長期の滞陣を表せない。"
+          },
+          {
+            "id": "uesugi-1561-kawanakajima",
+            "month_index": 18740,
+            "action": "invade",
+            "origin": "echigo",
+            "target": "shinano_north",
+            "evidence_type": "official_secondary",
+            "comment": "永禄4年8月14日に春日山城を発つ（川中島へ出陣）。"
+          },
+          {
+            "id": "uesugi-1561-kawanakajima-withdraw",
+            "month_index": 18741,
+            "action": "withdraw",
+            "target": "shinano_north",
+            "evidence_type": "model",
+            "comment": "モデル上の撤収月。史実の帰陣日は軍記系で未確認。"
+          }
+        ]
+      }
+    },
+    "hojo": {
+      "exists": true,
+      "status": "active",
+      "head": "hojo-ujimasa",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "hojo-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "北条",
+      "stub": {
+        "replace_with": "hojo",
+        "schedule": []
+      }
+    }
+  },
+  "persons": {
+    "imagawa-yoshimoto": {
+      "name": "今川義元",
+      "alive": true,
+      "faction": "imagawa",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 90,
+        "leadership": 40,
+        "valor": 30,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18234
+    },
+    "imagawa-ujizane": {
+      "name": "今川氏真",
+      "alive": true,
+      "faction": "imagawa",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 30,
+        "leadership": 30,
+        "valor": 30,
+        "intellect": 40,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18457
+    },
+    "oda-nobunaga": {
+      "name": "織田信長",
+      "alive": true,
+      "faction": "oda",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 90,
+        "leadership": 95,
+        "valor": 90,
+        "intellect": 90,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18414
+    },
+    "oda-nobutada": {
+      "name": "織田信忠",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18685
+    },
+    "matsudaira-motoyasu": {
+      "name": "松平元康",
+      "alive": true,
+      "faction": "matsudaira",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 80,
+        "leadership": 85,
+        "valor": 72,
+        "intellect": 88,
+        "politics": 90,
+        "loyalty": 85
+      },
+      "birth_month": 18517
+    },
+    "saito-yoshitatsu": {
+      "name": "斎藤義龍",
+      "health": "frail",
+      "alive": true,
+      "faction": "saito",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 65,
+        "valor": 60,
+        "intellect": 60,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18330
+    },
+    "saito-tatsuoki": {
+      "name": "斎藤龍興",
+      "alive": true,
+      "faction": "saito",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 40,
+        "leadership": 30,
+        "valor": 30,
+        "intellect": 30,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18577
+    },
+    "takeda-harunobu": {
+      "name": "武田信玄",
+      "alive": true,
+      "faction": "takeda",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 93,
+        "leadership": 96,
+        "valor": 80,
+        "intellect": 94,
+        "politics": 92,
+        "loyalty": 90
+      },
+      "birth_month": 18253
+    },
+    "takeda-yoshinobu": {
+      "name": "武田義信",
+      "alive": true,
+      "faction": "takeda",
+      "role": "heir",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 65,
+        "leadership": 64,
+        "valor": 65,
+        "intellect": 61,
+        "politics": 58,
+        "loyalty": 76
+      },
+      "birth_month": 18457
+    },
+    "takeda-nobushige": {
+      "name": "武田信繁",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 38,
+        "leadership": 86,
+        "valor": 80,
+        "intellect": 82,
+        "politics": 78,
+        "loyalty": 93
+      },
+      "birth_month": 18301
+    },
+    "takeda-nobukado": {
+      "name": "武田信廉",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 35,
+        "leadership": 66,
+        "valor": 58,
+        "intellect": 70,
+        "politics": 72,
+        "loyalty": 86
+      },
+      "birth_month": 18385
+    },
+    "ichijo-nobutatsu": {
+      "name": "一条信竜",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 48,
+        "leadership": 65,
+        "valor": 66,
+        "intellect": 63,
+        "politics": 64,
+        "loyalty": 83
+      }
+    },
+    "takeda-katsuyori": {
+      "name": "武田勝頼",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 46,
+        "leadership": 42,
+        "valor": 53,
+        "intellect": 45,
+        "politics": 38,
+        "loyalty": 77
+      },
+      "birth_month": 18553
+    },
+    "takeda-nobutoyo": {
+      "name": "武田信豊",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 42,
+        "leadership": 36,
+        "valor": 40,
+        "intellect": 44,
+        "politics": 38,
+        "loyalty": 80
+      },
+      "minor": true
+    },
+    "anayama-nobutada": {
+      "name": "穴山信君",
+      "alive": true,
+      "faction": "takeda",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 66,
+        "leadership": 61,
+        "valor": 58,
+        "intellect": 68,
+        "politics": 73,
+        "loyalty": 76
+      },
+      "birth_month": 18493
+    },
+    "oyamada-nobushige": {
+      "name": "小山田信茂",
+      "alive": true,
+      "faction": "takeda",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 57,
+        "leadership": 64,
+        "valor": 65,
+        "intellect": 67,
+        "politics": 64,
+        "loyalty": 76
+      },
+      "birth_month": 18481
+    },
+    "obu-toramasa": {
+      "name": "飯富虎昌",
+      "alive": true,
+      "faction": "takeda",
+      "role": "castellan",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 44,
+        "leadership": 86,
+        "valor": 84,
+        "intellect": 74,
+        "politics": 65,
+        "loyalty": 88
+      }
+    },
+    "obu-masakage": {
+      "name": "飯富昌景",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 47,
+        "leadership": 79,
+        "valor": 82,
+        "intellect": 75,
+        "politics": 68,
+        "loyalty": 86
+      }
+    },
+    "baba-nobufusa": {
+      "name": "馬場信房",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 39,
+        "leadership": 85,
+        "valor": 86,
+        "intellect": 78,
+        "politics": 70,
+        "loyalty": 91
+      },
+      "birth_month": 18169
+    },
+    "naito-masahide": {
+      "name": "内藤昌秀",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 40,
+        "leadership": 81,
+        "valor": 78,
+        "intellect": 78,
+        "politics": 76,
+        "loyalty": 88
+      },
+      "birth_month": 18277
+    },
+    "kasuga-toratsuna": {
+      "name": "春日虎綱",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 38,
+        "leadership": 83,
+        "valor": 77,
+        "intellect": 83,
+        "politics": 78,
+        "loyalty": 91
+      },
+      "birth_month": 18325
+    },
+    "hara-toratane": {
+      "name": "原虎胤",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 32,
+        "leadership": 74,
+        "valor": 85,
+        "intellect": 62,
+        "politics": 57,
+        "loyalty": 86
+      }
+    },
+    "hara-masatane": {
+      "name": "原昌胤",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 42,
+        "leadership": 71,
+        "valor": 65,
+        "intellect": 76,
+        "politics": 78,
+        "loyalty": 86
+      }
+    },
+    "obata-toramori": {
+      "name": "小畠虎盛",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 28,
+        "leadership": 73,
+        "valor": 76,
+        "intellect": 71,
+        "politics": 56,
+        "loyalty": 89
+      },
+      "birth_month": 17893
+    },
+    "obata-masamori": {
+      "name": "小畠昌盛",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 43,
+        "leadership": 66,
+        "valor": 72,
+        "intellect": 60,
+        "politics": 52,
+        "loyalty": 84
+      },
+      "birth_month": 18409
+    },
+    "yamamoto-kansuke": {
+      "name": "山本菅助",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 36,
+        "leadership": 62,
+        "valor": 60,
+        "intellect": 78,
+        "politics": 65,
+        "loyalty": 80
+      },
+      "birth_month": 18001
+    },
+    "sanada-yukitsuna": {
+      "name": "真田幸綱",
+      "alive": true,
+      "faction": "takeda",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 67,
+        "leadership": 83,
+        "valor": 70,
+        "intellect": 91,
+        "politics": 80,
+        "loyalty": 79
+      },
+      "birth_month": 18157
+    },
+    "sanada-nobutsuna": {
+      "name": "真田信綱",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 52,
+        "leadership": 69,
+        "valor": 77,
+        "intellect": 66,
+        "politics": 55,
+        "loyalty": 82
+      },
+      "birth_month": 18445
+    },
+    "akiyama-torashige": {
+      "name": "秋山虎繁",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 52,
+        "leadership": 78,
+        "valor": 79,
+        "intellect": 71,
+        "politics": 71,
+        "loyalty": 85
+      },
+      "birth_month": 18325
+    },
+    "saigusa-masasada": {
+      "name": "三枝昌貞",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 42,
+        "leadership": 57,
+        "valor": 68,
+        "intellect": 57,
+        "politics": 44,
+        "loyalty": 85
+      },
+      "birth_month": 18457
+    },
+    "tsuchiya-masatsugu": {
+      "name": "金丸昌続",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 40,
+        "leadership": 43,
+        "valor": 52,
+        "intellect": 53,
+        "politics": 45,
+        "loyalty": 82
+      },
+      "birth_month": 18541
+    },
+    "tada-mitsuyori": {
+      "name": "多田満頼",
+      "alive": true,
+      "faction": "takeda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 32,
+        "leadership": 72,
+        "valor": 82,
+        "intellect": 58,
+        "politics": 50,
+        "loyalty": 85
+      }
+    },
+    "sanjo-fujin": {
+      "name": "三条夫人",
+      "alive": true,
+      "faction": "takeda",
+      "role": "wife",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 40,
+        "leadership": 35,
+        "valor": 15,
+        "intellect": 62,
+        "politics": 73,
+        "loyalty": 78
+      }
+    },
+    "uesugi-kenshin": {
+      "name": "長尾景虎",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 60,
+        "leadership": 90,
+        "valor": 85,
+        "intellect": 75,
+        "politics": 50,
+        "loyalty": 90
+      },
+      "birth_month": 18361
+    },
+    "uesugi-kakizaki-kageie": {
+      "name": "柿崎景家",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 70,
+        "valor": 75,
+        "intellect": 50,
+        "politics": 40,
+        "loyalty": 80
+      }
+    },
+    "hojo-ujimasa": {
+      "name": "北条氏政",
+      "alive": true,
+      "faction": "hojo",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 60,
+        "valor": 50,
+        "intellect": 60,
+        "politics": 60,
+        "loyalty": 90
+      },
+      "birth_month": 18457
+    },
+    "hojo-ujiyasu": {
+      "name": "北条氏康",
+      "alive": true,
+      "faction": "hojo",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 75,
+        "valor": 60,
+        "intellect": 75,
+        "politics": 80,
+        "loyalty": 90
+      },
+      "birth_month": 18181
+    }
+  },
+  "regions": {
+    "suruga": {
+      "controller": "imagawa",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "mikawa",
+        "kai",
+        "sagami"
+      ],
+      "terrain": "plain",
+      "population": 9000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 450,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "mikawa": {
+      "controller": "imagawa",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "suruga",
+        "owari",
+        "shinano_south"
+      ],
+      "terrain": "plain",
+      "population": 15000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 750,
+      "mobilizable_troops": 750,
+      "supply_stock": 300
+    },
+    "owari": {
+      "controller": "oda",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "mikawa",
+        "mino"
+      ],
+      "terrain": "hill",
+      "population": 9000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 700,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "mino": {
+      "controller": "saito",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "owari",
+        "shinano_south"
+      ],
+      "terrain": "hill",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 800,
+      "mobilizable_troops": 100,
+      "supply_stock": 100
+    },
+    "kai": {
+      "controller": "takeda",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "suruga",
+        "sagami",
+        "shinano_south"
+      ],
+      "terrain": "mountain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "shinano_south": {
+      "controller": "takeda",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "kai",
+        "shinano_north",
+        "mikawa",
+        "mino",
+        "kozuke"
+      ],
+      "terrain": "mountain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "shinano_north": {
+      "controller": "takeda",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "shinano_south",
+        "echigo"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "echigo": {
+      "controller": "uesugi",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "shinano_north",
+        "kozuke"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "kozuke": {
+      "controller": "hojo",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "shinano_south",
+        "echigo",
+        "sagami"
+      ],
+      "terrain": "hill",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "sagami": {
+      "controller": "hojo",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "kai",
+        "kozuke",
+        "suruga"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    }
+  },
+  "relations": [
+    {
+      "between": [
+        "imagawa",
+        "oda"
+      ],
+      "kind": "war"
+    },
+    {
+      "between": [
+        "matsudaira",
+        "imagawa"
+      ],
+      "kind": "subordinate"
+    },
+    {
+      "between": [
+        "oda",
+        "saito"
+      ],
+      "kind": "war"
+    },
+    {
+      "between": [
+        "takeda",
+        "imagawa"
+      ],
+      "kind": "alliance"
+    },
+    {
+      "between": [
+        "takeda",
+        "hojo"
+      ],
+      "kind": "alliance"
+    },
+    {
+      "between": [
+        "imagawa",
+        "hojo"
+      ],
+      "kind": "alliance"
+    },
+    {
+      "between": [
+        "takeda",
+        "uesugi"
+      ],
+      "kind": "war"
+    },
+    {
+      "between": [
+        "uesugi",
+        "hojo"
+      ],
+      "kind": "war"
+    }
+  ],
+  "campaigns": {},
+  "flags": {},
+  "lineage": {
+    "parentage": {
+      "imagawa-ujizane": {
+        "father": "imagawa-yoshimoto",
+        "mother": null
+      },
+      "oda-nobutada": {
+        "father": "oda-nobunaga",
+        "mother": null
+      },
+      "saito-tatsuoki": {
+        "father": "saito-yoshitatsu",
+        "mother": null
+      },
+      "takeda-yoshinobu": {
+        "father": "takeda-harunobu",
+        "mother": "sanjo-fujin"
+      },
+      "takeda-katsuyori": {
+        "father": "takeda-harunobu",
+        "mother": null
+      },
+      "takeda-nobutoyo": {
+        "father": "takeda-nobushige",
+        "mother": null
+      },
+      "obata-masamori": {
+        "father": "obata-toramori",
+        "mother": null
+      },
+      "sanada-nobutsuna": {
+        "father": "sanada-yukitsuna",
+        "mother": null
+      }
+    },
+    "memberships": [
+      {
+        "person": "imagawa-yoshimoto",
+        "house": "imagawa-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "imagawa-ujizane",
+        "house": "imagawa-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "oda-nobunaga",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "oda-nobutada",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "matsudaira-motoyasu",
+        "house": "matsudaira-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "saito-yoshitatsu",
+        "house": "saito-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "saito-tatsuoki",
+        "house": "saito-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "takeda-harunobu",
+        "house": "takeda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "takeda-yoshinobu",
+        "house": "takeda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "takeda-nobushige",
+        "house": "takeda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "takeda-nobukado",
+        "house": "takeda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "takeda-katsuyori",
+        "house": "takeda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "takeda-nobutoyo",
+        "house": "takeda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ichijo-nobutatsu",
+        "house": "takeda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "anayama-nobutada",
+        "house": "anayama-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "oyamada-nobushige",
+        "house": "oyamada-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "obu-toramasa",
+        "house": "obu-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "obu-masakage",
+        "house": "obu-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "obata-toramori",
+        "house": "obata-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "obata-masamori",
+        "house": "obata-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "sanada-yukitsuna",
+        "house": "sanada-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "sanada-nobutsuna",
+        "house": "sanada-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "sanjo-fujin",
+        "house": "takeda-house",
+        "kind": "marriage",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "uesugi-kenshin",
+        "house": "uesugi-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "hojo-ujimasa",
+        "house": "hojo-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "hojo-ujiyasu",
+        "house": "hojo-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      }
+    ],
+    "unions": [
+      {
+        "a": "takeda-harunobu",
+        "b": "sanjo-fujin",
+        "from": null,
+        "to": null
+      }
+    ]
+  },
+  "births": {}
+}
