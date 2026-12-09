@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { factionFullLabel, factionLabel, factionStatusLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
-import { defaultRegistry } from '../engine/naming/index.ts';
+import { getWorld, initialWorldId, worldIds, worlds, type WorldDef } from '../data/worlds.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
-import { describeInterventions, makeIncidentSpecimen, type IncidentSpecimen } from '../state/specimens.ts';
+import { describeInterventions, makeIncidentSpecimen, type IncidentSettings, type IncidentSpecimen } from '../state/specimens.ts';
 import { useIncidentSimulation } from '../state/useIncidentSimulation.ts';
 import { useMedia } from '../state/useMedia';
 import { IncidentCutIn } from './incident/CutIn';
@@ -24,17 +24,35 @@ type Panel =
   | { kind: 'specimens' }
   | { kind: 'compare'; left?: string };
 
+/**
+ * 世界の切り替えは、中身を作り直して行う（selection・focus・view・panel・手入れなどを
+ * 持ち越さない）。別の世界の標本を復元するときは、その条件を持って作り直す。
+ */
 export function IncidentViewer() {
-  const sim = useIncidentSimulation();
+  const [current, setCurrent] = useState<{
+    id: string; seq: number; start?: { settings: IncidentSettings; notice: string };
+  }>(() => ({ id: initialWorldId(), seq: 0 }));
+  const def = getWorld(current.id)!;
+  return (
+    <IncidentWorldView key={`${current.id}-${current.seq}`} def={def} start={current.start}
+      onWorld={(id, start) => setCurrent((c) => ({ id, seq: c.seq + 1, start }))} />
+  );
+}
+
+function IncidentWorldView({ def, start, onWorld }: {
+  def: WorldDef; start?: { settings: IncidentSettings; notice: string };
+  onWorld: (id: string, start?: { settings: IncidentSettings; notice: string }) => void;
+}) {
+  const sim = useIncidentSimulation(def, start);
   const { run, baseline, settings, state, viewMonth } = sim;
-  const registry = defaultRegistry();
+  const registry = def.registry;
   const [panel, setPanel] = useState<Panel>(null);
   const [specimens, setSpecimens] = useState<IncidentSpecimen[]>([]);
   const [savedNote, setSavedNote] = useState('');
   const [mode, setMode] = useState<'strategy' | 'observe'>('strategy');
   const [tab, setTab] = useState<IncidentTab>('年代記');
   const [selection, setSelection] = useState<Selection>(null);
-  const [focus, setFocus] = useState('oda');
+  const [focus, setFocus] = useState(def.defaultFocus);
   const [sheet, setSheet] = useState(false);
   const [view, setView] = useState<View>(FULL_VIEW);
   const [layers, setLayers] = useState(ALL_LAYERS);
@@ -48,7 +66,7 @@ export function IncidentViewer() {
   useEffect(() => { void reload(); }, []);
   useEffect(() => setSavedNote(''), [run]);
 
-  const specimenOfCurrent = () => makeIncidentSpecimen(run, settings, registry);
+  const specimenOfCurrent = () => makeIncidentSpecimen(run, settings, registry, new Date(), undefined, def.id);
   const save = async () => {
     const stored = await saveSpecimen(specimenOfCurrent());
     await reload();
@@ -57,7 +75,7 @@ export function IncidentViewer() {
   const choices = (): IncidentSpecimen[] => [
     { ...specimenOfCurrent(), id: 'current', title: '現在の世界線' },
     {
-      ...makeIncidentSpecimen(baseline, { ...settings, interventions: [] }, registry),
+      ...makeIncidentSpecimen(baseline, { ...settings, interventions: [] }, registry, new Date(), undefined, def.id),
       id: 'baseline', title: '無介入の基準世界線',
     },
     ...specimens,
@@ -83,21 +101,21 @@ export function IncidentViewer() {
 
   return (
     <div className={`app iv-shell mode-${mode}${sheet ? ' sheet-open' : ''}`} data-motion={reducedMotion ? 'reduced' : 'full'}>
-      <IncidentHud sim={sim} focus={state.factions[focus] ? focus : 'oda'} onFocus={setFocus}
+      <IncidentHud sim={sim} focus={state.factions[focus] ? focus : def.defaultFocus} onFocus={setFocus}
         observing={observing} onObserve={() => setMode(observing ? 'strategy' : 'observe')}
         specimenCount={specimens.length} savedNote={savedNote} onSave={() => void save()}
         onSpecimens={() => setPanel({ kind: 'specimens' })} onCompare={() => setPanel({ kind: 'compare' })}
         onSettings={() => setPanel({ kind: 'settings' })} />
 
       <main className="stage-area iv-map">
-        <IncidentMap state={state} monthEvents={monthEvents(run.chronicle)}
+        <IncidentMap state={state} geo={def.geo} monthEvents={monthEvents(run.chronicle)}
           changedRegions={settings.interventions.length ? sim.changed.regions : []}
           ghost={sim.baselineState} ghostEvents={monthEvents(baseline.chronicle)} ghostLevel={ghostLevel}
           diffOnly={diffOnly} layers={layers} view={view} onView={setView} selection={selection} onSelect={open}
           onRelation={(between) => open({ kind: 'faction', id: between[0] })} />
         <MapOverlayControls view={view} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
           onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
-          layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
+          note={def.geo.note} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
         {sim.cutIn && <IncidentCutIn key={sim.cutIn.key} card={sim.cutIn} state={run.state} onDone={sim.dismissCutIn} />}
       </main>
 
@@ -137,11 +155,22 @@ export function IncidentViewer() {
           <form className="form" onSubmit={(e) => {
             e.preventDefault();
             const data = new FormData(e.currentTarget);
-            sim.restart({ ...settings, worldSeed: Number(data.get('seed')), amplitude: Number(data.get('amplitude')) },
-              '世界の設定を変えて最初から実行しました');
+            const next = { ...settings, worldSeed: Number(data.get('seed')), amplitude: Number(data.get('amplitude')) };
+            const world = String(data.get('world'));
+            if (world !== def.id && getWorld(world)) {
+              // 手入れは世界の人物・地域に結びつくので、別の世界へは持ち込まない
+              onWorld(world, { settings: { ...next, interventions: [] }, notice: `${getWorld(world)!.label}に切り替えました` });
+              return;
+            }
+            sim.restart(next, '世界の設定を変えて最初から実行しました');
             setPanel(null);
           }}>
             <label>seed <input name="seed" type="number" min={0} step={1} required defaultValue={settings.worldSeed} /></label>
+            <label>世界
+              <select name="world" defaultValue={def.id}>
+                {worldIds().map((id) => <option key={id} value={id}>{worlds()[id].label}</option>)}
+              </select>
+            </label>
             <label>振幅 <input name="amplitude" type="number" min={0} max={500} step={1} required defaultValue={settings.amplitude} /></label>
             <button type="submit">再実行</button>
           </form>
@@ -154,22 +183,31 @@ export function IncidentViewer() {
         </Modal>
       )}
       {panel?.kind === 'specimens' && (
-        <IncidentSpecimenBoxModal specimens={specimens} registryVersion={registry.registry_version}
+        <IncidentSpecimenBoxModal specimens={specimens}
           persistent={isPersistent()} onClose={() => setPanel((p) => (p?.kind === 'specimens' ? null : p))}
           onDelete={(id) => void deleteSpecimen(id).then(reload)}
           onCompare={(s) => setPanel({ kind: 'compare', left: s.id })}
           onRestore={(s) => {
-            const { worldSeed, amplitude, interventions } = s.replay;
-            sim.restart({ worldSeed, amplitude, interventions }, `標本「${s.title}」の条件で再実行しました`);
-            setPanel(null);
+            const { worldSeed, amplitude, interventions, worldId } = s.replay;
+            const settings = { worldSeed, amplitude, interventions };
+            const notice = `標本「${s.title}」の条件で再実行しました`;
+            if (worldId === def.id) {
+              sim.restart(settings, notice);
+              setPanel(null);
+            } else if (getWorld(worldId)) {
+              onWorld(worldId, { settings, notice });
+            } else {
+              setPanel(null);
+              sim.notify(`標本「${s.title}」の世界「${worldId}」を開けないため、何も変えませんでした`, true);
+            }
           }} />
       )}
       {panel?.kind === 'compare' && (
-        <WorldCompareModal choices={choices()} initialLeft={panel.left} registryVersion={registry.registry_version}
+        <WorldCompareModal choices={choices()} initialLeft={panel.left}
           onClose={() => setPanel(null)} />
       )}
       {sim.ending && !panel && (
-        <IncidentEndingModal run={run} baseline={baseline} registry={registry}
+        <IncidentEndingModal run={run} baseline={baseline} def={def}
           interventions={settings.interventions.length} savedNote={savedNote} onSave={() => void save()}
           onCompare={() => { sim.closeEnding(); setPanel({ kind: 'compare' }); }}
           onReplay={() => { sim.closeEnding(); sim.togglePlay(); }}

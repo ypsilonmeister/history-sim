@@ -1,5 +1,5 @@
 /** 発生型エンジンの型から画面の表示モデルを作る純関数（React に依存しない）。 */
-import { FACTION_ANCHOR, SITES, type Point } from '../data/geography.ts';
+import { OKEHAZAMA_GEO, type GeoSet, type Point } from '../data/geography.ts';
 import type { Incident, Person, State } from '../engine/incident/index.ts';
 import { acceptedMatches, isMajorKind, type ChronicleDiff } from '../engine/integration/compare.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
@@ -68,10 +68,10 @@ export const portraitPerson = (id: string, person: Person) =>
   ({ name: person.name ?? id, alive: person.alive, role: person.role, faction: person.faction ?? '' });
 
 /** 関係線と人物チップの起点。台帳にない勢力は支配地域の位置で、支配地がなければ null。 */
-export function factionAnchor(state: Pick<State, 'regions'>, faction: string): Point | null {
-  if (FACTION_ANCHOR[faction]) return FACTION_ANCHOR[faction];
-  const held = Object.keys(state.regions).find((id) => state.regions[id].controller === faction && SITES[id]);
-  return held ? SITES[held].display : null;
+export function factionAnchor(state: Pick<State, 'regions'>, faction: string, geo: GeoSet = OKEHAZAMA_GEO): Point | null {
+  if (geo.anchors[faction]) return geo.anchors[faction];
+  const held = Object.keys(state.regions).find((id) => state.regions[id].controller === faction && geo.sites[id]);
+  return held ? geo.sites[held].display : null;
 }
 
 /** 人物がいずれかの役で登場する、表示月までの出来事。 */

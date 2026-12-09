@@ -12,6 +12,7 @@ export default mergeConfig(viteConfig, defineConfig({
       'src/components/IncidentShell.browser.test.tsx',
       'src/components/IncidentLayout.browser.test.tsx',
       'src/components/StubFaction.browser.test.tsx',
+      'src/components/NationalViewer.browser.test.tsx',
     ],
     browser: { enabled: true, provider: playwright(), headless: true, instances: [{ browser: 'chromium' }] },
   },

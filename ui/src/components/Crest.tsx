@@ -18,6 +18,15 @@ export function CrestMark({ faction, x = 0, y = 0, size = 24 }:
       {faction === 'matsudaira' && [0, 120, 240].map((a) => (
         <path key={a} d="M0-1C-5-3-5-8 0-9C5-8 5-3 0-1Z" fill={c} transform={`rotate(${a})`} />
       ))}
+      {faction === 'takeda' && (
+        <path d="M0-8L8 0L0 8L-8 0ZM0-3.6L3.6 0L0 3.6L-3.6 0Z" fill={c} fillRule="evenodd" />
+      )}
+      {faction === 'uesugi' && (
+        <g fill="none" stroke={c} strokeWidth="1.8">
+          <circle r="7" /><path d="M-7 0H7M0-7V7" />
+        </g>
+      )}
+      {faction === 'hojo' && <path d="M0-8L4-1H-4ZM-8 1H-0.5L-4.25 8ZM0.5 1H8L4.25 8Z" fill={c} />}
     </g>
   );
 }

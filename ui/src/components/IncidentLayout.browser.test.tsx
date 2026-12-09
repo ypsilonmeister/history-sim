@@ -15,7 +15,7 @@ let root: Root;
 let host: HTMLElement;
 
 beforeEach(() => {
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(null, '', `${location.pathname}?world=okehazama_world`);
   host = document.body.appendChild(document.createElement('div'));
   host.id = 'root';
   root = createRoot(host);

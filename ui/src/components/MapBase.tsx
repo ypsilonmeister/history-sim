@@ -3,7 +3,7 @@
  * 1つにまとめず 地形 → 街道 → 地点 に分けている。
  */
 import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import { GUJO_EDGE, LAND, MAP_H, MAP_W, MOUNTAINS, PLACES, PLAINS, PROVINCES, RIVERS, ROADS } from '../data/geography';
+import { MAP_H, MAP_W, OKEHAZAMA_GEO, type GeoSet } from '../data/geography';
 import type { View } from './StrategicMap';
 
 /** ドラッグで移動、ホイールで拡大。unit は viewBox 1 あたりの画面 px。 */
@@ -52,14 +52,14 @@ export function usePanZoom(view: View, onView?: (v: View) => void) {
 }
 
 /** clipId は呼び出し側の <defs> に置いた陸の clipPath。 */
-export function MapTerrain({ clipId }: { clipId: string }) {
+export function MapTerrain({ clipId, geo = OKEHAZAMA_GEO }: { clipId: string; geo?: GeoSet }) {
   return (
     <g aria-hidden="true">
       <rect x="-500" y="-400" width="2000" height="1520" className="sea" />
-      <path d={LAND} className="land" />
+      <path d={geo.land} className="land" />
       <g clipPath={`url(#${clipId})`}>
-        {PLAINS.map((m) => <ellipse key={m.name} className="plain" cx={m.at[0]} cy={m.at[1]} rx={m.rx} ry={m.ry} />)}
-        {MOUNTAINS.map((m) => (
+        {geo.plains.map((m) => <ellipse key={m.name} className="plain" cx={m.at[0]} cy={m.at[1]} rx={m.rx} ry={m.ry} />)}
+        {geo.mountains.map((m) => (
           <g key={m.name}>
             <ellipse className="hills" cx={m.at[0]} cy={m.at[1]} rx={m.rx} ry={m.ry} />
             {[-0.55, -0.2, 0.15, 0.5].flatMap((fx, i) => [-0.4, 0.3].map((fy) => (
@@ -68,35 +68,40 @@ export function MapTerrain({ clipId }: { clipId: string }) {
           </g>
         ))}
       </g>
-      {RIVERS.map((r) => <path key={r.name} className="river" d={r.d}><title>{r.name}</title></path>)}
-      {PROVINCES.map((v) => <text key={v.name} className="province" x={v.at[0]} y={v.at[1]}>{v.name}</text>)}
+      {geo.rivers.map((r) => <path key={r.name} className="river" d={r.d}><title>{r.name}</title></path>)}
+      {geo.provinces.map((v) => <text key={v.name} className="province" x={v.at[0]} y={v.at[1]}>{v.name}</text>)}
     </g>
   );
 }
 
 /** <g> で包まない。作戦の矢印は同じ <g> の兄弟に置く。 */
-export function MapRoads() {
-  return <>{ROADS.map((r) => <path key={r.name} className="road" d={r.d}><title>{r.name}</title></path>)}</>;
+export function MapRoads({ geo = OKEHAZAMA_GEO }: { geo?: GeoSet }) {
+  return <>{geo.roads.map((r) => <path key={r.name} className="road" d={r.d}><title>{r.name}</title></path>)}</>;
 }
 
-export function MapPlaces() {
+export function MapPlaces({ geo = OKEHAZAMA_GEO }: { geo?: GeoSet }) {
+  const box = geo.offmapBox;
   return (
     <g aria-hidden="true">
-      {PLACES.map((s) => (
+      {geo.places.map((s) => (
         <g key={s.id} transform={`translate(${s.display[0]} ${s.display[1]})`} className="place">
           <circle r="3" />
-          <text x={s.label === 'left' ? -7 : 7} y={s.id === 'okehazama' ? 14 : 4} textAnchor={s.label === 'left' ? 'end' : 'start'}>{s.name}</text>
+          <text x={s.label === 'left' ? -7 : 7} y={geo.lowLabels.includes(s.id) ? 14 : 4} textAnchor={s.label === 'left' ? 'end' : 'start'}>{s.name}</text>
         </g>
       ))}
-      <g transform={`translate(${GUJO_EDGE[0]} ${GUJO_EDGE[1]})`} className="place">
-        <path d="M-6 4L0-8L6 4Z" /><text x="10" y="2">郡上八幡 地図範囲外（北）</text>
-      </g>
-      <g transform="translate(878 300)" className="offmap">
-        <rect width="122" height="200" rx="4" />
-        <text x="61" y="22">駿河（地図外）</text>
-        <path d="M10 158C30 140 44 168 62 150S98 140 112 128" />
-        <text x="30" y="178">三河</text><text x="76" y="178">遠江 →</text>
-      </g>
+      {geo.edgeNotes.map((n) => (
+        <g key={n.text} transform={`translate(${n.at[0]} ${n.at[1]})`} className="place">
+          <path d="M-6 4L0-8L6 4Z" /><text x="10" y="2">{n.text}</text>
+        </g>
+      ))}
+      {box && (
+        <g transform={`translate(${box.x} ${box.y})`} className="offmap">
+          <rect width={box.w} height={box.h} rx="4" />
+          <text x={box.w / 2} y="22">{box.title}</text>
+          <path d={box.path} />
+          {box.labels.map((l) => <text key={l.text} x={l.x} y={l.y}>{l.text}</text>)}
+        </g>
+      )}
     </g>
   );
 }

@@ -5,35 +5,37 @@ import type { Intervention } from '../engine/incident/index.ts';
 import { diffChronicles, diffSummaries, highlightIncidents, summarizeState } from '../engine/integration/compare.ts';
 import { runWithNaming, type IntegrationResult } from '../engine/integration/runner.ts';
 import { monthLabel } from '../engine/integration/text.ts';
-import { WORLD } from '../engine/integration/world.ts';
+import type { WorldDef } from '../data/worlds.ts';
 import { describeInterventions, type IncidentSettings } from './specimens.ts';
 
 export const SPEEDS = { ゆっくり: 1400, 標準: 700, 速い: 250 } as const;
 export type Speed = keyof typeof SPEEDS;
 
-const run = (s: IncidentSettings): IntegrationResult =>
-  runWithNaming(WORLD, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions });
+const runIn = (def: WorldDef, s: IncidentSettings): IntegrationResult =>
+  runWithNaming(def.world, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions, registry: def.registry });
 
 /** 同じ月の同じ対象への手入れは最新の値で上書きする。 */
 const slot = (iv: Intervention) =>
   [iv.month_index, iv.kind, iv.person_id, iv.stat, iv.target_type, iv.target_id, iv.field].join('|');
 
-export function useIncidentSimulation() {
+/** def が変わる場合は呼び出し側で key を変えて作り直す（世界ごとに状態を持ち越さない）。 */
+export function useIncidentSimulation(def: WorldDef, start?: { settings: IncidentSettings; notice: string }) {
+  const run = useCallback((s: IncidentSettings) => runIn(def, s), [def]);
   const [world, setWorld] = useState(() => {
-    const settings: IncidentSettings = { worldSeed: 0, amplitude: 0, interventions: [] };
+    const settings: IncidentSettings = start?.settings ?? { worldSeed: 0, amplitude: 0, interventions: [] };
     return { settings, run: run(settings) };
   });
   const { settings } = world;
   const current = world.run;
   const { first, last } = current;
   const baseline = useMemo(() => run({ worldSeed: settings.worldSeed, amplitude: settings.amplitude, interventions: [] }),
-    [settings.worldSeed, settings.amplitude]);
+    [run, settings.worldSeed, settings.amplitude]);
   /** first - 1 は開始前。 */
   const [viewMonth, setViewMonth] = useState(first - 1);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>('標準');
   const [ending, setEnding] = useState(false);
-  const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(start ? { text: start.notice } : null);
   /** 表示待ちのカットイン。空になるまで再生も結末も待つ。 */
   const [cutIns, setCutIns] = useState<CutInCard[]>([]);
 
@@ -135,7 +137,7 @@ export function useIncidentSimulation() {
     closeEnding: useCallback(() => setEnding(false), []), notice, diff, marks, changed, baselineState,
     dateLabel: viewMonth < first ? `${monthLabel(first)} 開始前` : monthLabel(viewMonth),
     goTo: (month: number) => { setPlaying(false); setCutIns([]); goTo(month); },
-    togglePlay, intervene, removeIntervention, restart,
+    def, notify: (text: string, error?: boolean) => setNotice({ text, error }), togglePlay, intervene, removeIntervention, restart,
   };
 }
 
