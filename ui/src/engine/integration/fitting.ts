@@ -14,7 +14,7 @@ export type SearchSpace = Record<string, number[]>;
 export const DEFAULT_SEARCH_SPACE: SearchSpace = {
   INVASION_THRESHOLD: [100, 120, 140],
   BASE_LOSS_PERMILLE: [200, 250, 300],
-  COMMANDER_DEATH_RISK: [600, 650, 700],
+  COMMANDER_DEATH_RISK: [650, 700, 750],
   BATTLE_DECISIVE_RATIO_PERCENT: [105, 110, 120],
 };
 // 誰にでも同じ形で効く汎用パラメータだけを許す（§11-12）

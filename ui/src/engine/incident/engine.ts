@@ -58,8 +58,9 @@ export class IncidentConfig {
       // 守備側は行軍の負担が無く、掌握限度が広がる（百分率。200 = 2倍）
       COMMAND_DEFENDER_PERCENT: 200,
       // 指揮官の戦死判定（危険度の閾値・自領での軽減・退路なし補正・振幅揺らぎの分母）
-      COMMANDER_DEATH_RISK: 650,
-      HOME_REFUGE_PERCENT: 75,
+      // Issue #69・§11-12 の宇宙項。すべての指揮官に共通の定数。
+      COMMANDER_DEATH_RISK: 700,
+      HOME_REFUGE_PERCENT: 50,
       NO_ROUTE_RISK_PERCENT: 140,
       CASUALTY_JITTER_DIVISOR: 500,
       // これ未満の守備隊には指名の指揮官を付けない（ごく少数の全滅で当主が死なないように）

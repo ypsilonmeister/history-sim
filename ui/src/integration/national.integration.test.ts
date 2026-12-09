@@ -7,7 +7,7 @@ import referenceData from '@data/national/reference.json';
 import targetData from '@data/national/trace_targets.json';
 import worldData from '@data/national/world_1560.json';
 import patternBase from '@data/patterns/s0_patterns.json';
-import { type State } from '../engine/incident/index';
+import { monthIndex, type State } from '../engine/incident/index';
 import { buildRegistry, mergePatternData } from '../engine/naming/index';
 import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases } from '../engine/integration/gates';
 import { validateReference } from '../engine/integration/referenceFacts';
@@ -42,10 +42,41 @@ describe('全国版の4軸ゲート', () => {
   }, 60000);
 });
 
-describe('上杉の予定と武田の西進', () => {
+describe('全国版の通期実行', () => {
   const runs = [0, 10, 20, 40].flatMap((amplitude) => SEEDS.map((worldSeed) =>
     ({ amplitude, result: runWithNaming(world as State, { worldSeed, amplitude, enableNaming: false }) })));
   const zero = runs.filter((r) => r.amplitude === 0).map((r) => r.result);
+
+  it('振幅0で信長は1567年末まで、今川家と氏真は1564年末まで存続する（§11-24）', () => {
+    const end = monthIndex(1567, 12);
+    const imagawaDeadline = monthIndex(1564, 12);
+    const start = monthIndex(...(worldData.period.start as [number, number]));
+    const observations = zero.map(({ chronicle, seriesStates }, seed) => {
+      const death = (person: string) => chronicle.find((i) => i.kind === 'person_died' && i.roles.person === person);
+      const nobunaga = death('oda-nobunaga');
+      const ujizane = death('imagawa-ujizane');
+      const extinction = chronicle.find((i) => i.kind === 'faction_extinct' && i.roles.faction === 'imagawa');
+      let firstSurugaLoss: { month: number; controller: string | null } | null = null;
+      for (let month = start; month <= end; month++) {
+        const controller = seriesStates[month].regions.suruga.controller;
+        if (controller !== 'imagawa') firstSurugaLoss ??= { month, controller };
+      }
+      return {
+        seed, nobunaga: nobunaga?.month_index ?? null,
+        ujizane: ujizane ? { month: ujizane.month_index, reason: ujizane.outcome.reason } : null,
+        extinction: extinction?.month_index ?? null,
+        firstSurugaLoss,
+        surugaAtEnd: seriesStates[end].regions.suruga.controller,
+        imagawaHeadAtEnd: seriesStates[end].factions.imagawa?.head ?? null,
+      };
+    });
+    console.info('振幅0の駿河・今川家の観測（月番号）', JSON.stringify(observations));
+    for (const { seed, nobunaga, ujizane, extinction } of observations) {
+      expect(nobunaga ?? Infinity, `seed ${seed}: 信長の死亡月`).toBeGreaterThan(end);
+      expect(ujizane?.month ?? Infinity, `seed ${seed}: 氏真の死亡月`).toBeGreaterThan(imagawaDeadline);
+      expect(extinction ?? Infinity, `seed ${seed}: 今川家の断絶月`).toBeGreaterThan(imagawaDeadline);
+    }
+  });
 
   it('振幅0では出兵の予定が2件とも実行される', () => {
     for (const { chronicle } of zero) {
