@@ -84,14 +84,33 @@ describe('全国版のデータ整合', () => {
     for (const entry of SCHEDULE) expect(has('schedule', entry.id), entry.id).toBe(true);
     for (const sidecar of SIDECARS) {
       for (const r of [...sidecar.records, ...(sidecar.castles ?? [])]) {
-        // 判定案（VERDICTS）は未反映なので、採用の印は付けない
-        expect(['not_reviewed_here', 'held'], r.id).toContain(r.verdict);
+        // 判定案があるのは武田だけ。仮勢力には採用の印を付けない
+        expect(sidecar === takeda ? ['adopted', 'adopted_with_note', 'downgraded', 'held', 'not_applicable']
+          : ['not_reviewed_here', 'held'], r.id).toContain(r.verdict);
         const sources = r.source_ids.map((id: string) => sidecar.sources.find((s: any) => s.id === id));
         for (const s of sources) expect(s, r.id).toBeDefined();
         if (r.evidence_type === 'official_secondary' || r.evidence_type === 'compiled') {
           expect(sources.some((s: any) => s.access === 'viewed' && s.evidence_type === r.evidence_type), r.id).toBe(true);
         }
         if (r.evidence_type === 'compiled') expect(r.confidence, r.id).not.toBe('confirmed');
+      }
+    }
+  });
+
+  it('武田の判定案と裁定を反映し、格下げ・保留は確度を下げる', () => {
+    const records = [...takeda.records, ...takeda.castles] as any[];
+    const count = (kind: string) => records.filter((r) => r.kind === kind)
+      .reduce<Record<string, number>>((n, r) => ({ ...n, [r.verdict]: (n[r.verdict] ?? 0) + 1 }), {});
+    expect(count('person')).toEqual({ adopted: 1, adopted_with_note: 6, downgraded: 2, held: 17 });
+    const claims = (verdict: string) => records.filter((r) => r.verdict === verdict && r.kind !== 'stats')
+      .map((r) => r.claim_id);
+    expect(claims('downgraded').sort()).toEqual(['T-G16', 'T-P10', 'T-P11']);
+    for (const r of records) {
+      expect(['official_secondary', 'compiled', 'unverified', 'model'], r.id).toContain(r.evidence_type);
+      expect(r.basis, r.id).toBeTruthy();
+      if (r.verdict === 'adopted_with_note') expect(r.note, r.id).toBeTruthy();
+      if (r.verdict === 'downgraded' || r.verdict === 'held') {
+        expect(r.confidence, r.claim_id).toBe(r.claim_id === 'T-P15' ? 'tradition' : null);
       }
     }
   });
@@ -180,6 +199,15 @@ describe('上杉の予定と武田の西進', () => {
       expect(held).toEqual([]);
       if (amplitude === 0) expect(moves).toEqual([]);
       for (const move of moves) expect(move.month_index).toBeLessThanOrEqual(FIRST_MARCH);
+    }
+  });
+
+  // 2026-12-09 の裁定で受け入れた実測値（Issue #46）。超えたら原因を調べる
+  it('西と南へ侵攻する run は、受け入れた数を超えない', () => {
+    for (const [amplitude, accepted] of [[0, 0], [10, 4], [20, 6], [40, 7]]) {
+      const invaded = runs.filter((r) => r.amplitude === amplitude
+        && westward(r.result).moves.some((i) => i.kind === 'invasion_launched'));
+      expect(invaded.length, `amplitude ${amplitude}`).toBeLessThanOrEqual(accepted);
     }
   });
 

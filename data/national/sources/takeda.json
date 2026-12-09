@@ -1,6 +1,6 @@
 {
   "meta": {
-    "comment": "W-152 武田下書きの出典サイドカー。つむぎの判定案（VERDICTS_draft.md）は未反映。没年は life_history だけに置き、世界には入れない。"
+    "comment": "W-152 武田下書きの出典サイドカー。verdict はつむぎの判定案と2026-12-09の裁定を反映した（adopted=採用、adopted_with_note=注記つき採用、downgraded=格下げ、held=保留、not_applicable=判定の対象外）。格下げ・保留の confidence は下げ、evidence_type は投入時に開いた出典の種別のまま。没年は life_history だけに置き、世界には入れない。"
   },
   "sources": [
     {
@@ -225,7 +225,8 @@
       "url": "https://www.museum-kai.net/museum_home/63/article%2C104",
       "evidence_type": "official_secondary",
       "access": "viewed",
-      "checked_on": "2026-12-09"
+      "checked_on": "2026-12-09",
+      "note": "閲覧の記録は投入時のもの。同日の判定の調査と後の再確認では、証明書の不整合で取得できなかった"
     },
     {
       "id": "S04",
@@ -295,12 +296,13 @@
       "source_ids": [
         "S01"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted_with_note",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1521,
         "death_year": 1573
-      }
+      },
+      "note": "1560年9月の松原神社願文の署名は「徳榮軒（花押）」で、同願文が文書上の「信玄」初見とされる。1560年時点の「信玄」単独署名があるように扱わない"
     },
     {
       "id": "takeda-harunobu",
@@ -310,7 +312,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "takeda-yoshinobu",
@@ -324,7 +327,7 @@
         "W06",
         "W09"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted_with_note",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1538,
@@ -346,7 +349,8 @@
             "W06"
           ]
         }
-      ]
+      ],
+      "note": "婚姻年は1552年と1554年の両論で未決着。『妙法寺記』『高白斎記』の引用は二次まとめ経由。判定時は S03 を取得できず、生年単体には保留要素がある"
     },
     {
       "id": "takeda-yoshinobu",
@@ -356,7 +360,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "takeda-nobushige",
@@ -368,12 +373,13 @@
       "source_ids": [
         "K01"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted_with_note",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1525,
         "death_year": 1561
-      }
+      },
+      "note": "原典未照合。「副将」の役職表現と信豊への家訓は K01 だけに依るので保留要素"
     },
     {
       "id": "takeda-nobushige",
@@ -383,7 +389,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "takeda-nobukado",
@@ -395,12 +402,13 @@
       "source_ids": [
         "K02"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1532,
         "death_year": 1582
-      }
+      },
+      "note": "1560年の城代任命は未照合"
     },
     {
       "id": "takeda-nobukado",
@@ -410,7 +418,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "ichijo-nobutatsu",
@@ -422,11 +431,12 @@
       "source_ids": [
         "K03"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "life_history": {
         "birth_year": null,
         "death_year": 1582
-      }
+      },
+      "note": "1560年の配属は未確定"
     },
     {
       "id": "ichijo-nobutatsu",
@@ -436,7 +446,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "takeda-katsuyori",
@@ -449,12 +460,15 @@
         "W07",
         "S05"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted_with_note",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1546,
         "death_year": 1582
-      }
+      },
+      "note": "生年1546と母が諏訪御料人であることを採用。S05 は未取得。表示名は後世の通称。Wikipedia 経由の根拠（2026-12-09 裁定）。機械判定に使う日付の単独根拠にはしない",
+      "draft_verdict": "held",
+      "adjudicated_on": "2026-12-09"
     },
     {
       "id": "takeda-katsuyori",
@@ -464,7 +478,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "takeda-nobutoyo",
@@ -476,7 +491,8 @@
       "source_ids": [
         "K01"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "出生・元服・初期の役割が未確認"
     },
     {
       "id": "takeda-nobutoyo",
@@ -486,7 +502,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "anayama-nobutada",
@@ -498,12 +515,13 @@
       "source_ids": [
         "K04"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1541,
         "death_year": 1582
-      }
+      },
+      "note": "1560年時点の継承と信玄の娘との婚姻月が未照合"
     },
     {
       "id": "anayama-nobutada",
@@ -513,7 +531,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "oyamada-nobushige",
@@ -525,12 +544,13 @@
       "source_ids": [
         "K05"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1540,
         "death_year": 1582
-      }
+      },
+      "note": "父兄からの承継年月が未確定。後の離反を初期の忠誠に結び付けない"
     },
     {
       "id": "oyamada-nobushige",
@@ -540,24 +560,26 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "obu-toramasa",
       "kind": "person",
       "claim_id": "T-P10",
       "evidence_type": "official_secondary",
-      "confidence": "probable",
+      "confidence": null,
       "basis": "1553年の塩田城代、義信の補佐役を確認",
       "source_ids": [
         "K06",
         "W10"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "downgraded",
       "life_history": {
         "birth_year": null,
         "death_year": 1565
-      }
+      },
+      "note": "根拠が市の概説だけで、1553年の塩田城代と1560年の宿老・義信補佐の在職は確度を維持できない"
     },
     {
       "id": "obu-toramasa",
@@ -567,23 +589,25 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "obu-masakage",
       "kind": "person",
       "claim_id": "T-P11",
       "evidence_type": "official_secondary",
-      "confidence": "probable",
+      "confidence": null,
       "basis": "虎昌の弟、兄の死後の山県名跡を確認。当時の諱は未確認",
       "source_ids": [
         "K07"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "downgraded",
       "life_history": {
         "birth_year": null,
         "death_year": 1575
-      }
+      },
+      "note": "「昌景」の諱の当時使用が未確認。1560年は飯富表記とする"
     },
     {
       "id": "obu-masakage",
@@ -593,7 +617,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "baba-nobufusa",
@@ -605,12 +630,13 @@
       "source_ids": [
         "K08"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1514,
         "death_year": 1575
-      }
+      },
+      "note": "改名（信春）の時期と1560年の拠点が未照合"
     },
     {
       "id": "baba-nobufusa",
@@ -620,7 +646,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "naito-masahide",
@@ -632,12 +659,13 @@
       "source_ids": [
         "K09"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1523,
         "death_year": 1575
-      }
+      },
+      "note": "1560年の改名・城代の時期は未確認"
     },
     {
       "id": "naito-masahide",
@@ -647,7 +675,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "kasuga-toratsuna",
@@ -659,12 +688,13 @@
       "source_ids": [
         "K10"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1527,
         "death_year": 1578
-      }
+      },
+      "note": "原典未照合。海津城代には初期任命しない"
     },
     {
       "id": "kasuga-toratsuna",
@@ -674,19 +704,21 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "hara-toratane",
       "kind": "person",
       "claim_id": "T-P15",
       "evidence_type": "unverified",
-      "confidence": null,
+      "confidence": "tradition",
       "basis": "下書きの記載のみ。二十四将一覧の本文は取得できなかった",
       "source_ids": [
         "K00"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "二十四将の名簿だけが手がかりで、1560年の在勤は未照合。確度は tradition 側"
     },
     {
       "id": "hara-toratane",
@@ -696,7 +728,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "hara-masatane",
@@ -708,11 +741,12 @@
       "source_ids": [
         "K11"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "life_history": {
         "birth_year": null,
         "death_year": 1575
-      }
+      },
+      "note": "父昌俊の後継は概説のみ。原虎胤とは別の家系"
     },
     {
       "id": "hara-masatane",
@@ -722,7 +756,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "obata-toramori",
@@ -734,12 +769,13 @@
       "source_ids": [
         "K12"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1491,
         "death_year": 1561
-      }
+      },
+      "note": "海津副将の時点は未照合。1561年没の記載は要照合"
     },
     {
       "id": "obata-toramori",
@@ -749,7 +785,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "obata-masamori",
@@ -761,12 +798,13 @@
       "source_ids": [
         "K12"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1534,
         "death_year": 1582
-      }
+      },
+      "note": "父子関係と足軽大将の時期は概説のみ"
     },
     {
       "id": "obata-masamori",
@@ -776,7 +814,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "yamamoto-kansuke",
@@ -788,12 +827,13 @@
       "source_ids": [
         "K13"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted_with_note",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1500,
         "death_year": 1561
-      }
+      },
+      "note": "確認できる役割は使者を務める側近まで。軍師の伝記は『甲陽軍鑑』と江戸期軍談の創作とするのが通説で、実在の評価にも慎重論がある"
     },
     {
       "id": "yamamoto-kansuke",
@@ -803,7 +843,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "sanada-yukitsuna",
@@ -816,12 +857,13 @@
         "K14",
         "R05"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1513,
         "death_year": 1574
-      }
+      },
+      "note": "1557年推定の書状は年記が無く年次は推定。名は幸隆とも書く"
     },
     {
       "id": "sanada-yukitsuna",
@@ -831,7 +873,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "sanada-nobutsuna",
@@ -843,12 +886,13 @@
       "source_ids": [
         "K15"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1537,
         "death_year": 1575
-      }
+      },
+      "note": "幸綱の長男という続柄は概説のみ。1560年の役割は未照合"
     },
     {
       "id": "sanada-nobutsuna",
@@ -858,7 +902,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "akiyama-torashige",
@@ -871,12 +916,13 @@
         "K16",
         "R04"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1527,
         "death_year": 1575
-      }
+      },
+      "note": "高遠・大島の在任順と1560年5月の役職は要照合"
     },
     {
       "id": "akiyama-torashige",
@@ -886,7 +932,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "saigusa-masasada",
@@ -898,12 +945,13 @@
       "source_ids": [
         "K17"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1538,
         "death_year": 1575
-      }
+      },
+      "note": "守友の別名、足軽大将・山県寄子は後年の事項"
     },
     {
       "id": "saigusa-masasada",
@@ -913,7 +961,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "tsuchiya-masatsugu",
@@ -925,12 +974,13 @@
       "source_ids": [
         "K18"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "month_assumed": true,
       "life_history": {
         "birth_year": 1545,
         "death_year": 1575
-      }
+      },
+      "note": "1568年頃の土屋相続は後年の事項。諱が未確認"
     },
     {
       "id": "tsuchiya-masatsugu",
@@ -940,7 +990,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "tada-mitsuyori",
@@ -952,11 +1003,12 @@
       "source_ids": [
         "K19"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "held",
       "life_history": {
         "birth_year": null,
         "death_year": 1563
-      }
+      },
+      "note": "牢人衆・足軽大将は概説のみ。妖怪伝説は能力値の根拠にしない"
     },
     {
       "id": "tada-mitsuyori",
@@ -966,7 +1018,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "sanjo-fujin",
@@ -979,7 +1032,7 @@
         "W08",
         "S10"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted_with_note",
       "life_history": {
         "birth_year": null,
         "death_year": 1570
@@ -993,7 +1046,10 @@
           ],
           "note": "「1521？」。下書きは不明なので世界には入れない"
         }
-      ]
+      ],
+      "note": "(1) 正室ではなく継室（先妻の上杉の方は1534年没）。(2) 生年1521年は「？」つき。(3) 三条家の系譜には異論（浜口誠至）があり、公頼の実子関係は注記対象。Wikipedia 経由の根拠（2026-12-09 裁定）。機械判定に使う日付の単独根拠にはしない",
+      "draft_verdict": "held",
+      "adjudicated_on": "2026-12-09"
     },
     {
       "id": "sanjo-fujin",
@@ -1003,7 +1059,8 @@
       "confidence": null,
       "basis": "能力値はモデルの調整値（下書き W-152）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
     },
     {
       "id": "takeda",
@@ -1016,7 +1073,8 @@
         "S01",
         "S03"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "義信の嫡男地位は引用文が支持する。義信以後は未調査"
     },
     {
       "id": "takeda",
@@ -1026,7 +1084,8 @@
       "confidence": null,
       "basis": "蔵の兵糧はモデルの仮値",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "not_applicable",
+      "note": "判定文書の対象外のモデル仮値（判定が妥当としたのは下書きが数量を置かないこと）"
     },
     {
       "id": "kai",
@@ -1040,7 +1099,19 @@
         "K04",
         "K05"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted",
+      "claim_verdicts": [
+        {
+          "claim_id": "T-R04",
+          "verdict": "adopted_with_note",
+          "note": "河内領（穴山氏）。継承時点が未照合で、直轄と同じには扱わない"
+        },
+        {
+          "claim_id": "T-R05",
+          "verdict": "adopted_with_note",
+          "note": "郡内領（小山田氏）。個々の城主と岩殿城の築城年月は保留"
+        }
+      ]
     },
     {
       "id": "shinano_south",
@@ -1056,7 +1127,20 @@
         "R03",
         "R09"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "諏訪（T-R06）は採用、佐久（T-R09）は注記つき採用",
+      "claim_verdicts": [
+        {
+          "claim_id": "T-R06",
+          "verdict": "adopted",
+          "note": "諏訪。社家・在地支配とは区別する。R03 は投入側では未確認"
+        },
+        {
+          "claim_id": "T-R09",
+          "verdict": "adopted_with_note",
+          "note": "佐久の支配域。範囲の線引きは未検証。R09 は投入側では未確認"
+        }
+      ]
     },
     {
       "id": "shinano_north",
@@ -1069,7 +1153,8 @@
         "R07",
         "N01"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "北信濃は領域一律の支配を設定せず、係争地として別に表すべきとの判定。世界の controller=takeda はモデル上の仮定で、史料上の支配を示さない"
     },
     {
       "id": "kai",
@@ -1079,7 +1164,8 @@
       "confidence": null,
       "basis": "人口・石高・兵・兵糧・地形・隣接はモデルの仮値（新規6地域で同じ資源）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "not_applicable",
+      "note": "判定文書の対象外のモデル仮値（判定が妥当としたのは下書きが数量を置かないこと）"
     },
     {
       "id": "shinano_south",
@@ -1089,7 +1175,8 @@
       "confidence": null,
       "basis": "人口・石高・兵・兵糧・地形・隣接はモデルの仮値（新規6地域で同じ資源）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "not_applicable",
+      "note": "判定文書の対象外のモデル仮値（判定が妥当としたのは下書きが数量を置かないこと）"
     },
     {
       "id": "shinano_north",
@@ -1099,7 +1186,8 @@
       "confidence": null,
       "basis": "人口・石高・兵・兵糧・地形・隣接はモデルの仮値（新規6地域で同じ資源）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "not_applicable",
+      "note": "判定文書の対象外のモデル仮値（判定が妥当としたのは下書きが数量を置かないこと）"
     },
     {
       "id": "takeda-yoshinobu",
@@ -1112,7 +1200,8 @@
         "S03",
         "W08"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "父は採用級。母は S10 未取得で、義信が嫡男であることは『妙法寺記』引用が支持する"
     },
     {
       "id": "takeda-katsuyori",
@@ -1124,7 +1213,10 @@
       "source_ids": [
         "W07"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "母は諏訪御料人。人物として追加していないので世界では mother=null。Wikipedia 経由の根拠（2026-12-09 裁定）。機械判定に使う日付の単独根拠にはしない",
+      "draft_verdict": "held",
+      "adjudicated_on": "2026-12-09"
     },
     {
       "id": "takeda-nobutoyo",
@@ -1136,7 +1228,8 @@
       "source_ids": [
         "K01"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "obata-masamori",
@@ -1148,7 +1241,8 @@
       "source_ids": [
         "K12"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "sanada-nobutsuna",
@@ -1160,7 +1254,8 @@
       "source_ids": [
         "K15"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "takeda-harunobu",
@@ -1172,7 +1267,7 @@
       "source_ids": [
         "S01"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted"
     },
     {
       "id": "takeda-yoshinobu",
@@ -1186,7 +1281,8 @@
         "W06",
         "W09"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "嫡男の地位は『妙法寺記』『高白斎記』の二次まとめ経由の引用による"
     },
     {
       "id": "takeda-nobushige",
@@ -1198,7 +1294,8 @@
       "source_ids": [
         "K01"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "takeda-nobukado",
@@ -1210,7 +1307,8 @@
       "source_ids": [
         "K02"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "takeda-katsuyori",
@@ -1223,7 +1321,10 @@
         "W07",
         "S05"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "信玄の子であることを採用。Wikipedia 経由の根拠（2026-12-09 裁定）。機械判定に使う日付の単独根拠にはしない",
+      "draft_verdict": "held",
+      "adjudicated_on": "2026-12-09"
     },
     {
       "id": "takeda-nobutoyo",
@@ -1235,7 +1336,8 @@
       "source_ids": [
         "K01"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "ichijo-nobutatsu",
@@ -1247,7 +1349,8 @@
       "source_ids": [
         "K03"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "anayama-nobutada",
@@ -1259,7 +1362,8 @@
       "source_ids": [
         "K04"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "oyamada-nobushige",
@@ -1271,32 +1375,35 @@
       "source_ids": [
         "K05"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "obu-toramasa",
       "kind": "membership",
       "claim_id": "T-G15",
       "evidence_type": "official_secondary",
-      "confidence": "probable",
+      "confidence": null,
       "basis": "obu-house への所属",
       "source_ids": [
         "K06",
         "W10"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "obu-masakage",
       "kind": "membership",
       "claim_id": "T-G16",
       "evidence_type": "official_secondary",
-      "confidence": "probable",
+      "confidence": null,
       "basis": "obu-house への所属",
       "source_ids": [
         "K07"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "downgraded",
+      "note": "「昌景」の諱の当時使用が未確認。山県家の相続は後年"
     },
     {
       "id": "obata-toramori",
@@ -1308,7 +1415,8 @@
       "source_ids": [
         "K12"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "obata-masamori",
@@ -1320,7 +1428,8 @@
       "source_ids": [
         "K12"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "sanada-yukitsuna",
@@ -1333,7 +1442,8 @@
         "K14",
         "R05"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "戸石攻略と書状の宛先の記録が支持する"
     },
     {
       "id": "sanada-nobutsuna",
@@ -1345,7 +1455,8 @@
       "source_ids": [
         "K15"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "note": "概説のみで原典未照合"
     },
     {
       "id": "sanjo-fujin",
@@ -1358,7 +1469,10 @@
         "W08",
         "S10"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "継室。婚姻の開始・終了の月は未照合。Wikipedia 経由の根拠（2026-12-09 裁定）。機械判定に使う日付の単独根拠にはしない",
+      "draft_verdict": "held",
+      "adjudicated_on": "2026-12-09"
     },
     {
       "id": "takeda-harunobu+sanjo-fujin",
@@ -1370,7 +1484,10 @@
       "source_ids": [
         "W08"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "継室。婚姻の開始・終了の月は未照合。Wikipedia 経由の根拠（2026-12-09 裁定）。機械判定に使う日付の単独根拠にはしない",
+      "draft_verdict": "held",
+      "adjudicated_on": "2026-12-09"
     },
     {
       "id": "takeda-imagawa",
@@ -1383,7 +1500,8 @@
         "S04",
         "W09"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "同盟の枠組みは支持される。1560年5月時点の実効性は別に照合が要る"
     },
     {
       "id": "takeda-hojo",
@@ -1396,7 +1514,8 @@
         "S04",
         "W09"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "黄梅院の婚姻年と人物同定は未照合"
     },
     {
       "id": "takeda-uesugi",
@@ -1409,7 +1528,8 @@
         "N01",
         "S01"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "1560年5月の交戦・休戦は未確定"
     }
   ],
   "castles": [
@@ -1423,9 +1543,10 @@
       "source_ids": [
         "R01"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted",
       "name": "躑躅ヶ崎館",
-      "parent_region": "kai"
+      "parent_region": "kai",
+      "note": "近世の甲府城とは区別する"
     },
     {
       "id": "yogai",
@@ -1437,9 +1558,10 @@
       "source_ids": [
         "R02"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted",
       "name": "要害城",
-      "parent_region": "kai"
+      "parent_region": "kai",
+      "note": "判定は R02 に依る。投入側は R02 を開けていないので evidence_type は unverified のまま"
     },
     {
       "id": "fukashi",
@@ -1451,9 +1573,10 @@
       "source_ids": [
         "R08"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted",
       "name": "深志城",
-      "parent_region": "shinano_south"
+      "parent_region": "shinano_south",
+      "note": "後の松本城とは年代を区別する"
     },
     {
       "id": "takato",
@@ -1465,9 +1588,10 @@
       "source_ids": [
         "R04"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted_with_note",
       "name": "高遠城",
-      "parent_region": "shinano_south"
+      "parent_region": "shinano_south",
+      "note": "1560年5月の城主名は保留"
     },
     {
       "id": "toishi",
@@ -1479,7 +1603,7 @@
       "source_ids": [
         "R05"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted",
       "name": "戸石城",
       "parent_region": "shinano_south"
     },
@@ -1494,9 +1618,10 @@
         "K06",
         "W10"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted_with_note",
       "name": "塩田城",
-      "parent_region": "shinano_south"
+      "parent_region": "shinano_south",
+      "note": "武田の拠点であることを採用。飯富虎昌の城代在職は保留（T-P10 の格下げに連動）"
     },
     {
       "id": "kaizu",
@@ -1528,7 +1653,8 @@
             "R07"
           ]
         }
-      ]
+      ],
+      "note": "築城年が割れているので初期状態に入れない"
     },
     {
       "id": "maeyama",
@@ -1540,7 +1666,8 @@
       "source_ids": [],
       "verdict": "held",
       "name": "前山城",
-      "parent_region": "shinano_south"
+      "parent_region": "shinano_south",
+      "note": "1560年の継続支配は推定。初期データに入れない判断は妥当"
     },
     {
       "id": "uehara",
@@ -1552,7 +1679,8 @@
       "source_ids": [],
       "verdict": "held",
       "name": "上原城",
-      "parent_region": "shinano_south"
+      "parent_region": "shinano_south",
+      "note": "初期データに入れない判断は妥当"
     },
     {
       "id": "takashima-medieval",
@@ -1564,7 +1692,8 @@
       "source_ids": [],
       "verdict": "held",
       "name": "旧高島城",
-      "parent_region": "shinano_south"
+      "parent_region": "shinano_south",
+      "note": "初期データに入れない判断は妥当"
     },
     {
       "id": "komoro",
@@ -1576,7 +1705,8 @@
       "source_ids": [],
       "verdict": "held",
       "name": "小諸城",
-      "parent_region": "shinano_south"
+      "parent_region": "shinano_south",
+      "note": "初期データに入れない判断は妥当"
     },
     {
       "id": "oshima-ina",
@@ -1588,7 +1718,8 @@
       "source_ids": [],
       "verdict": "held",
       "name": "大島城",
-      "parent_region": "shinano_south"
+      "parent_region": "shinano_south",
+      "note": "初期データに入れない判断は妥当"
     },
     {
       "id": "iwadono",
@@ -1600,7 +1731,8 @@
       "source_ids": [],
       "verdict": "held",
       "name": "岩殿城",
-      "parent_region": "kai"
+      "parent_region": "kai",
+      "note": "初期データに入れない判断は妥当"
     },
     {
       "id": "ueno-kai",
@@ -1612,7 +1744,8 @@
       "source_ids": [],
       "verdict": "held",
       "name": "甲斐上野城",
-      "parent_region": "kai"
+      "parent_region": "kai",
+      "note": "初期データに入れない判断は妥当"
     }
   ]
 }
