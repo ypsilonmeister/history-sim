@@ -238,27 +238,9 @@
     {
       "event_id": "evt-1567-inabayama",
       "order": 100,
-      "tier": "equivalent",
-      "rule": {
-        "any_of": [
-          {
-            "kind": "control_changed",
-            "roles": {
-              "attacker": "oda",
-              "defender": "saito"
-            },
-            "region_ids": [
-              "mino"
-            ],
-            "window": [
-              18805,
-              18816
-            ],
-            "outcome": {}
-          }
-        ]
-      },
-      "in_digest": true
+      "tier": "excluded",
+      "reason": "観察目標。自治家臣の内応の機構が無い（全振幅 0/20 は未達でなく機構の不在。織田の美濃攻略の機構が厚くなる単元以降に再検討）",
+      "in_digest": false
     }
   ]
 }

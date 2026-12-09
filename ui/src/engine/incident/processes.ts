@@ -538,7 +538,7 @@ function mortalityLimit(ctx: Context, pid: string): number {
 
 /**
  * 生存者の積算を進め、限度に達した人物を病死させる。積算そのものは出来事にしない。
- * 生年が無い人物は、年齢によらず増分が一定の frail だけ積算する（e4-0.9）。それ以外は積算しない。
+ * 生年が無い人物は、年齢によらず増分が一定の frail だけ積算する（e4-0.10）。それ以外は積算しない。
  * read: persons / write: persons.{mortality_load,mortality_limit,alive,died_month,death_incident_id}
  */
 export function advanceMortality(ctx: Context): void {

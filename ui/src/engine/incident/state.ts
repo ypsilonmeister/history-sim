@@ -84,6 +84,10 @@ export function isFactionHead(state: State, pid: string): boolean {
   return req(req(state.persons, pid), 'role') === 'head' || Object.values(state.factions).some((f) => f.head === pid);
 }
 
+/** 自律領主は勢力の指揮系統の外にいる領主。当主は除く。 */
+export const isAutonomousLord = (state: State, pid: string): boolean =>
+  req(req(state.persons, pid), 'role') === 'lord' && !isFactionHead(state, pid);
+
 /** [infiltration_id, infiltration] を ID 順で返す（呼び出し時点の一覧。要素は生きた参照）。 */
 export function activeInfiltrations(state: State): [string, Infiltration][] {
   const all = state.infiltrations ?? {};
@@ -95,11 +99,11 @@ export function activeInfiltrations(state: State): [string, Infiltration][] {
 export const isActiveInfiltrationAgent = (state: State, pid: string): boolean =>
   activeInfiltrations(state).some(([, i]) => i.agent === pid);
 
-/** 指揮を取れる成人の生存者を (leadership, valor, intellect) の高い順で返す。 */
+/** 勢力が指揮官に任命できる成人の生存者を (leadership, valor, intellect) の高い順で返す。 */
 export function freeCommanders(state: State, fid: string): string[] {
   return Object.entries(state.persons)
     .filter(([pid, p]) => req(p, 'alive') && p.faction === fid && p.active_campaign_id === null && !p.minor
-      && !isActiveInfiltrationAgent(state, pid))
+      && !isActiveInfiltrationAgent(state, pid) && !isAutonomousLord(state, pid))
     .map(([pid, p]) => {
       const s = req(p, 'stats');
       return [-req(s, 'leadership'), -req(s, 'valor'), -req(s, 'intellect'), pid] as const;

@@ -19,17 +19,8 @@ const SCHEDULE = world.factions.uesugi.stub.schedule as any[];
 const SEEDS = [...Array(20).keys()];
 
 
-/**
- * 振幅0で成立しない目標（Issue #59、docs/SAITO_59.md §3・§4）。斎藤の人物を足した結果で、能力値は逆算で動かしていない。
- *  - evt-1567-inabayama: 内応の経路がモデルに無く、美濃は落ちない（設計 §0-4・論点A）
- *  - evt-1561-oda-matsudaira-peace / evt-1562-kaminogo: 斎藤の守将が安藤守就になり、1560年8月の美濃の戦いで
- *    織田信長が戦死する（織田の継承が起き、松平の動きが変わる）
- * 増えても減っても気づけるよう、集合そのものを照合する。直したらここを更新する。
- */
-const UNMET_AT_AMPLITUDE_ZERO = ['evt-1561-oda-matsudaira-peace', 'evt-1562-kaminogo', 'evt-1567-inabayama'];
-
 describe('全国版の4軸ゲート', () => {
-  it('振幅0で既存の目標のうち未達は記録した3件だけで、誤分類と不変条件違反が無い', () => {
+  it('振幅0で既存9件と第四次川中島が成立し、誤分類と不変条件違反が無い', () => {
     const report = evaluateFourAxes(world as State, validateReference(structuredClone(referenceData) as any), {
       registry: buildRegistry(mergePatternData(patternBase, patternExtra)),
       classificationCases: parseNamingEvalCases(mergeEvalCases(evalBase, evalExtra)),
@@ -37,10 +28,8 @@ describe('全国版の4軸ゲート', () => {
       seeds: [0, 1], amplitudes: [0, 20],
     });
     const zero = report.generation.trace.amplitude_zero;
-    const unmet = Object.entries<any>(zero.targets).filter(([, t]) => !t.passed).map(([id]) => id).sort();
-    expect(unmet).toEqual(UNMET_AT_AMPLITUDE_ZERO);
-    expect(zero.passed).toBe(false);
-    expect(report.generation.trace.denominator).toBe(11);
+    expect(zero.passed).toBe(true);
+    expect(report.generation.trace.denominator).toBe(10);
     expect(zero.targets['evt-1561-kawanakajima4']).toMatchObject({ passed: true, scheduled_dependency: true });
     expect(report.generation.by_amplitude['0'].reference_fact_rates!.uesugi_attacked_takeda_at_kawanakajima).toBe(1);
     expect(report.classification.misclassified).toBe(0);
@@ -110,8 +99,7 @@ describe('上杉の予定と武田の西進', () => {
   });
 
   it('対照: 上杉の予定を空にすると、武田は西の地域を取る（牽制は予定の出兵に依る）', () => {
-    // 本データ化（#59）の前は ['mino']。信長の戦死で織田が弱まり、尾張も取る（docs/SAITO_59.md §4）
-    for (const { held } of control(0)) expect(held).toEqual(['owari', 'mino']);
+    for (const { held } of control(0)) expect(held).toEqual(['mino']);
     for (const amplitude of [10, 20, 40]) {
       const results = control(amplitude);
       expect(results.filter((r) => r.held.length > 0).length).toBeGreaterThan(SEEDS.length / 2);
