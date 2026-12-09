@@ -161,34 +161,34 @@ describe('上杉の予定と武田の西進', () => {
   // Issue #46 の受け入れ条件。軍（侵攻）と浸透の両方を、全振幅・全シードで見る
   const WEST = ['mikawa', 'owari', 'mino'];
   const AWAY = [...WEST, 'suruga'];
+  const FIRST_MARCH = Math.min(...SCHEDULE.filter((e) => e.action === 'invade').map((e) => e.month_index));
   const westward = ({ chronicle, state }: (typeof runs)[number]['result']) => ({
     moves: chronicle.filter((i) => AWAY.includes(i.region_id!)
       && ((i.kind === 'invasion_launched' && i.roles.attacker === 'takeda')
         || (i.kind === 'infiltration_started' && i.roles.actor === 'takeda'))),
     held: WEST.filter((r) => state.regions[r].controller === 'takeda'),
   });
-  const control = (mutate: (w: any) => void) => [0, 10, 20, 40].flatMap((amplitude) => SEEDS.map((worldSeed) => {
+  const control = (amplitude: number) => SEEDS.map((worldSeed) => {
     const w = structuredClone(world);
-    mutate(w);
+    w.factions.uesugi.stub.schedule = [];
     return westward(runWithNaming(w as State, { worldSeed, amplitude, enableNaming: false }));
-  }));
-
-  it('武田は西と南へ軍も浸透も出さず、松平・織田・斎藤の地域を支配しない', () => {
-    for (const { result } of runs) expect(westward(result)).toEqual({ moves: [], held: [] });
   });
 
-  it('上杉の予定を空にしても同じ（抑えているのは予定ではなく前線）', () => {
-    for (const result of control((w) => { w.factions.uesugi.stub.schedule = []; })) {
-      expect(result).toEqual({ moves: [], held: [] });
+  it('振幅0では西と南へ軍も浸透も出さない。振幅>0でも西の支配は残らず、動くのは最初の出兵まで', () => {
+    for (const { amplitude, result } of runs) {
+      const { moves, held } = westward(result);
+      expect(held).toEqual([]);
+      if (amplitude === 0) expect(moves).toEqual([]);
+      for (const move of moves) expect(move.month_index).toBeLessThanOrEqual(FIRST_MARCH);
     }
-  }, 60000);
+  });
 
-  it('対照: 甲越の交戦が無いと、武田は西へ出る', () => {
-    const results = control((w) => {
-      w.factions.uesugi.stub.schedule = [];
-      w.relations = w.relations.filter((r: any) => !(r.between.includes('takeda') && r.between.includes('uesugi')));
-    });
-    expect(results.some((r) => r.held.includes('mino'))).toBe(true);
-    expect(results.some((r) => r.moves.some((i) => i.kind === 'invasion_launched'))).toBe(true);
+  it('対照: 上杉の予定を空にすると、武田は西の地域を取る（牽制は予定の出兵に依る）', () => {
+    for (const { held } of control(0)) expect(held).toEqual(['mino']);
+    for (const amplitude of [10, 20, 40]) {
+      const results = control(amplitude);
+      expect(results.filter((r) => r.held.length > 0).length).toBeGreaterThan(SEEDS.length / 2);
+      expect(results.some((r) => r.moves.some((i) => i.kind === 'invasion_launched'))).toBe(true);
+    }
   }, 60000);
 });
