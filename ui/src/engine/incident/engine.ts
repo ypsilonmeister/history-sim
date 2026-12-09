@@ -52,6 +52,11 @@ export class IncidentConfig {
       LEADER_WEIGHT_LEADERSHIP: 30,
       LEADER_WEIGHT_INTELLECT: 30,
       BATTLE_DECISIVE_RATIO_PERCENT: 110,
+      // 指揮の掌握限度（モデルの前提。統率1あたりの掌握兵数と、限度を超えた兵の寄与の百分率）
+      COMMAND_TROOPS_PER_LEADERSHIP: 12,
+      COMMAND_EXCESS_PERCENT: 10,
+      // 守備側は行軍の負担が無く、掌握限度が広がる（百分率。200 = 2倍）
+      COMMAND_DEFENDER_PERCENT: 200,
       // 指揮官の戦死判定（危険度の閾値・自領での軽減・退路なし補正・振幅揺らぎの分母）
       COMMANDER_DEATH_RISK: 650,
       HOME_REFUGE_PERCENT: 75,

@@ -1258,8 +1258,14 @@ function resolveMarching(ctx: Context, cid: string): void {
     if (!atkHasSupply) atkMod = floorDiv(atkMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
     let defMod = safeInt(modifier(d) + req(cfg.TERRAIN_DEFENSE, req(target, 'terrain')));
     if (!defHasSupply) defMod = floorDiv(defMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
-    const atkPower = Math.max(1, floorDiv(atkInitial * atkMod, 100));
-    const defEff = Math.max(1, floorDiv(defTroops * defMod, 100));
+    // 指揮の掌握限度: 統率で率いきれる人数を超えた兵は、戦力への寄与が減る（損耗は実際の兵数で計算する）
+    const commanded = (troops: number, s: Record<string, number>, isDefender: boolean) => {
+      let limit = safeInt(req(s, 'leadership') * cfg.COMMAND_TROOPS_PER_LEADERSHIP);
+      if (isDefender) limit = floorDiv(safeInt(limit * cfg.COMMAND_DEFENDER_PERCENT), 100);
+      return troops <= limit ? troops : safeInt(limit + floorDiv((troops - limit) * cfg.COMMAND_EXCESS_PERCENT, 100));
+    };
+    const atkPower = Math.max(1, floorDiv(commanded(atkInitial, a, false) * atkMod, 100));
+    const defEff = Math.max(1, floorDiv(commanded(defTroops, d, true) * defMod, 100));
     let swing = 0;
     if (ctx.amplitude) {
       const [roll, trace] = ctx.rng.roll('battle', cid);

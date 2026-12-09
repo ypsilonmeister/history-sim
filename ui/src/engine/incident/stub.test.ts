@@ -684,10 +684,10 @@ describe('S13: 牽制', () => {
   const towardB = (variant: Parameters<typeof front>[0]) => ofKind(play(front(variant), 12), 'invasion_launched')
     .filter((i) => i.roles.attacker === 'a' && i.region_id === 'b1').map((i) => i.month_index - START);
 
-  // この世界の実測。仮勢力が居るだけでは変わらず、予定の出兵があると 5 回目の侵攻が 3 か月遅れる
+  // この世界の実測。仮勢力が居るだけでは変わらず、予定の出兵があると b への侵攻が 5 回目まで続く（指揮の掌握限度の追加後の実測。#51）
   it('予定の出兵があると、b への侵攻の時期が変わる', () => {
     expect({ absent: towardB('absent'), idle: towardB('idle'), scheduled: towardB('scheduled') })
-      .toStrictEqual({ absent: [0, 1, 2, 3, 4], idle: [0, 1, 2, 3, 4], scheduled: [0, 1, 2, 3, 7] });
+      .toStrictEqual({ absent: [0, 1, 2, 3], idle: [0, 1, 2, 3], scheduled: [0, 1, 2, 3, 4] });
   });
 });
 
