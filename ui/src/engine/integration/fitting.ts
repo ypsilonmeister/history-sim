@@ -21,6 +21,8 @@ export const DEFAULT_SEARCH_SPACE: SearchSpace = {
 const ALLOWED_PARAMETERS = [
   ...Object.keys(DEFAULT_SEARCH_SPACE),
   'LEADER_WEIGHT_AMBITION', 'LEADER_WEIGHT_LEADERSHIP', 'LEADER_WEIGHT_INTELLECT',
+  // 指揮の掌握限度（#51）。誰にでも同じ式で効く
+  'COMMAND_TROOPS_PER_LEADERSHIP', 'COMMAND_EXCESS_PERCENT', 'COMMAND_DEFENDER_PERCENT',
 ];
 export const DEFAULT_WEIGHTS = { series: 0.4, state: 0.4, diversity: 0.2, naming: 0 };
 export type Weights = typeof DEFAULT_WEIGHTS;

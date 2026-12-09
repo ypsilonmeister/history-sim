@@ -1,7 +1,8 @@
 {
   "meta": {
     "artificial": true,
-    "provisional_note": "全国版の第1単位（Issue #46）。資源・兵力・能力値は史実の推定値ではない。出典と確度は sources/ に置く。既存4勢力・人物・4地域は integration/okehazama_world.json と同じで、差は駿河・三河・美濃の隣接の追加と、勢力関係の追加だけ。"
+    "provisional_note": "全国版の第1単位（Issue #46）。資源・兵力・能力値は史実の推定値ではない。出典と確度は sources/ に置く。既存4勢力・人物・4地域は integration/okehazama_world.json と同じで、差は駿河・三河・美濃の隣接の追加と、勢力関係の追加だけ。",
+    "force_ratio_note": "初期兵力の比と構図（#51）: 三河の動員を 750→1600 に上げ、今川の最初の遠征軍（動員の75%）が織田の守備（尾張 700〜800）を上回る構図にした。数値は史実の推定ではなくモデルの前提で、見るのは比と構図だけ。合戦式に『指揮の掌握限度』（統率×12人まで全力、超過は10%寄与、守備側は限度2倍。IncidentConfig の COMMAND_*）を加えたうえで、桶狭間 exact と能力値による勝敗の変化が両立する範囲として置いた。"
   },
   "period": {
     "start": [
@@ -768,7 +769,7 @@
       "kokudaka": 3000,
       "devastation": 0,
       "garrison": 750,
-      "mobilizable_troops": 750,
+      "mobilizable_troops": 1600,
       "supply_stock": 300
     },
     "owari": {

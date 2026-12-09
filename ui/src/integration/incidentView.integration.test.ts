@@ -7,14 +7,14 @@ import { WORLD } from '../engine/integration/world.ts';
 import { runWithNaming } from './realRuns.ts';
 
 describe('cutInsFor', () => {
-  it('実データ: 無介入は完全一致2件と部分一致3件、信長の統率30は部分一致と無名の大事件', () => {
+  it('実データ: 無介入は完全一致2件と部分一致2件、信長の統率30は部分一致と無名の大事件', () => {
     const all = (interventions: Intervention[]) => {
       const run = runWithNaming(WORLD, { interventions });
       return Array.from({ length: run.last - run.first + 1 }, (_, i) => cutInsFor(run, run.first + i)).flat();
     };
     expect(all([]).map((c) => c.type)).toStrictEqual([
-      'exact', 'exact', 'unnamed', 'unnamed', 'unnamed', 'partial', ...Array<string>(4).fill('unnamed'),
-      'partial', 'partial', ...Array<string>(4).fill('unnamed'),
+      'exact', 'exact', ...Array<string>(4).fill('unnamed'), 'partial', ...Array<string>(6).fill('unnamed'),
+      'partial', ...Array<string>(4).fill('unnamed'),
     ]);
     const changed = all([{
       month_index: toIndex(WORLD.period.start), kind: 'set_stat', person_id: 'oda-nobunaga', stat: 'leadership', value: 30,
@@ -23,6 +23,11 @@ describe('cutInsFor', () => {
     // 桶狭間の部分一致と、時期の遅れた義龍の死
     expect(partial).toHaveLength(2);
     expect(partial[0]).toMatchObject({ diffs: ['結果: 期待=今川義元の戦死 / 実測=生存'] });
-    expect(changed.some((c) => c.type === 'unnamed')).toBe(true);
+    // 統率30でも織田は守りきるので静かな世界になる。統率0まで下げると最初の合戦が今川の勝ちになり、無名の大事件が出る（#51）
+    expect(changed.some((c) => c.type === 'unnamed')).toBe(false);
+    const collapsed = all([{
+      month_index: toIndex(WORLD.period.start), kind: 'set_stat', person_id: 'oda-nobunaga', stat: 'leadership', value: 0,
+    }]);
+    expect(collapsed.some((c) => c.type === 'unnamed')).toBe(true);
   });
 });

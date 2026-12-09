@@ -54,7 +54,7 @@ describe('発生型ビューア', () => {
     expect(host.querySelector('.iv-chronicle li[data-mark="intervention"]')).not.toBeNull();
 
     await button('最後まで').click();
-    await expect.poll(text).toContain('最終支配: 尾張 織田 → 今川');
+    await expect.poll(text).toContain('最終支配: 尾張 織田 → 斎藤');
     await button('標本を保存').click();
     await expect.poll(text).toContain('保存しました');
     await button('世界線を比較').click();
@@ -90,7 +90,7 @@ describe('発生型ビューア', () => {
     await expect.poll(() => host.querySelector('.iv-map')!.textContent).toContain('駿河（今川氏真方）');
     await button('最後まで').click();
     await expect.poll(text).toContain('この世界の結末');
-    expect(text()).toContain('今川氏真方: 断絶');
+    expect(text()).toContain('今川氏真方: 存続');
     await button('閉じる').click();
     const chronicle = host.querySelector('.iv-chronicle')!.textContent!;
     expect(chronicle).toContain('今川氏真の独立');
@@ -104,10 +104,10 @@ describe('発生型ビューア', () => {
     await page.getByLabelText(/^値/).fill('0');
     await button('この手入れを投入').click();
     await expect.poll(text).toContain('統率(leadership) 95 → 0');
-    await page.getByRole('slider', { name: '表示月' }).fill('18750');
-    await expect.poll(() => host.querySelector('.iv-date')!.textContent).toBe('1562-06');
+    await page.getByRole('slider', { name: '表示月' }).fill('18727');
+    await expect.poll(() => host.querySelector('.iv-date')!.textContent).toBe('1560-07');
     const arrows = [...host.querySelectorAll('.campaign title')].map((t) => t.textContent);
-    expect(arrows.filter((t) => t!.startsWith('今川'))).toStrictEqual([expect.stringContaining('今川 占領中')]);
+    expect(arrows.filter((t) => t!.startsWith('斎藤'))).toStrictEqual([expect.stringContaining('斎藤 占領中')]);
   });
 
   it('進行中の作戦を矢印で描く', async () => {

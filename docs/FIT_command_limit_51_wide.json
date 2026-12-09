@@ -1,0 +1,1693 @@
+{
+  "amplitudes": [
+    0,
+    20,
+    40
+  ],
+  "baseline": {
+    "eval": {
+      "branch_diversity_score": 1,
+      "by_amplitude": {
+        "0": {
+          "branch_diversity_score": null,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 1,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 1
+        },
+        "20": {
+          "branch_diversity_score": 1,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 0.8888888888888888,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 0.9841229838709676
+        },
+        "40": {
+          "branch_diversity_score": 1,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 0.9444444444444445,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 0.9867691532258065
+        }
+      },
+      "contributions": {
+        "diversity": 0.2,
+        "naming": 0,
+        "series": 0.3961189516129032,
+        "state": 0.37777777777777777
+      },
+      "disqualification_reason": null,
+      "disqualified": false,
+      "final_state_alignment_score": 0.9444444444444444,
+      "final_state_breakdown": {
+        "faction_heads_rate": 0.9166666666666666,
+        "persons_alive_rate": 1,
+        "region_controllers_rate": 0.9166666666666666
+      },
+      "invariant_violation_count": 0,
+      "naming": {
+        "contested_rate": 0,
+        "exact_rate": 1,
+        "naming_rate_score": 1,
+        "partial_rate": 0
+      },
+      "naming_rate_score": 1,
+      "score": 0.9738967293906811,
+      "series_alignment_score": 0.990297379032258
+    },
+    "params": {
+      "COMMAND_DEFENDER_PERCENT": 200,
+      "COMMAND_EXCESS_PERCENT": 10,
+      "COMMAND_TROOPS_PER_LEADERSHIP": 12
+    },
+    "train": {
+      "branch_diversity_score": 1,
+      "by_amplitude": {
+        "0": {
+          "branch_diversity_score": null,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 1,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 1
+        },
+        "20": {
+          "branch_diversity_score": 1,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 1,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 1
+        },
+        "40": {
+          "branch_diversity_score": 1,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 0.8888888888888888,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 0.9576612903225806
+        }
+      },
+      "contributions": {
+        "diversity": 0.2,
+        "naming": 0,
+        "series": 0.3943548387096774,
+        "state": 0.3851851851851852
+      },
+      "disqualification_reason": null,
+      "disqualified": false,
+      "final_state_alignment_score": 0.9629629629629629,
+      "final_state_breakdown": {
+        "faction_heads_rate": 0.9444444444444444,
+        "persons_alive_rate": 1,
+        "region_controllers_rate": 0.9444444444444444
+      },
+      "invariant_violation_count": 0,
+      "naming": {
+        "contested_rate": 0,
+        "exact_rate": 1,
+        "naming_rate_score": 1,
+        "partial_rate": 0
+      },
+      "naming_rate_score": 1,
+      "score": 0.9795400238948626,
+      "series_alignment_score": 0.9858870967741935
+    }
+  },
+  "best": {
+    "eval": {
+      "branch_diversity_score": 1,
+      "by_amplitude": {
+        "0": {
+          "branch_diversity_score": null,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 1,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 1
+        },
+        "20": {
+          "branch_diversity_score": 1,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 1,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 1
+        },
+        "40": {
+          "branch_diversity_score": 1,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 1,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 1
+        }
+      },
+      "contributions": {
+        "diversity": 0.2,
+        "naming": 0,
+        "series": 0.4,
+        "state": 0.4
+      },
+      "disqualification_reason": null,
+      "disqualified": false,
+      "final_state_alignment_score": 1,
+      "final_state_breakdown": {
+        "faction_heads_rate": 1,
+        "persons_alive_rate": 1,
+        "region_controllers_rate": 1
+      },
+      "invariant_violation_count": 0,
+      "naming": {
+        "contested_rate": 0,
+        "exact_rate": 1,
+        "naming_rate_score": 1,
+        "partial_rate": 0
+      },
+      "naming_rate_score": 1,
+      "score": 1,
+      "series_alignment_score": 1
+    },
+    "params": {
+      "COMMAND_DEFENDER_PERCENT": 300,
+      "COMMAND_EXCESS_PERCENT": 30,
+      "COMMAND_TROOPS_PER_LEADERSHIP": 3
+    },
+    "train": {
+      "branch_diversity_score": 1,
+      "by_amplitude": {
+        "0": {
+          "branch_diversity_score": null,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 1,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 1
+        },
+        "20": {
+          "branch_diversity_score": 1,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 1,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 1
+        },
+        "40": {
+          "branch_diversity_score": 1,
+          "contested_rate": 0,
+          "exact_rate": 1,
+          "final_state_alignment_score": 1,
+          "naming_rate_score": 1,
+          "partial_rate": 0,
+          "series_alignment_score": 1
+        }
+      },
+      "contributions": {
+        "diversity": 0.2,
+        "naming": 0,
+        "series": 0.4,
+        "state": 0.4
+      },
+      "disqualification_reason": null,
+      "disqualified": false,
+      "final_state_alignment_score": 1,
+      "final_state_breakdown": {
+        "faction_heads_rate": 1,
+        "persons_alive_rate": 1,
+        "region_controllers_rate": 1
+      },
+      "invariant_violation_count": 0,
+      "naming": {
+        "contested_rate": 0,
+        "exact_rate": 1,
+        "naming_rate_score": 1,
+        "partial_rate": 0
+      },
+      "naming_rate_score": 1,
+      "score": 1,
+      "series_alignment_score": 1
+    }
+  },
+  "eval_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "history": [
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.6796991617366153
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.6632473795437949
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.6761424731182796
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.6761424731182796
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.753771573092182
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.9575682835592332
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.6696949263310372
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.6696949263310372
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.7666666666666667
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.753771573092182
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.9717083572179006
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.9395761987324709
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.7319953464858031
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.7666666666666667
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.7602191198794244
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.7796296296296297
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.753771573092182
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.7473240263049397
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.7319953464858031
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 1
+      },
+      "score": 0.7448904400602879
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.6196949263310372
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.6543662465119008
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.6696949263310372
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.6454851134800066
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.6376870111577995
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.6761424731182796
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.6761424731182796
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.6761424731182796
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.7813041367980884
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.9100395758661888
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.9640158303464755
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.9460237455197132
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.7666666666666667
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.8302366676691495
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.9935524532127576
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.9935524532127576
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.7384428932730456
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.7666666666666667
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.7666666666666667
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 2
+      },
+      "score": 0.7446280545736634
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.6261424731182796
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.6261424731182796
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.6261424731182796
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.6261424731182796
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.6543662465119008
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.6543662465119008
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.6503522859693102
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.6387156230472826
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.8827848307515868
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 1
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 1
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.9935524532127576
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.7625992722091735
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.9935524532127576
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 1
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 1
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.7473240263049397
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.7666666666666667
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.7576967592592593
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 3
+      },
+      "score": 0.7576967592592593
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.6322680762600402
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.6387156230472826
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.6374571923948253
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.6196949263310372
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.6503522859693102
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.6503522859693102
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.6322680762600402
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.6108137932991431
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.8793608124253285
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 1
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.9844795400238949
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 1
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.9442652329749104
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.9773263480753622
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.9922397700119474
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 1
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.753771573092182
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.7512492124720169
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.7512492124720169
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 4
+      },
+      "score": 0.7512492124720169
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.6639078892940001
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.6363376573215727
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.6363376573215727
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.6363376573215727
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.8058150388291518
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.8227505227001195
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.9596176821983274
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.9596176821983274
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.8737156511350059
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.962608273596177
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.9809513142174433
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.9756608422939068
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.8416535991636799
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.8578797043010753
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.9460666816009558
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.9488892622461171
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.7602191198794244
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.7602191198794244
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.7602191198794244
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 6
+      },
+      "score": 0.7602191198794244
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.665483456796987
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.6595620111577994
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.6595620111577994
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 10,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.6595620111577994
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.8765382317801673
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.9901228345280766
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.9894171893667861
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 20,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.9894171893667861
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.923805256869773
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.9809513142174433
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.9844795400238949
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 30,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.9844795400238949
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.7561517254219311
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.7589743060670924
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.7589743060670924
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 40,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.7589743060670924
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 200,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.7666666666666667
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 300,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.7666666666666667
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 400,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.7666666666666667
+    },
+    {
+      "disqualification_reason": null,
+      "disqualified": false,
+      "params": {
+        "COMMAND_DEFENDER_PERCENT": 500,
+        "COMMAND_EXCESS_PERCENT": 60,
+        "COMMAND_TROOPS_PER_LEADERSHIP": 8
+      },
+      "score": 0.7666666666666667
+    }
+  ],
+  "inputs_sha256": {
+    "patterns": "91f7b5e901a3e25e30d7f9678e75b354e538b3a85c42be4cafc9f786eb309d24",
+    "reference": "0257f5e000b054765d379fd747f70c78e9163354ec5e792a9c2fe00add537144",
+    "search_space": "6851f40244dc65106ddbd5917253a0470e2f9e82908197628b0fccd10eb86fde",
+    "trace_targets": "e0ede1e25e9944886d2ca7e03e1c84078cedb0796dedfbac6bf9f8412cc4b4de",
+    "world": "bee373cf1ee039dd42e435fc9f0e44cfce5b2557c111fdfa941b70ad7107fbb5"
+  },
+  "interpretation": [
+    "影響が最も大きかったのは COMMAND_TROOPS_PER_LEADERSHIP: 3 を 1 にすると naming_rate_score が -0.5000 動いた。",
+    "COMMAND_TROOPS_PER_LEADERSHIP が動かした指標: score -0.2462（値 1）, series_alignment_score -0.2500（値 1）, final_state_alignment_score -0.3333（値 1）, branch_diversity_score -0.0645（値 1）, naming_rate_score -0.5000（値 1）。",
+    "COMMAND_EXCESS_PERCENT が動かした指標: score -0.3739（値 10）, series_alignment_score -0.4763（値 10）, final_state_alignment_score -0.3333（値 10）, branch_diversity_score -0.2500（値 10）, naming_rate_score -0.5000（値 60）。",
+    "COMMAND_DEFENDER_PERCENT が動かした指標: score -0.1172（値 200）, series_alignment_score -0.0917（値 200）, final_state_alignment_score -0.1852（値 200）, branch_diversity_score -0.0322（値 200）。",
+    "どの指標にも効かなかったパラメータ（全候補で Δ=0）: なし。",
+    "ベースラインから COMMAND_TROOPS_PER_LEADERSHIP: 12→3, COMMAND_EXCESS_PERCENT: 10→30, COMMAND_DEFENDER_PERCENT: 200→300 に変えた候補が train で最高だった。"
+  ],
+  "mode": "grid",
+  "overfit_gap": 0,
+  "rounds": 1,
+  "search_space": {
+    "COMMAND_DEFENDER_PERCENT": [
+      200,
+      300,
+      400,
+      500
+    ],
+    "COMMAND_EXCESS_PERCENT": [
+      10,
+      20,
+      30,
+      40,
+      60
+    ],
+    "COMMAND_TROOPS_PER_LEADERSHIP": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8
+    ]
+  },
+  "sensitivity": {
+    "COMMAND_DEFENDER_PERCENT": [
+      {
+        "delta": {
+          "branch_diversity_score": -0.032237733936211876,
+          "final_state_alignment_score": -0.18518518518518523,
+          "naming_rate_score": 0,
+          "score": -0.11721516924841324,
+          "series_alignment_score": -0.09173387096774199
+        },
+        "disqualified": false,
+        "value": 200
+      },
+      {
+        "delta": {
+          "branch_diversity_score": 0,
+          "final_state_alignment_score": 0,
+          "naming_rate_score": 0,
+          "score": 0,
+          "series_alignment_score": 0
+        },
+        "disqualified": false,
+        "value": 300
+      },
+      {
+        "delta": {
+          "branch_diversity_score": 0,
+          "final_state_alignment_score": 0,
+          "naming_rate_score": 0,
+          "score": 0,
+          "series_alignment_score": 0
+        },
+        "disqualified": false,
+        "value": 400
+      },
+      {
+        "delta": {
+          "branch_diversity_score": -0.032237733936211876,
+          "final_state_alignment_score": 0,
+          "naming_rate_score": 0,
+          "score": -0.006447546787242353,
+          "series_alignment_score": 0
+        },
+        "disqualified": false,
+        "value": 500
+      }
+    ],
+    "COMMAND_EXCESS_PERCENT": [
+      {
+        "delta": {
+          "branch_diversity_score": -0.25,
+          "final_state_alignment_score": -0.33333333333333337,
+          "naming_rate_score": 0,
+          "score": -0.37385752688172036,
+          "series_alignment_score": -0.47631048387096775
+        },
+        "disqualified": false,
+        "value": 10
+      },
+      {
+        "delta": {
+          "branch_diversity_score": -0.10888113303189406,
+          "final_state_alignment_score": -0.33333333333333337,
+          "naming_rate_score": 0,
+          "score": -0.3456337534880992,
+          "series_alignment_score": -0.47631048387096775
+        },
+        "disqualified": false,
+        "value": 20
+      },
+      {
+        "delta": {
+          "branch_diversity_score": 0,
+          "final_state_alignment_score": 0,
+          "naming_rate_score": 0,
+          "score": 0,
+          "series_alignment_score": 0
+        },
+        "disqualified": false,
+        "value": 30
+      },
+      {
+        "delta": {
+          "branch_diversity_score": -0.032237733936211876,
+          "final_state_alignment_score": 0,
+          "naming_rate_score": 0,
+          "score": -0.006447546787242353,
+          "series_alignment_score": 0
+        },
+        "disqualified": false,
+        "value": 40
+      },
+      {
+        "delta": {
+          "branch_diversity_score": 0,
+          "final_state_alignment_score": -0.33333333333333337,
+          "naming_rate_score": -0.5,
+          "score": -0.23333333333333328,
+          "series_alignment_score": -0.25
+        },
+        "disqualified": false,
+        "value": 60
+      }
+    ],
+    "COMMAND_TROOPS_PER_LEADERSHIP": [
+      {
+        "delta": {
+          "branch_diversity_score": -0.06447546787242364,
+          "final_state_alignment_score": -0.33333333333333337,
+          "naming_rate_score": -0.5,
+          "score": -0.246228426907818,
+          "series_alignment_score": -0.25
+        },
+        "disqualified": false,
+        "value": 1
+      },
+      {
+        "delta": {
+          "branch_diversity_score": 0,
+          "final_state_alignment_score": -0.09259259259259267,
+          "naming_rate_score": 0,
+          "score": -0.08996042413381122,
+          "series_alignment_score": -0.1323084677419355
+        },
+        "disqualified": false,
+        "value": 2
+      },
+      {
+        "delta": {
+          "branch_diversity_score": 0,
+          "final_state_alignment_score": 0,
+          "naming_rate_score": 0,
+          "score": 0,
+          "series_alignment_score": 0
+        },
+        "disqualified": false,
+        "value": 3
+      },
+      {
+        "delta": {
+          "branch_diversity_score": 0,
+          "final_state_alignment_score": 0,
+          "naming_rate_score": 0,
+          "score": 0,
+          "series_alignment_score": 0
+        },
+        "disqualified": false,
+        "value": 4
+      },
+      {
+        "delta": {
+          "branch_diversity_score": 0,
+          "final_state_alignment_score": -0.07407407407407396,
+          "naming_rate_score": 0,
+          "score": -0.037391726403823045,
+          "series_alignment_score": -0.019405241935483764
+        },
+        "disqualified": false,
+        "value": 6
+      },
+      {
+        "delta": {
+          "branch_diversity_score": 0,
+          "final_state_alignment_score": -0.03703703703703709,
+          "naming_rate_score": 0,
+          "score": -0.019048685782556696,
+          "series_alignment_score": -0.010584677419354871
+        },
+        "disqualified": false,
+        "value": 8
+      }
+    ]
+  },
+  "train_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "unverified_scope": [
+    "初期資源・能力値は人工の仮値（史実の推定値ではない）",
+    "原史料の直接照合は未実施",
+    "参照データ未検証（採点除外）: mikawa_held_by_matsudaira（独立の厳密な月は未確定）",
+    "参照データ未検証（採点除外）: mino_held_by_saito（期末の帰属は未確定）",
+    "三河の支配が今川から松平へ移る時期は未確定（期末状態の採点対象外）",
+    "美濃の期末帰属は未確定（期末状態の採点対象外）",
+    "train/eval は同一初期世界内のシード分割のみで、単一 fixture 世界への過適合は検出できない"
+  ],
+  "warnings": [],
+  "weights": {
+    "diversity": 0.2,
+    "naming": 0,
+    "series": 0.4,
+    "state": 0.4
+  }
+}
