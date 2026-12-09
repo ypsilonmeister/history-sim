@@ -1,0 +1,1425 @@
+{
+  "meta": {
+    "comment": "W-158 斎藤下書きの出典サイドカー（Issue #59）。verdict はつむぎの判定案と2026-12-09のゆうやの裁定を反映した（adopted=採用、adopted_with_note=注記つき採用、held=保留、not_applicable=判定の対象外）。評価の入力は作業ホストの外にあるため、件数を counts に残す。世界に入れたのは採用・注記つき採用の人物だけで、保留・故人・関係のみは記録だけにする。没年は life_history だけに置き、世界には入れない。",
+    "counts": {
+      "person": {
+        "adopted_with_note": 10,
+        "held": 18,
+        "total": 28
+      },
+      "parentage_union_kinship": {
+        "adopted": 1,
+        "adopted_with_note": 4,
+        "held": 5,
+        "total": 10
+      },
+      "membership": {
+        "adopted_with_note": 5,
+        "total": 5
+      },
+      "relation": {
+        "adopted_with_note": 4,
+        "held": 7,
+        "total": 11
+      },
+      "region_and_castle": {
+        "adopted": 2,
+        "adopted_with_note": 5,
+        "held": 16,
+        "not_applicable": 1,
+        "total": 24
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "url": "https://www.city.gifu.lg.jp/kankoubunka/kankou/1013051/1005097/1034742/1034737.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "S02",
+      "url": "https://www.pref.gifu.lg.jp/page/128168.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "S03",
+      "url": "https://www.toyotomi.kankou-gifu.jp/other.html",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "S04",
+      "url": "https://www.pref.gifu.lg.jp/page/6937.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "S05",
+      "url": "https://www.pref.gifu.lg.jp/page/7097.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "S06",
+      "url": "https://adeac.jp/izumisano-city/catalog/b001480",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "S08",
+      "url": "https://www.city.gifu.lg.jp/kankoubunka/kankou/1013050/1005149/1017450/1017465/1020529.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "S11",
+      "url": "https://www.city.gujo.gifu.jp/admin/detail/1033.html",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "S12",
+      "url": "https://www.city.gujo.gifu.jp/admin/docs/pc25-2-5.pdf",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "S14",
+      "url": "https://www.town.tomika.gifu.jp/docs/243.html",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "S15",
+      "url": "https://www.town.ibigawa.lg.jp/site/kankou/2430.html",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "S17",
+      "url": "https://www.city.gifu.lg.jp/kankoubunka/bunkazai/1005549/1021043/1021031/1032838.html",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "P01",
+      "url": "https://www.library.pref.gifu.lg.jp/gifuken-mokuji/gifuken/siryo_kodai_1.htm",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "P03",
+      "url": "https://www.library.pref.gifu.lg.jp/gifuken-mokuji/gifuken/siryo_kodai_4.htm",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "P05",
+      "url": "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000224420&page=ref_view",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "P06",
+      "url": "https://ja.wikisource.org/wiki/濃陽諸士伝記",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "P07",
+      "url": "https://ja.wikisource.org/wiki/美濃国諸旧記/巻之二",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "R01",
+      "url": "https://www.city.gifu.lg.jp/info/syoukai/1006141/1006147.html",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W01",
+      "url": "https://ja.wikipedia.org/wiki/斎藤義龍",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W02",
+      "url": "https://ja.wikipedia.org/wiki/斎藤龍興",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    }
+  ],
+  "records": [
+    {
+      "id": "saito-yoshitatsu",
+      "kind": "person",
+      "claim_id": "W158-P01",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1554年の家督継承（天文23年3月10日判物）と1561年5月11日の死を県・市の公式解説で確認",
+      "source_ids": [
+        "S01",
+        "S02",
+        "P01"
+      ],
+      "verdict": "adopted_with_note",
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1561
+      },
+      "alternatives": [
+        {
+          "field": "birth_year",
+          "value": 1527,
+          "source_ids": [
+            "S01"
+          ]
+        },
+        {
+          "field": "birth_year",
+          "value": 1529,
+          "source_ids": [
+            "W01"
+          ]
+        }
+      ],
+      "note": "生年は1527（岐阜市公式）と1529（木下聡）で食い違い、世界の birth_month には置かない。継承は1554年（1556年は長良川の戦い）。病死の典拠『永禄沙汰』本文は未取得で、病名も併存するため死因をデータに固定しない。世界の自然死は frail の一律積算で、史実の死因の主張ではない（§11-22）"
+    },
+    {
+      "id": "saito-tatsuoki",
+      "kind": "person",
+      "claim_id": "W158-P02",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1561年の継承と父義龍との親子関係を岐阜市公式で確認。生年1548も同ページ",
+      "source_ids": [
+        "S01",
+        "W02"
+      ],
+      "verdict": "adopted_with_note",
+      "month_assumed": true,
+      "life_history": {
+        "birth_year": 1548,
+        "death_year": null
+      },
+      "alternatives": [
+        {
+          "field": "birth_year",
+          "value": 1547,
+          "source_ids": [
+            "W02"
+          ]
+        }
+      ],
+      "note": "生年は1548（岐阜市公式）と1547（『美濃国諸旧記』）が併存し、2026-12-09の裁定1で1548を置き1547を併記する。月は1月と仮置き。pilot の値は数え年からの逆算だった。没年（1573説）は未照合。稲葉山落城の月は8月説と9月説があり、月単位の一致は要求しない"
+    },
+    {
+      "id": "endo-morikazu",
+      "kind": "person",
+      "claim_id": "W158-P03",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "遠藤氏には今回の調査が到達していない。根拠は郡上市の概説のみで原典未照合",
+      "source_ids": [
+        "S11",
+        "S12"
+      ],
+      "verdict": "held",
+      "note": "既存 pilot 人物。1562年没は下書き自身が原典確認待ちとしている。全国版の初期名簿には入れない"
+    },
+    {
+      "id": "hibino-kiyozane",
+      "kind": "person",
+      "claim_id": "W158-P04",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "1558年の斎藤氏六人衆連署状の構成員に名がある（県史史料編の所在と Wikipedia の構成員表）",
+      "source_ids": [
+        "P01",
+        "W01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "諱の比定と没年は未照合。日根野弘就とは別姓"
+    },
+    {
+      "id": "nagai-michiyasu",
+      "kind": "person",
+      "claim_id": "W158-P05",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "1558年の斎藤氏六人衆連署状の構成員に名がある（県史史料編の所在と Wikipedia の構成員表）",
+      "source_ids": [
+        "P01",
+        "W01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "官途・表記は未照合。長井道利と統合しない"
+    },
+    {
+      "id": "ando-morinari",
+      "kind": "person",
+      "claim_id": "W158-P06",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "美濃三人衆の一人。岐阜市公式と県の文化財解説で確認。1558年の六人衆と1566年の四家老の連署にも名がある",
+      "source_ids": [
+        "S01",
+        "S04",
+        "W01"
+      ],
+      "verdict": "adopted_with_note",
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1582
+      },
+      "note": "「美濃三人衆」は織田への降伏以降の後代の括りで、1560年時点の組織として符号化しない。三人衆の初期忠誠（79/79/81）は1567年の内応を織り込まない初期仮説であり、結果から逆算していない"
+    },
+    {
+      "id": "ujiie-naomoto",
+      "kind": "person",
+      "claim_id": "W158-P07",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "美濃三人衆の一人（『信長公記』は氏家卜全の名）。岐阜市公式で確認。1566年の四家老連署にも名がある",
+      "source_ids": [
+        "S01",
+        "W01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1558年の六人衆連署に現れるのは桑原直元で、桑原直元＝氏家直元（卜全）の同定と改姓時期は未確定。1571年没説と大垣在城は未照合。「三人衆」は1560年時点の組織として符号化しない"
+    },
+    {
+      "id": "inaba-yoshimichi",
+      "kind": "person",
+      "claim_id": "W158-P08",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "美濃三人衆の一人。生年1515・没年1588は県の文化財解説（単独出典）",
+      "source_ids": [
+        "S01",
+        "S05"
+      ],
+      "verdict": "adopted_with_note",
+      "month_assumed": true,
+      "life_history": {
+        "birth_year": 1515,
+        "death_year": 1588
+      },
+      "note": "生年は県の解説のみの単独出典で、原典照合は未実施。月は1月と仮置き。曽根城との関連は地域・城の判定に連動"
+    },
+    {
+      "id": "hineno-hironari",
+      "kind": "person",
+      "claim_id": "W158-P09",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "重臣としての在勤は1558年の六人衆と1566年の四家老の連署。生年1518・没年1602は ADEAC の目録表記",
+      "source_ids": [
+        "S06",
+        "W01"
+      ],
+      "verdict": "adopted_with_note",
+      "month_assumed": true,
+      "life_history": {
+        "birth_year": 1518,
+        "death_year": 1602
+      },
+      "note": "生年は泉佐野市の目録表記のみ。月は1月と仮置き。本田城主の時点と読みの異同は未照合（ID 暫定）"
+    },
+    {
+      "id": "nagai-michitoshi",
+      "kind": "person",
+      "claim_id": "W158-P10",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "後世編纂（濃陽諸士伝記・美濃国諸旧記）と二次概説のみ",
+      "source_ids": [
+        "P06",
+        "P07"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない。長井衛安と統合しない"
+    },
+    {
+      "id": "takekoshi-naomitsu",
+      "kind": "person",
+      "claim_id": "W158-P11",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "「竹腰直光」の名は調査した資料のどこにも現れない。史料に現れるのは竹腰道塵と竹腰尚光",
+      "source_ids": [
+        "P03"
+      ],
+      "verdict": "held",
+      "note": "2026-12-09の裁定2で初期名簿から外し、保留のままにする。中島文書の連署者は「竹腰尚光」の名で扱い、直光という人物は作らない",
+      "adjudicated_on": "2026-12-09"
+    },
+    {
+      "id": "takenaka-shigemoto",
+      "kind": "person",
+      "claim_id": "W158-P12",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "重治の父であることは市の解説が支持するが、重元自身の1560年の生存・家督は未照合",
+      "source_ids": [
+        "S08"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "takenaka-shigeharu",
+      "kind": "person",
+      "claim_id": "W158-P13",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "生年1544・没年1579・父重元・義龍と龍興への仕官を岐阜市公式解説で確認",
+      "source_ids": [
+        "S08"
+      ],
+      "verdict": "adopted_with_note",
+      "month_assumed": true,
+      "life_history": {
+        "birth_year": 1544,
+        "death_year": 1579
+      },
+      "note": "根拠は市の公的解説のみ。月は1月と仮置き。1560年は16歳で成人の判定（ADULT_AGE）はエンジンが同期する。1564年の稲葉山城占拠説は伝承級で、初期値に入れない"
+    },
+    {
+      "id": "endo-yoshitaka",
+      "kind": "person",
+      "claim_id": "W158-P14",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "既存 genealogy の add 予約。1560年の初期名簿には二重追加しない",
+      "source_ids": [
+        "S11"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "endo-tanetoshi",
+      "kind": "person",
+      "claim_id": "W158-P15",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "郡上市の概説と計画書の検索抜粋のみ",
+      "source_ids": [
+        "S11",
+        "S12"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "sato-tadayoshi",
+      "kind": "person",
+      "claim_id": "W158-P16",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "富加町の概説は1565年の内応が中心。1560年の家督・加治田城主は未確認",
+      "source_ids": [
+        "S14"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "kishi-nobuchika",
+      "kind": "person",
+      "claim_id": "W158-P17",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "堂洞城主とされる岸勘解由の諱比定が未確定。在任時期も未確認",
+      "source_ids": [
+        "S14"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "hineno-hirotsugu",
+      "kind": "person",
+      "claim_id": "W158-P18",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "後世軍記に弘就の弟として現れるのみ",
+      "source_ids": [
+        "P07"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "makimura-harutoyo",
+      "kind": "person",
+      "claim_id": "W158-P19",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "後世軍記の牧村牛之助のみ",
+      "source_ids": [
+        "P06",
+        "P07"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "nozawa-tameyori",
+      "kind": "person",
+      "claim_id": "W158-P20",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "後世軍記の野木沢右衛門のみ",
+      "source_ids": [
+        "P06",
+        "P07"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "osawa-tameyasu",
+      "kind": "person",
+      "claim_id": "W158-P21",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "鵜沼城主の後世記述のみ",
+      "source_ids": [
+        "P06",
+        "P07"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "yamagishi-mitsunobu",
+      "kind": "person",
+      "claim_id": "W158-P22",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "後世軍記の府内城主のみ",
+      "source_ids": [
+        "P06",
+        "P07"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "ibi-mitsuchika",
+      "kind": "person",
+      "claim_id": "W158-P23",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "揖斐周防守への比定は後世軍記に基づく。町の解説は揖斐城を1547年廃城とする",
+      "source_ids": [
+        "S15",
+        "P07"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "kunieda-masanori",
+      "kind": "person",
+      "claim_id": "W158-P24",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "後世軍記の国枝大和守のみ",
+      "source_ids": [
+        "P06",
+        "P07"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "fuwa-mitsuharu",
+      "kind": "person",
+      "claim_id": "W158-P25",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "不破河内守への比定は後世編纂に基づく。1560年の美濃所属は未確認",
+      "source_ids": [
+        "P05",
+        "P06",
+        "P07"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "saito-toshimitsu",
+      "kind": "person",
+      "claim_id": "W158-P26",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "稲葉旧臣であることと義龍への仕官の時点、生年の異説は未照合",
+      "source_ids": [
+        "P05"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "saito-toshiharu",
+      "kind": "person",
+      "claim_id": "W158-P27",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "道三の子とする伝承のみ。1560年の帰属は未確認",
+      "source_ids": [
+        "S14"
+      ],
+      "verdict": "held",
+      "note": "後世軍記・概説のみで原典未照合。初期名簿に入れない"
+    },
+    {
+      "id": "kicho",
+      "kind": "person",
+      "claim_id": "W158-P28",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "婚姻の事実そのものは『信長公記』に記される。道三の娘とする説明は市の解説",
+      "source_ids": [
+        "S17",
+        "P05"
+      ],
+      "verdict": "adopted_with_note",
+      "outside_roster": true,
+      "note": "関係のみ。織田側の人物登録は範囲外で、世界に入れない。年は置かない（裁定3）。婚姻年1549の典拠は近世編纂物のみで固定しない。没年は史料が無く不明。「濃姫」の名は当時の確かな古文書に見られず、表示には使わない",
+      "adjudicated_on": "2026-12-09"
+    },
+    {
+      "id": "saito-yoshitatsu",
+      "kind": "stats",
+      "claim_id": "W158-P01",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値は縦切り（pilot）の調整値を維持。下書き W-158 の値は取り込まない",
+      "source_ids": [],
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
+    },
+    {
+      "id": "saito-tatsuoki",
+      "kind": "stats",
+      "claim_id": "W158-P02",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値は縦切り（pilot）の調整値を維持。下書き W-158 の値は取り込まない",
+      "source_ids": [],
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
+    },
+    {
+      "id": "ando-morinari",
+      "kind": "stats",
+      "claim_id": "W158-P06",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値はモデルの調整値（下書き W-158）",
+      "source_ids": [],
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外。忠誠は1567年の内応を織り込まない初期仮説で、結果から逆算していない"
+    },
+    {
+      "id": "ujiie-naomoto",
+      "kind": "stats",
+      "claim_id": "W158-P07",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値はモデルの調整値（下書き W-158）",
+      "source_ids": [],
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外。忠誠は1567年の内応を織り込まない初期仮説で、結果から逆算していない"
+    },
+    {
+      "id": "inaba-yoshimichi",
+      "kind": "stats",
+      "claim_id": "W158-P08",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値はモデルの調整値（下書き W-158）",
+      "source_ids": [],
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外。忠誠は1567年の内応を織り込まない初期仮説で、結果から逆算していない"
+    },
+    {
+      "id": "hineno-hironari",
+      "kind": "stats",
+      "claim_id": "W158-P09",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値はモデルの調整値（下書き W-158）",
+      "source_ids": [],
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
+    },
+    {
+      "id": "takenaka-shigeharu",
+      "kind": "stats",
+      "claim_id": "W158-P13",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値はモデルの調整値（下書き W-158）",
+      "source_ids": [],
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
+    },
+    {
+      "id": "hibino-kiyozane",
+      "kind": "stats",
+      "claim_id": "W158-P04",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値はモデルの調整値（下書き W-158）",
+      "source_ids": [],
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
+    },
+    {
+      "id": "nagai-michiyasu",
+      "kind": "stats",
+      "claim_id": "W158-P05",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "能力値はモデルの調整値（下書き W-158）",
+      "source_ids": [],
+      "verdict": "adopted",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外"
+    },
+    {
+      "id": "saito-dosan",
+      "kind": "deceased",
+      "claim_id": "W158-DOSAN",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "没日1556年4月20日は常在寺蔵の道三像の墨書銘と岐阜市公式で確認。長良川での戦没は『信長公記』",
+      "source_ids": [
+        "S01",
+        "S02"
+      ],
+      "verdict": "adopted",
+      "outside_roster": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1556
+      },
+      "note": "故人。世界の persons に入れず、没年だけを記録する。世界の parentage は生存者しか参照できないので道三を書かない。生年は異説があり不明"
+    },
+    {
+      "id": "saito-dosan>saito-yoshitatsu",
+      "kind": "parentage",
+      "claim_id": "W158-F01",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "県の解説が義龍を道三の子と明記",
+      "source_ids": [
+        "S02"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "土岐頼芸の実子とする説は近世編纂物のみが典拠。歴史的な父子関係として扱い、生物学的な父は断定しない"
+    },
+    {
+      "id": "saito-yoshitatsu>saito-tatsuoki",
+      "kind": "parentage",
+      "claim_id": "W158-F02",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "岐阜市公式が龍興を義龍の子として継承を記す",
+      "source_ids": [
+        "S01"
+      ],
+      "verdict": "adopted"
+    },
+    {
+      "id": "saito-dosan>kicho",
+      "kind": "parentage",
+      "claim_id": "W158-F03",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "道三の娘とする公的説明（道三塚）。本文は取得できず所在確認のみ",
+      "source_ids": [
+        "S17"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "母（小見の方）は外部参照"
+    },
+    {
+      "id": "kicho+oda-nobunaga",
+      "kind": "union",
+      "claim_id": "W158-F04",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "婚姻の事実は『信長公記』。年は近世編纂物のみ",
+      "source_ids": [
+        "S17",
+        "P05"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "関係のみ。年は置かない（裁定3）。織田側の登録 ID との照合後に統合"
+    },
+    {
+      "id": "takenaka-shigemoto>takenaka-shigeharu",
+      "kind": "parentage",
+      "claim_id": "W158-F05",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "岐阜市公式解説が父子を記す",
+      "source_ids": [
+        "S08"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "父は保留で世界にいないため、世界の parentage には書かない（武田の諏訪御料人と同じ扱い）"
+    },
+    {
+      "id": "endo-morikazu>endo-yoshitaka",
+      "kind": "parentage",
+      "claim_id": "W158-F06",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "郡上市の概説のみ",
+      "source_ids": [
+        "S11"
+      ],
+      "verdict": "held"
+    },
+    {
+      "id": "endo-morikazu>endo-tanetoshi",
+      "kind": "kinship",
+      "claim_id": "W158-F07",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "計画書の検索抜粋のみ（叔父甥の候補）",
+      "source_ids": [
+        "S12"
+      ],
+      "verdict": "held"
+    },
+    {
+      "id": "hineno-hironari>hineno-hirotsugu",
+      "kind": "kinship",
+      "claim_id": "W158-F08",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "後世軍記のみ（兄弟の候補）",
+      "source_ids": [
+        "P07"
+      ],
+      "verdict": "held"
+    },
+    {
+      "id": "saito-dosan>saito-toshiharu",
+      "kind": "parentage",
+      "claim_id": "W158-F09",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "伝承のみ",
+      "source_ids": [
+        "S14"
+      ],
+      "verdict": "held"
+    },
+    {
+      "id": "ando-morinari+takenaka-shigeharu",
+      "kind": "kinship",
+      "claim_id": "W158-F10",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "岳父説は未照合",
+      "source_ids": [
+        "P05"
+      ],
+      "verdict": "held"
+    },
+    {
+      "id": "ando-morinari",
+      "kind": "membership",
+      "claim_id": "W158-G01",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "ando-house への所属（出生）",
+      "source_ids": [
+        "S04"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "家所属の仮案。出生・家名承継の年月は未照合のため from/to は null"
+    },
+    {
+      "id": "ujiie-naomoto",
+      "kind": "membership",
+      "claim_id": "W158-G02",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "ujiie-house への所属（出生）",
+      "source_ids": [
+        "S01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "家所属の仮案。出生・家名承継の年月は未照合のため from/to は null"
+    },
+    {
+      "id": "inaba-yoshimichi",
+      "kind": "membership",
+      "claim_id": "W158-G03",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inaba-house への所属（出生）",
+      "source_ids": [
+        "S05"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "家所属の仮案。出生・家名承継の年月は未照合のため from/to は null"
+    },
+    {
+      "id": "hineno-hironari",
+      "kind": "membership",
+      "claim_id": "W158-G04",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "hineno-house への所属（出生）",
+      "source_ids": [
+        "S06"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "家所属の仮案。出生・家名承継の年月は未照合のため from/to は null"
+    },
+    {
+      "id": "takenaka-shigeharu",
+      "kind": "membership",
+      "claim_id": "W158-G05",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "takenaka-house への所属（出生）",
+      "source_ids": [
+        "S08"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "家所属の仮案。出生・家名承継の年月は未照合のため from/to は null"
+    },
+    {
+      "id": "saito-oda",
+      "kind": "relation",
+      "claim_id": "W158-D01",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "pilot 既存の戦争状態の維持",
+      "source_ids": [
+        "S01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1560年当月の交戦の厳密な形（森部の戦いは1561年）は別途の照合事項。大枠としてのみ採用。婚姻と戦争状態は両立する"
+    },
+    {
+      "id": "saito-ando-morinari",
+      "kind": "relation",
+      "claim_id": "W158-D02",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "重臣性は六人衆・四家老の連署で裏づけ",
+      "source_ids": [
+        "S04",
+        "W01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "自治国衆の候補。直轄と同視しない。世界では faction=saito, role=lord に簡略化（武田の穴山・小山田と同じ）"
+    },
+    {
+      "id": "saito-ujiie-naomoto",
+      "kind": "relation",
+      "claim_id": "W158-D03",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "人物判定に連動",
+      "source_ids": [
+        "S01",
+        "W01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "桑原直元との同定問題が残る。簡略化は安藤と同じ"
+    },
+    {
+      "id": "saito-inaba-yoshimichi",
+      "kind": "relation",
+      "claim_id": "W158-D04",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "人物判定に連動",
+      "source_ids": [
+        "S01",
+        "S05"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "後年の帰属変更を先取りしない。簡略化は安藤と同じ"
+    },
+    {
+      "id": "saito-endo-morikazu",
+      "kind": "relation",
+      "claim_id": "W158-D05",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "遠藤氏は未到達",
+      "source_ids": [
+        "S11"
+      ],
+      "verdict": "held",
+      "note": "世界に遠藤氏がいないので関係を置かない"
+    },
+    {
+      "id": "saito-sato-tadayoshi",
+      "kind": "relation",
+      "claim_id": "W158-D06",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1565年の内応以前の所属が未照合",
+      "source_ids": [
+        "S14"
+      ],
+      "verdict": "held"
+    },
+    {
+      "id": "saito-kishi-nobuchika",
+      "kind": "relation",
+      "claim_id": "W158-D07",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "同上",
+      "source_ids": [
+        "S14"
+      ],
+      "verdict": "held"
+    },
+    {
+      "id": "saito-takeda",
+      "kind": "relation",
+      "claim_id": "W158-D08",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "東美濃・遠山氏を介した複層的関係で、別バッチの領分",
+      "source_ids": [
+        "P05"
+      ],
+      "verdict": "held",
+      "note": "関係を確定しない"
+    },
+    {
+      "id": "saito-asakura",
+      "kind": "relation",
+      "claim_id": "W158-D09",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1567年以降の龍興の活動を開始時の関係に投影しない",
+      "source_ids": [
+        "P05"
+      ],
+      "verdict": "held",
+      "note": "関係を確定しない"
+    },
+    {
+      "id": "saito-azai",
+      "kind": "relation",
+      "claim_id": "W158-D10",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "初期の同盟・戦状態を確定する材料が無い",
+      "source_ids": [
+        "P05"
+      ],
+      "verdict": "held",
+      "note": "関係を確定しない"
+    },
+    {
+      "id": "saito-kitabatake",
+      "kind": "relation",
+      "claim_id": "W158-D11",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "伊勢への後年移動説を初期に投影しない",
+      "source_ids": [
+        "P05"
+      ],
+      "verdict": "held",
+      "note": "関係を確定しない"
+    },
+    {
+      "id": "mino",
+      "kind": "region",
+      "claim_id": "W158-R01",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "美濃（既存の親ノード）。斎藤氏の本国",
+      "source_ids": [
+        "S01"
+      ],
+      "verdict": "adopted",
+      "name": "美濃",
+      "note": "国衆・寺社の自治を一律直轄化しない。資源・隣接・地形は変えない"
+    },
+    {
+      "id": "gujo",
+      "kind": "region",
+      "claim_id": "W158-R07",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "郡上の遠藤支配域（親地域）",
+      "source_ids": [
+        "S11",
+        "S12"
+      ],
+      "verdict": "adopted_with_note",
+      "name": "郡上の遠藤支配域",
+      "note": "原典未照合。木越との分領境界は不明で、集計時の重複は禁止。世界には地域として置かない"
+    },
+    {
+      "id": "ibi",
+      "kind": "region",
+      "claim_id": "W158-R18",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "揖斐氏の領域と旧揖斐城の廃城後を分離する材料が無い",
+      "source_ids": [
+        "S15"
+      ],
+      "verdict": "held",
+      "name": "揖斐地域"
+    },
+    {
+      "id": "sunomata",
+      "kind": "region",
+      "claim_id": "W158-R19",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "後年の築城伝承を1560年の稼働城としない",
+      "source_ids": [
+        "P05"
+      ],
+      "verdict": "held",
+      "name": "墨俣周辺"
+    },
+    {
+      "id": "nagara",
+      "kind": "region",
+      "claim_id": "W158-R20",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1556年の戦場であることと地域支配は別の主張",
+      "source_ids": [
+        "S01"
+      ],
+      "verdict": "held",
+      "name": "長良川流域（美濃側）"
+    },
+    {
+      "id": "kiso-river-mino",
+      "kind": "region",
+      "claim_id": "W158-R21",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "尾張との境界を一律に線引きしない",
+      "source_ids": [
+        "S14"
+      ],
+      "verdict": "held",
+      "name": "木曽川流域（美濃側）"
+    },
+    {
+      "id": "tono",
+      "kind": "region",
+      "claim_id": "W158-R22",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "遠山氏などの自治と武田との関係は別バッチの領分",
+      "source_ids": [
+        "P05"
+      ],
+      "verdict": "held",
+      "name": "東美濃"
+    },
+    {
+      "id": "chuno",
+      "kind": "region",
+      "claim_id": "W158-R23",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "関・加治田・堂洞周辺を束ねる仮ノード。構成城は保留",
+      "source_ids": [
+        "S14"
+      ],
+      "verdict": "held",
+      "name": "中濃"
+    },
+    {
+      "id": "seinou",
+      "kind": "region",
+      "claim_id": "W158-R24",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "三人衆等の領域を束ねる仮ノード。境界の材料が無い",
+      "source_ids": [
+        "S03"
+      ],
+      "verdict": "held",
+      "name": "西美濃"
+    },
+    {
+      "id": "mino",
+      "kind": "resources",
+      "claim_id": "W158-R00",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "人口・石高・動員兵力は根拠ある範囲値が未取得のため quantities={} とする判断（採用）。美濃の資源はモデルの仮値のまま",
+      "source_ids": [],
+      "verdict": "adopted",
+      "quantities": {},
+      "note": "後世の軍記の兵数、城郭規模、1567年以降の国高を初期値にしない"
+    }
+  ],
+  "castles": [
+    {
+      "id": "inabayama",
+      "kind": "castle",
+      "claim_id": "W158-R02",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1560年時点の斎藤家の本拠。『信長公記』と岐阜市公式の城主期間で整合",
+      "source_ids": [
+        "S01"
+      ],
+      "verdict": "adopted",
+      "name": "稲葉山城",
+      "parent_region": "mino",
+      "note": "山上城郭と山麓居館を区別。1567年の改名以降の施設を先取りしない"
+    },
+    {
+      "id": "inokuchi",
+      "kind": "castle",
+      "claim_id": "W158-R03",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "城下としての存在と1567年の岐阜改称",
+      "source_ids": [
+        "S01",
+        "R01"
+      ],
+      "verdict": "adopted_with_note",
+      "name": "井口（井ノ口）",
+      "parent_region": "mino",
+      "note": "独立した地域ノードにはしない（mino に含める）。1567年以前に岐阜と命名しない"
+    },
+    {
+      "id": "kitagata-mino",
+      "kind": "castle",
+      "claim_id": "W158-R04",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "安藤氏の拠点（県の文化財解説）",
+      "source_ids": [
+        "S04"
+      ],
+      "verdict": "adopted_with_note",
+      "name": "北方城",
+      "parent_region": "mino",
+      "note": "城主の1560年当月の在城は未照合"
+    },
+    {
+      "id": "sone-mino",
+      "kind": "castle",
+      "claim_id": "W158-R05",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "稲葉氏の拠点（県の文化財解説）",
+      "source_ids": [
+        "S05"
+      ],
+      "verdict": "adopted_with_note",
+      "name": "曽根城",
+      "parent_region": "mino",
+      "note": "城域と在城年月は未確認"
+    },
+    {
+      "id": "gujo-hachiman",
+      "kind": "castle",
+      "claim_id": "W158-R06",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "1559年に遠藤盛数が築城の基を置いた（郡上市の概説）",
+      "source_ids": [
+        "S11",
+        "S12"
+      ],
+      "verdict": "adopted_with_note",
+      "name": "郡上八幡城",
+      "parent_region": "mino",
+      "note": "原典未照合。近世城郭と区別する。郡上を地域として分けない（資源・隣接が変わり縦切りの回帰が壊れる。統合論点9）"
+    },
+    {
+      "id": "kigoe",
+      "kind": "castle",
+      "claim_id": "W158-R08",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "胤俊系の拠点候補。分領範囲・在城月が未確認",
+      "source_ids": [
+        "S12"
+      ],
+      "verdict": "held",
+      "name": "木越城",
+      "parent_region": "mino"
+    },
+    {
+      "id": "ogaki",
+      "kind": "castle",
+      "claim_id": "W158-R09",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "氏家氏の城主就任年月が未確認",
+      "source_ids": [
+        "S01"
+      ],
+      "verdict": "held",
+      "name": "大垣城",
+      "parent_region": "mino"
+    },
+    {
+      "id": "bodaisan",
+      "kind": "castle",
+      "claim_id": "W158-R10",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1558年築城説と重元・重治の交代時期が未照合",
+      "source_ids": [
+        "S08"
+      ],
+      "verdict": "held",
+      "name": "菩提山城",
+      "parent_region": "mino"
+    },
+    {
+      "id": "seki-mino",
+      "kind": "castle",
+      "claim_id": "W158-R11",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "長井道利との関係と1560年の使用が未確認",
+      "source_ids": [
+        "P06"
+      ],
+      "verdict": "held",
+      "name": "関城（安桜山）",
+      "parent_region": "mino"
+    },
+    {
+      "id": "kajita",
+      "kind": "castle",
+      "claim_id": "W158-R12",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1565年の佐藤忠能の在城は概説にあるが1560年は未確認",
+      "source_ids": [
+        "S14"
+      ],
+      "verdict": "held",
+      "name": "加治田城",
+      "parent_region": "mino"
+    },
+    {
+      "id": "dodo",
+      "kind": "castle",
+      "claim_id": "W158-R13",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1565年の岸勘解由は概説にあるが1560年は未確認",
+      "source_ids": [
+        "S14"
+      ],
+      "verdict": "held",
+      "name": "堂洞城",
+      "parent_region": "mino"
+    },
+    {
+      "id": "unumajo",
+      "kind": "castle",
+      "claim_id": "W158-R14",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "大沢氏の比定・支配期間は後世記述に基づき未確認",
+      "source_ids": [
+        "P06",
+        "P07"
+      ],
+      "verdict": "held",
+      "name": "鵜沼城",
+      "parent_region": "mino"
+    },
+    {
+      "id": "honda-mino",
+      "kind": "castle",
+      "claim_id": "W158-R15",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "日根野弘就の在城時点が未照合",
+      "source_ids": [
+        "S06"
+      ],
+      "verdict": "held",
+      "name": "本田城",
+      "parent_region": "mino"
+    },
+    {
+      "id": "ibi-castle",
+      "kind": "castle",
+      "claim_id": "W158-R16",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1547年廃城という町解説に従い初期城から除外",
+      "source_ids": [
+        "S15"
+      ],
+      "verdict": "not_applicable",
+      "name": "揖斐城（旧）",
+      "parent_region": "mino",
+      "note": "除外の判断は妥当。軍記の城主表現との矛盾は別検討"
+    },
+    {
+      "id": "fu-nai-mino",
+      "kind": "castle",
+      "claim_id": "W158-R17",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "後世軍記の記事のみ",
+      "source_ids": [
+        "P07"
+      ],
+      "verdict": "held",
+      "name": "府内城（候補）",
+      "parent_region": "mino"
+    }
+  ]
+}

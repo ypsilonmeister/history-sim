@@ -7,6 +7,7 @@ import evalExtra from '@data/national/naming_eval_cases.json';
 import patternExtra from '@data/national/patterns.json';
 import referenceData from '@data/national/reference.json';
 import hojo from '@data/national/sources/hojo.json';
+import saito from '@data/national/sources/saito.json';
 import takeda from '@data/national/sources/takeda.json';
 import terrain from '@data/national/sources/terrain.json';
 import { NATIONAL_GEO } from './geography.national';
@@ -22,10 +23,14 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito] as any[];
+/** つむぎの判定案と裁定を反映したサイドカー。仮勢力の分は未判定（not_reviewed_here）。 */
+const REVIEWED = [takeda, saito] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const NEW_FACTIONS = ['takeda', 'uesugi', 'hojo'];
 const STATS = ['ambition', 'intellect', 'leadership', 'loyalty', 'politics', 'valor'];
+/** 斎藤の既存2名は縦切りと同じ人物だが、判定の記録は saito.json にある */
+const saitoRoster = Object.fromEntries(['saito-yoshitatsu', 'saito-tatsuoki'].map((id) => [id, true]));
 const SCHEDULE = world.factions.uesugi.stub.schedule as any[];
 
 describe('全国版のデータ整合', () => {
@@ -52,7 +57,11 @@ describe('全国版のデータ整合', () => {
 
   it('既存の4勢力・人物・4地域は縦切りと同じで、差は追加の隣接と関係だけ', () => {
     for (const section of ['factions', 'persons'] as const) {
-      for (const [id, value] of Object.entries(base[section])) expect(world[section][id], id).toEqual(value);
+      for (const [id, value] of Object.entries<any>(base[section])) {
+        // 義龍の生年は食い違う出典（1527／1529）のどちらも選ばず外した（Issue #59、§11-22）
+        const expected = id === 'saito-yoshitatsu' ? (({ birth_month: _b, ...rest }) => rest)(value) : value;
+        expect(world[section][id], id).toEqual(expected);
+      }
     }
     const added: Record<string, string[]> = { suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south'] };
     for (const [id, r] of Object.entries<any>(base.regions)) {
@@ -60,7 +69,8 @@ describe('全国版のデータ整合', () => {
       expect(own, id).toEqual({ ...r, neighbors: [...r.neighbors, ...(added[id] ?? [])] });
     }
     expect(world.relations.slice(0, base.relations.length)).toEqual(base.relations);
-    expect(world.period).toEqual(base.period);
+    expect(world.period.start).toEqual(base.period.start);
+    expect(world.period.end).toEqual([1567, 12]);
   });
 
   it('新規6地域の資源は同じ1組', () => {
@@ -76,8 +86,9 @@ describe('全国版のデータ整合', () => {
   it('追加した人物・地域・勢力・予定にサイドカーがあり、確認済みの種別は閲覧した出典を持つ', () => {
     const records = SIDECARS.flatMap((s) => s.records);
     const has = (kind: string, id: string) => records.some((r) => r.kind === kind && r.id === id);
-    for (const [id, p] of Object.entries<any>(world.persons)) {
-      if (NEW_FACTIONS.includes(p.faction)) expect(has('person', id), id).toBe(true);
+    // 縦切りに無い人物はすべてサイドカーを持つ（斎藤の追加分を含む）
+    for (const id of Object.keys(world.persons)) {
+      if (!(id in base.persons) || (id in saitoRoster)) expect(has('person', id), id).toBe(true);
     }
     for (const id of NEW_REGIONS) expect(has('region', id), id).toBe(true);
     for (const id of NEW_FACTIONS) expect(has('faction', id), id).toBe(true);
@@ -85,7 +96,7 @@ describe('全国版のデータ整合', () => {
     for (const sidecar of SIDECARS) {
       for (const r of [...sidecar.records, ...(sidecar.castles ?? [])]) {
         // 判定案があるのは武田だけ。仮勢力には採用の印を付けない
-        expect(sidecar === takeda ? ['adopted', 'adopted_with_note', 'downgraded', 'held', 'not_applicable']
+        expect(REVIEWED.includes(sidecar) ? ['adopted', 'adopted_with_note', 'downgraded', 'held', 'not_applicable']
           : ['not_reviewed_here', 'held'], r.id).toContain(r.verdict);
         const sources = r.source_ids.map((id: string) => sidecar.sources.find((s: any) => s.id === id));
         for (const s of sources) expect(s, r.id).toBeDefined();
@@ -100,7 +111,7 @@ describe('全国版のデータ整合', () => {
   it('エンジンが読む生年は、閲覧した Wikipedia 以外の出典を持つ（2026-12-09 裁定）', () => {
     for (const sidecar of SIDECARS) {
       for (const r of sidecar.records) {
-        if (r.kind !== 'person' || (world.persons[r.id].birth_month ?? null) === null) continue;
+        if (r.kind !== 'person' || (world.persons[r.id]?.birth_month ?? null) === null) continue;
         const independent = sidecar.sources.filter((s: any) => r.source_ids.includes(s.id)
           && s.access === 'viewed' && !s.url.includes('wikipedia.org'));
         expect(independent.length, r.id).toBeGreaterThan(0);
@@ -178,5 +189,63 @@ describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json�
       expect(r, r.id).toHaveProperty('map_feature');
       if (r.map_feature !== null) expect(r.value === 'river' ? rivers : mountains, r.id).toContain(r.map_feature);
     }
+  });
+});
+
+describe('斎藤（美濃）の本データ化（Issue #59、DESIGN.md §11-22）', () => {
+  const records = saito.records as any[];
+  const all = [...records, ...(saito.castles as any[])];
+  const persons = records.filter((r) => r.kind === 'person');
+  const verdicts = (kinds: string[]) => all.filter((r) => kinds.includes(r.kind))
+    .reduce<Record<string, number>>((n, r) => ({ ...n, [r.verdict]: (n[r.verdict] ?? 0) + 1 }), {});
+
+  it('判定表の件数がサイドカーと一致する（入力は作業ホストの外にあるので meta にも残す）', () => {
+    const counts = (saito.meta as any).counts;
+    const check = (key: string, kinds: string[], expected: Record<string, number>) => {
+      expect(verdicts(kinds), key).toEqual(expected);
+      expect(counts[key], key).toEqual({ ...expected, total: Object.values(expected).reduce((a, b) => a + b, 0) });
+    };
+    check('person', ['person'], { adopted_with_note: 10, held: 18 });
+    check('parentage_union_kinship', ['parentage', 'union', 'kinship'], { adopted: 1, adopted_with_note: 4, held: 5 });
+    check('membership', ['membership'], { adopted_with_note: 5 });
+    check('relation', ['relation'], { adopted_with_note: 4, held: 7 });
+    check('region_and_castle', ['region', 'castle'], { adopted: 2, adopted_with_note: 5, held: 16, not_applicable: 1 });
+  });
+
+  it('世界に入れた人物は判定が採用・注記つき採用だけ。保留・故人・関係のみは名簿に無い', () => {
+    const inWorld = Object.keys(world.persons).filter((id) => world.persons[id].faction === 'saito').sort();
+    expect(inWorld).toEqual(persons.filter((r) => r.verdict !== 'held' && !r.outside_roster).map((r) => r.id).sort());
+    for (const r of persons.filter((x) => x.verdict === 'held' || x.outside_roster)) {
+      expect(world.persons, r.id).not.toHaveProperty(r.id);
+    }
+    for (const id of ['saito-dosan', 'kicho', 'takekoshi-naomitsu']) expect(world.persons, id).not.toHaveProperty(id);
+    expect(records.find((r) => r.id === 'takekoshi-naomitsu').verdict).toBe('held');
+  });
+
+  it('世界の人物はすべて stats の記録と person の記録を持ち、没年は世界でなく life_history にある', () => {
+    for (const id of Object.keys(world.persons).filter((x) => world.persons[x].faction === 'saito')) {
+      expect(records.some((r) => r.kind === 'stats' && r.id === id && r.evidence_type === 'model'), id).toBe(true);
+    }
+    expect(records.find((r) => r.id === 'saito-dosan').life_history.death_year).toBe(1556);
+  });
+
+  it('生年の置き方は裁定どおり（義龍は置かない、龍興は1548と1547の併記、三人衆は不明）', () => {
+    expect(world.persons['saito-yoshitatsu']).not.toHaveProperty('birth_month');
+    expect(world.persons['saito-tatsuoki'].birth_month).toBe(1548 * 12 + 1);
+    const tatsuoki = records.find((r) => r.kind === 'person' && r.id === 'saito-tatsuoki');
+    expect(tatsuoki.month_assumed).toBe(true);
+    expect(tatsuoki.alternatives).toEqual([{ field: 'birth_year', value: 1547, source_ids: ['W02'] }]);
+    for (const id of ['ando-morinari', 'ujiie-naomoto', 'hibino-kiyozane', 'nagai-michiyasu']) {
+      expect(world.persons[id], id).not.toHaveProperty('birth_month');
+    }
+    for (const [id, year] of [['inaba-yoshimichi', 1515], ['hineno-hironari', 1518], ['takenaka-shigeharu', 1544]] as const) {
+      expect(world.persons[id].birth_month, id).toBe(year * 12 + 1);
+      expect(records.find((r) => r.kind === 'person' && r.id === id).month_assumed, id).toBe(true);
+    }
+  });
+
+  it('「三人衆」の組織を世界にもサイドカーにも作らない', () => {
+    expect(JSON.stringify(world.factions)).not.toMatch(/sanninshu|三人衆/);
+    expect(all.filter((r) => /sanninshu|三人衆/.test(r.id)), 'id').toEqual([]);
   });
 });

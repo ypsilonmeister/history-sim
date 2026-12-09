@@ -2,7 +2,8 @@
   "meta": {
     "artificial": true,
     "provisional_note": "全国版の第1単位（Issue #46）。資源・兵力・能力値は史実の推定値ではない。出典と確度は sources/ に置く。既存4勢力・人物・4地域は integration/okehazama_world.json と同じで、差は駿河・三河・美濃の隣接の追加と、勢力関係の追加だけ。",
-    "force_ratio_note": "初期兵力の比と構図（#51）: 三河の動員を 750→1600 に上げ、今川の最初の遠征軍（動員の75%）が織田の守備（尾張 700〜800）を上回る構図にした。数値は史実の推定ではなくモデルの前提で、見るのは比と構図だけ。合戦式に『指揮の掌握限度』（統率×12人まで全力、超過は10%寄与、守備側は限度2倍。IncidentConfig の COMMAND_*）を加えたうえで、桶狭間 exact と能力値による勝敗の変化が両立する範囲として置いた。"
+    "force_ratio_note": "初期兵力の比と構図（#51）: 三河の動員を 750→1600 に上げ、今川の最初の遠征軍（動員の75%）が織田の守備（尾張 700〜800）を上回る構図にした。数値は史実の推定ではなくモデルの前提で、見るのは比と構図だけ。合戦式に『指揮の掌握限度』（統率×12人まで全力、超過は10%寄与、守備側は限度2倍。IncidentConfig の COMMAND_*）を加えたうえで、桶狭間 exact と能力値による勝敗の変化が両立する範囲として置いた。",
+    "saito_note": "単元1（Issue #59）: 斎藤の人物7名を追加し、期間を1567年12月まで伸ばした。義龍の生年は出典が食い違うので置かない（frail は生年が無くても自然死の対象、DESIGN.md §11-14）。出典は sources/saito.json、実測は docs/SAITO_59.md。"
   },
   "period": {
     "start": [
@@ -10,7 +11,7 @@
       5
     ],
     "end": [
-      1562,
+      1567,
       12
     ]
   },
@@ -243,8 +244,7 @@
         "intellect": 60,
         "politics": 50,
         "loyalty": 70
-      },
-      "birth_month": 18330
+      }
     },
     "saito-tatsuoki": {
       "name": "斎藤龍興",
@@ -733,6 +733,114 @@
         "loyalty": 90
       },
       "birth_month": 18181
+    },
+    "ando-morinari": {
+      "name": "安藤守就",
+      "alive": true,
+      "faction": "saito",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 58,
+        "leadership": 76,
+        "valor": 73,
+        "intellect": 78,
+        "politics": 75,
+        "loyalty": 79
+      }
+    },
+    "ujiie-naomoto": {
+      "name": "氏家直元",
+      "alive": true,
+      "faction": "saito",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 51,
+        "leadership": 79,
+        "valor": 76,
+        "intellect": 72,
+        "politics": 70,
+        "loyalty": 79
+      }
+    },
+    "inaba-yoshimichi": {
+      "name": "稲葉良通",
+      "alive": true,
+      "faction": "saito",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 53,
+        "leadership": 83,
+        "valor": 79,
+        "intellect": 78,
+        "politics": 76,
+        "loyalty": 81
+      },
+      "birth_month": 18181
+    },
+    "hineno-hironari": {
+      "name": "日根野弘就",
+      "alive": true,
+      "faction": "saito",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 43,
+        "leadership": 74,
+        "valor": 77,
+        "intellect": 70,
+        "politics": 69,
+        "loyalty": 86
+      },
+      "birth_month": 18217
+    },
+    "takenaka-shigeharu": {
+      "name": "竹中重治",
+      "alive": true,
+      "faction": "saito",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 42,
+        "leadership": 53,
+        "valor": 56,
+        "intellect": 77,
+        "politics": 55,
+        "loyalty": 80
+      },
+      "birth_month": 18529
+    },
+    "hibino-kiyozane": {
+      "name": "日比野清実",
+      "alive": true,
+      "faction": "saito",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 30,
+        "leadership": 60,
+        "valor": 70,
+        "intellect": 50,
+        "politics": 40,
+        "loyalty": 85
+      }
+    },
+    "nagai-michiyasu": {
+      "name": "長井衛安",
+      "alive": true,
+      "faction": "saito",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 30,
+        "leadership": 58,
+        "valor": 66,
+        "intellect": 48,
+        "politics": 42,
+        "loyalty": 85
+      }
     }
   },
   "regions": {
@@ -1209,6 +1317,55 @@
       {
         "person": "hojo-ujiyasu",
         "house": "hojo-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ando-morinari",
+        "house": "ando-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ujiie-naomoto",
+        "house": "ujiie-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "inaba-yoshimichi",
+        "house": "inaba-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "hineno-hironari",
+        "house": "hineno-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "takenaka-shigeharu",
+        "house": "takenaka-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "hibino-kiyozane",
+        "house": "hibino-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "nagai-michiyasu",
+        "house": "nagai-house",
         "kind": "birth",
         "from": null,
         "to": null

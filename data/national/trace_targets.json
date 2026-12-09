@@ -234,6 +234,31 @@
       "tier": "excluded",
       "reason": "人物が統合用の世界にいない（人物追加時に見直す）",
       "in_digest": false
+    },
+    {
+      "event_id": "evt-1567-inabayama",
+      "order": 100,
+      "tier": "equivalent",
+      "rule": {
+        "any_of": [
+          {
+            "kind": "control_changed",
+            "roles": {
+              "attacker": "oda",
+              "defender": "saito"
+            },
+            "region_ids": [
+              "mino"
+            ],
+            "window": [
+              18805,
+              18816
+            ],
+            "outcome": {}
+          }
+        ]
+      },
+      "in_digest": true
     }
   ]
 }
