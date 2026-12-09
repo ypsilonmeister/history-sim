@@ -149,7 +149,7 @@ describe('全国版の表示', () => {
     })).toBe(true);
     expect(t(18741)).toContain('上杉（仮）の撤収見送り（北信濃）');
     const end741 = r.timeline.getStateAtMonth(18741);
-    expect(Object.values(end741.campaigns).some((c) => c.attacker === 'uesugi' && c.target === 'kitashinano'
+    expect(Object.values(end741.campaigns).some((c) => c.attacker === 'uesugi' && c.target === 'shinano_north'
       && ['marching', 'occupying', 'retreating'].includes(c.phase))).toBe(false);
   });
 

@@ -1,4 +1,4 @@
-/** 全国版（既定）をビューアで通して操作する: 勢力の表示・第四次川中島・手入れ・世界の切り替え・画面サイズ。 */
+/** 全国版の fixture（2 か月）をビューアで操作する（L3）: 勢力の表示・再生・手入れ・世界の切り替え・画面サイズ。世界の結果は L4 node（viewer.integration.test.ts）。 */
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -7,17 +7,24 @@ import '../styles/layout.css';
 import '../styles/animations.css';
 import '../styles/incident.css';
 import { App } from '../App';
+import { cutInsFor } from '../adapter/incidentView.ts';
+import { runWithNaming, toIndex } from '../engine/integration/runner.ts';
+import { monthLabel } from '../engine/integration/text.ts';
 import { clearSpecimens } from '../state/specimenDb.ts';
+import { fixtureSource, NATIONAL_SHORT, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
+
+const NAT = NATIONAL_SHORT();
+const FIRST = toIndex(NAT.world.period.start);
+const LAST = toIndex(NAT.world.period.end);
 
 let root: Root;
 let host: HTMLElement;
 
-const mount = (query = '') => {
-  history.replaceState(null, '', `${location.pathname}${query}`);
+const mount = () => {
   host = document.body.appendChild(document.createElement('div'));
   host.id = 'root';
   root = createRoot(host);
-  root.render(<App />);
+  root.render(<App worlds={fixtureSource(NAT, OKEHAZAMA_SHORT())} />);
 };
 beforeEach(async () => { await clearSpecimens(); });
 afterEach(() => {
@@ -52,40 +59,26 @@ describe('全国版の表示', () => {
     expect(new Set(fills).size).toBe(3);
   });
 
-  it('第四次川中島: 1561-08 に上杉が出陣・合戦・撤退まで済ませ、1561-09 の撤収予定は見送られる', async () => {
-    mount();
-    await expect.element(button('設定')).toBeInTheDocument();
-    await goTo(18740);
-    await expect.poll(() => host.querySelector('.iv-date')!.textContent).toBe('1561-08');
-    const titles = () => [...host.querySelectorAll('.iv-map title')].map((t) => t.textContent ?? '');
-    await expect.poll(() => titles().some((t) => /上杉（仮）.*(出陣|進軍中|占領中)/.test(t) && t.includes('越後→北信濃'))).toBe(true);
-    await expect.poll(() => host.querySelector('.iv-chronicle')!.textContent).toContain('第四次川中島の戦い');
-    expect(host.querySelector('.iv-chronicle')!.textContent).toContain('上杉（仮）の撤退');
-    await goTo(18741);
-    await expect.poll(() => host.querySelector('.iv-date')!.textContent).toBe('1561-09');
-    // エンジンは出陣・合戦・撤退を 1561-08 のうちに終えるので、翌月の撤収予定は見送りになる
-    await expect.poll(() => host.querySelector('.iv-chronicle')!.textContent).toContain('上杉（仮）の撤収見送り');
-    expect(titles().some((t) => t.includes('越後→北信濃'))).toBe(false);
-  });
-
-  it('「再生」で 1560-05 から自動で進み、第四次川中島のカットインをはさんで 1562-12 に結末が出る（英語 ID が出ない）', async () => {
+  it('「再生」で最初の月から自動で進み、カットインが自動で閉じて続き、最後の月に結末が出る（英語 ID が出ない）', async () => {
     mount();
     await expect.element(button('設定')).toBeInTheDocument();
     const date = () => host.querySelector('.iv-date')!.textContent ?? '';
+    // 前提: 最初の月にカットインがある（無ければ「自動で閉じて続く」の検査にならない）
+    const run = runWithNaming(NAT.world, { worldSeed: 0, amplitude: 0, interventions: [], registry: NAT.registry });
+    expect(cutInsFor(run, FIRST).length).toBeGreaterThan(0);
     expect(date()).toContain('開始前');
     await userEvent.selectOptions(page.getByRole('combobox', { name: '再生速度' }), '速い');
     await button('再生').click();
-    // 途中経過: 開始月から月が進む
-    await expect.poll(date, { timeout: 20_000, interval: 50 }).toBe('1560-05');
-    // 第四次川中島のカットインで止まり、時間が経つと自動で閉じて先へ進む
-    await expect.poll(() => host.querySelector('.iv-cutin')?.textContent ?? '', { timeout: 40_000, interval: 50 }).toContain('川中島');
+    await expect.poll(date, { timeout: 15_000, interval: 50 }).toBe(monthLabel(FIRST));
+    // カットインで止まり、時間が経つと自動で閉じて先へ進む
+    await expect.poll(() => host.querySelector('.iv-cutin'), { timeout: 10_000, interval: 50 }).not.toBeNull();
     await expect.poll(() => host.querySelector('.iv-cutin'), { timeout: 10_000, interval: 50 }).toBeNull();
-    expect(host.textContent).not.toContain('この世界の結末');
+    expect(text()).not.toContain('この世界の結末');
     // 最後まで飛ばさずに、期間末で結末が開く
-    await expect.poll(text, { timeout: 55_000, interval: 200 }).toContain('この世界の結末');
-    expect(date()).toBe('1562-12');
+    await expect.poll(text, { timeout: 15_000, interval: 100 }).toContain('この世界の結末');
+    expect(date()).toBe(monthLabel(LAST));
     expect(text()).not.toMatch(/uesugi_|hojo|takeda_|fac_ind_|\[object|undefined/);
-  }, 90_000);
+  });
 
   it('能力値の手入れで差分が出る', async () => {
     mount();
@@ -102,7 +95,7 @@ describe('全国版の表示', () => {
     await expect.element(button('設定')).toBeInTheDocument();
     host.querySelector<SVGRectElement>('[data-region="echigo"] .hit')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await expect.poll(text).toContain('越後');
-    await goTo(18740);
+    await goTo(FIRST);
     await button('設定').click();
     await userEvent.selectOptions(page.getByRole('combobox', { name: '世界', exact: true }), 'okehazama_world');
     await button('再実行').click();

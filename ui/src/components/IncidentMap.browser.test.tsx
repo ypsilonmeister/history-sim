@@ -5,8 +5,10 @@ import '../styles/tokens.css';
 import '../styles/layout.css';
 import '../styles/animations.css';
 import '../styles/incident.css';
-import type { State } from '../engine/incident/index.ts';
+import type { Incident, State } from '../engine/incident/index.ts';
+import { NATIONAL_GEO } from '../data/geography.national.ts';
 import { INITIAL_STATE as WORLD } from '../test-fixtures/uiState.ts';
+import { NATIONAL_SHORT } from '../test-fixtures/worlds.ts';
 import { IncidentMap } from './StrategicMap';
 
 let root: Root;
@@ -44,5 +46,43 @@ describe('発生型ビューア', () => {
     const boxes = [...host.querySelectorAll('.campaign .chip rect')].map((r) => r.getBoundingClientRect())
       .sort((a, b) => a.top - b.top);
     boxes.slice(1).forEach((box, i) => expect(box.top).toBeGreaterThanOrEqual(boxes[i].bottom));
+  });
+
+  const launched = (id: string, campaign: string): Incident => ({
+    incident_id: id, kind: 'invasion_launched', month_index: 0, campaign_id: campaign, region_id: null, roles: {},
+    causal_links: [], pre_state_ref: {}, outcome: { troops: 100 }, state_diffs: [], rng_traces: [],
+  });
+  const arrowTitles = () => [...host.querySelectorAll('.campaign title')].map((t) => t.textContent ?? '');
+  const camp = (attacker: string, origin: string, target: string, phase: string) => ({
+    attacker, origin, target, phase, commander: '', troops_active: 100, supply_carried: 0, supply_line_ok: true,
+    contested: false, objective_outcome: null, launch_month: 0,
+  });
+
+  it('出陣と同じ月に占領へ移った作戦は、占領中の矢印1本だけになる', async () => {
+    const state = { ...WORLD, campaigns: { c1: camp('saito', 'mino', 'owari', 'occupying') } } as unknown as State;
+    root.render(<IncidentMap state={state} monthEvents={[launched('i1', 'c1')]} changedRegions={[]} />);
+    await expect.poll(() => arrowTitles().length).toBeGreaterThan(0);
+    // 月末状態に占領中の作戦があるので、同じ月の出陣の記録から矢印を足さない
+    expect(arrowTitles()).toHaveLength(1);
+    expect(arrowTitles()[0]).toContain('占領中');
+  });
+
+  it('進行中の作戦を矢印で描く', async () => {
+    // 出陣から撤退までが同じ月で終わる作戦は月末状態に現れず、年代記の出陣と撤退から 2 本描かれる
+    const retreat = { ...launched('i2', 'c2'), kind: 'retreat', pre_state_ref: { attacker_troops: 80 } };
+    const state = { ...WORLD, campaigns: { c2: camp('imagawa', 'mikawa', 'owari', 'retreated') } } as unknown as State;
+    root.render(<IncidentMap state={state} monthEvents={[launched('i1', 'c2'), retreat]} changedRegions={[]} />);
+    await expect.poll(() => host.querySelectorAll('.campaign .march').length).toBe(2);
+    expect(host.textContent).toContain('今川 当月出陣');
+    expect(host.textContent).toContain('今川 当月撤退');
+  });
+
+  it('第四次川中島: 仮勢力の作戦の矢印の題が、仮の表記と出発地・目標になる', async () => {
+    const def = NATIONAL_SHORT();
+    const state = { ...def.world, campaigns: { c1: camp('uesugi', 'echigo', 'shinano_north', 'marching') } } as unknown as State;
+    root.render(<IncidentMap state={state} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]} />);
+    await expect.poll(() => arrowTitles().length).toBe(1);
+    expect(arrowTitles()[0]).toMatch(/上杉（仮）.*進軍中/);
+    expect(arrowTitles()[0]).toContain('越後→北信濃');
   });
 });

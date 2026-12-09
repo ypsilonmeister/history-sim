@@ -1,26 +1,35 @@
-/** 戦略画面シェルの表示: カットイン、パネル、再生の完走。 */
+/** 戦略画面シェルの表示: カットイン、パネル、再生の完走（L3）。短い fixture 世界で UI の振る舞いだけを見る。世界の結果は L4 node（viewer.integration.test.ts）。 */
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { App } from '../App';
-import { cutInsFor } from '../adapter/incidentView.ts';
+import { cutInsFor, type CutInCard } from '../adapter/incidentView.ts';
+import type { Intervention } from '../engine/incident/index.ts';
 import { runWithNaming, toIndex } from '../engine/integration/runner.ts';
-import { WORLD } from '../engine/integration/world.ts';
+import { factionLabel, monthLabel } from '../engine/integration/text.ts';
 import { clearSpecimens } from '../state/specimenDb.ts';
-import { Crest } from '../components/Crest';
-import { PortraitFrame } from '../components/PortraitFrame';
+import { fixtureSource, independentSnapshot, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
+import { Crest } from './Crest';
+import { PortraitFrame } from './PortraitFrame';
 
 let root: Root;
 let host: HTMLElement;
-const FIRST = toIndex(WORLD.period.start);
-const mount = () => {
+const DEF = OKEHAZAMA_SHORT();
+const FIRST = toIndex(DEF.world.period.start);
+const LAST = toIndex(DEF.world.period.end);
+const mount = (def = DEF) => {
   root = createRoot(host);
-  root.render(<App />);
+  root.render(<App worlds={fixtureSource(def)} />);
 };
+/** 画面と同じ条件（seed 0・振幅 0）で fixture 世界を走らせた結果。期待値はここから求める。 */
+const runOf = (interventions: Intervention[] = []) => runWithNaming(DEF.world, {
+  worldSeed: 0, amplitude: 0, interventions, registry: DEF.registry,
+});
+const cardsOf = (run: ReturnType<typeof runOf>, month: number): CutInCard[] => cutInsFor(run, month);
+const WEAKEN: Intervention = { month_index: FIRST, kind: 'set_stat', person_id: 'oda-nobunaga', stat: 'leadership', value: 30 };
 
 beforeEach(async () => {
   await clearSpecimens();
-  history.replaceState(null, '', `${location.pathname}?world=okehazama_world`);
   host = document.body.appendChild(document.createElement('div'));
   mount();
 });
@@ -47,44 +56,49 @@ const weakenNobunaga = () => intervene('oda-nobunaga', 'leadership', '30');
 async function playToEnd() {
   await userEvent.selectOptions(page.getByRole('combobox', { name: '再生速度' }), '速い');
   await button('再生').click();
-  await expect.poll(() => text(), { timeout: 55_000, interval: 200 }).toContain('この世界の結末');
-  expect(date()).toBe('1562-12');
+  await expect.poll(() => text(), { timeout: 15_000, interval: 100 }).toContain('この世界の結末');
+  expect(date()).toBe(monthLabel(LAST));
 }
 
 describe('戦略画面シェル', () => {
   it('無介入の世界を再生ボタンで最後まで再生できる', async () => {
     await playToEnd();
-  }, 60_000);
+  });
 
   it('手入れした世界もカットインをはさんで最後まで再生できる', async () => {
     await weakenNobunaga();
     await playToEnd();
-  }, 60_000);
+  });
 
   it('完全一致がカットインと年代記の両方に出る', async () => {
+    const exact = cardsOf(runOf(), FIRST).find((c) => c.type === 'exact');
+    // 前提: 最初の月に完全一致のカードがある（無ければ世界が変わったということ）
+    expect(exact, '最初の月に完全一致のカードがある').toBeDefined();
+    const title = (exact as Extract<CutInCard, { title: string }>).title;
     await button('次の月').click();
-    await expect.poll(() => card()?.textContent).toContain('桶狭間の戦い');
+    await expect.poll(() => card()?.textContent).toContain(title);
     expect(card()!.textContent).toContain('史実名');
     expect(text('.iv-chronicle')).toContain('史実名');
-    expect(text('.iv-chronicle')).toContain('桶狭間の戦い');
+    expect(text('.iv-chronicle')).toContain(title);
   });
 
   it('部分一致と差異がカットインと年代記の両方に出る', async () => {
+    const partial = cardsOf(runOf([WEAKEN]), FIRST).find((c) => c.type === 'partial') as Extract<CutInCard, { title: string }>;
+    expect(partial, '最初の月に部分一致のカードがある').toBeDefined();
+    expect(partial.diffs.length).toBeGreaterThan(0);
     await weakenNobunaga();
     await expect.poll(() => card()?.getAttribute('data-type')).toBe('partial');
     for (const where of [card()!.textContent, text('.iv-chronicle')]) {
       expect(where).toContain('部分一致');
-      expect(where).toContain('期待=今川義元の戦死 / 実測=生存');
+      for (const diff of partial.diffs) expect(where).toContain(diff);
     }
   });
 
   it('無名の大事件がカットインと年代記の両方に出る。スライダーでは出ない', async () => {
-    await weakenNobunaga();
-    const run = runWithNaming(WORLD, {
-      interventions: [{ month_index: FIRST, kind: 'set_stat', person_id: 'oda-nobunaga', stat: 'leadership', value: 30 }],
-    });
-    let month = FIRST + 1;
-    while (cutInsFor(run, month)[0]?.type !== 'unnamed') month++;
+    const run = runOf();
+    let month = FIRST;
+    while (month <= LAST && cardsOf(run, month)[0]?.type !== 'unnamed') month++;
+    expect(month, 'fixture の期間に無名の大事件がある').toBeLessThanOrEqual(LAST);
     const slider = page.getByRole('slider', { name: '表示月' });
     await slider.fill(String(month));
     expect(card()).toBeNull();
@@ -107,12 +121,16 @@ describe('戦略画面シェル', () => {
   });
 
   it('「飛ばす」1回で閉じるカットインは1枚だけ', async () => {
+    const kill: Intervention = { month_index: FIRST, kind: 'kill_person', person_id: 'imagawa-ujizane' };
+    const cards = cardsOf(runOf([kill]), FIRST);
+    // 前提: その月に 2 枚以上のカードがある
+    expect(cards.map((c) => c.type)).toStrictEqual(['exact', 'unnamed']);
     await button('手入れ').click();
     await userEvent.selectOptions(page.getByRole('combobox', { name: '種類' }), 'kill_person');
     await userEvent.selectOptions(page.getByRole('combobox', { name: '人物', exact: true }), 'imagawa-ujizane');
     await button('この手入れを投入').click();
     await expect.poll(() => card()?.getAttribute('data-type')).toBe('exact');
-    expect(card()!.textContent).toContain('桶狭間の戦い');
+    expect(card()!.textContent).toContain((cards[0] as Extract<CutInCard, { title: string }>).title);
     await button('飛ばす').click();
     expect(card()?.getAttribute('data-type')).toBe('unnamed');
     await button('飛ばす').click();
@@ -132,25 +150,26 @@ describe('戦略画面シェル', () => {
   });
 
   it('独立勢力が生まれた後も、5タブに内部 ID や undefined が出ない', async () => {
-    await weakenNobunaga();
-    for (const [stat, value] of [['loyalty', '0'], ['ambition', '100']]) {
-      await button('最初へ').click();
-      await intervene('imagawa-ujizane', stat, value);
-    }
+    root.unmount();
+    const def = independentSnapshot();
+    mount(def);
+    await expect.element(button('手入れ')).toBeInTheDocument();
+    const id = def.defaultFocus;
+    const name = factionLabel(id, def.world);
     await button('最後まで').click();
     await button('閉じる').click();
-    for (const name of ['戦況', '人物', '勢力', '地域・城', '年代記']) {
-      await tab(name).click();
+    for (const tabName of ['戦況', '人物', '勢力', '地域・城', '年代記']) {
+      await tab(tabName).click();
       const labels = [...host.querySelectorAll('[aria-label], [title]')]
         .map((e) => `${e.getAttribute('aria-label')} ${e.getAttribute('title')}`).join(' ');
       const titles = [...host.querySelectorAll('title')].map((e) => e.textContent).join(' ');
-      expect(`${text()} ${labels} ${titles}`, name).not.toMatch(/fac_ind_|\[object|undefined|deceased/);
+      expect(`${text()} ${labels} ${titles}`, tabName).not.toMatch(/fac_ind_|\[object|undefined|deceased/);
     }
     await tab('勢力').click();
-    expect(text('.panel-body')).toContain('今川氏真方');
+    expect(text('.panel-body')).toContain(name);
     await tab('人物').click();
-    await page.getByRole('group', { name: '人物一覧' }).getByRole('button', { name: /今川氏真$/ }).click();
-    expect(host.querySelector('.inspector .portrait svg')!.getAttribute('aria-label')).toContain('今川氏真');
+    await page.getByRole('group', { name: '人物一覧' }).getByRole('button', { name: new RegExp(`${def.world.persons['imagawa-ujizane'].name}$`) }).click();
+    expect(host.querySelector('.inspector .portrait svg')!.getAttribute('aria-label')).toContain(def.world.persons['imagawa-ujizane'].name);
   });
 
   it('独立勢力・無所属・故人の肖像は代替色と日本語表記になる', async () => {

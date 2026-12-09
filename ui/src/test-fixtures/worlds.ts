@@ -67,7 +67,7 @@ export function fixtureSource(...defs: WorldDef[]): WorldSource {
   const byId = new Map(defs.map((d) => [d.id, d]));
   return {
     ids: () => [...byId.keys()],
-    get: (id) => (Object.hasOwn(Object.fromEntries(byId), id) ? byId.get(id) : undefined),
+    get: (id) => byId.get(id),
     initialId: () => defs[0].id,
   };
 }
