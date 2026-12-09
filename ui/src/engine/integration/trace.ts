@@ -122,22 +122,49 @@ function dependsOnSchedule(ids: string[], byId: Map<string, Incident>): boolean 
 
 const FACTION_ROLES = ['attacker', 'defender', 'faction', 'factions', 'overlord', 'actor', 'target_faction'] as const;
 
-/** 出来事の時点の所属。以後の最初の移籍の移籍前、移籍が無ければ最終状態。 */
-function factionAt(run: IntegrationResult, pid: string, incident: Incident): unknown {
-  const moved = run.chronicle.slice(Math.max(run.chronicle.indexOf(incident), 0))
-    .flatMap((i) => i.state_diffs).find((d) => d.path === `persons.${pid}.faction`);
-  return moved ? moved.before : run.state.persons[pid]?.faction;
+/** 出来事の時点の値。以後の最初の変更の変更前、変更が無ければ最終状態の値。 */
+function valueAt(run: IntegrationResult, path: string, incident: Incident, last: unknown): unknown {
+  const changed = run.chronicle.slice(Math.max(run.chronicle.indexOf(incident), 0))
+    .flatMap((i) => i.state_diffs).find((d) => d.path === path);
+  return changed ? changed.before : last;
 }
 
-/** 出来事の当事勢力。役割に相手が出ない撤退と戦死は、対象地域の支配者と原因の合戦で補う。 */
+const RELATION_CAUSES = ['battle', 'alliance_formed', 'relation_changed', 'intervention'];
+
+/**
+ * 撤退の相手。原因（指揮官の戦死はその原因）が合戦・関係の変化・支配の移転ならその当事者、
+ * 違えば同じ作戦の最後の合戦の当事者、戦っていなければその時点で対象地域を押さえる勢力。
+ */
+function opponentsOf(run: IntegrationResult, retreat: Incident, byId: Map<string, Incident>): unknown[] {
+  const causes = retreat.causal_links.flatMap((id) => {
+    const cause = byId.get(id);
+    return cause?.kind === 'person_died' ? cause.causal_links.map((link) => byId.get(link)) : [cause];
+  });
+  const named = causes.flatMap((cause) => {
+    if (cause?.kind === 'control_changed') return [cause.roles.attacker];
+    return cause && RELATION_CAUSES.includes(cause.kind) ? partiesOf(run, cause, byId) : [];
+  });
+  if (named.length) return named;
+
+  const [fought] = run.chronicle.slice(0, run.chronicle.indexOf(retreat))
+    .filter((i) => i.kind === 'battle' && i.campaign_id !== null && i.campaign_id === retreat.campaign_id)
+    .reverse();
+  if (fought) return partiesOf(run, fought, byId);
+
+  const rid = retreat.region_id!;
+  const held = (field: 'occupier' | 'controller') =>
+    valueAt(run, `regions.${rid}.${field}`, retreat, run.state.regions[rid]?.[field]);
+  return [held('occupier') ?? held('controller')];
+}
+
+/** 出来事の当事勢力。役割に相手が出ない撤退と戦死は、因果と作戦の記録から補う。 */
 function partiesOf(run: IntegrationResult, incident: Incident, byId: Map<string, Incident>): unknown[] {
-  const { roles, region_id: regionId } = incident;
+  const { roles } = incident;
   const parties: unknown[] = FACTION_ROLES.flatMap((k) => roles[k] ?? []);
-  if (incident.kind === 'retreat') {
-    parties.push(run.seriesStates[incident.month_index]?.regions[regionId!]?.controller);
-  }
+  if (incident.kind === 'retreat') parties.push(...opponentsOf(run, incident, byId));
   if (incident.kind === 'person_died') {
-    parties.push(factionAt(run, roles.person as string, incident));
+    const pid = roles.person as string;
+    parties.push(valueAt(run, `persons.${pid}.faction`, incident, run.state.persons[pid]?.faction));
     for (const cause of incident.causal_links.map((id) => byId.get(id))) {
       if (cause?.kind === 'battle') parties.push(...partiesOf(run, cause, byId));
     }

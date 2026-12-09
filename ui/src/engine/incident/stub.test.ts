@@ -298,6 +298,28 @@ describe('S5: 関係の予定', () => {
     const [record] = ofKind(play(state, 1), kind);
     expect(record).toMatchObject({ roles: { factions: ['a', 's'], proposers: ['s'] }, outcome: { scheduled: 'ask' } });
   });
+
+  it.each([['a', 'b'], ['b', 'a']])('同じ月の打診は、相手の勢力ではなく予定 ID 順で決める（先 %s・後 %s）', (first, second) => {
+    const state = world([relation(START, second, 'alliance', 'ask-2'), relation(START, first, 'alliance', 'ask-1')]);
+    state.relations = [];
+    const records = play(state, 1).chronicle.filter((i) => i.kind.startsWith('alliance_'));
+    expect(records.map((i) => i.outcome.scheduled)).toStrictEqual(['ask-1', 'ask-2']);
+  });
+
+  it('予定の打診は、優先度の高い通常の打診より先に決める', () => {
+    const state = world([relation(START, 'b', 'alliance', 'ask')]);
+    state.factions.c = faction('head_c');
+    state.persons.head_c = person('c');
+    state.relations = [];
+    const engine = new IncidentEngine(state, { worldSeed: 7 });
+    const proposal = (proposer: string, target: string, priority: number, scheduled?: string) => ({
+      kind: 'alliance' as const, proposer_id: proposer, deciding_head_id: `head_${proposer}`, target_id: target,
+      priority_score: priority, ...(scheduled && { scheduled }),
+    });
+    engine.ctx.month_index = START;
+    repertoire.resolveAlliances(engine.ctx, [proposal('a', 'c', 999), proposal('s', 'b', 0, 'ask')], new Set());
+    expect(engine.chronicle.map((i) => i.roles.proposers)).toStrictEqual([['s'], ['a']]);
+  });
 });
 
 describe('S6: 受動防衛', () => {

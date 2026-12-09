@@ -391,9 +391,38 @@ describe('仮勢力どうしだけの出来事', () => {
     expect(passedIds(withStubs([stub]))).toStrictEqual(expected);
   });
 
-  it('同等の規則の撤退は、相手の地域の支配者まで仮勢力なら目標にしない', () => {
-    const run = withStubs([]);
-    const holder = run.seriesStates[18746].regions.mino.controller!;
-    expect(assignTargets(withStubs(['oda', holder]), TARGETS)[MORIBE_END].passed).toBe(false);
+  // 撤退する織田に対して、合戦の相手は松平、美濃の法的な支配者は斎藤
+  const retreatFrom = (extra: Partial<Incident>, ...causes: Incident[]) => [
+    ...FULL.flatMap((i) => (i.incident_id === 'r-oda' ? [...causes, { ...i, ...extra }] : [i])),
+  ];
+  // 前提の合戦（織田対斎藤）も仮勢力どうしになる組を使うので、撤退の目標だけを前提から切り離す
+  const alone = structuredClone(TARGETS);
+  const end = alone.targets.find((t) => t.event_id === MORIBE_END)!;
+  delete end.rule!.after_event;
+  delete end.rule!.follows;
+  const retreatTarget = (stubs: string[], chronicle: Incident[]) =>
+    assignTargets(withStubs(stubs, chronicle), alone)[MORIBE_END];
+  const occupierBattle = (extra = {}) => battle('b-occ', 18746, 'matsudaira', 'oda', 'mino', extra);
+
+  it.each<[string, Incident[]]>([
+    ['追い落とした合戦', retreatFrom({ causal_links: ['b-occ'] }, occupierBattle())],
+    ['指揮官が戦死した合戦', retreatFrom({ causal_links: ['d-cmd'] }, occupierBattle(),
+      incident('d-cmd', 'person_died', 18746, { person: 'nobody' }, { causal_links: ['b-occ'] }))],
+    ['同じ作戦の合戦', retreatFrom({ campaign_id: 'c-occ' }, occupierBattle({ campaign_id: 'c-occ' }))],
+    ['関係の変化', retreatFrom({ causal_links: ['rel'] },
+      incident('rel', 'relation_changed', 18746, { factions: ['matsudaira', 'oda'] }))],
+  ])('撤退の相手は地域の支配者ではなく実際の相手（%s）', (_name, chronicle) => {
+    expect(retreatTarget(['oda', 'matsudaira'], chronicle).passed).toBe(false);
+    // 相手が実勢力なら、支配者が仮勢力でも残る
+    expect(retreatTarget(['oda', 'saito'], chronicle))
+      .toMatchObject({ passed: true, incident_ids: ['r-oda'] });
+  });
+
+  it('戦っていない撤退の相手は、その時点で地域を押さえる勢力', () => {
+    const taken = incident('taken', 'control_changed', 18750, {},
+      { state_diffs: [{ path: 'regions.mino.occupier', before: 'matsudaira', after: null }] });
+    const chronicle = [...retreatFrom({ campaign_id: 'c-unfought' }), taken];
+    expect(retreatTarget(['oda', 'matsudaira'], chronicle).passed).toBe(false);
+    expect(retreatTarget(['oda', 'saito'], chronicle).passed).toBe(true);
   });
 });
