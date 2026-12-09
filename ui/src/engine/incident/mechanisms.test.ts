@@ -4,7 +4,7 @@ import { incidentTitle, diffLabel } from '../integration/text';
 import { anonymizedWorld, restoreIds, restoreMonths, timeShiftedWorld } from '../integration/transforms';
 import { closeCampaign } from './forces';
 import {
-  IncidentConfig, IncidentEngine, validateInvariants, type Intervention, type RebellionIntent, type Region, type State,
+  IncidentConfig, IncidentEngine, validateInvariants, type InvasionIntent, type Intervention, type RebellionIntent, type Region, type State,
 } from './index';
 import * as processes from './processes';
 import * as repertoire from './repertoire';
@@ -114,6 +114,82 @@ const play = (state: State, months: number, interventions: Intervention[] = [kil
 };
 
 const ofKind = (engine: IncidentEngine, kind: string) => engine.chronicle.filter((i) => i.kind === kind);
+
+describe('勢力の指揮官選定', () => {
+  const world = (fid: string) => {
+    const state = twoSides({
+      r1: { mobilizable_troops: 1200 },
+      r2: { garrison: 600 },
+    });
+    state.persons.lord = { ...person(fid), role: 'lord', stats: { ...person(fid).stats, leadership: 90 } };
+    state.persons.retainer = {
+      ...person(fid), role: 'retainer', stats: { ...person(fid).stats, leadership: 70 },
+    };
+    return state;
+  };
+
+  const invasion: InvasionIntent = {
+    kind: 'invasion', attacker_id: 'a', deciding_head_id: 'head_a', commander_id: 'head_a',
+    origin_region: 'r1', target_region: 'r2', troops_requested: 400, supply_requested: 50, priority_score: 100,
+  };
+
+  const start = (state: State) => {
+    const engine = new IncidentEngine(state);
+    engine.ctx.month_index = START;
+    return engine;
+  };
+
+  it.each([
+    { headAway: false, headRole: 'head', expected: 'retainer' },
+    { headAway: true, headRole: 'head', expected: null },
+    { headAway: false, headRole: 'lord', expected: 'head_b' },
+  ])('本領の守将は $expected（当主の出陣中=$headAway、role=$headRole）', ({ headAway, headRole, expected }) => {
+    const state = world('b');
+    state.persons.head_b.role = headRole;
+    if (headAway) {
+      delete state.persons.retainer;
+      state.campaigns.defense = {
+        attacker: 'b', commander: 'head_b', origin: 'r2', target: 'r1', troops_active: 300, supply_carried: 50,
+        supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+      };
+      state.persons.head_b.active_campaign_id = 'defense';
+    }
+    if (headRole === 'lord') state.persons.head_b.stats.leadership = 80;
+    const engine = start(state);
+    processes.resolveConflictsAndLaunch(engine.ctx, [invasion]);
+    processes.resolveCampaignsAndBattles(engine.ctx);
+    expect(ofKind(engine, 'battle').find((i) => i.region_id === 'r2')?.roles.defender_commander).toBe(expected);
+  });
+
+  it('当主が出陣中なら意思決定時も発進時も家臣を代将にする', () => {
+    const state = world('a');
+    state.factions.a.maintainable_troops = 5000;
+    state.campaigns.away = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 300, supply_carried: 50,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START - 1,
+    };
+    state.persons.head_a.active_campaign_id = 'away';
+    const engine = start(state);
+    const [intents] = processes.evaluateDecisions(engine.state, engine.ctx.config, engine.ctx.rng, 0, START);
+    expect(intents).toContainEqual(expect.objectContaining({ attacker_id: 'a', commander_id: 'retainer' }));
+    processes.resolveConflictsAndLaunch(engine.ctx, [invasion]);
+    expect(ofKind(engine, 'invasion_launched')[0]?.roles.attacker_commander).toBe('retainer');
+  });
+
+  it('予定で明示指名された自律領主はそのまま出陣する', () => {
+    const engine = start(world('a'));
+    processes.resolveConflictsAndLaunch(engine.ctx, [{
+      kind: 'scheduled', faction_id: 'a',
+      entry: {
+        id: 'march', month_index: START, action: 'invade', origin: 'r1', target: 'r2',
+        commit_percent: 50, commander: 'lord',
+      },
+    }]);
+    expect(ofKind(engine, 'invasion_launched')[0]).toMatchObject({
+      roles: { attacker_commander: 'lord' }, outcome: { scheduled: 'march' },
+    });
+  });
+});
 
 describe('従属勢力の自立', () => {
   it('宗主の代替わりの翌月に、本拠を持って1回だけ自立する', () => {
