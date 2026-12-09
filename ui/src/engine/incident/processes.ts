@@ -6,7 +6,7 @@ import {
   compareStr, compareTuple, deepEqual, floorDiv, IncidentValueError, pyJson, req, safeInt, sortedKeys,
 } from './pycompat.ts';
 import * as repertoire from './repertoire.ts';
-import { launchSupply, resolveSchedule } from './schedule.ts';
+import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
   activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isFriendly,
   isStub, VALID_RELATION_KINDS,
@@ -890,14 +890,14 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
     }
   }
   const queue = resolveSchedule(ctx, scheduled);
-  const plannedInvasions = queue.filter((item): item is InvasionIntent => 'target_region' in item);
+  const plannedInvasions = queue.filter((item): item is ScheduledInvasion => 'target_region' in item);
   const aggression = repertoire.hostilePairs(ctx.state, [...plannedInvasions, ...invasions], intrigues);
   // 予定の出兵と打診は種類で分けず、列の順に1件ずつ解決する（§11-18）
   const approved: Approved = new Map();
   for (const item of queue) {
     if ('reject' in item) item.reject();
     else if ('proposer_id' in item) repertoire.resolveAlliances(ctx, [item], aggression);
-    else launchInvasions(ctx, [item], approved);
+    else launchInvasions(ctx, [sizeInvasion(ctx, item)], approved);
   }
   // 当主の座の争いを先に決め、代わった当主の下で当月の外交・出陣を再検証する
   repertoire.resolveRebellions(ctx, rebellions);

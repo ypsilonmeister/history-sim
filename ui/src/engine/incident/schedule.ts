@@ -41,7 +41,18 @@ function rejectEntry(ctx: Context, fid: string, entry: ScheduleEntry, reason: st
 }
 
 /** 出兵・打診の列の1件。実行できない予定も、自分の順番で記録できるように列に残す。 */
-export type QueuedAction = InvasionIntent | AllianceProposalIntent | { reject: () => void };
+export type QueuedAction = ScheduledInvasion | AllianceProposalIntent | { reject: () => void };
+
+/** 順番待ちの出兵。同じ出撃元を使う先の出兵があるので、兵力と兵糧はまだ決めない。 */
+export type ScheduledInvasion = Omit<InvasionIntent, 'troops_requested' | 'supply_requested'>
+  & { commit_percent: number };
+
+/** 列の先頭に来た出兵に、その時点の出撃元から兵力と兵糧を割り当てる。 */
+export function sizeInvasion(ctx: Context, { commit_percent, ...intent }: ScheduledInvasion): InvasionIntent {
+  const origin = req(ctx.state.regions, intent.origin_region);
+  const troops = floorDiv(origin.mobilizable_troops * commit_percent, 100);
+  return { ...intent, troops_requested: troops, supply_requested: launchSupply(ctx.config, origin.supply_stock, troops) };
+}
 
 /** 断絶した勢力は何も出さない。当主が自分の意思で動けなければ見送る。 */
 function ready(ctx: Context, { faction_id: fid, entry }: ScheduledIntent): boolean {
@@ -89,7 +100,7 @@ function proposal(ctx: Context, fid: string, entry: Entry<'relation'>): Alliance
   };
 }
 
-function invasion(ctx: Context, fid: string, entry: Entry<'invade'>): InvasionIntent | string {
+function invasion(ctx: Context, fid: string, entry: Entry<'invade'>): ScheduledInvasion | string {
   const { state, config: cfg } = ctx;
   const origin = req(state.regions, entry.origin);
   if (!req(origin, 'neighbors').includes(entry.target)) return 'not_adjacent';
@@ -98,11 +109,9 @@ function invasion(ctx: Context, fid: string, entry: Entry<'invade'>): InvasionIn
   const named = entry.commander !== undefined && Object.hasOwn(state.persons, entry.commander)
     ? state.persons[entry.commander] : null;
   const commander = named && named.alive && named.faction === fid && !named.minor ? entry.commander! : head;
-  const troops = floorDiv(origin.mobilizable_troops * (entry.commit_percent ?? cfg.COMMIT_RATIO_PERCENT), 100);
   return {
     attacker_id: fid, deciding_head_id: head, commander_id: commander, origin_region: entry.origin,
-    target_region: entry.target, troops_requested: troops,
-    supply_requested: launchSupply(cfg, origin.supply_stock, troops),
+    target_region: entry.target, commit_percent: entry.commit_percent ?? cfg.COMMIT_RATIO_PERCENT,
     priority_score: cfg.INVASION_THRESHOLD, scheduled: entry.id,
   };
 }

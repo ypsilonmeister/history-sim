@@ -493,7 +493,8 @@ const setKey = (x: string | null, y: string | null) =>
   JSON.stringify([...new Set([x, y])].map((v) => JSON.stringify(v)).sort(compareStr));
 
 /** 同月の敵対行動の組。支配・所属が変わる前（Stage 5 の冒頭）に集める。 */
-export function hostilePairs(state: State, invasions: InvasionIntent[], intrigues: IntrigueIntent[]): Set<string> {
+export function hostilePairs(state: State,
+  invasions: Pick<InvasionIntent, 'attacker_id' | 'target_region'>[], intrigues: IntrigueIntent[]): Set<string> {
   const aggression = new Set<string>();
   for (const i of invasions) {
     const r = req(state.regions, i.target_region);

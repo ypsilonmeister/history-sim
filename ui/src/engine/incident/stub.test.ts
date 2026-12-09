@@ -9,6 +9,7 @@ import {
 import * as repertoire from './repertoire';
 import * as processes from './processes';
 import { PurposeRNG } from './rng';
+import { launchSupply } from './schedule';
 
 const START = 12; // 1年1月
 
@@ -206,6 +207,21 @@ describe('S3: 出陣の順序', () => {
       .toStrictEqual([['march-1', first]]);
     expect(outcomes(ofKind(engine, 'intent_rejected')).map((o) => [o.scheduled, o.reason]))
       .toStrictEqual([['march-2', 'insufficient_resources']]);
+  });
+
+  it('同じ出撃元の2件目の兵力と兵糧は、1件目が出た後の残りから計算する', () => {
+    const state = world([
+      invade(START, 's1', 'a1', { commit_percent: 50 }, 'march-1'),
+      invade(START, 's1', 'b1', { commander: 'aide_s', commit_percent: 50 }, 'march-2'),
+    ]);
+    state.regions.s1.neighbors = ['a1', 'b1', 's2'];
+    const engine = play(state, 1);
+    const launches = ofKind(engine, 'invasion_launched');
+    expect(launches).toHaveLength(2);
+    for (const { pre_state_ref: before, outcome } of launches) {
+      const troops = Math.floor((before.mobilizable_troops as number) / 2);
+      expect(outcome).toMatchObject({ troops, supply: launchSupply(engine.config, before.supply_stock as number, troops) });
+    }
   });
 });
 
