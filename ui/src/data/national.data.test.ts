@@ -8,6 +8,8 @@ import patternExtra from '@data/national/patterns.json';
 import referenceData from '@data/national/reference.json';
 import hojo from '@data/national/sources/hojo.json';
 import takeda from '@data/national/sources/takeda.json';
+import terrain from '@data/national/sources/terrain.json';
+import { NATIONAL_GEO } from './geography.national';
 import uesugi from '@data/national/sources/uesugi.json';
 import targetData from '@data/national/trace_targets.json';
 import worldData from '@data/national/world_1560.json';
@@ -54,7 +56,8 @@ describe('全国版のデータ整合', () => {
     }
     const added: Record<string, string[]> = { suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south'] };
     for (const [id, r] of Object.entries<any>(base.regions)) {
-      expect(world.regions[id], id).toEqual({ ...r, neighbors: [...r.neighbors, ...(added[id] ?? [])] });
+      const { crossings: _c, ...own } = world.regions[id];
+      expect(own, id).toEqual({ ...r, neighbors: [...r.neighbors, ...(added[id] ?? [])] });
     }
     expect(world.relations.slice(0, base.relations.length)).toEqual(base.relations);
     expect(world.period).toEqual(base.period);
@@ -62,7 +65,7 @@ describe('全国版のデータ整合', () => {
 
   it('新規6地域の資源は同じ1組', () => {
     for (const id of NEW_REGIONS) {
-      const { controller: _c, neighbors: _n, terrain: _t, ...resources } = world.regions[id];
+      const { controller: _c, neighbors: _n, terrain: _t, crossings: _x, ...resources } = world.regions[id];
       expect(resources, id).toEqual({
         occupier: null, occupying_campaign_id: null, occupation_months: 0, population: 10000, kokudaka: 3000,
         devastation: 0, garrison: 500, mobilizable_troops: 200, supply_stock: 200,
@@ -139,5 +142,41 @@ describe('全国版のデータ整合', () => {
     expect(() => mergePatternData(patternBase, { dictionaries: { geography_hierarchy: { otaka: 'mino' } } }))
       .toThrow(/conflicting/);
     expect(() => buildRegistry(mergePatternData(patternExtra, patternExtra))).toThrow(/duplicate/);
+  });
+});
+
+describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json）', () => {
+  const records = terrain.records as any[];
+  const edgeId = (a: string, b: string) => [a, b].sort().join('~');
+  const edges = Object.entries<any>(world.regions).flatMap(([a, r]) => Object.entries<string>(r.crossings ?? {})
+    .filter(([b]) => a < b).map(([b, kind]) => [edgeId(a, b), kind] as const));
+
+  it('世界の terrain・crossings がサイドカーのレコードと過不足なく一致する', () => {
+    const terrains = Object.fromEntries(records.filter((r) => r.kind === 'terrain').map((r) => [r.id, r.value]));
+    expect(terrains).toEqual(Object.fromEntries(Object.entries<any>(world.regions).map(([id, r]) => [id, r.terrain])));
+    const crossings = Object.fromEntries(records.filter((r) => r.kind === 'crossing').map((r) => [r.id, r.value]));
+    expect(crossings).toEqual(Object.fromEntries(edges));
+  });
+
+  it('各レコードは basis と evidence_type を持ち、確認済みの種別は閲覧した出典を持つ', () => {
+    for (const r of records) {
+      expect(r.basis, r.id).toBeTruthy();
+      expect(['official_secondary', 'compiled', 'unverified', 'model'], r.id).toContain(r.evidence_type);
+      const sources = r.source_ids.map((id: string) => (terrain.sources as any[]).find((s) => s.id === id));
+      for (const s of sources) expect(s, r.id).toBeDefined();
+      if (r.evidence_type === 'official_secondary' || r.evidence_type === 'compiled') {
+        expect(sources.some((s: any) => s.access === 'viewed' && s.evidence_type === r.evidence_type), r.id).toBe(true);
+      }
+      if (r.kind === 'coefficient') expect(r.evidence_type, r.id).toBe('model');
+    }
+  });
+
+  it('辺の map_feature は、地図に描いた河川・山地の名前か、明示の null', () => {
+    const rivers = NATIONAL_GEO.rivers.map((r) => r.name);
+    const mountains = NATIONAL_GEO.mountains.map((m) => m.name);
+    for (const r of records.filter((x) => x.kind === 'crossing')) {
+      expect(r, r.id).toHaveProperty('map_feature');
+      if (r.map_feature !== null) expect(r.value === 'river' ? rivers : mountains, r.id).toContain(r.map_feature);
+    }
   });
 });

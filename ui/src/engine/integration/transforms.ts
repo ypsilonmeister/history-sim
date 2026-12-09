@@ -101,6 +101,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
   }
   for (const r of Object.values<Rec>(out.regions)) {
     r.neighbors = r.neighbors.map((n: string) => sub('regions', n));
+    if (r.crossings) r.crossings = rekey('regions', r.crossings);
     fields(r, 'factions', 'controller', 'occupier');
     fields(r, 'campaigns', 'occupying_campaign_id');
   }

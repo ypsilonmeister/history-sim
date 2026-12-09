@@ -3,6 +3,7 @@
  * 実行できない予定は理由を記録して見送り、再試行しない。
  */
 import { abortCampaign } from './forces.ts';
+import { crossingSupplyPercent } from './terrain.ts';
 import type { Context } from './processes.ts';
 import { compareStr, compareTuple, floorDiv, req } from './pycompat.ts';
 import { abortCampaignsBetween, canAct, reconcileInfiltrations, relationKind, setPairRelation } from './repertoire.ts';
@@ -14,9 +15,9 @@ import type {
 type Entry<A extends ScheduleEntry['action']> = ScheduleEntry & { action: A };
 
 /** 出陣に持たせる兵糧。野望による侵攻と予定の出兵で共通。 */
-export const launchSupply = (cfg: ConfigValues, stock: number, troops: number): number => Math.min(stock, Math.max(
+export const launchSupply = (cfg: ConfigValues, stock: number, troops: number, percent = 100): number => Math.min(stock, Math.max(
   cfg.MIN_LAUNCH_SUPPLY,
-  floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS * cfg.LAUNCH_SUPPLY_MONTHS, 100),
+  floorDiv(floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS * cfg.LAUNCH_SUPPLY_MONTHS, 100) * percent, 100),
 ));
 
 const pairOf = (a: string, b: string) => [a, b].sort(compareStr);
@@ -51,7 +52,11 @@ export type ScheduledInvasion = Omit<InvasionIntent, 'troops_requested' | 'suppl
 export function sizeInvasion(ctx: Context, { commit_percent, ...intent }: ScheduledInvasion): InvasionIntent {
   const origin = req(ctx.state.regions, intent.origin_region);
   const troops = floorDiv(origin.mobilizable_troops * commit_percent, 100);
-  return { ...intent, troops_requested: troops, supply_requested: launchSupply(ctx.config, origin.supply_stock, troops) };
+  return { ...intent, troops_requested: troops, supply_requested: launchSupply(
+      ctx.config, origin.supply_stock, troops,
+      crossingSupplyPercent(ctx.config, ctx.state.regions, intent.origin_region, intent.target_region),
+    ),
+  };
 }
 
 /** 断絶した勢力は何も出さない。当主が自分の意思で動けなければ見送る。 */

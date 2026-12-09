@@ -747,6 +747,9 @@
         "sagami"
       ],
       "terrain": "plain",
+      "crossings": {
+        "kai": "river"
+      },
       "population": 9000,
       "kokudaka": 3000,
       "devastation": 0,
@@ -799,6 +802,9 @@
         "shinano_south"
       ],
       "terrain": "hill",
+      "crossings": {
+        "shinano_south": "pass"
+      },
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
@@ -817,6 +823,10 @@
         "shinano_south"
       ],
       "terrain": "mountain",
+      "crossings": {
+        "sagami": "pass",
+        "suruga": "river"
+      },
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
@@ -837,6 +847,10 @@
         "kozuke"
       ],
       "terrain": "mountain",
+      "crossings": {
+        "kozuke": "pass",
+        "mino": "pass"
+      },
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
@@ -889,6 +903,9 @@
         "sagami"
       ],
       "terrain": "hill",
+      "crossings": {
+        "shinano_south": "pass"
+      },
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
@@ -907,6 +924,9 @@
         "suruga"
       ],
       "terrain": "plain",
+      "crossings": {
+        "kai": "pass"
+      },
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
