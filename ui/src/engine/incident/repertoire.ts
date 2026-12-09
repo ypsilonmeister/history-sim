@@ -536,12 +536,7 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
     }
   }
 
-  // 予定の打診を含む組は通常の打診より先に、(打診した勢力 ID, 予定 ID) 順で決める（§11-18）
-  const rank = ({ pair, list }: Entry) => {
-    const [first] = list.flatMap((p) => (p.scheduled === undefined ? [] : [[p.proposer_id, p.scheduled]]))
-      .sort(compareTuple);
-    return first ? [0, ...first] : [1, -Math.max(...list.map((p) => p.priority_score)), ...pair];
-  };
+  const rank = ({ pair, list }: Entry) => [-Math.max(...list.map((p) => p.priority_score)), ...pair];
   for (const [key, { pair, list }] of [...pairs].sort((x, y) => compareTuple(rank(x[1]), rank(y[1])))) {
     const [a, b] = pair;
     if (isFriendly(state, a, b)) continue;

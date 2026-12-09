@@ -862,7 +862,7 @@ function transferControl(ctx: Context, cid: string, cause: string | null | undef
 // ---------------------------------------------------------------- Stage 5
 
 /**
- * 仮勢力の予定（撤収 → 即時の関係 → 出兵・打診の組み立て）の後、
+ * 仮勢力の予定（撤収 → 即時の関係 → 出兵・打診）を先に解決してから、
  * 謀反 → 5a 従属勢力の自立 → 5b 同盟 → 5c 離反 → 5d 調略 → 5e 浸透 → 5f 侵攻の順に解決する。
  * read: intents（全種別の混在リスト）, 現在の状態
  * write: relations, persons.*, factions.*, lineage.memberships, infiltrations, regions.*,
@@ -889,10 +889,16 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
       default: invasions.push(intent);
     }
   }
-  const planned = resolveSchedule(ctx, scheduled);
-  invasions.push(...planned.invasions);
-  alliances.push(...planned.alliances);
-  const aggression = repertoire.hostilePairs(ctx.state, invasions, intrigues);
+  const queue = resolveSchedule(ctx, scheduled);
+  const plannedInvasions = queue.filter((item): item is InvasionIntent => 'target_region' in item);
+  const aggression = repertoire.hostilePairs(ctx.state, [...plannedInvasions, ...invasions], intrigues);
+  // 予定の出兵と打診は種類で分けず、列の順に1件ずつ解決する（§11-18）
+  const approved: Approved = new Map();
+  for (const item of queue) {
+    if ('reject' in item) item.reject();
+    else if ('proposer_id' in item) repertoire.resolveAlliances(ctx, [item], aggression);
+    else launchInvasions(ctx, [item], approved);
+  }
   // 当主の座の争いを先に決め、代わった当主の下で当月の外交・出陣を再検証する
   repertoire.resolveRebellions(ctx, rebellions);
   // 自立が同盟より先なのは、当月に自立した勢力にも外交の待機を効かせるため。
@@ -902,12 +908,18 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
   repertoire.resolveDefections(ctx, defections);
   repertoire.resolveIntrigues(ctx, intrigues);
   repertoire.resolveInfiltrations(ctx, infiltrations);
-  launchInvasions(ctx, invasions);
+  const key = (i: InvasionIntent) => [-i.priority_score, i.attacker_id, i.target_region, i.origin_region];
+  launchInvasions(ctx, [...invasions].sort((a, b) => compareTuple(key(a), key(b))), approved);
+  markContested(ctx, approved);
 }
 
 const scheduledRef = ({ scheduled }: InvasionIntent) => (scheduled === undefined ? {} : { scheduled });
 
-function launchInvasions(ctx: Context, intents: InvasionIntent[]): void {
+/** 当月に出陣を認めた作戦。target -> [campaign_id] */
+type Approved = Map<string, string[]>;
+
+/** 渡された順に出陣させる。 */
+function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Approved): void {
   const { state, config: cfg } = ctx;
   const persons = state.persons;
 
@@ -919,13 +931,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[]): void {
     });
   };
 
-  const approved = new Map<string, string[]>(); // target -> [campaign_id]
-  // 予定の出兵は通常の侵攻より先に (勢力 ID, 予定 ID) 順で兵と兵糧を取る（§11-18）
-  const key = (i: InvasionIntent) => (i.scheduled === undefined
-    ? [1, -i.priority_score, i.attacker_id, i.target_region, i.origin_region]
-    : [0, i.attacker_id, i.scheduled]);
-  const ordered = [...intents].sort((a, b) => compareTuple(key(a), key(b)));
-  for (const intent of ordered) {
+  for (const intent of intents) {
     const fid = intent.attacker_id;
     const faction = req(state.factions, fid);
     const head = req(persons, intent.deciding_head_id);
@@ -1011,7 +1017,10 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[]): void {
     if (!approved.has(intent.target_region)) approved.set(intent.target_region, []);
     approved.get(intent.target_region)!.push(cid);
   }
+}
 
+function markContested(ctx: Context, approved: Approved): void {
+  const { state } = ctx;
   for (const target of [...approved.keys()].sort(compareStr)) {
     const cids = approved.get(target)!;
     if (cids.length < 2) continue;

@@ -312,13 +312,49 @@ describe('S5: 関係の予定', () => {
     state.persons.head_c = person('c');
     state.relations = [];
     const engine = new IncidentEngine(state, { worldSeed: 7 });
-    const proposal = (proposer: string, target: string, priority: number, scheduled?: string) => ({
-      kind: 'alliance' as const, proposer_id: proposer, deciding_head_id: `head_${proposer}`, target_id: target,
-      priority_score: priority, ...(scheduled && { scheduled }),
-    });
     engine.ctx.month_index = START;
-    repertoire.resolveAlliances(engine.ctx, [proposal('a', 'c', 999), proposal('s', 'b', 0, 'ask')], new Set());
+    processes.resolveConflictsAndLaunch(engine.ctx, [
+      { kind: 'alliance', proposer_id: 'a', deciding_head_id: 'head_a', target_id: 'c', priority_score: 999 },
+      { kind: 'scheduled', faction_id: 's', entry: state.factions.s.stub!.schedule[0] },
+    ]);
     expect(engine.chronicle.map((i) => i.roles.proposers)).toStrictEqual([['s'], ['a']]);
+  });
+
+  /** s は a へ出兵し、b へ同盟を打診し、隣接しない b1 へも出兵しようとする。 */
+  const mixed = (ids: string[]) => {
+    const [march, ask, far] = ids;
+    const state = world([
+      relation(START, 'b', 'alliance', ask), invade(START, 's1', 'a1', {}, march), invade(START, 's1', 'b1', {}, far),
+    ]);
+    return play(state, 1).chronicle.flatMap((i) => (i.outcome.scheduled === undefined ? [] : [i.outcome.scheduled]));
+  };
+
+  it.each([
+    [['01-march', '02-propose', '03-far']],
+    [['02-march', '01-propose', '03-far']],
+    [['03-march', '02-propose', '01-far']],
+    [['01-march', '03-propose', '02-far']],
+  ])('出兵・打診・見送りは、種類で分けず予定 ID 順に解決する（%s）', (ids) => {
+    expect(mixed(ids)).toStrictEqual([...ids].sort());
+  });
+
+  it('出兵と打診の列は勢力 ID が予定 ID より先で、通常の intent より前に解決する', () => {
+    const state = world([relation(START, 'b', 'alliance', '01-ask')]);
+    state.factions.r = { ...faction('head_r'), stub: stubOf([invade(START, 'r1', 'a1', {}, '09-march')]) };
+    state.persons.head_r = person('r');
+    state.persons.head_c = person('c');
+    state.factions.c = faction('head_c');
+    state.regions.r1 = region('r', ['a1']);
+    state.regions.a1 = region('a', ['s1', 'b1', 'r1']);
+    state.relations = [];
+    const engine = new IncidentEngine(state, { worldSeed: 7 });
+    engine.ctx.month_index = START;
+    processes.resolveConflictsAndLaunch(engine.ctx, [
+      { kind: 'alliance', proposer_id: 'a', deciding_head_id: 'head_a', target_id: 'c', priority_score: 999 },
+      { kind: 'scheduled', faction_id: 's', entry: state.factions.s.stub!.schedule[0] },
+      { kind: 'scheduled', faction_id: 'r', entry: state.factions.r.stub!.schedule[0] },
+    ]);
+    expect(engine.chronicle.map((i) => i.outcome.scheduled)).toStrictEqual(['09-march', '01-ask', undefined]);
   });
 });
 

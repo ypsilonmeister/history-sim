@@ -40,6 +40,9 @@ function rejectEntry(ctx: Context, fid: string, entry: ScheduleEntry, reason: st
   }
 }
 
+/** 出兵・打診の列の1件。実行できない予定も、自分の順番で記録できるように列に残す。 */
+export type QueuedAction = InvasionIntent | AllianceProposalIntent | { reject: () => void };
+
 /** 断絶した勢力は何も出さない。当主が自分の意思で動けなければ見送る。 */
 function ready(ctx: Context, { faction_id: fid, entry }: ScheduledIntent): boolean {
   if (!req(ctx.state.factions, fid).exists) return false;
@@ -75,27 +78,21 @@ function changeRelation(ctx: Context, fid: string, entry: Entry<'relation'>): vo
   }
 }
 
-function proposal(ctx: Context, fid: string, entry: Entry<'relation'>): AllianceProposalIntent | null {
+function proposal(ctx: Context, fid: string, entry: Entry<'relation'>): AllianceProposalIntent | string {
   const other = entry.with;
   const reason = !req(ctx.state.factions, other).exists ? 'target_extinct'
     : isFriendly(ctx.state, fid, other) ? 'no_change' : null;
-  if (reason) {
-    rejectEntry(ctx, fid, entry, reason);
-    return null;
-  }
+  if (reason) return reason;
   return {
     kind: 'alliance', proposer_id: fid, deciding_head_id: ctx.state.factions[fid].head!, target_id: other,
     priority_score: ctx.config.ALLIANCE_PROPOSE_THRESHOLD, scheduled: entry.id,
   };
 }
 
-function invasion(ctx: Context, fid: string, entry: Entry<'invade'>): InvasionIntent | null {
+function invasion(ctx: Context, fid: string, entry: Entry<'invade'>): InvasionIntent | string {
   const { state, config: cfg } = ctx;
   const origin = req(state.regions, entry.origin);
-  if (!req(origin, 'neighbors').includes(entry.target)) {
-    rejectEntry(ctx, fid, entry, 'not_adjacent');
-    return null;
-  }
+  if (!req(origin, 'neighbors').includes(entry.target)) return 'not_adjacent';
   const head = state.factions[fid].head!;
   // 指定の指揮官が未出生・死亡・離籍・幼少なら当主が率いる
   const named = entry.commander !== undefined && Object.hasOwn(state.persons, entry.commander)
@@ -111,12 +108,12 @@ function invasion(ctx: Context, fid: string, entry: Entry<'invade'>): InvasionIn
 }
 
 /**
- * 撤収 → 即時の関係 → 出兵と同盟打診の組み立て、の順。各段は (勢力 ID, 予定 ID) 順。
+ * 撤収 → 即時の関係を実行し、出兵と同盟打診は (勢力 ID, 予定 ID) 順の1本の列にして返す。
+ * 列は呼び出し側が順に解決する。各段も同じ順。
  * read: intents, factions, persons, regions, campaigns, relations
  * write: relations, campaigns（撤収）, regions, persons.active_campaign_id, infiltrations（中断）
  */
-export function resolveSchedule(ctx: Context, intents: ScheduledIntent[]):
-  { invasions: InvasionIntent[]; alliances: AllianceProposalIntent[] } {
+export function resolveSchedule(ctx: Context, intents: ScheduledIntent[]): QueuedAction[] {
   const ordered = [...intents].sort((a, b) => compareTuple([a.faction_id, a.entry.id], [b.faction_id, b.entry.id]));
   for (const intent of ordered) {
     const { faction_id: fid, entry } = intent;
@@ -126,17 +123,13 @@ export function resolveSchedule(ctx: Context, intents: ScheduledIntent[]):
     const { faction_id: fid, entry } = intent;
     if (entry.action === 'relation' && !isProposal(ctx, entry) && ready(ctx, intent)) changeRelation(ctx, fid, entry);
   }
-  const invasions: InvasionIntent[] = [];
-  const alliances: AllianceProposalIntent[] = [];
-  for (const intent of ordered) {
-    const { faction_id: fid, entry } = intent;
-    if (entry.action === 'invade' && ready(ctx, intent)) {
-      const built = invasion(ctx, fid, entry);
-      if (built) invasions.push(built);
-    } else if (entry.action === 'relation' && isProposal(ctx, entry) && ready(ctx, intent)) {
-      const built = proposal(ctx, fid, entry);
-      if (built) alliances.push(built);
-    }
+  const queue: QueuedAction[] = [];
+  for (const { faction_id: fid, entry } of ordered) {
+    if (entry.action === 'withdraw' || (entry.action === 'relation' && !isProposal(ctx, entry))) continue;
+    if (!req(ctx.state.factions, fid).exists) continue;
+    const built = !canAct(ctx.state, fid) ? 'faction_incapacitated'
+      : entry.action === 'invade' ? invasion(ctx, fid, entry) : proposal(ctx, fid, entry);
+    queue.push(typeof built === 'string' ? { reject: () => rejectEntry(ctx, fid, entry, built) } : built);
   }
-  return { invasions, alliances };
+  return queue;
 }
