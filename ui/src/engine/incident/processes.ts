@@ -5,6 +5,7 @@ import { applyBattleLoyalty, membersOf } from './loyalty.ts';
 import {
   compareStr, compareTuple, deepEqual, floorDiv, IncidentValueError, pyJson, req, safeInt, sortedKeys,
 } from './pycompat.ts';
+import { battlefieldDefense, crossingSupplyPercent } from './terrain.ts';
 import * as repertoire from './repertoire.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
@@ -313,6 +314,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       ),
       100,
     );
+    const garrisonMod = commanderModifier(cfg.DEFAULT_GARRISON_COMMANDER);
     const over = factionTotalTroops(snapshot, fid) > f.maintainable_troops;
     const penalty = safeInt(f.exhaustion + (over ? cfg.OVER_CAPACITY_SCORE_PENALTY : 0));
 
@@ -325,7 +327,6 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       if (origin.controller !== fid || origin.occupier !== null) continue;
       const troops = floorDiv(origin.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100);
       if (troops < cfg.MIN_INVASION_TROOPS || origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY) continue;
-      const supply = launchSupply(cfg, origin.supply_stock, troops);
       for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
         const target = req(regions, targetId);
         const holder = target.occupier !== null ? target.occupier : target.controller;
@@ -343,7 +344,13 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
           }
           noiseByTarget.set(targetId, noise);
         }
-        const strength = floorDiv(troops * 100, Math.max(1, visible + 100));
+        const supply = launchSupply(
+          cfg, origin.supply_stock, troops, crossingSupplyPercent(cfg, regions, originId, targetId),
+        );
+        // 守将が見えない評価では、既定守将の指揮官補正 M に守備修正を加算する近似（解決の defMod と同じ加算形）
+        const defense = floorDiv(battlefieldDefense(cfg, regions, originId, targetId) * cfg.TERRAIN_EVAL_PERCENT, 100);
+        const effVisible = floorDiv(visible * safeInt(garrisonMod + defense), garrisonMod);
+        const strength = floorDiv(troops * 100, Math.max(1, effVisible + 100));
         const score = safeInt(safeInt(safeInt(strength + leaderScore) - penalty) + noiseByTarget.get(targetId)!);
         candidates.push([safeInt(-score), targetId, originId, troops, supply]);
       }
@@ -370,6 +377,11 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
   }
   return [[...intents, ...repertoire.evaluateIntents(snapshot, cfg, rng, amplitude, month)], trace];
 }
+
+/** 指揮官補正（100 + 統率 + 武勇/2 + 知略/2）。合戦解決と侵攻評価で共有する。 */
+export const commanderModifier = (s: Record<string, number>): number =>
+  safeInt(safeInt(safeInt(100 + req(s, 'leadership')) + floorDiv(req(s, 'valor'), 2))
+    + floorDiv(req(s, 'intellect'), 2));
 
 // ---------------------------------------------------------------- Stage 3
 
@@ -1116,6 +1128,7 @@ export function commanderDeathRisk(
   enemyStats: Record<string, number>,
   initial: number,
   lost: number,
+  routeOrigin: string | null = null,
 ): number {
   const regions = state.regions;
   const target = req(regions, regionId);
@@ -1126,7 +1139,7 @@ export function commanderDeathRisk(
   if (ownFaction !== null && target.controller === ownFaction) {
     risk = floorDiv(safeInt(risk * cfg.HOME_REFUGE_PERCENT), 100);
   } else {
-    const terrainMod = safeInt(100 + req(cfg.TERRAIN_DEFENSE, req(target, 'terrain')));
+    const terrainMod = safeInt(100 + battlefieldDefense(cfg, regions, routeOrigin, regionId));
     risk = floorDiv(safeInt(risk * terrainMod), 100);
   }
   const hasRoute = ownFaction !== null && req(target, 'neighbors').some((n) => {
@@ -1159,12 +1172,13 @@ export function evaluateCommanderCasualty(
   lost: number,
   isLoser: boolean,
   rngTraces: RngTrace[],
+  routeOrigin: string | null = null,
 ): string | null {
   if (pid === null) return null;
   if (initial - lost === 0) return 'wipeout';
   if (!isLoser) return null;
   const cfg = ctx.config;
-  let risk = commanderDeathRisk(ctx.state, cfg, regionId, ownFaction, ownStats, enemyStats, initial, lost);
+  let risk = commanderDeathRisk(ctx.state, cfg, regionId, ownFaction, ownStats, enemyStats, initial, lost, routeOrigin);
   if (ctx.amplitude) {
     const [roll, trace] = ctx.rng.roll('battle_casualty', `${cid}:${pid}`);
     rngTraces.push(trace);
@@ -1196,6 +1210,8 @@ function resolveMarching(ctx: Context, cid: string): void {
   // 1. 守備側の特定
   const occCid = target.occupying_campaign_id;
   let defCommander: string | null = null;
+  // 守備側の退路の辺（§11-21）。占領軍だけが入ってきた辺を退路に持つ。本領の守備側は使わない
+  let defRouteOrigin: string | null = null;
   let defFaction: string | null;
   let defTroops: number;
   let defHasSupply: boolean;
@@ -1205,6 +1221,7 @@ function resolveMarching(ctx: Context, cid: string): void {
     defTroops = occ.troops_active;
     defCommander = occ.commander;
     defHasSupply = occ.supply_carried > 0;
+    defRouteOrigin = occ.origin;
   } else {
     defFaction = target.controller;
     if (defFaction !== null && target.supply_stock > 0 && target.mobilizable_troops > 0) {
@@ -1238,7 +1255,10 @@ function resolveMarching(ctx: Context, cid: string): void {
   };
 
   // 2. 攻撃側の行軍・戦闘の補給
-  const need = Math.max(1, floorDiv(c.troops_active * cfg.SUPPLY_PER_100_TROOPS, 100));
+  // 辺を越える倍率は初月だけ。連戦の2月目以降と占領中の維持は、越え終えた後の費用
+  const crossPercent = c.launch_month === ctx.month_index
+    ? crossingSupplyPercent(cfg, state.regions, c.origin, rid) : 100;
+  const need = Math.max(1, floorDiv(floorDiv(c.troops_active * cfg.SUPPLY_PER_100_TROOPS, 100) * crossPercent, 100));
   const atkHasSupply = c.supply_carried >= need;
   ctx.set(diffs, 'campaigns', cid, 'supply_carried', atkHasSupply ? safeInt(c.supply_carried - need) : 0);
 
@@ -1251,12 +1271,10 @@ function resolveMarching(ctx: Context, cid: string): void {
     const atkInitial = c.troops_active;
     const a = req(req(persons, c.commander), 'stats');
     const d = defCommander ? req(req(persons, defCommander), 'stats') : cfg.DEFAULT_GARRISON_COMMANDER;
-    const modifier = (s: Record<string, number>) =>
-      safeInt(safeInt(safeInt(100 + req(s, 'leadership')) + floorDiv(req(s, 'valor'), 2))
-        + floorDiv(req(s, 'intellect'), 2));
+    const modifier = commanderModifier;
     let atkMod = modifier(a);
     if (!atkHasSupply) atkMod = floorDiv(atkMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
-    let defMod = safeInt(modifier(d) + req(cfg.TERRAIN_DEFENSE, req(target, 'terrain')));
+    let defMod = safeInt(modifier(d) + battlefieldDefense(cfg, state.regions, c.origin, rid));
     if (!defHasSupply) defMod = floorDiv(defMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
     // 指揮の掌握限度: 統率で率いきれる人数を超えた兵は、戦力への寄与が減る（損耗は実際の兵数で計算する）
     const commanded = (troops: number, s: Record<string, number>, isDefender: boolean) => {
@@ -1317,13 +1335,13 @@ function resolveMarching(ctx: Context, cid: string): void {
     }
 
     const fallen: [string, string][] = [];
-    const sides: [string | null, string | null, Record<string, number>, Record<string, number>, number, number, boolean][] = [
-      [c.commander, attacker, a, d, atkInitial, atkLosses, battleOutcome === 'defender_victory'],
-      [defCommander, defFaction, d, a, defTroops, defLosses, battleOutcome === 'attacker_victory'],
+    const sides: [string | null, string | null, Record<string, number>, Record<string, number>, number, number, boolean, string | null][] = [
+      [c.commander, attacker, a, d, atkInitial, atkLosses, battleOutcome === 'defender_victory', c.origin],
+      [defCommander, defFaction, d, a, defTroops, defLosses, battleOutcome === 'attacker_victory', defRouteOrigin],
     ];
-    for (const [pid, ownFaction, ownStats, enemyStats, initial, lost, isLoser] of sides) {
+    for (const [pid, ownFaction, ownStats, enemyStats, initial, lost, isLoser, routeOrigin] of sides) {
       const reason = evaluateCommanderCasualty(
-        ctx, cid, rid, pid, ownFaction, ownStats, enemyStats, initial, lost, isLoser, record.rng_traces,
+        ctx, cid, rid, pid, ownFaction, ownStats, enemyStats, initial, lost, isLoser, record.rng_traces, routeOrigin,
       );
       if (reason !== null) fallen.push([pid!, reason]);
     }

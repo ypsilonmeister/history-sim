@@ -64,6 +64,9 @@ export interface Faction {
   stub?: FactionStub;
 }
 
+/** 隣接辺の障害（§11-21）。 */
+export type Crossing = 'none' | 'river' | 'pass';
+
 export interface Region {
   controller: string | null;
   occupier: string | null;
@@ -71,6 +74,8 @@ export interface Region {
   occupation_months: number;
   neighbors: string[];
   terrain: string;
+  /** 隣接先ごとの経路の障害。省略・未記載は none。A→B と B→A は同じ値。 */
+  crossings?: Record<string, Crossing>;
   population: number;
   kokudaka: number;
   devastation: number;
@@ -393,6 +398,9 @@ export interface ConfigValues {
   REBELLION_RECONCILED_EXHAUSTION_GAIN: number;
   DEFAULT_GARRISON_COMMANDER: Record<string, number>;
   TERRAIN_DEFENSE: Record<string, number>;
+  CROSSING_DEFENSE: Record<string, number>;
+  CROSSING_SUPPLY_PERCENT: Record<string, number>;
+  TERRAIN_EVAL_PERCENT: number;
 }
 
 export interface Snapshot {

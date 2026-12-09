@@ -1,5 +1,5 @@
 /** 状態の参照ヘルパ、正規化ハッシュ、不変条件の検査（§11-2, §11-7）。 */
-import { compareStr, compareTuple, pyJson, req, safeInt, sha256Strict, sortedKeys } from './pycompat.ts';
+import { compareStr, compareTuple, IncidentValueError, pyJson, req, safeInt, sha256Strict, sortedKeys } from './pycompat.ts';
 import { VALID_MEMBERSHIP_KINDS } from './lineage.ts';
 import type { Campaign, Infiltration, Person, State } from './types.ts';
 
@@ -9,6 +9,7 @@ export const FRIENDLY_KINDS: readonly string[] = ['alliance', 'subordinate', 'tr
 export const VALID_RELATION_KINDS: readonly string[] = ['war', 'alliance', 'subordinate', 'truce', 'hostile'];
 export const INFILTRATION_PHASES: readonly string[] = ['active', 'completed', 'aborted', 'exposed'];
 export const NON_AGENT_ROLES: readonly string[] = ['head', 'de_facto_leader'];
+const CROSSING_VALUES: readonly string[] = ['none', 'river', 'pass'];
 export const DEFAULT_LOYALTY = 80;
 export const HEALTH_KINDS: readonly string[] = ['robust', 'normal', 'frail'];
 
@@ -208,6 +209,12 @@ export function validateInvariants(state: State): void {
       require(req(r, field) >= 0, `negative regions.${rid}.${field}`);
     }
     require(r.devastation <= 100, `regions.${rid}.devastation > 100`);
+    for (const [nid, kind] of Object.entries(r.crossings ?? {})) {
+      if (!CROSSING_VALUES.includes(kind)) throw new IncidentValueError(`unknown crossing ${JSON.stringify(kind)} at regions.${rid}.crossings.${nid}`);
+      if (!req(r, 'neighbors').includes(nid)) throw new IncidentValueError(`regions.${rid}.crossings.${nid} is not a neighbor`);
+      const back = regions[nid]?.crossings?.[rid] ?? 'none';
+      if (back !== kind) throw new IncidentValueError(`asymmetric crossing between ${rid} and ${nid}`);
+    }
     for (const field of ['controller', 'occupier'] as const) {
       const fid = req(r, field);
       require(fid === null || exists(fid), `regions.${rid}.${field} is not an existing faction`);

@@ -1,0 +1,192 @@
+{
+  "meta": {
+    "comment": "地形と経路の障害（Issue #57、DESIGN.md §11-21）の根拠サイドカー。値は下書きで、実際に開いた出典での照合は未実施（evidence_type は unverified）。地理の事実（terrain・crossing）と、効きの強さ（coefficient, model）を分けて置く。辺の id は地域 id を辞書順に ~ でつないだもの（対称なので1レコード）。候補のうち越後の2辺（echigo~kozuke・echigo~shinano_north）と mino~owari は、入れると上杉の史実の予定の出兵（兵糧の倍率で実行できなくなる）や武田の西進の対照を動かすため、照合が済むまで none のままにした（docs/TERRAIN_57.md）。"
+  },
+  "sources": [],
+  "records": [
+    {
+      "id": "suruga",
+      "kind": "terrain",
+      "value": "plain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "mikawa",
+      "kind": "terrain",
+      "value": "plain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "owari",
+      "kind": "terrain",
+      "value": "hill",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "mino",
+      "kind": "terrain",
+      "value": "hill",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "kai",
+      "kind": "terrain",
+      "value": "mountain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "shinano_south",
+      "kind": "terrain",
+      "value": "mountain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "shinano_north",
+      "kind": "terrain",
+      "value": "plain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "echigo",
+      "kind": "terrain",
+      "value": "plain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "kozuke",
+      "kind": "terrain",
+      "value": "hill",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "sagami",
+      "kind": "terrain",
+      "value": "plain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "kai~sagami",
+      "kind": "crossing",
+      "value": "pass",
+      "feature": "関東山地",
+      "map_feature": "関東山地",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "辺の障害（線）の下書き。地図上の地物 関東山地 との対応は名前だけ。出典で未確認",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "kai~suruga",
+      "kind": "crossing",
+      "value": "river",
+      "feature": "富士川",
+      "map_feature": "富士川",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "辺の障害（線）の下書き。地図上の地物 富士川 との対応は名前だけ。出典で未確認",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "kozuke~shinano_south",
+      "kind": "crossing",
+      "value": "pass",
+      "feature": "峠・山あいの道",
+      "map_feature": null,
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "辺の障害（線）の下書き。地図上の地物 なし（地図に描いていない） との対応は名前だけ。出典で未確認",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "mino~shinano_south",
+      "kind": "crossing",
+      "value": "pass",
+      "feature": "木曽山脈",
+      "map_feature": "木曽山脈",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "辺の障害（線）の下書き。地図上の地物 木曽山脈 との対応は名前だけ。出典で未確認",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "TERRAIN_DEFENSE",
+      "kind": "coefficient",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "戦場の地形による守備の修正値。効きの強さはモデルの仮値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "CROSSING_DEFENSE",
+      "kind": "coefficient",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "攻撃側が越える障害による守備の修正値。モデルの仮値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "CROSSING_SUPPLY_PERCENT",
+      "kind": "coefficient",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "辺を越える遠征の兵糧の倍率。モデルの仮値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "TERRAIN_EVAL_PERCENT",
+      "kind": "coefficient",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "侵攻評価への地形の効き（%）。モデルの仮値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    }
+  ]
+}
