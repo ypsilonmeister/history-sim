@@ -112,6 +112,17 @@ describe('段階単位の golden', () => {
         .map((inc) => inc.roles.person);
       expect(died, name).toStrictEqual(expected);
     }
+    const occupied = STAGES.find((c) => c.name === '戦死: 退路なし（隣接自領が占領中）')!;
+    const openRoute = structuredClone(occupied);
+    const { state } = openRoute;
+    Object.assign(state.regions.reg_3, { occupier: null, occupying_campaign_id: null, occupation_months: 0 });
+    delete state.campaigns.cmp_blk;
+    state.persons.per_a2.active_campaign_id = null;
+    const withRoute = stage(openRoute);
+    expect(withRoute.error).toBeNull();
+    expect(withRoute.chronicle.some((inc: any) => inc.kind === 'battle' && inc.outcome.battle_outcome === 'attacker_victory')).toBe(true);
+    expect(withRoute.steps.at(-1).state.persons.per_b1.alive).toBe(true);
+
     const zeroAmp = byName.get('戦死: 振幅0の敗戦は乱数を引かない')!;
     const traces = (zeroAmp.chronicle as any[]).flatMap((inc) => inc.rng_traces ?? []);
     expect(traces.some((t: any) => t.purpose === 'battle_casualty')).toBe(false);
