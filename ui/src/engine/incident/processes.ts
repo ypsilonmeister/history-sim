@@ -9,6 +9,7 @@ import * as repertoire from './repertoire.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
   activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isFriendly,
+  heldByStubFront,
   isStub, VALID_RELATION_KINDS,
 } from './state.ts';
 import type {
@@ -329,6 +330,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const target = req(regions, targetId);
         const holder = target.occupier !== null ? target.occupier : target.controller;
         if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
+        if (heldByStubFront(snapshot, fid, holder)) continue;
         const visible = target.occupier !== null
           ? req(snapshot.campaigns, target.occupying_campaign_id!).troops_active
           : target.garrison;

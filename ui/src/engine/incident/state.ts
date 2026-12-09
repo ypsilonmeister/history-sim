@@ -52,6 +52,19 @@ export function isFriendly(state: State, a: string, b: string): boolean {
   });
 }
 
+/** 国境を接する交戦中の仮勢力がある実勢力は、交戦していない勢力へ新しい戦線を開かない（§11-20）。 */
+export function heldByStubFront(state: State, actor: string, holder: string | null): boolean {
+  if (holder === null) return false;
+  const enemies = new Set<string | null>(req(state, 'relations')
+    .filter((rel) => rel.kind === 'war' && rel.between.includes(actor))
+    .flatMap((rel) => rel.between.filter((fid) => fid !== actor)));
+  if (enemies.has(holder)) return false;
+  return Object.values(state.regions).some((r) => r.controller === actor && req(r, 'neighbors').some((n) => {
+    const neighbor = req(state.regions, n).controller;
+    return enemies.has(neighbor) && isStub(state, neighbor);
+  }));
+}
+
 export const loyaltyOf = (person: Person): number => {
   const stats = req(person, 'stats');
   return Object.hasOwn(stats, 'loyalty') ? stats.loyalty : DEFAULT_LOYALTY;

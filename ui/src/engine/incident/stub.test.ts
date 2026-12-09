@@ -723,3 +723,37 @@ describe('S14: 表示', () => {
     expect([factionLabel('a', state), factionFullLabel('a', state)]).toStrictEqual(['a', 'a家']);
   });
 });
+
+describe('S12: 交戦中の仮勢力と国境を接する実勢力は、新しい戦線を開かない（§11-20）', () => {
+  /** a が b を攻める気も力もある世界。 */
+  const ambitious = (kind: 'war' | 'hostile'): State => {
+    const state = world([], { b1: { garrison: 20, mobilizable_troops: 0 }, s1: { garrison: 3000 } });
+    state.persons.head_a = person('a', { ambition: 100, leadership: 100, intellect: 100, politics: 100 });
+    state.persons.agent_a = person('a', { intellect: 100 }, 'retainer');
+    state.relations = [{ between: ['a', 's'], kind }];
+    return state;
+  };
+  const against = (engine: IncidentEngine) => engine.chronicle
+    .filter((i) => ['invasion_launched', 'infiltration_started'].includes(i.kind) && i.region_id === 'b1')
+    .map((i) => i.kind).sort();
+
+  it('交戦中は、交戦していない b へ侵攻も浸透も始めない', () => {
+    expect(against(play(ambitious('war'), 12))).toEqual([]);
+  });
+
+  it('交戦でない敵対なら、b へ侵攻と浸透を始める', () => {
+    expect([...new Set(against(play(ambitious('hostile'), 12)))]).toEqual(['infiltration_started', 'invasion_launched']);
+  });
+
+  it('b とも交戦していれば攻める', () => {
+    const state = ambitious('war');
+    state.relations.push({ between: ['a', 'b'], kind: 'war' });
+    expect(against(play(state, 12))).toContain('invasion_launched');
+  });
+
+  it('交戦相手が仮勢力でなければ抑えない', () => {
+    const state = ambitious('war');
+    delete state.factions.s.stub;
+    expect(against(play(state, 12))).toContain('invasion_launched');
+  });
+});

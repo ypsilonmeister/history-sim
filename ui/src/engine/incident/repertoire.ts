@@ -10,6 +10,7 @@ import { type Context, killPerson, markHeadChange, resolveDeathsAndSuccession, t
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
   activeCampaigns, activeInfiltrations, factionTotalTroops, isActiveInfiltrationAgent, isFactionHead, isFriendly,
+  heldByStubFront,
   isStub, loyaltyOf, NON_AGENT_ROLES, validateInvariants,
 } from './state.ts';
 import type {
@@ -377,6 +378,7 @@ function infiltrationTargetProblem(state: State, actor: string, rid: string): st
   if (isStub(state, holder)) return 'target_stub';
   if (holder !== null && isFriendly(state, actor, holder)) return 'target_friendly';
   if (r.occupier !== null) return 'target_occupied';
+  if (heldByStubFront(state, actor, holder)) return 'stub_front';
   if (!adjacentToOwn(state, actor, rid)) return 'not_adjacent';
   if (activeInfiltrations(state).some(([, i]) => i.actor === actor && i.target_region === rid)) {
     return 'duplicate_infiltration';

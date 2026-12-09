@@ -158,17 +158,37 @@ describe('上杉の予定と武田の西進', () => {
     }
   });
 
-  it('振幅0では、武田は西と南へ軍を出さない', () => {
-    for (const { chronicle } of zero) {
-      expect(chronicle.filter((i) => i.kind === 'invasion_launched' && i.roles.attacker === 'takeda'
-        && ['mikawa', 'mino', 'suruga', 'owari'].includes(i.region_id!))).toEqual([]);
-    }
+  // Issue #46 の受け入れ条件。軍（侵攻）と浸透の両方を、全振幅・全シードで見る
+  const WEST = ['mikawa', 'owari', 'mino'];
+  const AWAY = [...WEST, 'suruga'];
+  const westward = ({ chronicle, state }: (typeof runs)[number]['result']) => ({
+    moves: chronicle.filter((i) => AWAY.includes(i.region_id!)
+      && ((i.kind === 'invasion_launched' && i.roles.attacker === 'takeda')
+        || (i.kind === 'infiltration_started' && i.roles.actor === 'takeda'))),
+    held: WEST.filter((r) => state.regions[r].controller === 'takeda'),
+  });
+  const control = (mutate: (w: any) => void) => [0, 10, 20, 40].flatMap((amplitude) => SEEDS.map((worldSeed) => {
+    const w = structuredClone(world);
+    mutate(w);
+    return westward(runWithNaming(w as State, { worldSeed, amplitude, enableNaming: false }));
+  }));
+
+  it('武田は西と南へ軍も浸透も出さず、松平・織田・斎藤の地域を支配しない', () => {
+    for (const { result } of runs) expect(westward(result)).toEqual({ moves: [], held: [] });
   });
 
-  // 未達（Issue #46 の受け入れ条件）: 軍ではなく浸透で美濃を取る。直ったらこの it.fails が失敗するので it に戻す。
-  it.fails('振幅0の期末に、武田は松平・織田・斎藤の地域を支配しない', () => {
-    for (const { state } of zero) {
-      expect(['mikawa', 'owari', 'mino'].filter((r) => state.regions[r].controller === 'takeda')).toEqual([]);
+  it('上杉の予定を空にしても同じ（抑えているのは予定ではなく前線）', () => {
+    for (const result of control((w) => { w.factions.uesugi.stub.schedule = []; })) {
+      expect(result).toEqual({ moves: [], held: [] });
     }
-  });
+  }, 60000);
+
+  it('対照: 甲越の交戦が無いと、武田は西へ出る', () => {
+    const results = control((w) => {
+      w.factions.uesugi.stub.schedule = [];
+      w.relations = w.relations.filter((r: any) => !(r.between.includes('takeda') && r.between.includes('uesugi')));
+    });
+    expect(results.some((r) => r.held.includes('mino'))).toBe(true);
+    expect(results.some((r) => r.moves.some((i) => i.kind === 'invasion_launched'))).toBe(true);
+  }, 60000);
 });
