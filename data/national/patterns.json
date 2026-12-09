@@ -1,0 +1,121 @@
+{
+  "version": "national-patterns-0.1",
+  "dictionaries": {
+    "aliases": {},
+    "geography_hierarchy": {
+      "kawanakajima": "shinano_north"
+    }
+  },
+  "patterns": [
+    {
+      "pattern_id": "pat-1561-kawanakajima4",
+      "version": "0.1",
+      "display_name": "第四次川中島の戦い",
+      "partial_display_template": "第四次川中島の戦いに相当する出来事",
+      "primary_kind": "battle",
+      "unique_per_world": true,
+      "source_confidence": {
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "claims_ref": [
+          "U-S03"
+        ],
+        "source_note": "長野市の川中島年表（二次情報）。原史料の照合は未実施"
+      },
+      "predicates": [
+        {
+          "id": "p_battle_kind",
+          "category": "incident_kind",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "kind": "battle"
+          }
+        },
+        {
+          "id": "p_attacker_faction",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "attacker",
+            "entity": "factions",
+            "equals": "uesugi"
+          }
+        },
+        {
+          "id": "p_defender_faction",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "defender",
+            "entity": "factions",
+            "equals": "takeda"
+          }
+        },
+        {
+          "id": "p_time_window",
+          "category": "time_window",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "start_month_index": 18733,
+            "end_month_index": 18744
+          }
+        },
+        {
+          "id": "p_time_near",
+          "category": "time_window",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "start_month_index": 18740,
+            "end_month_index": 18742
+          }
+        },
+        {
+          "id": "p_location",
+          "category": "location",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "exact_regions": [
+              "shinano_north"
+            ],
+            "allow_neighbor_hops": 0
+          }
+        },
+        {
+          "id": "p_attacker_leader",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "role": "attacker_commander",
+            "entity": "persons",
+            "equals": "uesugi-kenshin"
+          }
+        },
+        {
+          "id": "p_pre_state",
+          "category": "pre_state",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "persons_alive": [
+              "takeda-harunobu",
+              "uesugi-kenshin"
+            ],
+            "relation_not_friendly": [
+              [
+                "uesugi",
+                "takeda"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

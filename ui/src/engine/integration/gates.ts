@@ -36,6 +36,15 @@ export function parseNamingEvalCases(data: unknown): Rec[] {
   return cases;
 }
 
+/** 追加の評価ケースを足す。id の重複はエラー。入力は変更しない。 */
+export function mergeEvalCases(base: unknown, extra: unknown): { cases: Rec[] } {
+  const cases = [...req(base as { cases: Rec[] }, 'cases'), ...req(extra as { cases: Rec[] }, 'cases')];
+  const ids = cases.map((c) => c.id);
+  const duplicate = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (duplicate !== undefined) throw new Error(`duplicate eval case id: ${duplicate}`);
+  return { cases };
+}
+
 function classification(cases: Rec[], registry: PatternRegistry) {
   const labels: Label[] = [];
   const resolutionMismatches: string[] = [];

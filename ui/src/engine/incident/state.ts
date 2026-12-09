@@ -52,6 +52,27 @@ export function isFriendly(state: State, a: string, b: string): boolean {
   });
 }
 
+/** 国境を接する交戦中の仮勢力が自分か同盟相手へ出兵したことのある実勢力は、交戦していない勢力へ新しい戦線を開かない（§11-20）。 */
+export function heldByStubFront(state: State, actor: string, holder: string | null): boolean {
+  if (holder === null) return false;
+  const enemies = new Set<string | null>(req(state, 'relations')
+    .filter((rel) => rel.kind === 'war' && rel.between.includes(actor))
+    .flatMap((rel) => rel.between.filter((fid) => fid !== actor)));
+  if (enemies.has(holder)) return false;
+  return Object.values(state.regions).some((r) => r.controller === actor && req(r, 'neighbors').some((n) => {
+    const neighbor = req(state.regions, n).controller;
+    return enemies.has(neighbor) && isStub(state, neighbor) && hasMarchedOn(state, neighbor!, actor);
+  }));
+}
+
+/** 終わった作戦も含め、attacker が actor かその同盟相手の今の支配地域へ出兵した記録があるか。予定は読まない。 */
+const hasMarchedOn = (state: State, attacker: string, actor: string): boolean =>
+  Object.values(state.campaigns).some((c) => {
+    const holder = req(state.regions, c.target).controller;
+    return c.attacker === attacker && holder !== null && (holder === actor
+      || req(state, 'relations').some((rel) => rel.kind === 'alliance' && rel.between.includes(actor) && rel.between.includes(holder)));
+  });
+
 export const loyaltyOf = (person: Person): number => {
   const stats = req(person, 'stats');
   return Object.hasOwn(stats, 'loyalty') ? stats.loyalty : DEFAULT_LOYALTY;
