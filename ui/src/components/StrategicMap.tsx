@@ -1,5 +1,5 @@
 import { useId, type KeyboardEvent } from 'react';
-import { LAND, MAP_H, MAP_W, SITES, sitePoint, TERRITORIES, type Point, type Site } from '../data/geography';
+import { MAP_H, MAP_W, OKEHAZAMA_GEO, type GeoSet, type Point, type Site } from '../data/geography';
 import { FACTIONS } from '../data/metadata';
 import { factionAnchor } from '../adapter/incidentView.ts';
 import { IncidentConfig, type Incident, type State } from '../engine/incident/index.ts';
@@ -102,18 +102,14 @@ function campaignArrows(state: State, monthEvents: Incident[]): Arrow[] {
   return [...active, ...moved];
 }
 
-/** 発生型の「三河」は西三河・岡崎・上之郷を合わせた一国。 */
-const INCIDENT_SHAPES: Record<string, string> = {
-  ...TERRITORIES,
-  mikawa: [TERRITORIES.mikawa, TERRITORIES.okazaki, TERRITORIES.kaminogo].join(' '),
-};
+const sitePoint = (geo: GeoSet, id: string): Point => geo.sites[id].display;
 
 const arrowKey = (a: Arrow) => [a.attacker, a.origin, a.target, a.back].join('|');
 
 /** 往路は上、復路は下に膨らませる。同じ向きの中では順にずらす（チップは lift の半分だけ動くので、高さ24より広く取る）。 */
-function arrowShape(a: Arrow, i: number, arrows: Arrow[]) {
-  const from = sitePoint(a.back ? a.target : a.origin);
-  const to = sitePoint(a.back ? a.origin : a.target);
+function arrowShape(geo: GeoSet, a: Arrow, i: number, arrows: Arrow[]) {
+  const from = sitePoint(geo, a.back ? a.target : a.origin);
+  const to = sitePoint(geo, a.back ? a.origin : a.target);
   const rank = arrows.slice(0, i).filter((x) => x.back === a.back).length;
   const lift = (a.back ? 1 : -1) * (70 + rank * 52);
   const control: Point = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + lift];
@@ -123,6 +119,8 @@ function arrowShape(a: Arrow, i: number, arrows: Arrow[]) {
 
 interface IncidentMapProps {
   state: State;
+  /** 地図の座標・地形。未指定は桶狭間の縦切り。 */
+  geo?: GeoSet;
   monthEvents: Incident[];
   changedRegions: string[];
   /** 同じ seed・振幅の無介入の世界（史実ではない）。 */
@@ -140,7 +138,7 @@ interface IncidentMapProps {
 
 /** 発生型エンジンの地図。進行中の作戦（矢印）・占領と浸透の進捗・無介入の世界との違いを重ねる。 */
 export function IncidentMap(p: IncidentMapProps) {
-  const { state, monthEvents, changedRegions, ghost = p.state, layers = ALL_LAYERS, view = FULL_VIEW } = p;
+  const { state, monthEvents, changedRegions, ghost = p.state, layers = ALL_LAYERS, view = FULL_VIEW, geo = OKEHAZAMA_GEO } = p;
   const uid = useId().replace(/:/g, '');
   const { svgRef, dragging, moved, handlers } = usePanZoom(view, p.onView);
   const months = new IncidentConfig().CONSOLIDATION_MONTHS;
@@ -157,7 +155,7 @@ export function IncidentMap(p: IncidentMapProps) {
   const infiltrations = Object.values(state.infiltrations ?? {}).filter((i) => i.phase === 'active');
 
   const relationLine = (r: { between: string[]; kind: string }, world: State, ghostLine: boolean) => {
-    const [a, b] = r.between.map((f) => factionAnchor(world, f));
+    const [a, b] = r.between.map((f) => factionAnchor(world, f, geo));
     if (!a || !b) return null;
     const label = `${r.between.map((f) => factionLabel(f, world)).join('・')}: ${
       ghostLine ? '無介入の' : ''}${RELATION_LABELS[r.kind] ?? r.kind}`;
@@ -174,7 +172,7 @@ export function IncidentMap(p: IncidentMapProps) {
   // 当主と選択中の人物。同じ代表点に重なる分は上へ積む
   const stacked: Record<string, number> = {};
   const chips = Object.entries(state.factions).filter(([, f]) => f.exists).flatMap(([fid, f]) => {
-    const at = factionAnchor(state, fid);
+    const at = factionAnchor(state, fid, geo);
     if (!at) return [];
     return Object.entries(state.persons)
       .filter(([id, m]) => m.faction === fid && m.alive
@@ -198,18 +196,18 @@ export function IncidentMap(p: IncidentMapProps) {
         <marker id={`${uid}-sub`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto">
           <path d="M0 0L10 5L0 10" fill="none" stroke="#3b3128" strokeWidth="2" />
         </marker>
-        <clipPath id={`${uid}-land`}><path d={LAND} /></clipPath>
+        <clipPath id={`${uid}-land`}><path d={geo.land} /></clipPath>
       </defs>
       <g className="camera" style={{ transform: `translate(${MAP_W / 2 - cx * k}px, ${MAP_H / 2 - cy * k}px) scale(${k})` }}>
-        <MapTerrain clipId={`${uid}-land`} />
+        <MapTerrain clipId={`${uid}-land`} geo={geo} />
 
         {layers.territory && (
           <g aria-hidden="true" clipPath={`url(#${uid}-land)`}>
             {Object.entries(state.regions).map(([id, r]) => {
-              if (!INCIDENT_SHAPES[id] || !r.controller) return null;
+              if (!geo.shapes[id] || !r.controller) return null;
               const meta = factionMeta(r.controller, state);
               return (
-                <path key={id} d={INCIDENT_SHAPES[id]} fill={meta.main} fillOpacity="0.34"
+                <path key={id} d={geo.shapes[id]} fill={meta.main} fillOpacity="0.34"
                   opacity={dim(ghost.regions[id]?.controller === r.controller)} />
               );
             })}
@@ -219,19 +217,19 @@ export function IncidentMap(p: IncidentMapProps) {
         {ghostOpacity > 0 && (
           <g opacity={ghostOpacity} aria-hidden="true" className="ghost-layer">
             {Object.entries(state.regions)
-              .filter(([id, r]) => INCIDENT_SHAPES[id] && ghost.regions[id]?.controller !== r.controller)
-              .map(([id]) => <path key={id} className="ghost-area" d={INCIDENT_SHAPES[id]} fill={`url(#${uid}-ghost)`} />)}
+              .filter(([id, r]) => geo.shapes[id] && ghost.regions[id]?.controller !== r.controller)
+              .map(([id]) => <path key={id} className="ghost-area" d={geo.shapes[id]} fill={`url(#${uid}-ghost)`} />)}
             {ghostArrows.map((a, i, all) => (
-              <path key={a.key} className="march ghost-march" d={arrowShape(a, i, all).d} markerEnd={`url(#${uid}-march)`} />
+              <path key={a.key} className="march ghost-march" d={arrowShape(geo, a, i, all).d} markerEnd={`url(#${uid}-march)`} />
             ))}
           </g>
         )}
 
         {layers.roads && (
           <g>
-            <MapRoads />
+            <MapRoads geo={geo} />
             {arrows.map((a, i, all) => {
-              const { d, chip } = arrowShape(a, i, all);
+              const { d, chip } = arrowShape(geo, a, i, all);
               return (
                 <g key={a.key} className="campaign">
                   <title>{`${a.label}（${regionLabel(a.origin)}→${regionLabel(a.target)}）`}</title>
@@ -250,10 +248,10 @@ export function IncidentMap(p: IncidentMapProps) {
         {layers.castles && <g>{state.relations.map((r) => relationLine(r, state, false))}</g>}
         {ghostOpacity > 0 && <g opacity={ghostOpacity}>{lost.map((r) => relationLine(r, ghost, true))}</g>}
 
-        <MapPlaces />
+        <MapPlaces geo={geo} />
 
         {layers.castles && Object.entries(state.regions).map(([id, r]) => {
-          const [x, y] = sitePoint(id);
+          const [x, y] = sitePoint(geo, id);
           const progress = Math.min(r.occupation_months, months);
           const was = ghost.regions[id]?.controller;
           const differs = was !== r.controller;
@@ -261,7 +259,7 @@ export function IncidentMap(p: IncidentMapProps) {
             <g key={id} transform={`translate(${x} ${y})`} data-region={id} className="castle" opacity={dim(!differs)}>
               {changedRegions.includes(id) && <circle className="iv-changed" r="34" />}
               {p.selection?.kind === 'region' && p.selection.id === id && <circle className="select-ring" r="22" />}
-              <Castle site={SITES[id]} />
+              <Castle site={geo.sites[id]} />
               {r.controller && <g transform="translate(14 0)"><Flag faction={r.controller} state={state} /></g>}
               {differs && was && ghostOpacity > 0 && (
                 <g transform="translate(-32 -2)" opacity={ghostOpacity} data-ghost={id}>
@@ -292,7 +290,7 @@ export function IncidentMap(p: IncidentMapProps) {
         })}
 
         {infiltrations.map((i, n) => {
-          const [x, y] = sitePoint(i.target_region);
+          const [x, y] = sitePoint(geo, i.target_region);
           const rank = infiltrations.slice(0, n).filter((o) => o.target_region === i.target_region).length;
           return (
             <g key={`${i.actor}-${i.target_region}-${n}`} className="chip infiltration" transform={`translate(${x} ${y + 84 + rank * 22})`}>

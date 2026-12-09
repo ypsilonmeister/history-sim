@@ -20,7 +20,7 @@ const mount = () => {
 
 beforeEach(async () => {
   await clearSpecimens();
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(null, '', `${location.pathname}?world=okehazama_world`);
   host = document.body.appendChild(document.createElement('div'));
   mount();
 });

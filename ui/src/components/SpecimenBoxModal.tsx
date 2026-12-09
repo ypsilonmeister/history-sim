@@ -1,11 +1,11 @@
 import { factionFullLabel, factionLabel, monthLabel, regionLabel } from '../engine/integration/text.ts';
-import type { IncidentSpecimen } from '../state/specimens';
+import { namesOf, type IncidentSpecimen } from '../state/specimens';
 import { Modal } from './Modal';
 import { staleVersions } from './WorldCompareModal';
 
 /** 発生型の標本カード。 */
-export function IncidentSpecimenBoxModal({ specimens, registryVersion, persistent, onRestore, onCompare, onDelete, onClose }: {
-  specimens: IncidentSpecimen[]; registryVersion: string; persistent: boolean;
+export function IncidentSpecimenBoxModal({ specimens, persistent, onRestore, onCompare, onDelete, onClose }: {
+  specimens: IncidentSpecimen[]; persistent: boolean;
   onRestore: (s: IncidentSpecimen) => void; onCompare: (s: IncidentSpecimen) => void;
   onDelete: (id: string) => void; onClose: () => void;
 }) {
@@ -15,13 +15,14 @@ export function IncidentSpecimenBoxModal({ specimens, registryVersion, persisten
       {specimens.length === 0 && <p>まだ標本はありません</p>}
       <div className="specimens">
         {specimens.map((s) => {
+          const names = namesOf(s);
           const people = Object.values(s.finalSummary.personStatuses);
           const extinct = Object.entries(s.finalSummary.factionStatuses).filter(([, f]) => !f.exists);
           return (
             <article key={s.id} className="paper">
               <h2>{s.title}</h2>
               <p className="note">{new Date(s.savedAt).toLocaleString('ja-JP')}</p>
-              {staleVersions(s, registryVersion).map((w) => <p key={w} className="note">⚠ {w}</p>)}
+              {staleVersions(s).map((w) => <p key={w} className="note">⚠ {w}</p>)}
               <h3>命名された史実名</h3>
               <ul>
                 {s.namedEvents.length === 0 && <li>なし</li>}
@@ -40,10 +41,10 @@ export function IncidentSpecimenBoxModal({ specimens, registryVersion, persisten
                 {s.interventionLogs.map((l, i) => <li key={i}>{l.label}</li>)}
               </ul>
               <h3>最終勢力図と生死・断絶</h3>
-              <p>{Object.entries(s.finalSummary.regionControllers).map(([r, f]) => `${regionLabel(r)}=${factionLabel(f, { persons: s.finalSummary.personStatuses })}`).join('、')}</p>
+              <p>{Object.entries(s.finalSummary.regionControllers).map(([r, f]) => `${regionLabel(r)}=${factionLabel(f, names)}`).join('、')}</p>
               <p>生存: {people.filter((p) => p.alive).map((p) => p.name).join('、') || 'なし'}</p>
               <p>死亡: {people.filter((p) => !p.alive).map((p) => p.name).join('、') || 'なし'}</p>
-              <p>断絶: {extinct.map(([f]) => factionFullLabel(f, { persons: s.finalSummary.personStatuses })).join('、') || 'なし'}</p>
+              <p>断絶: {extinct.map(([f]) => factionFullLabel(f, names)).join('、') || 'なし'}</p>
               <div className="row">
                 <button type="button" className="gold" onClick={() => onRestore(s)}>この条件で再実行</button>
                 <button type="button" onClick={() => onCompare(s)}>比較</button>

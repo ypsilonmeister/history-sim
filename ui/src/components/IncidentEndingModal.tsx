@@ -1,16 +1,16 @@
 import { historyDeviations, interventionEffect } from '../engine/integration/digest.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
 import { factionFullLabel, factionLabel, factionStatusLabel, incidentTitle, monthLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
-import { REFERENCE } from '../engine/integration/world.ts';
-import type { PatternRegistry } from '../engine/naming/index.ts';
+import { localizeDeviation, type WorldDef } from '../data/worlds.ts';
 import { Modal } from './Modal';
 
-export function IncidentEndingModal({ run, baseline, registry, interventions, savedNote, onSave, onCompare, onReplay, onClose }: {
-  run: IntegrationResult; baseline: IntegrationResult; registry: PatternRegistry; interventions: number;
+export function IncidentEndingModal({ run, baseline, def, interventions, savedNote, onSave, onCompare, onReplay, onClose }: {
+  run: IntegrationResult; baseline: IntegrationResult; def: WorldDef; interventions: number;
   savedNote: string; onSave: () => void; onCompare: () => void; onReplay: () => void; onClose: () => void;
 }) {
-  const deviations = historyDeviations(run, REFERENCE, registry).slice(0, 5);
-  const effect = interventions ? interventionEffect(baseline, run, registry) : null;
+  const deviations = historyDeviations(run, def.reference, def.registry, def.traceTargets).slice(0, 5)
+    .map((d) => localizeDeviation(d, def.factLabels));
+  const effect = interventions ? interventionEffect(baseline, run, def.registry) : null;
   const lines = effect ? [
     ...effect.naming,
     ...effect.incidents.changed.map((c) => `結果が変化: ${monthLabel(c.after.month_index)} ${incidentTitle(c.after, run.state)}`),
