@@ -1,20 +1,12 @@
-/** node:* なしの完走と、IndexedDB への保存。npm test（Node）でも拾われるので DB の検証は実ブラウザだけで行う。 */
+/** IndexedDB への標本の保存（L3。実ブラウザだけで検証する。世界は走らせず fixture から標本を作る）。 */
 import { describe, expect, it, vi } from 'vitest';
-import { clearSpecimens, deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../../state/specimenDb.ts';
-import { makeIncidentSpecimen } from '../../state/specimens.ts';
-import { defaultRegistry } from '../naming/index.ts';
-import { runWithNaming, WORLD } from './index.ts';
+import { defaultRegistry } from '../engine/naming/index.ts';
+import { EMPTY_RESULT } from '../test-fixtures/uiState.ts';
+import { clearSpecimens, deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from './specimenDb.ts';
+import { makeIncidentSpecimen } from './specimens.ts';
 
 const settings = { worldSeed: 0, amplitude: 0, interventions: [] };
-const run = runWithNaming(WORLD, settings);
-
-describe('E2 統合の完走', () => {
-  it('1560-05 から 1562-12 まで実行して命名つき年代記を作る', () => {
-    expect([run.first, run.last, run.stateHashes.length]).toStrictEqual([18725, 18756, 32]);
-    expect(run.namingReport!.matches.find((m) => m.pattern_id === 'pat-1560-okehazama' && m.resolution_state === 'accepted'))
-      .toMatchObject({ status: 'exact' });
-  });
-});
+const run = EMPTY_RESULT;
 
 describe.skipIf(typeof indexedDB === 'undefined')('標本の IndexedDB 保存', () => {
   it('保存・一覧・復元・削除ができる', async () => {
@@ -27,9 +19,6 @@ describe.skipIf(typeof indexedDB === 'undefined')('標本の IndexedDB 保存', 
     const listed = await listSpecimens();
     expect(listed.map((s) => s.id)).toStrictEqual([newer.id, older.id]);
     expect(listed[0]).toStrictEqual(newer);
-    // 保存した再現条件だけで同じ世界線になる
-    const { worldSeed, amplitude, interventions } = listed[0].replay;
-    expect(runWithNaming(WORLD, { worldSeed, amplitude, interventions }).stateHashes).toStrictEqual(run.stateHashes);
     await deleteSpecimen(newer.id);
     expect((await listSpecimens()).map((s) => s.id)).toStrictEqual([older.id]);
     await clearSpecimens();

@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalStateHash, validateInvariants, type Intervention } from '../incident/index.ts';
-import { defaultRegistry } from '../naming/index.ts';
+import { canonicalStateHash, validateInvariants, type Intervention } from '../engine/incident/index.ts';
+import { defaultRegistry } from '../engine/naming/index.ts';
 import {
   diffChronicles, diffSummaries, highlightIncidents, historyDeviations,
-  interventionEffect, REFERENCE, runWithNaming, summarizeState, WORLD,
-} from './index.ts';
+  interventionEffect, REFERENCE, summarizeState, WORLD,
+} from '../engine/integration/index.ts';
+import { runWithNaming } from './realRuns.ts';
 import {
   diffLabel, factionFullLabel, factionLabel, factionStatusLabel, formatDiff, incidentTitle, interventionLabel,
-} from './text.ts';
-import { compareWorlds, describeInterventions, makeIncidentSpecimen } from '../../state/specimens.ts';
+} from '../engine/integration/text.ts';
+import { compareWorlds, describeInterventions, makeIncidentSpecimen } from '../state/specimens.ts';
 
 const MAY = 18725;
 const stat = (person_id: string, name: string, value: number, month_index = MAY): Intervention =>

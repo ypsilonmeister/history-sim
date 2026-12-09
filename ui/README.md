@@ -5,8 +5,12 @@
 ```sh
 npm ci
 npm run dev        # 開発サーバー
-npm test           # エンジン・地図座標のテスト（Python 不要）
-npm run gates      # 4軸ゲートの実測（例: -- --seeds 20:120 --deaths --out-md gates.md）
+npm test           # 速い層: L1 エンジン(golden 含む) + L2 データ検証 + L3 node 部品（Python・ブラウザ不要）
+npm run test:ui    # L3 UI 部品（Chromium、state fixture のみ）
+npm run test:integration  # L4 統合: 実データの全走行・4軸ゲートの合否（node）→ App を通した再生（Chromium）
+npm run test:all   # typecheck + test + test:ui + test:integration + data:py
+npm run data:py    # Python のデータ検証（validate.py と tests.test_resources）
+npm run gates      # 4軸ゲートの実測（例: -- --seeds 20:120 --deaths --out-md gates.md。--check で不合格なら終了コード 1）
 npm run fit        # パラメータのフィッティング
 npm run golden     # golden の更新（-- --check でずれを検出）
 npm run build      # 型チェックして dist/ へ静的出力
@@ -55,3 +59,14 @@ npx playwright install chromium && npm run test:browser   # headless Chromium �
 4. 未知の config キーは `IncidentValueError`。
 5. `canonical_state_hash` は安全整数でない数値を含む状態を拒否する。
 6. `__proto__` という ID は扱えない。
+
+## テストの階層
+
+| 層 | 置き場所 | 実行 |
+|---|---|---|
+| L1 エンジン単体（人工 fixture + golden） | `src/engine/**/*.test.ts` | `npm test` |
+| L2 データ検証（走らせずに読むだけ） | `src/data/**/*.test.ts` | `npm test`、`npm run data:py` |
+| L3 UI（fixture を渡す部品テスト） | `src/components/**/*.browser.test.tsx`、`src/adapter/*.test.ts` | `npm run test:ui`、`npm test` |
+| L4 統合（実データ全走行・`<App />`） | `src/integration/` | `npm run test:integration` |
+
+`npm test` は「速い層が緑」の意味で、実データの全走行は含まない。統合の合否は `npm run test:integration`。

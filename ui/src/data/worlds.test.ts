@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { validateInvariants } from '../engine/incident/index.ts';
+import { } from '../engine/incident/index.ts';
 import { factionFullLabel, factionLabel } from '../engine/integration/text.ts';
 import { runWithNaming } from '../engine/integration/runner.ts';
-import { makeIncidentSpecimen, compareWorlds } from '../state/specimens.ts';
-import { staleVersions } from '../components/WorldCompareModal';
+import { } from '../components/WorldCompareModal';
 import { NATIONAL_GEO } from './geography.national.ts';
 import { FACTIONS } from './metadata.ts';
-import { DEFAULT_WORLD_ID, getWorld, initialWorldId, localizeDeviation, worldIds, worlds } from './worlds.ts';
+import { DEFAULT_WORLD_ID, getWorld, initialWorldId, localizeDeviation } from './worlds.ts';
 
 const national = () => getWorld('national_1560')!;
 const dist = (a: string, b: string) => {
@@ -22,19 +21,6 @@ describe('世界の選択', () => {
     expect(initialWorldId('?world=nowhere')).toBe('national_1560');
     expect(initialWorldId('?world=constructor')).toBe('national_1560');
     expect(getWorld('toString')).toBeUndefined();
-  });
-
-  it.each(['okehazama_world', 'national_1560'])('%s は不変条件を満たし、その世界の命名器で最後まで走る', (id) => {
-    const def = getWorld(id)!;
-    expect(() => validateInvariants(structuredClone(def.world))).not.toThrow();
-    const run = runWithNaming(def.world, { registry: def.registry });
-    expect(run.last).toBeGreaterThan(run.first);
-    expect(def.registryVersion).toBe(def.registry.registry_version);
-    if (id === 'national_1560') {
-      const names = (run.namingReport?.matches ?? []).filter((m) => m.resolution_state === 'accepted')
-        .map((m) => m.pattern_id);
-      expect(names).toContain('pat-1561-kawanakajima4');
-    }
   });
 });
 
@@ -84,33 +70,5 @@ describe('仮勢力の表示と参照事実', () => {
     for (const f of national().reference.reference_facts) expect(national().factLabels[f.id], f.id).toBeTruthy();
     const d = { rank: [1, 0, 18740, 'uesugi_attacked_takeda_at_kawanakajima'], title: '参照事実が未達: uesugi_attacked_takeda_at_kawanakajima', detail: '' };
     expect(localizeDeviation(d, national().factLabels).title).not.toMatch(/[a-z_]{8,}/);
-  });
-});
-
-describe('標本の世界', () => {
-  const make = (worldId: string) => {
-    const def = getWorld(worldId)!;
-    const run = runWithNaming(def.world, { registry: def.registry });
-    return makeIncidentSpecimen(run, { worldSeed: 0, amplitude: 0, interventions: [] }, def.registry,
-      new Date('2026-01-01T00:00:00Z'), undefined, worldId);
-  };
-
-  it('worldId を保存し、世界の命名パターンの版で古さを判定する', () => {
-    const nat = make('national_1560');
-    const pilot = make('okehazama_world');
-    expect(nat.replay.worldId).toBe('national_1560');
-    expect(staleVersions(nat)).toEqual([]);
-    expect(staleVersions(pilot)).toEqual([]);
-    expect(staleVersions({ ...nat, replay: { ...nat.replay, registryVersion: 'old' } })[0]).toMatch(/命名パターンの版/);
-    expect(staleVersions({ ...nat, replay: { ...nat.replay, worldId: 'nowhere' } })[0]).toMatch(/未知の世界/);
-  });
-
-  it('比較表に上杉・北条の内部 ID が出ない', () => {
-    const nat = make('national_1560');
-    const result = compareWorlds(nat, nat);
-    const all = Object.values(result).flat().map((r) => `${r.label} ${r.left} ${r.right}`).join('\n');
-    expect(all).not.toMatch(/uesugi|hojo/);
-    expect(all).toContain('上杉家（仮）');
-    expect(worldIds()).toEqual(Object.keys(worlds()));
   });
 });
