@@ -1,6 +1,6 @@
 {
   "meta": {
-    "comment": "W-152 武田下書きの出典サイドカー。verdict はつむぎの判定案と2026-12-09の裁定を反映した（adopted=採用、adopted_with_note=注記つき採用、downgraded=格下げ、held=保留、not_applicable=判定の対象外）。格下げ・保留の confidence は下げ、evidence_type は投入時に開いた出典の種別のまま。没年は life_history だけに置き、世界には入れない。"
+    "comment": "W-152 武田下書きの出典サイドカー。verdict はつむぎの判定案と2026-12-09の裁定を反映した（adopted=採用、adopted_with_note=注記つき採用、downgraded=格下げ、held=保留、not_applicable=判定の対象外）。格下げ・保留の confidence は下げ、evidence_type は実際に開いて確認した出典の種別（PR #47 のレビュー後に勝頼と義信の出典を差し替えた）。没年は life_history だけに置き、世界には入れない。"
   },
   "sources": [
     {
@@ -224,9 +224,9 @@
       "id": "S03",
       "url": "https://www.museum-kai.net/museum_home/63/article%2C104",
       "evidence_type": "official_secondary",
-      "access": "viewed",
+      "access": "cited_only",
       "checked_on": "2026-12-09",
-      "note": "閲覧の記録は投入時のもの。同日の判定の調査と後の再確認では、証明書の不整合で取得できなかった"
+      "note": "投入時に閲覧済みと記録したが、同日の判定の調査と後の再確認では証明書の不整合で取得できず、確認できないので cited_only に改めた"
     },
     {
       "id": "S04",
@@ -283,6 +283,27 @@
       "evidence_type": "compiled",
       "access": "viewed",
       "checked_on": "2026-12-09"
+    },
+    {
+      "id": "Y01",
+      "url": "https://www.city.koshu.yamanashi.jp/docs/2019122000087/file_contents/2019122000087_shisei_koshu1805-web.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "Y02",
+      "url": "https://www.pref.yamanashi.jp/documents/99115/takedajoukamachi2.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "E01",
+      "url": "https://kotobank.jp/word/%E6%AD%A6%E7%94%B0%E7%BE%A9%E4%BF%A1-1088697",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
     }
   ],
   "records": [
@@ -319,10 +340,11 @@
       "id": "takeda-yoshinobu",
       "kind": "person",
       "claim_id": "T-P02",
-      "evidence_type": "official_secondary",
+      "evidence_type": "compiled",
       "confidence": "probable",
-      "basis": "生没年、信玄と三条夫人の長男、今川義元の娘との婚姻を人物紹介で確認。婚姻年は両論",
+      "basis": "生年は日本人名大辞典（コトバンク）で確認。両親と今川義元の娘との婚姻は下書きと Wikipedia。婚姻年は両論",
       "source_ids": [
+        "E01",
         "S03",
         "W06",
         "W09"
@@ -350,7 +372,7 @@
           ]
         }
       ],
-      "note": "婚姻年は1552年と1554年の両論で未決着。『妙法寺記』『高白斎記』の引用は二次まとめ経由。判定時は S03 を取得できず、生年単体には保留要素がある"
+      "note": "婚姻年は1552年と1554年の両論で未決着。『妙法寺記』『高白斎記』の引用は二次まとめ経由。S03 は判定時も再確認時も開けず、閲覧済みの扱いをやめた。生年は E01 で確認した"
     },
     {
       "id": "takeda-yoshinobu",
@@ -453,10 +475,12 @@
       "id": "takeda-katsuyori",
       "kind": "person",
       "claim_id": "T-P06",
-      "evidence_type": "compiled",
+      "evidence_type": "official_secondary",
       "confidence": "probable",
-      "basis": "Wikipedia で生年と父母を確認（下書きの S05 は開けなかった）",
+      "basis": "生年は甲州市の広報と山梨県の年表で確認。母は甲州市の広報と Wikipedia",
       "source_ids": [
+        "Y01",
+        "Y02",
         "W07",
         "S05"
       ],
@@ -466,7 +490,7 @@
         "birth_year": 1546,
         "death_year": 1582
       },
-      "note": "生年1546と母が諏訪御料人であることを採用。S05 は未取得。表示名は後世の通称。Wikipedia 経由の根拠（2026-12-09 裁定）。機械判定に使う日付の単独根拠にはしない",
+      "note": "生年1546と母が諏訪御料人であることを採用。生年は Wikipedia 以外の公的資料2件で確認した（月は不明で1月と仮定）。下書きの S05 は未取得。表示名は後世の通称",
       "draft_verdict": "held",
       "adjudicated_on": "2026-12-09"
     },
@@ -1193,28 +1217,30 @@
       "id": "takeda-yoshinobu",
       "kind": "parentage",
       "claim_id": "T-G01",
-      "evidence_type": "official_secondary",
+      "evidence_type": "compiled",
       "confidence": "probable",
       "basis": "親子関係",
       "source_ids": [
+        "E01",
         "S03",
         "W08"
       ],
       "verdict": "adopted_with_note",
-      "note": "父は採用級。母は S10 未取得で、義信が嫡男であることは『妙法寺記』引用が支持する"
+      "note": "父は採用級。母は S10 未取得で、義信が嫡男であることは『妙法寺記』引用が支持する。S03 は閲覧済みの扱いをやめ、信玄の長男であることは E01 で確認した"
     },
     {
       "id": "takeda-katsuyori",
       "kind": "parentage",
       "claim_id": "T-G02",
-      "evidence_type": "compiled",
+      "evidence_type": "official_secondary",
       "confidence": "probable",
       "basis": "親子関係",
       "source_ids": [
+        "Y01",
         "W07"
       ],
       "verdict": "adopted_with_note",
-      "note": "母は諏訪御料人。人物として追加していないので世界では mother=null。Wikipedia 経由の根拠（2026-12-09 裁定）。機械判定に使う日付の単独根拠にはしない",
+      "note": "母は諏訪頼重の娘（諏訪御料人）。人物として追加していないので世界では mother=null",
       "draft_verdict": "held",
       "adjudicated_on": "2026-12-09"
     },
@@ -1273,16 +1299,17 @@
       "id": "takeda-yoshinobu",
       "kind": "membership",
       "claim_id": "T-G07",
-      "evidence_type": "official_secondary",
+      "evidence_type": "compiled",
       "confidence": "probable",
       "basis": "takeda-house への所属",
       "source_ids": [
+        "E01",
         "S03",
         "W06",
         "W09"
       ],
       "verdict": "adopted_with_note",
-      "note": "嫡男の地位は『妙法寺記』『高白斎記』の二次まとめ経由の引用による"
+      "note": "嫡男の地位は『妙法寺記』『高白斎記』の二次まとめ経由の引用による。S03 は閲覧済みの扱いをやめ、信玄の長男であることは E01 で確認した"
     },
     {
       "id": "takeda-nobushige",
@@ -1314,15 +1341,17 @@
       "id": "takeda-katsuyori",
       "kind": "membership",
       "claim_id": "T-G10",
-      "evidence_type": "compiled",
+      "evidence_type": "official_secondary",
       "confidence": "probable",
       "basis": "takeda-house への所属",
       "source_ids": [
+        "Y01",
+        "Y02",
         "W07",
         "S05"
       ],
       "verdict": "adopted_with_note",
-      "note": "信玄の子であることを採用。Wikipedia 経由の根拠（2026-12-09 裁定）。機械判定に使う日付の単独根拠にはしない",
+      "note": "信玄の子であることを採用。甲州市の広報と山梨県の年表で確認",
       "draft_verdict": "held",
       "adjudicated_on": "2026-12-09"
     },

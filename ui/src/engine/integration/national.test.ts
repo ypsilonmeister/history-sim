@@ -97,6 +97,17 @@ describe('全国版のデータ整合', () => {
     }
   });
 
+  it('エンジンが読む生年は、閲覧した Wikipedia 以外の出典を持つ（2026-12-09 裁定）', () => {
+    for (const sidecar of SIDECARS) {
+      for (const r of sidecar.records) {
+        if (r.kind !== 'person' || (world.persons[r.id].birth_month ?? null) === null) continue;
+        const independent = sidecar.sources.filter((s: any) => r.source_ids.includes(s.id)
+          && s.access === 'viewed' && !s.url.includes('wikipedia.org'));
+        expect(independent.length, r.id).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('武田の判定案と裁定を反映し、格下げ・保留は確度を下げる', () => {
     const records = [...takeda.records, ...takeda.castles] as any[];
     const count = (kind: string) => records.filter((r) => r.kind === kind)

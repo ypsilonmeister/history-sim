@@ -37,6 +37,13 @@
       "evidence_type": "compiled",
       "access": "viewed",
       "checked_on": "2026-12-09"
+    },
+    {
+      "id": "E01",
+      "url": "https://kotobank.jp/word/%E4%B8%8A%E6%9D%89%E8%AC%99%E4%BF%A1-33780",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
     }
   ],
   "records": [
@@ -46,8 +53,9 @@
       "claim_id": "U-P01",
       "evidence_type": "compiled",
       "confidence": "probable",
-      "basis": "生年（1530年1月）と没年を Wikipedia で確認",
+      "basis": "生年（1530年1月）と没年を Wikipedia で確認。生年はコトバンク掲載の事典でも確認",
       "source_ids": [
+        "E01",
         "W02"
       ],
       "verdict": "not_reviewed_here",

@@ -238,7 +238,7 @@ v0.8 の慣性（前提条件と引き戻し）は、v0.9 では次の形にな�
 ### 11-19. 全国版のデータの置き場と形式（Issue #46、2026-12-09）
 - 全国版の正本は `data/national/`。エンジンの `State` 形式をそのまま使い、形式は拡張しない。実行する世界は `world_1560.json`、出典サイドカーは `sources/<勢力>.json`、参照データ・目標は `reference.json`・`trace_targets.json`。命名パターンと評価ケースは追加分だけを `patterns.json`・`naming_eval_cases.json` に置き、`gates` の `--extra-patterns`・`--extra-eval-cases` で既存分に足す。
 - `data/integration/` は縦切りの回帰と golden の固定入力として変えない。`data/pilot/` は出典台帳（v0.8 形式）として残し、全国版の正本にはしない。確度の語彙を引き継ぐ。
-- 生年はエンジンが使う `persons.<id>.birth_month`（`year * 12 + month`）に置く。月が不明なら1月とし、サイドカーに `month_assumed` を残す。生年が不明なら書かない（自然死と年齢判定の対象外。若年と分かる人物は `minor: true`）。
+- 生年はエンジンが使う `persons.<id>.birth_month`（`year * 12 + month`）に置く。月が不明なら1月とし、サイドカーに `month_assumed` を残す。生年が不明なら書かない（自然死と年齢判定の対象外。若年と分かる人物は `minor: true`）。世界に書く生年は、Wikipedia 以外に実際に開いて確認した出典を1つ以上持つ（2026-12-09 の裁定を全国版の全勢力に適用）。
 - 没年はサイドカーの `life_history` にだけ置き、世界には入れない（エンジンが読むと台本になる、§11-6）。他勢力のバッチ（W-153 の `life_history` 提案を含む）も同じ扱いとする。両論はサイドカーの `alternatives` に並べる。
 - サイドカーの `evidence_type` は下書きの確度の仮表記から変換せず、実際に開いて確認した出典で決める（公的機関の解説は `official_secondary`、Wikipedia・事典は `compiled`、未照合は `unverified`、数値と仮定は `model`）。`confidence` は下書きより上げない。判定を経ていないレコードは `verdict: not_reviewed_here`。判定を経たレコードは `adopted`・`adopted_with_note`・`downgraded`・`held`、判定の対象外は `not_applicable` とし、格下げ・保留は `confidence` を下げる（`null` か `tradition`）。注記は `note` に置く。武田は判定案と2026-12-09の裁定を反映済み、仮勢力は未判定。
 - 城はエンジンに実体が無いのでサイドカーの `castles` に持つ。人口・石高は排他的な地域にだけ置く。

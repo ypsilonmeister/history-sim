@@ -30,6 +30,20 @@
       "evidence_type": "compiled",
       "access": "viewed",
       "checked_on": "2026-12-09"
+    },
+    {
+      "id": "E01",
+      "url": "https://kotobank.jp/word/%E5%8C%97%E6%9D%A1%E6%B0%8F%E5%BA%B7-14952",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "E02",
+      "url": "https://kotobank.jp/word/%E5%8C%97%E6%9D%A1%E6%B0%8F%E6%94%BF-14951",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-09"
     }
   ],
   "records": [
@@ -39,8 +53,9 @@
       "claim_id": "H-P01",
       "evidence_type": "compiled",
       "confidence": "probable",
-      "basis": "生年と1559年12月の家督相続を Wikipedia で確認",
+      "basis": "生年と1559年12月の家督相続を Wikipedia で確認。生年はコトバンク掲載の事典でも確認",
       "source_ids": [
+        "E02",
         "W03"
       ],
       "verdict": "not_reviewed_here",
@@ -75,8 +90,9 @@
       "claim_id": "H-P02",
       "evidence_type": "compiled",
       "confidence": "probable",
-      "basis": "生没年を Wikipedia で確認",
+      "basis": "生没年を Wikipedia で確認。生年はコトバンク掲載の事典でも確認",
       "source_ids": [
+        "E01",
         "W04"
       ],
       "verdict": "not_reviewed_here",
