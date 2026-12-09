@@ -5,6 +5,7 @@
 import targetData from '@data/integration/trace_targets.json';
 import type { Incident } from '../incident/index.ts';
 import { compareStr, compareTuple } from '../incident/pycompat.ts';
+import { isStub } from '../incident/state.ts';
 import type { PatternMatch, PatternRegistry } from '../naming/index.ts';
 import { mean } from './pyformat.ts';
 import type { IntegrationResult } from './runner.ts';
@@ -100,6 +101,81 @@ export interface Assignment {
   /** パターン目標の観測。目標段位に届かなくても記録する。 */
   exact: boolean;
   partial_or_better: boolean;
+  /** 仮勢力の予定に因果で依存する場合だけ付く（§11-18）。 */
+  scheduled_dependency?: true;
+}
+
+/** 出来事そのものか、因果リンクの祖先に、予定が出した出来事があるか。 */
+function dependsOnSchedule(ids: string[], byId: Map<string, Incident>): boolean {
+  const queue = [...ids];
+  const seen = new Set<string>();
+  while (queue.length) {
+    const id = queue.pop()!;
+    const incident = byId.get(id);
+    if (!incident || seen.has(id)) continue;
+    seen.add(id);
+    if (incident.outcome.scheduled !== undefined) return true;
+    queue.push(...incident.causal_links);
+  }
+  return false;
+}
+
+const FACTION_ROLES = ['attacker', 'defender', 'faction', 'factions', 'overlord', 'actor', 'target_faction'] as const;
+
+/** 出来事の時点の値。以後の最初の変更の変更前、変更が無ければ最終状態の値。 */
+function valueAt(run: IntegrationResult, path: string, incident: Incident, last: unknown): unknown {
+  const changed = run.chronicle.slice(Math.max(run.chronicle.indexOf(incident), 0))
+    .flatMap((i) => i.state_diffs).find((d) => d.path === path);
+  return changed ? changed.before : last;
+}
+
+const RELATION_CAUSES = ['battle', 'alliance_formed', 'relation_changed', 'intervention'];
+
+/**
+ * 撤退の相手。原因（指揮官の戦死はその原因）が合戦・関係の変化・支配の移転ならその当事者、
+ * 違えば同じ作戦の最後の合戦の当事者、戦っていなければその時点で対象地域を押さえる勢力。
+ */
+function opponentsOf(run: IntegrationResult, retreat: Incident, byId: Map<string, Incident>): unknown[] {
+  const causes = retreat.causal_links.flatMap((id) => {
+    const cause = byId.get(id);
+    return cause?.kind === 'person_died' ? cause.causal_links.map((link) => byId.get(link)) : [cause];
+  });
+  const named = causes.flatMap((cause) => {
+    if (cause?.kind === 'control_changed') return [cause.roles.attacker];
+    return cause && RELATION_CAUSES.includes(cause.kind) ? partiesOf(run, cause, byId) : [];
+  });
+  if (named.length) return named;
+
+  const [fought] = run.chronicle.slice(0, run.chronicle.indexOf(retreat))
+    .filter((i) => i.kind === 'battle' && i.campaign_id !== null && i.campaign_id === retreat.campaign_id)
+    .reverse();
+  if (fought) return partiesOf(run, fought, byId);
+
+  const rid = retreat.region_id!;
+  const held = (field: 'occupier' | 'controller') =>
+    valueAt(run, `regions.${rid}.${field}`, retreat, run.state.regions[rid]?.[field]);
+  return [held('occupier') ?? held('controller')];
+}
+
+/** 出来事の当事勢力。役割に相手が出ない撤退と戦死は、因果と作戦の記録から補う。 */
+function partiesOf(run: IntegrationResult, incident: Incident, byId: Map<string, Incident>): unknown[] {
+  const { roles } = incident;
+  const parties: unknown[] = FACTION_ROLES.flatMap((k) => roles[k] ?? []);
+  if (incident.kind === 'retreat') parties.push(...opponentsOf(run, incident, byId));
+  if (incident.kind === 'person_died') {
+    const pid = roles.person as string;
+    parties.push(valueAt(run, `persons.${pid}.faction`, incident, run.state.persons[pid]?.faction));
+    for (const cause of incident.causal_links.map((id) => byId.get(id))) {
+      if (cause?.kind === 'battle') parties.push(...partiesOf(run, cause, byId));
+    }
+  }
+  return parties.filter((fid) => fid != null);
+}
+
+/** 仮勢力どうしだけで成立する出来事は目標にしない（§11-18）。 */
+function stubOnly(run: IntegrationResult, ids: string[], byId: Map<string, Incident>): boolean {
+  const parties = ids.flatMap((id) => partiesOf(run, byId.get(id)!, byId));
+  return parties.length > 0 && parties.every((fid) => isStub(run.state, fid as string));
 }
 
 /** 同じパターン内の同順位は、その出来事が起きたことに変わりはないので成立とする。 */
@@ -144,7 +220,8 @@ export function assignTargets(run: IntegrationResult, { targets }: TraceTargets)
       && (m.status === 'exact' || m.status === 'partial')
       && (m.resolution_state === 'accepted'
         || (target.tier === 'partial' && m.resolution_state === 'contested' && samePatternTie(run, m)))
-      && !m.candidate_incident_ids.some((id) => used.has(id)));
+      && !m.candidate_incident_ids.some((id) => used.has(id))
+      && !stubOnly(run, m.candidate_incident_ids, byId));
     const entry = out[target.event_id];
     entry.exact = candidates.some((m) => m.status === 'exact');
     entry.partial_or_better = candidates.length > 0;
@@ -163,8 +240,11 @@ export function assignTargets(run: IntegrationResult, { targets }: TraceTargets)
       || i.causal_links.some((link) => out[after!].incident_ids.includes(link));
     const [found] = run.chronicle.filter((i) => !used.has(i.incident_id)
       && (!prior || i.month_index >= prior.month_index) && (!follows || linked(i))
-      && items.some((item) => ruleMatches(item, i))).sort(earliest);
+      && items.some((item) => ruleMatches(item, i)) && !stubOnly(run, [i.incident_id], byId)).sort(earliest);
     if (found) assign(target.event_id, found, [found.incident_id]);
+  }
+  for (const entry of Object.values(out)) {
+    if (dependsOnSchedule(entry.incident_ids, byId)) entry.scheduled_dependency = true;
   }
   return out;
 }
@@ -205,7 +285,10 @@ export function traceReport(
   const byAmplitude = [...runs].map(([a, results]) => [String(a), traceRates(results, targets)] as const);
   const assigned = assignTargets(zero, targets);
   const zeroTargets = Object.fromEntries(Object.entries(assigned).map(([id, a]) =>
-    [id, { tier: a.tier, passed: a.passed, incident_ids: a.incident_ids }]));
+    [id, {
+      tier: a.tier, passed: a.passed, incident_ids: a.incident_ids,
+      ...(a.scheduled_dependency && { scheduled_dependency: a.scheduled_dependency }),
+    }]));
   const results = Object.values(zeroTargets);
   return {
     denominator: sorted.filter(isScored).length,

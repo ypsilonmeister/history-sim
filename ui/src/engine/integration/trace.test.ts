@@ -341,3 +341,88 @@ describe('ダイジェストと表示', () => {
       .toThrow(/succession composite_chain/);
   });
 });
+
+describe('仮勢力の予定への依存', () => {
+  const dependent = (chronicle: Incident[]) => Object.entries(assignTargets(artificial(chronicle), TARGETS))
+    .filter(([, a]) => a.scheduled_dependency).map(([id]) => id);
+  const scheduled = (id: string) => FULL.map((i) => (i.incident_id === id
+    ? { ...i, outcome: { ...i.outcome, scheduled: 'x' } } : i));
+
+  it('割り当てた出来事そのものが予定由来なら付く', () => {
+    expect(dependent(scheduled('a-peace'))).toStrictEqual([PEACE]);
+  });
+
+  it('因果の祖先が予定由来でも付く', () => {
+    const launch = incident('l-moribe', 'invasion_launched', 18737, { attacker: 'oda' }, { outcome: { scheduled: 'x' } });
+    const chronicle = FULL.map((i) => (i.incident_id === 'b-moribe' ? { ...i, causal_links: ['l-moribe'] } : i));
+    expect(dependent([...chronicle, launch])).toContain(MORIBE);
+  });
+
+  it('無関係ならキー自体が無く、ゲートの出力にも現れない', () => {
+    for (const a of Object.values(assignTargets(artificial(FULL), TARGETS))) {
+      expect(a).not.toHaveProperty('scheduled_dependency');
+    }
+    const report = traceReport(new Map([[0, [artificial(FULL)]]]), artificial(scheduled('a-peace')), TARGETS);
+    expect(report.amplitude_zero.targets[PEACE].scheduled_dependency).toBe(true);
+    expect(report.amplitude_zero.targets[OKE]).not.toHaveProperty('scheduled_dependency');
+  });
+});
+
+describe('仮勢力どうしだけの出来事', () => {
+  const withStubs = (stubs: string[], chronicle = FULL): IntegrationResult => {
+    const run = artificial(chronicle);
+    const state = structuredClone(run.state);
+    for (const fid of stubs) state.factions[fid].stub = { replace_with: 'x', schedule: [] };
+    return { ...run, state };
+  };
+
+  it.each<[string, string[], string]>([
+    ['命名の一致（同盟）', ['matsudaira', 'oda'], PEACE],
+    ['命名の一致（病死）', ['saito'], DEATH],
+    ['命名の一致（合戦）', ['oda', 'saito'], MORIBE],
+    ['同等の規則（合戦）', ['imagawa', 'matsudaira'], KAMINOGO],
+  ])('%sは目標にしない', (_name, stubs, id) => {
+    expect(assignTargets(withStubs(stubs), TARGETS)[id])
+      .toMatchObject({ passed: false, incident_ids: [], exact: false, partial_or_better: false });
+  });
+
+  it.each(['imagawa', 'oda', 'matsudaira', 'saito'])('相手が実勢力なら残る（仮勢力 %s だけ）', (stub) => {
+    const expected = passedIds(artificial(FULL)).filter((id) => !(stub === 'saito' && id === DEATH));
+    expect(passedIds(withStubs([stub]))).toStrictEqual(expected);
+  });
+
+  // 撤退する織田に対して、合戦の相手は松平、美濃の法的な支配者は斎藤
+  const retreatFrom = (extra: Partial<Incident>, ...causes: Incident[]) => [
+    ...FULL.flatMap((i) => (i.incident_id === 'r-oda' ? [...causes, { ...i, ...extra }] : [i])),
+  ];
+  // 前提の合戦（織田対斎藤）も仮勢力どうしになる組を使うので、撤退の目標だけを前提から切り離す
+  const alone = structuredClone(TARGETS);
+  const end = alone.targets.find((t) => t.event_id === MORIBE_END)!;
+  delete end.rule!.after_event;
+  delete end.rule!.follows;
+  const retreatTarget = (stubs: string[], chronicle: Incident[]) =>
+    assignTargets(withStubs(stubs, chronicle), alone)[MORIBE_END];
+  const occupierBattle = (extra = {}) => battle('b-occ', 18746, 'matsudaira', 'oda', 'mino', extra);
+
+  it.each<[string, Incident[]]>([
+    ['追い落とした合戦', retreatFrom({ causal_links: ['b-occ'] }, occupierBattle())],
+    ['指揮官が戦死した合戦', retreatFrom({ causal_links: ['d-cmd'] }, occupierBattle(),
+      incident('d-cmd', 'person_died', 18746, { person: 'nobody' }, { causal_links: ['b-occ'] }))],
+    ['同じ作戦の合戦', retreatFrom({ campaign_id: 'c-occ' }, occupierBattle({ campaign_id: 'c-occ' }))],
+    ['関係の変化', retreatFrom({ causal_links: ['rel'] },
+      incident('rel', 'relation_changed', 18746, { factions: ['matsudaira', 'oda'] }))],
+  ])('撤退の相手は地域の支配者ではなく実際の相手（%s）', (_name, chronicle) => {
+    expect(retreatTarget(['oda', 'matsudaira'], chronicle).passed).toBe(false);
+    // 相手が実勢力なら、支配者が仮勢力でも残る
+    expect(retreatTarget(['oda', 'saito'], chronicle))
+      .toMatchObject({ passed: true, incident_ids: ['r-oda'] });
+  });
+
+  it('戦っていない撤退の相手は、その時点で地域を押さえる勢力', () => {
+    const taken = incident('taken', 'control_changed', 18750, {},
+      { state_diffs: [{ path: 'regions.mino.occupier', before: 'matsudaira', after: null }] });
+    const chronicle = [...retreatFrom({ campaign_id: 'c-unfought' }), taken];
+    expect(retreatTarget(['oda', 'matsudaira'], chronicle).passed).toBe(false);
+    expect(retreatTarget(['oda', 'saito'], chronicle).passed).toBe(true);
+  });
+});

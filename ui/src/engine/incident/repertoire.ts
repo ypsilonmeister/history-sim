@@ -10,7 +10,7 @@ import { type Context, killPerson, markHeadChange, resolveDeathsAndSuccession, t
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
   activeCampaigns, activeInfiltrations, factionTotalTroops, isActiveInfiltrationAgent, isFactionHead, isFriendly,
-  loyaltyOf, NON_AGENT_ROLES, validateInvariants,
+  isStub, loyaltyOf, NON_AGENT_ROLES, validateInvariants,
 } from './state.ts';
 import type {
   AllianceProposalIntent, ConfigValues, DefectionIntent, Faction, Incident, Infiltration, InfiltrationIntent,
@@ -52,7 +52,7 @@ function samePair(between: string[], a: string, b: string): boolean {
   return between.includes(a) && between.includes(b) && between.every((x) => x === a || x === b);
 }
 
-function relationKind(state: State, a: string, b: string): string | null {
+export function relationKind(state: State, a: string, b: string): string | null {
   const rel = req(state, 'relations').find((r) => samePair(req(r, 'between'), a, b));
   return rel ? req(rel, 'kind') : null;
 }
@@ -89,7 +89,7 @@ export function abortCampaignsBetween(ctx: Context, a: string, b: string, cause:
 }
 
 /** 勢力が自分の意思で動ける: 存続・active・成人の当主が生存。 */
-function canAct(state: State, fid: string): boolean {
+export function canAct(state: State, fid: string): boolean {
   const f = req(state.factions, fid);
   if (!(req(f, 'exists') && req(f, 'status') === 'active' && req(f, 'head') !== null)) return false;
   const head = req(state.persons, f.head!);
@@ -133,6 +133,7 @@ function infiltrationAbortReason(state: State, i: Infiltration): string | null {
   if (p.active_campaign_id !== null || p.minor) return 'agent_unavailable';
   const r = req(state.regions, rid);
   if (r.controller === actor) return 'target_owned';
+  if (isStub(state, r.controller)) return 'target_stub';
   if (r.controller !== null && isFriendly(state, actor, r.controller)) return 'allied_with_target';
   if (r.occupier !== null && isFriendly(state, actor, r.occupier)) return 'occupied_by_ally';
   if (!adjacentToOwn(state, actor, rid)) return 'not_adjacent';
@@ -194,7 +195,7 @@ export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, am
   month: number): RepertoireIntent[] {
   const intents: RepertoireIntent[] = [];
   for (const fid of sortedKeys(snapshot.factions)) {
-    if (!canAct(snapshot, fid)) continue;
+    if (isStub(snapshot, fid) || !canAct(snapshot, fid)) continue;
     // 乱数の消費順は 同盟 → 調略 → 浸透
     for (const intent of [
       proposeAlliance(snapshot, cfg, rng, amplitude, fid, month),
@@ -206,6 +207,7 @@ export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, am
     }
   }
   for (const pid of sortedKeys(snapshot.persons)) {
+    if (isStub(snapshot, snapshot.persons[pid].faction)) continue;
     // 謀反に立つ人物は、その月は外へ出ない
     const intent = planRebellion(snapshot, cfg, pid) ?? planDefection(snapshot, cfg, pid);
     if (intent) intents.push(intent);
@@ -261,7 +263,7 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
   if (isSettling(state, cfg, a, month)) return null;
   const candidates: [number, string][] = [];
   for (const b of sortedKeys(state.factions)) {
-    if (b === a || !canAct(state, b) || isFriendly(state, a, b) || relationKind(state, a, b) === 'war'
+    if (b === a || isStub(state, b) || !canAct(state, b) || isFriendly(state, a, b) || relationKind(state, a, b) === 'war'
       || campaignsBetween(state, a, b).length || !strategicMotives(state, a, b).some(Boolean)) continue;
     const score = safeInt(allianceScore(state, cfg, a, b)
       + rngDelta(rng, amplitude, 'alliance_decision', `${a}:${b}`, 5000));
@@ -320,13 +322,14 @@ function intriguePersonOk(state: State, actor: string, pid: string): boolean {
   const p = req(state.persons, pid);
   const fid = p.faction;
   return req(p, 'alive') && !p.minor && !isFactionHead(state, pid) && fid !== null && fid !== actor
-    && req(state.factions, fid).exists && !isFriendly(state, actor, fid);
+    && req(state.factions, fid).exists && !isStub(state, fid) && !isFriendly(state, actor, fid);
 }
 
 function intrigueRegionOk(state: State, actor: string, rid: string): boolean {
   const r = req(state.regions, rid);
   const holder = r.controller;
-  return holder !== actor && r.occupier === null && (holder === null || !isFriendly(state, actor, holder))
+  return holder !== actor && !isStub(state, holder) && r.occupier === null
+    && (holder === null || !isFriendly(state, actor, holder))
     && activeInfiltrations(state).some(([, i]) => i.actor === actor && i.target_region === rid);
 }
 
@@ -371,6 +374,7 @@ function infiltrationTargetProblem(state: State, actor: string, rid: string): st
   const r = req(state.regions, rid);
   const holder = r.controller;
   if (holder === actor) return 'target_owned';
+  if (isStub(state, holder)) return 'target_stub';
   if (holder !== null && isFriendly(state, actor, holder)) return 'target_friendly';
   if (r.occupier !== null) return 'target_occupied';
   if (!adjacentToOwn(state, actor, rid)) return 'not_adjacent';
@@ -396,7 +400,7 @@ function independenceRegion(state: State, fid: string): string | null {
 function switchTarget(state: State, pid: string, origin: string): string | null {
   const { factions, regions } = state;
   const candidates = Object.keys(factions).filter(
-    (fid) => fid !== origin && factions[fid].exists && factions[fid].status === 'active');
+    (fid) => fid !== origin && factions[fid].exists && factions[fid].status === 'active' && !isStub(state, fid));
   if (!candidates.length) return null;
   const subverter = req(state.persons, pid).subverted_by ?? null;
   if (subverter !== null && candidates.includes(subverter)) return subverter;
@@ -489,7 +493,8 @@ const setKey = (x: string | null, y: string | null) =>
   JSON.stringify([...new Set([x, y])].map((v) => JSON.stringify(v)).sort(compareStr));
 
 /** 同月の敵対行動の組。支配・所属が変わる前（Stage 5 の冒頭）に集める。 */
-export function hostilePairs(state: State, invasions: InvasionIntent[], intrigues: IntrigueIntent[]): Set<string> {
+export function hostilePairs(state: State,
+  invasions: Pick<InvasionIntent, 'attacker_id' | 'target_region'>[], intrigues: IntrigueIntent[]): Set<string> {
   const aggression = new Set<string>();
   for (const i of invasions) {
     const r = req(state.regions, i.target_region);
@@ -535,7 +540,16 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
   const rank = ({ pair, list }: Entry) => [-Math.max(...list.map((p) => p.priority_score)), ...pair];
   for (const [key, { pair, list }] of [...pairs].sort((x, y) => compareTuple(rank(x[1]), rank(y[1])))) {
     const [a, b] = pair;
-    if (isFriendly(state, a, b)) continue;
+    if (isFriendly(state, a, b)) {
+      // 予定の打診は、先の打診で同盟が成った後でも見送りの理由を残す（§11-18）
+      for (const { proposer_id: faction, scheduled } of list) {
+        if (scheduled === undefined) continue;
+        ctx.emit('intent_rejected', {
+          roles: { faction, factions: [...pair] }, outcome: { kind: 'relation', reason: 'no_change', scheduled },
+        });
+      }
+      continue;
+    }
     const proposers = [...new Set(list.map((p) => p.proposer_id))].sort(compareStr);
     const acceptors = [...new Set(list.map((p) => p.target_id))].sort(compareStr);
     const traces: RngTrace[] = [];
@@ -558,9 +572,10 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
       if (score < cfg.ALLIANCE_ACCEPT_THRESHOLD) reason = 'target_refused';
     }
 
+    const [scheduled] = list.flatMap((p) => (p.scheduled === undefined ? [] : [p.scheduled])).sort(compareStr);
     const record = ctx.emit(reason ? 'alliance_rejected' : 'alliance_formed', {
       roles: { factions: [...pair], proposers },
-      outcome: { reason, accept_score: score },
+      outcome: { reason, accept_score: score, ...(scheduled !== undefined && { scheduled }) },
     });
     record.rng_traces.push(...traces);
     if (reason === null) {

@@ -12,11 +12,19 @@ export const NON_AGENT_ROLES: readonly string[] = ['head', 'de_facto_leader'];
 export const DEFAULT_LOYALTY = 80;
 export const HEALTH_KINDS: readonly string[] = ['robust', 'normal', 'frail'];
 
-const DISPLAY_KEYS: readonly string[] = ['name', 'tuning_note', 'provisional_note', 'comment'];
+const DISPLAY_KEYS: readonly string[] = [
+  'name', 'tuning_note', 'provisional_note', 'comment', 'replace_with', 'evidence_type',
+];
+const SCHEDULE_ACTIONS: readonly string[] = ['invade', 'withdraw', 'relation'];
+const SCHEDULE_RELATIONS: readonly (string | null)[] = ['alliance', 'war', 'hostile', null];
 
 export class InvariantViolationError extends Error {
   override name = 'InvariantViolationError';
 }
+
+/** 仮勢力（史実の予定で動く勢力）かどうか。判定はこれだけで、固有名や年では分けない。 */
+export const isStub = (state: { factions: Record<string, { stub?: unknown }> }, fid: string | null | undefined): boolean =>
+  fid != null && state.factions[fid]?.stub != null;
 
 /** [campaign_id, campaign] を ID 順で返す（呼び出し時点の一覧。要素は生きた参照）。 */
 export function activeCampaigns(state: State): [string, Campaign][] {
@@ -102,6 +110,10 @@ export function canonicalStateHash(state: object): string {
   for (const region of Object.values(data.regions ?? {})) {
     region.neighbors = [...req(region, 'neighbors')].sort(compareStr);
   }
+  // 予定の記述順は意味を持たない
+  for (const f of Object.values(data.factions ?? {})) {
+    if (f.stub) f.stub.schedule = [...req(f.stub, 'schedule')].sort((a, b) => compareStr(a.id, b.id));
+  }
   const lin = data.lineage;
   if (lin !== null && typeof lin === 'object' && !Array.isArray(lin)) {
     if (lin.unions !== undefined) {
@@ -114,6 +126,48 @@ export function canonicalStateHash(state: object): string {
   }
   const digest = sha256Strict(pyJson(data, { compact: true, ensureAscii: false }));
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** 仮勢力のデータ形式。隣接・相手の断絶・支配は実行時に変わるので、ここでは調べない。 */
+function validateStubs(state: State, require: (ok: boolean, message: string) => void): void {
+  const ids = new Set<string>();
+  const has = (table: object | undefined, key: unknown) => typeof key === 'string' && Object.hasOwn(table ?? {}, key);
+  for (const [fid, f] of Object.entries(state.factions)) {
+    const stub: unknown = f.stub;
+    if (stub === undefined) continue;
+    const at = `factions.${fid}.stub`;
+    require(isRecord(stub), `${at} must be an object`);
+    const { replace_with: replaceWith, schedule } = stub as Record<string, unknown>;
+    require(typeof replaceWith === 'string' && replaceWith.trim() !== '', `${at}.replace_with is empty`);
+    require(Array.isArray(schedule), `${at}.schedule must be an array`);
+    for (const entry of schedule as unknown[]) {
+      require(isRecord(entry), `${at}.schedule has a non-object entry`);
+      const e = entry as Record<string, unknown>;
+      const id = e.id;
+      require(typeof id === 'string' && id !== '' && !ids.has(id), `${at}.schedule id is empty or duplicated: ${id}`);
+      ids.add(id as string);
+      const where = `${at}.schedule.${id}`;
+      require(Number.isSafeInteger(e.month_index), `${where}.month_index is not an integer`);
+      require(SCHEDULE_ACTIONS.includes(e.action as string), `${where}.action is unknown`);
+      if (e.action === 'relation') {
+        require(has(state.factions, e.with) && e.with !== fid, `${where}.with is not another faction`);
+        require(Object.hasOwn(e, 'relation') && SCHEDULE_RELATIONS.includes(e.relation as string | null),
+          `${where}.relation is invalid`);
+        continue;
+      }
+      require(has(state.regions, e.target), `${where}.target is not a region`);
+      if (e.action !== 'invade') continue;
+      require(has(state.regions, e.origin) && e.origin !== e.target, `${where}.origin is not another region`);
+      require(!('commander' in e) || has(state.persons, e.commander) || has(state.births, e.commander),
+        `${where}.commander is unknown`);
+      const percent = e.commit_percent as number;
+      require(!('commit_percent' in e) || (Number.isSafeInteger(percent) && percent >= 1 && percent <= 100),
+        `${where}.commit_percent is out of range`);
+    }
+  }
 }
 
 export function validateInvariants(state: State): void {
@@ -176,6 +230,8 @@ export function validateInvariants(state: State): void {
       require(req(f, 'status') === 'extinct' && head === null, `factions.${fid} extinct but has status/head`);
     }
   }
+
+  validateStubs(state, require);
 
   for (const [cid, c] of Object.entries(campaigns)) {
     require(req(c, 'troops_active') >= 0 && req(c, 'supply_carried') >= 0, `negative campaign ${cid}`);
@@ -243,6 +299,7 @@ export function validateInvariants(state: State): void {
     require(progress >= 0 && progress <= 100 && req(i, 'months_active') >= 0, `infiltration ${iid} out of range`);
     if (i.phase !== 'active') continue;
     const actor = req(i, 'actor');
+    require(!isStub(state, actor) && !isStub(state, i.target_faction), `infiltration ${iid} involves a stub faction`);
     const agent = req(i, 'agent');
     require(exists(actor), `infiltration ${iid} of a non-existing faction`);
     require(Object.hasOwn(regions, req(i, 'target_region')), `infiltration ${iid} unknown region`);

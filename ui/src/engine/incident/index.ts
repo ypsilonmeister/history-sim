@@ -3,5 +3,5 @@ export { IncidentConfig, IncidentEngine, type EngineOptions } from './engine.ts'
 export { applyGenealogy, monthIndex, type GenealogyDoc } from './lineage.ts';
 export { IncidentValueError, MissingKeyError } from './pycompat.ts';
 export { PurposeRNG, RNG_SALT, RULE_VERSION } from './rng.ts';
-export { canonicalStateHash, InvariantViolationError, loyaltyOf, validateInvariants } from './state.ts';
+export { canonicalStateHash, InvariantViolationError, isStub, loyaltyOf, validateInvariants } from './state.ts';
 export type * from './types.ts';

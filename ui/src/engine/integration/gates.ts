@@ -261,7 +261,7 @@ function shuffled(value: unknown): unknown {
   if (typeof value !== 'object' || value === null) return value;
   return Object.fromEntries(Object.entries(value).reverse().map(([key, v]) => {
     const item = shuffled(v);
-    return [key, ['relations', 'neighbors', 'memberships', 'unions'].includes(key)
+    return [key, ['relations', 'neighbors', 'memberships', 'unions', 'schedule'].includes(key)
       ? [...(item as unknown[])].reverse() : item];
   }));
 }

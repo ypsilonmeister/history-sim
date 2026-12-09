@@ -82,6 +82,7 @@ export function IncidentChronicle({ run, registry, viewMonth, marks }: {
                 <time className="num">{monthLabel(i.month_index)}</time>{' '}
                 {mark && <span className="iv-badge mark">{MARK_LABELS[mark]}</span>}
                 {isMajorKind(i.kind) && !named(i) && <span className="iv-badge unnamed">無名の大事件</span>}
+                {typeof i.outcome.scheduled === 'string' && <span className="iv-badge">史実予定</span>}
                 <span>{i.kind === 'intervention'
                   ? `${KIND_LABELS.intervention}（${i.state_diffs.map((d) => diffLabel(d, run.state)).join('、')}）`
                   : incidentTitle(i, run.state)}</span>

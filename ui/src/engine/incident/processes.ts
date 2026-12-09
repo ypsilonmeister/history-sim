@@ -6,13 +6,15 @@ import {
   compareStr, compareTuple, deepEqual, floorDiv, IncidentValueError, pyJson, req, safeInt, sortedKeys,
 } from './pycompat.ts';
 import * as repertoire from './repertoire.ts';
+import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
   activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isFriendly,
-  VALID_RELATION_KINDS,
+  isStub, VALID_RELATION_KINDS,
 } from './state.ts';
 import type {
   AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefectionIntent, Incident, InfiltrationIntent,
-  Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, Relation, RngTrace, State, StateDiff, VassalIndependenceIntent,
+  Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, Relation, RngTrace, ScheduledIntent, State,
+  StateDiff, VassalIndependenceIntent,
 } from './types.ts';
 
 export interface Rng {
@@ -267,7 +269,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number): [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
-  const intents: InvasionIntent[] = [];
+  const intents: (InvasionIntent | ScheduledIntent)[] = [];
   const trace: DecisionEntry[] = [];
 
   for (const fid of sortedKeys(factions)) {
@@ -275,7 +277,13 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     const head = f.head;
     let reason: string | null = null;
     if (!f.exists) reason = 'extinct';
-    else if (req(f, 'status') !== 'active') reason = f.status;
+    else if (isStub(snapshot, fid)) {
+      // 仮勢力は野望を評価せず乱数も引かない。当月の予定をそのまま渡す
+      reason = 'stub';
+      for (const entry of f.stub!.schedule) {
+        if (entry.month_index === month) intents.push({ kind: 'scheduled', faction_id: fid, entry });
+      }
+    } else if (req(f, 'status') !== 'active') reason = f.status;
     else if (head === null || !req(persons, head).alive) reason = 'no_living_head';
     else if (persons[head].minor) reason = 'minor_head';
     else if (f.exhaustion >= cfg.MAX_EXHAUSTION_FOR_INVASION) reason = 'exhausted';
@@ -316,10 +324,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       if (origin.controller !== fid || origin.occupier !== null) continue;
       const troops = floorDiv(origin.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100);
       if (troops < cfg.MIN_INVASION_TROOPS || origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY) continue;
-      const supply = Math.min(origin.supply_stock, Math.max(
-        cfg.MIN_LAUNCH_SUPPLY,
-        floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS * cfg.LAUNCH_SUPPLY_MONTHS, 100),
-      ));
+      const supply = launchSupply(cfg, origin.supply_stock, troops);
       for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
         const target = req(regions, targetId);
         const holder = target.occupier !== null ? target.occupier : target.controller;
@@ -386,7 +391,10 @@ export function applyInterventions(ctx: Context, interventions: Intervention[]):
       if (!Object.hasOwn(state.persons, pid)) throw new IncidentValueError(`unknown person: ${pid}`);
     }
     if (kind === 'kill_person') {
-      if (state.persons[pid].alive) killPerson(ctx, pid, null, 'intervention');
+      const { alive, faction } = state.persons[pid];
+      if (!alive) continue;
+      if (isStub(state, faction)) rejectStubIntervention(ctx, kind, { faction, person: pid });
+      else killPerson(ctx, pid, null, 'intervention');
     } else if (kind === 'set_stat') {
       const stats = req(state.persons[pid], 'stats');
       const stat = req(iv, 'stat');
@@ -394,6 +402,11 @@ export function applyInterventions(ctx: Context, interventions: Intervention[]):
       if ((!Object.hasOwn(stats, stat) && stat !== 'loyalty') || !isNonNegativeInt(value)
         || (stat === 'loyalty' && value > 100)) {
         throw new IncidentValueError(`invalid stat intervention: ${JSON.stringify(iv)}`);
+      }
+      const { faction } = state.persons[pid];
+      if (stat === 'loyalty' && isStub(state, faction)) {
+        rejectStubIntervention(ctx, kind, { faction, person: pid });
+        continue;
       }
       const record = ctx.emit('intervention', { roles: { person: pid } });
       record.state_diffs.push({ path: `persons.${pid}.stats.${stat}`, before: Object.hasOwn(stats, stat) ? stats[stat] : null, after: value });
@@ -423,6 +436,13 @@ export function applyInterventions(ctx: Context, interventions: Intervention[]):
         }
         if (!active && value !== 0) throw new IncidentValueError('a terminal campaign cannot hold forces');
       }
+      // 地域は支配者で決める（占領者だけが仮勢力なら実勢力の地域）
+      const owner = section === 'regions' ? state.regions[key].controller
+        : section === 'campaigns' ? state.campaigns[key].attacker : key;
+      if (isStub(state, owner)) {
+        rejectStubIntervention(ctx, kind, { faction: owner }, section === 'regions' ? key : null);
+        continue;
+      }
       const record = ctx.emit('intervention');
       ctx.set(record.state_diffs, section, key, field, value);
     } else if (kind === 'set_relation') {
@@ -431,6 +451,12 @@ export function applyInterventions(ctx: Context, interventions: Intervention[]):
       throw new IncidentValueError(`unknown intervention kind: ${kind}`);
     }
   }
+}
+
+/** 仮勢力への手入れは例外にせず見送る。支配は実行中に変わり、事前に組んだ手入れが後から当たりうる。 */
+function rejectStubIntervention(ctx: Context, intervention: string, roles: Incident['roles'],
+  regionId: string | null = null): void {
+  ctx.emit('intent_rejected', { regionId, roles, outcome: { kind: 'intervention', reason: 'stub_target', intervention } });
 }
 
 function applySetRelation(ctx: Context, iv: Intervention): void {
@@ -442,7 +468,13 @@ function applySetRelation(ctx: Context, iv: Intervention): void {
     throw new IncidentValueError(`invalid relation intervention: ${JSON.stringify(iv)}`);
   }
   const [a, b] = between;
-  const record = ctx.emit('intervention', { roles: { factions: [...between].sort(compareStr) } });
+  const pair = [...between].sort(compareStr);
+  const stub = pair.find((fid) => isStub(ctx.state, fid));
+  if (stub !== undefined) {
+    rejectStubIntervention(ctx, 'set_relation', { faction: stub, factions: pair });
+    return;
+  }
+  const record = ctx.emit('intervention', { roles: { factions: pair } });
   repertoire.setPairRelation(ctx, record.state_diffs, a, b, relation);
   if (relation !== null && FRIENDLY_KINDS.includes(relation)) {
     repertoire.abortCampaignsBetween(ctx, a, b, record.incident_id);
@@ -830,6 +862,7 @@ function transferControl(ctx: Context, cid: string, cause: string | null | undef
 // ---------------------------------------------------------------- Stage 5
 
 /**
+ * 仮勢力の予定（撤収 → 即時の関係 → 出兵・打診）を先に解決してから、
  * 謀反 → 5a 従属勢力の自立 → 5b 同盟 → 5c 離反 → 5d 調略 → 5e 浸透 → 5f 侵攻の順に解決する。
  * read: intents（全種別の混在リスト）, 現在の状態
  * write: relations, persons.*, factions.*, lineage.memberships, infiltrations, regions.*,
@@ -843,6 +876,7 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
   const infiltrations: InfiltrationIntent[] = [];
   const independences: VassalIndependenceIntent[] = [];
   const rebellions: RebellionIntent[] = [];
+  const scheduled: ScheduledIntent[] = [];
   for (const intent of intents) {
     switch (intent.kind) {
       case 'alliance': alliances.push(intent); break;
@@ -851,10 +885,20 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
       case 'infiltration': infiltrations.push(intent); break;
       case 'vassal_independence': independences.push(intent); break;
       case 'rebellion': rebellions.push(intent); break;
+      case 'scheduled': scheduled.push(intent); break;
       default: invasions.push(intent);
     }
   }
-  const aggression = repertoire.hostilePairs(ctx.state, invasions, intrigues);
+  const queue = resolveSchedule(ctx, scheduled);
+  const plannedInvasions = queue.filter((item): item is ScheduledInvasion => 'target_region' in item);
+  const aggression = repertoire.hostilePairs(ctx.state, [...plannedInvasions, ...invasions], intrigues);
+  // 予定の出兵と打診は種類で分けず、列の順に1件ずつ解決する（§11-18）
+  const approved: Approved = new Map();
+  for (const item of queue) {
+    if ('reject' in item) item.reject();
+    else if ('proposer_id' in item) repertoire.resolveAlliances(ctx, [item], aggression);
+    else launchInvasions(ctx, [sizeInvasion(ctx, item)], approved);
+  }
   // 当主の座の争いを先に決め、代わった当主の下で当月の外交・出陣を再検証する
   repertoire.resolveRebellions(ctx, rebellions);
   // 自立が同盟より先なのは、当月に自立した勢力にも外交の待機を効かせるため。
@@ -864,10 +908,18 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
   repertoire.resolveDefections(ctx, defections);
   repertoire.resolveIntrigues(ctx, intrigues);
   repertoire.resolveInfiltrations(ctx, infiltrations);
-  launchInvasions(ctx, invasions);
+  const key = (i: InvasionIntent) => [-i.priority_score, i.attacker_id, i.target_region, i.origin_region];
+  launchInvasions(ctx, [...invasions].sort((a, b) => compareTuple(key(a), key(b))), approved);
+  markContested(ctx, approved);
 }
 
-function launchInvasions(ctx: Context, intents: InvasionIntent[]): void {
+const scheduledRef = ({ scheduled }: InvasionIntent) => (scheduled === undefined ? {} : { scheduled });
+
+/** 当月に出陣を認めた作戦。target -> [campaign_id] */
+type Approved = Map<string, string[]>;
+
+/** 渡された順に出陣させる。 */
+function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Approved): void {
   const { state, config: cfg } = ctx;
   const persons = state.persons;
 
@@ -875,14 +927,11 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[]): void {
     ctx.emit('intent_rejected', {
       regionId: intent.target_region,
       roles: { attacker: intent.attacker_id, attacker_commander: intent.commander_id },
-      outcome: { reason, origin: intent.origin_region },
+      outcome: { reason, origin: intent.origin_region, ...scheduledRef(intent) },
     });
   };
 
-  const approved = new Map<string, string[]>(); // target -> [campaign_id]
-  const key = (i: InvasionIntent) => [-i.priority_score, i.attacker_id, i.target_region, i.origin_region];
-  const ordered = [...intents].sort((a, b) => compareTuple(key(a), key(b)));
-  for (const intent of ordered) {
+  for (const intent of intents) {
     const fid = intent.attacker_id;
     const faction = req(state.factions, fid);
     const head = req(persons, intent.deciding_head_id);
@@ -944,7 +993,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[]): void {
         mobilizable_troops: origin.mobilizable_troops,
         supply_stock: origin.supply_stock,
       },
-      outcome: { troops, supply },
+      outcome: { troops, supply, ...scheduledRef(intent) },
     });
     const diffs = record.state_diffs;
     ctx.set(diffs, 'regions', intent.origin_region, 'mobilizable_troops',
@@ -968,7 +1017,10 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[]): void {
     if (!approved.has(intent.target_region)) approved.set(intent.target_region, []);
     approved.get(intent.target_region)!.push(cid);
   }
+}
 
+function markContested(ctx: Context, approved: Approved): void {
+  const { state } = ctx;
   for (const target of [...approved.keys()].sort(compareStr)) {
     const cids = approved.get(target)!;
     if (cids.length < 2) continue;

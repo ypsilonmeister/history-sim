@@ -60,7 +60,7 @@ export function cutInsFor({ chronicle, namingReport, state }: CutInSource, month
   return cards;
 }
 
-export const personFactionLabel = (faction: string | null, state: Pick<State, 'persons'>) =>
+export const personFactionLabel = (faction: string | null, state: Pick<State, 'persons' | 'factions'>) =>
   (faction ? factionLabel(faction, state) : '無所属');
 
 /** PortraitFrame が読む形。無所属は空文字（紋と帯は代替色になる）。 */

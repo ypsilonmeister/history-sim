@@ -63,7 +63,8 @@ export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: stri
 }
 
 export function abortCampaign(ctx: Context, cid: string, cause: string | null | undefined,
-  objective = 'aborted_commander_died', excludeRegion: string | null = null): void {
+  objective = 'aborted_commander_died', excludeRegion: string | null = null,
+  extraOutcome: Record<string, unknown> = {}): void {
   const c = req(ctx.state.campaigns, cid);
   const held = c.phase === 'occupying'
     && req(ctx.state.regions, req(c, 'target')).occupying_campaign_id === cid;
@@ -74,7 +75,7 @@ export function abortCampaign(ctx: Context, cid: string, cause: string | null | 
     roles: { attacker: c.attacker, attacker_commander: c.commander },
     causalLinks: [cause],
     preStateRef: { attacker_troops: c.troops_active },
-    outcome: { phase: 'aborted', objective_outcome: c.objective_outcome },
+    outcome: { phase: 'aborted', objective_outcome: c.objective_outcome, ...extraOutcome },
   });
   if (held) clearOccupation(ctx, record.state_diffs, c.target);
   returnCampaignForces(ctx, record.state_diffs, cid, 'aborted', excludeRegion);

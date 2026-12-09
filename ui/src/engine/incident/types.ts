@@ -18,6 +18,24 @@ export interface Person {
   mortality_limit?: number;
 }
 
+/** 仮勢力の予定1件。evidence_type と comment は出典の情報で、挙動に使わない。 */
+export type ScheduleEntry = {
+  id: string;
+  month_index: number;
+  evidence_type?: string;
+  comment?: string;
+} & (
+  | { action: 'invade'; origin: string; target: string; commander?: string; commit_percent?: number }
+  | { action: 'withdraw'; target: string }
+  | { action: 'relation'; with: string; relation: string | null }
+);
+
+/** 本データが未投入の勢力の仮置き（§11-18）。 */
+export interface FactionStub {
+  replace_with: string;
+  schedule: ScheduleEntry[];
+}
+
 export interface Faction {
   exists: boolean;
   status: string;
@@ -41,6 +59,9 @@ export interface Faction {
   independent_since_month?: number | null;
   /** 当主が寵愛する後継。当主が代わると消える。 */
   favored_heir?: string | null;
+  /** 表示名。仮勢力だけが画面で使う。 */
+  name?: string;
+  stub?: FactionStub;
 }
 
 export interface Region {
@@ -197,6 +218,8 @@ export interface InvasionIntent {
   troops_requested: number;
   supply_requested: number;
   priority_score: number;
+  /** 仮勢力の予定から組んだ場合の予定 ID。 */
+  scheduled?: string;
 }
 
 export interface AllianceProposalIntent {
@@ -205,6 +228,7 @@ export interface AllianceProposalIntent {
   deciding_head_id: string;
   target_id: string;
   priority_score: number;
+  scheduled?: string;
 }
 
 export interface DefectionIntent {
@@ -253,7 +277,14 @@ export interface RebellionIntent {
 
 export type RepertoireIntent = AllianceProposalIntent | DefectionIntent | IntrigueIntent | InfiltrationIntent
   | VassalIndependenceIntent | RebellionIntent;
-export type AnyIntent = InvasionIntent | RepertoireIntent;
+/** 仮勢力の当月の予定。実行可否は Stage 5 で調べる。 */
+export interface ScheduledIntent {
+  readonly kind: 'scheduled';
+  faction_id: string;
+  entry: ScheduleEntry;
+}
+
+export type AnyIntent = InvasionIntent | RepertoireIntent | ScheduledIntent;
 
 export interface DecisionEntry {
   faction: string;
