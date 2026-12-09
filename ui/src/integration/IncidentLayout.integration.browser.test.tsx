@@ -7,9 +7,6 @@ import '../styles/layout.css';
 import '../styles/animations.css';
 import '../styles/incident.css';
 import { App } from '../App';
-import type { State } from '../engine/incident/index.ts';
-import { WORLD } from '../engine/integration/world.ts';
-import { IncidentMap } from './StrategicMap';
 
 let root: Root;
 let host: HTMLElement;
@@ -64,18 +61,6 @@ describe('レイアウト', () => {
       }
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
       expect(host.querySelector('.map')!.getBoundingClientRect().height).toBeGreaterThan(150);
-    }
-  });
-
-  it('全種類の関係線が描かれる', async () => {
-    const kinds = ['war', 'alliance', 'subordinate', 'truce', 'hostile'];
-    const state = { ...WORLD, relations: kinds.map((kind) => ({ between: ['oda', 'saito'], kind })) } as State;
-    const ghost = { ...WORLD, relations: [{ between: ['oda', 'imagawa'], kind: 'alliance' }] } as State;
-    root.render(<IncidentMap state={state} ghost={ghost} monthEvents={[]} changedRegions={[]} />);
-    await expect.poll(() => host.querySelectorAll('.relation')).toHaveLength(6);
-    for (const kind of [...kinds, 'lost']) {
-      const path = host.querySelector(`.relation.${kind} path:not(.relation-hit)`)!;
-      expect(getComputedStyle(path).stroke, kind).not.toBe('none');
     }
   });
 

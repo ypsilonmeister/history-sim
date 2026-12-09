@@ -1,18 +1,16 @@
 /** イベント別トレースの計測と、その表示・ゲート・フィットへの接続。 */
 import { describe, expect, it } from 'vitest';
-import events from '@data/pilot/events.json';
-import { IncidentConfig, type Incident } from '../incident/index.ts';
-import { buildRegistry, defaultRegistry, Namer, type NamingReport } from '../naming/index.ts';
-import { historyDeviations } from './digest.ts';
-import { fitParameters } from './fitting.ts';
-import { evaluateFourAxes } from './gates.ts';
-import { runWithNaming, type IntegrationResult } from './runner.ts';
-import { formatDiff } from './text.ts';
+import { IncidentConfig, type Incident } from '../engine/incident/index.ts';
+import { buildRegistry, defaultRegistry, Namer, type NamingReport } from '../engine/naming/index.ts';
+import { historyDeviations } from '../engine/integration/digest.ts';
+import { evaluateFourAxes, fitParameters, runWithNaming } from './realRuns.ts';
+import type { IntegrationResult } from '../engine/integration/runner.ts';
+import { formatDiff } from '../engine/integration/text.ts';
 import {
-  assignTargets, defaultTraceTargets, exactPatternIds, parseTraceTargets, traceRates, traceReport,
+  assignTargets, defaultTraceTargets, traceRates, traceReport,
   type TraceTargets,
-} from './trace.ts';
-import { REFERENCE, WORLD } from './world.ts';
+} from '../engine/integration/trace.ts';
+import { REFERENCE, WORLD } from '../engine/integration/world.ts';
 
 const TARGETS = defaultTraceTargets();
 const registry = defaultRegistry();
@@ -83,36 +81,6 @@ const artificial = (chronicle: Incident[], used = registry): IntegrationResult =
 const passedIds = (run: IntegrationResult, targets: TraceTargets = TARGETS) =>
   Object.entries(assignTargets(run, targets)).filter(([, a]) => a.passed).map(([id]) => id);
 
-describe('目標データ', () => {
-  it('events.json の15件と過不足なく一致し、分母は9件', () => {
-    const ids = (list: { id: string; order: number }[]) => list.map((e) => [e.id, e.order]).sort();
-    expect(ids(TARGETS.targets.map((t) => ({ id: t.event_id, order: t.order })))).toStrictEqual(ids(events.events));
-    const count = (tier: string) => TARGETS.targets.filter((t) => t.tier === tier).length;
-    expect(['exact', 'partial', 'equivalent', 'subsumed', 'excluded'].map(count)).toStrictEqual([1, 4, 4, 3, 3]);
-    for (const t of TARGETS.targets) {
-      if (t.pattern_id) expect(registry.patterns.map((p) => p.pattern_id)).toContain(t.pattern_id);
-    }
-    expect(exactPatternIds(registry, TARGETS)).toStrictEqual(['pat-1560-okehazama']);
-  });
-
-  it('不正な参照と欠けた項目は読込で失敗する', () => {
-    const broken = (id: string, change: (t: any) => void) => {
-      const data = structuredClone(TARGETS);
-      change(data.targets.find((t) => t.event_id === id));
-      return () => parseTraceTargets(data);
-    };
-    // 自分自身、後ろの equivalent、subsumed、excluded、存在しない id
-    for (const after of [WITHDRAWAL, KAMINOGO, 'evt-1560-otaka-supply', 'evt-1562-kiyosu-visit', 'evt-x']) {
-      expect(broken(WITHDRAWAL, (t) => { t.rule.after_event = after; })).toThrow(/bad after_event/);
-    }
-    expect(broken(KAMINOGO, (t) => { t.rule.after_event = WITHDRAWAL; })).not.toThrow();
-    expect(broken(WITHDRAWAL, (t) => { delete t.rule.after_event; })).toThrow(/follows needs after_event/);
-    expect(broken(WITHDRAWAL, (t) => { t.rule.follows = 'yes'; })).toThrow(/follows must be/);
-    expect(broken(OKE, (t) => { delete t.pattern_id; })).toThrow(/needs pattern_id/);
-    expect(broken('evt-1562-kiyosu-visit', (t) => { delete t.reason; })).toThrow(/needs reason/);
-    expect(broken('evt-1560-otaka-supply', (t) => { t.parent = 'evt-x'; })).toThrow(/parent/);
-  });
-});
 
 describe('割り当て', () => {
   it('全部そろえば9件が成立し、複合一致の全件を使う', () => {

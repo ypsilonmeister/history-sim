@@ -7,8 +7,8 @@ import { cutInsFor } from '../adapter/incidentView.ts';
 import { runWithNaming, toIndex } from '../engine/integration/runner.ts';
 import { WORLD } from '../engine/integration/world.ts';
 import { clearSpecimens } from '../state/specimenDb.ts';
-import { Crest } from './Crest';
-import { PortraitFrame } from './PortraitFrame';
+import { Crest } from '../components/Crest';
+import { PortraitFrame } from '../components/PortraitFrame';
 
 let root: Root;
 let host: HTMLElement;
