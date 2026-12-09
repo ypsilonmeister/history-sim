@@ -5,12 +5,13 @@
 import type { Intervention, State } from '../incident/index.ts';
 import { compareStr, req } from '../incident/pycompat.ts';
 
-const DISPLAY_KEYS = ['name', 'tuning_note', 'provisional_note', 'comment'];
+const DISPLAY_KEYS = ['name', 'tuning_note', 'provisional_note', 'comment', 'replace_with', 'evidence_type'];
 const PREFIXES = { factions: 'fac', persons: 'per', regions: 'reg', houses: 'hou' } as const;
 const KINDS = ['factions', 'persons', 'regions', 'houses'] as const;
 
 type Kind = (typeof KINDS)[number] | 'campaigns';
-export type IdMaps = Record<Kind, Record<string, string>>;
+/** schedules は仮勢力の予定がある世界にだけ入る。 */
+export type IdMaps = Record<Kind, Record<string, string>> & { schedules?: Record<string, string> };
 type Rec = Record<string, any>;
 
 const isDict = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -62,6 +63,12 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     [...ids[kind]].sort(compareStr).map((old, i) => [old, `${PREFIXES[kind]}_${String(i + 1).padStart(4, '0')}`]),
   )])) as Omit<IdMaps, 'campaigns'>;
   const maps: IdMaps = { ...base, campaigns: campaignIds(source, base) };
+  // 予定 ID は固有名を含みうるので、辞書順を保つ連番にする
+  const scheduleIds = Object.values<Rec>(source.factions)
+    .flatMap((f) => (f.stub?.schedule ?? []).map((e: Rec) => e.id as string)).sort(compareStr);
+  if (scheduleIds.length) {
+    maps.schedules = Object.fromEntries(scheduleIds.map((old, i) => [old, `sch_${String(i + 1).padStart(4, '0')}`]));
+  }
 
   const sub = (kind: Kind, value: string | null) => (value === null ? null : req(maps[kind], value));
   const fields = (record: Rec, kind: Kind, ...keys: string[]) => {
@@ -78,6 +85,15 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     if ('absorbers' in f) f.absorbers = f.absorbers.map((v: string) => sub('factions', v));
     fields(f, 'factions', 'overlord');
     fields(f, 'regions', 'home_region');
+    if (f.stub) {
+      f.stub.replace_with = 'anonymized'; // 表示キーとして落ちるが、読込検査は非空を要求する
+      for (const e of f.stub.schedule) {
+        e.id = req(maps.schedules!, e.id);
+        fields(e, 'regions', 'origin', 'target');
+        fields(e, 'factions', 'with');
+        fields(e, 'persons', 'commander');
+      }
+    }
   }
   for (const p of Object.values<Rec>(out.persons)) {
     fields(p, 'factions', 'faction');
@@ -152,6 +168,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [lineage.unions ?? [], ['from', 'to']],
     [Object.values(out.factions), ['extinct_month', 'head_changed_month', 'independent_since_month']],
     [Object.values(out.campaigns), ['launch_month']],
+    [Object.values<Rec>(out.factions).flatMap((f) => f.stub?.schedule ?? []), ['month_index']],
   ];
   for (const [records, keys] of targets) {
     for (const record of records) {

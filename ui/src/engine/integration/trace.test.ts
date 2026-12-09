@@ -341,3 +341,29 @@ describe('ダイジェストと表示', () => {
       .toThrow(/succession composite_chain/);
   });
 });
+
+describe('仮勢力の予定への依存', () => {
+  const dependent = (chronicle: Incident[]) => Object.entries(assignTargets(artificial(chronicle), TARGETS))
+    .filter(([, a]) => a.scheduled_dependency).map(([id]) => id);
+  const scheduled = (id: string) => FULL.map((i) => (i.incident_id === id
+    ? { ...i, outcome: { ...i.outcome, scheduled: 'x' } } : i));
+
+  it('割り当てた出来事そのものが予定由来なら付く', () => {
+    expect(dependent(scheduled('a-peace'))).toStrictEqual([PEACE]);
+  });
+
+  it('因果の祖先が予定由来でも付く', () => {
+    const launch = incident('l-moribe', 'invasion_launched', 18737, { attacker: 'oda' }, { outcome: { scheduled: 'x' } });
+    const chronicle = FULL.map((i) => (i.incident_id === 'b-moribe' ? { ...i, causal_links: ['l-moribe'] } : i));
+    expect(dependent([...chronicle, launch])).toContain(MORIBE);
+  });
+
+  it('無関係ならキー自体が無く、ゲートの出力にも現れない', () => {
+    for (const a of Object.values(assignTargets(artificial(FULL), TARGETS))) {
+      expect(a).not.toHaveProperty('scheduled_dependency');
+    }
+    const report = traceReport(new Map([[0, [artificial(FULL)]]]), artificial(scheduled('a-peace')), TARGETS);
+    expect(report.amplitude_zero.targets[PEACE].scheduled_dependency).toBe(true);
+    expect(report.amplitude_zero.targets[OKE]).not.toHaveProperty('scheduled_dependency');
+  });
+});

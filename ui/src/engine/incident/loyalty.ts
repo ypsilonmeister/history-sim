@@ -5,15 +5,15 @@
 import * as lineage from './lineage.ts';
 import type { Context } from './processes.ts';
 import { req, safeInt, sortedKeys } from './pycompat.ts';
-import { isFactionHead, loyaltyOf } from './state.ts';
+import { isFactionHead, isStub, loyaltyOf } from './state.ts';
 import type { State, StateDiff } from './types.ts';
 
 export type LoyaltySource = 'gradient' | 'battle' | 'grudge';
 
-/** 忠誠が動く対象: 生存・成人で、生存する当主のいる存続勢力に属し、自分は当主でない。 */
+/** 忠誠が動く対象: 生存・成人で、生存する当主のいる存続勢力（仮勢力を除く）に属し、自分は当主でない。 */
 export function isRetainer(state: State, pid: string): boolean {
   const p = req(state.persons, pid);
-  if (!p.alive || p.minor || p.faction === null) return false;
+  if (!p.alive || p.minor || p.faction === null || isStub(state, p.faction)) return false;
   const faction = req(state.factions, p.faction);
   return faction.exists && faction.head !== null && req(state.persons, faction.head).alive
     && !isFactionHead(state, pid);

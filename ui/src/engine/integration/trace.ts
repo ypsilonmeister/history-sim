@@ -100,6 +100,23 @@ export interface Assignment {
   /** パターン目標の観測。目標段位に届かなくても記録する。 */
   exact: boolean;
   partial_or_better: boolean;
+  /** 仮勢力の予定に因果で依存する場合だけ付く（§11-18）。 */
+  scheduled_dependency?: true;
+}
+
+/** 出来事そのものか、因果リンクの祖先に、予定が出した出来事があるか。 */
+function dependsOnSchedule(ids: string[], byId: Map<string, Incident>): boolean {
+  const queue = [...ids];
+  const seen = new Set<string>();
+  while (queue.length) {
+    const id = queue.pop()!;
+    const incident = byId.get(id);
+    if (!incident || seen.has(id)) continue;
+    seen.add(id);
+    if (incident.outcome.scheduled !== undefined) return true;
+    queue.push(...incident.causal_links);
+  }
+  return false;
 }
 
 /** 同じパターン内の同順位は、その出来事が起きたことに変わりはないので成立とする。 */
@@ -166,6 +183,9 @@ export function assignTargets(run: IntegrationResult, { targets }: TraceTargets)
       && items.some((item) => ruleMatches(item, i))).sort(earliest);
     if (found) assign(target.event_id, found, [found.incident_id]);
   }
+  for (const entry of Object.values(out)) {
+    if (dependsOnSchedule(entry.incident_ids, byId)) entry.scheduled_dependency = true;
+  }
   return out;
 }
 
@@ -205,7 +225,10 @@ export function traceReport(
   const byAmplitude = [...runs].map(([a, results]) => [String(a), traceRates(results, targets)] as const);
   const assigned = assignTargets(zero, targets);
   const zeroTargets = Object.fromEntries(Object.entries(assigned).map(([id, a]) =>
-    [id, { tier: a.tier, passed: a.passed, incident_ids: a.incident_ids }]));
+    [id, {
+      tier: a.tier, passed: a.passed, incident_ids: a.incident_ids,
+      ...(a.scheduled_dependency && { scheduled_dependency: a.scheduled_dependency }),
+    }]));
   const results = Object.values(zeroTargets);
   return {
     denominator: sorted.filter(isScored).length,

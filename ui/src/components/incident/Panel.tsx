@@ -5,6 +5,7 @@ import {
   factionFullLabel, factionLabel, factionStatusLabel, FIELD_LABELS, incidentTitle, monthLabel, personLabel,
   RELATION_LABELS, regionLabel,
 } from '../../engine/integration/text.ts';
+import { isStub } from '../../engine/incident/index.ts';
 import type { PatternRegistry } from '../../engine/naming/index.ts';
 import type { IncidentSimulation } from '../../state/useIncidentSimulation.ts';
 import { Crest } from '../Crest';
@@ -98,6 +99,7 @@ function Factions(p: Props) {
         return (
           <section key={id} className={`paper${p.selection?.id === id ? ' focus' : ''}`}>
             <h3><Crest faction={id} label={factionLabel(id, state)} /> {factionFullLabel(id, state)}（{factionStatusLabel(state, id)}）</h3>
+            {f.stub && <p className="note">仮勢力: 史実の予定で動く。{f.stub.replace_with} で置き換え予定</p>}
             <p>当主: {f.head ? person(f.head) : '不在'}</p>
             <p>後継: {HEIR_LABELS[f.heir_status] ?? f.heir_status}
               {(f.heirs ?? []).filter((h) => state.persons[h]).map((h) => <span key={h}> {person(h)}</span>)}</p>
@@ -116,6 +118,7 @@ function Regions(p: Props) {
   const { state, run, viewMonth, baselineState } = p.sim;
   const selected = p.selection?.kind === 'region' && state.regions[p.selection.id] ? p.selection.id : 'owari';
   const region = state.regions[selected];
+  const stubHeld = isStub(state, region.controller);
   const was = baselineState.regions[selected];
   const history = controlHistory(run.chronicle, selected, viewMonth);
   const differences = [
@@ -136,8 +139,9 @@ function Regions(p: Props) {
         {region.occupier && <p>占領: {factionLabel(region.occupier, state)}（{region.occupation_months}か月）</p>}
         <p>地形: {TERRAIN_LABELS[region.terrain] ?? region.terrain}</p>
         <p className="num">{REGION_FIELDS.map((k) => `${FIELD_LABELS[k]} ${region[k]}`).join('／')}</p>
-        <button type="button" className="gold" disabled={p.sim.targetMonth === null}
+        <button type="button" className="gold" disabled={p.sim.targetMonth === null || stubHeld}
           onClick={() => p.onTool({ region: selected })}>この地域に手入れする</button>
+        {stubHeld && <p className="note">仮勢力の地域には手入れできません（能力値の変更は人物から）</p>}
       </section>
       <h4>支配の移り変わり</h4>
       <ul>
