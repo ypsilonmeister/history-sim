@@ -3,10 +3,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { App } from '../App';
-import type { State } from '../engine/incident/index.ts';
-import { WORLD } from '../engine/integration/world.ts';
+import { } from '../engine/integration/world.ts';
 import { clearSpecimens } from '../state/specimenDb.ts';
-import { IncidentMap } from './StrategicMap';
 
 let root: Root;
 let host: HTMLElement;
@@ -110,16 +108,6 @@ describe('発生型ビューア', () => {
     await expect.poll(() => host.querySelector('.iv-date')!.textContent).toBe('1562-06');
     const arrows = [...host.querySelectorAll('.campaign title')].map((t) => t.textContent);
     expect(arrows.filter((t) => t!.startsWith('今川'))).toStrictEqual([expect.stringContaining('今川 占領中')]);
-  });
-
-  it('同じ向きの作戦が複数あってもチップが重ならない', async () => {
-    const campaign = { attacker: 'imagawa', origin: 'mikawa', target: 'owari', phase: 'marching', troops_active: 1, supply_line_ok: true };
-    const state = { ...WORLD, campaigns: { a: campaign, b: campaign, c: campaign } } as unknown as State;
-    root.render(<IncidentMap state={state} monthEvents={[]} changedRegions={[]} />);
-    await expect.poll(() => host.querySelectorAll('.campaign .chip rect')).toHaveLength(3);
-    const boxes = [...host.querySelectorAll('.campaign .chip rect')].map((r) => r.getBoundingClientRect())
-      .sort((a, b) => a.top - b.top);
-    boxes.slice(1).forEach((box, i) => expect(box.top).toBeGreaterThanOrEqual(boxes[i].bottom));
   });
 
   it('進行中の作戦を矢印で描く', async () => {

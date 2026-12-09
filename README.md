@@ -17,8 +17,11 @@
 
 ```sh
 cd ui && npm ci
-npm test                          # エンジンと UI のテスト（Python 不要）
-npm run gates -- --seeds 20:120   # 4軸ゲートの実測（--deaths で戦死率表を追加）
+npm test                          # 速い層: エンジン(L1)・データ検証(L2)・UI の node 部品(L3)。Python・ブラウザ不要
+npm run test:ui                   # UI 部品（Chromium）
+npm run test:integration          # 統合(L4): 実データの全走行・4軸ゲートの合否・App を通した再生
+npm run test:all                  # 型チェック + 上の全部 + Python のデータ検証
+npm run gates -- --seeds 20:120   # 4軸ゲートの実測（--deaths で戦死率表を追加、--check で不合格なら終了コード 1）
 npm run fit                       # パラメータのフィッティング
 ```
 

@@ -1,4 +1,5 @@
 /** 4軸ゲートの実測レポート（DESIGN.md §11-3）。npm run gates -- [引数] */
+import { gateFailures, GATE_DEFAULTS } from '../src/integration/gateDefaults.ts';
 import { parseArgs } from 'node:util';
 import { deathTables } from '../src/engine/integration/deaths.ts';
 import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases, type GateReport } from '../src/engine/integration/gates.ts';
@@ -12,7 +13,7 @@ import {
   inputHashes, intList, readJson, table, userPath,
 } from './cli-common.ts';
 
-type Report = GateReport & {
+export type Report = GateReport & {
   inputs_sha256: Record<string, string>;
   death_tables?: ReturnType<typeof deathTables>;
 };
@@ -47,7 +48,7 @@ function traceSection(trace: TraceReport, amplitudes: number[]): string[] {
     '', ...table(['excluded', '理由'], Object.entries(trace.excluded).map(([id, reason]) => [id, reason]))];
 }
 
-function markdown(report: Report): string {
+export function markdown(report: Report): string {
   const { generation, world } = report;
   const gate = generation.amplitude_zero_exact_gate;
   const lines = ['# 4軸ゲート実測', '', `seeds=${pyRepr(report.seeds)} amplitudes=${pyRepr(report.amplitudes)}`, '',
@@ -93,10 +94,10 @@ export function main(argv: string[]): void {
     args: argv,
     options: {
       world: { type: 'string' }, reference: { type: 'string' }, patterns: { type: 'string' },
-      'eval-cases': { type: 'string' }, 'trace-targets': { type: 'string' }, seeds: { type: 'string', default: '0:20' },
-      amplitudes: { type: 'string', default: '0,10,20,40,80' }, deaths: { type: 'boolean', default: false },
+      'eval-cases': { type: 'string' }, 'trace-targets': { type: 'string' }, seeds: { type: 'string', default: GATE_DEFAULTS.seeds },
+      amplitudes: { type: 'string', default: GATE_DEFAULTS.amplitudes }, deaths: { type: 'boolean', default: false },
       'extra-patterns': { type: 'string' }, 'extra-eval-cases': { type: 'string' },
-      'out-json': { type: 'string' }, 'out-md': { type: 'string' },
+      'out-json': { type: 'string' }, 'out-md': { type: 'string' }, check: { type: 'boolean', default: false },
     },
   });
   const path = (value: string | undefined, fallback: string) => (value ? userPath(value) : fallback);
@@ -130,4 +131,11 @@ export function main(argv: string[]): void {
   };
   if (deaths) report.death_tables = deaths;
   emit(report, markdown(report), values['out-json'], values['out-md']);
+  if (values.check) {
+    const failed = gateFailures(report);
+    if (failed.length > 0) {
+      console.error(`ゲート不合格: ${failed.join(', ')}`);
+      process.exitCode = 1;
+    }
+  }
 }
