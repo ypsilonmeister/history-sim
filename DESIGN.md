@@ -261,6 +261,7 @@ v0.8 の慣性（前提条件と引き戻し）は、v0.9 では次の形にな�
 - 侵攻評価への地形の補正: `visible * (M + defense) // M`（M は想定守将の指揮官補正、defense = `battlefieldDefense * TERRAIN_EVAL_PERCENT // 100`）。解決の `defMod` と同じ加算形の近似で、守将が想定と違えばずれる。**既定の `TERRAIN_EVAL_PERCENT` は 0（評価には効かせない）**。100・50・25 のいずれでも、全国版で Issue #46 の裁定済みの上限（西・南へ侵攻する run の数）を超えたため（docs/TERRAIN_57.md）。評価へ効かせるかは未決（ゆうやの判断待ち）。
 - 根拠: `data/national/sources/terrain.json`。地理の値（terrain・crossing）と、効きの強さ（coefficient, `model`）を分ける。全国版の値は下書きで、実際に開いた出典での照合は未実施（`unverified`）。
 - 範囲外（後続の候補）: 天候・季節（雪で峠が閉じる等）、損耗率の地形差、複数月の行軍、地図への峠・渡河の記号。
+- 地図データとの関係: 地形の事実の正は**エンジン側のデータ**（`regions.<id>.terrain/crossings`）。`ui/src/data/geography.ts` の `rivers`/`mountains` は地図を描くためだけの表示用で、エンジンは読まない（§12 の疎結合）。地図はエンジンのデータから導出せず、別々に持つ。両者のずれ（地図に川があるのに `crossings` は `none` など）を検出する test は**ない**。既知の例外として残し、食い違いを見つけたらエンジン側を正として地図を直す。導出・照合は後続の候補。
 - `RULE_VERSION` は `e4-0.8`。`crossings` の無い世界の挙動は `e4-0.7` と同じ（`TERRAIN_EVAL_PERCENT` の既定が 0 のため）。
 
 ## 12. エンジン・UI・データの疎結合【原則: 2026-12-07 ゆうや、v0.8 §16 から継承】
