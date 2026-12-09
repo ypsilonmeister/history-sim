@@ -539,7 +539,16 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
   const rank = ({ pair, list }: Entry) => [-Math.max(...list.map((p) => p.priority_score)), ...pair];
   for (const [key, { pair, list }] of [...pairs].sort((x, y) => compareTuple(rank(x[1]), rank(y[1])))) {
     const [a, b] = pair;
-    if (isFriendly(state, a, b)) continue;
+    if (isFriendly(state, a, b)) {
+      // 予定の打診は、先の打診で同盟が成った後でも見送りの理由を残す（§11-18）
+      for (const { proposer_id: faction, scheduled } of list) {
+        if (scheduled === undefined) continue;
+        ctx.emit('intent_rejected', {
+          roles: { faction, factions: [...pair] }, outcome: { kind: 'relation', reason: 'no_change', scheduled },
+        });
+      }
+      continue;
+    }
     const proposers = [...new Set(list.map((p) => p.proposer_id))].sort(compareStr);
     const acceptors = [...new Set(list.map((p) => p.target_id))].sort(compareStr);
     const traces: RngTrace[] = [];

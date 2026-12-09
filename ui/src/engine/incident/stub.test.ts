@@ -306,6 +306,20 @@ describe('S5: 関係の予定', () => {
     expect(records.map((i) => i.outcome.scheduled)).toStrictEqual(['ask-1', 'ask-2']);
   });
 
+  it('先の打診で同盟が成っていれば、後の打診は no_change で見送る', () => {
+    const state = world([relation(START, 'a', 'alliance', 'ask-1'), relation(START, 'a', 'alliance', 'ask-2')]);
+    state.relations = [];
+    state.persons.head_a = person('a', { politics: 100, ambition: 0, leadership: 0, intellect: 0 });
+    const records = play(state, 1).chronicle.filter((i) => i.outcome.scheduled !== undefined);
+    expect(records).toMatchObject([
+      { kind: 'alliance_formed', outcome: { scheduled: 'ask-1' } },
+      {
+        kind: 'intent_rejected', roles: { faction: 's', factions: ['a', 's'] },
+        outcome: { kind: 'relation', reason: 'no_change', scheduled: 'ask-2' },
+      },
+    ]);
+  });
+
   it('予定の打診は、優先度の高い通常の打診より先に決める', () => {
     const state = world([relation(START, 'b', 'alliance', 'ask')]);
     state.factions.c = faction('head_c');
