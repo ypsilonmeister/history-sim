@@ -194,6 +194,21 @@ describe('S3: 実行できない予定', () => {
   });
 });
 
+describe('S3: 出陣の順序', () => {
+  it.each([['b1', 'a1'], ['a1', 'b1']])('同じ出撃元の兵は、目標地域ではなく予定 ID 順で取る（先 %s・後 %s）', (first, second) => {
+    const state = world([
+      invade(START, 's1', second, { commit_percent: 100 }, 'march-2'),
+      invade(START, 's1', first, { commit_percent: 100 }, 'march-1'),
+    ]);
+    state.regions.s1.neighbors = ['a1', 'b1', 's2'];
+    const engine = play(state, 1);
+    expect(ofKind(engine, 'invasion_launched').map((i) => [i.outcome.scheduled, i.region_id]))
+      .toStrictEqual([['march-1', first]]);
+    expect(outcomes(ofKind(engine, 'intent_rejected')).map((o) => [o.scheduled, o.reason]))
+      .toStrictEqual([['march-2', 'insufficient_resources']]);
+  });
+});
+
 describe('S4: 撤収', () => {
   const raid = (second: ScheduleEntry[]) => {
     const state = world([invade(START, 's1', 'a1', {}, 'march'), ...second]);

@@ -367,3 +367,33 @@ describe('仮勢力の予定への依存', () => {
     expect(report.amplitude_zero.targets[OKE]).not.toHaveProperty('scheduled_dependency');
   });
 });
+
+describe('仮勢力どうしだけの出来事', () => {
+  const withStubs = (stubs: string[], chronicle = FULL): IntegrationResult => {
+    const run = artificial(chronicle);
+    const state = structuredClone(run.state);
+    for (const fid of stubs) state.factions[fid].stub = { replace_with: 'x', schedule: [] };
+    return { ...run, state };
+  };
+
+  it.each<[string, string[], string]>([
+    ['命名の一致（同盟）', ['matsudaira', 'oda'], PEACE],
+    ['命名の一致（病死）', ['saito'], DEATH],
+    ['命名の一致（合戦）', ['oda', 'saito'], MORIBE],
+    ['同等の規則（合戦）', ['imagawa', 'matsudaira'], KAMINOGO],
+  ])('%sは目標にしない', (_name, stubs, id) => {
+    expect(assignTargets(withStubs(stubs), TARGETS)[id])
+      .toMatchObject({ passed: false, incident_ids: [], exact: false, partial_or_better: false });
+  });
+
+  it.each(['imagawa', 'oda', 'matsudaira', 'saito'])('相手が実勢力なら残る（仮勢力 %s だけ）', (stub) => {
+    const expected = passedIds(artificial(FULL)).filter((id) => !(stub === 'saito' && id === DEATH));
+    expect(passedIds(withStubs([stub]))).toStrictEqual(expected);
+  });
+
+  it('同等の規則の撤退は、相手の地域の支配者まで仮勢力なら目標にしない', () => {
+    const run = withStubs([]);
+    const holder = run.seriesStates[18746].regions.mino.controller!;
+    expect(assignTargets(withStubs(['oda', holder]), TARGETS)[MORIBE_END].passed).toBe(false);
+  });
+});

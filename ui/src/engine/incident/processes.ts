@@ -920,7 +920,10 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[]): void {
   };
 
   const approved = new Map<string, string[]>(); // target -> [campaign_id]
-  const key = (i: InvasionIntent) => [-i.priority_score, i.attacker_id, i.target_region, i.origin_region];
+  // 予定の出兵は通常の侵攻より先に (勢力 ID, 予定 ID) 順で兵と兵糧を取る（§11-18）
+  const key = (i: InvasionIntent) => (i.scheduled === undefined
+    ? [1, -i.priority_score, i.attacker_id, i.target_region, i.origin_region]
+    : [0, i.attacker_id, i.scheduled]);
   const ordered = [...intents].sort((a, b) => compareTuple(key(a), key(b)));
   for (const intent of ordered) {
     const fid = intent.attacker_id;

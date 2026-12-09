@@ -5,6 +5,7 @@
 import targetData from '@data/integration/trace_targets.json';
 import type { Incident } from '../incident/index.ts';
 import { compareStr, compareTuple } from '../incident/pycompat.ts';
+import { isStub } from '../incident/state.ts';
 import type { PatternMatch, PatternRegistry } from '../naming/index.ts';
 import { mean } from './pyformat.ts';
 import type { IntegrationResult } from './runner.ts';
@@ -119,6 +120,37 @@ function dependsOnSchedule(ids: string[], byId: Map<string, Incident>): boolean 
   return false;
 }
 
+const FACTION_ROLES = ['attacker', 'defender', 'faction', 'factions', 'overlord', 'actor', 'target_faction'] as const;
+
+/** 出来事の時点の所属。以後の最初の移籍の移籍前、移籍が無ければ最終状態。 */
+function factionAt(run: IntegrationResult, pid: string, incident: Incident): unknown {
+  const moved = run.chronicle.slice(Math.max(run.chronicle.indexOf(incident), 0))
+    .flatMap((i) => i.state_diffs).find((d) => d.path === `persons.${pid}.faction`);
+  return moved ? moved.before : run.state.persons[pid]?.faction;
+}
+
+/** 出来事の当事勢力。役割に相手が出ない撤退と戦死は、対象地域の支配者と原因の合戦で補う。 */
+function partiesOf(run: IntegrationResult, incident: Incident, byId: Map<string, Incident>): unknown[] {
+  const { roles, region_id: regionId } = incident;
+  const parties: unknown[] = FACTION_ROLES.flatMap((k) => roles[k] ?? []);
+  if (incident.kind === 'retreat') {
+    parties.push(run.seriesStates[incident.month_index]?.regions[regionId!]?.controller);
+  }
+  if (incident.kind === 'person_died') {
+    parties.push(factionAt(run, roles.person as string, incident));
+    for (const cause of incident.causal_links.map((id) => byId.get(id))) {
+      if (cause?.kind === 'battle') parties.push(...partiesOf(run, cause, byId));
+    }
+  }
+  return parties.filter((fid) => fid != null);
+}
+
+/** 仮勢力どうしだけで成立する出来事は目標にしない（§11-18）。 */
+function stubOnly(run: IntegrationResult, ids: string[], byId: Map<string, Incident>): boolean {
+  const parties = ids.flatMap((id) => partiesOf(run, byId.get(id)!, byId));
+  return parties.length > 0 && parties.every((fid) => isStub(run.state, fid as string));
+}
+
 /** 同じパターン内の同順位は、その出来事が起きたことに変わりはないので成立とする。 */
 function samePatternTie(run: IntegrationResult, match: PatternMatch): boolean {
   const byId = new Map(run.namingReport!.matches.map((m) => [m.match_id, m]));
@@ -161,7 +193,8 @@ export function assignTargets(run: IntegrationResult, { targets }: TraceTargets)
       && (m.status === 'exact' || m.status === 'partial')
       && (m.resolution_state === 'accepted'
         || (target.tier === 'partial' && m.resolution_state === 'contested' && samePatternTie(run, m)))
-      && !m.candidate_incident_ids.some((id) => used.has(id)));
+      && !m.candidate_incident_ids.some((id) => used.has(id))
+      && !stubOnly(run, m.candidate_incident_ids, byId));
     const entry = out[target.event_id];
     entry.exact = candidates.some((m) => m.status === 'exact');
     entry.partial_or_better = candidates.length > 0;
@@ -180,7 +213,7 @@ export function assignTargets(run: IntegrationResult, { targets }: TraceTargets)
       || i.causal_links.some((link) => out[after!].incident_ids.includes(link));
     const [found] = run.chronicle.filter((i) => !used.has(i.incident_id)
       && (!prior || i.month_index >= prior.month_index) && (!follows || linked(i))
-      && items.some((item) => ruleMatches(item, i))).sort(earliest);
+      && items.some((item) => ruleMatches(item, i)) && !stubOnly(run, [i.incident_id], byId)).sort(earliest);
     if (found) assign(target.event_id, found, [found.incident_id]);
   }
   for (const entry of Object.values(out)) {
