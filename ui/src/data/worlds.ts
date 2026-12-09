@@ -66,6 +66,14 @@ export const initialWorldId = (search: string = typeof location === 'undefined' 
   return id && getWorld(id) ? id : DEFAULT_WORLD_ID;
 };
 
+/** ビューアが世界を引く窓口。本番は既定（worlds.ts の実データ）で、テストは小さな fixture 世界を渡せる。 */
+export interface WorldSource {
+  ids(): string[];
+  get(id: string): WorldDef | undefined;
+  initialId(search?: string): string;
+}
+export const defaultWorldSource: WorldSource = { ids: worldIds, get: getWorld, initialId: initialWorldId };
+
 /** engine の digest が持たない参照事実の日本語を補う（未達の事実 ID を英語のまま出さない）。 */
 export const localizeDeviation = (d: Deviation, factLabels: Record<string, string>): Deviation => {
   const id = d.rank[0] === 1 ? d.rank[3] : null;
