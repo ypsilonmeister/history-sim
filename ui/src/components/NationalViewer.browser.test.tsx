@@ -68,13 +68,24 @@ describe('全国版の表示', () => {
     expect(titles().some((t) => t.includes('越後→北信濃'))).toBe(false);
   });
 
-  it('期間末まで再生して結末が出る（英語 ID が出ない）', async () => {
+  it('「再生」で 1560-05 から自動で進み、第四次川中島のカットインをはさんで 1562-12 に結末が出る（英語 ID が出ない）', async () => {
     mount();
-    await button('最後まで').click();
-    await expect.poll(text).toContain('この世界の結末');
+    await expect.element(button('設定')).toBeInTheDocument();
+    const date = () => host.querySelector('.iv-date')!.textContent ?? '';
+    expect(date()).toContain('開始前');
+    await userEvent.selectOptions(page.getByRole('combobox', { name: '再生速度' }), '速い');
+    await button('再生').click();
+    // 途中経過: 開始月から月が進む
+    await expect.poll(date, { timeout: 20_000, interval: 50 }).toBe('1560-05');
+    // 第四次川中島のカットインで止まり、時間が経つと自動で閉じて先へ進む
+    await expect.poll(() => host.querySelector('.iv-cutin')?.textContent ?? '', { timeout: 40_000, interval: 50 }).toContain('川中島');
+    await expect.poll(() => host.querySelector('.iv-cutin'), { timeout: 10_000, interval: 50 }).toBeNull();
+    expect(host.textContent).not.toContain('この世界の結末');
+    // 最後まで飛ばさずに、期間末で結末が開く
+    await expect.poll(text, { timeout: 55_000, interval: 200 }).toContain('この世界の結末');
+    expect(date()).toBe('1562-12');
     expect(text()).not.toMatch(/uesugi_|hojo|takeda_|fac_ind_|\[object|undefined/);
-    expect(host.querySelector('.iv-date')!.textContent).toBe('1562-12');
-  });
+  }, 90_000);
 
   it('能力値の手入れで差分が出る', async () => {
     mount();
