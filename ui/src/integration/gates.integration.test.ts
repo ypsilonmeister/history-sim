@@ -59,5 +59,5 @@ describe('4軸ゲートの合否（gates CLI の既定値）', () => {
     }, { extra_patterns: data('national/patterns.json'), extra_eval_cases: data('national/naming_eval_cases.json') });
     expect(gateFailures(report)).toEqual([]);
     console.info(`memo: hits=${memoStats.hits} misses=${memoStats.misses}`);
-  });
+  }, 600000); // 期間を1567年12月まで伸ばしたので長い（Issue #59）
 });

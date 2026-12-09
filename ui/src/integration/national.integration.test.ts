@@ -65,12 +65,14 @@ describe('上杉の予定と武田の西進', () => {
   // Issue #46 の受け入れ条件。軍（侵攻）と浸透の両方を、全振幅・全シードで見る
   const WEST = ['mikawa', 'owari', 'mino'];
   const AWAY = [...WEST, 'suruga'];
+  // 受け入れた期間は 1562年12月まで。実行期間は 1567年12月まで延ばしたので、範囲を限って見る（延長分は観測値 §4）
+  const ACCEPTED_END = 1562 * 12 + 12;
   const FIRST_MARCH = Math.min(...SCHEDULE.filter((e) => e.action === 'invade').map((e) => e.month_index));
-  const westward = ({ chronicle, state }: (typeof runs)[number]['result']) => ({
-    moves: chronicle.filter((i) => AWAY.includes(i.region_id!)
+  const westward = ({ chronicle, seriesStates }: (typeof runs)[number]['result']) => ({
+    moves: chronicle.filter((i) => i.month_index <= ACCEPTED_END && AWAY.includes(i.region_id!)
       && ((i.kind === 'invasion_launched' && i.roles.attacker === 'takeda')
         || (i.kind === 'infiltration_started' && i.roles.actor === 'takeda'))),
-    held: WEST.filter((r) => state.regions[r].controller === 'takeda'),
+    held: WEST.filter((r) => seriesStates[ACCEPTED_END].regions[r].controller === 'takeda'),
   });
   const control = (amplitude: number) => SEEDS.map((worldSeed) => {
     const w = structuredClone(world);
@@ -78,7 +80,7 @@ describe('上杉の予定と武田の西進', () => {
     return westward(runWithNaming(w as State, { worldSeed, amplitude, enableNaming: false }));
   });
 
-  it('振幅0では西と南へ軍も浸透も出さない。振幅>0でも西の支配は残らず、動くのは最初の出兵まで', () => {
+  it('〜1562年12月: 振幅0では西と南へ軍も浸透も出さない。振幅>0でも西の支配は残らず、動くのは最初の出兵まで', () => {
     for (const { amplitude, result } of runs) {
       const { moves, held } = westward(result);
       expect(held).toEqual([]);
@@ -88,7 +90,7 @@ describe('上杉の予定と武田の西進', () => {
   });
 
   // 2026-12-09 の裁定で受け入れた実測値（Issue #46）。超えたら原因を調べる
-  it('西と南へ侵攻する run は、受け入れた数を超えない', () => {
+  it('〜1562年12月: 西と南へ侵攻する run は、受け入れた数を超えない', () => {
     for (const [amplitude, accepted] of [[0, 0], [10, 4], [20, 6], [40, 7]]) {
       const invaded = runs.filter((r) => r.amplitude === amplitude
         && westward(r.result).moves.some((i) => i.kind === 'invasion_launched'));
@@ -97,7 +99,9 @@ describe('上杉の予定と武田の西進', () => {
   });
 
   it('対照: 上杉の予定を空にすると、武田は西の地域を取る（牽制は予定の出兵に依る）', () => {
-    for (const { held } of control(0)) expect(held).toEqual(['mino']);
+    // 抑えの無い世界での拡大の到達範囲は、人物追加の時機で変わりうる観察量。
+    // コーディネーター裁定（2026-12-09）: https://github.com/ypsilonmeister/history-sim/issues/67#issuecomment-7553643672
+    for (const { held } of control(0)) expect(held).toEqual(['owari', 'mino']);
     for (const amplitude of [10, 20, 40]) {
       const results = control(amplitude);
       expect(results.filter((r) => r.held.length > 0).length).toBeGreaterThan(SEEDS.length / 2);

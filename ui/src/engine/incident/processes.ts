@@ -537,17 +537,17 @@ function mortalityLimit(ctx: Context, pid: string): number {
 }
 
 /**
- * 生年のある生存者の積算を進め、限度に達した人物を病死させる。積算そのものは出来事にしない。
+ * 生存者の積算を進め、限度に達した人物を病死させる。積算そのものは出来事にしない。
+ * 生年が無い人物は、年齢によらず増分が一定の frail だけ積算する（e4-0.10）。それ以外は積算しない。
  * read: persons / write: persons.{mortality_load,mortality_limit,alive,died_month,death_incident_id}
  */
 export function advanceMortality(ctx: Context): void {
   for (const pid of sortedKeys(ctx.state.persons)) {
     const p = ctx.state.persons[pid];
     const born = p.birth_month ?? null;
-    if (!p.alive || born === null) continue;
-    const age = ctx.month_index - born;
-    const load = safeInt((p.mortality_load ?? 0)
-      + MORTALITY_INCREMENTS[p.health ?? 'normal'][age < 480 ? 0 : age < 720 ? 1 : 2]);
+    if (!p.alive || (born === null && p.health !== 'frail')) continue;
+    const band = born === null ? 0 : ctx.month_index - born < 480 ? 0 : ctx.month_index - born < 720 ? 1 : 2;
+    const load = safeInt((p.mortality_load ?? 0) + MORTALITY_INCREMENTS[p.health ?? 'normal'][band]);
     const limit = mortalityLimit(ctx, pid);
     ctx.set(null, 'persons', pid, 'mortality_load', load);
     if (load >= limit) killPerson(ctx, pid, null, 'illness');

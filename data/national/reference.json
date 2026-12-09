@@ -336,6 +336,21 @@
       "scored_in_fitting": false,
       "verified": true,
       "source_note": "Wikipedia。仮勢力の項目は採点しない（§11-18）"
+    },
+    {
+      "id": "tatsuoki_survives_inabayama",
+      "window": [
+        18816,
+        18816
+      ],
+      "check_type": "person_alive",
+      "params": {
+        "person": "saito-tatsuoki",
+        "alive": true
+      },
+      "scored_in_fitting": false,
+      "verified": true,
+      "source_note": "稲葉山落城後の龍興は長島へ退散した（岐阜市公式・『信長公記』）。1567年12月末の生存を観測する。目標 evt-1567-inabayama が成立した run のうちの割合は docs/SAITO_59.md。原史料の直接照合は未実施"
     }
   ],
   "final_state": {

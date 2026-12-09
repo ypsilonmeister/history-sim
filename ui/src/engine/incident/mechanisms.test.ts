@@ -448,7 +448,7 @@ describe('自然死', () => {
     return state;
   };
 
-  it('frail は24か月目に病死して継承が起き、生年の無い人物には積算が付かない', () => {
+  it('生年のある frail は24か月目に病死して継承が起きる', () => {
     const engine = play(aging(360, 'frail'), 24, []);
     const [death] = ofKind(engine, 'person_died');
     expect(death).toMatchObject({ month_index: START + 23, roles: { person: 'head_a' }, outcome: { reason: 'illness' } });
@@ -458,6 +458,24 @@ describe('自然死', () => {
     expect(engine.state.persons.head_b).not.toHaveProperty('mortality_load');
     expect(engine.rngCounters).toStrictEqual({});
     expect(incidentTitle(death, engine.state)).toBe('head_aの病死');
+  });
+
+  it('生年の無い frail も積算して24か月目に病死し、継承が起きる', () => {
+    const state = aging(360, 'frail');
+    delete state.persons.head_a.birth_month;
+    const engine = play(state, 24, []);
+    const [death] = ofKind(engine, 'person_died');
+    expect(death).toMatchObject({ month_index: START + 23, roles: { person: 'head_a' }, outcome: { reason: 'illness' } });
+    expect(engine.state.factions.a.head).toBe('heir_a');
+    expect(engine.state.persons.head_a.mortality_load).toBe(24 * 420);
+  });
+
+  it.each(['robust', 'normal', undefined] as const)('生年の無い %s は積算しない', (health) => {
+    const state = aging(360, health);
+    delete state.persons.head_a.birth_month;
+    const engine = play(state, 36, []);
+    expect(engine.state.persons.head_a).not.toHaveProperty('mortality_load');
+    expect(ofKind(engine, 'person_died')).toStrictEqual([]);
   });
 
   it('normal の若い人物は期間内に死なない', () => {
