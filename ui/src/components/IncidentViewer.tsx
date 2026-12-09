@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { factionFullLabel, factionLabel, factionStatusLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
-import { getWorld, initialWorldId, worldIds, worlds, type WorldDef } from '../data/worlds.ts';
+import type { WorldDef, WorldSource } from '../data/worlds.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
 import { describeInterventions, makeIncidentSpecimen, type IncidentSettings, type IncidentSpecimen } from '../state/specimens.ts';
 import { useIncidentSimulation } from '../state/useIncidentSimulation.ts';
@@ -28,19 +28,19 @@ type Panel =
  * 世界の切り替えは、中身を作り直して行う（selection・focus・view・panel・手入れなどを
  * 持ち越さない）。別の世界の標本を復元するときは、その条件を持って作り直す。
  */
-export function IncidentViewer() {
+export function IncidentViewer({ worlds }: { worlds: WorldSource }) {
   const [current, setCurrent] = useState<{
     id: string; seq: number; start?: { settings: IncidentSettings; notice: string };
-  }>(() => ({ id: initialWorldId(), seq: 0 }));
-  const def = getWorld(current.id)!;
+  }>(() => ({ id: worlds.initialId(), seq: 0 }));
+  const def = worlds.get(current.id)!;
   return (
-    <IncidentWorldView key={`${current.id}-${current.seq}`} def={def} start={current.start}
+    <IncidentWorldView worlds={worlds} key={`${current.id}-${current.seq}`} def={def} start={current.start}
       onWorld={(id, start) => setCurrent((c) => ({ id, seq: c.seq + 1, start }))} />
   );
 }
 
-function IncidentWorldView({ def, start, onWorld }: {
-  def: WorldDef; start?: { settings: IncidentSettings; notice: string };
+function IncidentWorldView({ worlds, def, start, onWorld }: {
+  worlds: WorldSource; def: WorldDef; start?: { settings: IncidentSettings; notice: string };
   onWorld: (id: string, start?: { settings: IncidentSettings; notice: string }) => void;
 }) {
   const sim = useIncidentSimulation(def, start);
@@ -157,9 +157,9 @@ function IncidentWorldView({ def, start, onWorld }: {
             const data = new FormData(e.currentTarget);
             const next = { ...settings, worldSeed: Number(data.get('seed')), amplitude: Number(data.get('amplitude')) };
             const world = String(data.get('world'));
-            if (world !== def.id && getWorld(world)) {
+            if (world !== def.id && worlds.get(world)) {
               // 手入れは世界の人物・地域に結びつくので、別の世界へは持ち込まない
-              onWorld(world, { settings: { ...next, interventions: [] }, notice: `${getWorld(world)!.label}に切り替えました` });
+              onWorld(world, { settings: { ...next, interventions: [] }, notice: `${worlds.get(world)!.label}に切り替えました` });
               return;
             }
             sim.restart(next, '世界の設定を変えて最初から実行しました');
@@ -168,7 +168,7 @@ function IncidentWorldView({ def, start, onWorld }: {
             <label>seed <input name="seed" type="number" min={0} step={1} required defaultValue={settings.worldSeed} /></label>
             <label>世界
               <select name="world" defaultValue={def.id}>
-                {worldIds().map((id) => <option key={id} value={id}>{worlds()[id].label}</option>)}
+                {worlds.ids().map((id) => <option key={id} value={id}>{worlds.get(id)!.label}</option>)}
               </select>
             </label>
             <label>振幅 <input name="amplitude" type="number" min={0} max={500} step={1} required defaultValue={settings.amplitude} /></label>
@@ -194,7 +194,7 @@ function IncidentWorldView({ def, start, onWorld }: {
             if (worldId === def.id) {
               sim.restart(settings, notice);
               setPanel(null);
-            } else if (getWorld(worldId)) {
+            } else if (worlds.get(worldId)) {
               onWorld(worldId, { settings, notice });
             } else {
               setPanel(null);

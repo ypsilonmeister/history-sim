@@ -60,6 +60,17 @@ export function cutInsFor({ chronicle, namingReport, state }: CutInSource, month
   return cards;
 }
 
+/** 年代記が出来事ごとに添える命名: その出来事が主役の照合と、構成の一部として含まれる成立済みの照合。 */
+export function namingOfIncident(run: Pick<IntegrationResult, 'namingReport'>, incident: Incident) {
+  const shown = (run.namingReport?.matches ?? [])
+    .filter((m) => ['accepted', 'contested', 'deferred'].includes(m.resolution_state));
+  return {
+    matches: shown.filter((m) => m.primary_incident_id === incident.incident_id),
+    partOf: shown.filter((m) => m.resolution_state === 'accepted'
+      && m.primary_incident_id !== incident.incident_id && m.candidate_incident_ids.includes(incident.incident_id)),
+  };
+}
+
 export const personFactionLabel = (faction: string | null, state: Pick<State, 'persons' | 'factions'>) =>
   (faction ? factionLabel(faction, state) : '無所属');
 

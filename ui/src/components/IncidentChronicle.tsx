@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { namingOfIncident } from '../adapter/incidentView.ts';
 import type { Incident } from '../engine/incident/index.ts';
 import { isMajorKind, type HighlightMark } from '../engine/integration/compare.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
@@ -49,11 +50,6 @@ export function IncidentChronicle({ run, registry, viewMonth, marks }: {
 }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('すべて');
   const list = useRef<HTMLOListElement>(null);
-  const shown = (run.namingReport?.matches ?? [])
-    .filter((m) => ['accepted', 'contested', 'deferred'].includes(m.resolution_state));
-  const matchesOf = (i: Incident) => shown.filter((m) => m.primary_incident_id === i.incident_id);
-  const partOf = (i: Incident) => shown.filter((m) => m.resolution_state === 'accepted'
-    && m.primary_incident_id !== i.incident_id && m.candidate_incident_ids.includes(i.incident_id));
   const named = (i: Incident) => !!run.namingReport?.incident_annotations[i.incident_id];
   const entries = run.chronicle.filter((i) => i.month_index <= viewMonth && (
     filter === 'すべて' || (filter === '大事件と命名' ? isMajorKind(i.kind) || named(i) : marks.has(i.incident_id))));
@@ -75,7 +71,7 @@ export function IncidentChronicle({ run, registry, viewMonth, marks }: {
         {!entries.length && <li className="note">まだ出来事はありません</li>}
         {entries.map((i) => {
           const mark = marks.get(i.incident_id);
-          const matches = matchesOf(i);
+          const { matches, partOf } = namingOfIncident(run, i);
           return (
             <li key={i.incident_id} data-kind={i.kind} data-mark={mark}>
               <p>
@@ -88,7 +84,7 @@ export function IncidentChronicle({ run, registry, viewMonth, marks }: {
                   : incidentTitle(i, run.state)}</span>
               </p>
               {matches.map((m) => <Naming key={m.match_id} match={m} run={run} registry={registry} />)}
-              {partOf(i).map((m) => <p key={m.match_id} className="note">└ {m.display_name} の一部</p>)}
+              {partOf.map((m) => <p key={m.match_id} className="note">└ {m.display_name} の一部</p>)}
             </li>
           );
         })}

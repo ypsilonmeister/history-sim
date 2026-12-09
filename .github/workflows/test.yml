@@ -62,7 +62,6 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm run test:integration
         env:
           GATES_OUT: ${{ runner.temp }}/gates
