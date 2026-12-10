@@ -102,7 +102,7 @@ function campaignArrows(state: State, monthEvents: Incident[]): Arrow[] {
   return [...active, ...moved];
 }
 
-const sitePoint = (geo: GeoSet, id: string): Point => geo.sites[id].display;
+const sitePoint = (geo: GeoSet, id: string): Point => geo.sites[id].marker ?? geo.sites[id].display;
 
 const arrowKey = (a: Arrow) => [a.attacker, a.origin, a.target, a.back].join('|');
 
@@ -196,7 +196,7 @@ export function IncidentMap(p: IncidentMapProps) {
         <marker id={`${uid}-sub`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto">
           <path d="M0 0L10 5L0 10" fill="none" stroke="#3b3128" strokeWidth="2" />
         </marker>
-        <clipPath id={`${uid}-land`}><path d={geo.land} /></clipPath>
+        <clipPath id={`${uid}-land`}><path d={geo.land} clipRule="evenodd" /></clipPath>
       </defs>
       <g className="camera" style={{ transform: `translate(${MAP_W / 2 - cx * k}px, ${MAP_H / 2 - cy * k}px) scale(${k})` }}>
         <MapTerrain clipId={`${uid}-land`} geo={geo} />
@@ -207,7 +207,7 @@ export function IncidentMap(p: IncidentMapProps) {
               if (!geo.shapes[id] || !r.controller) return null;
               const meta = factionMeta(r.controller, state);
               return (
-                <path key={id} d={geo.shapes[id]} fill={meta.main} fillOpacity="0.34"
+                <path key={id} d={geo.shapes[id]} fillRule="evenodd" fill={meta.main} fillOpacity="0.34"
                   opacity={dim(ghost.regions[id]?.controller === r.controller)} />
               );
             })}
@@ -216,9 +216,11 @@ export function IncidentMap(p: IncidentMapProps) {
 
         {ghostOpacity > 0 && (
           <g opacity={ghostOpacity} aria-hidden="true" className="ghost-layer">
-            {Object.entries(state.regions)
-              .filter(([id, r]) => geo.shapes[id] && ghost.regions[id]?.controller !== r.controller)
-              .map(([id]) => <path key={id} className="ghost-area" d={geo.shapes[id]} fill={`url(#${uid}-ghost)`} />)}
+            <g clipPath={geo.terrainPaths ? `url(#${uid}-land)` : undefined}>
+              {Object.entries(state.regions)
+                .filter(([id, r]) => geo.shapes[id] && ghost.regions[id]?.controller !== r.controller)
+                .map(([id]) => <path key={id} className="ghost-area" d={geo.shapes[id]} fillRule="evenodd" fill={`url(#${uid}-ghost)`} />)}
+            </g>
             {ghostArrows.map((a, i, all) => (
               <path key={a.key} className="march ghost-march" d={arrowShape(geo, a, i, all).d} markerEnd={`url(#${uid}-march)`} />
             ))}
@@ -251,15 +253,28 @@ export function IncidentMap(p: IncidentMapProps) {
         <MapPlaces geo={geo} />
 
         {layers.castles && Object.entries(state.regions).map(([id, r]) => {
-          const [x, y] = sitePoint(geo, id);
+          const site = geo.sites[id];
+          const [x, y] = site.display;
+          const [dx, dy] = site.marker ? [site.marker[0] - x, site.marker[1] - y] : [0, 0];
+          const select = () => p.onSelect?.({ kind: 'region', id });
+          const displaced = dx !== 0 || dy !== 0;
           const progress = Math.min(r.occupation_months, months);
           const was = ghost.regions[id]?.controller;
           const differs = was !== r.controller;
           return (
             <g key={id} transform={`translate(${x} ${y})`} data-region={id} className="castle" opacity={dim(!differs)}>
-              {changedRegions.includes(id) && <circle className="iv-changed" r="34" />}
-              {p.selection?.kind === 'region' && p.selection.id === id && <circle className="select-ring" r="22" />}
-              <Castle site={geo.sites[id]} />
+              {displaced && <line className="site-leader" x1={dx} y1={dy} x2="0" y2="0" />}
+              <g transform={site.marker ? `translate(${dx} ${dy})` : undefined}>
+                {changedRegions.includes(id) && <circle className="iv-changed" r="34" />}
+                {p.selection?.kind === 'region' && p.selection.id === id && <circle className="select-ring" r="22" />}
+                {displaced ? (
+                  <>
+                    <circle className="keep" r="3" />
+                    {p.onSelect && <circle className="hit" r="5" onClick={() => !moved() && select()} />}
+                  </>
+                ) : <Castle site={site} />}
+              </g>
+              {displaced && <Castle site={site} />}
               {r.controller && <g transform="translate(14 0)"><Flag faction={r.controller} state={state} /></g>}
               {differs && was && ghostOpacity > 0 && (
                 <g transform="translate(-32 -2)" opacity={ghostOpacity} data-ghost={id}>
@@ -283,14 +298,14 @@ export function IncidentMap(p: IncidentMapProps) {
               )}
               {p.onSelect && (
                 <rect className="hit" x="-24" y="-22" width="48" height="60"
-                  {...button(`${regionLabel(id)}の詳細`, () => p.onSelect!({ kind: 'region', id }))} />
+                  {...button(`${regionLabel(id)}の詳細`, select)} />
               )}
             </g>
           );
         })}
 
         {infiltrations.map((i, n) => {
-          const [x, y] = sitePoint(geo, i.target_region);
+          const [x, y] = geo.sites[i.target_region].display;
           const rank = infiltrations.slice(0, n).filter((o) => o.target_region === i.target_region).length;
           return (
             <g key={`${i.actor}-${i.target_region}-${n}`} className="chip infiltration" transform={`translate(${x} ${y + 84 + rank * 22})`}>

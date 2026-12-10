@@ -12,6 +12,7 @@ export function MapOverlayControls(p: {
   ghostName: string; layerKeys: LayerKey[]; legendFactions: { id: string; name: string }[];
   /** 凡例の注記（世界の地図ごと） */
   note?: string;
+  attribution?: { name: string; url: string }[];
 }) {
   const names: Record<LayerKey, string> = {
     territory: '勢力圏', ghost: `${p.ghostName}ゴースト`, roads: '街道・部隊', castles: '城・関係線', persons: '人物',
@@ -42,7 +43,10 @@ export function MapOverlayControls(p: {
       <div className="legend">
         {p.legendFactions.map((f) => <span key={f.id}><Crest faction={f.id} size={14} label={f.name} />{f.name}</span>)}
         <span className="legend-ghost">{p.ghostName}</span>
-        <small>{p.note ?? '戦略地図として密集域の間隔を調整'}</small>
+        <small>
+          {p.note ?? '戦略地図として密集域の間隔を調整'}
+          {p.attribution?.map(({ name, url }) => <span key={name}> · <a href={url}>{name}</a></span>)}
+        </small>
       </div>
     </>
   );

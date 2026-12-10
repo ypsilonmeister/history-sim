@@ -115,7 +115,7 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
           onRelation={(between) => open({ kind: 'faction', id: between[0] })} />
         <MapOverlayControls view={view} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
           onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
-          note={def.geo.note} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
+          note={def.geo.note} attribution={def.geo.attribution} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
         {sim.cutIn && <IncidentCutIn key={sim.cutIn.key} card={sim.cutIn} state={run.state} onDone={sim.dismissCutIn} />}
       </main>
 
