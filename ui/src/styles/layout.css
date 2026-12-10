@@ -117,3 +117,9 @@ dialog.modal { background: var(--lacquer); color: var(--text); border: 2px solid
   .hud { gap: 8px; }
   .hud-seed { display: none; }
 }
+
+.terrain-rivers .river { stroke-width: 2.4; }
+.terrain-paths .hills { opacity: 0.24; }
+.terrain-paths .ridge { stroke-width: 1.3; opacity: 0.46; }
+.site-leader { stroke: #675440; stroke-width: 1; pointer-events: none; }
+.legend a { pointer-events: auto; }

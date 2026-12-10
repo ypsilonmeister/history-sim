@@ -1,0 +1,148 @@
+{
+  "sources": {
+    "land": {
+      "dataset": "Natural Earth 1:10m Land",
+      "version": "5.1.1",
+      "url": "https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_land.zip",
+      "sha256": "e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc",
+      "license": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "rivers": {
+      "dataset": "OpenStreetMap via Geofabrik Japan",
+      "snapshot": "2014-01-01",
+      "url": "https://download.geofabrik.de/asia/japan/japan-140101.osm.pbf",
+      "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "sha256": "faf9bac693a47b8980729ad882f17db4b7313bf2dc74d8ad49e2e2552dd60c03"
+    },
+    "elevation": {
+      "dataset": "NASA JPL SRTMGL1",
+      "product": "1 arc-second, Earthdata product SRTMGL1.003",
+      "doi": "10.5067/MEaSUREs/SRTM/SRTMGL1.003",
+      "mirror": "https://step.esa.int/auxdata/dem/SRTMGL1/",
+      "official": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/",
+      "terms": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
+      "noGranule": [
+        "N34E140",
+        "N37E135"
+      ],
+      "granules": [
+        {
+          "id": "N34E135",
+          "archive": "N34E135.SRTMGL1.hgt.zip",
+          "sha256": "7348730eab096029cc1ec2c7940f6a3137148812c521d3137c1e6dc144165b0d"
+        },
+        {
+          "id": "N34E136",
+          "archive": "N34E136.SRTMGL1.hgt.zip",
+          "sha256": "be51a98d12a458e7a7e3f6bfc8aa7eb5357ea22c04a28bc959bee3583f7a9e21"
+        },
+        {
+          "id": "N34E137",
+          "archive": "N34E137.SRTMGL1.hgt.zip",
+          "sha256": "350b78664e90371fb5cd05660f0ace71cc85bc86b428c4eeb2c49bf87ddfb3a8"
+        },
+        {
+          "id": "N34E138",
+          "archive": "N34E138.SRTMGL1.hgt.zip",
+          "sha256": "f43a10727ad81adbf8f7a5b83cf1dc60779d0e6a26c023dc2098f5bca5e2e4f3"
+        },
+        {
+          "id": "N34E139",
+          "archive": "N34E139.SRTMGL1.hgt.zip",
+          "sha256": "f3490e6e9ff7db4fa7590df4f4f495408385123b0b86c95e963c253d5ebd4390"
+        },
+        {
+          "id": "N35E135",
+          "archive": "N35E135.SRTMGL1.hgt.zip",
+          "sha256": "314c7acbf3e87688b891e3f71416bc13ca3f4e4c1d828755d78bb08f0774b34b"
+        },
+        {
+          "id": "N35E136",
+          "archive": "N35E136.SRTMGL1.hgt.zip",
+          "sha256": "759e46a60eba62e87dc88010aa06d820171aec6a9a7b6bc27667c95ea5ec41c9"
+        },
+        {
+          "id": "N35E137",
+          "archive": "N35E137.SRTMGL1.hgt.zip",
+          "sha256": "193d36a76249a841501a45613e966443725e313b11c117da93fcd88fc099e96c"
+        },
+        {
+          "id": "N35E138",
+          "archive": "N35E138.SRTMGL1.hgt.zip",
+          "sha256": "1cabf1b84acabd4ec1cff5f942dc977ae7d2135ef6a19898a21e8ad08123e8e2"
+        },
+        {
+          "id": "N35E139",
+          "archive": "N35E139.SRTMGL1.hgt.zip",
+          "sha256": "0eb7ee13f153392d4c5bb2d7b288d5b82a00e022d5c58dea77544c889134e077"
+        },
+        {
+          "id": "N35E140",
+          "archive": "N35E140.SRTMGL1.hgt.zip",
+          "sha256": "1f4a22f715b254cfd4d71a66ce963eadeb94de30b3d3d83015cb668d11814277"
+        },
+        {
+          "id": "N36E135",
+          "archive": "N36E135.SRTMGL1.hgt.zip",
+          "sha256": "f2afc8538baf212a39d42bc579bccf07cb333ba10ff18b40303637935cbe3555"
+        },
+        {
+          "id": "N36E136",
+          "archive": "N36E136.SRTMGL1.hgt.zip",
+          "sha256": "d8f6517275c660cab25833736c307d1e8cc6470560ee30a0b81337bb7a8f9d30"
+        },
+        {
+          "id": "N36E137",
+          "archive": "N36E137.SRTMGL1.hgt.zip",
+          "sha256": "b851d89273dd6f26442a8ba3b9ee9675939493abbb36de853824cf56d2bec6c9"
+        },
+        {
+          "id": "N36E138",
+          "archive": "N36E138.SRTMGL1.hgt.zip",
+          "sha256": "c1df421be83ebcbe766460e25e36791e0b340b813ac9aadb6948f316de0b835c"
+        },
+        {
+          "id": "N36E139",
+          "archive": "N36E139.SRTMGL1.hgt.zip",
+          "sha256": "d775e0170d6b3c02a683a110333088e1d4ab1591706c51e2c67446dc7f55ad3a"
+        },
+        {
+          "id": "N36E140",
+          "archive": "N36E140.SRTMGL1.hgt.zip",
+          "sha256": "11bf194f9070359c677a99b80747ab485541e8065ac911feb089a1d04c83ed1c"
+        },
+        {
+          "id": "N37E136",
+          "archive": "N37E136.SRTMGL1.hgt.zip",
+          "sha256": "6fa979b95c4a228cf09a000dbcff9c70e4c71bbf4d81022786691ac51eda9621"
+        },
+        {
+          "id": "N37E137",
+          "archive": "N37E137.SRTMGL1.hgt.zip",
+          "sha256": "9ecac625b896c0581b48d855cac957ee6637ab64ec19193d857f927aa5b65f39"
+        },
+        {
+          "id": "N37E138",
+          "archive": "N37E138.SRTMGL1.hgt.zip",
+          "sha256": "2b458a5af9043c51622fcdb1d17439c0f4ed08d68b17ee3d11e74a82f4379e7b"
+        },
+        {
+          "id": "N37E139",
+          "archive": "N37E139.SRTMGL1.hgt.zip",
+          "sha256": "2a9820bd4663bb7ed242786509ec748a5e66ab6db32a1b730eb179a8e8a9a908"
+        },
+        {
+          "id": "N37E140",
+          "archive": "N37E140.SRTMGL1.hgt.zip",
+          "sha256": "6628d23d816dedf6716ae29fd69cbac7ddf2d3c42f98c842b1a9e4cbb1bdc403"
+        }
+      ]
+    }
+  },
+  "inputs": {
+    "elevation.npz": "56fcb839ddcb7940646784269da01f696d9666079d7a4bbe09d8552ae89d4bdd",
+    "land.json": "7f51a046970bd7e732f6ea975c5fdd4b92eff167a499e2e5100a7aa38da82c6b",
+    "rivers.json": "e3e5fd28bca1fe0516b6564f37c374c52465e23c9a1311adc35a1d3a92467133"
+  },
+  "mouthCorrections": {}
+}
