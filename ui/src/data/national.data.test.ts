@@ -193,6 +193,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(world.factions.kuki).toMatchObject({ head: 'kuki-joryu', heirs: [], heir_status: 'unknown' });
     expect(world.lineage.memberships).toEqual(expect.arrayContaining([
       { person: 'kitabatake-tomofusa', house: 'kitabatake-house', kind: 'birth', from: null, to: null },
+      { person: 'kozukuri-tomomasa', house: 'kozukuri-house', kind: 'adoption', from: null, to: null },
       { person: 'nagano-tomofuji', house: 'nagano-ise-house', kind: 'adoption', from: null, to: null },
       { person: 'wakebe-mitsuyoshi', house: 'wakebe-house', kind: 'adoption', from: null, to: null },
     ]));

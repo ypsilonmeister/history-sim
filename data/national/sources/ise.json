@@ -437,6 +437,10 @@
       "in_world": true,
       "life_history": {
         "death_year": 1576,
+        "death_source_ids": [
+          "S33"
+        ],
+        "death_confidence": "possible",
         "birth_year": 1528,
         "birth_source_ids": [
           "S33"
@@ -862,6 +866,10 @@
       "in_world": true,
       "life_history": {
         "death_year": 1600,
+        "death_source_ids": [
+          "S14"
+        ],
+        "death_confidence": "possible",
         "birth_year": 1542,
         "birth_source_ids": [
           "S14"

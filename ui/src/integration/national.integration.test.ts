@@ -49,11 +49,12 @@ describe('全国版の通期実行', () => {
     ({ amplitude, result: runWithNaming(world as State, { worldSeed, amplitude, enableNaming: false }) })));
   const zero = runs.filter((r) => r.amplitude === 0).map((r) => r.result);
 
-  it('北畠の中核と当主が振幅0の通期で存続し、1562年の生前継承を観測する', () => {
+  it('北畠・九鬼の中核と北畠の当主が振幅0の通期で存続し、1562年の生前継承を観測する', () => {
     const target = referenceData.historical_series.find((item) => item.id === 'kitabatake_tomofusa_heads_house_in_1562')!;
     const observations = zero.map(({ seriesStates, chronicle, timeline }, seed) => {
       for (const [month, state] of Object.entries(seriesStates)) {
         expect(state.regions.ise_south.controller, `seed ${seed}, month ${month}`).toBe('kitabatake');
+        expect(state.regions.shima_tashiro.controller, `seed ${seed}, month ${month}`).toBe('kuki');
         expect(state.factions.kitabatake?.head, `seed ${seed}, month ${month}`).toBeTruthy();
       }
       const transfer = chronicle.find((incident) => {
