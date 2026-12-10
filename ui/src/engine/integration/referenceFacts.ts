@@ -82,6 +82,10 @@ export function checkReferenceFacts(chronicle: Incident[], reference: Reference)
     } else if (kind === 'succession_after_death') {
       hits = chronicle.filter((i) => i.kind === 'succession' && i.roles.faction === params.faction
         && i.roles.successor === params.successor && fromBase(i));
+    } else if (kind === 'authority_transfer_after_death') {
+      hits = chronicle.filter((i) => i.kind === 'authority_transferred'
+        && i.roles.faction === params.faction && i.roles.predecessor === params.predecessor
+        && i.roles.successor === params.successor && fromBase(i));
     } else throw new Error(`unknown reference fact check_type: ${kind}`);
     found[fact.id] = hits;
     result[fact.id] = hits.length > 0;

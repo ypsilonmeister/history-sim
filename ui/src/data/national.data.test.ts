@@ -6,6 +6,7 @@ import baseTargets from '@data/integration/trace_targets.json';
 import evalExtra from '@data/national/naming_eval_cases.json';
 import patternExtra from '@data/national/patterns.json';
 import referenceData from '@data/national/reference.json';
+import imagawa from '@data/national/sources/imagawa.json';
 import hojo from '@data/national/sources/hojo.json';
 import saito from '@data/national/sources/saito.json';
 import takeda from '@data/national/sources/takeda.json';
@@ -23,9 +24,9 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。仮勢力の分は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, saito] as any[];
+const REVIEWED = [takeda, saito, imagawa] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const NEW_FACTIONS = ['takeda', 'uesugi', 'hojo'];
 const STATS = ['ambition', 'intellect', 'leadership', 'loyalty', 'politics', 'valor'];
@@ -55,11 +56,16 @@ describe('全国版のデータ整合', () => {
     for (const id of ids) expect(Object.keys(world.persons)).toContain(id);
   });
 
-  it('既存の4勢力・人物・4地域は縦切りと同じで、差は追加の隣接と関係だけ', () => {
+  it('既存の4勢力・人物・4地域は縦切りと同じで、裁定2と追加の隣接・関係を反映する', () => {
     for (const section of ['factions', 'persons'] as const) {
       for (const [id, value] of Object.entries<any>(base[section])) {
         // 義龍の生年は食い違う出典（1527／1529）のどちらも選ばず外した（Issue #59、§11-22）
-        const expected = id === 'saito-yoshitatsu' ? (({ birth_month: _b, ...rest }) => rest)(value) : value;
+        let expected = id === 'saito-yoshitatsu' ? (({ birth_month: _b, ...rest }) => rest)(value) : value;
+        if (id === 'imagawa') expected = {
+          ...value, head: 'imagawa-ujizane', de_facto_leader: 'imagawa-yoshimoto', heirs: [], heir_status: 'partial',
+        };
+        if (id === 'imagawa-yoshimoto') expected = { ...value, role: 'de_facto_leader' };
+        if (id === 'imagawa-ujizane') expected = { ...value, role: 'head' };
         expect(world[section][id], id).toEqual(expected);
       }
     }
@@ -140,9 +146,20 @@ describe('全国版のデータ整合', () => {
   it('参照データと目標は縦切りの項目をすべて含む', () => {
     const reference = referenceData as any;
     const original = baseReference as any;
-    for (const key of ['reference_facts', 'historical_series']) {
-      expect(reference[key]).toEqual(expect.arrayContaining(original[key]));
-    }
+    const authorityFact = {
+      id: 'ujizane_received_imagawa_authority',
+      check_type: 'authority_transfer_after_death',
+      ref: 'yoshimoto_died_in_owari_battle',
+      params: { faction: 'imagawa', predecessor: 'imagawa-yoshimoto', successor: 'imagawa-ujizane' },
+    };
+    const oldId = 'ujizane_succeeded_imagawa';
+    expect(original.reference_facts.filter((f: { id: string }) => f.id === oldId)).toHaveLength(1);
+    expect(reference.reference_facts.filter((f: { id: string }) => f.id === oldId)).toEqual([]);
+    expect(reference.reference_facts.filter((f: { id: string }) => f.id === authorityFact.id)).toEqual([authorityFact]);
+    expect(reference.reference_facts).toEqual(expect.arrayContaining(
+      original.reference_facts.map((f: { id: string }) => f.id === oldId ? authorityFact : f),
+    ));
+    expect(reference.historical_series).toEqual(expect.arrayContaining(original.historical_series));
     for (const [key, value] of Object.entries(original.final_state)) expect(reference.final_state[key]).toMatchObject(value as object);
     expect(reference.counterfactual_check).toEqual(original.counterfactual_check);
     expect(targetData.targets).toEqual(expect.arrayContaining(baseTargets.targets as any));
@@ -247,5 +264,54 @@ describe('斎藤（美濃）の本データ化（Issue #59、DESIGN.md §11-22�
   it('「三人衆」の組織を世界にもサイドカーにも作らない', () => {
     expect(JSON.stringify(world.factions)).not.toMatch(/sanninshu|三人衆/);
     expect(all.filter((r) => /sanninshu|三人衆/.test(r.id)), 'id').toEqual([]);
+  });
+});
+
+describe('今川の本データ化（Issue #74）', () => {
+  it('裁定の件数と世界に置く人物・地域が一致する', () => {
+    for (const [kind, expected] of Object.entries(imagawa.meta.counts)) {
+      const records = kind === 'region_and_castle' ? imagawa.castles : imagawa.records.filter((r) => r.kind === kind);
+      const counts: Record<string, number> = { total: records.length };
+      for (const { verdict } of records) counts[verdict] = (counts[verdict] ?? 0) + 1;
+      expect(counts, kind).toEqual(expected);
+    }
+    const roster = imagawa.records.filter((r) => r.kind === 'person' && r.verdict !== 'held');
+    expect(roster).toHaveLength(23);
+    expect(roster.map((r) => r.id).sort()).toEqual(
+      Object.keys(world.persons).filter((id) => world.persons[id].faction === 'imagawa').sort(),
+    );
+    for (const person of roster) {
+      expect(person.life_history).toHaveProperty('death_year');
+      expect(imagawa.records.find((r) => r.kind === 'stats' && r.id === person.id)).toBeDefined();
+    }
+    for (const person of imagawa.records.filter((r) => r.kind === 'person' && r.verdict === 'held')) {
+      expect(person.in_world).toBe(false);
+      expect(world.persons[person.id]).toBeUndefined();
+    }
+    for (const castle of imagawa.castles.filter((r) => r.verdict === 'adopted_with_note')) {
+      expect(world.regions[castle.parent_region]).toBeDefined();
+    }
+  });
+
+  it('生年の例外、親子関係の保留、国衆と寿桂尼の役を表現する', () => {
+    const births = Object.keys(world.persons).filter((id) =>
+      world.persons[id].faction === 'imagawa' && world.persons[id].birth_month != null);
+    expect(births.sort()).toEqual(['imagawa-ujizane', 'imagawa-yoshimoto', 'katsurayama-ujimoto']);
+    expect(imagawa.records.find((r) => r.kind === 'person' && r.id === 'imagawa-ujizane')).toMatchObject({
+      evidence_type: 'compiled', confidence: 'possible', month_assumed: true, note: expect.stringContaining('裁定1'),
+    });
+    expect(world.persons.zuikeiin).toBeUndefined();
+    for (const parentage of Object.values(world.lineage.parentage) as { father: string; mother: string }[]) {
+      expect([parentage.father, parentage.mother]).not.toContain('sekiguchi-ujizumi');
+    }
+    expect(JSON.stringify(imagawa)).not.toMatch(/"issuer[^"]*":/);
+    for (const id of ['ii-naomori', 'katsurayama-ujimoto', 'amano-kageyasu', 'niino-chikanori']) {
+      expect(world.persons[id].role).toBe('lord');
+    }
+    expect(world.persons.jukeini.role).toBe('house_authority');
+    expect(world.factions.hojo.head).toBe('hojo-ujimasa');
+    expect(world.factions.hojo.stub).toBeDefined();
+    expect(world.factions.hojo.de_facto_leader).toBeUndefined();
+    expect(world.persons['hojo-ujiyasu'].role).toBe('retainer');
   });
 });

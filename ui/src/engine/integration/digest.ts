@@ -19,6 +19,7 @@ const FACT_LABELS: Record<string, string> = {
   imagawa_invaded_owari_in_window: '今川の尾張侵攻の合戦が起きなかった',
   oda_won_owari_battle: '尾張の合戦で織田が勝たなかった',
   yoshimoto_died_in_owari_battle: '今川義元が尾張の合戦で戦死しなかった',
+  ujizane_received_imagawa_authority: '義元の戦死に続く今川氏真への実権移行が起きなかった',
   ujizane_succeeded_imagawa: '義元の戦死に続く今川氏真の継承が起きなかった',
 };
 
@@ -45,7 +46,7 @@ export function historyDeviations(
     if (ok) continue;
     const kind = reference.reference_facts.find((f) => f.id === id)!.check_type;
     out.push({
-      rank: [1, kind === 'succession_after_death' ? 1 : 0, factWindowStart(reference, id), id],
+      rank: [1, ['succession_after_death', 'authority_transfer_after_death'].includes(kind) ? 1 : 0, factWindowStart(reference, id), id],
       title: FACT_LABELS[id] ?? `参照事実が未達: ${id}`,
       detail: '参照データの史実がこの世界では成立していません',
     });

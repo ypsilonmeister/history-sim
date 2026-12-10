@@ -57,7 +57,7 @@ export const monthLabel = (index: number) => `${Math.floor((index - 1) / 12)}-${
 
 export const KIND_LABELS: Record<string, string> = {
   battle: '合戦', person_died: '死亡', faction_extinct: '勢力断絶', control_changed: '支配変化',
-  invasion_launched: '出陣', retreat: '撤退', succession: '継承', supply_exhausted: '兵站切れ',
+  invasion_launched: '出陣', retreat: '撤退', succession: '継承', authority_transferred: '実権移行', supply_exhausted: '兵站切れ',
   intervention: '手入れ', intent_rejected: '出陣見送り', conflict_resolved: '作戦競合の解消',
   person_born: '誕生', birth_cancelled: '出生の取り消し',
   succession_unknown: '後継不明', succession_pending_birth: '出生待ちの摂政',
@@ -83,7 +83,7 @@ export const RELATION_LABELS: Record<string, string> = {
 };
 
 const ROLE_LABELS: Record<string, string> = {
-  head: '当主', retainer: '家臣', former_head: '先代当主', deceased: '故人', de_facto_leader: '実権者',
+  head: '当主', retainer: '家臣', former_head: '先代当主', deceased: '故人', de_facto_leader: '実権者', house_authority: '家中権力者',
   exiled: '亡命',
 };
 
@@ -117,6 +117,8 @@ export const FIELD_LABELS: Record<string, string> = {
   overlord: '宗主', home_region: '本拠', head_changed_month: '当主交代の月',
   head_change_incident_id: '当主交代の記録', independent_since_month: '自立の月',
   mortality_load: '病の積算', mortality_limit: '寿命の限度', favored_heir: '寵愛する後継',
+  de_facto_leader: '実権者', authority_transferred_month: '実権移行の月',
+  authority_transfer_incident_id: '実権移行の記録',
   head: '当主', heirs: '後継候補',
 };
 
@@ -152,6 +154,8 @@ export function incidentTitle(incident: Incident, state: Named): string {
       return `${faction('attacker')}が${region}へ出陣`;
     case 'retreat':
       return `${faction('attacker')}の撤退（${region}）`;
+    case 'authority_transferred':
+      return `${factionFullLabel(role('faction'), state)}の実権移行: ${person('predecessor')} → ${person('successor')}`;
     case 'succession':
       return `${factionFullLabel(role('faction'), state)}の継承: ${person('successor')}`;
     case 'supply_exhausted':
@@ -222,9 +226,9 @@ function valueLabel(field: string, value: unknown, state: Named): string {
     case 'faction': case 'subverted_by': case 'controller': case 'occupier': case 'target_faction': case 'overlord':
       return factionLabel(s, state);
     case 'home_region': return regionLabel(s);
-    case 'favored_heir': case 'head': return state.persons[s]?.name ?? s;
-    case 'head_changed_month': case 'independent_since_month': return monthLabel(Number(value));
-    case 'head_change_incident_id': return 'あり';
+    case 'favored_heir': case 'head': case 'de_facto_leader': return state.persons[s]?.name ?? s;
+    case 'head_changed_month': case 'authority_transferred_month': case 'independent_since_month': return monthLabel(Number(value));
+    case 'head_change_incident_id': case 'authority_transfer_incident_id': return 'あり';
     case 'role': return ROLE_LABELS[s] ?? s;
     case 'phase': return PHASE_LABELS[s] ?? s;
     case 'occupying_campaign_id': case 'active_campaign_id': return operationLabel('作戦', s, state);

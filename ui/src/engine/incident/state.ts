@@ -2,14 +2,14 @@
 import { compareStr, compareTuple, IncidentValueError, pyJson, req, safeInt, sha256Strict, sortedKeys } from './pycompat.ts';
 import { VALID_MEMBERSHIP_KINDS } from './lineage.ts';
 import { CROSSING_KINDS } from './terrain.ts';
-import type { Campaign, Infiltration, Person, State } from './types.ts';
+import type { Campaign, Faction, Infiltration, Person, State } from './types.ts';
 
 export const ACTIVE_PHASES: readonly string[] = ['marching', 'occupying', 'retreating'];
 export const TERMINAL_PHASES: readonly string[] = ['completed', 'retreated', 'aborted'];
 export const FRIENDLY_KINDS: readonly string[] = ['alliance', 'subordinate', 'truce'];
 export const VALID_RELATION_KINDS: readonly string[] = ['war', 'alliance', 'subordinate', 'truce', 'hostile'];
 export const INFILTRATION_PHASES: readonly string[] = ['active', 'completed', 'aborted', 'exposed'];
-export const NON_AGENT_ROLES: readonly string[] = ['head', 'de_facto_leader'];
+export const NON_AGENT_ROLES: readonly string[] = ['head', 'de_facto_leader', 'house_authority'];
 export const DEFAULT_LOYALTY = 80;
 export const HEALTH_KINDS: readonly string[] = ['robust', 'normal', 'frail'];
 
@@ -84,6 +84,26 @@ export function isFactionHead(state: State, pid: string): boolean {
   return req(req(state.persons, pid), 'role') === 'head' || Object.values(state.factions).some((f) => f.head === pid);
 }
 
+/** 指定が有効な間だけ、当主に代わって出陣を判断する。 */
+export function effectiveAuthority(state: State, fid: string): string | null {
+  const f = state.factions[fid];
+  const id = f.de_facto_leader;
+  const person = typeof id === 'string' && Object.hasOwn(state.persons, id) ? state.persons[id] : null;
+  return f.exists && id != null && id !== f.head && person?.alive && !person.minor
+    && person.faction === fid && person.role === 'de_facto_leader' ? id : null;
+}
+
+export const invasionDecisionMaker = (state: State, fid: string): string | null =>
+  effectiveAuthority(state, fid) ?? state.factions[fid].head;
+
+export function latestLeadershipChange(faction: Faction) {
+  const head = faction.head_changed_month ?? null;
+  const authority = faction.authority_transferred_month ?? null;
+  return authority !== null && (head === null || authority > head)
+    ? { month: authority, incidentId: faction.authority_transfer_incident_id }
+    : { month: head, incidentId: faction.head_change_incident_id };
+}
+
 /** 自律領主は勢力の指揮系統の外にいる領主。当主は除く。 */
 export const isAutonomousLord = (state: State, pid: string): boolean =>
   req(req(state.persons, pid), 'role') === 'lord' && !isFactionHead(state, pid);
@@ -103,7 +123,7 @@ export const isActiveInfiltrationAgent = (state: State, pid: string): boolean =>
 export function freeCommanders(state: State, fid: string): string[] {
   return Object.entries(state.persons)
     .filter(([pid, p]) => req(p, 'alive') && p.faction === fid && p.active_campaign_id === null && !p.minor
-      && !isActiveInfiltrationAgent(state, pid) && !isAutonomousLord(state, pid))
+      && p.role !== 'house_authority' && !isActiveInfiltrationAgent(state, pid) && !isAutonomousLord(state, pid))
     .map(([pid, p]) => {
       const s = req(p, 'stats');
       return [-req(s, 'leadership'), -req(s, 'valor'), -req(s, 'intellect'), pid] as const;
@@ -248,6 +268,12 @@ export function validateInvariants(state: State): void {
       require(req(persons[head], 'alive'), `factions.${fid} has a dead head`);
       require(req(persons[head], 'faction') === fid, `factions.${fid} head ${head} of another faction`);
     }
+    require(f.de_facto_leader == null || effectiveAuthority(state, fid) !== null,
+      `factions.${fid}.de_facto_leader must be a living adult of that faction, distinct from the head`);
+    require(f.authority_transferred_month == null || Number.isSafeInteger(f.authority_transferred_month),
+      `factions.${fid}.authority_transferred_month must be an integer`);
+    require(f.authority_transfer_incident_id == null || typeof f.authority_transfer_incident_id === 'string',
+      `factions.${fid}.authority_transfer_incident_id must be a string`);
     for (const hid of f.heirs ?? []) {
       require(Object.hasOwn(persons, hid), `factions.${fid} heir ${hid} not in persons`);
     }

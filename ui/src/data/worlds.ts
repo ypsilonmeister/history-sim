@@ -32,7 +32,6 @@ const BASE_FACT_LABELS: Record<string, string> = {
   imagawa_invaded_owari_in_window: '今川の尾張侵攻の合戦が起きなかった',
   oda_won_owari_battle: '尾張の合戦で織田が勝たなかった',
   yoshimoto_died_in_owari_battle: '今川義元が尾張の合戦で戦死しなかった',
-  ujizane_succeeded_imagawa: '義元の戦死に続く今川氏真の継承が起きなかった',
 };
 
 let cache: Record<string, WorldDef> | null = null;
@@ -44,14 +43,15 @@ export const worlds = (): Record<string, WorldDef> => (cache ??= (() => {
     [WORLD_ID]: {
       id: WORLD_ID, label: '桶狭間（縦切り）', world: WORLD, reference: REFERENCE,
       registry: defaultRegistry(), traceTargets: defaultTraceTargets(), registryVersion: defaultRegistry().registry_version,
-      geo: OKEHAZAMA_GEO, defaultFocus: 'oda', factLabels: BASE_FACT_LABELS,
+      geo: OKEHAZAMA_GEO, defaultFocus: 'oda', factLabels: { ...BASE_FACT_LABELS, ujizane_succeeded_imagawa: '義元の戦死に続く今川氏真の継承が起きなかった' },
     },
     national_1560: {
       id: 'national_1560', label: '全国版（1560–1567）', world: nationalWorld as unknown as State,
       reference: validateReference(structuredClone(nationalReference) as unknown as Reference),
       registry: nationalRegistry, traceTargets: parseTraceTargets(nationalTargets),
       registryVersion: nationalRegistry.registry_version, geo: NATIONAL_GEO, defaultFocus: 'takeda',
-      factLabels: { ...BASE_FACT_LABELS, uesugi_attacked_takeda_at_kawanakajima: '上杉が川中島で武田を攻めなかった' },
+      factLabels: { ...BASE_FACT_LABELS, ujizane_received_imagawa_authority: '義元の戦死に続く今川氏真への実権移行が起きなかった',
+        uesugi_attacked_takeda_at_kawanakajima: '上杉が川中島で武田を攻めなかった' },
     },
   };
 })());

@@ -79,7 +79,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
 
   out.meta = { anonymized: true };
   for (const f of Object.values<Rec>(out.factions)) {
-    fields(f, 'persons', 'head', 'favored_heir');
+    fields(f, 'persons', 'head', 'de_facto_leader', 'favored_heir');
     fields(f, 'houses', 'house');
     if ('heirs' in f) f.heirs = f.heirs.map((v: string) => sub('persons', v));
     if ('absorbers' in f) f.absorbers = f.absorbers.map((v: string) => sub('factions', v));
@@ -167,7 +167,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [Object.values(out.persons), ['birth_month', 'died_month']],
     [lineage.memberships ?? [], ['from', 'to']],
     [lineage.unions ?? [], ['from', 'to']],
-    [Object.values(out.factions), ['extinct_month', 'head_changed_month', 'independent_since_month']],
+    [Object.values(out.factions), ['extinct_month', 'head_changed_month', 'authority_transferred_month', 'independent_since_month']],
     [Object.values(out.campaigns), ['launch_month']],
     [Object.values(out.infiltrations || {}), ['start_month']],
     [Object.values<Rec>(out.factions).flatMap((f) => f.stub?.schedule ?? []), ['month_index']],
@@ -186,7 +186,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
 }
 
 const MONTH_KEYS = [
-  'month_index', 'birth_month', 'died_month', 'extinct_month', 'launch_month', 'head_changed_month',
+  'month_index', 'birth_month', 'died_month', 'extinct_month', 'launch_month', 'head_changed_month', 'authority_transferred_month',
   'independent_since_month', 'start_month', 'from', 'to',
 ];
 

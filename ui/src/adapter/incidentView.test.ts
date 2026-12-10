@@ -57,7 +57,7 @@ describe('表示モデル', () => {
 
   it('世界データとエンジンが設定する値に日本語ラベルがある', () => {
     const roles = [...Object.values(WORLD.persons).map((p) => p.role),
-      'head', 'retainer', 'former_head', 'deceased', 'de_facto_leader', 'exiled'];
+      'head', 'retainer', 'former_head', 'deceased', 'de_facto_leader', 'house_authority', 'exiled'];
     const heirs = [...Object.values(WORLD.factions).map((f) => f.heir_status), 'known', 'partial', 'unknown', 'none'];
     const terrains = [...Object.values(WORLD.regions).map((r) => r.terrain), 'plain', 'hill', 'mountain', 'fort'];
     expect(roles.filter((r) => !ROLE_LABELS[r])).toStrictEqual([]);
