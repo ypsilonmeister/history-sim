@@ -3,6 +3,7 @@ import { } from '../engine/incident/index.ts';
 import { factionFullLabel, factionLabel } from '../engine/integration/text.ts';
 import { runWithNaming } from '../engine/integration/runner.ts';
 import { } from '../components/WorldCompareModal';
+import { MAP_H, MAP_W } from './geography.ts';
 import { NATIONAL_GEO } from './geography.national.ts';
 import { FACTIONS } from './metadata.ts';
 import { DEFAULT_WORLD_ID, getWorld, initialWorldId, localizeDeviation } from './worlds.ts';
@@ -43,8 +44,10 @@ describe('全国版の地図', () => {
     const ids = Object.keys(NATIONAL_GEO.sites);
     ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => expect(dist(a, b), `${a}-${b}`).toBeGreaterThanOrEqual(48)));
     for (const id of ids) {
-      const [x, y] = NATIONAL_GEO.sites[id].display;
-      expect(x > 0 && x < 1000 && y > 0 && y < 720, id).toBe(true);
+      const { display, marker = display } = NATIONAL_GEO.sites[id];
+      for (const [x, y] of [display, marker]) {
+        expect(x > 0 && x < MAP_W && y > 0 && y < (NATIONAL_GEO.viewportHeight ?? MAP_H), id).toBe(true);
+      }
     }
   });
 

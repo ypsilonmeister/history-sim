@@ -1,17 +1,18 @@
 import { Crest } from './Crest';
 import {
-  FULL_VIEW, GHOST_LEVELS, type GhostLevel, type LayerKey, type Layers, type View,
+  GHOST_LEVELS, type GhostLevel, type LayerKey, type Layers, type View,
 } from './StrategicMap';
 
 const ZOOMS = [['広域', 0.85], ['標準', 1], ['近接', 1.85]] as const;
 
 export function MapOverlayControls(p: {
-  view: View; onView: (v: View) => void; layers: Layers; onLayers: (l: Layers) => void;
+  view: View; defaultView: View; onView: (v: View) => void; layers: Layers; onLayers: (l: Layers) => void;
   diffOnly: boolean; onDiffOnly: (v: boolean) => void; ghost: GhostLevel; onGhost: (g: GhostLevel) => void;
   /** ゴーストが指すもの（レイヤー名と凡例）。 */
   ghostName: string; layerKeys: LayerKey[]; legendFactions: { id: string; name: string }[];
   /** 凡例の注記（世界の地図ごと） */
   note?: string;
+  attribution?: { name: string; url: string }[];
 }) {
   const names: Record<LayerKey, string> = {
     territory: '勢力圏', ghost: `${p.ghostName}ゴースト`, roads: '街道・部隊', castles: '城・関係線', persons: '人物',
@@ -22,7 +23,7 @@ export function MapOverlayControls(p: {
         <div className="segmented" role="group" aria-label="ズーム段階">
           {ZOOMS.map(([name, k]) => (
             <button key={name} type="button" aria-pressed={p.view.k === k}
-              onClick={() => p.onView(k <= 1 ? { ...FULL_VIEW, k } : { ...p.view, k })}>{name}</button>
+              onClick={() => p.onView(k <= 1 ? { ...p.defaultView, k } : { ...p.view, k })}>{name}</button>
           ))}
         </div>
         <details className="layers">
@@ -42,7 +43,10 @@ export function MapOverlayControls(p: {
       <div className="legend">
         {p.legendFactions.map((f) => <span key={f.id}><Crest faction={f.id} size={14} label={f.name} />{f.name}</span>)}
         <span className="legend-ghost">{p.ghostName}</span>
-        <small>{p.note ?? '戦略地図として密集域の間隔を調整'}</small>
+        <small>
+          {p.note ?? '戦略地図として密集域の間隔を調整'}
+          {p.attribution?.map(({ name, url }) => <span key={name}> · <a href={url}>{name}</a></span>)}
+        </small>
       </div>
     </>
   );

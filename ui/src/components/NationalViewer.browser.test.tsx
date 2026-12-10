@@ -59,6 +59,35 @@ describe('全国版の表示', () => {
     expect(new Set(fills).size).toBe(3);
   });
 
+  it('初期表示と標準ズームへの復帰で多気館・田城城が表示範囲に収まる', async () => {
+    mount();
+    await expect.element(button('設定')).toBeInTheDocument();
+    const map = host.querySelector<SVGSVGElement>('svg.map')!;
+    const assertCastlesInView = () => {
+      const { width, height } = map.viewBox.baseVal;
+      const toScreen = map.getScreenCTM()!;
+      const topLeft = new DOMPoint(0, 0).matrixTransform(toScreen);
+      const bottomRight = new DOMPoint(width, height).matrixTransform(toScreen);
+      for (const id of ['ise_south', 'shima_tashiro']) {
+        const castle = map.querySelector<SVGGElement>(`[data-region="${id}"]`)!;
+        const bounds = castle.getBoundingClientRect();
+        expect(bounds.width, id).toBeGreaterThan(0);
+        expect(bounds.left, id).toBeGreaterThanOrEqual(topLeft.x);
+        expect(bounds.right, id).toBeLessThanOrEqual(bottomRight.x);
+        expect(bounds.top, id).toBeGreaterThanOrEqual(topLeft.y);
+        expect(bounds.bottom, id).toBeLessThanOrEqual(bottomRight.y);
+      }
+    };
+    assertCastlesInView();
+    await button('近接').click();
+    const camera = map.querySelector('.camera')!;
+    const cameraReset = () => new DOMMatrix(getComputedStyle(camera).transform).isIdentity;
+    await expect.poll(cameraReset).toBe(false);
+    await button('標準').click();
+    await expect.poll(cameraReset).toBe(true);
+    assertCastlesInView();
+  });
+
   it('「再生」で最初の月から自動で進み、カットインが自動で閉じて続き、最後の月に結末が出る（英語 ID が出ない）', async () => {
     mount();
     await expect.element(button('設定')).toBeInTheDocument();
