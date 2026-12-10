@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   controlHistory, diffUntil, HEIR_LABELS, personFactionLabel, TERRAIN_LABELS,
 } from '../../adapter/incidentView.ts';
@@ -158,6 +159,8 @@ function Regions(p: Props) {
 }
 
 export function IncidentPanel(p: Props) {
+  // 年代記はタブを離れるとアンマウントされるので、設定はここで持つ
+  const [logDetail, setLogDetail] = useState(false);
   return (
     <section className="panel" aria-label="情報パネル">
       <div className="tabs" role="tablist">
@@ -171,7 +174,8 @@ export function IncidentPanel(p: Props) {
         {p.tab === '勢力' && <Factions {...p} />}
         {p.tab === '地域・城' && <Regions {...p} />}
         {p.tab === '年代記' && (
-          <IncidentChronicle run={p.sim.run} registry={p.registry} viewMonth={p.sim.viewMonth} marks={p.sim.marks} />
+          <IncidentChronicle run={p.sim.run} registry={p.registry} viewMonth={p.sim.viewMonth} marks={p.sim.marks}
+            detail={logDetail} onDetail={setLogDetail} />
         )}
       </div>
     </section>

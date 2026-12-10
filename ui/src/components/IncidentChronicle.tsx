@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { chronicleEntries, EXPOSURE_KINDS } from '../adapter/chronicleDetail.ts';
 import { namingOfIncident } from '../adapter/incidentView.ts';
 import type { Incident } from '../engine/incident/index.ts';
 import { isMajorKind, type HighlightMark } from '../engine/integration/compare.ts';
@@ -45,24 +46,26 @@ function Naming({ match, run, registry }: { match: PatternMatch; run: Integratio
 }
 
 /** 表示月までの出来事を古い順に並べる。命名は期間を通した照合の結果。 */
-export function IncidentChronicle({ run, registry, viewMonth, marks }: {
+export function IncidentChronicle({ run, registry, viewMonth, marks, detail, onDetail }: {
   run: IntegrationResult; registry: PatternRegistry; viewMonth: number; marks: Map<string, HighlightMark>;
+  detail: boolean; onDetail: (detail: boolean) => void;
 }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('すべて');
   const list = useRef<HTMLOListElement>(null);
   const named = (i: Incident) => !!run.namingReport?.incident_annotations[i.incident_id];
-  const entries = run.chronicle.filter((i) => i.month_index <= viewMonth && (
+  const entries = chronicleEntries(run.chronicle, detail).filter((i) => i.month_index <= viewMonth && (
     filter === 'すべて' || (filter === '大事件と命名' ? isMajorKind(i.kind) || named(i) : marks.has(i.incident_id))));
 
   useEffect(() => {
     const el = list.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [viewMonth, run, filter]);
+  }, [viewMonth, run, filter, detail]);
 
   return (
     <section className="iv-chronicle" aria-label="年代記">
       <div className="iv-chronicle-head">
         <h2>年代記</h2>
+        <label><input type="checkbox" checked={detail} onChange={(e) => onDetail(e.target.checked)} />ログ詳細</label>
         <select aria-label="年代記の絞り込み" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
           {FILTERS.map((f) => <option key={f}>{f}</option>)}
         </select>
@@ -72,6 +75,8 @@ export function IncidentChronicle({ run, registry, viewMonth, marks }: {
         {entries.map((i) => {
           const mark = marks.get(i.incident_id);
           const { matches, partOf } = namingOfIncident(run, i);
+          // 発覚の題だけでは勢力間関係が変わったことが分からないので併記する
+          const relations = EXPOSURE_KINDS.has(i.kind) ? i.state_diffs.filter((d) => d.path === 'relations') : [];
           return (
             <li key={i.incident_id} data-kind={i.kind} data-mark={mark}>
               <p>
@@ -81,7 +86,7 @@ export function IncidentChronicle({ run, registry, viewMonth, marks }: {
                 {typeof i.outcome.scheduled === 'string' && <span className="iv-badge">史実予定</span>}
                 <span>{i.kind === 'intervention'
                   ? `${KIND_LABELS.intervention}（${i.state_diffs.map((d) => diffLabel(d, run.state)).join('、')}）`
-                  : incidentTitle(i, run.state)}</span>
+                  : incidentTitle(i, run.state)}{relations.length > 0 && `（${relations.map((d) => diffLabel(d, run.state)).join('、')}）`}</span>
               </p>
               {matches.map((m) => <Naming key={m.match_id} match={m} run={run} registry={registry} />)}
               {partOf.map((m) => <p key={m.match_id} className="note">└ {m.display_name} の一部</p>)}
