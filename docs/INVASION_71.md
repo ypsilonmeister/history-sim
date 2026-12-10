@@ -1,6 +1,6 @@
 # Issue #71 守備の見積もりと侵攻判断
 
-2026-12-10。比較基準は `70f8fbe`（`e4-0.12`）。Draft の実験実装は保存形式の変更を含むため `e4-0.13` とした。
+2026-12-10 の実験記録。比較基準は `70f8fbe`（`e4-0.12`）。表の Draft は保存形式の変更を含む実験コミット `e77687b`（`e4-0.13`）を指す。2026-12-11 の修正では、共有計算と計測を残し、既定の侵攻判断・保存形式・ルール版を `e4-0.12` に戻した。
 
 ## 調整結果と停止理由
 
@@ -20,8 +20,20 @@
 
 ## 再現方法
 
+修正後のブランチで基準ルールの集計を取る。各出兵行の `estimate` は非予定出兵の採択スコア（該当なしは null）。
+
 ```bash
 cd ui
+node scripts/run-ts.mjs scripts/measure-invasion.ts > /tmp/invasion71-restored.json
+node scripts/run-ts.mjs scripts/measure-invasion.ts --control > /tmp/invasion71-restored-control.json
+```
+
+実験版の格子探索と比較表を再現するには、実験コミットと当時の計測用パッチを使う。リポジトリのルートで実行する。
+
+```bash
+git worktree add --detach /tmp/invasion71-experiment e77687b
+cd /tmp/invasion71-experiment/ui
+npm ci
 node scripts/run-ts.mjs scripts/measure-invasion.ts --search > /tmp/invasion71-search.jsonl
 node scripts/run-ts.mjs scripts/measure-invasion.ts > /tmp/invasion71-experiment.json
 node scripts/run-ts.mjs scripts/measure-invasion.ts --control > /tmp/invasion71-control.json
@@ -111,5 +123,5 @@ node scripts/run-ts.mjs scripts/measure-invasion.ts > /tmp/invasion71-baseline.j
 
 - 共有関数の切り出し単独では、ルール版 `e4-0.12` の golden が一致した。全単体スイートの初回は並行計測中に途中再開テストが5秒制限に達した。
 - Draft の型検査、データ検証、侵攻・地形・仮勢力の対象テスト248件が通った。振幅0の暫定値の20 run では24か月以内の同一相手への観測対象戦闘の反復は0件。
-- Draft の既存 golden 照合、既存ブラウザテスト、既存統合ゲートに失敗がある。縦切りのトレースと反実仮想、全国版の振幅0トレース・今川の実権移行・武田の予定なし対照が未達。既存の期待値は維持した。
+- Draft の既存 golden 照合、既存ブラウザテスト、既存統合ゲートに失敗がある。縦切りのトレースと反実仮想、全国版の振幅0トレース・今川の実権移行・武田の予定なし対照が未達。この結果は実験コミットの記録。修正後のブランチでは既存のテストと fixture を基準版に揃えた。
 - 1568年以降、採用設定での検証、依頼・メンツ・名分の完全形・求心力、合戦解決の変更は評価対象外。

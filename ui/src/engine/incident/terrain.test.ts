@@ -1,6 +1,6 @@
 /** 地形と経路の障害（§11-21）。人工世界で、共有関数・合戦・戦死・侵攻評価・兵糧を調べる（固有名・史実の年は使わない）。 */
 import { describe, expect, it } from 'vitest';
-import { anonymizedWorld, restoreIds, restoreMonths, timeShiftedWorld } from '../integration/transforms';
+import { anonymizedWorld, restoreIds } from '../integration/transforms';
 import {
   IncidentConfig, IncidentEngine, IncidentValueError, validateInvariants, type Crossing, type InvasionIntent, type Region, type State,
 } from './index';
@@ -134,7 +134,7 @@ describe('合戦', () => {
 });
 
 describe('侵攻評価', () => {
-  const cfgWith = (extra: Record<string, unknown> = {}) => new IncidentConfig({ INVASION_THRESHOLD: -999, PRIOR_DEFENSE_PERCENT: 25, ...extra });
+  const cfgWith = (extra: Record<string, unknown> = {}) => new IncidentConfig({ INVASION_THRESHOLD: -999, TERRAIN_EVAL_PERCENT: 100, ...extra });
   const scores = (state: State, cfg = cfgWith()) => {
     const engine = new IncidentEngine(state, { config: cfg });
     const [intents, entries] = processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 0, START);
@@ -143,159 +143,18 @@ describe('侵攻評価', () => {
   const duel = (target: Partial<Region>, crossing: Crossing | null, origin: Partial<Region> = {}) =>
     scores(world(crossing, { garrison: 300, ...target }, origin)).entry.score!;
 
-  it('初接触でも動員・守将・地形がそれぞれ勝算に効く', () => {
-    const odds = (state: State) => scores(state).entry.motives!.odds;
-    const plain = () => world(null, { garrison: 300 });
-    const strongCommander = plain();
-    strongCommander.persons.head_b.stats.leadership = 90;
-    expect(odds(plain())).toBeGreaterThan(odds(strongCommander));
-    expect(odds(plain())).toBeGreaterThan(odds(world(null, { garrison: 300, mobilizable_troops: 800 })));
-    expect(odds(plain())).toBeGreaterThan(odds(world('pass', { garrison: 300, terrain: 'mountain' })));
+  it('TERRAIN_EVAL_PERCENT = 0 では、地形があっても従来の評価に一致する', () => {
+    const cfg = cfgWith({ TERRAIN_EVAL_PERCENT: 0 });
+    expect(scores(world('pass', { garrison: 300, terrain: 'mountain' }), cfg).entry.score)
+      .toBe(scores(world(null, { garrison: 300 }), cfg).entry.score);
   });
 
-  it('勝算・野心は項ごとに整数化し、名分と疲弊を内訳に残す', () => {
-    const state = world(null, { garrison: 300 });
-    state.persons.head_a.stats.ambition = 93;
-    state.relations = [];
-    state.factions.a.exhaustion = 7;
-    const { entry, intents } = scores(state, cfgWith({ ODDS_WEIGHT_PERCENT: 75, NO_CAUSE_PENALTY: 20 }));
-    expect(entry.motives).toMatchObject({ boldness: 37, cause: -20, exhaustion: 7, noise: 0 });
-    const m = entry.motives!;
-    expect(m.odds_term).toBe(Math.floor(m.odds * 75 / 100));
-    expect(entry.score).toBe(m.odds_term + 37 - 20 - 7);
-    expect(intents[0]).toMatchObject({ motives: m, priority_score: entry.score });
-    expect(scores(state, cfgWith({ ODDS_WEIGHT_PERCENT: 75, NO_CAUSE_PENALTY: 20, INVASION_THRESHOLD: entry.score }))
-      .entry.reason).toBe('invade');
-    expect(scores(state, cfgWith({ ODDS_WEIGHT_PERCENT: 75, NO_CAUSE_PENALTY: 20, INVASION_THRESHOLD: entry.score! + 1 }))
-      .entry.reason).toBe('below_threshold');
-  });
-
-  it.each(['war', 'hostile'])('関係 %s なら名分の減点がない', (kind) => {
-    const state = world(null);
-    state.relations[0].kind = kind;
-    expect(scores(state).entry.motives?.cause).toBe(0);
-  });
-
-  it('無主かつ無守備なら分母1の有限な勝算になり名分の減点もない', () => {
-    const { entry } = scores(world(null, { controller: null, garrison: 0, mobilizable_troops: 800 }));
-    expect(entry.motives).toMatchObject({ odds: 123000, cause: 0, intel: 'first_contact' });
-  });
-
-  it('知略によって同じ出目の誤差が縮み、符号と振幅0を保つ', () => {
-    expect([0, 50, 100].map((intellect) => processes.estimateNoise(0, 40, intellect, 50)))
-      .toEqual([-6, -4, -2]);
-    expect(processes.estimateNoise(0, 0, 0, 50)).toBe(0);
-    expect(processes.estimateNoise(999, 40, 100, 50)).toBe(1);
-  });
-
-  it('実戦の観測が保存され、対照変換・同版の復元が守備勢力と経過月を保つ', () => {
-    const base = world('pass', { garrison: 300, mobilizable_troops: 800, terrain: 'mountain' });
-    const resolved = fight(marching(structuredClone(base)));
-    const observation = resolved.state.campaigns.c1.lastDefenderObservation;
-    expect(observation).toEqual({ faction: 'b', battleMonth: START });
-    base.campaigns.c1 = { ...resolved.state.campaigns.c1 };
-    const cfg = cfgWith({ INTEL_MEMORY_MONTHS: 12 });
-    const evaluate = (state: State, month: number, faction: string) => {
-      const engine = new IncidentEngine(state, { config: cfg });
-      return processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 0, month)[1]
-        .find((e) => e.faction === faction)!;
-    };
-    const anon = anonymizedWorld(base);
-    const shifted = timeShiftedWorld(base);
-    for (const [age, intel] of [[12, 'observed'], [13, 'first_contact']] as const) {
-      const entry = evaluate(base, START + age, 'a');
-      expect(entry.motives?.intel).toBe(intel);
-      expect(restoreIds(evaluate(anon.world, START + age, anon.maps.factions.a), anon.maps)).toEqual(entry);
-      expect(evaluate(shifted.world, START + age + 1200, 'a')).toEqual(entry);
-      expect(restoreMonths(shifted.world).campaigns.c1.lastDefenderObservation).toEqual(observation);
-    }
-    const withHistory = new IncidentEngine(base, { config: cfg }).toSnapshot();
-    expect(scores(IncidentEngine.fromSnapshot(withHistory).state, cfg).entry.motives?.intel).toBe('observed');
-    const withoutHistory = structuredClone(withHistory);
-    delete withoutHistory.state.campaigns.c1.lastDefenderObservation;
-    expect(scores(IncidentEngine.fromSnapshot(withoutHistory).state, cfg).entry.motives?.intel).toBe('first_contact');
-    expect(() => IncidentEngine.fromSnapshot({ ...withHistory, rule_version: 'e4-0.12' })).toThrow(IncidentValueError);
-
-    const changedHolder = structuredClone(base);
-    changedHolder.factions.c = faction('head_c');
-    changedHolder.persons.head_c = person('c');
-    changedHolder.regions.r2.controller = 'c';
-    expect(scores(changedHolder, cfg).entry.motives?.intel).toBe('first_contact');
-  });
-
-  it('振幅0でも同じ守備に初接触では出兵し、観測後は見送る場合がある', () => {
-    const state = world('pass', { garrison: 300, mobilizable_troops: 800, terrain: 'mountain' });
-    const oldBattle = fight(marching(structuredClone(state))).state.campaigns.c1;
-    const first = scores(state).entry.score!;
-    state.campaigns.c1 = oldBattle;
-    expect(scores(state).entry.score).toBeLessThan(first);
-    const cfg = cfgWith({ INVASION_THRESHOLD: first });
-    expect(scores(state, cfg).entry.reason).toBe('below_threshold');
-    delete state.campaigns.c1.lastDefenderObservation;
-    expect(scores(state, cfg).entry.reason).toBe('invade');
-  });
-
-  it.each(['ally', 'empty'])('守備兵との実戦が無ければ観測しない（%s）', (type) => {
-    const state = marching(world(null, { garrison: type === 'empty' ? 0 : 300 }));
-    if (type === 'ally') state.relations[0].kind = 'alliance';
-    expect(fight(state).state.campaigns.c1.lastDefenderObservation).toBeUndefined();
-  });
-
-  it('振幅が正のときも同じ目標への複数経路で decision の出目を共有する', () => {
-    const state = world(null);
-    state.regions.r3 = region('a', ['r2'], { mobilizable_troops: 900 });
-    state.regions.r2.neighbors.push('r3');
-    for (const amplitude of [0, 40]) {
-      const engine = new IncidentEngine(state);
-      const [, entries] = processes.evaluateDecisions(engine.state, engine.config, engine.ctx.rng, amplitude, START);
-      const traces = entries.find((r) => r.faction === 'a')!.rng_traces;
-      expect(traces?.map(({ purpose, scope_id, seq }) => [purpose, scope_id, seq])).toEqual(
-        amplitude ? [['decision', 'a:r2', 0]] : [],
-      );
-    }
-  });
-
-  it.each([false, true])('観測時の見積もりは同じ入力の戦闘と一致する（占領軍=%s）', (occupied) => {
-    const cfg = cfgWith({ MIN_LAUNCH_SUPPLY: 1 });
-    const state = world('pass', { garrison: 300, mobilizable_troops: 800, supply_stock: 1 }, { supply_stock: 45 });
-    if (occupied) {
-      state.factions.c = faction('head_c');
-      state.persons.head_c = person('c');
-      state.persons.head_c.active_campaign_id = 'occ';
-      state.regions.r3 = region('c', ['r2']);
-      state.regions.r2.neighbors.push('r3');
-      Object.assign(state.regions.r2, { occupier: 'c', occupying_campaign_id: 'occ', occupation_months: 1 });
-      state.campaigns.occ = {
-        attacker: 'c', commander: 'head_c', origin: 'r3', target: 'r2',
-        phase: 'occupying', troops_active: 350, supply_carried: 0,
-        contested: false, objective_outcome: 'occupied', supply_line_ok: true, launch_month: START - 1,
-      };
-    }
-    state.campaigns.memory = {
-      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2',
-      phase: 'retreated', troops_active: 0, supply_carried: 0,
-      contested: false, objective_outcome: 'repulsed', supply_line_ok: false, launch_month: START - 1,
-      lastDefenderObservation: { faction: occupied ? 'c' : 'b', battleMonth: START - 1 },
-    };
-    const engine = new IncidentEngine(state, { config: cfg });
-    engine.ctx.month_index = START;
-    const [intents, entries] = processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 0, START);
-    const entry = entries.find((r) => r.faction === 'a')!;
-    let actual: number | undefined;
-    engine.ctx.invasionProbe = (event) => {
-      if (event.kind === 'battle_power' && event.record.roles.attacker === 'a') {
-        actual = Math.floor(event.atkPower * 100 / event.defEff);
-        expect(engine.state.regions.r2.supply_stock).toBe(occupied ? 1 : 0);
-      }
-    };
-    processes.resolveConflictsAndLaunch(engine.ctx, intents.filter((intent) => (intent as InvasionIntent).attacker_id === 'a'));
-    processes.resolveCampaignsAndBattles(engine.ctx);
-    expect(entry.motives?.intel).toBe('observed');
-    expect(actual).toBe(entry.motives?.odds);
-    const launch = engine.chronicle.find((i) => i.kind === 'invasion_launched' && i.roles.attacker === 'a')!;
-    expect(launch.outcome.motives).toEqual(entry.motives);
-    expect(engine.state.campaigns[launch.campaign_id!].lastDefenderObservation)
-      .toEqual({ faction: occupied ? 'c' : 'b', battleMonth: START });
+  it('守備兵を、想定守将の指揮官補正に守備修正を加算した比で換算する', () => {
+    // 想定守将 30/30/30 の補正 M = 160。mountain+pass の守備修正 50。出兵 750
+    const effVisible = Math.floor(300 * (160 + 50) / 160);
+    const plain = duel({}, null);
+    expect(plain - duel({ terrain: 'mountain' }, 'pass'))
+      .toBe(Math.floor(75000 / 400) - Math.floor(75000 / (effVisible + 100)));
   });
 
   it('守備兵が同じなら、平野・障害なしの目標が山地・峠の目標より選ばれる', () => {
