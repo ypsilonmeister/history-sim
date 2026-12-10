@@ -1,6 +1,7 @@
+import projection from '../../../data/national/map_projection.json';
+
 /** 戦略地図の座標系。緯度1度=900、経度は cos(35.1°) 補正の等縮尺（viewBox 1000×720）。 */
-export const MAP_W = 1000;
-export const MAP_H = 720;
+export const { width: MAP_W, height: MAP_H } = projection;
 const NORTH = 35.52;
 const WEST = 136.35;
 const LAT_UNIT = 900;
@@ -23,6 +24,8 @@ export interface Site {
   geo: [number, number];
   /** 密集域などで表示位置を調整した座標。真の位置は geo が保持する */
   display: Point;
+  /** 地理座標を投影した印の位置。省略時は display を使う。 */
+  marker?: Point;
   kind: SiteKind;
   /** 支配色を引く地域 id */
   region: string;
@@ -153,7 +156,8 @@ export interface GeoSet {
   places: Site[];
   land: string;
   rivers: { name: string; d: string }[];
-  mountains: GeoMountain[];
+  mountains: (GeoMountain | { name: string })[];
+  terrainPaths?: { hills: string; ridges: { name: string; d: string }[] };
   plains: GeoMountain[];
   provinces: { name: string; at: Point }[];
   roads: { name: string; d: string }[];
@@ -167,6 +171,7 @@ export interface GeoSet {
   /** 地名ラベルを下に下げる地点 */
   lowLabels: string[];
   note: string;
+  attribution?: { name: string; url: string }[];
 }
 
 /** 発生型の「三河」は西三河・岡崎・上之郷を合わせた一国。 */

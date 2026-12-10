@@ -56,10 +56,16 @@ export function MapTerrain({ clipId, geo = OKEHAZAMA_GEO }: { clipId: string; ge
   return (
     <g aria-hidden="true">
       <rect x="-500" y="-400" width="2000" height="1520" className="sea" />
-      <path d={geo.land} className="land" />
+      <path d={geo.land} className="land" fillRule="evenodd" />
       <g clipPath={`url(#${clipId})`}>
         {geo.plains.map((m) => <ellipse key={m.name} className="plain" cx={m.at[0]} cy={m.at[1]} rx={m.rx} ry={m.ry} />)}
-        {geo.mountains.map((m) => (
+        {geo.terrainPaths && (
+          <g className="terrain-paths">
+            <path className="hills" d={geo.terrainPaths.hills} fillRule="evenodd" />
+            {geo.terrainPaths.ridges.map((r) => <path key={r.name} className="ridge" d={r.d}><title>{r.name}</title></path>)}
+          </g>
+        )}
+        {geo.mountains.filter((m) => 'at' in m).map((m) => (
           <g key={m.name}>
             <ellipse className="hills" cx={m.at[0]} cy={m.at[1]} rx={m.rx} ry={m.ry} />
             {[-0.55, -0.2, 0.15, 0.5].flatMap((fx, i) => [-0.4, 0.3].map((fy) => (
@@ -68,7 +74,9 @@ export function MapTerrain({ clipId, geo = OKEHAZAMA_GEO }: { clipId: string; ge
           </g>
         ))}
       </g>
-      {geo.rivers.map((r) => <path key={r.name} className="river" d={r.d}><title>{r.name}</title></path>)}
+      <g className={geo.terrainPaths ? "terrain-rivers" : undefined} clipPath={geo.terrainPaths ? `url(#${clipId})` : undefined}>
+        {geo.rivers.map((r) => <path key={r.name} className="river" d={r.d}><title>{r.name}</title></path>)}
+      </g>
       {geo.provinces.map((v) => <text key={v.name} className="province" x={v.at[0]} y={v.at[1]}>{v.name}</text>)}
     </g>
   );
@@ -85,7 +93,8 @@ export function MapPlaces({ geo = OKEHAZAMA_GEO }: { geo?: GeoSet }) {
     <g aria-hidden="true">
       {geo.places.map((s) => (
         <g key={s.id} transform={`translate(${s.display[0]} ${s.display[1]})`} className="place">
-          <circle r="3" />
+          {s.marker && <line className="site-leader" x1={s.marker[0] - s.display[0]} y1={s.marker[1] - s.display[1]} x2="0" y2="0" />}
+          <circle r="3" cx={s.marker && s.marker[0] - s.display[0]} cy={s.marker && s.marker[1] - s.display[1]} />
           <text x={s.label === 'left' ? -7 : 7} y={geo.lowLabels.includes(s.id) ? 14 : 4} textAnchor={s.label === 'left' ? 'end' : 'start'}>{s.name}</text>
         </g>
       ))}

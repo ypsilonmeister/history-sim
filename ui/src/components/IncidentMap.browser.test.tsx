@@ -6,6 +6,8 @@ import '../styles/layout.css';
 import '../styles/animations.css';
 import '../styles/incident.css';
 import type { Incident, State } from '../engine/incident/index.ts';
+import projection from '../../../data/national/map_projection.json';
+import coordinates from '../../../data/national/map_sites.json';
 import { NATIONAL_GEO } from '../data/geography.national.ts';
 import { INITIAL_STATE as WORLD } from '../test-fixtures/uiState.ts';
 import { NATIONAL_SHORT } from '../test-fixtures/worlds.ts';
@@ -75,6 +77,41 @@ describe('発生型ビューア', () => {
     await expect.poll(() => host.querySelectorAll('.campaign .march').length).toBe(2);
     expect(host.textContent).toContain('今川 当月出陣');
     expect(host.textContent).toContain('今川 当月撤退');
+  });
+
+  it('全国版の城印と往復の矢印は実座標に置き、浸透チップは表示位置に置く', async () => {
+    const def = NATIONAL_SHORT();
+    const campaign = camp('saito', 'mino', 'owari', 'retreated');
+    const retreat = { ...launched('i2', 'c1'), kind: 'retreat', pre_state_ref: { attacker_troops: 80 } };
+    const state = {
+      ...def.world,
+      campaigns: { c1: campaign },
+      infiltrations: { i1: { actor: 'saito', target_region: 'owari', phase: 'active', progress: 15 } },
+    } as unknown as State;
+    root.render(<IncidentMap state={state} geo={NATIONAL_GEO} monthEvents={[launched('i1', 'c1'), retreat]} changedRegions={[]} />);
+    await expect.poll(() => host.querySelectorAll('.campaign .march')).toHaveLength(2);
+
+    const project = ([lat, lon]: number[]) => ({
+      x: (lon - projection.west) * projection.lonUnit,
+      y: (projection.north - lat) * projection.latUnit,
+    });
+    const owari = project(coordinates.owari);
+    const mino = project(coordinates.mino);
+    const [outbound, returning] = host.querySelectorAll<SVGPathElement>('.campaign .march');
+    const expectPoint = (actual: DOMPoint, expected: { x: number; y: number }) => {
+      expect(actual.x).toBeCloseTo(expected.x, 1);
+      expect(actual.y).toBeCloseTo(expected.y, 1);
+    };
+    expectPoint(outbound.getPointAtLength(0), mino);
+    expectPoint(outbound.getPointAtLength(outbound.getTotalLength()), owari);
+    expectPoint(returning.getPointAtLength(0), owari);
+    expectPoint(returning.getPointAtLength(returning.getTotalLength()), mino);
+
+    const castle = host.querySelector<SVGCircleElement>('[data-region="owari"] circle.keep')!;
+    const camera = host.querySelector<SVGGElement>('.camera')!;
+    expectPoint(new DOMPoint().matrixTransform(camera.getCTM()!.inverse().multiply(castle.getCTM()!)), owari);
+    const [x, y] = NATIONAL_GEO.sites.owari.display;
+    expect(host.querySelector('.infiltration')?.getAttribute('transform')).toBe(`translate(${x} ${y + 84})`);
   });
 
   it('第四次川中島: 仮勢力の作戦の矢印の題が、仮の表記と出発地・目標になる', async () => {
