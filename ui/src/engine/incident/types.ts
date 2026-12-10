@@ -40,6 +40,9 @@ export interface Faction {
   exists: boolean;
   status: string;
   head: string | null;
+  de_facto_leader?: string | null;
+  authority_transferred_month?: number | null;
+  authority_transfer_incident_id?: string | null;
   heir_status: string;
   treasury_supply: number;
   maintainable_troops: number;

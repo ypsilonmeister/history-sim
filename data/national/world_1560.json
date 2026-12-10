@@ -1,9 +1,10 @@
 {
   "meta": {
     "artificial": true,
-    "provisional_note": "全国版の第1単位（Issue #46）。資源・兵力・能力値は史実の推定値ではない。出典と確度は sources/ に置く。既存4勢力・人物・4地域は integration/okehazama_world.json と同じで、差は駿河・三河・美濃の隣接の追加と、勢力関係の追加だけ。",
+    "provisional_note": "全国版の第1単位（Issue #46）。資源・兵力・能力値は史実の推定値ではない。出典と確度は sources/ に置く。第1単位の初期データは integration/okehazama_world.json をもとに、駿河・三河・美濃の隣接と勢力関係を追加した。今川の当主・実権者の写像は Issue #74 の裁定2を反映。",
     "force_ratio_note": "初期兵力の比と構図（#51）: 三河の動員を 750→1600 に上げ、今川の最初の遠征軍（動員の75%）が織田の守備（尾張 700〜800）を上回る構図にした。数値は史実の推定ではなくモデルの前提で、見るのは比と構図だけ。合戦式に『指揮の掌握限度』（統率×12人まで全力、超過は10%寄与、守備側は限度2倍。IncidentConfig の COMMAND_*）を加えたうえで、桶狭間 exact と能力値による勝敗の変化が両立する範囲として置いた。",
-    "saito_note": "単元1（Issue #59）: 斎藤の人物7名を追加し、期間を1567年12月まで伸ばした。義龍の生年は出典が食い違うので置かない（frail は生年が無くても自然死の対象、DESIGN.md §11-14）。出典は sources/saito.json、実測は docs/SAITO_59.md。"
+    "saito_note": "単元1（Issue #59）: 斎藤の人物7名を追加し、期間を1567年12月まで伸ばした。義龍の生年は出典が食い違うので置かない（frail は生年が無くても自然死の対象、DESIGN.md §11-14）。出典は sources/saito.json、実測は docs/SAITO_59.md。",
+    "imagawa_note": "裁定2（2026-12-09）により氏真を当主、義元を実権者とする。氏真＝駿河・遠江の統治、義元＝三河・軍事の分担はモデル上の解釈で、同時代文書で直接確認されていない。家督譲渡の年と「調」印の発給者は確定しない。"
   },
   "period": {
     "start": [
@@ -19,15 +20,14 @@
     "imagawa": {
       "exists": true,
       "status": "active",
-      "head": "imagawa-yoshimoto",
-      "heir_status": "known",
-      "heirs": [
-        "imagawa-ujizane"
-      ],
+      "head": "imagawa-ujizane",
+      "heir_status": "partial",
+      "heirs": [],
       "house": "imagawa-house",
       "treasury_supply": 200,
       "maintainable_troops": 0,
-      "exhaustion": 0
+      "exhaustion": 0,
+      "de_facto_leader": "imagawa-yoshimoto"
     },
     "oda": {
       "exists": true,
@@ -154,7 +154,7 @@
       "name": "今川義元",
       "alive": true,
       "faction": "imagawa",
-      "role": "head",
+      "role": "de_facto_leader",
       "active_campaign_id": null,
       "stats": {
         "ambition": 90,
@@ -170,7 +170,7 @@
       "name": "今川氏真",
       "alive": true,
       "faction": "imagawa",
-      "role": "retainer",
+      "role": "head",
       "active_campaign_id": null,
       "stats": {
         "ambition": 30,
@@ -841,6 +841,322 @@
         "politics": 42,
         "loyalty": 85
       }
+    },
+    "okabe-motonobu": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 72,
+        "valor": 70,
+        "intellect": 66,
+        "politics": 58,
+        "loyalty": 90,
+        "ambition": 30
+      },
+      "name": "岡部元信",
+      "active_campaign_id": null,
+      "role": "castellan"
+    },
+    "udono-nagateru": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 68,
+        "valor": 62,
+        "intellect": 74,
+        "politics": 55,
+        "loyalty": 92,
+        "ambition": 35
+      },
+      "name": "鵜殿長照",
+      "active_campaign_id": null,
+      "role": "castellan"
+    },
+    "udono-ujinaga": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 40,
+        "valor": 45,
+        "intellect": 50,
+        "politics": 45,
+        "loyalty": 70,
+        "ambition": 30
+      },
+      "name": "鵜殿氏長",
+      "active_campaign_id": null,
+      "role": "heir"
+    },
+    "udono-ujitsugu": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 38,
+        "valor": 42,
+        "intellect": 48,
+        "politics": 44,
+        "loyalty": 70,
+        "ambition": 28
+      },
+      "name": "鵜殿氏次",
+      "active_campaign_id": null,
+      "role": "heir"
+    },
+    "jukeini": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 45,
+        "valor": 20,
+        "intellect": 86,
+        "politics": 88,
+        "loyalty": 93,
+        "ambition": 26
+      },
+      "name": "寿桂尼",
+      "active_campaign_id": null,
+      "role": "house_authority"
+    },
+    "hayakawa-dono": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 26,
+        "valor": 16,
+        "intellect": 62,
+        "politics": 67,
+        "loyalty": 83,
+        "ambition": 28
+      },
+      "name": "早川殿",
+      "active_campaign_id": null,
+      "role": "wife"
+    },
+    "asahina-yasutomo": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 79,
+        "valor": 72,
+        "intellect": 75,
+        "politics": 72,
+        "loyalty": 89,
+        "ambition": 40
+      },
+      "name": "朝比奈泰朝",
+      "active_campaign_id": null,
+      "role": "castellan"
+    },
+    "asahina-nobuoki": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 71,
+        "valor": 72,
+        "intellect": 66,
+        "politics": 64,
+        "loyalty": 87,
+        "ambition": 46
+      },
+      "name": "朝比奈信置",
+      "active_campaign_id": null,
+      "role": "retainer"
+    },
+    "asahina-chikanori": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 55,
+        "valor": 49,
+        "intellect": 72,
+        "politics": 82,
+        "loyalty": 89,
+        "ambition": 33
+      },
+      "name": "朝比奈親徳",
+      "active_campaign_id": null,
+      "role": "retainer"
+    },
+    "yui-mitsutsuna": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 56,
+        "valor": 51,
+        "intellect": 75,
+        "politics": 83,
+        "loyalty": 87,
+        "ambition": 35
+      },
+      "name": "由比光綱",
+      "active_campaign_id": null,
+      "role": "retainer"
+    },
+    "sekiguchi-ujizumi": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 63,
+        "valor": 60,
+        "intellect": 73,
+        "politics": 79,
+        "loyalty": 87,
+        "ambition": 38
+      },
+      "name": "関口氏純",
+      "active_campaign_id": null,
+      "role": "retainer"
+    },
+    "katsurayama-ujimoto": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 70,
+        "valor": 68,
+        "intellect": 72,
+        "politics": 73,
+        "loyalty": 76,
+        "ambition": 60
+      },
+      "name": "葛山氏元",
+      "active_campaign_id": null,
+      "role": "lord",
+      "birth_month": 18241
+    },
+    "amano-kageyasu": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 67,
+        "valor": 69,
+        "intellect": 62,
+        "politics": 61,
+        "loyalty": 76,
+        "ambition": 52
+      },
+      "name": "天野景泰",
+      "active_campaign_id": null,
+      "role": "lord"
+    },
+    "amano-fujihide": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 64,
+        "valor": 67,
+        "intellect": 65,
+        "politics": 61,
+        "loyalty": 78,
+        "ambition": 54
+      },
+      "name": "天野藤秀",
+      "active_campaign_id": null,
+      "role": "retainer"
+    },
+    "ii-naomori": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 70,
+        "valor": 70,
+        "intellect": 66,
+        "politics": 63,
+        "loyalty": 82,
+        "ambition": 44
+      },
+      "name": "井伊直盛",
+      "active_campaign_id": null,
+      "role": "lord"
+    },
+    "ii-naochika": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 62,
+        "valor": 66,
+        "intellect": 62,
+        "politics": 61,
+        "loyalty": 77,
+        "ambition": 52
+      },
+      "name": "井伊直親",
+      "active_campaign_id": null,
+      "role": "retainer"
+    },
+    "ii-naohira": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 61,
+        "valor": 44,
+        "intellect": 75,
+        "politics": 76,
+        "loyalty": 80,
+        "ambition": 30
+      },
+      "name": "井伊直平",
+      "active_campaign_id": null,
+      "role": "retainer"
+    },
+    "ii-naotora": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 45,
+        "valor": 28,
+        "intellect": 72,
+        "politics": 73,
+        "loyalty": 81,
+        "ambition": 40
+      },
+      "name": "次郎法師",
+      "active_campaign_id": null,
+      "role": "retainer"
+    },
+    "yuchinni": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 24,
+        "valor": 18,
+        "intellect": 69,
+        "politics": 72,
+        "loyalty": 84,
+        "ambition": 25
+      },
+      "name": "祐椿尼",
+      "active_campaign_id": null,
+      "role": "wife"
+    },
+    "niino-chikanori": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 68,
+        "valor": 68,
+        "intellect": 65,
+        "politics": 67,
+        "loyalty": 85,
+        "ambition": 35
+      },
+      "name": "新野親矩",
+      "active_campaign_id": null,
+      "role": "lord"
+    },
+    "miura-masatoshi": {
+      "alive": true,
+      "faction": "imagawa",
+      "stats": {
+        "leadership": 61,
+        "valor": 59,
+        "intellect": 72,
+        "politics": 83,
+        "loyalty": 87,
+        "ambition": 36
+      },
+      "name": "三浦正俊",
+      "active_campaign_id": null,
+      "role": "retainer"
     }
   },
   "regions": {
@@ -1136,6 +1452,22 @@
       "sanada-nobutsuna": {
         "father": "sanada-yukitsuna",
         "mother": null
+      },
+      "imagawa-yoshimoto": {
+        "father": null,
+        "mother": "jukeini"
+      },
+      "udono-ujinaga": {
+        "father": "udono-nagateru",
+        "mother": null
+      },
+      "udono-ujitsugu": {
+        "father": "udono-nagateru",
+        "mother": null
+      },
+      "ii-naotora": {
+        "father": "ii-naomori",
+        "mother": "yuchinni"
       }
     },
     "memberships": [
@@ -1369,12 +1701,171 @@
         "kind": "birth",
         "from": null,
         "to": null
+      },
+      {
+        "person": "okabe-motonobu",
+        "house": "okabe-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "udono-nagateru",
+        "house": "udono-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "udono-ujinaga",
+        "house": "udono-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "udono-ujitsugu",
+        "house": "udono-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "jukeini",
+        "house": "imagawa-house",
+        "kind": "marriage",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "hayakawa-dono",
+        "house": "imagawa-house",
+        "kind": "marriage",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "asahina-yasutomo",
+        "house": "asahina-kakegawa-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "asahina-nobuoki",
+        "house": "asahina-suruga-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "asahina-chikanori",
+        "house": "asahina-suruga-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yui-mitsutsuna",
+        "house": "yui-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "sekiguchi-ujizumi",
+        "house": "sekiguchi-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "katsurayama-ujimoto",
+        "house": "katsurayama-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "amano-kageyasu",
+        "house": "amano-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "amano-fujihide",
+        "house": "amano-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ii-naomori",
+        "house": "ii-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ii-naochika",
+        "house": "ii-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ii-naohira",
+        "house": "ii-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ii-naotora",
+        "house": "ii-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yuchinni",
+        "house": "ii-house",
+        "kind": "marriage",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "niino-chikanori",
+        "house": "niino-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "miura-masatoshi",
+        "house": "miura-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
       }
     ],
     "unions": [
       {
         "a": "takeda-harunobu",
         "b": "sanjo-fujin",
+        "from": null,
+        "to": null
+      },
+      {
+        "a": "imagawa-ujizane",
+        "b": "hayakawa-dono",
+        "from": null,
+        "to": null
+      },
+      {
+        "a": "ii-naomori",
+        "b": "yuchinni",
         "from": null,
         "to": null
       }

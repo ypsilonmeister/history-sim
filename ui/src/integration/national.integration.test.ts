@@ -10,9 +10,11 @@ import patternBase from '@data/patterns/s0_patterns.json';
 import { monthIndex, type State } from '../engine/incident/index';
 import { buildRegistry, mergePatternData } from '../engine/naming/index';
 import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases } from '../engine/integration/gates';
-import { validateReference } from '../engine/integration/referenceFacts';
+import { getWorld } from '../data/worlds';
+import { historyDeviations } from '../engine/integration/digest';
+import { checkReferenceFacts, validateReference } from '../engine/integration/referenceFacts';
 import { runWithNaming } from './realRuns';
-import { parseTraceTargets } from '../engine/integration/trace';
+import { assignTargets, parseTraceTargets } from '../engine/integration/trace';
 
 const world = worldData as any;
 const SCHEDULE = world.factions.uesugi.stub.schedule as any[];
@@ -108,7 +110,8 @@ describe('全国版の通期実行', () => {
   const control = (amplitude: number) => SEEDS.map((worldSeed) => {
     const w = structuredClone(world);
     w.factions.uesugi.stub.schedule = [];
-    return westward(runWithNaming(w as State, { worldSeed, amplitude, enableNaming: false }));
+    // 比較するのは1562年12月までなので、対照側もその月で実行を終える。
+    return westward(runWithNaming(w as State, { worldSeed, amplitude, enableNaming: false, end: ACCEPTED_END }));
   });
 
   it('〜1562年12月: 振幅0では西と南へ軍も浸透も出さない。振幅>0でも西の支配は残らず、動くのは最初の出兵まで', () => {
@@ -139,4 +142,49 @@ describe('全国版の通期実行', () => {
       expect(results.some((r) => r.moves.some((i) => i.kind === 'invasion_launched'))).toBe(true);
     }
   }, 60000);
+});
+
+describe('今川の実権移行の照合（Issue #74）', () => {
+  const spec = getWorld('national_1560')!;
+  const fact = 'ujizane_received_imagawa_authority';
+  const failure = '義元の戦死に続く今川氏真への実権移行が起きなかった';
+
+  it('振幅0の全20シードで義元の戦死から実権移行、松平の自立へつながる', () => {
+    for (const worldSeed of SEEDS) {
+      const run = runWithNaming(world as State, { worldSeed, amplitude: 0, registry: spec.registry });
+      const transfers = run.chronicle.filter((i) => i.kind === 'authority_transferred');
+      expect(transfers, `seed ${worldSeed}`).toHaveLength(1);
+      const [transfer] = transfers;
+      expect(transfer.roles).toEqual({
+        faction: 'imagawa', predecessor: 'imagawa-yoshimoto', successor: 'imagawa-ujizane',
+      });
+      const death = run.chronicle.find((i) => i.kind === 'person_died' && i.roles.person === 'imagawa-yoshimoto')!;
+      expect(transfer.causal_links).toContain(death.incident_id);
+      const battle = run.chronicle.find((i) => i.kind === 'battle' && death.causal_links.includes(i.incident_id))!;
+      expect(battle.roles.attacker_commander).toBe('imagawa-yoshimoto');
+      const independence = run.chronicle.find((i) => i.kind === 'vassal_independence' && i.roles.faction === 'matsudaira')!;
+      expect(independence.causal_links).toContain(transfer.incident_id);
+      for (const series of Object.values(run.seriesStates)) expect(series.factions.imagawa.head).toBe('imagawa-ujizane');
+      const targets = assignTargets(run, spec.traceTargets);
+      expect(targets['evt-1560-okehazama'].exact).toBe(true);
+      expect(targets['evt-1560-motoyasu-okazaki'].passed).toBe(true);
+      expect(checkReferenceFacts(run.chronicle, spec.reference)[fact]).toBe(true);
+      expect(historyDeviations(run, spec.reference, spec.registry, spec.traceTargets).map((d) => d.title)).not.toContain(failure);
+    }
+  });
+
+  it('役が異なる移行、または戦死への直接リンクがない移行は未達になる', () => {
+    const run = runWithNaming(world as State, { registry: spec.registry });
+    const replacement = (patch: Partial<(typeof run.chronicle)[number]>) => run.chronicle.map((i) =>
+      i.kind === 'authority_transferred' ? { ...i, ...patch } : i);
+    const transfer = run.chronicle.find((i) => i.kind === 'authority_transferred')!;
+    for (const key of ['faction', 'predecessor', 'successor']) {
+      expect(checkReferenceFacts(replacement({ roles: { ...transfer.roles, [key]: 'other' } }), spec.reference)[fact]).toBe(false);
+    }
+    const chronicle = replacement({ causal_links: [] });
+    expect(checkReferenceFacts(chronicle, spec.reference)[fact]).toBe(false);
+    expect(historyDeviations({ ...run, chronicle }, spec.reference, spec.registry, spec.traceTargets)
+      .map((d) => d.title)).toContain(failure);
+    expect(spec.factLabels[fact]).toBe(failure);
+  });
 });

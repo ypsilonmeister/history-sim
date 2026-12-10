@@ -44,12 +44,12 @@
       }
     },
     {
-      "id": "ujizane_succeeded_imagawa",
-      "check_type": "succession_after_death",
+      "id": "ujizane_received_imagawa_authority",
+      "check_type": "authority_transfer_after_death",
       "ref": "yoshimoto_died_in_owari_battle",
       "params": {
         "faction": "imagawa",
-        "successor": "imagawa-ujizane"
+        "predecessor": "imagawa-yoshimoto", "successor": "imagawa-ujizane"
       }
     },
     {

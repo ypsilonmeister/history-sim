@@ -5,7 +5,7 @@
 import * as lineage from './lineage.ts';
 import type { Context } from './processes.ts';
 import { req, safeInt, sortedKeys } from './pycompat.ts';
-import { isFactionHead, isStub, loyaltyOf } from './state.ts';
+import { isFactionHead, isStub, latestLeadershipChange, loyaltyOf } from './state.ts';
 import type { State, StateDiff } from './types.ts';
 
 export type LoyaltySource = 'gradient' | 'battle' | 'grudge';
@@ -86,11 +86,11 @@ export function advanceLoyalty(ctx: Context): void {
     let delta = 0;
     if (isSlighted(state, fid, pid)) delta -= cfg.LOYALTY_SLIGHTED_DECAY;
     else if (isCloseKin(state, pid, faction.head!, month)) delta += cfg.LOYALTY_KINSHIP_GAIN;
-    const changed = faction.head_changed_month ?? null;
+    const { month: changed, incidentId } = latestLeadershipChange(faction);
     const unsettled = changed !== null && month - changed <= cfg.SUCCESSION_UNSETTLED_MONTHS;
     if (unsettled) delta -= cfg.LOYALTY_SUCCESSION_DECAY;
     if (delta) {
-      shiftLoyalty(ctx, null, pid, delta, 'gradient', unsettled ? [faction.head_change_incident_id] : []);
+      shiftLoyalty(ctx, null, pid, delta, 'gradient', unsettled ? [incidentId] : []);
     }
   }
 }
