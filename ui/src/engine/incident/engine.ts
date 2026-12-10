@@ -49,8 +49,10 @@ export class IncidentConfig {
       BATTLE_DEVASTATION: 10,
       // 侵攻判断の当主能力の重み（百分率）、合戦の優勢比（110 = 1.1倍）
       LEADER_WEIGHT_AMBITION: 40,
-      LEADER_WEIGHT_LEADERSHIP: 30,
-      LEADER_WEIGHT_INTELLECT: 30,
+      ODDS_WEIGHT_PERCENT: 100,
+      NO_CAUSE_PENALTY: 20,
+      INTEL_MEMORY_MONTHS: 24,
+      ESTIMATE_ERROR_FLOOR: 50,
       BATTLE_DECISIVE_RATIO_PERCENT: 110,
       // 指揮の掌握限度（モデルの前提。統率1あたりの掌握兵数と、限度を超えた兵の寄与の百分率）
       COMMAND_TROOPS_PER_LEADERSHIP: 12,
@@ -125,7 +127,7 @@ export class IncidentConfig {
       TERRAIN_DEFENSE: { plain: 0, hill: 15, mountain: 30, fort: 40 },
       CROSSING_DEFENSE: { none: 0, river: 10, pass: 20 },
       CROSSING_SUPPLY_PERCENT: { none: 100, river: 115, pass: 140 },
-      TERRAIN_EVAL_PERCENT: 0,
+      PRIOR_DEFENSE_PERCENT: 25,
     };
     for (const key of Object.keys(overrides)) {
       if (!Object.hasOwn(values, key)) throw new IncidentValueError(`unknown config key: ${key}`);

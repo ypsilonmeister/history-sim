@@ -14,7 +14,7 @@ import {
   isStub, VALID_RELATION_KINDS,
 } from './state.ts';
 import type {
-  AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefectionIntent, Incident, InfiltrationIntent,
+  AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, InvasionMotives, DefectionIntent, Incident, InfiltrationIntent,
   Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, Relation, RngTrace, ScheduledIntent, State,
   StateDiff, VassalIndependenceIntent,
 } from './types.ts';
@@ -33,6 +33,11 @@ interface EmitArgs {
   outcome?: Record<string, unknown>;
 }
 
+type ProbeEvent =
+  | { kind: 'launch'; record: Incident }
+  | { kind: 'battle_power'; record: Incident; atkPower: number; defEff: number }
+  | { kind: 'death'; record: Incident };
+
 export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births' | 'infiltrations';
 
 /** 過程が共有する実行文脈。状態の書込みは set() を通して差分を記録する。 */
@@ -44,6 +49,7 @@ export class Context {
   chronicle: Incident[];
   next_incident_seq: number;
   month_index = null as unknown as number;
+  invasionProbe?: (event: ProbeEvent, state: State) => void;
   pending_deaths: [string, string, Incident][] = [];
 
   constructor(state: State, config: ConfigValues, rng: Rng, amplitude: number, chronicle: Incident[],
@@ -274,6 +280,16 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
   const trace: DecisionEntry[] = [];
 
+  const observations = new Set<string>();
+  for (const campaign of Object.values(snapshot.campaigns)) {
+    const observation = campaign.lastDefenderObservation;
+    if (!observation) continue;
+    const age = month - observation.battleMonth;
+    if (age >= 0 && age <= cfg.INTEL_MEMORY_MONTHS) {
+      observations.add(JSON.stringify([campaign.attacker, campaign.target, observation.faction]));
+    }
+  }
+
   for (const fid of sortedKeys(factions)) {
     const f = factions[fid];
     const head = invasionDecisionMaker(snapshot, fid);
@@ -307,20 +323,13 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     }
 
     const stats = req(persons[head!], 'stats');
-    const leaderScore = floorDiv(
-      safeInt(
-        safeInt(req(stats, 'ambition') * cfg.LEADER_WEIGHT_AMBITION)
-        + safeInt(req(stats, 'leadership') * cfg.LEADER_WEIGHT_LEADERSHIP)
-        + safeInt(req(stats, 'intellect') * cfg.LEADER_WEIGHT_INTELLECT),
-      ),
-      100,
-    );
-    const garrisonMod = commanderModifier(cfg.DEFAULT_GARRISON_COMMANDER);
+    const boldness = floorDiv(req(stats, 'ambition') * cfg.LEADER_WEIGHT_AMBITION, 100);
     const over = factionTotalTroops(snapshot, fid) > f.maintainable_troops;
-    const penalty = safeInt(f.exhaustion + (over ? cfg.OVER_CAPACITY_SCORE_PENALTY : 0));
+    const enemies = new Set(snapshot.relations
+      .filter((r) => (r.kind === 'war' || r.kind === 'hostile') && r.between.includes(fid))
+      .flatMap((r) => r.between.filter((other) => other !== fid)));
 
-    // [-score, target, origin, troops, supply]
-    const candidates: [number, string, string, number, number][] = [];
+    const candidates: { rank: [number, string, string, number, number]; motives: InvasionMotives }[] = [];
     const noiseByTarget = new Map<string, number>();
     const rngTraces: RngTrace[] = [];
     for (const originId of sortedKeys(regions)) {
@@ -333,43 +342,64 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const holder = target.occupier !== null ? target.occupier : target.controller;
         if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
         if (heldByStubFront(snapshot, fid, holder)) continue;
-        const visible = target.occupier !== null
-          ? req(snapshot.campaigns, target.occupying_campaign_id!).troops_active
-          : target.garrison;
         if (!noiseByTarget.has(targetId)) {
           let noise = 0;
           if (amplitude) {
             const [roll, rngTrace] = rng.roll('decision', `${fid}:${targetId}`);
             rngTraces.push(rngTrace);
-            noise = floorDiv((roll - 500) * amplitude, 5000);
+            noise = estimateNoise(roll, amplitude, req(stats, 'intellect'), cfg.ESTIMATE_ERROR_FLOOR);
           }
           noiseByTarget.set(targetId, noise);
         }
-        const supply = launchSupply(
-          cfg, origin.supply_stock, troops, crossingSupplyPercent(cfg, regions, originId, targetId),
+        const crossPercent = crossingSupplyPercent(cfg, regions, originId, targetId);
+        const supply = launchSupply(cfg, origin.supply_stock, troops, crossPercent);
+        const observed = observations.has(JSON.stringify([fid, targetId, holder]));
+        const percent = observed ? 100 : cfg.PRIOR_DEFENSE_PERCENT;
+        const occupancy = target.occupying_campaign_id === null
+          ? null : req(snapshot.campaigns, target.occupying_campaign_id);
+        const levy = occupancy ? 0 : expectedLevy(cfg, target);
+        const defender = occupancy ? occupancy.commander
+          : expectedDefender(snapshot, cfg, holder, target.garrison + levy);
+        const fallback = cfg.DEFAULT_GARRISON_COMMANDER;
+        const predicted = defender === null ? fallback : req(persons, defender).stats;
+        const defStats = percent === 100 || predicted === fallback ? predicted : Object.fromEntries(
+          Object.entries(fallback).map(([key, value]) => [key, value + floorDiv((req(predicted, key) - value) * percent, 100)]),
         );
-        // 守将が見えない評価では、既定守将の指揮官補正 M に守備修正を加算する近似（解決の defMod と同じ加算形）
-        const defense = floorDiv(battlefieldDefense(cfg, regions, originId, targetId) * cfg.TERRAIN_EVAL_PERCENT, 100);
-        const effVisible = floorDiv(visible * safeInt(garrisonMod + defense), garrisonMod);
-        const strength = floorDiv(troops * 100, Math.max(1, effVisible + 100));
-        const score = safeInt(safeInt(safeInt(strength + leaderScore) - penalty) + noiseByTarget.get(targetId)!);
-        candidates.push([safeInt(-score), targetId, originId, troops, supply]);
+        const { atkPower, defEff } = battlePowers(cfg, {
+          atkTroops: troops, atkStats: req(persons, commander).stats,
+          atkHasSupply: supply >= marchSupplyNeed(cfg, troops, crossPercent),
+          defTroops: occupancy?.troops_active ?? target.garrison + floorDiv(levy * percent, 100),
+          defStats, defHasSupply: occupancy ? occupancy.supply_carried > 0 : target.supply_stock > 0,
+          defense: floorDiv(battlefieldDefense(cfg, regions, originId, targetId) * percent, 100),
+        });
+        const odds = floorDiv(atkPower * 100, Math.max(1, defEff));
+        const motives: InvasionMotives = {
+          odds, odds_term: floorDiv(odds * cfg.ODDS_WEIGHT_PERCENT, 100),
+          intel: observed ? 'observed' : 'first_contact', boldness,
+          cause: holder === null || enemies.has(holder) ? 0 : -cfg.NO_CAUSE_PENALTY,
+          exhaustion: f.exhaustion, over_capacity: over ? cfg.OVER_CAPACITY_SCORE_PENALTY : 0,
+          rear_threat: 0, noise: noiseByTarget.get(targetId)!,
+        };
+        const score = safeInt(motives.odds_term + motives.boldness + motives.cause
+          - motives.exhaustion - motives.over_capacity - motives.rear_threat + motives.noise);
+        candidates.push({ rank: [-score, targetId, originId, troops, supply], motives });
       }
     }
 
     const entry: DecisionEntry = { faction: fid, rng_traces: rngTraces };
-    const best = candidates.length ? [...candidates].sort(compareTuple)[0] : null;
+    const best = candidates.sort((a, b) => compareTuple(a.rank, b.rank))[0] ?? null;
     if (best === null) {
       entry.reason = 'no_candidate';
     } else {
-      const [negScore, targetId, originId, troops, supply] = best;
+      const [negScore, targetId, originId, troops, supply] = best.rank;
+      entry.motives = best.motives;
       const score = safeInt(-negScore);
       if (score < cfg.INVASION_THRESHOLD) {
         Object.assign(entry, { reason: 'below_threshold', score });
       } else {
         intents.push({
           attacker_id: fid, deciding_head_id: head!, commander_id: commander, origin_region: originId,
-          target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: score,
+          target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: score, motives: best.motives,
         });
         Object.assign(entry, { reason: 'invade', score, origin: originId, target: targetId });
       }
@@ -377,6 +407,12 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     trace.push(entry);
   }
   return [[...intents, ...repertoire.evaluateIntents(snapshot, cfg, rng, amplitude, month)], trace];
+}
+
+export function estimateNoise(roll: number, amplitude: number, intellect: number, errorFloor: number): number {
+  const offset = roll - 500;
+  const magnitude = floorDiv(Math.abs(offset) * amplitude * (errorFloor + 100 - intellect), 5000 * 100);
+  return offset < 0 && magnitude !== 0 ? -magnitude : magnitude;
 }
 
 /** 指揮官補正（100 + 統率 + 武勇/2 + 知略/2）。合戦解決と侵攻評価で共有する。 */
@@ -540,6 +576,7 @@ export function killPerson(ctx: Context, pid: string, cause: string | null, reas
     causalLinks: [cause],
     outcome: { reason },
   });
+  ctx.invasionProbe?.({ kind: 'death', record }, ctx.state);
   ctx.set(record.state_diffs, 'persons', pid, 'alive', false);
   ctx.set(record.state_diffs, 'persons', pid, 'died_month', ctx.month_index);
   ctx.set(record.state_diffs, 'persons', pid, 'death_incident_id', record.incident_id);
@@ -1067,8 +1104,9 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
         mobilizable_troops: origin.mobilizable_troops,
         supply_stock: origin.supply_stock,
       },
-      outcome: { troops, supply, ...scheduledRef(intent) },
+      outcome: { troops, supply, ...scheduledRef(intent), ...(intent.motives ? { motives: intent.motives } : {}) },
     });
+    ctx.invasionProbe?.({ kind: 'launch', record }, state);
     const diffs = record.state_diffs;
     ctx.set(diffs, 'regions', intent.origin_region, 'mobilizable_troops',
       safeInt(origin.mobilizable_troops - troops));
@@ -1310,6 +1348,10 @@ function resolveMarching(ctx: Context, cid: string): void {
     controller: target.controller, occupier: target.occupier,
   };
 
+  if (defTroops > 0 && defFaction !== null) {
+    ctx.set(diffs, 'campaigns', cid, 'lastDefenderObservation', { faction: defFaction, battleMonth: ctx.month_index });
+  }
+
   // 2. 攻撃側の行軍・戦闘の補給
   // 辺を越える倍率は初月だけ。連戦の2月目以降と占領中の維持は、越え終えた後の費用
   const crossPercent = c.launch_month === ctx.month_index
@@ -1332,6 +1374,7 @@ function resolveMarching(ctx: Context, cid: string): void {
       defTroops, defStats: d, defHasSupply,
       defense: battlefieldDefense(cfg, state.regions, c.origin, rid),
     });
+    ctx.invasionProbe?.({ kind: 'battle_power', record, atkPower, defEff }, state);
     let swing = 0;
     if (ctx.amplitude) {
       const [roll, trace] = ctx.rng.roll('battle', cid);

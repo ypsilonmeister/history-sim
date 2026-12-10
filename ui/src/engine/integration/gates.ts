@@ -45,7 +45,7 @@ export function mergeEvalCases(base: unknown, extra: unknown): { cases: Rec[] } 
   return { cases };
 }
 
-function classification(cases: Rec[], registry: PatternRegistry) {
+export function evaluateNamingClassification(cases: Rec[], registry: PatternRegistry) {
   const labels: Label[] = [];
   const resolutionMismatches: string[] = [];
   for (const c of cases) {
@@ -348,7 +348,7 @@ export function evaluateFourAxes(world: State, reference: Reference, options: Ga
     seeds,
     amplitudes,
     generation: generation(runs, reference, registry, traceTargets, zero),
-    classification: classification(classificationCases, registry),
+    classification: evaluateNamingClassification(classificationCases, registry),
     world: {
       invariant_violation_count: violations.length,
       invariant_violations: violations,

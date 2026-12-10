@@ -99,6 +99,7 @@ export interface Campaign {
   contested: boolean;
   objective_outcome: string | null;
   launch_month: number;
+  lastDefenderObservation?: { faction: string; battleMonth: number };
   last_incident_id?: string | null;
 }
 
@@ -226,6 +227,7 @@ export interface InvasionIntent {
   troops_requested: number;
   supply_requested: number;
   priority_score: number;
+  motives?: InvasionMotives;
   /** 仮勢力の予定から組んだ場合の予定 ID。 */
   scheduled?: string;
 }
@@ -294,7 +296,20 @@ export interface ScheduledIntent {
 
 export type AnyIntent = InvasionIntent | RepertoireIntent | ScheduledIntent;
 
+export interface InvasionMotives {
+  odds: number;
+  odds_term: number;
+  intel: 'observed' | 'first_contact';
+  boldness: number;
+  cause: number;
+  exhaustion: number;
+  over_capacity: number;
+  rear_threat: number;
+  noise: number;
+}
+
 export interface DecisionEntry {
+  motives?: InvasionMotives;
   faction: string;
   reason?: string;
   score?: number;
@@ -336,8 +351,10 @@ export interface ConfigValues {
   DEFEAT_EXHAUSTION_GAIN: number;
   BATTLE_DEVASTATION: number;
   LEADER_WEIGHT_AMBITION: number;
-  LEADER_WEIGHT_LEADERSHIP: number;
-  LEADER_WEIGHT_INTELLECT: number;
+  ODDS_WEIGHT_PERCENT: number;
+  NO_CAUSE_PENALTY: number;
+  INTEL_MEMORY_MONTHS: number;
+  ESTIMATE_ERROR_FLOOR: number;
   BATTLE_DECISIVE_RATIO_PERCENT: number;
   COMMAND_TROOPS_PER_LEADERSHIP: number;
   COMMAND_EXCESS_PERCENT: number;
@@ -403,7 +420,7 @@ export interface ConfigValues {
   TERRAIN_DEFENSE: Record<string, number>;
   CROSSING_DEFENSE: Record<string, number>;
   CROSSING_SUPPLY_PERCENT: Record<string, number>;
-  TERRAIN_EVAL_PERCENT: number;
+  PRIOR_DEFENSE_PERCENT: number;
 }
 
 export interface Snapshot {

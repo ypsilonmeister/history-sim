@@ -1,0 +1,36 @@
+diff --git a/ui/src/engine/incident/processes.ts b/ui/src/engine/incident/processes.ts
+index 7f43639..1f828e4 100644
+--- a/ui/src/engine/incident/processes.ts
++++ b/ui/src/engine/incident/processes.ts
+@@ -35,0 +36,5 @@ interface EmitArgs {
++type ProbeEvent =
++  | { kind: 'launch'; record: Incident }
++  | { kind: 'battle_power'; record: Incident; atkPower: number; defEff: number }
++  | { kind: 'death'; record: Incident };
++
+@@ -46,0 +52 @@ export class Context {
++  invasionProbe?: (event: ProbeEvent, state: State) => void;
+@@ -270,0 +277,2 @@ export function advanceEconomyAndSupply(ctx: Context): void {
++export let legacyCandidateProbe: ((month: number, faction: string, origin: string, target: string, strength: number, score: number) => void) | undefined;
++
+@@ -355,0 +364 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng,
++        legacyCandidateProbe?.(month, fid, originId, targetId, strength, score);
+@@ -506,0 +516 @@ export function killPerson(ctx: Context, pid: string, cause: string | null, reas
++  ctx.invasionProbe?.({ kind: 'death', record }, ctx.state);
+@@ -1035,0 +1046 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
++    ctx.invasionProbe?.({ kind: 'launch', record }, state);
+@@ -1310,0 +1322 @@ function resolveMarching(ctx: Context, cid: string): void {
++    ctx.invasionProbe?.({ kind: 'battle_power', record, atkPower, defEff }, state);
+@@ -1459,0 +1472,2 @@ export function mobilizeReserves(ctx: Context): void {
++
++export function setLegacyCandidateProbe(probe: typeof legacyCandidateProbe): void { legacyCandidateProbe = probe; }
+diff --git a/ui/src/engine/integration/gates.ts b/ui/src/engine/integration/gates.ts
+index fd1ae38..802097d 100644
+--- a/ui/src/engine/integration/gates.ts
++++ b/ui/src/engine/integration/gates.ts
+@@ -48 +48 @@ export function mergeEvalCases(base: unknown, extra: unknown): { cases: Rec[] }
+-function classification(cases: Rec[], registry: PatternRegistry) {
++export function evaluateNamingClassification(cases: Rec[], registry: PatternRegistry) {
+@@ -351 +351 @@ export function evaluateFourAxes(world: State, reference: Reference, options: Ga
+-    classification: classification(classificationCases, registry),
++    classification: evaluateNamingClassification(classificationCases, registry),

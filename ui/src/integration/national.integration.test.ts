@@ -7,10 +7,11 @@ import referenceData from '@data/national/reference.json';
 import targetData from '@data/national/trace_targets.json';
 import worldData from '@data/national/world_1560.json';
 import patternBase from '@data/patterns/s0_patterns.json';
-import { monthIndex, type State } from '../engine/incident/index';
+import { IncidentConfig, monthIndex, type State } from '../engine/incident/index';
 import { buildRegistry, mergePatternData } from '../engine/naming/index';
 import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases } from '../engine/integration/gates';
 import { getWorld } from '../data/worlds';
+import { invasionHistory } from '../engine/integration/invasions';
 import { historyDeviations } from '../engine/integration/digest';
 import { checkReferenceFacts, validateReference } from '../engine/integration/referenceFacts';
 import { runWithNaming } from './realRuns';
@@ -100,6 +101,15 @@ describe('全国版の通期実行', () => {
       expect(ujizane?.month ?? Infinity, `seed ${seed}: 氏真の死亡月`).toBeGreaterThan(imagawaDeadline);
       expect(extinction ?? Infinity, `seed ${seed}: 今川家の断絶月`).toBeGreaterThan(imagawaDeadline);
     }
+  });
+
+  it('実戦を観測した同一の相手と地域に、記憶期間内に非予定作戦を繰り返さない', () => {
+    const memory = new IncidentConfig().INTEL_MEMORY_MONTHS;
+    const observations = zero.map(({ chronicle }) => invasionHistory(chronicle, memory));
+    console.info('振幅0の非予定作戦', JSON.stringify(observations.map((r, seed) => ({
+      seed, launches: r.launches.length, withoutObservation: r.neverObserved.length, repeats: r.repeats.length,
+    }))));
+    for (const [seed, { repeats }] of observations.entries()) expect(repeats, `seed ${seed}`).toEqual([]);
   });
 
   it('振幅0では出兵の予定が2件とも実行される', () => {
