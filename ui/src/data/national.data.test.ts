@@ -7,6 +7,7 @@ import evalExtra from '@data/national/naming_eval_cases.json';
 import patternExtra from '@data/national/patterns.json';
 import referenceData from '@data/national/reference.json';
 import imagawa from '@data/national/sources/imagawa.json';
+import ise from '@data/national/sources/ise.json';
 import hojo from '@data/national/sources/hojo.json';
 import saito from '@data/national/sources/saito.json';
 import takeda from '@data/national/sources/takeda.json';
@@ -24,9 +25,9 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。仮勢力の分は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, saito, imagawa] as any[];
+const REVIEWED = [takeda, saito, imagawa, ise] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const NEW_FACTIONS = ['takeda', 'uesugi', 'hojo'];
 const STATS = ['ambition', 'intellect', 'leadership', 'loyalty', 'politics', 'valor'];
@@ -170,6 +171,48 @@ describe('全国版のデータ整合', () => {
     expect(() => mergePatternData(patternBase, { dictionaries: { geography_hierarchy: { otaka: 'mino' } } }))
       .toThrow(/conflicting/);
     expect(() => buildRegistry(mergePatternData(patternExtra, patternExtra))).toThrow(/duplicate/);
+  });
+});
+
+describe('伊勢・志摩（Issue #79）', () => {
+  it('裁定済みの11人を配置し、生年月と若年フラグを区別する', () => {
+    const roster = Object.entries<any>(world.persons).filter(([, p]) => ['kitabatake', 'kuki'].includes(p.faction));
+    const records = ise.records.filter((r) => r.kind === 'person');
+    expect(roster.map(([id]) => id).sort()).toEqual(records.map((r) => r.id).sort());
+    expect(roster).toHaveLength(11);
+    expect(world.persons['kanbe-tomomori'].name).toBe('神戸友盛');
+    expect(world.persons['kanbe-tomomori'].name).not.toBe('神戸具盛');
+    expect(world.persons['kuki-sumitaka']).toBeUndefined();
+    expect(Object.fromEntries(roster.filter(([, p]) => p.birth_month).map(([id, p]) => [id, p.birth_month]))).toEqual({
+      'kitabatake-tomonori': 1528 * 12 + 1, 'kuki-yoshitaka': 1542 * 12 + 1,
+    });
+    expect(roster.filter(([, p]) => p.minor).map(([id]) => id)).toEqual(['kitabatake-tomofusa', 'wakebe-mitsuyoshi']);
+    expect(world.factions.kitabatake).toMatchObject({
+      head: 'kitabatake-tomonori', heirs: ['kitabatake-tomofusa'], heir_status: 'partial',
+    });
+    expect(world.factions.kuki).toMatchObject({ head: 'kuki-joryu', heirs: [], heir_status: 'unknown' });
+    expect(world.lineage.memberships).toEqual(expect.arrayContaining([
+      { person: 'kitabatake-tomofusa', house: 'kitabatake-house', kind: 'birth', from: null, to: null },
+      { person: 'nagano-tomofuji', house: 'nagano-ise-house', kind: 'adoption', from: null, to: null },
+      { person: 'wakebe-mitsuyoshi', house: 'wakebe-house', kind: 'adoption', from: null, to: null },
+    ]));
+  });
+
+  it('R01〜R14 は資源量を持たず、実行区画は独立した2つの本拠に限る', () => {
+    expect(ise.castles.map((r) => r.claim_id))
+      .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
+    for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro'].sort());
+    for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
+      const { terrain: _terrain, ...region } = world.regions[id];
+      expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
+        neighbors: [], population: 0, kokudaka: 0, devastation: 0, garrison: 0, mobilizable_troops: 0, supply_stock: 0 });
+      expect(world.factions[controller].treasury_supply).toBe(0);
+    }
+    expect(patternExtra.dictionaries.geography_hierarchy).toMatchObject({
+      'tage-kitabatake-yakata': 'ise_south', 'kiriyama-ise': 'ise_south', 'tashiro-shima': 'shima_tashiro',
+    });
+    expect(patternExtra.dictionaries.geography_hierarchy).not.toHaveProperty('nakiri-shima');
   });
 });
 

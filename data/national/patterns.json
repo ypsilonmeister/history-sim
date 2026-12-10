@@ -3,7 +3,10 @@
   "dictionaries": {
     "aliases": {},
     "geography_hierarchy": {
-      "kawanakajima": "shinano_north"
+      "kawanakajima": "shinano_north",
+      "tage-kitabatake-yakata": "ise_south",
+      "kiriyama-ise": "ise_south",
+      "tashiro-shima": "shima_tashiro"
     }
   },
   "patterns": [

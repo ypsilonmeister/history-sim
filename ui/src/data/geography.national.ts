@@ -1,7 +1,10 @@
 /** 全国版（甲斐・信濃・越後・上野・相模＋東海）の戦略地図。海岸線・河川・街道は概略。 */
 import { makeGeoPath, makeProjector, makeSite, makePoly, path, type GeoSet, type Point } from './geography.ts';
 
-const project = makeProjector(37.5, 135.6, 245, 198);
+const projectNational = makeProjector(37.5, 135.6, 245, 198);
+// 南端を圧縮して志摩を表示範囲に収める。拠点の geo は実際の緯度経度を保持する。
+const project = (lat: number, lon: number) =>
+  projectNational(lat < 34.6 ? 34.6 + (lat - 34.6) / 5 : lat, lon);
 const site = makeSite(project);
 const poly = makePoly(project);
 const geoPath = makeGeoPath(project);
@@ -18,6 +21,8 @@ const CASTLES = [
   site('echigo', '春日山城', 37.155, 138.21, 'honjo', 'echigo', 'right'),
   site('kozuke', '厩橋城', 36.389, 139.06, 'honjo', 'kozuke', 'right'),
   site('sagami', '小田原城', 35.251, 139.156, 'honjo', 'sagami', 'right'),
+  site('ise_south', '多気館', 34.519, 136.299, 'honjo', 'ise_south', 'left', [138, 704]),
+  site('shima_tashiro', '田城城', 34.448, 136.845, 'honjo', 'shima_tashiro', 'right', [248, 699]),
 ];
 
 const PLACES = [
@@ -34,7 +39,8 @@ const LAND = poly([
   [35.15, 139.4], [35.25, 139.15], [35.1, 139.1], [34.8, 138.8], [34.65, 138.85], [34.75, 138.75],
   [34.9, 138.75], [35.1, 138.5], [34.97, 138.38], [34.7, 138.25], [34.62, 138.0], [34.62, 137.7],
   [34.6, 137.3], [34.6, 136.95], [34.8, 136.9], [34.98, 136.85], [35.05, 136.75], [34.98, 136.65],
-  [34.88, 136.58], [34.6, 136.6], [34.6, 135.6],
+  [34.88, 136.58], [34.7, 136.53], [34.54, 136.75], [34.48, 136.9],
+  [34.38, 136.93], [34.39, 136.67], [34.39, 135.6],
 ]);
 
 const ellipse = (name: string, lat: number, lon: number, rx: number, ry: number) => ({ name, at: at(lat, lon), rx, ry });
@@ -94,10 +100,13 @@ export const NATIONAL_GEO: GeoSet = {
     echigo: poly([[37.6, 137.9], [37.6, 139.0], [37.0, 139.0], [36.9, 138.6], [36.9, 137.8]]),
     kozuke: poly([[36.9, 138.6], [36.8, 139.2], [36.5, 139.6], [36.1, 139.5], [36.0, 138.85], [36.1, 138.55], [36.4, 138.55]]),
     sagami: poly([[36.0, 139.3], [36.1, 139.7], [36.0, 140.4], [35.5, 140.4], [35.0, 139.9], [35.1, 139.1], [35.4, 138.95], [35.55, 138.95]]),
+    ise_south: poly([[34.72, 136.12], [34.72, 136.39], [34.55, 136.47], [34.44, 136.30], [34.48, 136.13]]),
+    shima_tashiro: poly([[34.51, 136.80], [34.47, 136.89], [34.41, 136.88], [34.41, 136.79]]),
   },
   anchors: {
     oda: [226, 520], saito: [222, 446], matsudaira: [346, 604], imagawa: [552, 640],
     takeda: [606, 424], uesugi: [530, 56], hojo: [672, 520],
+    kitabatake: [133, 656], kuki: [263, 675],
   },
   edgeNotes: [],
   offmapBox: null,

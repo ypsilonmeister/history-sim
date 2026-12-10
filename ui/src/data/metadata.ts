@@ -9,6 +9,8 @@ export const FACTIONS: Record<string, FactionMeta> = {
   takeda: { name: '武田', short: '武', main: '#b3461d', accent: '#f6e7c8' },
   uesugi: { name: '上杉', short: '上', main: '#3d5a8c', accent: '#f2f0e6' },
   hojo: { name: '北条', short: '北', main: '#6b3f86', accent: '#efe3b4' },
+  kitabatake: { name: '北畠', short: '畠', main: '#735334', accent: '#fff0d1' },
+  kuki: { name: '九鬼', short: '九', main: '#326878', accent: '#e3f2ee' },
 };
 
 export const ROLE_LABELS: Record<string, string> = {

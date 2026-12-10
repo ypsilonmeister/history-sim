@@ -351,6 +351,21 @@
       "scored_in_fitting": false,
       "verified": true,
       "source_note": "稲葉山落城後の龍興は長島へ退散した（岐阜市公式・『信長公記』）。1567年12月末の生存を観測する。目標 evt-1567-inabayama が成立した run のうちの割合は docs/SAITO_59.md。原史料の直接照合は未実施"
+    },
+    {
+      "id": "kitabatake_tomofusa_heads_house_in_1562",
+      "window": [
+        18745,
+        18756
+      ],
+      "check_type": "faction_head",
+      "params": {
+        "faction": "kitabatake",
+        "head": "kitabatake-tomofusa"
+      },
+      "scored_in_fitting": false,
+      "verified": true,
+      "source_note": "津市「多気北畠氏関連年表」永禄5年頃（浄眼寺文書）。1567年の松阪市「北畠具教制翰」解題は具教大御所・具房当代国司の併存を示す。"
     }
   ],
   "final_state": {
