@@ -5,6 +5,8 @@ import {
   diffChronicles, diffSummaries, highlightIncidents, historyDeviations,
   interventionEffect, REFERENCE, summarizeState, WORLD,
 } from '../engine/integration/index.ts';
+import { getWorld } from '../data/worlds.ts';
+import { checkReferenceFacts } from '../engine/integration/referenceFacts.ts';
 import { runWithNaming } from './realRuns.ts';
 import {
   diffLabel, factionFullLabel, factionLabel, factionStatusLabel, formatDiff, incidentTitle, interventionLabel,
@@ -122,7 +124,7 @@ describe('ダイジェスト・標本・比較', () => {
     const current = run(SCENARIO_A);
     const specimen = makeIncidentSpecimen(current, { worldSeed: 0, amplitude: 0, interventions: SCENARIO_A }, registry);
     expect(specimen.replay).toMatchObject({
-      worldId: 'okehazama_world', ruleVersion: 'e4-0.11', registryVersion: registry.registry_version,
+      worldId: 'okehazama_world', ruleVersion: 'e4-0.12', registryVersion: registry.registry_version,
       interventions: SCENARIO_A,
     });
     expect(specimen.namedEvents.some((e) => e.patternId === 'pat-1560-okehazama')).toBe(true);
@@ -183,4 +185,13 @@ describe('E4 の表示（独立勢力・関係の手入れ）', () => {
     expect(diffLabel({ path: 'persons.oda-nobunaga.stats.loyalty', before: null, after: 10 }, allied.state))
       .toBe('織田信長 忠誠 未設定 → 10');
   });
+});
+
+it('縦切りは義元の戦死と氏真の家督継承を照合する', () => {
+  const id = 'ujizane_succeeded_imagawa';
+  const label = '義元の戦死に続く今川氏真の継承が起きなかった';
+  expect(checkReferenceFacts(baseline.chronicle, REFERENCE)[id]).toBe(true);
+  expect(getWorld('okehazama_world')!.factLabels[id]).toBe(label);
+  const chronicle = baseline.chronicle.filter((i) => i.kind !== 'succession' || i.roles.faction !== 'imagawa');
+  expect(historyDeviations({ ...baseline, chronicle }, REFERENCE, defaultRegistry()).map((d) => d.title)).toContain(label);
 });

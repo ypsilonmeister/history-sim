@@ -12,6 +12,7 @@ import {
   activeCampaigns, activeInfiltrations, factionTotalTroops, isActiveInfiltrationAgent, isFactionHead, isFriendly,
   heldByStubFront,
   isStub, loyaltyOf, NON_AGENT_ROLES, validateInvariants,
+  effectiveAuthority, latestLeadershipChange,
 } from './state.ts';
 import type {
   AllianceProposalIntent, ConfigValues, DefectionIntent, Faction, Incident, Infiltration, InfiltrationIntent,
@@ -441,8 +442,8 @@ function planDefection(state: State, cfg: ConfigValues, pid: string): DefectionI
 function rebelOk(state: State, cfg: ConfigValues, pid: string): boolean {
   const p = req(state.persons, pid);
   const fid = p.faction;
-  return req(p, 'alive') && !p.minor && fid !== null && !isFactionHead(state, pid) && p.active_campaign_id === null
-    && !isActiveInfiltrationAgent(state, pid) && canAct(state, fid) && isHeirCandidate(state, fid, pid)
+  return req(p, 'alive') && !p.minor && fid !== null && !isFactionHead(state, pid) && effectiveAuthority(state, fid) !== pid
+    && p.active_campaign_id === null && !isActiveInfiltrationAgent(state, pid) && canAct(state, fid) && isHeirCandidate(state, fid, pid)
     && isSlighted(state, fid, pid) && loyaltyOf(p) <= cfg.REBELLION_MAX_LOYALTY
     && req(p.stats, 'ambition') >= cfg.REBELLION_MIN_AMBITION;
 }
@@ -467,7 +468,7 @@ function independenceProblem(state: State, cfg: ConfigValues, fid: string, overl
   if (!(canAct(state, fid) && faction.head === headId
     && req(state.persons[headId].stats, 'ambition') >= cfg.INDEPENDENCE_MIN_AMBITION)) return 'head_changed';
   const lord = req(state.factions, overlord);
-  const changed = lord.head_changed_month ?? null;
+  const changed = latestLeadershipChange(lord).month;
   if (!(faction.overlord === overlord && lord.exists && relationKind(state, fid, overlord) === 'subordinate'
     && changed !== null && month - changed <= cfg.SUCCESSION_UNSETTLED_MONTHS)) return 'overlord_unavailable';
   const home = faction.home_region ?? null;
@@ -740,7 +741,7 @@ export function resolveVassalIndependence(ctx: Context, intents: VassalIndepende
     const r = state.regions[rid!];
     const kept = floorDiv(safeInt(r.garrison * cfg.INDEPENDENCE_GARRISON_KEEP_PERCENT), 100);
     const record = ctx.emit('vassal_independence', {
-      regionId: rid, roles, causalLinks: [state.factions[overlord].head_change_incident_id],
+      regionId: rid, roles, causalLinks: [latestLeadershipChange(state.factions[overlord]).incidentId],
       outcome: { controller: fid, garrison_kept: kept },
     });
     const diffs = record.state_diffs;
@@ -839,6 +840,9 @@ function movePerson(ctx: Context, diffs: StateDiff[], pid: string, origin: strin
       kept.push(m);
     }
     lin.memberships = kept;
+  }
+  if (state.factions[origin].de_facto_leader === pid) {
+    ctx.set(diffs, 'factions', origin, 'de_facto_leader', null);
   }
   ctx.set(diffs, 'persons', pid, 'faction', newFaction);
   ctx.set(diffs, 'persons', pid, 'role', role);

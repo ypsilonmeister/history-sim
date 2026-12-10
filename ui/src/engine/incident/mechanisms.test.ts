@@ -9,6 +9,7 @@ import {
 import * as processes from './processes';
 import * as repertoire from './repertoire';
 import { advanceLoyalty } from './loyalty';
+import { freeCommanders, invasionDecisionMaker, latestLeadershipChange } from './state';
 
 const region = (controller: string, neighbors: string[], extra: Partial<Region> = {}): Region => ({
   controller, occupier: null, occupying_campaign_id: null, occupation_months: 0, neighbors, terrain: 'plain',
@@ -140,11 +141,13 @@ describe('勢力の指揮官選定', () => {
   };
 
   it.each([
-    { headAway: false, headRole: 'head', expected: 'retainer' },
-    { headAway: true, headRole: 'head', expected: null },
-    { headAway: false, headRole: 'lord', expected: 'head_b' },
-  ])('本領の守将は $expected（当主の出陣中=$headAway、role=$headRole）', ({ headAway, headRole, expected }) => {
+    { headAway: false, headRole: 'head', excluded: 'lord', expected: 'retainer' },
+    { headAway: false, headRole: 'head', excluded: 'house_authority', expected: 'retainer' },
+    { headAway: true, headRole: 'head', excluded: 'lord', expected: null },
+    { headAway: false, headRole: 'lord', excluded: 'lord', expected: 'head_b' },
+  ])('本領の守将は $expected（当主の出陣中=$headAway、role=$headRole、候補外=$excluded）', ({ headAway, headRole, excluded, expected }) => {
     const state = world('b');
+    state.persons.lord.role = excluded;
     state.persons.head_b.role = headRole;
     if (headAway) {
       delete state.persons.retainer;
@@ -161,8 +164,9 @@ describe('勢力の指揮官選定', () => {
     expect(ofKind(engine, 'battle').find((i) => i.region_id === 'r2')?.roles.defender_commander).toBe(expected);
   });
 
-  it('当主が出陣中なら意思決定時も発進時も家臣を代将にする', () => {
+  it.each(['lord', 'house_authority'])('当主が出陣中なら意思決定時も発進時も家臣を代将にする（%s は候補外）', (role) => {
     const state = world('a');
+    state.persons.lord.role = role;
     state.factions.a.maintainable_troops = 5000;
     state.campaigns.away = {
       attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 300, supply_carried: 50,
@@ -1183,5 +1187,180 @@ describe('超過兵の帰農', () => {
     for (let m = START + 2; m < START + 4; m++) resumed.stepMonth(m);
     expect(resumed.toSnapshot()).toStrictEqual(whole.toSnapshot());
     expect(sum(troopsOf(whole))).toBe(1000 - 90);
+  });
+});
+
+function designateAuthority(state: State, fid = 'a'): State {
+  state.persons.authority = {
+    ...person(fid), role: 'de_facto_leader', stats: { ...person(fid).stats, leadership: 95, ambition: 95, intellect: 95 },
+  };
+  state.factions[fid].de_facto_leader = 'authority';
+  return state;
+}
+
+describe('実権と家督（Issue #74）', () => {
+  it('入力は別人・同勢力・存命成人・実権者の役を要求する', () => {
+    const world = designateAuthority(twoSides());
+    for (const patch of [{ alive: false }, { faction: 'b' }, { minor: true }, { role: 'retainer' }]) {
+      const copy = structuredClone(world);
+      Object.assign(copy.persons.authority, patch);
+      expect(() => validateInvariants(copy)).toThrow(/de_facto_leader/);
+    }
+    for (const id of ['not-in-world', 'head_a']) {
+      const copy = structuredClone(world);
+      copy.factions.a.de_facto_leader = id;
+      expect(() => validateInvariants(copy)).toThrow(/de_facto_leader/);
+    }
+  });
+
+  it('実権者が侵攻を決め、発進段階で代将と判断者を再検証する', () => {
+    const state = designateAuthority(twoSides({ r1: { mobilizable_troops: 1200 }, r2: { garrison: 600 } }));
+    state.factions.a.maintainable_troops = 5000;
+    state.persons.head_a.stats = { ...person('a').stats, ambition: 0, leadership: 0, intellect: 0 };
+    state.persons.retain = { ...person('a'), role: 'retainer' };
+    state.persons.noncombatant = { ...state.persons.authority, role: 'house_authority' };
+    const engine = new IncidentEngine(state);
+    engine.ctx.month_index = START;
+    const decisions = () => processes.evaluateDecisions(engine.state, engine.ctx.config, engine.ctx.rng, 0, START)[0];
+    const planned = () => decisions().find((i): i is InvasionIntent => 'attacker_id' in i && i.attacker_id === 'a');
+    const invasion = planned()!;
+    expect(invasion).toMatchObject({ deciding_head_id: 'authority', commander_id: 'authority' });
+    engine.state.factions.a.de_facto_leader = null;
+    expect(planned()?.priority_score ?? 0)
+      .toBeLessThan(invasion.priority_score);
+    processes.resolveConflictsAndLaunch(engine.ctx, [invasion]);
+    expect(ofKind(engine, 'intent_rejected')).toHaveLength(1);
+    engine.state.factions.a.de_facto_leader = 'authority';
+    engine.state.persons.authority.active_campaign_id = 'busy';
+    expect(freeCommanders(engine.state, 'a')[0]).toBe('retain');
+    processes.resolveConflictsAndLaunch(engine.ctx, [invasion]);
+    expect(ofKind(engine, 'invasion_launched')[0].roles.attacker_commander).toBe('retain');
+  });
+
+  it.each(['illness', 'intervention'])('%s の死亡から直ちに実権が移り、自立の因果がつながる', (reason) => {
+    const state = designateAuthority(vassalWorld(), 'lord');
+    state.persons.authority.health = 'frail';
+    if (reason === 'illness') state.persons.authority.mortality_load = 9999;
+    const engine = play(state, 2, reason === 'intervention' ? [kill('authority')] : []);
+    const [death] = ofKind(engine, 'person_died');
+    const transfers = ofKind(engine, 'authority_transferred');
+    expect(death.outcome.reason).toBe(reason);
+    expect(transfers).toHaveLength(1);
+    expect(transfers[0]).toMatchObject({
+      roles: { faction: 'lord', predecessor: 'authority', successor: 'head_l' },
+      causal_links: [death.incident_id], month_index: START,
+    });
+    expect(engine.state.factions.lord).toMatchObject({
+      head: 'head_l', de_facto_leader: null, authority_transferred_month: START,
+      authority_transfer_incident_id: transfers[0].incident_id,
+    });
+    expect(invasionDecisionMaker(engine.state, 'lord')).toBe('head_l');
+    expect(ofKind(engine, 'succession')).toEqual([]);
+    expect(ofKind(engine, 'vassal_independence')[0].causal_links).toContain(transfers[0].incident_id);
+  });
+
+  it.each([['authority', 'head_l'], ['head_l', 'authority']])('同月の死亡順が %s → %s でも家督だけを継ぐ',
+    (first, second) => {
+      const engine = play(designateAuthority(vassalWorld(), 'lord'), 1, [kill(first), kill(second)]);
+      expect(engine.state.factions.lord).toMatchObject({ head: 'heir_l', de_facto_leader: null });
+      expect(ofKind(engine, 'succession')).toHaveLength(1);
+      expect(ofKind(engine, 'authority_transferred')).toEqual([]);
+    });
+
+  it('戦闘解決中に実権者の作戦を終了して、戦死にリンクする移行を1回だけ発行する', () => {
+    const state = designateAuthority(twoSides({ r2: { garrison: 2000 } }));
+    state.persons.authority.active_campaign_id = 'attack';
+    state.campaigns.attack = {
+      attacker: 'a', commander: 'authority', origin: 'r1', target: 'r2', phase: 'marching',
+      troops_active: 200, supply_carried: 999, supply_line_ok: true, contested: false,
+      objective_outcome: null, launch_month: START,
+    };
+    const engine = new IncidentEngine(state, { config: new IncidentConfig({ COMMANDER_DEATH_RISK: 0 }) });
+    engine.ctx.month_index = START;
+    processes.resolveCampaignsAndBattles(engine.ctx);
+    const death = ofKind(engine, 'person_died').find((i) => i.roles.person === 'authority')!;
+    expect(death.outcome.reason).toMatch(/battle|wipeout/);
+    expect(engine.state.factions.a).toMatchObject({ head: 'head_a', de_facto_leader: null });
+    expect(engine.state.campaigns.attack.phase).toBe('aborted');
+    expect(ofKind(engine, 'authority_transferred')).toMatchObject([{ causal_links: [death.incident_id] }]);
+    engine.stepMonth(START + 1);
+    expect(ofKind(engine, 'authority_transferred')).toHaveLength(1);
+  });
+
+  it('実権者の離反で参照だけを解除する', () => {
+    const state = designateAuthority(twoSides());
+    state.persons.authority.stats.loyalty = 0;
+    const engine = play(state, 1, []);
+    expect(engine.state.persons.authority.faction).not.toBe('a');
+    expect(engine.state.factions.a.de_facto_leader).toBeNull();
+    expect(ofKind(engine, 'authority_transferred')).toEqual([]);
+  });
+
+  it('存命当主の追放は家督の継承を発行し、同勢力の実権者を維持する', () => {
+    const engine = rebel(designateAuthority(feud()));
+    const [rebellionRecord] = ofKind(engine, 'rebellion_succeeded');
+    const [succession] = ofKind(engine, 'succession');
+    expect(succession).toMatchObject({ causal_links: [rebellionRecord.incident_id],
+      roles: { faction: 'a', predecessor: 'lord_a', successor: 'son' } });
+    expect(engine.state.persons.lord_a).toMatchObject({ alive: true, role: 'exiled' });
+    expect(engine.state.factions.a).toMatchObject({ head: 'son', de_facto_leader: 'authority',
+      head_changed_month: START, head_change_incident_id: succession.incident_id });
+    expect(invasionDecisionMaker(engine.state, 'a')).toBe('authority');
+    expect(ofKind(engine, 'authority_transferred')).toEqual([]);
+  });
+
+  it('工作員には知略で上回る家中権力者も実権者も選ばない', () => {
+    const state = designateAuthority(twoSides({ r2: { garrison: 0 } }));
+    state.persons.noncombatant = { ...state.persons.authority, role: 'house_authority' };
+    state.persons.retain = { ...person('a'), role: 'retainer', stats: { ...person('a').stats, intellect: 80 } };
+    const engine = new IncidentEngine(state, { config: new IncidentConfig({ INFILTRATION_THRESHOLD: 0 }) });
+    const intents = repertoire.evaluateIntents(engine.state, engine.config, engine.ctx.rng, 0, START);
+    expect(intents.filter((i) => i.kind === 'infiltration')).toMatchObject([{ agent_id: 'retain' }]);
+  });
+
+  it('摂政中に後継者が確定すると摂政にリンクする継承を発行する', () => {
+    const state = designateAuthority(vassalWorld(), 'lord');
+    state.factions.lord.heir_status = 'partial';
+    state.persons.heir_l.alive = false;
+    const engine = play(state, 1);
+    const [regency] = ofKind(engine, 'succession_unknown');
+    expect(regency).toBeDefined();
+    engine.state.factions.lord.heirs = ['authority'];
+    engine.ctx.month_index = START + 1;
+    processes.resolveBirthsAndRegencies(engine.ctx);
+    expect(ofKind(engine, 'succession')).toMatchObject([{
+      month_index: START + 1, causal_links: [regency.incident_id], roles: { successor: 'authority' },
+    }]);
+    expect(engine.state.factions.lord).toMatchObject({ head: 'authority', de_facto_leader: null });
+    expect(ofKind(engine, 'authority_transferred')).toEqual([]);
+  });
+
+  it('同月の実権移行と家督交代では家督交代を参照する', () => {
+    const f = { ...faction('head_a'), head_changed_month: START, head_change_incident_id: 'head',
+      authority_transferred_month: START, authority_transfer_incident_id: 'authority' };
+    expect(latestLeadershipChange(f)).toEqual({ month: START, incidentId: 'head' });
+    expect(latestLeadershipChange({ ...f, authority_transferred_month: START + 1 }))
+      .toEqual({ month: START + 1, incidentId: 'authority' });
+  });
+
+  it('匿名化と年号シフトは参照、死亡の因果、状態、差分と初期の絶対月を復元できる', () => {
+    const world = designateAuthority(vassalWorld(), 'lord');
+    world.factions.lord.authority_transferred_month = START - 1;
+    world.factions.v.authority_transferred_month = null;
+    const interventions = [kill('authority')];
+    const original = play(world, 2, interventions);
+    const anonymous = anonymizedWorld(world, interventions);
+    const fid = anonymous.maps.factions.lord;
+    expect(anonymous.world.factions[fid].de_facto_leader).toBe(anonymous.maps.persons.authority);
+    const renamed = play(anonymous.world, 2, anonymous.interventions);
+    const meaningful = ({ state: { meta: _meta, ...state }, chronicle }: IncidentEngine) => ({ state, chronicle });
+    expect(restoreIds(meaningful(renamed), anonymous.maps)).toEqual(meaningful(original));
+    const shifted = timeShiftedWorld(world, 100, interventions);
+    expect(shifted.world.factions.lord.authority_transferred_month).toBe(START - 1 + 1200);
+    expect(shifted.world.factions.v.authority_transferred_month).toBeNull();
+    const later = new IncidentEngine(shifted.world, { interventions: shifted.interventions });
+    later.stepMonth(START + 1200);
+    later.stepMonth(START + 1201);
+    expect(restoreMonths(meaningful(later))).toEqual(meaningful(original));
   });
 });

@@ -10,7 +10,7 @@ import * as repertoire from './repertoire.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
   activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isFriendly,
-  heldByStubFront,
+  effectiveAuthority, heldByStubFront, invasionDecisionMaker,
   isStub, VALID_RELATION_KINDS,
 } from './state.ts';
 import type {
@@ -276,7 +276,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
 
   for (const fid of sortedKeys(factions)) {
     const f = factions[fid];
-    const head = f.head;
+    const head = invasionDecisionMaker(snapshot, fid);
     let reason: string | null = null;
     if (!f.exists) reason = 'extinct';
     else if (isStub(snapshot, fid)) {
@@ -296,7 +296,8 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     }
 
     let commander = head!;
-    if (persons[head!].active_campaign_id !== null) {
+    if (persons[head!].active_campaign_id !== null
+      || (effectiveAuthority(snapshot, fid) !== null && isActiveInfiltrationAgent(snapshot, head!))) {
       const free = freeCommanders(snapshot, fid);
       if (!free.length) {
         trace.push({ faction: fid, reason: 'no_available_commander' });
@@ -587,6 +588,22 @@ export function resolveDeathsAndSuccession(ctx: Context): void {
   const targets = new Map<string, Target>();
   for (const fid of sortedKeys(state.factions)) {
     const f = state.factions[fid];
+    const authority = f.de_facto_leader;
+    const causeId = authority == null ? undefined : deadMap.get(authority);
+    if (causeId !== undefined) {
+      const head = f.head;
+      if (f.exists && f.status === 'active' && head !== null && state.persons[head].alive) {
+        const transfer = ctx.emit('authority_transferred', {
+          roles: { faction: fid, predecessor: authority!, successor: head }, causalLinks: [causeId],
+        });
+        ctx.set(transfer.state_diffs, 'factions', fid, 'de_facto_leader', null);
+        ctx.set(transfer.state_diffs, 'factions', fid, 'authority_transferred_month', ctx.month_index);
+        ctx.set(transfer.state_diffs, 'factions', fid, 'authority_transfer_incident_id', transfer.incident_id);
+      } else {
+        const death = deaths.find(([pid]) => pid === authority)![2];
+        ctx.set(death.state_diffs, 'factions', fid, 'de_facto_leader', null);
+      }
+    }
     if (f.exists && deadMap.has(f.head)) targets.set(fid, { mode: 'head_died', causeId: deadMap.get(f.head)! });
   }
   if (targets.size) resolveFactions(ctx, targets);
@@ -627,6 +644,9 @@ function incOrder(incId: unknown): [number, number] | null {
 
 /** 当主が交代した月と原因は、従属勢力の自立と忠誠の勾配が読む。寵愛は当主個人のものなので消える。 */
 export function markHeadChange(ctx: Context, diffs: StateDiff[], fid: string, incidentId: string): void {
+  if (ctx.state.factions[fid].de_facto_leader != null && effectiveAuthority(ctx.state, fid) === null) {
+    ctx.set(diffs, 'factions', fid, 'de_facto_leader', null);
+  }
   ctx.set(diffs, 'factions', fid, 'head_changed_month', ctx.month_index);
   ctx.set(diffs, 'factions', fid, 'head_change_incident_id', incidentId);
   ctx.set(diffs, 'factions', fid, 'favored_heir', null);
@@ -743,6 +763,7 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
     extinctRecords.set(fid, record);
     const diffs = record.state_diffs;
     ctx.set(diffs, 'factions', fid, 'exists', false);
+    if (f.de_facto_leader != null) ctx.set(diffs, 'factions', fid, 'de_facto_leader', null);
     ctx.set(diffs, 'factions', fid, 'status', 'extinct');
     ctx.set(diffs, 'factions', fid, 'head', null);
     ctx.set(diffs, 'factions', fid, 'extinct_month', ctx.month_index);
@@ -951,7 +972,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     const head = req(persons, intent.deciding_head_id);
     const commander = req(persons, intent.commander_id);
     if (!(faction.exists && req(faction, 'status') === 'active' && head.alive
-      && faction.head === intent.deciding_head_id && commander.alive)) {
+      && invasionDecisionMaker(state, fid) === intent.deciding_head_id && commander.alive)) {
       reject(intent, 'head_or_commander_dead');
       continue;
     }
@@ -967,12 +988,15 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       continue;
     }
 
-    let commanderId = intent.commander_id;
+    const authority = effectiveAuthority(state, fid);
+    let commanderId = authority !== null && persons[authority].active_campaign_id === null
+      && !isActiveInfiltrationAgent(state, authority) ? authority : intent.commander_id;
     if (commander.minor) {
       reject(intent, 'commander_minor');
       continue;
     }
-    if (commander.active_campaign_id !== null || isActiveInfiltrationAgent(state, commanderId)) {
+    if ((authority !== null && commanderId !== authority)
+      || persons[commanderId].active_campaign_id !== null || isActiveInfiltrationAgent(state, commanderId)) {
       const free = freeCommanders(state, fid);
       if (!free.length) {
         reject(intent, 'no_available_commander');
