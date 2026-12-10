@@ -31,7 +31,9 @@
   & li { border-left: 3px solid transparent; padding: 3px 0 3px 7px; }
   & li[data-mark] { border-left-color: var(--gold); background: #3a2f1277; }
   & li p { margin: 0; } }
-.iv-chronicle-head { display: flex; justify-content: space-between; align-items: center; }
+.iv-chronicle-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px;
+  & h2 { margin-right: auto; }
+  & label { display: flex; align-items: center; gap: 4px; white-space: nowrap; } }
 .iv-badge { display: inline-block; border: 1px solid var(--brass); font-size: 10.5px; padding: 0 4px; margin-right: 4px;
   &.exact { background: var(--gold); color: var(--ink); }
   &.mark { border-color: var(--gold); color: var(--brass-light); }
