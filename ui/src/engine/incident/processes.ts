@@ -384,6 +384,42 @@ export const commanderModifier = (s: Record<string, number>): number =>
   safeInt(safeInt(safeInt(100 + req(s, 'leadership')) + floorDiv(req(s, 'valor'), 2))
     + floorDiv(req(s, 'intellect'), 2));
 
+export function battlePowers(cfg: ConfigValues, input: {
+  atkTroops: number; atkStats: Record<string, number>; atkHasSupply: boolean;
+  defTroops: number; defStats: Record<string, number>; defHasSupply: boolean;
+  defense: number;
+}): { atkPower: number; defEff: number } {
+  const { atkTroops: atkInitial, atkStats: a, atkHasSupply, defTroops, defStats: d, defHasSupply, defense } = input;
+  const modifier = commanderModifier;
+  let atkMod = modifier(a);
+  if (!atkHasSupply) atkMod = floorDiv(atkMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
+  let defMod = safeInt(modifier(d) + defense);
+  if (!defHasSupply) defMod = floorDiv(defMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
+  // 指揮の掌握限度: 統率で率いきれる人数を超えた兵は、戦力への寄与が減る（損耗は実際の兵数で計算する）
+  const commanded = (troops: number, s: Record<string, number>, isDefender: boolean) => {
+    let limit = safeInt(req(s, 'leadership') * cfg.COMMAND_TROOPS_PER_LEADERSHIP);
+    if (isDefender) limit = floorDiv(safeInt(limit * cfg.COMMAND_DEFENDER_PERCENT), 100);
+    return troops <= limit ? troops : safeInt(limit + floorDiv((troops - limit) * cfg.COMMAND_EXCESS_PERCENT, 100));
+  };
+  const atkPower = Math.max(1, floorDiv(commanded(atkInitial, a, false) * atkMod, 100));
+  const defEff = defTroops === 0 ? 0 : Math.max(1, floorDiv(commanded(defTroops, d, true) * defMod, 100));
+  return { atkPower, defEff };
+}
+
+export function expectedLevy(cfg: ConfigValues, target: Region): number {
+  if (target.controller === null || target.supply_stock <= 0 || target.mobilizable_troops <= 0) return 0;
+  return Math.min(floorDiv(target.mobilizable_troops, 2), safeInt(target.supply_stock * cfg.TROOPS_PER_SUPPLY));
+}
+
+function expectedDefender(state: State, cfg: ConfigValues, faction: string | null, troops: number): string | null {
+  if (faction === null || troops <= 0 || troops < cfg.MIN_NAMED_DEFENDER_TROOPS) return null;
+  return freeCommanders(state, faction)[0] ?? null;
+}
+
+function marchSupplyNeed(cfg: ConfigValues, troops: number, crossPercent: number): number {
+  return Math.max(1, floorDiv(floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS, 100) * crossPercent, 100));
+}
+
 // ---------------------------------------------------------------- Stage 3
 
 const RESOURCE_FIELDS: Record<string, [Section, readonly string[]]> = {
@@ -1249,8 +1285,7 @@ function resolveMarching(ctx: Context, cid: string): void {
   } else {
     defFaction = target.controller;
     if (defFaction !== null && target.supply_stock > 0 && target.mobilizable_troops > 0) {
-      const levy = Math.min(floorDiv(target.mobilizable_troops, 2),
-        safeInt(target.supply_stock * cfg.TROOPS_PER_SUPPLY));
+      const levy = expectedLevy(cfg, target);
       ctx.set(diffs, 'regions', rid, 'mobilizable_troops', safeInt(target.mobilizable_troops - levy));
       ctx.set(diffs, 'regions', rid, 'garrison', safeInt(target.garrison + levy));
     }
@@ -1262,10 +1297,7 @@ function resolveMarching(ctx: Context, cid: string): void {
           Math.max(1, floorDiv(defTroops * cfg.SUPPLY_PER_100_TROOPS, 100)));
         ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(target.supply_stock - used));
       }
-      if (defTroops >= cfg.MIN_NAMED_DEFENDER_TROOPS) {
-        const free = freeCommanders(state, defFaction);
-        defCommander = free.length ? free[0] : null;
-      }
+      defCommander = expectedDefender(state, cfg, defFaction, defTroops);
     }
   }
 
@@ -1282,7 +1314,7 @@ function resolveMarching(ctx: Context, cid: string): void {
   // 辺を越える倍率は初月だけ。連戦の2月目以降と占領中の維持は、越え終えた後の費用
   const crossPercent = c.launch_month === ctx.month_index
     ? crossingSupplyPercent(cfg, state.regions, c.origin, rid) : 100;
-  const need = Math.max(1, floorDiv(floorDiv(c.troops_active * cfg.SUPPLY_PER_100_TROOPS, 100) * crossPercent, 100));
+  const need = marchSupplyNeed(cfg, c.troops_active, crossPercent);
   const atkHasSupply = c.supply_carried >= need;
   ctx.set(diffs, 'campaigns', cid, 'supply_carried', atkHasSupply ? safeInt(c.supply_carried - need) : 0);
 
@@ -1295,19 +1327,11 @@ function resolveMarching(ctx: Context, cid: string): void {
     const atkInitial = c.troops_active;
     const a = req(req(persons, c.commander), 'stats');
     const d = defCommander ? req(req(persons, defCommander), 'stats') : cfg.DEFAULT_GARRISON_COMMANDER;
-    const modifier = commanderModifier;
-    let atkMod = modifier(a);
-    if (!atkHasSupply) atkMod = floorDiv(atkMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
-    let defMod = safeInt(modifier(d) + battlefieldDefense(cfg, state.regions, c.origin, rid));
-    if (!defHasSupply) defMod = floorDiv(defMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
-    // 指揮の掌握限度: 統率で率いきれる人数を超えた兵は、戦力への寄与が減る（損耗は実際の兵数で計算する）
-    const commanded = (troops: number, s: Record<string, number>, isDefender: boolean) => {
-      let limit = safeInt(req(s, 'leadership') * cfg.COMMAND_TROOPS_PER_LEADERSHIP);
-      if (isDefender) limit = floorDiv(safeInt(limit * cfg.COMMAND_DEFENDER_PERCENT), 100);
-      return troops <= limit ? troops : safeInt(limit + floorDiv((troops - limit) * cfg.COMMAND_EXCESS_PERCENT, 100));
-    };
-    const atkPower = Math.max(1, floorDiv(commanded(atkInitial, a, false) * atkMod, 100));
-    const defEff = Math.max(1, floorDiv(commanded(defTroops, d, true) * defMod, 100));
+    const { atkPower, defEff } = battlePowers(cfg, {
+      atkTroops: atkInitial, atkStats: a, atkHasSupply,
+      defTroops, defStats: d, defHasSupply,
+      defense: battlefieldDefense(cfg, state.regions, c.origin, rid),
+    });
     let swing = 0;
     if (ctx.amplitude) {
       const [roll, trace] = ctx.rng.roll('battle', cid);
