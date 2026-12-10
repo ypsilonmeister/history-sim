@@ -147,6 +147,30 @@
         "replace_with": "hojo",
         "schedule": []
       }
+    },
+    "kitabatake": {
+      "exists": true,
+      "status": "active",
+      "head": "kitabatake-tomonori",
+      "heir_status": "partial",
+      "heirs": [
+        "kitabatake-tomofusa"
+      ],
+      "house": "kitabatake-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "kuki": {
+      "exists": true,
+      "status": "active",
+      "head": "kuki-joryu",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "kuki-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0
     }
   },
   "persons": {
@@ -1157,6 +1181,175 @@
       "name": "三浦正俊",
       "active_campaign_id": null,
       "role": "retainer"
+    },
+    "kitabatake-tomonori": {
+      "alive": true,
+      "faction": "kitabatake",
+      "name": "北畠具教",
+      "role": "head",
+      "stats": {
+        "leadership": 80,
+        "valor": 76,
+        "intellect": 78,
+        "politics": 82,
+        "loyalty": 84,
+        "ambition": 73
+      },
+      "active_campaign_id": null,
+      "birth_month": 18337
+    },
+    "kitabatake-tomofusa": {
+      "alive": true,
+      "faction": "kitabatake",
+      "name": "北畠具房",
+      "role": "heir",
+      "stats": {
+        "leadership": 42,
+        "valor": 45,
+        "intellect": 51,
+        "politics": 56,
+        "loyalty": 78,
+        "ambition": 49
+      },
+      "active_campaign_id": null,
+      "minor": true
+    },
+    "kitabatake-harutomo": {
+      "alive": true,
+      "faction": "kitabatake",
+      "name": "北畠晴具",
+      "role": "retainer",
+      "stats": {
+        "leadership": 66,
+        "valor": 50,
+        "intellect": 72,
+        "politics": 79,
+        "loyalty": 82,
+        "ambition": 36
+      },
+      "active_campaign_id": null
+    },
+    "kozukuri-tomomasa": {
+      "alive": true,
+      "faction": "kitabatake",
+      "name": "木造具政",
+      "role": "lord",
+      "stats": {
+        "leadership": 69,
+        "valor": 66,
+        "intellect": 72,
+        "politics": 67,
+        "loyalty": 62,
+        "ambition": 65
+      },
+      "active_campaign_id": null
+    },
+    "nagano-tomofuji": {
+      "alive": true,
+      "faction": "kitabatake",
+      "name": "長野具藤",
+      "role": "lord",
+      "stats": {
+        "leadership": 47,
+        "valor": 49,
+        "intellect": 56,
+        "politics": 56,
+        "loyalty": 74,
+        "ambition": 58
+      },
+      "active_campaign_id": null
+    },
+    "wakebe-mitsutaka": {
+      "alive": true,
+      "faction": "kitabatake",
+      "name": "分部光高",
+      "role": "lord",
+      "stats": {
+        "leadership": 68,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 66,
+        "loyalty": 72,
+        "ambition": 58
+      },
+      "active_campaign_id": null
+    },
+    "wakebe-mitsuyoshi": {
+      "alive": true,
+      "faction": "kitabatake",
+      "name": "分部光嘉",
+      "role": "lord",
+      "stats": {
+        "leadership": 25,
+        "valor": 30,
+        "intellect": 35,
+        "politics": 30,
+        "loyalty": 76,
+        "ambition": 40
+      },
+      "active_campaign_id": null,
+      "minor": true
+    },
+    "kanbe-tomomori": {
+      "alive": true,
+      "faction": "kitabatake",
+      "name": "神戸友盛",
+      "role": "lord",
+      "stats": {
+        "leadership": 72,
+        "valor": 70,
+        "intellect": 68,
+        "politics": 66,
+        "loyalty": 75,
+        "ambition": 58
+      },
+      "active_campaign_id": null
+    },
+    "seki-morinobu": {
+      "alive": true,
+      "faction": "kitabatake",
+      "name": "関盛信",
+      "role": "lord",
+      "stats": {
+        "leadership": 71,
+        "valor": 67,
+        "intellect": 67,
+        "politics": 68,
+        "loyalty": 73,
+        "ambition": 59
+      },
+      "active_campaign_id": null
+    },
+    "kuki-yoshitaka": {
+      "alive": true,
+      "faction": "kuki",
+      "name": "九鬼嘉隆",
+      "role": "lord",
+      "stats": {
+        "leadership": 59,
+        "valor": 62,
+        "intellect": 64,
+        "politics": 51,
+        "loyalty": 71,
+        "ambition": 66
+      },
+      "active_campaign_id": null,
+      "birth_month": 18505
+    },
+    "kuki-joryu": {
+      "alive": true,
+      "faction": "kuki",
+      "name": "九鬼浄隆",
+      "role": "head",
+      "stats": {
+        "leadership": 66,
+        "valor": 64,
+        "intellect": 63,
+        "politics": 60,
+        "loyalty": 77,
+        "ambition": 53
+      },
+      "active_campaign_id": null
     }
   },
   "regions": {
@@ -1357,6 +1550,34 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200
+    },
+    "ise_south": {
+      "controller": "kitabatake",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "mountain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "shima_tashiro": {
+      "controller": "kuki",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "hill",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
     }
   },
   "relations": [
@@ -1468,6 +1689,18 @@
       "ii-naotora": {
         "father": "ii-naomori",
         "mother": "yuchinni"
+      },
+      "kitabatake-tomonori": {
+        "father": "kitabatake-harutomo",
+        "mother": null
+      },
+      "kitabatake-tomofusa": {
+        "father": "kitabatake-tomonori",
+        "mother": null
+      },
+      "nagano-tomofuji": {
+        "father": "kitabatake-tomonori",
+        "mother": null
       }
     },
     "memberships": [
@@ -1845,6 +2078,83 @@
       {
         "person": "miura-masatoshi",
         "house": "miura-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kitabatake-tomonori",
+        "house": "kitabatake-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kitabatake-tomofusa",
+        "house": "kitabatake-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kitabatake-harutomo",
+        "house": "kitabatake-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kozukuri-tomomasa",
+        "house": "kozukuri-house",
+        "kind": "adoption",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "nagano-tomofuji",
+        "house": "nagano-ise-house",
+        "kind": "adoption",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "wakebe-mitsutaka",
+        "house": "wakebe-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "wakebe-mitsuyoshi",
+        "house": "wakebe-house",
+        "kind": "adoption",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kanbe-tomomori",
+        "house": "kanbe-ise-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "seki-morinobu",
+        "house": "seki-ise-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kuki-yoshitaka",
+        "house": "kuki-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kuki-joryu",
+        "house": "kuki-house",
         "kind": "birth",
         "from": null,
         "to": null

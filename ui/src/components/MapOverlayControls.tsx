@@ -1,12 +1,12 @@
 import { Crest } from './Crest';
 import {
-  FULL_VIEW, GHOST_LEVELS, type GhostLevel, type LayerKey, type Layers, type View,
+  GHOST_LEVELS, type GhostLevel, type LayerKey, type Layers, type View,
 } from './StrategicMap';
 
 const ZOOMS = [['広域', 0.85], ['標準', 1], ['近接', 1.85]] as const;
 
 export function MapOverlayControls(p: {
-  view: View; onView: (v: View) => void; layers: Layers; onLayers: (l: Layers) => void;
+  view: View; defaultView: View; onView: (v: View) => void; layers: Layers; onLayers: (l: Layers) => void;
   diffOnly: boolean; onDiffOnly: (v: boolean) => void; ghost: GhostLevel; onGhost: (g: GhostLevel) => void;
   /** ゴーストが指すもの（レイヤー名と凡例）。 */
   ghostName: string; layerKeys: LayerKey[]; legendFactions: { id: string; name: string }[];
@@ -23,7 +23,7 @@ export function MapOverlayControls(p: {
         <div className="segmented" role="group" aria-label="ズーム段階">
           {ZOOMS.map(([name, k]) => (
             <button key={name} type="button" aria-pressed={p.view.k === k}
-              onClick={() => p.onView(k <= 1 ? { ...FULL_VIEW, k } : { ...p.view, k })}>{name}</button>
+              onClick={() => p.onView(k <= 1 ? { ...p.defaultView, k } : { ...p.view, k })}>{name}</button>
           ))}
         </div>
         <details className="layers">

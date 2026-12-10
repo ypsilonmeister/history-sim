@@ -49,6 +49,28 @@ describe('全国版の通期実行', () => {
     ({ amplitude, result: runWithNaming(world as State, { worldSeed, amplitude, enableNaming: false }) })));
   const zero = runs.filter((r) => r.amplitude === 0).map((r) => r.result);
 
+  it('北畠・九鬼の中核と北畠の当主が振幅0の通期で存続し、1562年の生前継承を観測する', () => {
+    const target = referenceData.historical_series.find((item) => item.id === 'kitabatake_tomofusa_heads_house_in_1562')!;
+    const observations = zero.map(({ seriesStates, chronicle, timeline }, seed) => {
+      for (const [month, state] of Object.entries(seriesStates)) {
+        expect(state.regions.ise_south.controller, `seed ${seed}, month ${month}`).toBe('kitabatake');
+        expect(state.regions.shima_tashiro.controller, `seed ${seed}, month ${month}`).toBe('kuki');
+        expect(state.factions.kitabatake?.head, `seed ${seed}, month ${month}`).toBeTruthy();
+      }
+      const transfer = chronicle.find((incident) => {
+        const month = incident.month_index;
+        if (month < target.window[0] || month > target.window[1]
+          || !incident.state_diffs.some((diff) => diff.path === 'factions.kitabatake.head'
+            && diff.before === 'kitabatake-tomonori' && diff.after === target.params.head)) return false;
+        const state = timeline.getStateAtMonth(month);
+        return state.factions.kitabatake.de_facto_leader === 'kitabatake-tomonori'
+          && state.persons['kitabatake-tomonori'].alive;
+      });
+      return { seed, month: transfer?.month_index ?? null };
+    });
+    console.info('北畠の生前継承の観測（月番号）', JSON.stringify(observations));
+  });
+
   it('振幅0で信長は1567年末まで、今川家と氏真は1564年末まで存続する（§11-24）', () => {
     const end = monthIndex(1567, 12);
     const imagawaDeadline = monthIndex(1564, 12);

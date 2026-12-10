@@ -1,0 +1,1669 @@
+{
+  "meta": {
+    "issue": 79,
+    "unit": "W-155",
+    "quantities": {},
+    "held_controllers": [
+      "大湊",
+      "山田三方",
+      "宇治六郷",
+      "志摩地頭群"
+    ],
+    "note": "閲覧は公開解説・編纂資料の範囲。cited_only は所在候補で本文・原典は未照合。仮説Aは2026-12-09裁定。"
+  },
+  "sources": [
+    {
+      "id": "P01",
+      "title": "『三重県史』資料編 中世1上・下（引付・編年目録）、中世2（県内文書、本編・補遺）、中世3上中下（県外文書）。県の刊行一覧。中世2は『三重県史 資料編 中世2』NDL書誌 000008164582。 近世1（大湊・鳥羽九鬼家関連の後代写本を含み得る）も補助確認。",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/10462013055.htm",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/rekishi/10462013055.htm",
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000008164582"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "P02",
+      "title": "藤田達生編『伊勢国司北畠氏の研究』吉川弘文館、2004、特に北畠氏関係史料一覧 pp.272–279。国司発給文書・木造氏・城館・織豊期の論考。",
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000002-I000007427609",
+      "locations": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000007427609",
+        "https://opactmu.lib.tmu.ac.jp/iwjs0013opc/catdbl.do?hidden_return_link=true&pkey=BB00782939"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "P03",
+      "title": "三重県立図書館のレファレンス「北畠氏の家臣の名簿」。『松阪市史』第3巻史料篇古代中世 pp.228–230 伊勢国司分限帳（部分）、神宮文庫『永禄八年北畠家臣帳』弘化2年写・『伊勢国司北畠系図家臣帳』天保13年写・『陣歿法名牒』等（目録p.460）。年次・写本の成立差に注意。",
+      "url": "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000262930&page=ref_view",
+      "locations": [
+        "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000262930&page=ref_view"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "P04",
+      "title": "『鳥羽市史』上巻、鳥羽市史編さん室、1991、第3章中世の鳥羽、六 十六世紀の鳥羽、小浜氏 pp.275–277。九鬼氏関連節と原史料索引。守隆時代の分限帳は16世紀の初期編成に転用不可。",
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000002-I000002138764",
+      "locations": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000002138764",
+        "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000323717&page=ref_view"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "P05",
+      "title": "吉田正幸『志摩海賊（すいぐん）記』伊勢新聞社、1978、「志摩十三地頭列記」、鳥羽市教材地図の底本。通称・分家・同時在職の確認の入口であり一次史料ではない。",
+      "url": "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000323717&page=ref_view",
+      "locations": [
+        "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000323717&page=ref_view"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "P07",
+      "title": "『公卿補任』永禄3年・5年・6年・天正4年条、『多聞院日記』永禄年間、『信長公記』巻二（永禄12年伊勢攻め）等、津市年表で参照される史料。官位補任と家督は別。同時代日記・後年編纂・諸本を区別。",
+      "url": "https://www.info.city.tsu.mie.jp/kosodate_kyouiku/kyouikuiinkai/1004357/1004663/1004603/1004655/1004660.html",
+      "locations": [
+        "https://www.info.city.tsu.mie.jp/kosodate_kyouiku/kyouikuiinkai/1004357/1004663/1004603/1004655/1004660.html"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S01",
+      "title": "津市「多気北畠氏関連年表」。永正14年晴具、具教は年号と西暦の不整合を含む行、永禄5年頃具房家督（浄眼寺文書）、永禄12年織田侵攻、天正4年具教死。後述の家督検証の起点。",
+      "url": "https://www.info.city.tsu.mie.jp/kosodate_kyouiku/kyouikuiinkai/1004357/1004663/1004603/1004655/1004660.html",
+      "locations": [
+        "https://www.info.city.tsu.mie.jp/kosodate_kyouiku/kyouikuiinkai/1004357/1004663/1004603/1004655/1004660.html"
+      ],
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "S02",
+      "title": "松阪市指定解説「浄眼寺文書」附 村上源氏北畠系図、神明三物記、3巻21点。晴具・具教・具房の安堵文書。永禄5年前後の原文日付・発給者を検証。",
+      "url": "https://www.city.matsusaka.mie.jp/site/culture-info/jyogenjimonjyo-kensitei36.html",
+      "locations": [
+        "https://www.city.matsusaka.mie.jp/site/culture-info/jyogenjimonjyo-kensitei36.html"
+      ],
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "S03",
+      "title": "松阪市「北畠具教制翰」永禄10年6月6日来迎寺宛法度。袖花押の教兼と日下の房兼を大御所・当代国司の奉行人として解説。1560の在職は直接証明しない。",
+      "url": "https://www.city.matsusaka.mie.jp/site/culture-info/kitabataketomonoriseikan.html",
+      "locations": [
+        "https://www.city.matsusaka.mie.jp/site/culture-info/kitabataketomonoriseikan.html"
+      ],
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "S04",
+      "title": "國學院大學図書館「久我家文書」解説、64号（永禄10年、具教・岩内鎮慶・木造荘年貢問題、森岡弥六の代官罷免）。63号文明17年、刊703号天正3年等の比較。",
+      "url": "https://opac.kokugakuin.ac.jp/digital/diglib/koga_01/etc/kaisetsu.html",
+      "locations": [
+        "https://opac.kokugakuin.ac.jp/digital/diglib/koga_01/etc/kaisetsu.html",
+        "https://jmapps.ne.jp/kokugakuin/det.html?data_id=144213&data_idx=0&referer_id=144243"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S07",
+      "title": "三重県「伊勢国司北畠氏の特徴」。南伊勢五郡、断続的守護職（教具・政勝・具方）、公家式花押、神領・長野氏・山田三方との緊張。",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/Q_A/detail118.html",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/Q_A/detail118.html"
+      ],
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "S08",
+      "title": "三重県「北畠氏揺るがす兄弟合戦」。明応4年重臣連署、明応6年木造城戦、大乗院寺社雑事記等。旧世代を1560年の人物名簿と混同しない。",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/hakken/detail200.html",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/hakken/detail200.html"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S09",
+      "title": "三重県「国人長野氏の本拠と北伊勢進出」。永禄元年具藤養子・北畠服属と推定、長野城遺跡。旧当主の消長は別照合。",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/arekore/detail63.html",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/arekore/detail63.html"
+      ],
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "S10",
+      "title": "三重県「長野信良書状」年未詳、分部家文書；分部宝物保存会の永禄12年書状、『津市史』関連翻刻。MieMuミニ館蔵品展の同文書。後年の家督交替証拠。",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/shijyo/detail579.html",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/shijyo/detail579.html",
+        "https://www.bunka.pref.mie.lg.jp/MieMu/p0031300090.htm"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S11",
+      "title": "三重県「伊勢上野初代藩主 分部光嘉」。1552生の系図伝承、細野藤光次男、分部光高養子、光高永禄12年戦死。慶長6年6月光嘉知行宛行状、分部文書、由緒書。養子年月は不明。",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/shijyo/detail605.html",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/shijyo/detail605.html"
+      ],
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "S12",
+      "title": "三重県「神戸氏の盛衰」。具盛（4代）・長盛・利盛・友盛（7代）という系譜案、友盛1559〜60の戦い、蒲生定秀娘と友盛・関盛信の縁組。『神戸平原地方郷土史』前編、『関町史』上巻、『鈴鹿市史』1。記事の元号・西暦不一致は原典で再確認。",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/Q_A/detail120.html",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/Q_A/detail120.html"
+      ],
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "S13",
+      "title": "亀山市歴史博物館「亀山人物伝」、市史通史編目次（関盛信の寄進・亀山古城）。盛信・一政、後年の追放の年次異同を原典照合。",
+      "url": "https://kameyamarekihaku.jp/kodomo/w_e_b/rekishi/jinbutu/page002.html",
+      "locations": [
+        "https://kameyamarekihaku.jp/kodomo/w_e_b/rekishi/jinbutu/page002.html",
+        "https://kameyamarekihaku.jp/sisi/tuusiHP/tuusi-index.html"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S14",
+      "title": "鳥羽市「戦国武将九鬼嘉隆と九鬼水軍」（1542–1600、九鬼氏は初め小勢力）。市教委2009図録『九鬼嘉隆―戦国最強の水軍大将』資料目録を探索。",
+      "url": "https://www.city.toba.mie.jp/soshiki/k_shakaikyoiku/gyomu/rekishi_bunkazai/bunkazai/kikuzuorku/7018.html",
+      "locations": [
+        "https://www.city.toba.mie.jp/soshiki/k_shakaikyoiku/gyomu/rekishi_bunkazai/bunkazai/kikuzuorku/7018.html",
+        "https://www.city.toba.mie.jp/soshiki/k_shakaikyoiku/gyomu/rekishi_bunkazai/bunkazai/kikuzuorku/index.html"
+      ],
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "S15",
+      "title": "鳥羽市「田城城跡」",
+      "url": "https://www.city.toba.mie.jp/soshiki/k_shakaikyoiku/gyomu/rekishi_bunkazai/bunkazai/3/3079.html",
+      "locations": [
+        "https://www.city.toba.mie.jp/soshiki/k_shakaikyoiku/gyomu/rekishi_bunkazai/bunkazai/3/3079.html"
+      ],
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "S15-MLIT",
+      "title": "観光庁多言語解説文DB「九鬼岩倉神社（田城城跡）」",
+      "url": "https://www.mlit.go.jp/tagengo-db/R2-00767.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "S16",
+      "title": "鳥羽市教材『第2章 鳥羽城と九鬼嘉隆』、p.39十三地頭と漁業・航行・通行負担、『九鬼ドリル』地図（P05底本）。地頭の名は通称であって同時代確認ではない。",
+      "url": "https://www.city.toba.mie.jp/material/files/group/70/03tobajyoukukiyoshitaka.pdf",
+      "locations": [
+        "https://www.city.toba.mie.jp/material/files/group/70/03tobajyoukukiyoshitaka.pdf",
+        "https://www.city.toba.mie.jp/material/files/group/70/kukidoriru.pdf#page=7"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S17",
+      "title": "県指定九鬼嘉隆墓（胴塚）、慶長5年10月12日銘、寛文9年再刻。墓・後代の建立史を実年と照合。",
+      "url": "https://www.city.toba.mie.jp/soshiki/k_shakaikyoiku/gyomu/rekishi_bunkazai/bunkazai/1/2203.html",
+      "locations": [
+        "https://www.city.toba.mie.jp/soshiki/k_shakaikyoiku/gyomu/rekishi_bunkazai/bunkazai/1/2203.html"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S19",
+      "title": "三重県立美術館『三重の美術風土を探る2』第1部 近世の絵画展図録、九鬼嘉隆像（1607年賛、1672年寄進写）。出生地に熊野説を記すため鳥羽市の志摩出生説と分ける。",
+      "url": "https://www.bunka.pref.mie.lg.jp/art-museum/55545038618.htm",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/art-museum/55545038618.htm"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S21",
+      "title": "津市「多気北畠氏遺跡の発掘調査」館跡・霧山城・町割、保存活用計画第3章p.48詰城・武者隠し。考古年代と特定月の居住を区別。",
+      "url": "https://www.info.city.tsu.mie.jp/kosodate_kyouiku/kyouikuiinkai/1004357/1004663/1004603/1004655/1004659.html",
+      "locations": [
+        "https://www.info.city.tsu.mie.jp/kosodate_kyouiku/kyouikuiinkai/1004357/1004663/1004603/1004655/1004659.html",
+        "https://www.info.city.tsu.mie.jp/_res/projects/default_project/_page_/001/004/661/15985.pdf#page=48"
+      ],
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "S22",
+      "title": "三重県「大河内城跡」（文化財番号0000000308）、同「大河内城の戦いと信長の伊勢進攻」永禄12年の移動・攻城、阿坂城大宮入道。兵数は後年の伝承・推定。",
+      "url": "https://www.bunka.pref.mie.lg.jp/Miebunka/detail?cls=cult_col01&pkey=0000000308",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/Miebunka/detail?cls=cult_col01&pkey=0000000308",
+        "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/arekore/detail65.html"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S23",
+      "title": "三重県「田丸城跡」（文化財番号0000000690）、玉城町「田丸城の歴史」。室町南勢拠点・山科言継接待（言継卿記を探索）、1575年大改修、田丸直息（直昌）の1582年以降。",
+      "url": "https://www.bunka.pref.mie.lg.jp/Miebunka/detail?cls=cult_col01&pkey=0000000690",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/Miebunka/detail?cls=cult_col01&pkey=0000000690",
+        "https://kizuna.town.tamaki.mie.jp/tamarujo/"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S25",
+      "title": "県指定「大湊古文書」1547年『為末代可入日記』、1560年『前々古日記』、会所・廻船関係。伊勢市の文化財解説、『伊勢市史』7文化財編・三重県史別編美術工芸を案内。",
+      "url": "https://www.bunka.pref.mie.lg.jp/Miebunka/detail?cls=cult_col01&pkey=0000000073",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/Miebunka/detail?cls=cult_col01&pkey=0000000073",
+        "https://www.city.ise.mie.jp/cul_spo_edu/culture/bunkazai_shiseki/bunkazai/komonjo/1009622.html"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S26",
+      "title": "東大史料編纂所 所報43「三重県下中近世史料調査」。永禄3年12月21日『前々古日記写』、澤家古文書、神宮関係。初期5月には12月記事を遡及せず自治の背景照合に使用。",
+      "url": "https://www.hi.u-tokyo.ac.jp/publication/syoho/43/saiho_43_24.html",
+      "locations": [
+        "https://www.hi.u-tokyo.ac.jp/publication/syoho/43/saiho_43_24.html"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S27",
+      "title": "三重県「戦国時代、三重の各地に公界」「北畠氏介入で大規模化―宇治と山田の合戦」。自治・山田三方と宇治六郷の区分、永禄11年宇治六郷連判状を探索。",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/arekore/detail61.html",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/arekore/detail61.html",
+        "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/hakken2/detail320.html"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S28",
+      "title": "津市「国指定文化財一覧」、長野氏城跡・多気北畠氏城館跡。美里ガイドマップの家所氏城跡。地名・複数城跡を同一視しない。",
+      "url": "https://www.info.city.tsu.mie.jp/kosodate_kyouiku/kyouikuiinkai/1004357/1004663/1004675/1004676.html",
+      "locations": [
+        "https://www.info.city.tsu.mie.jp/kosodate_kyouiku/kyouikuiinkai/1004357/1004663/1004675/1004676.html",
+        "https://www.info.city.tsu.mie.jp/shisei/shiyakusho_annai/1004814/1001526/1008127/1008155/1008157.html"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S29",
+      "title": "県史「上野城と分部氏の活躍、そして転封」。安濃郡分部・神戸（津市）と後年の上野城、鈴鹿市神戸とは別。",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/arekore/detail69.html",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/arekore/detail69.html"
+      ],
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "S32",
+      "title": "東京大学史料編纂所『大日本史料 第十編之三十』所報56。五月二十二日付北畠具房・具教宛信長黒印状写（益田家文書、天正3年比定）と高木叙子論文『紀要』22、2014。家督・実権分離の後年比較。",
+      "url": "https://www.hi.u-tokyo.ac.jp/publication/syoho/56/pub_shiryo-10-30/",
+      "locations": [
+        "https://www.hi.u-tokyo.ac.jp/publication/syoho/56/pub_shiryo-10-30/"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S33",
+      "title": "小学館『日本大百科全書』石田晴男「北畠具教」",
+      "url": "https://kotobank.jp/word/%E5%8C%97%E7%95%A0%E5%85%B7%E6%95%99-50938",
+      "locations": [
+        "https://kotobank.jp/word/%E5%8C%97%E7%95%A0%E5%85%B7%E6%95%99-50938"
+      ],
+      "evidence_type": "compiled",
+      "access": "viewed"
+    },
+    {
+      "id": "S34",
+      "title": "北畠家系の暫定候補探索：『寛政重修諸家譜』『系図纂要』『公卿補任』、P03の神宮文庫写本。北畠親成等を系図から検索するが、生没年・元服・在任は未確認。参考の公開家系索引は比較のみ。",
+      "url": "https://reichsarchiv.jp/%E5%AE%B6%E7%B3%BB%E3%83%AA%E3%82%B9%E3%83%88/%E5%8C%97%E7%95%A0%E6%B0%8F",
+      "locations": [
+        "https://reichsarchiv.jp/%E5%AE%B6%E7%B3%BB%E3%83%AA%E3%82%B9%E3%83%88/%E5%8C%97%E7%95%A0%E6%B0%8F"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S35",
+      "title": "長野藤定・稙藤の確認先『津市史』、P01中世2、P03家臣帳、S09の養子記事。藤定・稙藤の死と旧家督の継続を未確認の個人解説で確定しない。",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/arekore/detail63.html",
+      "locations": [
+        "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/arekore/detail63.html"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S36",
+      "title": "津市『伊勢国司北畠氏館跡ガイド』年表。晴具の実権期、1562家督譲渡後も具教と二元政権という整理。講談社日本人名大辞典晴具項（1503–1563、永禄6年9月17日没）は編纂資料に基づく暫定情報。公卿補任と浄眼寺文書で確認。",
+      "url": "https://www.info.city.tsu.mie.jp/www/contents/1001000011249/simple/20303.pdf",
+      "locations": [
+        "https://www.info.city.tsu.mie.jp/www/contents/1001000011249/simple/20303.pdf",
+        "https://kotobank.jp/word/%E5%8C%97%E7%95%A0%E6%99%B4%E5%85%B7-1069449"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S37",
+      "title": "国立公文書館所蔵『野史』巻30、デジタル画像23頁（NAJDA-139-0007）。北畠旧記引用の具房天文16年生、天正8年没と読める箇所。後世編纂、原画像・旧記・公卿補任・伊勢国司記略・羽林咏草を照合。",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/NAJDA-139-0007_%E9%87%8E%E5%8F%B230.pdf#page=23",
+      "locations": [
+        "https://upload.wikimedia.org/wikipedia/commons/e/e6/NAJDA-139-0007_%E9%87%8E%E5%8F%B230.pdf#page=23"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S38",
+      "title": "『寛政重修諸家譜』巻392 分部光高・光嘉項（光高戦死年が県史1569説と異なるという翻刻索引の指摘あり）、講談社日本人名大辞典光嘉項（慶長6年11月29日没）。光高没年は異説未解決で不明扱い。",
+      "url": "https://kotobank.jp/word/%E5%88%86%E9%83%A8%E5%85%89%E5%98%89-1121554",
+      "locations": [
+        "https://kotobank.jp/word/%E5%88%86%E9%83%A8%E5%85%89%E5%98%89-1121554",
+        "https://rekimoku.xsrv.jp/2-zinbutu-44-wakebe-mitsuyoshi.html"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "S39",
+      "title": "津市『新津市誕生10周年記念特別展覧会 記録集』p.23–24（No.97,98 大溝藩分部家文書、高島市歴史民俗資料館、No.99知行宛行状、No.100分部光嘉像）。後年の文書・肖像を1560年に転用しない。",
+      "url": "https://www.info.city.tsu.mie.jp/www/contents/1471931568164/simple/kirokusyuu.pdf#page=23",
+      "locations": [
+        "https://www.info.city.tsu.mie.jp/www/contents/1471931568164/simple/kirokusyuu.pdf#page=23"
+      ],
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    }
+  ],
+  "records": [
+    {
+      "id": "kitabatake-tomonori",
+      "kind": "person",
+      "claim_id": "W155-P01",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S01",
+        "S02",
+        "S07",
+        "S33",
+        "P07"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "初期当主。津市年表の具教家督条は澤氏古文書などを挙げる（西暦と元号に不一致）。『日本大百科全書』は生年1528／1531を併記。2026-12-09裁定2により1528年を実行用に採用。",
+      "name": "北畠具教",
+      "in_world": true,
+      "life_history": {
+        "death_year": 1576,
+        "death_source_ids": [
+          "S33"
+        ],
+        "death_confidence": "possible",
+        "birth_year": 1528,
+        "birth_source_ids": [
+          "S33"
+        ]
+      },
+      "month_assumed": true,
+      "alternatives": [
+        {
+          "field": "birth_year",
+          "value": 1531,
+          "source_ids": [
+            "S33"
+          ],
+          "confidence": "possible",
+          "note": "同項に併記された異説。"
+        }
+      ]
+    },
+    {
+      "id": "kitabatake-tomonori",
+      "kind": "stats",
+      "claim_id": "W155-P01",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 下書きの調整値。",
+      "values": {
+        "leadership": 80,
+        "valor": 76,
+        "intellect": 78,
+        "politics": 82,
+        "loyalty": 84,
+        "ambition": 73
+      }
+    },
+    {
+      "id": "kitabatake-tomofusa",
+      "kind": "person",
+      "claim_id": "W155-P02",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S32",
+        "P03",
+        "P07",
+        "S37"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "初期後継者。津市年表の永禄5年頃の家督条は浄眼寺文書に基づく。松阪市「北畠具教制翰」解題は1567年に具房と大御所具教の奉行人が併存したことを示す。生没年の典拠『野史』巻30は原画像未照合。",
+      "name": "北畠具房",
+      "in_world": true,
+      "life_history": {
+        "death_year": 1580,
+        "death_source_ids": [
+          "S37"
+        ],
+        "death_confidence": "possible"
+      },
+      "alternatives": [
+        {
+          "field": "birth_year",
+          "value": 1547,
+          "source_ids": [
+            "S37"
+          ],
+          "confidence": "tradition",
+          "note": "後世編纂『野史』巻30、画像23頁。原画像・引用元は未照合。"
+        }
+      ]
+    },
+    {
+      "id": "kitabatake-tomofusa",
+      "kind": "stats",
+      "claim_id": "W155-P02",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 下書きの調整値。",
+      "values": {
+        "leadership": 42,
+        "valor": 45,
+        "intellect": 51,
+        "politics": 56,
+        "loyalty": 78,
+        "ambition": 49
+      }
+    },
+    {
+      "id": "kitabatake-harutomo",
+      "kind": "person",
+      "claim_id": "W155-P03",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S01",
+        "S02",
+        "P03",
+        "P07",
+        "S34",
+        "S36"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "具教の父。松阪市の浄眼寺文書解題に歴代国司の安堵文書がある。生没年は講談社日本人名大辞典の編纂値。1560年の実権・地位は未確認。",
+      "name": "北畠晴具",
+      "in_world": true,
+      "life_history": {
+        "death_year": 1563,
+        "death_source_ids": [
+          "S36"
+        ],
+        "death_confidence": "possible"
+      },
+      "alternatives": [
+        {
+          "field": "birth_year",
+          "value": 1503,
+          "source_ids": [
+            "S36"
+          ],
+          "confidence": "tradition",
+          "note": "講談社日本人名大辞典の編纂値。"
+        }
+      ]
+    },
+    {
+      "id": "kitabatake-harutomo",
+      "kind": "stats",
+      "claim_id": "W155-P03",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 下書きの調整値。",
+      "values": {
+        "leadership": 66,
+        "valor": 50,
+        "intellect": 72,
+        "politics": 79,
+        "loyalty": 82,
+        "ambition": 36
+      }
+    },
+    {
+      "id": "kozukuri-tomomasa",
+      "kind": "person",
+      "claim_id": "W155-P04",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "S08",
+        "S33",
+        "P02",
+        "S34"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "『日本大百科全書』北畠具教項で弟とされる。木造荘の年貢は久我家文書が照合候補。所領・家督・養子成立年は未照合。",
+      "name": "木造具政",
+      "in_world": true,
+      "life_history": {
+        "death_year": null
+      }
+    },
+    {
+      "id": "kozukuri-tomomasa",
+      "kind": "stats",
+      "claim_id": "W155-P04",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 下書きの調整値。",
+      "values": {
+        "leadership": 69,
+        "valor": 66,
+        "intellect": 72,
+        "politics": 67,
+        "loyalty": 62,
+        "ambition": 65
+      }
+    },
+    {
+      "id": "nagano-tomofuji",
+      "kind": "person",
+      "claim_id": "W155-P11",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S09",
+        "S10",
+        "P03",
+        "S35"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "三重県「国人長野氏の本拠と北伊勢進出」の永禄元年頃の養子記事。正式な家督継承の時点と旧当主（藤定・稙藤）の在世・実権は未確定。",
+      "name": "長野具藤",
+      "in_world": true,
+      "life_history": {
+        "death_year": null
+      }
+    },
+    {
+      "id": "nagano-tomofuji",
+      "kind": "stats",
+      "claim_id": "W155-P11",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 下書きの調整値。",
+      "values": {
+        "leadership": 47,
+        "valor": 49,
+        "intellect": 56,
+        "politics": 56,
+        "loyalty": 74,
+        "ambition": 58
+      }
+    },
+    {
+      "id": "wakebe-mitsutaka",
+      "kind": "person",
+      "claim_id": "W155-P14",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S11",
+        "S10",
+        "S29",
+        "S38"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "三重県「伊勢上野初代藩主 分部光嘉」の系図紹介に光嘉の養父として登場。没年は県解説の1569年説と『寛政重修諸家譜』索引の1567年説があり未確定。",
+      "name": "分部光高",
+      "in_world": true,
+      "life_history": {
+        "death_year": null
+      }
+    },
+    {
+      "id": "wakebe-mitsutaka",
+      "kind": "stats",
+      "claim_id": "W155-P14",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 下書きの調整値。",
+      "values": {
+        "leadership": 68,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 66,
+        "loyalty": 72,
+        "ambition": 58
+      }
+    },
+    {
+      "id": "wakebe-mitsuyoshi",
+      "kind": "person",
+      "claim_id": "W155-P15",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S11",
+        "S29",
+        "S38",
+        "S39"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "三重県「伊勢上野初代藩主 分部光嘉」の系図紹介に光高の養子とある。養子入りの年月は不明。1560年は幼少とする。",
+      "name": "分部光嘉",
+      "in_world": true,
+      "life_history": {
+        "death_year": 1601,
+        "death_source_ids": [
+          "S29",
+          "S38"
+        ],
+        "death_confidence": "possible"
+      },
+      "alternatives": [
+        {
+          "field": "birth_year",
+          "value": 1552,
+          "source_ids": [
+            "S11"
+          ],
+          "confidence": "tradition",
+          "note": "三重県解説の系図由来の年。"
+        }
+      ]
+    },
+    {
+      "id": "wakebe-mitsuyoshi",
+      "kind": "stats",
+      "claim_id": "W155-P15",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 下書きの調整値。",
+      "values": {
+        "leadership": 25,
+        "valor": 30,
+        "intellect": 35,
+        "politics": 30,
+        "loyalty": 76,
+        "ambition": 40
+      }
+    },
+    {
+      "id": "kanbe-tomomori",
+      "kind": "person",
+      "claim_id": "W155-P16",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S12",
+        "P01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "三重県「神戸氏の盛衰」は4代具盛と7代友盛を区別し、利盛の早世後に還俗した友盛の継承を記す。同ページに元号と西暦の不一致があり個別年次は未照合。",
+      "name": "神戸友盛",
+      "in_world": true,
+      "life_history": {
+        "death_year": null
+      }
+    },
+    {
+      "id": "kanbe-tomomori",
+      "kind": "stats",
+      "claim_id": "W155-P16",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 下書きの調整値。",
+      "values": {
+        "leadership": 72,
+        "valor": 70,
+        "intellect": 68,
+        "politics": 66,
+        "loyalty": 75,
+        "ambition": 58
+      }
+    },
+    {
+      "id": "seki-morinobu",
+      "kind": "person",
+      "claim_id": "W155-P17",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S12",
+        "S13",
+        "P01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "亀山関氏の当主候補。三重県「神戸氏の盛衰」に蒲生定秀の娘との縁組がある。婚姻年月と後年の追放の年次は未照合。",
+      "name": "関盛信",
+      "in_world": true,
+      "life_history": {
+        "death_year": null
+      }
+    },
+    {
+      "id": "seki-morinobu",
+      "kind": "stats",
+      "claim_id": "W155-P17",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 下書きの調整値。",
+      "values": {
+        "leadership": 71,
+        "valor": 67,
+        "intellect": 67,
+        "politics": 68,
+        "loyalty": 73,
+        "ambition": 59
+      }
+    },
+    {
+      "id": "kuki-yoshitaka",
+      "kind": "person",
+      "claim_id": "W155-P19",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S19"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "鳥羽市「戦国武将九鬼嘉隆と九鬼水軍」の生没年。浄隆の弟。田城での後見・城主就任の年月は不明。出生地は鳥羽市の志摩説と三重県立美術館図録の熊野説がある。",
+      "name": "九鬼嘉隆",
+      "in_world": true,
+      "life_history": {
+        "death_year": 1600,
+        "death_source_ids": [
+          "S14"
+        ],
+        "death_confidence": "possible",
+        "birth_year": 1542,
+        "birth_source_ids": [
+          "S14"
+        ]
+      },
+      "month_assumed": true
+    },
+    {
+      "id": "kuki-yoshitaka",
+      "kind": "stats",
+      "claim_id": "W155-P19",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 下書きの調整値。",
+      "values": {
+        "leadership": 59,
+        "valor": 62,
+        "intellect": 64,
+        "politics": 51,
+        "loyalty": 71,
+        "ambition": 66
+      }
+    },
+    {
+      "id": "kuki-joryu",
+      "kind": "person",
+      "claim_id": "W155-P20",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S15",
+        "P04",
+        "P05",
+        "S15-MLIT"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "鳥羽市「田城城跡」の解説は戦中の病死を記す。観光庁DBの1560年没は候補値。月不明につき、2026-12-09裁定1の仮説Aでは5月に存命とする。",
+      "name": "九鬼浄隆",
+      "in_world": true,
+      "life_history": {
+        "death_year": null,
+        "alternatives": [
+          {
+            "field": "death_year",
+            "value": 1560,
+            "source_ids": [
+              "S15-MLIT"
+            ],
+            "confidence": "possible",
+            "note": "観光向け解説に記載。没月・開始時の存否は未確定。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kuki-joryu",
+      "kind": "stats",
+      "claim_id": "W155-P20",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 下書きの調整値。",
+      "values": {
+        "leadership": 66,
+        "valor": 64,
+        "intellect": 63,
+        "politics": 60,
+        "loyalty": 77,
+        "ambition": 53
+      }
+    },
+    {
+      "id": "W155-G01",
+      "kind": "genealogy",
+      "claim_id": "W155-G01",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S01",
+        "S02",
+        "S36",
+        "S34"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "父子。先代と当代。晴具の引退年・残留実権は別に確認。",
+      "relation": "kin",
+      "subjects": [
+        "kitabatake-harutomo",
+        "kitabatake-tomonori"
+      ]
+    },
+    {
+      "id": "W155-G02",
+      "kind": "genealogy",
+      "claim_id": "W155-G02",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S37"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "父子・嫡子。5月初期の具房はheir、1562頃家督案の根拠は浄眼寺文書。",
+      "relation": "kin",
+      "subjects": [
+        "kitabatake-tomonori",
+        "kitabatake-tomofusa"
+      ]
+    },
+    {
+      "id": "W155-G03",
+      "kind": "genealogy",
+      "claim_id": "W155-G03",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S09",
+        "S10"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "父子、北畠から長野への養子。1558ごろの養子と正式家督時点を区別。",
+      "relation": "kin",
+      "subjects": [
+        "kitabatake-tomonori",
+        "nagano-tomofuji"
+      ]
+    },
+    {
+      "id": "W155-G04",
+      "kind": "genealogy",
+      "claim_id": "W155-G04",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "S33",
+        "S34",
+        "P02"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "兄弟。木造家への養子・名跡承継の月と実父を確認。",
+      "relation": "siblings",
+      "subjects": [
+        "kitabatake-tomonori",
+        "kozukuri-tomomasa"
+      ]
+    },
+    {
+      "id": "W155-G07",
+      "kind": "genealogy",
+      "claim_id": "W155-G07",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S11",
+        "S38"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "養父子。養子縁組開始月不明。1552の出生を分部家所属の開始としない。",
+      "relation": "adoption",
+      "subjects": [
+        "wakebe-mitsutaka",
+        "wakebe-mitsuyoshi"
+      ]
+    },
+    {
+      "id": "W155-G08",
+      "kind": "genealogy",
+      "claim_id": "W155-G08",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S15",
+        "S14",
+        "S15-MLIT"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "兄弟。浄隆没年1560、初期月は未確認。",
+      "relation": "siblings",
+      "subjects": [
+        "kuki-joryu",
+        "kuki-yoshitaka"
+      ]
+    },
+    {
+      "id": "W155-G10",
+      "kind": "genealogy",
+      "claim_id": "W155-G10",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "妻は蒲生定秀の娘という県史。固有名・結婚年月・生年・外部IDを未確定のまま保留。",
+      "relation": "marriage",
+      "subjects": [
+        "kanbe-tomomori",
+        "gamou-sadahide-daughter-unspecified"
+      ]
+    },
+    {
+      "id": "W155-G11",
+      "kind": "genealogy",
+      "claim_id": "W155-G11",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "妻も蒲生定秀の娘とする。姉妹別人物、同一のIDにまとめない。",
+      "relation": "marriage",
+      "subjects": [
+        "seki-morinobu",
+        "gamou-sadahide-daughter-unspecified-2"
+      ]
+    },
+    {
+      "id": "W155-G12",
+      "kind": "genealogy",
+      "claim_id": "W155-G12",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "利盛の弟・還俗後の継承。利盛は初期前死去とされ、初期生存者として登録しない。具盛→長盛→利盛→友盛の区別を校合。",
+      "relation": "kin",
+      "subjects": [
+        "kanbe-tomomori",
+        "kanbe-toshimori-external"
+      ]
+    },
+    {
+      "id": "W155-D01",
+      "kind": "relation",
+      "claim_id": "W155-D01",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S09",
+        "S10"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1558の養子後の服属と推定。長野の被官・所領・軍役の自治は残存、形式的服属≠完全合併。",
+      "relation": "subordinate_candidate",
+      "subjects": [
+        "nagano-ise",
+        "kitabatake"
+      ]
+    },
+    {
+      "id": "W155-D02",
+      "kind": "relation",
+      "claim_id": "W155-D02",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "S08",
+        "S33"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "一族衆の領主。1497の分家反乱・1569の離反を固定してはいけない。",
+      "relation": "kin_group",
+      "subjects": [
+        "kitabatake",
+        "kozukuri-tomomasa"
+      ]
+    },
+    {
+      "id": "W155-D03",
+      "kind": "relation",
+      "claim_id": "W155-D03",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S11",
+        "S29"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "長野氏被官として扱う。分部・細野・川北の結合と後年の織田移行を分離。",
+      "relation": "retainer_group",
+      "subjects": [
+        "nagano-ise",
+        "wakebe-mitsutaka"
+      ]
+    },
+    {
+      "id": "W155-D04",
+      "kind": "relation",
+      "claim_id": "W155-D04",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S12",
+        "S13"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "近江勢との縁組による関係修復。1559〜60の詳細戦闘と対立・和解時点は未確定。",
+      "relation": "affinity",
+      "subjects": [
+        "kanbe-ise",
+        "seki-ise"
+      ]
+    },
+    {
+      "id": "W155-D05",
+      "kind": "relation",
+      "claim_id": "W155-D05",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "蒲生定秀を介する近江六角側との関係。外部IDは仮、同盟成立月未確認。",
+      "relation": "affinity",
+      "subjects": [
+        "kanbe-ise",
+        "rokkaku"
+      ]
+    },
+    {
+      "id": "W155-D06",
+      "kind": "relation",
+      "claim_id": "W155-D06",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "同様の婚姻外交。北伊勢一括服属を仮定しない。",
+      "relation": "affinity",
+      "subjects": [
+        "seki-ise",
+        "rokkaku"
+      ]
+    },
+    {
+      "id": "W155-D07",
+      "kind": "relation",
+      "claim_id": "W155-D07",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S01",
+        "S22",
+        "S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "尾張と伊勢の隣接・伊勢湾交通。1567〜69の侵攻・養子和議は将来の変化。1560 war を無根拠に設定しない。",
+      "relation": "border",
+      "subjects": [
+        "kitabatake",
+        "oda"
+      ]
+    },
+    {
+      "id": "W155-D11",
+      "kind": "relation",
+      "claim_id": "W155-D11",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S15",
+        "S16",
+        "P04",
+        "P05"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "多数の海上地頭と競合・交渉。九鬼1勢力が十三地頭を初期支配する状態は不可。",
+      "relation": "maritime_competition",
+      "subjects": [
+        "kuki",
+        "shima-local"
+      ]
+    },
+    {
+      "id": "W155-D13",
+      "kind": "relation",
+      "claim_id": "W155-D13",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "S25",
+        "S26",
+        "S27"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "港の自治・会合衆と国司交渉。1547為末代可入日記、1560前々古日記。領国支配と商業自治の分離。",
+      "relation": "autonomous_negotiation",
+      "subjects": [
+        "kitabatake",
+        "ominato-ise"
+      ]
+    },
+    {
+      "id": "W155-D14",
+      "kind": "relation",
+      "claim_id": "W155-D14",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S07",
+        "S27"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "神領・山田三方自治、過去の対立。宇治六郷と区別。",
+      "relation": "autonomous_negotiation",
+      "subjects": [
+        "kitabatake",
+        "yamada-ise"
+      ]
+    },
+    {
+      "id": "W155-D17",
+      "kind": "relation",
+      "claim_id": "W155-D17",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S01",
+        "S04",
+        "S26",
+        "S36"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "大和宇陀・紀伊への影響・在地関係。対象外の国衆データは作らず境界の関係だけ。",
+      "relation": "border",
+      "subjects": [
+        "kitabatake",
+        "uda-kii"
+      ]
+    },
+    {
+      "id": "kitabatake",
+      "kind": "faction",
+      "claim_id": "W155-F-kitabatake",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "S01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1560年5月は具教が当主、具房が後継。周辺諸家の人物は実行上の集約。"
+    },
+    {
+      "id": "kuki",
+      "kind": "faction",
+      "claim_id": "W155-F-kuki",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "S15",
+        "S15-MLIT"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "仮説Aで浄隆が存命の当主。後継は未確定。"
+    },
+    {
+      "id": "ise_south",
+      "kind": "region",
+      "claim_id": "W155-R02",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "S21"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "実行地図の概略区画。隣接は未照合。資源と動員のゼロは欠測の実行表現。",
+      "claims": [
+        "W155-R02",
+        "W155-R03"
+      ],
+      "quantities": {}
+    },
+    {
+      "id": "shima_tashiro",
+      "kind": "region",
+      "claim_id": "W155-R13",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "S15"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "実行地図の概略区画。隣接は未照合。資源と動員のゼロは欠測の実行表現。",
+      "claims": [
+        "W155-R13"
+      ],
+      "quantities": {}
+    }
+  ],
+  "castles": [
+    {
+      "id": "ise-south",
+      "kind": "region",
+      "claim_id": "W155-R01",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S07",
+        "P01",
+        "P02"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "伊勢全域ではない。南伊勢一志・飯高・飯野・多気・度会で影響圏が重層。国司官位と直轄所領を分離。",
+      "name": "南伊勢五郡の北畠勢力圏",
+      "parent_region": null,
+      "ledger_parent": null,
+      "controller_candidate": "kitabatake",
+      "quantities": {}
+    },
+    {
+      "id": "tage-kitabatake-yakata",
+      "kind": "seat",
+      "claim_id": "W155-R02",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S01",
+        "S21"
+      ],
+      "verdict": "adopted",
+      "note": "津市美杉町上多気の館・城下。多気郡と混同しない。1569大河内への移動より前。",
+      "name": "多気北畠氏館",
+      "parent_region": "ise_south",
+      "ledger_parent": "ise-south",
+      "controller_candidate": "kitabatake",
+      "quantities": {}
+    },
+    {
+      "id": "kiriyama-ise",
+      "kind": "castle",
+      "claim_id": "W155-R03",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S21",
+        "S28"
+      ],
+      "verdict": "adopted",
+      "note": "多気館背後の山城・詰城。館と城の機能区別と資源重複禁止。",
+      "name": "霧山城",
+      "parent_region": "ise_south",
+      "ledger_parent": "ise-south",
+      "controller_candidate": "kitabatake",
+      "quantities": {}
+    },
+    {
+      "id": "okawachi-ise",
+      "kind": "castle",
+      "claim_id": "W155-R04",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S22",
+        "S01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "飯高郡の一門拠点。1569籠城時の当主所在地・軍勢を1560に固定しない。",
+      "name": "大河内城",
+      "parent_region": null,
+      "ledger_parent": "ise-south",
+      "controller_candidate": "kitabatake",
+      "quantities": {}
+    },
+    {
+      "id": "asaka-ise",
+      "kind": "castle",
+      "claim_id": "W155-R05",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S02",
+        "S22"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "飯高郡の拠点、浄眼寺近傍。1569大宮入道記事で1560城主は確定しない。",
+      "name": "阿坂城",
+      "parent_region": null,
+      "ledger_parent": "ise-south",
+      "controller_candidate": "kitabatake",
+      "quantities": {}
+    },
+    {
+      "id": "tamaru-ise",
+      "kind": "castle",
+      "claim_id": "W155-R06",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "S23"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "度会地域の有力城館。1575改修・天守を初期へ転記しない。城主名確定待ち。",
+      "name": "田丸城",
+      "parent_region": null,
+      "ledger_parent": "ise-south",
+      "controller_candidate": "kitabatake",
+      "quantities": {}
+    },
+    {
+      "id": "kozukuri-ise",
+      "kind": "castle-region",
+      "claim_id": "W155-R07",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "S04",
+        "S08",
+        "S22"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "一志郡、一門木造氏。1497内乱は過去。木造荘年貢関係は久我家と複層。",
+      "name": "木造城・木造氏領",
+      "parent_region": null,
+      "ledger_parent": "ise-south",
+      "controller_candidate": "kitabatake",
+      "quantities": {}
+    },
+    {
+      "id": "nagano-ise-domain",
+      "kind": "region",
+      "claim_id": "W155-R08",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S09",
+        "S10"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1558の養子による服属案、自治・被官構造を保持。県史の長野氏全域と1560境界は未確定。",
+      "name": "長野氏の安濃郡勢力圏",
+      "parent_region": null,
+      "ledger_parent": null,
+      "controller_candidate": "nagano-ise",
+      "quantities": {}
+    },
+    {
+      "id": "nagano-ise-castle",
+      "kind": "castle",
+      "claim_id": "W155-R09",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S09",
+        "S28"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "山上城跡。複数城の存在を区別、初期の常駐者名未照合。",
+      "name": "長野氏城跡（桂畑）",
+      "parent_region": null,
+      "ledger_parent": "nagano-ise-domain",
+      "controller_candidate": "nagano-ise",
+      "quantities": {}
+    },
+    {
+      "id": "wakebe-ise",
+      "kind": "region",
+      "claim_id": "W155-R10",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S11",
+        "S29"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "長野被官分部氏とその本拠候補、鈴鹿の神戸と区別。後年の上野城・藩領を前倒ししない。",
+      "name": "分部・神戸（安濃郡）",
+      "parent_region": null,
+      "ledger_parent": "nagano-ise-domain",
+      "controller_candidate": "nagano-ise",
+      "quantities": {}
+    },
+    {
+      "id": "kanbe-suzuka",
+      "kind": "boundary-castle",
+      "claim_id": "W155-R11",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "指定対象神戸氏の拠点のみ。北伊勢の全城・国衆は登録しない。友盛の1559〜60記事。",
+      "name": "神戸城（鈴鹿）",
+      "parent_region": null,
+      "ledger_parent": null,
+      "controller_candidate": "kanbe-ise",
+      "quantities": {}
+    },
+    {
+      "id": "kameyama-ise-old",
+      "kind": "boundary-castle",
+      "claim_id": "W155-R12",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S13",
+        "S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "関氏代表拠点のみ。近世亀山城の石垣や城下、北勢全量を先取りしない。",
+      "name": "亀山古城（関氏）",
+      "parent_region": null,
+      "ledger_parent": null,
+      "controller_candidate": "seki-ise",
+      "quantities": {}
+    },
+    {
+      "id": "tashiro-shima",
+      "kind": "castle",
+      "claim_id": "W155-R13",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S15",
+        "P04"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "加茂川・河内川の丘、九鬼浄隆。1560死去・城占有変動の月を未照合。5月案は条件付き。 鳥羽市解説では浄隆の死後に落城し、数年後に嘉隆が奪回したとされる。開始時の占有は仮説Aに限る。",
+      "name": "田城城（岩倉）",
+      "parent_region": "shima_tashiro",
+      "ledger_parent": null,
+      "controller_candidate": "kuki",
+      "quantities": {}
+    },
+    {
+      "id": "nakiri-shima",
+      "kind": "coastal-region",
+      "claim_id": "W155-R14",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "S14",
+        "S16",
+        "P05"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "九鬼の海上活動拠点候補。嘉隆個人の在城月・砦規模を決定しない。波切と田城を別拠点。",
+      "name": "波切の九鬼拠点",
+      "parent_region": null,
+      "ledger_parent": null,
+      "controller_candidate": "kuki",
+      "quantities": {}
+    }
+  ]
+}

@@ -45,5 +45,9 @@
 {"type":"Feature","properties":{"id":"sagami"},"geometry":{"type":"Point","coordinates":[139.156,35.251]}},
 {"type":"Feature","properties":{"id":"shinano_north"},"geometry":{"type":"Point","coordinates":[138.204,36.563]}},
 {"type":"Feature","properties":{"id":"shinano_south"},"geometry":{"type":"Point","coordinates":[138.064,35.833]}},
+{"type":"Feature","properties":{"id":"ise_south-perimeter","basis":"connection"},"geometry":{"type":"LineString","coordinates":[[136.12,34.72],[136.39,34.72],[136.47,34.55],[136.3,34.44],[136.13,34.48],[136.12,34.72]]}},
+{"type":"Feature","properties":{"id":"ise_south"},"geometry":{"type":"Point","coordinates":[136.299,34.519]}},
+{"type":"Feature","properties":{"id":"shima_tashiro-perimeter","basis":"connection"},"geometry":{"type":"LineString","coordinates":[[136.8,34.51],[136.89,34.47],[136.88,34.41],[136.79,34.41],[136.8,34.51]]}},
+{"type":"Feature","properties":{"id":"shima_tashiro"},"geometry":{"type":"Point","coordinates":[136.845,34.448]}},
 {"type":"Feature","properties":{"id":"suruga"},"geometry":{"type":"Point","coordinates":[138.384,34.976]}}
 ]}

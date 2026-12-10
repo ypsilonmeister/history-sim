@@ -3,11 +3,11 @@
  * 1つにまとめず 地形 → 街道 → 地点 に分けている。
  */
 import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import { MAP_H, MAP_W, OKEHAZAMA_GEO, type GeoSet } from '../data/geography';
+import { MAP_W, OKEHAZAMA_GEO, type GeoSet } from '../data/geography';
 import type { View } from './StrategicMap';
 
 /** ドラッグで移動、ホイールで拡大。unit は viewBox 1 あたりの画面 px。 */
-export function usePanZoom(view: View, onView?: (v: View) => void) {
+export function usePanZoom(view: View, height: number, onView?: (v: View) => void) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [unit, setUnit] = useState(0.8);
   const drag = useRef<{ x: number; y: number; view: View; moved: boolean } | null>(null);
@@ -17,11 +17,11 @@ export function usePanZoom(view: View, onView?: (v: View) => void) {
     const el = svgRef.current!;
     const observer = new ResizeObserver(() => {
       const r = el.getBoundingClientRect();
-      if (r.width && r.height) setUnit(Math.min(r.width / MAP_W, r.height / MAP_H));
+      if (r.width && r.height) setUnit(Math.min(r.width / MAP_W, r.height / height));
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [height]);
 
   const endDrag = () => setDragging(false);
   const handlers = {

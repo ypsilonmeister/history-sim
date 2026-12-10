@@ -24,6 +24,8 @@ const CASTLES = [
   site('echigo', '春日山城', 'honjo', 'echigo', 'right'),
   site('kozuke', '厩橋城', 'honjo', 'kozuke', 'right'),
   site('sagami', '小田原城', 'honjo', 'sagami', 'right'),
+  site('ise_south', '多気館', 'honjo', 'ise_south', 'left', [125, 726]),
+  site('shima_tashiro', '田城城', 'honjo', 'shima_tashiro', 'right', [282, 737]),
 ];
 
 const PLACES = [
@@ -36,6 +38,7 @@ const via = (...ids: string[]) => path(ids.map((id) => NATIONAL_SITES[id].marker
 
 export const NATIONAL_GEO: GeoSet = {
   id: 'national_1560',
+  viewportHeight: projection.viewportHeight,
   sites: NATIONAL_SITES,
   places: PLACES,
   land: map.land,
@@ -67,6 +70,7 @@ export const NATIONAL_GEO: GeoSet = {
   anchors: {
     oda: [226, 520], saito: [222, 446], matsudaira: [346, 604], imagawa: [552, 640],
     takeda: [606, 424], uesugi: [530, 56], hojo: [672, 520],
+    kitabatake: at(34.72, 136.28), kuki: at(34.62, 136.93),
   },
   edgeNotes: [],
   offmapBox: null,

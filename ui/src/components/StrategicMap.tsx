@@ -13,7 +13,7 @@ export const ALL_LAYERS: Layers = { territory: true, ghost: true, roads: true, c
 export const GHOST_LEVELS = { 濃い: 1, 標準: 0.75, 薄い: 0.4, オフ: 0 } as const;
 export type GhostLevel = keyof typeof GHOST_LEVELS;
 export interface View { cx: number; cy: number; k: number }
-export const FULL_VIEW: View = { cx: MAP_W / 2, cy: MAP_H / 2, k: 1 };
+export const fullView = (geo: GeoSet): View => ({ cx: MAP_W / 2, cy: (geo.viewportHeight ?? MAP_H) / 2, k: 1 });
 
 export type Selection =
   | { kind: 'region' | 'person' | 'faction'; id: string }
@@ -138,9 +138,10 @@ interface IncidentMapProps {
 
 /** 発生型エンジンの地図。進行中の作戦（矢印）・占領と浸透の進捗・無介入の世界との違いを重ねる。 */
 export function IncidentMap(p: IncidentMapProps) {
-  const { state, monthEvents, changedRegions, ghost = p.state, layers = ALL_LAYERS, view = FULL_VIEW, geo = OKEHAZAMA_GEO } = p;
+  const { state, monthEvents, changedRegions, ghost = p.state, layers = ALL_LAYERS, geo = OKEHAZAMA_GEO, view = fullView(geo) } = p;
   const uid = useId().replace(/:/g, '');
-  const { svgRef, dragging, moved, handlers } = usePanZoom(view, p.onView);
+  const height = geo.viewportHeight ?? MAP_H;
+  const { svgRef, dragging, moved, handlers } = usePanZoom(view, height, p.onView);
   const months = new IncidentConfig().CONSOLIDATION_MONTHS;
   const { cx, cy, k } = view;
   const ghostOpacity = layers.ghost ? GHOST_LEVELS[p.ghostLevel ?? '標準'] : 0;
@@ -184,7 +185,7 @@ export function IncidentMap(p: IncidentMapProps) {
   });
 
   return (
-    <svg ref={svgRef} className={dragging ? 'map dragging' : 'map'} viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="group"
+    <svg ref={svgRef} className={dragging ? 'map dragging' : 'map'} viewBox={`0 0 ${MAP_W} ${height}`} role="group"
       aria-label="勢力図と進行中の作戦" {...handlers}>
       <defs>
         <pattern id={`${uid}-ghost`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -198,7 +199,7 @@ export function IncidentMap(p: IncidentMapProps) {
         </marker>
         <clipPath id={`${uid}-land`}><path d={geo.land} clipRule="evenodd" /></clipPath>
       </defs>
-      <g className="camera" style={{ transform: `translate(${MAP_W / 2 - cx * k}px, ${MAP_H / 2 - cy * k}px) scale(${k})` }}>
+      <g className="camera" style={{ transform: `translate(${MAP_W / 2 - cx * k}px, ${height / 2 - cy * k}px) scale(${k})` }}>
         <MapTerrain clipId={`${uid}-land`} geo={geo} />
 
         {layers.territory && (

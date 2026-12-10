@@ -151,6 +151,7 @@ export interface GeoMountain { name: string; at: Point; rx: number; ry: number }
 
 /** 世界ごとの地図（座標・地形・街道・勢力圏・地図外の注記）。 */
 export interface GeoSet {
+  viewportHeight?: number;
   id: string;
   sites: Record<string, Site>;
   places: Site[];

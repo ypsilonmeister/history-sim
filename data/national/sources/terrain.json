@@ -1,6 +1,6 @@
 {
   "meta": {
-    "comment": "地形と経路の障害（Issue #57、DESIGN.md §11-21）の根拠サイドカー。値は下書きで、実際に開いた出典での照合は未実施（evidence_type は unverified）。地理の事実（terrain・crossing）と、効きの強さ（coefficient, model）を分けて置く。辺の id は地域 id を辞書順に ~ でつないだもの（対称なので1レコード）。候補のうち越後の2辺（echigo~kozuke・echigo~shinano_north）と mino~owari は、入れると上杉の史実の予定の出兵（兵糧の倍率で実行できなくなる）や武田の西進の対照を動かすため、照合が済むまで none のままにした（docs/TERRAIN_57.md）。"
+    "comment": "地形と経路の障害（Issue #57、DESIGN.md §11-21）の根拠サイドカー。値は下書きで、実際に開いた出典での照合は未実施（evidence_type は unverified）。地理の事実（terrain・crossing）と、効きの強さ（coefficient, model）を分けて置く。辺の id は地域 id を辞書順に ~ でつないだもの（対称なので1レコード）。候補のうち越後の2辺（echigo~kozuke・echigo~shinano_north）と mino~owari は、入れると上杉の史実の予定の出兵（兵糧の倍率で実行できなくなる）や武田の西進の対照を動かすため、照合が済むまで none のままにした（docs/TERRAIN_57.md）。 伊勢・志摩の追加2区画は W-155 の実行上の概略区分。"
   },
   "sources": [],
   "records": [
@@ -187,6 +187,28 @@
       "basis": "侵攻評価への地形の効き（%）。モデルの仮値",
       "source_ids": [],
       "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "ise_south",
+      "kind": "terrain",
+      "value": "mountain",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 の概略区分。出典と範囲は ise.json の地域レコード ise_south を参照。"
+    },
+    {
+      "id": "shima_tashiro",
+      "kind": "terrain",
+      "value": "hill",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "W-155 の概略区分。出典と範囲は ise.json の地域レコード shima_tashiro を参照。"
     }
   ]
 }

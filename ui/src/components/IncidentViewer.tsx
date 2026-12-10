@@ -14,7 +14,7 @@ import { IncidentToolDialog } from './IncidentToolDialog';
 import { IncidentSpecimenBoxModal } from './SpecimenBoxModal';
 import { MapOverlayControls } from './MapOverlayControls';
 import { Modal } from './Modal';
-import { ALL_LAYERS, FULL_VIEW, IncidentMap, type GhostLevel, type Selection, type View } from './StrategicMap';
+import { ALL_LAYERS, fullView, IncidentMap, type GhostLevel, type Selection, type View } from './StrategicMap';
 import { WorldCompareModal } from './WorldCompareModal';
 
 type Panel =
@@ -54,7 +54,8 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
   const [selection, setSelection] = useState<Selection>(null);
   const [focus, setFocus] = useState(def.defaultFocus);
   const [sheet, setSheet] = useState(false);
-  const [view, setView] = useState<View>(FULL_VIEW);
+  const defaultView = fullView(def.geo);
+  const [view, setView] = useState<View>(defaultView);
   const [layers, setLayers] = useState(ALL_LAYERS);
   const [ghostLevel, setGhostLevel] = useState<GhostLevel>('標準');
   const [diffOnly, setDiffOnly] = useState(false);
@@ -113,7 +114,7 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
           ghost={sim.baselineState} ghostEvents={monthEvents(baseline.chronicle)} ghostLevel={ghostLevel}
           diffOnly={diffOnly} layers={layers} view={view} onView={setView} selection={selection} onSelect={open}
           onRelation={(between) => open({ kind: 'faction', id: between[0] })} />
-        <MapOverlayControls view={view} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
+        <MapOverlayControls view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
           onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
           note={def.geo.note} attribution={def.geo.attribution} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
         {sim.cutIn && <IncidentCutIn key={sim.cutIn.key} card={sim.cutIn} state={run.state} onDone={sim.dismissCutIn} />}
