@@ -1,5 +1,6 @@
 /** 未命名の年代記・状態と参照データの比較（engine/integration/reference_facts.py の移植）。 */
-import type { Incident, Intervention } from '../incident/index.ts';
+import type { Incident, Intervention, State } from '../incident/index.ts';
+import { effectiveAuthority } from '../incident/state.ts';
 import { req } from '../incident/pycompat.ts';
 import { pySum } from './pyformat.ts';
 import type { SeriesState } from './runner.ts';
@@ -64,8 +65,23 @@ function battles(chronicle: Incident[], params: Record<string, any>): Incident[]
     && ['attacker', 'defender'].every((k) => !(k in params) || i.roles[k] === params[k]));
 }
 
+type MonthState = (month: number) => State;
+
+export function matchingAbdications(chronicle: Incident[], params: ReferenceFact['params'],
+  getStateAtMonth: MonthState): Incident[] {
+  const [start, end] = params.window;
+  return chronicle.filter((incident) => {
+    if (incident.kind !== 'abdication' || incident.month_index < start || incident.month_index > end
+        || !['faction', 'predecessor', 'successor'].every((role) => incident.roles[role] === params[role])) return false;
+    const state = getStateAtMonth(incident.month_index);
+    const f = state.factions[params.faction];
+    return f?.exists && f.status === 'active' && f.head === params.successor
+      && effectiveAuthority(state, params.faction) === params.predecessor;
+  });
+}
+
 /** {事実ID: 成否}。後の事実は ref で指した事実を満たすインシデントから因果で辿る。 */
-export function checkReferenceFacts(chronicle: Incident[], reference: Reference): Record<string, boolean> {
+export function checkReferenceFacts(chronicle: Incident[], reference: Reference, getStateAtMonth?: MonthState): Record<string, boolean> {
   const found: Record<string, Incident[]> = {};
   const result: Record<string, boolean> = {};
   for (const fact of reference.reference_facts) {
@@ -86,6 +102,9 @@ export function checkReferenceFacts(chronicle: Incident[], reference: Reference)
       hits = chronicle.filter((i) => i.kind === 'authority_transferred'
         && i.roles.faction === params.faction && i.roles.predecessor === params.predecessor
         && i.roles.successor === params.successor && fromBase(i));
+    } else if (kind === 'abdication_with_authority') {
+      if (!getStateAtMonth) throw new Error(`${fact.id}: month-end timeline is required`);
+      hits = matchingAbdications(chronicle, params, getStateAtMonth);
     } else throw new Error(`unknown reference fact check_type: ${kind}`);
     found[fact.id] = hits;
     result[fact.id] = hits.length > 0;

@@ -11,6 +11,19 @@
   },
   "reference_facts": [
     {
+      "id": "kitabatake_tomofusa_abdication_with_authority_in_1562",
+      "check_type": "abdication_with_authority",
+      "params": {
+        "window": [
+          18745,
+          18756
+        ],
+        "faction": "kitabatake",
+        "predecessor": "kitabatake-tomonori",
+        "successor": "kitabatake-tomofusa"
+      }
+    },
+    {
       "id": "imagawa_invaded_owari_in_window",
       "check_type": "battle",
       "params": {

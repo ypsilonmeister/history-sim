@@ -6,7 +6,7 @@
  */
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import { applyGrudge, isHeirCandidate, isSlighted } from './loyalty.ts';
-import { type Context, killPerson, markHeadChange, resolveDeathsAndSuccession, type Rng } from './processes.ts';
+import { type Context, killPerson, markHeadChange, reconcileAbdication, recordAuthorityTransfer, resolveDeathsAndSuccession, type Rng } from './processes.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
   activeCampaigns, activeInfiltrations, factionTotalTroops, isActiveInfiltrationAgent, isFactionHead, isFriendly,
@@ -151,6 +151,7 @@ function abortInfiltration(ctx: Context, iid: string, reason: string, cause: str
     outcome: { infiltration_id: iid, reason, progress: i.progress },
   });
   ctx.set(record.state_diffs, 'infiltrations', iid, 'phase', 'aborted');
+  reconcileAbdication(ctx, i.actor, record.state_diffs);
   ctx.set(record.state_diffs, 'infiltrations', iid, 'last_incident_id', record.incident_id);
 }
 
@@ -602,7 +603,11 @@ function removeHeirs(ctx: Context, diffs: StateDiff[], fid: string, ...pids: str
 function leaveHouse(ctx: Context, diffs: StateDiff[], pid: string, origin: string, destination: string | null,
   role: string): void {
   movePerson(ctx, diffs, pid, origin, destination, role);
-  if (destination !== null) setLoyalty(ctx, diffs, pid, ctx.config.DEFECTION_NEW_LOYALTY);
+  reconcileAbdication(ctx, origin, diffs);
+  if (destination !== null) {
+    reconcileAbdication(ctx, destination, diffs);
+    setLoyalty(ctx, diffs, pid, ctx.config.DEFECTION_NEW_LOYALTY);
+  }
 }
 
 /** 謀反の成功。先に当主を替える（逆順だと後継順位の先頭が継ぐ）。 */
@@ -686,6 +691,7 @@ export function resolveRebellions(ctx: Context, intents: RebellionIntent[]): voi
       overthrow(ctx, record, fid, pid, head, outcome.fate === 'killed');
     } else if (failure) {
       removeHeirs(ctx, diffs, fid, pid);
+      reconcileAbdication(ctx, fid, diffs);
       if (outcome.fate === 'fled') {
         leaveHouse(ctx, diffs, pid, fid, outcome.destination as string, 'retainer');
       } else {
@@ -807,12 +813,22 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
       // 独立する地域へは帰還させない（兵力・物資は元勢力に残る）
       abortCampaign(ctx, p.active_campaign_id, record.incident_id, 'aborted_commander_defected', regionId);
     }
+    const authority = effectiveAuthority(state, origin);
+    const head = state.factions[origin].head;
     if (independence) {
       foundFaction(ctx, diffs, pid, origin, regionId!);
       record.roles.target_faction = `fac_ind_${pid}`;
     } else {
       movePerson(ctx, diffs, pid, origin, intent.target_faction_id!, 'retainer');
       setLoyalty(ctx, diffs, pid, cfg.DEFECTION_NEW_LOYALTY);
+    }
+    reconcileAbdication(ctx, origin, diffs);
+    const destination = state.persons[pid].faction!;
+    reconcileAbdication(ctx, destination, diffs);
+    const f = state.factions[origin];
+    if (authority !== null && state.persons[authority].faction !== origin
+        && f.exists && f.status === 'active' && head !== null && f.head === head && state.persons[head].alive) {
+      recordAuthorityTransfer(ctx, origin, authority, head, record.incident_id);
     }
     reconcileInfiltrations(ctx, record.incident_id);
   }
@@ -883,6 +899,7 @@ function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: str
     safeInt(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation)), 100000);
   const faction: Faction = {
     exists: true, status: 'active', head: pid, house: newHouse,
+    leadership_head_changed_month: null, leadership_head_change_incident_id: null,
     heir_status: children.length ? 'partial' : 'none', heirs: children,
     treasury_supply: transfer,
     maintainable_troops: Math.min(popCeiling, safeInt(r.supply_stock * cfg.TROOPS_PER_SUPPLY_UPKEEP)),
@@ -1026,6 +1043,7 @@ function advanceInfiltration(ctx: Context, iid: string): void {
   ctx.set(diffs, 'infiltrations', iid, 'last_incident_id', record.incident_id);
   if (result === 'infiltration_exposed') {
     ctx.set(diffs, 'infiltrations', iid, 'phase', 'exposed');
+    reconcileAbdication(ctx, i.actor, record.state_diffs);
     if (targetFaction !== null && relationKind(state, actor, targetFaction) !== 'war') {
       setPairRelation(ctx, diffs, actor, targetFaction, 'hostile');
     }
@@ -1063,6 +1081,7 @@ function completeInfiltration(ctx: Context, iid: string): void {
     outcome: { infiltration_id: iid },
   });
   ctx.set(completed.state_diffs, 'infiltrations', iid, 'phase', 'completed');
+  reconcileAbdication(ctx, i.actor, completed.state_diffs);
   ctx.set(completed.state_diffs, 'infiltrations', iid, 'last_incident_id', completed.incident_id);
 
   const record = ctx.emit('control_changed', {
@@ -1127,4 +1146,5 @@ function startInfiltration(ctx: Context, intent: InfiltrationIntent): void {
   };
   (state.infiltrations ??= {})[iid] = entry;
   diffs.push({ path: `infiltrations.${iid}`, before: null, after: { ...entry } });
+  reconcileAbdication(ctx, actor, diffs);
 }

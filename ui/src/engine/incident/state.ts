@@ -96,12 +96,21 @@ export function effectiveAuthority(state: State, fid: string): string | null {
 export const invasionDecisionMaker = (state: State, fid: string): string | null =>
   effectiveAuthority(state, fid) ?? state.factions[fid].head;
 
+export function abdicationHead(state: State, fid: string): string | null {
+  const f = state.factions[fid];
+  const head = f.head === null ? null : state.persons[f.head];
+  return f.exists && f.status === 'active' && !isStub(state, fid)
+    && head?.alive && !head.minor && head.faction === fid ? f.head : null;
+}
+
 export function latestLeadershipChange(faction: Faction) {
-  const head = faction.head_changed_month ?? null;
+  const legacy = faction.leadership_head_changed_month === undefined;
+  const head = (legacy ? faction.head_changed_month : faction.leadership_head_changed_month) ?? null;
+  const headId = legacy ? faction.head_change_incident_id : faction.leadership_head_change_incident_id;
   const authority = faction.authority_transferred_month ?? null;
   return authority !== null && (head === null || authority > head)
     ? { month: authority, incidentId: faction.authority_transfer_incident_id }
-    : { month: head, incidentId: faction.head_change_incident_id };
+    : { month: head, incidentId: headId };
 }
 
 /** 自律領主は勢力の指揮系統の外にいる領主。当主は除く。 */

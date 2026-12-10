@@ -73,7 +73,7 @@ export interface HeirCandidate {
 }
 
 /** heirs を順位順に調べ、[最初の適格者 or null, 調べた候補一覧] を返す。 */
-export function evaluateHeirs(state: State, fid: string, monthIdx: number): [string | null, HeirCandidate[]] {
+export function evaluateHeirs(state: State, fid: string, monthIdx: number, exclude?: (pid: string) => string | null): [string | null, HeirCandidate[]] {
   const { factions, persons } = state;
   const faction = req(factions, fid);
   const otherHeads = new Set(
@@ -93,6 +93,7 @@ export function evaluateHeirs(state: State, fid: string, monthIdx: number): [str
     else if (person.faction !== fid) reason = 'other_faction';
     else if (house !== null && !hasHouseMembership(state, pid, house, kinds, monthIdx)) reason = 'not_in_house';
 
+    if (reason === null && exclude) reason = exclude(pid);
     candidates.push({ person: pid, eligible: reason === null, reason });
     if (reason === null) return [pid, candidates];
   }

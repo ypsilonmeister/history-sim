@@ -20,6 +20,7 @@ const FACT_LABELS: Record<string, string> = {
   oda_won_owari_battle: '尾張の合戦で織田が勝たなかった',
   yoshimoto_died_in_owari_battle: '今川義元が尾張の合戦で戦死しなかった',
   ujizane_received_imagawa_authority: '義元の戦死に続く今川氏真への実権移行が起きなかった',
+  kitabatake_tomofusa_abdication_with_authority_in_1562: '1562年に具房への家督譲渡と具教の実権維持がそろわなかった',
   ujizane_succeeded_imagawa: '義元の戦死に続く今川氏真の継承が起きなかった',
 };
 
@@ -41,12 +42,12 @@ export function historyDeviations(
   const state: State = run.state;
 
   // 1. 参照事実の未達と、主要パターンの未成立／部分一致
-  const facts = checkReferenceFacts(run.chronicle, reference);
+  const facts = checkReferenceFacts(run.chronicle, reference, (month) => run.timeline.getStateAtMonth(month));
   for (const [id, ok] of Object.entries(facts)) {
     if (ok) continue;
     const kind = reference.reference_facts.find((f) => f.id === id)!.check_type;
     out.push({
-      rank: [1, ['succession_after_death', 'authority_transfer_after_death'].includes(kind) ? 1 : 0, factWindowStart(reference, id), id],
+      rank: [1, ['succession_after_death', 'authority_transfer_after_death', 'abdication_with_authority'].includes(kind) ? 1 : 0, factWindowStart(reference, id), id],
       title: FACT_LABELS[id] ?? `参照事実が未達: ${id}`,
       detail: '参照データの史実がこの世界では成立していません',
     });

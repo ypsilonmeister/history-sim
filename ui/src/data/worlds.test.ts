@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { } from '../engine/incident/index.ts';
+import { IncidentEngine } from '../engine/incident/index.ts';
 import { factionFullLabel, factionLabel } from '../engine/integration/text.ts';
-import { runWithNaming } from '../engine/integration/runner.ts';
 import { } from '../components/WorldCompareModal';
 import { MAP_H, MAP_W } from './geography.ts';
 import { NATIONAL_GEO } from './geography.national.ts';
@@ -30,7 +29,8 @@ describe('全国版の地図', () => {
     const { world } = national();
     for (const id of Object.keys(world.regions)) expect(NATIONAL_GEO.sites[id], id).toBeDefined();
     for (const id of Object.keys(world.regions)) expect(NATIONAL_GEO.shapes[id], id).toBeDefined();
-    const run = runWithNaming(world, { registry: national().registry });
+    const run = new IncidentEngine(world);
+    run.run();
     const campaigns = run.chronicle.filter((i) => i.kind === 'invasion_launched' || i.kind === 'retreat')
       .map((i) => run.state.campaigns[i.campaign_id!]).filter(Boolean);
     for (const c of campaigns) {

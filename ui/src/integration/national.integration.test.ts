@@ -12,7 +12,7 @@ import { buildRegistry, mergePatternData } from '../engine/naming/index';
 import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases } from '../engine/integration/gates';
 import { getWorld } from '../data/worlds';
 import { historyDeviations } from '../engine/integration/digest';
-import { checkReferenceFacts, validateReference } from '../engine/integration/referenceFacts';
+import { checkReferenceFacts, matchingAbdications, validateReference } from '../engine/integration/referenceFacts';
 import { runWithNaming } from './realRuns';
 import { assignTargets, parseTraceTargets } from '../engine/integration/trace';
 
@@ -49,23 +49,17 @@ describe('全国版の通期実行', () => {
     ({ amplitude, result: runWithNaming(world as State, { worldSeed, amplitude, enableNaming: false }) })));
   const zero = runs.filter((r) => r.amplitude === 0).map((r) => r.result);
 
-  it('北畠・九鬼の中核と北畠の当主が振幅0の通期で存続し、1562年の生前継承を観測する', () => {
-    const target = referenceData.historical_series.find((item) => item.id === 'kitabatake_tomofusa_heads_house_in_1562')!;
+  it('北畠・九鬼の中核と北畠の当主が振幅0の通期で存続し、1562年の生前継承が成立する', () => {
+    const target = referenceData.reference_facts.find((fact) =>
+      fact.id === 'kitabatake_tomofusa_abdication_with_authority_in_1562')!;
     const observations = zero.map(({ seriesStates, chronicle, timeline }, seed) => {
       for (const [month, state] of Object.entries(seriesStates)) {
         expect(state.regions.ise_south.controller, `seed ${seed}, month ${month}`).toBe('kitabatake');
         expect(state.regions.shima_tashiro.controller, `seed ${seed}, month ${month}`).toBe('kuki');
         expect(state.factions.kitabatake?.head, `seed ${seed}, month ${month}`).toBeTruthy();
       }
-      const transfer = chronicle.find((incident) => {
-        const month = incident.month_index;
-        if (month < target.window[0] || month > target.window[1]
-          || !incident.state_diffs.some((diff) => diff.path === 'factions.kitabatake.head'
-            && diff.before === 'kitabatake-tomonori' && diff.after === target.params.head)) return false;
-        const state = timeline.getStateAtMonth(month);
-        return state.factions.kitabatake.de_facto_leader === 'kitabatake-tomonori'
-          && state.persons['kitabatake-tomonori'].alive;
-      });
+      const [transfer] = matchingAbdications(chronicle, target.params, (month) => timeline.getStateAtMonth(month));
+      expect(transfer, `seed ${seed}: 北畠の生前継承`).toBeDefined();
       return { seed, month: transfer?.month_index ?? null };
     });
     console.info('北畠の生前継承の観測（月番号）', JSON.stringify(observations));
@@ -190,7 +184,7 @@ describe('今川の実権移行の照合（Issue #74）', () => {
       const targets = assignTargets(run, spec.traceTargets);
       expect(targets['evt-1560-okehazama'].exact).toBe(true);
       expect(targets['evt-1560-motoyasu-okazaki'].passed).toBe(true);
-      expect(checkReferenceFacts(run.chronicle, spec.reference)[fact]).toBe(true);
+      expect(checkReferenceFacts(run.chronicle, spec.reference, (month) => run.timeline.getStateAtMonth(month))[fact]).toBe(true);
       expect(historyDeviations(run, spec.reference, spec.registry, spec.traceTargets).map((d) => d.title)).not.toContain(failure);
     }
   });
@@ -201,12 +195,48 @@ describe('今川の実権移行の照合（Issue #74）', () => {
       i.kind === 'authority_transferred' ? { ...i, ...patch } : i);
     const transfer = run.chronicle.find((i) => i.kind === 'authority_transferred')!;
     for (const key of ['faction', 'predecessor', 'successor']) {
-      expect(checkReferenceFacts(replacement({ roles: { ...transfer.roles, [key]: 'other' } }), spec.reference)[fact]).toBe(false);
+      expect(checkReferenceFacts(replacement({ roles: { ...transfer.roles, [key]: 'other' } }), spec.reference, (month) => run.timeline.getStateAtMonth(month))[fact]).toBe(false);
     }
     const chronicle = replacement({ causal_links: [] });
-    expect(checkReferenceFacts(chronicle, spec.reference)[fact]).toBe(false);
+    expect(checkReferenceFacts(chronicle, spec.reference, (month) => run.timeline.getStateAtMonth(month))[fact]).toBe(false);
     expect(historyDeviations({ ...run, chronicle }, spec.reference, spec.registry, spec.traceTargets)
       .map((d) => d.title)).toContain(failure);
     expect(spec.factLabels[fact]).toBe(failure);
+  });
+});
+
+describe('生前譲渡の参照評価（Issue #85）', () => {
+  const spec = getWorld('national_1560')!;
+  const fact = 'kitabatake_tomofusa_abdication_with_authority_in_1562';
+  const { params } = spec.reference.reference_facts.find((entry) => entry.id === fact)!;
+
+  it('先例入力を外すと振幅0では照合窓に譲渡しない', () => {
+    const control = structuredClone(spec.world);
+    delete control.lineage!.houses!['kitabatake-house'];
+    const run = runWithNaming(control, { end: params.window[1], enableNaming: false });
+    expect(run.chronicle.filter((i) => i.kind === 'abdication' && i.roles.faction === params.faction)).toEqual([]);
+  });
+
+  it('月末の有効な実権と照合し、同月の死亡や離反を除外する', () => {
+    const run = runWithNaming(spec.world, { enableNaming: false });
+    const [abdication] = matchingAbdications(run.chronicle, params, (month) => run.timeline.getStateAtMonth(month));
+    expect(abdication).toBeDefined();
+    const state = run.timeline.getStateAtMonth(abdication.month_index);
+    for (const month of params.window) {
+      expect(matchingAbdications([{ ...abdication, month_index: month }], params, () => state)).toHaveLength(1);
+    }
+    expect(matchingAbdications([{ ...abdication, month_index: params.window[1] + 1 }], params, () => state)).toEqual([]);
+    expect(matchingAbdications([{ ...abdication, roles: { ...abdication.roles, predecessor: 'other' } }],
+      params, () => state)).toEqual([]);
+    for (const patch of [{ alive: false }, { faction: 'kuki' }, { role: 'retainer' }]) {
+      const lost = structuredClone(state);
+      Object.assign(lost.persons[params.predecessor], patch);
+      expect(matchingAbdications([abdication], params, () => lost)).toEqual([]);
+    }
+    const replaced = structuredClone(state);
+    replaced.factions[params.faction].head = params.predecessor;
+    expect(matchingAbdications([abdication], params, () => replaced)).toEqual([]);
+    expect(checkReferenceFacts(run.chronicle, spec.reference, (month) => run.timeline.getStateAtMonth(month))[fact]).toBe(true);
+    expect(() => checkReferenceFacts(run.chronicle, spec.reference)).toThrow(/month-end timeline/);
   });
 });

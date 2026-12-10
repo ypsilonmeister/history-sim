@@ -214,16 +214,14 @@ describe('途中再開', () => {
     return [first + 1, first + 4, c.end - 2].map((cut) => ({ ...c, seed: 19, amplitude, cut }));
   }));
 
-  it(`${cases.length} 件の途中スナップショット（JSON 往復）からの再開が通しの実行と一致する`, () => {
-    for (const c of cases) {
-      const partial = build(c);
-      partial.run(null, c.cut);
-      const engine = IncidentEngine.fromSnapshot(JSON.parse(JSON.stringify(partial.toSnapshot())));
-      expect(stepThrough(engine, c.end).error).toBeNull();
-      const full = build(c);
-      full.run(null, c.end);
-      expect(engine.toSnapshot()).toStrictEqual(full.toSnapshot());
-    }
+  it.each(cases)('$name（振幅 $amplitude、$cut 月で保存）を再開して通しの実行と照合する', (c) => {
+    const partial = build(c);
+    partial.run(null, c.cut);
+    const engine = IncidentEngine.fromSnapshot(JSON.parse(JSON.stringify(partial.toSnapshot())));
+    expect(stepThrough(engine, c.end).error).toBeNull();
+    const full = build(c);
+    full.run(null, c.end);
+    expect(engine.toSnapshot()).toStrictEqual(full.toSnapshot());
   });
 });
 

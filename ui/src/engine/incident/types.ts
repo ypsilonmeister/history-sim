@@ -43,6 +43,9 @@ export interface Faction {
   de_facto_leader?: string | null;
   authority_transferred_month?: number | null;
   authority_transfer_incident_id?: string | null;
+  leadership_head_changed_month?: number | null;
+  leadership_head_change_incident_id?: string | null;
+  abdication_progress?: { head: string; successor: string; load: number; limit: number } | null;
   heir_status: string;
   treasury_supply: number;
   maintainable_troops: number;
@@ -128,6 +131,12 @@ export interface Parentage {
 }
 
 export interface Lineage {
+  houses?: Record<string, { prior_split_authority?: {
+    basis: 'source' | 'inference' | 'model';
+    evidence_type: string;
+    confidence: string;
+    source: string;
+  } }>;
   parentage?: Record<string, Parentage>;
   memberships?: Membership[];
   unions?: Union[];
