@@ -18,6 +18,16 @@ import { evaluateFourAxes, memoStats } from './realRuns.ts';
 const data = (p: string) => fileURLToPath(new URL(`../../../data/${p}`, import.meta.url));
 const OUT = process.env.GATES_OUT;
 
+/** 受け入れ線は1567-12までなので、延長分（〜1573-12）は走らせずに実行を切る（#101、DESIGN.md §11）。 */
+const ACCEPTED_PERIOD_END: [number, number] = [1567, 12];
+
+const cut = (world: any) => {
+  if (world.period.end[0] * 12 + world.period.end[1] > ACCEPTED_PERIOD_END[0] * 12 + ACCEPTED_PERIOD_END[1]) {
+    world.period.end = [...ACCEPTED_PERIOD_END];
+  }
+  return world;
+};
+
 function run(name: string, files: Record<string, string>, extra: Record<string, string> = {}) {
   const reference = validateReference(readJson(files.reference));
   let patterns = readJson(files.patterns);
@@ -25,7 +35,7 @@ function run(name: string, files: Record<string, string>, extra: Record<string, 
   let cases = readJson(files.eval_cases);
   if (extra.extra_eval_cases) cases = mergeEvalCases(cases, readJson(extra.extra_eval_cases));
   const report: Report = {
-    ...evaluateFourAxes(readJson(files.world), reference, {
+    ...evaluateFourAxes(cut(readJson(files.world)), reference, {
       registry: buildRegistry(patterns),
       classificationCases: parseNamingEvalCases(cases),
       seeds: intList(GATE_DEFAULTS.seeds),
