@@ -149,7 +149,7 @@ describe('全国版の通期実行', () => {
     }
   });
 
-  it('越山前は対立に留まり、8月の交戦移行が越山の出兵に先行する（#91）', () => {
+  it('越山前は対立に留まり、8月の交戦移行が越山の処理に先行する（#91）', () => {
     const august = monthIndex(1560, 8);
     const pair = (state: State) => state.relations.filter(({ between }) => (
       between.includes('hojo') && between.includes('uesugi')
@@ -161,21 +161,28 @@ describe('全国版の通期実行', () => {
         expect(state.factions.hojo.head).toBe('hojo-ujimasa');
         expect(effectiveAuthority(state, 'hojo')).toBe('hojo-ujiyasu');
       }
+      const scheduled = chronicle.filter((i) => i.outcome.scheduled === 'uesugi-1560-etsuzan-war');
+      expect(scheduled, `seed ${seed}`).toEqual([expect.objectContaining({
+        kind: 'relation_changed', month_index: august, outcome: expect.objectContaining({ relation: 'war' }),
+      })]);
+      const attempts = chronicle.filter((i) => i.outcome.scheduled === 'uesugi-1560-etsuzan');
+      expect(attempts, `seed ${seed}`).toEqual([expect.objectContaining({ month_index: august })]);
+      // 出兵そのものの成功は、直前の予定2件のテストで検証する。
+      expect(chronicle.indexOf(attempts[0]), `seed ${seed}`).toBeGreaterThan(chronicle.indexOf(scheduled[0]));
+      expect(pair(timeline.getStateAtMonth(august)).map((r) => r.kind)).toEqual(['war']);
+    }
+  });
+
+  it('越山前に北条は上杉へ出兵・交戦しない（#91）', () => {
+    const august = monthIndex(1560, 8);
+    for (const [seed, { chronicle }] of zero.entries()) {
       const early = chronicle.filter((i) => i.month_index < august && (
         i.roles.attacker === 'hojo' && (
           (i.kind === 'invasion_launched' && i.region_id === 'echigo')
           || (i.kind === 'battle' && i.roles.defender === 'uesugi')
         )
       ));
-      expect(early, `seed ${seed}`).toEqual([]);
-      const scheduled = chronicle.filter((i) => i.outcome.scheduled === 'uesugi-1560-etsuzan-war');
-      expect(scheduled, `seed ${seed}`).toEqual([expect.objectContaining({
-        kind: 'relation_changed', month_index: august, outcome: expect.objectContaining({ relation: 'war' }),
-      })]);
-      const launch = chronicle.findIndex((i) => i.kind === 'invasion_launched'
-        && i.outcome.scheduled === 'uesugi-1560-etsuzan');
-      expect(launch, `seed ${seed}`).toBeGreaterThan(chronicle.indexOf(scheduled[0]));
-      expect(pair(timeline.getStateAtMonth(august)).map((r) => r.kind)).toEqual(['war']);
+      expect(early.map(({ incident_id, kind }) => ({ incident_id, kind })), `seed ${seed}`).toEqual([]);
     }
   });
 
