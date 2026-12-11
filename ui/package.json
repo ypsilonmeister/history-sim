@@ -16,7 +16,8 @@
     "data:py": "cd .. && python3 data/pilot/validate.py && python3 -m unittest tests.test_resources",
     "gates": "node scripts/run-ts.mjs scripts/report-gates.ts",
     "fit": "node scripts/run-ts.mjs scripts/fit-params.ts",
-    "golden": "node scripts/run-ts.mjs scripts/update-golden.ts"
+    "golden": "node scripts/run-ts.mjs scripts/update-golden.ts",
+    "worldline": "node scripts/run-ts.mjs scripts/worldline-record.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
