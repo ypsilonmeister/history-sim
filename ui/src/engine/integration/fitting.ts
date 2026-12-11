@@ -4,7 +4,7 @@ import { compareStr } from '../incident/pycompat.ts';
 import { defaultRegistry, type PatternRegistry } from '../naming/index.ts';
 import { unverifiedReference } from './gates.ts';
 import { floatRepr, pySum, signed4 } from './pyformat.ts';
-import { FINAL_RATES, finalStateAlignment, seriesAlignment, validateReference, type Reference } from './referenceFacts.ts';
+import { FINAL_RATES, finalStateAlignment, scoringState, seriesAlignment, validateReference, type Reference } from './referenceFacts.ts';
 import { namingRates, runWithNaming, UNVERIFIED_SCOPE, type IntegrationResult } from './runner.ts';
 import { defaultTraceTargets, exactPatternIds, type TraceTargets } from './trace.ts';
 
@@ -105,7 +105,7 @@ function evaluator(
 
     const runs = [...byAmplitude.values()].flat();
     const alignment = (r: IntegrationResult) => seriesAlignment(r.chronicle, r.seriesStates, reference);
-    const finals = runs.map((r) => finalStateAlignment(r.state, reference));
+    const finals = runs.map((r) => finalStateAlignment(scoringState(r, reference), reference));
     const diversity = [...byAmplitude].filter(([a]) => a > 0).map(([, rs]) => branchDiversity(rs));
     const naming = namingRates(runs, patternIds);
     const values: Weights = {
@@ -123,7 +123,7 @@ function evaluator(
     const curve = Object.fromEntries([...byAmplitude].map(([amplitude, results]) => [String(amplitude), {
       ...namingRates(results, patternIds),
       series_alignment_score: average(results.map(alignment)),
-      final_state_alignment_score: average(results.map((r) => finalStateAlignment(r.state, reference).score)),
+      final_state_alignment_score: average(results.map((r) => finalStateAlignment(scoringState(r, reference), reference).score)),
       branch_diversity_score: amplitude > 0 ? branchDiversity(results) : null,
     }]));
     return {

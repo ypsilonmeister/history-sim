@@ -152,7 +152,7 @@ function measure(levels: Level[], out: string) {
     registry: hash(JSON.stringify(def.registry)), trace: hash(JSON.stringify(def.traceTargets)),
   };
   const meta = { baseline: 'cbdea5f0f54c87a3038c9e75a89bb71f7136a3ab', ruleVersion: RULE_VERSION,
-    registryVersion: def.registry.registry_version, changes, inputs, amplitude: 0, seeds, period: world.period };
+    registryVersion: def.registry.registry_version, changes, inputs, amplitude: 0, seeds, period: { ...world.period, end: [1567, 12] } };
   write('inputs.json', meta);
   const outRuns = [];
   const runs = [];
@@ -161,13 +161,13 @@ function measure(levels: Level[], out: string) {
     const verify = worldSeed === 0;
     const options = { worldSeed, registry: def.registry, catchInvariantErrors: true, captureStateHashes: verify };
     const run = runWithNaming(world, {
-      ...options, configureEngine: probe.configureEngine, captureEveryMonth: true,
+      ...options, end: last, configureEngine: probe.configureEngine, captureEveryMonth: true,
     });
     assert.equal(run.abortedOnInvariantViolation, false, `${id}/${worldSeed} aborted`);
     assert.deepEqual(Object.keys(run.seriesStates).map(Number), months);
     if (verify) {
       const control = runWithNaming(world, {
-        ...options, configureEngine: cooldown ? experiment(cooldown, false).configureEngine : undefined,
+        ...options, end: last, configureEngine: cooldown ? experiment(cooldown, false).configureEngine : undefined,
       });
       assert.deepEqual(run.stateHashes, control.stateHashes);
       assert.deepEqual(run.state, control.state);

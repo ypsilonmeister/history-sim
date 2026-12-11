@@ -5,7 +5,7 @@ import { buildRegistry, defaultRegistry, Namer, type PatternRegistry } from '../
 import { evaluateClassification, type Label } from '../naming/metrics.ts';
 import { mean } from './pyformat.ts';
 import {
-  checkpointScores, checkReferenceFacts, FINAL_RATES, finalStateAlignment, seriesAlignment, validateReference,
+  checkpointScores, checkReferenceFacts, FINAL_RATES, finalStateAlignment, scoringState, seriesAlignment, validateReference,
   type CounterfactualSpec, type Reference,
 } from './referenceFacts.ts';
 import { namingRates, runWithNaming, UNVERIFIED_SCOPE, type IntegrationResult, type RunOptions } from './runner.ts';
@@ -90,7 +90,7 @@ function generation(
     const entry: Rec = { runs: results.length, scored_runs: ok.length };
     if (ok.length) {
       const checked = ok.map((r) => checkReferenceFacts(r.chronicle, reference, (month) => r.timeline.getStateAtMonth(month)));
-      const finals = ok.map((r) => finalStateAlignment(r.state, reference));
+      const finals = ok.map((r) => finalStateAlignment(scoringState(r, reference), reference));
       const points = ok.map((r) => checkpointScores(r.chronicle, r.seriesStates, reference));
       const keys = [...new Set(points.flatMap((p) => Object.keys(p)))].sort(compareStr);
       Object.assign(entry, {

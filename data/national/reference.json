@@ -382,6 +382,7 @@
     }
   ],
   "final_state": {
+    "month": [1567, 12],
     "region_controllers": {
       "owari": "oda",
       "suruga": "imagawa",
