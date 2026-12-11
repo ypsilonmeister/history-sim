@@ -63,9 +63,9 @@ describe('全国版の地図', () => {
 
 describe('仮勢力の表示と参照事実', () => {
   const { world } = national();
-  it('上杉・北条は「（仮）」付き、武田は付かない', () => {
+  it('上杉だけ「（仮）」付き、北条・武田は付かない', () => {
     expect(factionLabel('uesugi', world)).toBe('上杉（仮）');
-    expect(factionFullLabel('hojo', world)).toBe('北条家（仮）');
+    expect(factionFullLabel('hojo', world)).toBe('北条家');
     expect(factionLabel('takeda', world)).toBe('武田');
   });
 

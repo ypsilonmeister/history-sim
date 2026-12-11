@@ -96,6 +96,15 @@
         "replace_with": "uesugi",
         "schedule": [
           {
+            "id": "uesugi-1560-etsuzan-war",
+            "month_index": 18728,
+            "action": "relation",
+            "with": "hojo",
+            "relation": "war",
+            "evidence_type": "model",
+            "comment": "越山の出兵に先行して交戦に移る（#78 の裁定）。越山作戦の置換は #87。"
+          },
+          {
             "id": "uesugi-1560-etsuzan",
             "month_index": 18728,
             "action": "invade",
@@ -136,17 +145,14 @@
       "exists": true,
       "status": "active",
       "head": "hojo-ujimasa",
-      "heir_status": "unknown",
+      "heir_status": "partial",
       "heirs": [],
       "house": "hojo-house",
       "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "北条",
-      "stub": {
-        "replace_with": "hojo",
-        "schedule": []
-      }
+      "de_facto_leader": "hojo-ujiyasu"
     },
     "kitabatake": {
       "exists": true,
@@ -774,35 +780,35 @@
       }
     },
     "hojo-ujimasa": {
-      "name": "北条氏政",
       "alive": true,
       "faction": "hojo",
+      "name": "北条氏政",
       "role": "head",
-      "active_campaign_id": null,
       "stats": {
-        "ambition": 50,
-        "leadership": 60,
-        "valor": 50,
-        "intellect": 60,
-        "politics": 60,
-        "loyalty": 90
+        "leadership": 68,
+        "valor": 67,
+        "intellect": 70,
+        "politics": 72,
+        "loyalty": 85,
+        "ambition": 72
       },
+      "active_campaign_id": null,
       "birth_month": 18457
     },
     "hojo-ujiyasu": {
-      "name": "北条氏康",
       "alive": true,
       "faction": "hojo",
-      "role": "retainer",
-      "active_campaign_id": null,
+      "name": "北条氏康",
+      "role": "de_facto_leader",
       "stats": {
-        "ambition": 50,
-        "leadership": 75,
-        "valor": 60,
-        "intellect": 75,
-        "politics": 80,
-        "loyalty": 90
+        "leadership": 95,
+        "valor": 82,
+        "intellect": 94,
+        "politics": 96,
+        "loyalty": 91,
+        "ambition": 85
       },
+      "active_campaign_id": null,
       "birth_month": 18181
     },
     "ando-morinari": {
@@ -1611,6 +1617,234 @@
         "ambition": 62
       },
       "active_campaign_id": null
+    },
+    "hojo-ujiteru": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "北条氏照",
+      "role": "retainer",
+      "stats": {
+        "leadership": 70,
+        "valor": 70,
+        "intellect": 68,
+        "politics": 65,
+        "loyalty": 86,
+        "ambition": 64
+      },
+      "active_campaign_id": null
+    },
+    "hojo-genan": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "北条幻庵",
+      "role": "retainer",
+      "stats": {
+        "leadership": 61,
+        "valor": 43,
+        "intellect": 89,
+        "politics": 90,
+        "loyalty": 91,
+        "ambition": 25
+      },
+      "active_campaign_id": null
+    },
+    "hojo-tsunashige": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "北条綱成",
+      "role": "retainer",
+      "stats": {
+        "leadership": 90,
+        "valor": 91,
+        "intellect": 76,
+        "politics": 70,
+        "loyalty": 92,
+        "ambition": 42
+      },
+      "active_campaign_id": null,
+      "birth_month": 18181
+    },
+    "hojo-yasushige": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "北条康成（後の氏繁）",
+      "role": "retainer",
+      "stats": {
+        "leadership": 72,
+        "valor": 73,
+        "intellect": 66,
+        "politics": 64,
+        "loyalty": 86,
+        "ambition": 50
+      },
+      "active_campaign_id": null,
+      "birth_month": 18433
+    },
+    "zuikeiin": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "瑞渓院",
+      "role": "wife",
+      "stats": {
+        "leadership": 25,
+        "valor": 15,
+        "intellect": 73,
+        "politics": 79,
+        "loyalty": 83,
+        "ambition": 35
+      },
+      "active_campaign_id": null
+    },
+    "obaiin": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "黄梅院",
+      "role": "wife",
+      "stats": {
+        "leadership": 25,
+        "valor": 15,
+        "intellect": 58,
+        "politics": 55,
+        "loyalty": 80,
+        "ambition": 30
+      },
+      "active_campaign_id": null,
+      "birth_month": 18517
+    },
+    "matsuda-norihide": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "松田憲秀",
+      "role": "retainer",
+      "stats": {
+        "leadership": 72,
+        "valor": 66,
+        "intellect": 79,
+        "politics": 85,
+        "loyalty": 82,
+        "ambition": 52
+      },
+      "active_campaign_id": null
+    },
+    "toyama-tsunakage": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "遠山綱景",
+      "role": "retainer",
+      "stats": {
+        "leadership": 80,
+        "valor": 77,
+        "intellect": 72,
+        "politics": 68,
+        "loyalty": 89,
+        "ambition": 42
+      },
+      "active_campaign_id": null
+    },
+    "tominaga-naokatsu": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "富永直勝",
+      "role": "retainer",
+      "stats": {
+        "leadership": 73,
+        "valor": 79,
+        "intellect": 56,
+        "politics": 58,
+        "loyalty": 88,
+        "ambition": 33
+      },
+      "active_campaign_id": null
+    },
+    "ota-yasusuke": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "太田康資",
+      "role": "retainer",
+      "stats": {
+        "leadership": 71,
+        "valor": 77,
+        "intellect": 66,
+        "politics": 59,
+        "loyalty": 78,
+        "ambition": 58
+      },
+      "active_campaign_id": null
+    },
+    "ota-bungo-no-kami": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "太田豊後守",
+      "role": "retainer",
+      "stats": {
+        "leadership": 56,
+        "valor": 48,
+        "intellect": 73,
+        "politics": 84,
+        "loyalty": 86,
+        "ambition": 34
+      },
+      "active_campaign_id": null
+    },
+    "seki-hyobu-no-jo": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "関兵部丞",
+      "role": "retainer",
+      "stats": {
+        "leadership": 56,
+        "valor": 53,
+        "intellect": 67,
+        "politics": 80,
+        "loyalty": 85,
+        "ambition": 35
+      },
+      "active_campaign_id": null
+    },
+    "matsuda-chikuzen-no-kami": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "松田筑前守",
+      "role": "retainer",
+      "stats": {
+        "leadership": 60,
+        "valor": 54,
+        "intellect": 72,
+        "politics": 82,
+        "loyalty": 88,
+        "ambition": 35
+      },
+      "active_campaign_id": null
+    },
+    "naito-tsunahide": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "内藤綱秀",
+      "role": "lord",
+      "stats": {
+        "leadership": 72,
+        "valor": 74,
+        "intellect": 63,
+        "politics": 65,
+        "loyalty": 80,
+        "ambition": 50
+      },
+      "active_campaign_id": null
+    },
+    "kano-yasumitsu": {
+      "alive": true,
+      "faction": "hojo",
+      "name": "狩野泰光",
+      "role": "retainer",
+      "stats": {
+        "leadership": 55,
+        "valor": 50,
+        "intellect": 73,
+        "politics": 79,
+        "loyalty": 86,
+        "ambition": 31
+      },
+      "active_campaign_id": null
     }
   },
   "regions": {
@@ -1973,7 +2207,7 @@
         "uesugi",
         "hojo"
       ],
-      "kind": "war"
+      "kind": "hostile"
     }
   ],
   "campaigns": {},
@@ -2003,7 +2237,8 @@
       "goto-house": {},
       "shindo-house": {},
       "wakasa-takeda-house": {},
-      "henmi-house": {}
+      "henmi-house": {},
+      "oishi-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -2081,6 +2316,22 @@
       "wakasa-takeda-yoshimune": {
         "father": "wakasa-takeda-nobutoyo",
         "mother": null
+      },
+      "hojo-ujimasa": {
+        "father": "hojo-ujiyasu",
+        "mother": "zuikeiin"
+      },
+      "hojo-ujiteru": {
+        "father": "hojo-ujiyasu",
+        "mother": null
+      },
+      "hojo-yasushige": {
+        "father": "hojo-tsunashige",
+        "mother": null
+      },
+      "obaiin": {
+        "father": "takeda-harunobu",
+        "mother": "sanjo-fujin"
       }
     },
     "memberships": [
@@ -2636,6 +2887,62 @@
         "kind": "birth",
         "from": null,
         "to": null
+      },
+      {
+        "person": "hojo-ujiteru",
+        "kind": "birth",
+        "from": null,
+        "to": null,
+        "house": "hojo-house"
+      },
+      {
+        "person": "hojo-genan",
+        "kind": "birth",
+        "from": null,
+        "to": null,
+        "house": "hojo-house"
+      },
+      {
+        "person": "hojo-yasushige",
+        "kind": "birth",
+        "from": null,
+        "to": null,
+        "house": "hojo-house"
+      },
+      {
+        "person": "hojo-ujiteru",
+        "kind": "adoption",
+        "from": null,
+        "to": null,
+        "house": "oishi-house"
+      },
+      {
+        "person": "zuikeiin",
+        "kind": "marriage",
+        "from": null,
+        "to": null,
+        "house": "hojo-house"
+      },
+      {
+        "person": "obaiin",
+        "kind": "marriage",
+        "from": null,
+        "to": null,
+        "house": "hojo-house"
+      },
+      {
+        "person": "obaiin",
+        "house": "takeda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "zuikeiin",
+        "house": "imagawa-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
       }
     ],
     "unions": [
@@ -2654,6 +2961,18 @@
       {
         "a": "ii-naomori",
         "b": "yuchinni",
+        "from": null,
+        "to": null
+      },
+      {
+        "a": "hojo-ujiyasu",
+        "b": "zuikeiin",
+        "from": null,
+        "to": null
+      },
+      {
+        "a": "hojo-ujimasa",
+        "b": "obaiin",
         "from": null,
         "to": null
       }

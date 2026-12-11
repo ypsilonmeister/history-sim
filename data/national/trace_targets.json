@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "integration/trace_targets.json を全部含み、武田圏の目標を足す",
+    "source": "integration/trace_targets.json を全部含み、武田圏の目標を足す。W-153 の小田原三目標を採点対象外として追加",
     "note": "計測の目標。エンジンの入力にしない（DESIGN.md §11-6・§11-12）"
   },
   "targets": [
@@ -118,6 +118,27 @@
       "order": 52,
       "tier": "excluded",
       "reason": "援軍・牽制出兵の仕組みが無い",
+      "in_digest": false
+    },
+    {
+      "event_id": "evt-1561-odawara-siege",
+      "order": 53,
+      "tier": "excluded",
+      "reason": "上杉スタブの越山は上野まで。小田原への到達・包囲の表現は #87 で導入。",
+      "in_digest": false
+    },
+    {
+      "event_id": "evt-1561-odawara-held",
+      "order": 54,
+      "tier": "excluded",
+      "reason": "包囲成立を前提とする状態条件。包囲期間の状態検証を #87 で導入。",
+      "in_digest": false
+    },
+    {
+      "event_id": "evt-1561-odawara-withdrawal",
+      "order": 55,
+      "tier": "excluded",
+      "reason": "1560-09 の上野撤収は別作戦。小田原からの撤退の表現は #87 で導入。",
       "in_digest": false
     },
     {

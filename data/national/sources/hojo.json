@@ -1,75 +1,586 @@
 {
   "meta": {
-    "comment": "仮勢力 北条の出典サイドカー"
+    "batch": "W-153",
+    "issue": 91,
+    "review": "VERDICTS_draft.md と2026-12-09裁定、#78、#91",
+    "comment": "採用範囲と世界の反映先を記録。空の world_paths はサイドカーのみ。出典の lead は原文未照合の手がかり。",
+    "cross_references": [
+      "takeda.json#T-D02",
+      "imagawa.json#I-G04",
+      "abdication.json#hojo-house"
+    ],
+    "limits": "史料未確認の人口・石高・兵力は投入しない。後世軍記は日付・数値・初期条件の単独根拠に使わない。",
+    "scope_notes": [
+      "H-R02 の小田原は相模の既存地図拠点。城・自治を独立地域や資源へ分割しない。",
+      "小田原の包囲・保持・撤退は trace_targets.json に個別の excluded 目標として記録する。上野の撤収は別作戦。包囲・撤退の予定依存は #87 の作戦導入後に検証する。"
+    ]
   },
   "sources": [
     {
-      "id": "S04",
+      "id": "W153-P01",
+      "title": "小田原衆所領役帳（永禄2年2月12日奥書、写本）",
+      "url": "https://adeac.jp/iwasebunko/catalog/mp00668700",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "岩瀬文庫目録・画像。奥書 太田豊後守、関兵部丞、松田筑前守。各衆・官途を検索。筑波大学別写本66丁ウラ：https://dc.tulips.tsukuba.ac.jp/s/pub_ja/document/rb_10076749919 。校訂別巻：https://ndlsearch.ndl.go.jp/books/R100000002-I000002751503"
+    },
+    {
+      "id": "W153-P02",
+      "title": "戦国遺文 後北条氏編 第1巻（1495〜1564）",
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000002-I000002091423",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "文書番号・年月日・宛先の索引で照合。第2巻（1565〜1574）https://ndlsearch.ndl.go.jp/books/R100000002-I000002088704 、第5巻（1590等）https://ndlsearch.ndl.go.jp/books/R100000002-I000002272319 。本文未閲覧。"
+    },
+    {
+      "id": "W153-P03",
+      "title": "小田原市史 史料編 中世2 小田原北条1（1991）、中世3 小田原北条2（1993）",
+      "url": "https://www.city.odawara.kanagawa.jp/field/lifelong/property/cultural/komonjyo/p26715.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "和田家文書の武栄印など。日付・差出・宛所を検索。県史資料編3も対照。"
+    },
+    {
+      "id": "W153-S01",
+      "title": "小田原デジタルミュージアム 北条氏康",
+      "url": "https://www.odawara-digital-museum.jp/great/detail/149/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "note": "1515〜1571、家督譲渡後の権力。P02・P03の武栄印／虎朱印状。",
+      "checked_on": "2026-12-11"
+    },
+    {
+      "id": "W153-S02",
+      "title": "神奈川県立歴史博物館 氏政",
+      "url": "https://ch.kanagawa-museum.jp/dm/gohojyo/relation/d_houjyo_04.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "note": "1559年12月譲渡、1566虎朱印単独。P02・P03の発給文書時系列。",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W153-S03",
+      "title": "小田原市 北条年表",
+      "url": "https://www.city.odawara.kanagawa.jp/kanko/hojo/p09347.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "年表記の差をS02と比較、譲渡月は要原典。"
+    },
+    {
+      "id": "W153-S04",
+      "title": "小田原デジタルミュージアム 北条氏政",
+      "url": "https://odawara-digital-museum.jp/great/detail/150/",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "1539頃〜1590、1559家督譲渡。P02第5巻の天正18年文書。"
+    },
+    {
+      "id": "W153-S05",
+      "title": "早稲田大学古典籍総合データベース 北条氏政関係",
+      "url": "https://www.wul.waseda.ac.jp/kotenseki/html/bunko12/bunko12_00071_0002/index.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "1538〜1590の書誌人名表記。生年の確証ではない。"
+    },
+    {
+      "id": "W153-S06",
+      "title": "神奈川県立歴史博物館 氏照",
+      "url": "https://ch.kanagawa-museum.jp/dm/gohojyo/relation/d_houjyo_07.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "1556年5月以前大石家督、由井源三、滝山・勝沼。P02の氏照文書。"
+    },
+    {
+      "id": "W153-S07",
+      "title": "東京都建設局 史跡滝山城跡整備資料",
+      "url": "https://www.kensetsu.metro.tokyo.lg.jp/content/000067991.pdf#page=28",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "生年1542表記とS06の1541?の比較。入城年の記述。"
+    },
+    {
+      "id": "W153-S08",
+      "title": "埼玉県立歴史と民俗の博物館 2024特別展 鉢形城主北条氏邦",
+      "url": "https://saitama-rekimin.spec.ed.jp/tokuten_ujikuni?frame_id=3251",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "法養寺木造十二神将立像・日光月光菩薩像奉納関連。展示図録・P02藤田氏邦文書。"
+    },
+    {
+      "id": "W153-S09",
+      "title": "寄居町広報 氏邦",
+      "url": "https://www.town.yorii.saitama.jp/uploaded/attachment/6758.pdf#page=9",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "1597没。小田原市氏邦婚姻伝承 https://www.city.odawara.kanagawa.jp/kanko/hojo/p17445.html と区別。群馬県立文書館北爪守雄家文書 H15-6-10近世 3/131-2 天正8年2月27日氏邦感状。"
+    },
+    {
+      "id": "W153-S10",
+      "title": "神奈川県立歴史博物館 氏規",
+      "url": "https://ch.kanagawa-museum.jp/dm/gohojyo/relation/d_houjyo_08.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "生年不明、1600没、今川人質、1567三浦、1569韮山。P02第2巻。"
+    },
+    {
+      "id": "W153-S11",
+      "title": "横浜市歴史博物館学芸員解説 北条幻庵",
+      "url": "https://www.city.yokohama.lg.jp/koyoko/2025/0922/0922-ys/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "note": "16世紀初生・1585頃没、1519宗瑞領地・1559役帳、息子たちと蒲原城。後北条分限・P02照合。",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W153-S12",
+      "title": "神奈川県立図書館 北条五代記解説略系図",
+      "url": "https://www.klnet.pref.kanagawa.jp/uploads/2020/12/011houjougodaiki.pdf#page=4",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "note": "幻庵1493〜1589、綱成1515〜1587、氏繁1536〜1578等。後世系図につき年代原典要照合。",
+      "checked_on": "2026-12-11"
+    },
+    {
+      "id": "W153-S13",
+      "title": "小田原市 宝泉寺文書",
+      "url": "https://www.city.odawara.kanagawa.jp/field/lifelong/property/cultural/komonjyo/k-housenzi.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "永禄4年3月13日虎朱印状、元亀3年4月12日幻庵寺領図裏書。三郎は別人として保留。神奈川県博物館1556年推定8月10日氏康判物 https://ch.kanagawa-museum.jp/dm/gohojyo/collection/d_collection_03.html"
+    },
+    {
+      "id": "W153-S14",
+      "title": "鎌倉市埋蔵文化財緊急調査報告",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/56/56789/132939_1_%E9%8E%8C%E5%80%89%E5%B8%82%E5%9F%8B%E8%94%B5%E6%96%87%E5%8C%96%E8%B2%A1%E7%B7%8A%E6%80%A5%E8%AA%BF%E6%9F%BB%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf#page=22",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "玉縄城歴代と城域。"
+    },
+    {
+      "id": "W153-S15",
+      "title": "越谷市史 康成関係",
+      "url": "https://adeac.jp/koshigaya-city-digital-archives/texthtml/d000010/mp000010-100010/ht001290",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "康成の寄親関係、元亀元年2月20日花押。玉縄城代時期照合。"
+    },
+    {
+      "id": "W153-S16",
+      "title": "神奈川県立歴史博物館 氏繁",
+      "url": "https://ch.kanagawa-museum.jp/dm/gohojyo/relation/d_houjyo_09.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "1558史料初見、1571改名。帰源院文書 元亀4年7月26日氏繁書状（2008展示目録No.18 https://ch.kanagawa-museum.jp/tenji/toku/monjo-list.html）。"
+    },
+    {
+      "id": "W153-S17",
+      "title": "小田原市 氏康夫人墓",
+      "url": "https://www.city.odawara.kanagawa.jp/field/lifelong/property/cultural/building/k-uziyasuhuzin.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "note": "後世墓石の1571説。",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W153-S18",
+      "title": "小田原デジタルミュージアム 瑞渓院墓",
+      "url": "https://odawara-digital-museum.jp/point/detail/94/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "note": "1590没説明、S17と矛盾。今川家系・『北条氏康の妻 瑞渓院』書誌 https://www.tosyokan.pref.shizuoka.jp/licsxp-opac/WOpacMsgNewListToTifTilDetailAction.do?tilcod=1006000258999",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W153-S19",
+      "title": "甲斐市立図書館 黄梅院",
+      "url": "https://kai.library2.city.kai.yamanashi.jp/furusato_08.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "note": "1543〜1569・父母の手がかり。婚姻は『妙法寺記（勝山記）』天文23年12月。国会図書館レファレンス https://crd.ndl.go.jp/reference/entry/reference/show?id=1000375698&page=ref_view 高野山高院室過去帳を照合。",
+      "checked_on": "2026-12-11"
+    },
+    {
+      "id": "W153-S20",
+      "title": "NDLレファレンス 黄梅院の安産祈願",
+      "url": "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000235647&page=ref_view",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "『山梨県史』資料編4中世1県内文書 富士御室浅間神社文書 1557/1566年の安産祈願。出生結果は別資料確認。"
+    },
+    {
+      "id": "W153-S21",
+      "title": "松田町 町史資料",
+      "url": "https://town.matsuda.kanagawa.jp/uploaded/life/9302_16812_misc.pdf#page=17",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "1564松田憲秀条書、1574書状。P01官途照合。"
+    },
+    {
+      "id": "W153-S22",
+      "title": "群馬県立文書館 金井義信家文書 H54-1中世",
+      "url": "https://archive.keiyou.jp/gpa/komonjo/130/detail",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "大道寺駿河守家中記の文書群概要：大道寺政繁1590年7月19日、年齢記載、松田憲秀の処分。P02第5巻・天正18年関係文書照合。"
+    },
+    {
+      "id": "W153-S23",
+      "title": "川越市 大道寺政繁判物写",
+      "url": "https://www.city.kawagoe.saitama.jp/_res/projects/default_project/_page_/001/013/727/8.pdf#page=5",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "元亀4年（1573）、宛次原新三郎。常楽寺墓 https://www.city.kawagoe.saitama.jp/kurashi/bunka/1003787/1003798/1003800/1003823.html"
+    },
+    {
+      "id": "W153-S24",
+      "title": "港区史デジタル 江戸衆・阿佐布",
+      "url": "https://adeac.jp/minato-city/texthtml/d110120/mp100120-110120/ht000970",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "note": "役帳の遠山綱景・太田康資・富永直勝・狩野泰光。P01江戸衆の記載を照合。",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W153-S25",
+      "title": "市川市 国府台合戦",
+      "url": "https://www.city.ichikawa.lg.jp/page/4175.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "1564第二次国府台と戦後支配。P02第1巻永禄7年、原（富岡）文書等を照合。"
+    },
+    {
+      "id": "W153-S26",
+      "title": "国府台戦没の二次解説（補助索引のみ）",
+      "url": "https://rekishikaido.php.co.jp/detail/4643",
+      "evidence_type": "compiled",
+      "access": "lead",
+      "note": "遠山・富永戦死の手がかり。一次・公的資料未照合の暫定没年。P02/P03・『東京市史稿 皇城篇』第1巻永禄7年記事を再確認。"
+    },
+    {
+      "id": "W153-S27",
+      "title": "八王子市指定文化財 北条氏康書状",
+      "url": "https://www.city.hachioji.tokyo.jp/kankobunka/003/002/p005301.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "富永孫四郎宛。直勝との同定・文書年照合。"
+    },
+    {
+      "id": "W153-S28",
+      "title": "東京都公文書館 東京市史稿 皇城篇第一",
+      "url": "https://www.soumu.metro.tokyo.lg.jp/01soumu-archives/06kanko_butsu/0601sisiko/0601kojo01",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "皇城1-0204 永禄7年正月7日 太田康資叛、引用原史料を遡る。品川区史 https://adeac.jp/shinagawa-city/texthtml/d000010/mp000010-100010/ht001400"
+    },
+    {
+      "id": "W153-S29",
+      "title": "静岡県立中央図書館 三島市誌編纂資料抄4",
+      "url": "https://www.tosyokan.pref.shizuoka.jp/licsxp-opac/WOpacTifTilDetailToKanRenDetailAction.do?kanrenflg=1&returnflg=&tilcodtmp=1002000219217",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "天文20年清水康英屋敷売渡証。P01伊豆衆。"
+    },
+    {
+      "id": "W153-S30",
+      "title": "下田市 下田城",
+      "url": "https://www.city.shimoda.shizuoka.jp/category/100400shimodanorekishi/110781.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "1588城、1590清水康英。『下田城主清水氏の出自と末裔』三養院過去帳項目 https://www.tosyokan.pref.shizuoka.jp/licsxp-opac/WOpacMsgNewListToTifTilDetailAction.do?tilcod=1002000062605"
+    },
+    {
+      "id": "W153-S31",
+      "title": "神奈川県立歴史博物館 大道寺盛昌書状",
+      "url": "https://ch.kanagawa-museum.jp/monthly_choice/2026_05",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "伊豆郡代・笠原・清水、江梨鈴木家文書の関連解説。P01伊豆衆美作守の同定（検索結果抜粋のみ）。"
+    },
+    {
+      "id": "W153-S32",
+      "title": "鎌倉市史 史料編3/4",
+      "url": "https://search.showakan.go.jp/search/book/detail.php?material_cord=000022052",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "天文18年3月28日石巻家貞奉書。P03文書722（1568年6月28日青木文書、家種比定未確認）。"
+    },
+    {
+      "id": "W153-S33",
+      "title": "国立歴史民俗博物館研究報告210（2018）",
+      "url": "https://rekihaku.repo.nii.ac.jp/record/2404/files/kenkyuhokoku_210_07.pdf#page=11",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "役帳津久井衆筆頭、内藤左近将監比定。P01原文確認。"
+    },
+    {
+      "id": "W153-S34",
+      "title": "神奈川県文化財講座資料",
+      "url": "https://www.pref.kanagawa.jp/documents/8040/888304.pdf#page=2",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "内藤氏関係天正18年6月2日文書。"
+    },
+    {
+      "id": "W153-S35",
+      "title": "P02 文書630／P03文書433",
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000002-I000002091423",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "永禄3年5月15日北条家裁許朱印状写（相州文書足柄下郡徳右衛門所蔵文書）、4月25日文書。番号は索引由来、署名の翻刻未確認。"
+    },
+    {
+      "id": "W153-S36",
+      "title": "東松山市文化財資料",
+      "url": "https://www.city.higashimatsuyama.lg.jp/uploaded/attachment/10720.pdf#page=51",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "上田朝直 十界曼荼羅1550、青石塔婆1571。松山城と上田氏。"
+    },
+    {
+      "id": "W153-S37",
+      "title": "北本市 石戸城計画・市史",
+      "url": "https://www.city.kitamoto.lg.jp/material/files/group/37/ishito_keikaku.pdf#page=34",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "1562〜63城争奪。北本市史 https://kdas.jp/detail_display.php?acc_cd=2&aclc_cd=30&bc_cd=1&chap=2&hp_page=89&t_cd=1 後年証言。1560支配は未確定。"
+    },
+    {
+      "id": "W153-S38",
+      "title": "小田原市 北条家虎朱印状",
+      "url": "https://www.city.odawara.kanagawa.jp/field/lifelong/property/cultural/komonjyo/k-houzyou1.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "永禄4年推定10月11日大藤式部丞・諸足軽衆宛。市史中世II、市立図書館解説 https://www.city.odawara.kanagawa.jp/global-image/units/675374/1-20250404135815_b67ef66e7e1784.pdf#page=2"
+    },
+    {
+      "id": "W153-R01",
+      "title": "小田原城 館蔵史料",
+      "url": "https://odawara-digital-museum.jp/selection/definition/21/",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "永禄12年3月13日氏康書状 越相和融、同盟関係の後年史料。"
+    },
+    {
+      "id": "W153-R02",
+      "title": "伊豆の国市 韮山城跡",
+      "url": "https://www.city.izunokuni.shizuoka.jp/bunka_bunkazai/manabi/bunkazai/20140925.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "国指定文化財等データベース https://kunishitei.bunka.go.jp/bsys/maindetails/401/00004231"
+    },
+    {
+      "id": "W153-R03",
+      "title": "川越市 河越城の沿革",
+      "url": "https://www.city.kawagoe.saitama.jp/kurashi/bunka/1003787/1003798/1003828/1003875/1003876.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "1546以後の北条支配。S23と城代時期照合。"
+    },
+    {
+      "id": "W153-R04",
+      "title": "多摩市史 資料編一798",
+      "url": "https://adeac.jp/lib-city-tama/texthtml/d100010/mp000010-100010/ht051200",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "役帳他国衆油井領。八王子市浄福寺城 https://www.city.hachioji.tokyo.jp/kankobunka/003/003/001/003/p005289.html"
+    },
+    {
+      "id": "W153-R05",
+      "title": "足柄城跡の史料項目",
+      "url": "https://kotobank.jp/word/%E8%B6%B3%E6%9F%84%E5%9F%8E%E8%B7%A1-3046685",
+      "evidence_type": "compiled",
+      "access": "lead",
+      "note": "神奈川県史資料編3 弘治元年8月27日北条家朱印状写。文言・造作対象照合。"
+    },
+    {
+      "id": "W153-R06",
+      "title": "三島市 山中城",
+      "url": "https://www.city.mishima.shizuoka.jp/page/2145.html",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "築城年代、別説明 https://www.city.mishima.shizuoka.jp/page/1301.html の1569文書と比較。"
+    },
+    {
+      "id": "W153-D01",
+      "title": "国会図書館レファレンス 関東幕注文",
+      "url": "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000312930&page=ref_view",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "米沢上杉博物館・米沢図書館、東京大学『大日本古文書 家わけ12ノ1 上杉家文書』1931。関東諸衆・里見・佐竹・古河公方関連の表記を照合（参加は未断定）。"
+    },
+    {
+      "id": "W153-D02",
+      "title": "米沢市上杉博物館 国宝上杉家文書",
+      "url": "https://www.denkoku-no-mori.yonezawa.yamagata.jp/uesugimonjyo.htm",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "文書目録とD01の翻刻を突合。景虎・憲政・関東諸将の差出宛先と日付。"
+    },
+    {
+      "id": "W153-D03",
+      "title": "東京国立博物館 ColBase 北条氏康書状 B-3347",
+      "url": "https://colbase.nich.go.jp/collection_items/tnm/B-3347",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "永禄3年、館林救援・舟橋資材の依頼。原画像・年次比定要照合。"
+    },
+    {
+      "id": "W153-D04",
+      "title": "千葉市立郷土博物館 原（富岡）文書",
+      "url": "https://www.city.chiba.jp/kyodo/shiryo/shiryo_haramonjo.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "note": "No.24,28,35〜37 永禄3〜4年前後の書状。景虎関東進攻、下総・房総情勢。番号ごとに日付確認。",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W153-D05",
+      "title": "土浦市 歴史資料",
+      "url": "https://www.city.tsuchiura.lg.jp/data/doc/1220539766_doc_44.pdf#page=3",
+      "evidence_type": "official_secondary",
+      "access": "lead",
+      "note": "1560年秋進攻、1561年包囲の年表。旧暦日付・閏月はD01/D02/P02で確認。"
+    },
+    {
+      "id": "W153-YAKUCHO-43",
+      "title": "神奈川県立図書館 小田原衆所領役帳 解題",
+      "url": "https://www.klnet.pref.kanagawa.jp/uploads/2020/12/043odawarashushoryouyakuchou.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "note": "",
+      "checked_on": "2026-12-11"
+    },
+    {
+      "id": "W153-ISSUE-78",
+      "title": "上杉との関係・上野の統合裁定",
+      "url": "https://github.com/ypsilonmeister/history-sim/issues/78",
+      "evidence_type": "model",
+      "access": "viewed",
+      "note": "",
+      "checked_on": "2026-12-11"
+    },
+    {
+      "id": "W153-ALLIANCE",
+      "title": "三国同盟の公的解説",
       "url": "https://scmh.jp/special_exhibition/20240427.html",
       "evidence_type": "official_secondary",
       "access": "viewed",
+      "note": "",
       "checked_on": "2026-12-09"
     },
     {
-      "id": "W03",
+      "id": "W153-W03",
+      "title": "Wikipedia 北条氏政",
       "url": "https://ja.wikipedia.org/wiki/北条氏政",
       "evidence_type": "compiled",
       "access": "viewed",
+      "note": "『北条系図』と黒田基樹の異説への手がかり",
       "checked_on": "2026-12-09"
     },
     {
-      "id": "W04",
+      "id": "W153-W04",
+      "title": "Wikipedia 北条氏康",
       "url": "https://ja.wikipedia.org/wiki/北条氏康",
       "evidence_type": "compiled",
       "access": "viewed",
-      "checked_on": "2026-12-09"
-    },
-    {
-      "id": "W09",
-      "url": "https://ja.wikipedia.org/wiki/甲相駿三国同盟",
-      "evidence_type": "compiled",
-      "access": "viewed",
-      "checked_on": "2026-12-09"
-    },
-    {
-      "id": "E01",
-      "url": "https://kotobank.jp/word/%E5%8C%97%E6%9D%A1%E6%B0%8F%E5%BA%B7-14952",
-      "evidence_type": "compiled",
-      "access": "viewed",
-      "checked_on": "2026-12-09"
-    },
-    {
-      "id": "E02",
-      "url": "https://kotobank.jp/word/%E5%8C%97%E6%9D%A1%E6%B0%8F%E6%94%BF-14951",
-      "evidence_type": "compiled",
-      "access": "viewed",
+      "note": "",
       "checked_on": "2026-12-09"
     }
   ],
   "records": [
     {
-      "id": "hojo-ujimasa",
+      "id": "hojo-ujiyasu",
       "kind": "person",
       "claim_id": "H-P01",
-      "evidence_type": "compiled",
+      "evidence_type": "official_secondary",
       "confidence": "probable",
-      "basis": "生年と1559年12月の家督相続を Wikipedia で確認。生年はコトバンク掲載の事典でも確認",
+      "basis": "1559年末家督譲渡後も御本城として実権。武栄印。",
       "source_ids": [
-        "E02",
-        "W03"
+        "W153-S01",
+        "W153-S02",
+        "W153-S03",
+        "W153-W04"
       ],
-      "verdict": "not_reviewed_here",
-      "month_assumed": true,
+      "verdict": "adopted_with_note",
+      "note": "実権者としての構造は上記のとおり採用級。生年1515は Wikipedia の氏康記事で確認できる（wikipedia-hojo-ujiyasu.md:2）が、§11-19 の「世界に書く生年は Wikipedia 以外に開いた出典を1つ以上持つ」条件については、おだわらデジタルミュージアムの氏康解説（odawara-museum-ujiyasu.md）が人物解説として到達済みであり、同ページが年次を含むかは行レベルで未確認のため、統合時に同ページの年次記載を確認してから birth_month に置くこと。没年1571は life_history 側の事項として扱う。 生月が不明なので1月を仮置きする。",
+      "world_paths": [
+        "persons.hojo-ujiyasu"
+      ],
       "life_history": {
-        "birth_year": 1538,
-        "death_year": 1590
+        "death_year": 1571,
+        "birth_confidence": "probable",
+        "death_confidence": "probable",
+        "death_context": "病没とされる。詳細未照合。",
+        "source_ids": [
+          "W153-S01",
+          "W153-S02",
+          "W153-S03"
+        ],
+        "note": "1559年末家督譲渡後も御本城として実権。武栄印。"
       },
+      "month_assumed": true
+    },
+    {
+      "id": "hojo-ujiyasu",
+      "kind": "stats",
+      "claim_id": "H-P01",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。 統率・政治は実権者としての相対配置案。",
+      "world_paths": [
+        "persons.hojo-ujiyasu.stats"
+      ],
+      "values": {
+        "leadership": 95,
+        "valor": 82,
+        "intellect": 94,
+        "politics": 96,
+        "loyalty": 91,
+        "ambition": 85
+      }
+    },
+    {
+      "id": "hojo-ujimasa",
+      "kind": "person",
+      "claim_id": "H-P02",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "1538説・1539頃説。1559年12月家督譲渡を採用。後年の敗北を能力へ先取りしない。",
+      "source_ids": [
+        "W153-S02",
+        "W153-S04",
+        "W153-S05",
+        "W153-S12",
+        "W153-W03"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "当主であることは構造判断で裏づけ済み。生年: 下書きの「不明」は擁護可能だが、落とし所は「1538年＋両論注記」とする。1538年説は『北条系図』（『群書系図部集第四』）に基づき（wikipedia-hojo-ujimasa.md:6）、神奈川県立図書館の略系図も「氏政1538-1590」とする（klnet-godaiki-011.md:12）。1539年説は黒田基樹が『石川忠総留書』の「氏政亥五十二」を根拠に提示（同:6）。新方針により基礎項目として1538を置くことは許容されるが、(1) 根拠が系図（後世編纂）と Wikipedia 経由であることを明記し確度は一段下げる、(2) 1539説を alternatives に併記する、(3) 機械判定の日付の単独根拠にしない。世界 birth_month への配置条件（Wikipedia 以外の開いた出典）については、県立図書館の略系図（公的機関の刊行物、official_secondary）で足りるかが最終判定の確認点。後年の敗北を能力へ先取りしない方針は妥当。 生月が不明なので1月を仮置きする。",
+      "world_paths": [
+        "persons.hojo-ujimasa"
+      ],
+      "life_history": {
+        "death_year": 1590,
+        "birth_confidence": "possible",
+        "death_confidence": "probable",
+        "death_context": "自害",
+        "source_ids": [
+          "W153-S02",
+          "W153-S04",
+          "W153-S05"
+        ],
+        "note": "1538説・1539頃説。1559年12月家督譲渡を採用。後年の敗北を能力へ先取りしない。"
+      },
+      "month_assumed": true,
       "alternatives": [
         {
           "field": "birth_year",
           "value": 1539,
           "source_ids": [
-            "W03"
+            "W153-W03",
+            "W153-S04"
           ]
         }
       ]
@@ -77,83 +588,2278 @@
     {
       "id": "hojo-ujimasa",
       "kind": "stats",
-      "claim_id": "H-P01",
+      "claim_id": "H-P02",
       "evidence_type": "model",
       "confidence": null,
-      "basis": "能力値はモデルの固定値",
+      "basis": "W-153 付録A・人物台帳",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
-    },
-    {
-      "id": "hojo-ujiyasu",
-      "kind": "person",
-      "claim_id": "H-P02",
-      "evidence_type": "compiled",
-      "confidence": "probable",
-      "basis": "生没年を Wikipedia で確認。生年はコトバンク掲載の事典でも確認",
-      "source_ids": [
-        "E01",
-        "W04"
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.hojo-ujimasa.stats"
       ],
-      "verdict": "not_reviewed_here",
-      "month_assumed": true,
-      "life_history": {
-        "birth_year": 1515,
-        "death_year": 1571
+      "values": {
+        "leadership": 68,
+        "valor": 67,
+        "intellect": 70,
+        "politics": 72,
+        "loyalty": 85,
+        "ambition": 72
       }
     },
     {
-      "id": "hojo-ujiyasu",
+      "id": "hojo-ujiteru",
+      "kind": "person",
+      "claim_id": "H-P03",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1541?・1542説。大石家家督を1556年5月以前に承継、由井領。滝山在城月は保留。",
+      "source_ids": [
+        "W153-S06",
+        "W153-S07"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "大石家家督を1556年5月以前に承継したことは、神奈川県立歴史博物館の氏照解説（下書き S06）が手がかりとして特定されており、公的機関の解説レベルでは一貫する。ただし文書本文との照合は未実施であり、その旨を注記する。生年の1541?・1542説はいずれも未確定で、生年は置かない下書きの扱いは妥当。滝山在城月を保留とした扱いも妥当。",
+      "world_paths": [
+        "persons.hojo-ujiteru"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1590,
+        "birth_confidence": "unverified",
+        "death_confidence": "probable",
+        "death_context": "自害",
+        "source_ids": [
+          "W153-S06",
+          "W153-S07"
+        ],
+        "note": "1541?・1542説。大石家家督を1556年5月以前に承継、由井領。滝山在城月は保留。"
+      }
+    },
+    {
+      "id": "hojo-ujiteru",
       "kind": "stats",
-      "claim_id": "H-P02",
+      "claim_id": "H-P03",
       "evidence_type": "model",
       "confidence": null,
-      "basis": "能力値はモデルの固定値",
+      "basis": "W-153 付録A・人物台帳",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.hojo-ujiteru.stats"
+      ],
+      "values": {
+        "leadership": 70,
+        "valor": 70,
+        "intellect": 68,
+        "politics": 65,
+        "loyalty": 86,
+        "ambition": 64
+      }
+    },
+    {
+      "id": "hojo-ujikuni",
+      "kind": "person",
+      "claim_id": "H-P04",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1541・1543・1548説。藤田家継承時点、天神山・鉢形移転を未照合。",
+      "source_ids": [
+        "W153-S08",
+        "W153-S09"
+      ],
+      "verdict": "held",
+      "note": "下書きの U は妥当。生年説が1541・1543・1548と割れており、藤田家継承の時点、天神山・鉢形への移転はいずれも未照合。氏康の子という続柄自体は H-G03 として別に判定する（後述）。",
+      "world_paths": [],
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1597,
+        "birth_confidence": "unverified",
+        "death_confidence": "probable",
+        "death_context": "死因未照合",
+        "source_ids": [
+          "W153-S08",
+          "W153-S09"
+        ],
+        "note": "1541・1543・1548説。藤田家継承時点、天神山・鉢形移転を未照合。"
+      }
+    },
+    {
+      "id": "hojo-ujikuni",
+      "kind": "stats",
+      "claim_id": "H-P04",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "held",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [],
+      "values": {
+        "leadership": 56,
+        "valor": 65,
+        "intellect": 60,
+        "politics": 57,
+        "loyalty": 84,
+        "ambition": 56
+      }
+    },
+    {
+      "id": "hojo-ujinori",
+      "kind": "person",
+      "claim_id": "H-P05",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "今川方人質経験。1560年5月の所在・年齢・任務未確認。韮山・三浦配属は後年。",
+      "source_ids": [
+        "W153-S10"
+      ],
+      "verdict": "held",
+      "note": "下書きの U は妥当。今川方人質の経験は手がかりがあるが、1560年5月の所在・年齢・任務が未確認であり、韮山・三浦への配属を後年として先取りしない扱いは正しい。",
+      "world_paths": [],
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1600,
+        "birth_confidence": "unverified",
+        "death_confidence": "probable",
+        "death_context": "死因未照合",
+        "source_ids": [
+          "W153-S10"
+        ],
+        "note": "今川方人質経験。1560年5月の所在・年齢・任務未確認。韮山・三浦配属は後年。"
+      }
+    },
+    {
+      "id": "hojo-ujinori",
+      "kind": "stats",
+      "claim_id": "H-P05",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "held",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [],
+      "values": {
+        "leadership": 50,
+        "valor": 55,
+        "intellect": 64,
+        "politics": 63,
+        "loyalty": 84,
+        "ambition": 43
+      }
+    },
+    {
+      "id": "hojo-genan",
+      "kind": "person",
+      "claim_id": "H-P06",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏康叔父。生年1493説/16世紀初、没年1589説/1585頃説。寺社・文芸・家中調整。",
+      "source_ids": [
+        "W153-S11",
+        "W153-S12",
+        "W153-S13"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "氏康の叔父（宗瑞の子）であり、久野を拠点に寺社・文芸・家中調整にあたった大枠は、横浜市歴史博物館の学芸員解説（S11）・県立図書館の略系図（S12）等の公的解説で一貫する。注記: 生年（1493説／16世紀初頭説）・没年（1589説／1585頃説）はいずれも後世系図と概説に依り未確定であり、年は置かない下書きの扱いは妥当。両説は life_history の alternatives に残す格上げ候補とする。",
+      "world_paths": [
+        "persons.hojo-genan"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-S11",
+          "W153-S12",
+          "W153-S13"
+        ],
+        "note": "氏康叔父。生年1493説/16世紀初、没年1589説/1585頃説。寺社・文芸・家中調整。"
+      },
+      "alternatives": [
+        {
+          "field": "birth_year",
+          "value": 1493,
+          "source_ids": [
+            "W153-S12"
+          ]
+        },
+        {
+          "field": "birth_period",
+          "value": "16世紀初頭",
+          "source_ids": [
+            "W153-S11"
+          ]
+        },
+        {
+          "field": "death_year",
+          "value": 1589,
+          "source_ids": [
+            "W153-S12"
+          ]
+        },
+        {
+          "field": "death_year",
+          "value": "1585頃",
+          "source_ids": [
+            "W153-S11"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hojo-genan",
+      "kind": "stats",
+      "claim_id": "H-P06",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.hojo-genan.stats"
+      ],
+      "values": {
+        "leadership": 61,
+        "valor": 43,
+        "intellect": 89,
+        "politics": 90,
+        "loyalty": 91,
+        "ambition": 25
+      }
+    },
+    {
+      "id": "hojo-tsunashige",
+      "kind": "person",
+      "claim_id": "H-P07",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "福島氏出身説あり。玉縄系一門、河越夜戦等の経験。初期玉縄城主・城代の分担未確定。",
+      "source_ids": [
+        "W153-S12",
+        "W153-S14",
+        "W153-S15"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "玉縄系一門の中心であり河越夜戦等の経験を持つ大枠は公的解説で一貫する。注記: 生年1515・没年1587の根拠は主に『北条五代記』解説の略系図（S12、県立図書館）であり、後世系図由来の年次として確度は一段下げる。福島氏出身は「説」としての併記が妥当。玉縄城主・城代の分担を未確定とした扱いは妥当。 生月が不明なので1月を仮置きする。",
+      "world_paths": [
+        "persons.hojo-tsunashige"
+      ],
+      "life_history": {
+        "death_year": 1587,
+        "birth_confidence": "possible",
+        "death_confidence": "probable",
+        "death_context": "死因未照合",
+        "source_ids": [
+          "W153-S12",
+          "W153-S14",
+          "W153-S15"
+        ],
+        "note": "福島氏出身説あり。玉縄系一門、河越夜戦等の経験。初期玉縄城主・城代の分担未確定。"
+      },
+      "month_assumed": true
+    },
+    {
+      "id": "hojo-tsunashige",
+      "kind": "stats",
+      "claim_id": "H-P07",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.hojo-tsunashige.stats"
+      ],
+      "values": {
+        "leadership": 90,
+        "valor": 91,
+        "intellect": 76,
+        "politics": 70,
+        "loyalty": 92,
+        "ambition": 42
+      }
+    },
+    {
+      "id": "hojo-yasushige",
+      "kind": "person",
+      "claim_id": "H-P08",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "綱成の子。1558年史料初見。玉縄城代の時期照合、1571年改名は将来。",
+      "source_ids": [
+        "W153-S12",
+        "W153-S15",
+        "W153-S16"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "綱成の子であること、1558年に史料へ初見することは県立歴史博物館の氏繁解説（S16）が手がかりとして特定されている。生年1536・没年1578は H-P07 と同じく略系図（S12）由来であり確度は一段下げる。1571年の改名（氏繁）を初期状態に先取りしない扱いは妥当。当時名は「康成」とし、表示名との分離は当時名ポリシーの論点（後述）。 生月が不明なので1月を仮置きする。",
+      "world_paths": [
+        "persons.hojo-yasushige"
+      ],
+      "life_history": {
+        "death_year": 1578,
+        "birth_confidence": "possible",
+        "death_confidence": "probable",
+        "death_context": "死因未照合",
+        "source_ids": [
+          "W153-S12",
+          "W153-S15",
+          "W153-S16"
+        ],
+        "note": "綱成の子。1558年史料初見。玉縄城代の時期照合、1571年改名は将来。"
+      },
+      "month_assumed": true
+    },
+    {
+      "id": "hojo-yasushige",
+      "kind": "stats",
+      "claim_id": "H-P08",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.hojo-yasushige.stats"
+      ],
+      "values": {
+        "leadership": 72,
+        "valor": 73,
+        "intellect": 66,
+        "politics": 64,
+        "loyalty": 86,
+        "ambition": 50
+      }
+    },
+    {
+      "id": "hojo-ujitaka",
+      "kind": "person",
+      "claim_id": "H-P09",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "氏綱四男。小机城主への移行月不明。史料の途絶は死亡ではない。",
+      "source_ids": [
+        "W153-S11",
+        "W153-S12",
+        "W153-S13"
+      ],
+      "verdict": "held",
+      "note": "下書きの U は妥当。氏綱四男という続柄は概説レベルで、小机城主への移行月は不明。「史料の途絶は死亡ではない」として没年を置かない扱いは正しい。",
+      "world_paths": [],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-S11",
+          "W153-S12",
+          "W153-S13"
+        ],
+        "note": "氏綱四男。小机城主への移行月不明。史料の途絶は死亡ではない。"
+      }
+    },
+    {
+      "id": "hojo-ujitaka",
+      "kind": "stats",
+      "claim_id": "H-P09",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "held",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [],
+      "values": {
+        "leadership": 60,
+        "valor": 61,
+        "intellect": 63,
+        "politics": 61,
+        "loyalty": 83,
+        "ambition": 40
+      }
+    },
+    {
+      "id": "hojo-ujinobu",
+      "kind": "person",
+      "claim_id": "H-P10",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "幻庵の子。後に小机城主。1569年蒲原城で戦死とされる。1560年の元服・配属未照合。",
+      "source_ids": [
+        "W153-S11",
+        "W153-S12"
+      ],
+      "verdict": "held",
+      "note": "下書きの U は妥当。幻庵の子という続柄は概説レベル、1560年の元服・配属は未照合。1569年蒲原城戦死は「とされる」の段階であり、life_history 側でも probable に上げない。",
+      "world_paths": [],
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1569,
+        "birth_confidence": "unverified",
+        "death_confidence": "probable",
+        "death_context": "戦死",
+        "source_ids": [
+          "W153-S11",
+          "W153-S12"
+        ],
+        "note": "幻庵の子。後に小机城主。1569年蒲原城で戦死とされる。1560年の元服・配属未照合。"
+      }
+    },
+    {
+      "id": "hojo-ujinobu",
+      "kind": "stats",
+      "claim_id": "H-P10",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "held",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [],
+      "values": {
+        "leadership": 56,
+        "valor": 63,
+        "intellect": 58,
+        "politics": 54,
+        "loyalty": 84,
+        "ambition": 42
+      }
+    },
+    {
+      "id": "zuikeiin",
+      "kind": "person",
+      "claim_id": "H-P11",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "今川氏親娘、氏康正室。没年1571説・1590説（説明差）を保留。",
+      "source_ids": [
+        "W153-S17",
+        "W153-S18"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "今川氏親の娘・氏康正室・氏政と氏規の母という大枠は、公的解説（S17、S18）と系譜 claim の相互支持で一貫する。注記（必須）: 没年は1571説（小田原市の夫人墓の後世墓石、S17）と1590説（おだわらデジタルミュージアムの瑞渓院墓解説、S18）が公的解説同士で食い違っており、両論を alternatives に残すこと。墓石は後世のものであり、建立時期と原史料を区別する下書きの方針は妥当。",
+      "world_paths": [
+        "persons.zuikeiin"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-S17",
+          "W153-S18"
+        ],
+        "note": "今川氏親娘、氏康正室。没年1571説・1590説（説明差）を保留。"
+      },
+      "alternatives": [
+        {
+          "field": "death_year",
+          "value": 1571,
+          "source_ids": [
+            "W153-S17"
+          ]
+        },
+        {
+          "field": "death_year",
+          "value": 1590,
+          "source_ids": [
+            "W153-S18"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zuikeiin",
+      "kind": "stats",
+      "claim_id": "H-P11",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.zuikeiin.stats"
+      ],
+      "values": {
+        "leadership": 25,
+        "valor": 15,
+        "intellect": 73,
+        "politics": 79,
+        "loyalty": 83,
+        "ambition": 35
+      }
+    },
+    {
+      "id": "obaiin",
+      "kind": "person",
+      "claim_id": "H-P12",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "晴信と三条夫人の娘、1554婚。離縁・死は将来。",
+      "source_ids": [
+        "W153-S19",
+        "W153-S20"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "晴信と三条夫人の娘・1554年婚・氏政正室の大枠は、甲斐市立図書館の解説（S19、婚姻は『妙法寺記（勝山記）』天文23年12月による）と NDL レファレンス（S20）で手がかりが特定されている。武田側の判定（W-152）でも両親の項目は注記つき採用となっており、双方向の突合と整合する。注記: 婚姻月は『妙法寺記』本文の確認まで未入力とする下書きの扱いは妥当（硬い前提の日付にしない）。1569年の離縁説を初期に織り込まない扱いも妥当。 生月が不明なので1月を仮置きする。",
+      "world_paths": [
+        "persons.obaiin"
+      ],
+      "life_history": {
+        "death_year": 1569,
+        "birth_confidence": "probable",
+        "death_confidence": "probable",
+        "death_context": "死因未照合",
+        "source_ids": [
+          "W153-S19",
+          "W153-S20"
+        ],
+        "note": "晴信と三条夫人の娘、1554婚。離縁・死は将来。"
+      },
+      "month_assumed": true
+    },
+    {
+      "id": "obaiin",
+      "kind": "stats",
+      "claim_id": "H-P12",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.obaiin.stats"
+      ],
+      "values": {
+        "leadership": 25,
+        "valor": 15,
+        "intellect": 58,
+        "politics": 55,
+        "loyalty": 80,
+        "ambition": 30
+      }
+    },
+    {
+      "id": "matsuda-norihide",
+      "kind": "person",
+      "claim_id": "H-P13",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1530/1540説、役帳の松田左馬助との比定、家中役割時期は照合。1590の行動を初期値に反映しない。",
+      "source_ids": [
+        "W153-S21",
+        "W153-S22",
+        "W153-P01",
+        "W153-YAKUCHO-43"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "役帳の解題（神奈川県立図書館「かながわの歴史文献55」#43）が「小田原衆の筆頭に記される「松田左馬助(憲秀)」」と明記しており（klnet-yakucho-043.md:17）、松田左馬助＝憲秀の比定と1560年時点の小田原衆筆頭という地位は、公的解題レベルで裏づけが取れた。下書きが U とした自己評価は、この点については調査結果より低かった。注記: 生年（1530/1540説）は未確定で置かない。1590年の行動を初期忠誠に反映しない扱いは妥当。",
+      "world_paths": [
+        "persons.matsuda-norihide"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1590,
+        "birth_confidence": "unverified",
+        "death_confidence": "probable",
+        "death_context": "処刑",
+        "source_ids": [
+          "W153-S21",
+          "W153-S22",
+          "W153-P01"
+        ],
+        "note": "1530/1540説、役帳の松田左馬助との比定、家中役割時期は照合。1590の行動を初期値に反映しない。"
+      }
+    },
+    {
+      "id": "matsuda-norihide",
+      "kind": "stats",
+      "claim_id": "H-P13",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.matsuda-norihide.stats"
+      ],
+      "values": {
+        "leadership": 72,
+        "valor": 66,
+        "intellect": 79,
+        "politics": 85,
+        "loyalty": 82,
+        "ambition": 52
+      }
+    },
+    {
+      "id": "daidoji-masashige",
+      "kind": "person",
+      "claim_id": "H-P14",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1590没時58との記載からの逆算は採用せず。河越城代の確認は後年文書、1560役割保留。",
+      "source_ids": [
+        "W153-S22",
+        "W153-S23",
+        "W153-P01"
+      ],
+      "verdict": "held",
+      "note": "今回の調査では、政繁の1560年時点の地位に直接触れる原文は取れていない（map.md の論点「重臣の1560年時点の地位」）。河越城代の確認は後年文書に依るため、1560年の役割を保留とした下書きの判断は妥当。「1590年没時58」との記載からの生年逆算を採用しない扱いも正しい（逆算の元になる年齢記載自体が家中記由来で未照合であり、新方針の Wikipedia 経由でも、この項目は逆算である以上 格上げ候補にしない）。役帳の河越衆記載か『戦国遺文』発給文書での追跡が次の手がかり。",
+      "world_paths": [],
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1590,
+        "birth_confidence": "unverified",
+        "death_confidence": "probable",
+        "death_context": "自害・処分経緯要照合",
+        "source_ids": [
+          "W153-S22",
+          "W153-S23",
+          "W153-P01"
+        ],
+        "note": "1590没時58との記載からの逆算は採用せず。河越城代の確認は後年文書、1560役割保留。"
+      }
+    },
+    {
+      "id": "daidoji-masashige",
+      "kind": "stats",
+      "claim_id": "H-P14",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "held",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [],
+      "values": {
+        "leadership": 68,
+        "valor": 67,
+        "intellect": 73,
+        "politics": 78,
+        "loyalty": 84,
+        "ambition": 47
+      }
+    },
+    {
+      "id": "toyama-tsunakage",
+      "kind": "person",
+      "claim_id": "H-P15",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "江戸衆筆頭。江戸城代としての厳密な任命年月要照合。第二次国府台戦没説。",
+      "source_ids": [
+        "W153-S24",
+        "W153-S25",
+        "W153-S26"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "江戸衆の筆頭であることは、港区史デジタル版（ADEAC）の役帳解説が「「江戸衆」は遠山綱景（直景嫡男）を筆頭に、78名の名前が記載されています」と明記し（adeac-minato-yakucho-edo.md:3）、公的資料で裏づけが取れた。注記: 没年1564（第二次国府台戦没説）は二次解説のみで要確認と下書き自身が明記しており（S26 は補助索引）、life_history 側でも unverified のままとする。江戸城代としての厳密な任命年月が未照合である点も併記する。 世界の役割は江戸衆として retainer に留める。",
+      "world_paths": [
+        "persons.toyama-tsunakage"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1564,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "戦死（要原典）",
+        "source_ids": [
+          "W153-S24",
+          "W153-S25",
+          "W153-S26"
+        ],
+        "note": "江戸衆筆頭。江戸城代としての厳密な任命年月要照合。第二次国府台戦没説。"
+      }
+    },
+    {
+      "id": "toyama-tsunakage",
+      "kind": "stats",
+      "claim_id": "H-P15",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.toyama-tsunakage.stats"
+      ],
+      "values": {
+        "leadership": 80,
+        "valor": 77,
+        "intellect": 72,
+        "politics": 68,
+        "loyalty": 89,
+        "ambition": 42
+      }
+    },
+    {
+      "id": "tominaga-naokatsu",
+      "kind": "person",
+      "claim_id": "H-P16",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "江戸衆。富永孫四郎宛書状の人名比定要確認。国府台戦没説。",
+      "source_ids": [
+        "W153-S24",
+        "W153-S25",
+        "W153-S26",
+        "W153-S27"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "江戸衆に属することは港区史（S24）の役帳記載で支持される。注記: 富永孫四郎宛書状（S27、八王子市指定文化財）の宛先が直勝本人かの比定は未確認であり、書状を直勝の事績とする扱いはしない。没年1564は H-P15 と同じく二次解説のみで unverified。",
+      "world_paths": [
+        "persons.tominaga-naokatsu"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1564,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "戦死（要原典）",
+        "source_ids": [
+          "W153-S24",
+          "W153-S25",
+          "W153-S26",
+          "W153-S27"
+        ],
+        "note": "江戸衆。富永孫四郎宛書状の人名比定要確認。国府台戦没説。"
+      }
+    },
+    {
+      "id": "tominaga-naokatsu",
+      "kind": "stats",
+      "claim_id": "H-P16",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.tominaga-naokatsu.stats"
+      ],
+      "values": {
+        "leadership": 73,
+        "valor": 79,
+        "intellect": 56,
+        "politics": 58,
+        "loyalty": 88,
+        "ambition": 33
+      }
+    },
+    {
+      "id": "ota-yasusuke",
+      "kind": "person",
+      "claim_id": "H-P17",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "江戸衆。後年離反記事、初期忠誠に先取りしない。生没年候補未照合。",
+      "source_ids": [
+        "W153-S24",
+        "W153-S28"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "江戸衆に属することは H-P16 と同じ役帳記載（S24）で支持される。注記: 生没年は候補自体が未照合で置かない。後年の離反記事を初期忠誠に先取りしない扱いは妥当であり、忠誠78という値の根拠タグ（model）としても、この先取り回避が明記されている点は適切。太田資正と別人である旨の区別も妥当。",
+      "world_paths": [
+        "persons.ota-yasusuke"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-S24",
+          "W153-S28"
+        ],
+        "note": "江戸衆。後年離反記事、初期忠誠に先取りしない。生没年候補未照合。"
+      }
+    },
+    {
+      "id": "ota-yasusuke",
+      "kind": "stats",
+      "claim_id": "H-P17",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.ota-yasusuke.stats"
+      ],
+      "values": {
+        "leadership": 71,
+        "valor": 77,
+        "intellect": 66,
+        "politics": 59,
+        "loyalty": 78,
+        "ambition": 58
+      }
+    },
+    {
+      "id": "shimizu-yasuhide",
+      "kind": "person",
+      "claim_id": "H-P18",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "伊豆衆。1551屋敷売渡証の所在手がかり。下田城将は1588以降。1591没説は過去帳照合待ち。",
+      "source_ids": [
+        "W153-S29",
+        "W153-S30"
+      ],
+      "verdict": "held",
+      "note": "1551年の屋敷売渡証は静岡県立中央図書館の書誌（S29、三島市誌編纂資料抄）が手がかりとして特定されているが、文書本文の照合には到達していない。伊豆衆としての所属は役帳（P01）の記載に依るが、今回の調査で保存された役帳解題は江戸衆・小田原衆の部分であり、伊豆衆の個別記載は未確認。下田城将を1588年以降として初期に置かない扱い、1591年没説を過去帳照合待ちとする扱いはいずれも妥当。",
+      "world_paths": [],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-S29",
+          "W153-S30"
+        ],
+        "note": "伊豆衆。1551屋敷売渡証の所在手がかり。下田城将は1588以降。1591没説は過去帳照合待ち。"
+      }
+    },
+    {
+      "id": "shimizu-yasuhide",
+      "kind": "stats",
+      "claim_id": "H-P18",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "held",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [],
+      "values": {
+        "leadership": 70,
+        "valor": 68,
+        "intellect": 65,
+        "politics": 68,
+        "loyalty": 85,
+        "ambition": 39
+      }
+    },
+    {
+      "id": "kasahara-tsunanobu",
+      "kind": "person",
+      "claim_id": "H-P19",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "伊豆郡代候補。笠原信為と別人、役帳美作守との同定は照合。",
+      "source_ids": [
+        "W153-S31",
+        "W153-P01"
+      ],
+      "verdict": "held",
+      "note": "下書きの U は妥当。伊豆郡代は「候補」の段階であり、役帳の美作守との同定は照合待ち。根拠の一つ（S31、県立歴史博物館の大道寺盛昌書状解説）は検索結果の抜粋のみで本文未確認と下書き自身が明記している。笠原信為と別人とする区別は妥当。",
+      "world_paths": [],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-S31",
+          "W153-P01"
+        ],
+        "note": "伊豆郡代候補。笠原信為と別人、役帳美作守との同定は照合。"
+      }
+    },
+    {
+      "id": "kasahara-tsunanobu",
+      "kind": "stats",
+      "claim_id": "H-P19",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "held",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [],
+      "values": {
+        "leadership": 65,
+        "valor": 62,
+        "intellect": 68,
+        "politics": 74,
+        "loyalty": 85,
+        "ambition": 38
+      }
+    },
+    {
+      "id": "ishimaki-iesada",
+      "kind": "person",
+      "claim_id": "H-P20",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1549奉書、奉者・行政実務。家種名の後年文書との比定未確認。",
+      "source_ids": [
+        "W153-S32"
+      ],
+      "verdict": "downgraded",
+      "note": "下書きは P とするが、根拠は1549年奉書の所在手がかり（S32、鎌倉市史史料編）のみで、文書本文の照合は未実施であり、後年文書の「家種」との比定も未確認のままである。人物の実在と奉者としての活動の大枠は手がかりが具体的（年月日つき）なため記録は残すが、確度は U 相当へ下げる案。",
+      "world_paths": [],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-S32"
+        ],
+        "note": "1549奉書、奉者・行政実務。家種名の後年文書との比定未確認。"
+      }
+    },
+    {
+      "id": "ishimaki-iesada",
+      "kind": "stats",
+      "claim_id": "H-P20",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "downgraded",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [],
+      "values": {
+        "leadership": 57,
+        "valor": 51,
+        "intellect": 74,
+        "politics": 86,
+        "loyalty": 88,
+        "ambition": 28
+      }
+    },
+    {
+      "id": "ota-bungo-no-kami",
+      "kind": "person",
+      "claim_id": "H-P21",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1559役帳奥書の官途表記。太田泰昌・宗岑との比定未確定。太田康資とは区別。",
+      "source_ids": [
+        "W153-P01",
+        "W153-YAKUCHO-43"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1559年役帳奥書の奉行3名の一人であることは、役帳解題が奉行を「太田豊後守･関兵部丞･松田筑前守」と明記して裏づけられる（klnet-yakucho-043.md:11）。注記: 実名の比定（太田泰昌・宗岑）は未確定であり、実名確定前に官途名の別IDで保持する下書きの扱いは妥当。太田康資と区別する点も妥当。",
+      "world_paths": [
+        "persons.ota-bungo-no-kami"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-P01"
+        ],
+        "note": "1559役帳奥書の官途表記。太田泰昌・宗岑との比定未確定。太田康資とは区別。"
+      }
+    },
+    {
+      "id": "ota-bungo-no-kami",
+      "kind": "stats",
+      "claim_id": "H-P21",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.ota-bungo-no-kami.stats"
+      ],
+      "values": {
+        "leadership": 56,
+        "valor": 48,
+        "intellect": 73,
+        "politics": 84,
+        "loyalty": 86,
+        "ambition": 34
+      }
+    },
+    {
+      "id": "seki-hyobu-no-jo",
+      "kind": "person",
+      "claim_id": "H-P22",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1559役帳奥書。関為清候補、実名確定前に別IDで保持。",
+      "source_ids": [
+        "W153-P01",
+        "W153-YAKUCHO-43"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-P21 と同じく役帳奥書の奉行として裏づけられる（klnet-yakucho-043.md:11）。注記: 関為清への比定は候補の段階であり、別ID保持は妥当。",
+      "world_paths": [
+        "persons.seki-hyobu-no-jo"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-P01"
+        ],
+        "note": "1559役帳奥書。関為清候補、実名確定前に別IDで保持。"
+      }
+    },
+    {
+      "id": "seki-hyobu-no-jo",
+      "kind": "stats",
+      "claim_id": "H-P22",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.seki-hyobu-no-jo.stats"
+      ],
+      "values": {
+        "leadership": 56,
+        "valor": 53,
+        "intellect": 67,
+        "politics": 80,
+        "loyalty": 85,
+        "ambition": 35
+      }
+    },
+    {
+      "id": "matsuda-chikuzen-no-kami",
+      "kind": "person",
+      "claim_id": "H-P23",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1559役帳奥書。松田康定候補、憲秀と統合しない。",
+      "source_ids": [
+        "W153-P01",
+        "W153-YAKUCHO-43"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "役帳奥書の奉行として裏づけられる（klnet-yakucho-043.md:11）。注意（重要）: 奉行の松田筑前守は松田憲秀（H-P13）とは別人であり、研究側の整理では康定にあたる。下書きが「松田康定候補、憲秀と統合しない」とした扱いは正しく、この2名を統合する処理は誤りになる。実名の確定自体は未照合のため注記つきとする。",
+      "world_paths": [
+        "persons.matsuda-chikuzen-no-kami"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-P01"
+        ],
+        "note": "1559役帳奥書。松田康定候補、憲秀と統合しない。"
+      }
+    },
+    {
+      "id": "matsuda-chikuzen-no-kami",
+      "kind": "stats",
+      "claim_id": "H-P23",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.matsuda-chikuzen-no-kami.stats"
+      ],
+      "values": {
+        "leadership": 60,
+        "valor": 54,
+        "intellect": 72,
+        "politics": 82,
+        "loyalty": 88,
+        "ambition": 35
+      }
+    },
+    {
+      "id": "naito-tsunahide",
+      "kind": "person",
+      "claim_id": "H-P24",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "津久井衆筆頭内藤左近将監との比定。津久井城・在地支配。",
+      "source_ids": [
+        "W153-S33",
+        "W153-S34",
+        "W153-P01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "津久井衆筆頭「内藤左近将監」との比定は、国立歴史民俗博物館研究報告210（2018、S33）という研究論文に依るもので、手がかりの質は概説より高い。注記: 役帳本文での照合は未実施であり、比定が研究論文1件に依ることを明記する。在地支配の自治度は H-R07 とあわせて設計側の扱いとする。",
+      "world_paths": [
+        "persons.naito-tsunahide"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-S33",
+          "W153-S34",
+          "W153-P01"
+        ],
+        "note": "津久井衆筆頭内藤左近将監との比定。津久井城・在地支配。"
+      }
+    },
+    {
+      "id": "naito-tsunahide",
+      "kind": "stats",
+      "claim_id": "H-P24",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.naito-tsunahide.stats"
+      ],
+      "values": {
+        "leadership": 72,
+        "valor": 74,
+        "intellect": 63,
+        "politics": 65,
+        "loyalty": 80,
+        "ambition": 50
+      }
+    },
+    {
+      "id": "kano-yasumitsu",
+      "kind": "person",
+      "claim_id": "H-P25",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "阿佐布所領、評定衆。1560裁許朱印状の奉者比定を要原典確認。",
+      "source_ids": [
+        "W153-S24",
+        "W153-S35"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "江戸衆に属することは港区史（S24）の役帳記載に狩野泰光の名が見えることで支持される。注記: 評定衆であることと、1560年の裁許朱印状の奉者比定は要原典確認と下書き自身が明記しており、その部分は保留要素として併記する。",
+      "world_paths": [
+        "persons.kano-yasumitsu"
+      ],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-S24",
+          "W153-S35"
+        ],
+        "note": "阿佐布所領、評定衆。1560裁許朱印状の奉者比定を要原典確認。"
+      }
+    },
+    {
+      "id": "kano-yasumitsu",
+      "kind": "stats",
+      "claim_id": "H-P25",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [
+        "persons.kano-yasumitsu.stats"
+      ],
+      "values": {
+        "leadership": 55,
+        "valor": 50,
+        "intellect": 73,
+        "politics": 79,
+        "loyalty": 86,
+        "ambition": 31
+      }
+    },
+    {
+      "id": "ueda-tomonao",
+      "kind": "person",
+      "claim_id": "H-P26",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "松山衆・在地領主候補。1560年5月の服属関係を固定しない。1582説未照合。",
+      "source_ids": [
+        "W153-S36",
+        "W153-S37",
+        "W153-P01"
+      ],
+      "verdict": "held",
+      "note": "下書きの U と、初期差分から除外した判断は妥当。松山衆・在地領主としての候補性はあるが、1560年5月の服属関係を固定できる材料がない。",
+      "world_paths": [],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-S36",
+          "W153-S37",
+          "W153-P01"
+        ],
+        "note": "松山衆・在地領主候補。1560年5月の服属関係を固定しない。1582説未照合。"
+      }
+    },
+    {
+      "id": "ueda-tomonao",
+      "kind": "stats",
+      "claim_id": "H-P26",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "held",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [],
+      "values": {
+        "leadership": 72,
+        "valor": 70,
+        "intellect": 62,
+        "politics": 68,
+        "loyalty": 70,
+        "ambition": 61
+      }
+    },
+    {
+      "id": "daito-hidenobu",
+      "kind": "person",
+      "claim_id": "H-P27",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "大藤式部丞。1561年推定虎朱印状が手がかり。1560年5月の在勤・同定は特に要確認。",
+      "source_ids": [
+        "W153-S38"
+      ],
+      "verdict": "held",
+      "note": "下書きの U と、初期差分から除外した判断は妥当。手がかりの虎朱印状は1561年推定であり、1560年5月の在勤・同定は特に要確認と下書き自身が明記している。開始時点より後の文書を開始時点の在勤証拠に使わない扱いは正しい。",
+      "world_paths": [],
+      "life_history": {
+        "birth_year": null,
+        "death_year": null,
+        "birth_confidence": "unverified",
+        "death_confidence": "unverified",
+        "death_context": "不明",
+        "source_ids": [
+          "W153-S38"
+        ],
+        "note": "大藤式部丞。1561年推定虎朱印状が手がかり。1560年5月の在勤・同定は特に要確認。"
+      }
+    },
+    {
+      "id": "daito-hidenobu",
+      "kind": "stats",
+      "claim_id": "H-P27",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "W-153 付録A・人物台帳",
+      "source_ids": [],
+      "verdict": "held",
+      "note": "能力値は調整用のモデル値。後年の出来事を初期能力へ先取りしない。",
+      "world_paths": [],
+      "values": {
+        "leadership": 66,
+        "valor": 77,
+        "intellect": 57,
+        "politics": 48,
+        "loyalty": 84,
+        "ambition": 38
+      }
+    },
+    {
+      "id": "H-G01",
+      "kind": "lineage",
+      "claim_id": "H-G01",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏康と瑞渓院の子。",
+      "source_ids": [
+        "W153-S01",
+        "W153-S02",
+        "W153-S18"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "父は採用級。母は H-P11 の注記つき採用に連動（公的解説レベルの支持）。",
+      "world_paths": [
+        "lineage.parentage.hojo-ujimasa"
+      ]
+    },
+    {
+      "id": "H-G02",
+      "kind": "lineage",
+      "claim_id": "H-G02",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏康の子。母は個別原典照合待ち。",
+      "source_ids": [
+        "W153-S06",
+        "W153-S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-P03 に連動。母を null とする暫定表現は妥当。",
+      "world_paths": [
+        "lineage.parentage.hojo-ujiteru"
+      ]
+    },
+    {
+      "id": "H-G03",
+      "kind": "lineage",
+      "claim_id": "H-G03",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏康の子。母・藤田家承継の詳細未照合。",
+      "source_ids": [
+        "W153-S08",
+        "W153-S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "続柄自体は公的解説で一貫する。藤田家承継の時点は人物判定（保留）と分けて未照合のまま残す。 続柄は記録し、1560年の役割・所在が保留の人物は初期名簿に加えない。",
+      "world_paths": []
+    },
+    {
+      "id": "H-G04",
+      "kind": "lineage",
+      "claim_id": "H-G04",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏康と瑞渓院の子。",
+      "source_ids": [
+        "W153-S10",
+        "W153-S12",
+        "W153-S18"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "続柄は H-G01 と同じ根拠で支持される。人物の1560年の役割が保留であることとは分けて判定する。 続柄は記録し、1560年の役割・所在が保留の人物は初期名簿に加えない。",
+      "world_paths": []
+    },
+    {
+      "id": "H-G05",
+      "kind": "lineage",
+      "claim_id": "H-G05",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "綱成の子。母の確認待ち。",
+      "source_ids": [
+        "W153-S12",
+        "W153-S16"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-P08 に連動。",
+      "world_paths": [
+        "lineage.parentage.hojo-yasushige"
+      ]
+    },
+    {
+      "id": "H-G06",
+      "kind": "lineage",
+      "claim_id": "H-G06",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "幻庵の子。",
+      "source_ids": [
+        "W153-S11",
+        "W153-S12"
+      ],
+      "verdict": "held",
+      "note": "H-P10 に連動（概説レベルのみ）。",
+      "world_paths": []
+    },
+    {
+      "id": "H-G07",
+      "kind": "lineage",
+      "claim_id": "H-G07",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏綱の子。氏綱は故人で初期人物に入れない。",
+      "source_ids": [
+        "W153-S01",
+        "W153-S12"
+      ],
+      "verdict": "adopted",
+      "note": "構造判断と一体で、博物館の人物解説で確認できる。氏綱を開始人物に入れない扱いは妥当。",
+      "world_paths": [
+        "lineage.memberships:hojo-ujiyasu/hojo-house/birth"
+      ]
+    },
+    {
+      "id": "H-G08",
+      "kind": "lineage",
+      "claim_id": "H-G08",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏康の子・当主。",
+      "source_ids": [
+        "W153-S02",
+        "W153-S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "構造判断に連動。当主であることは採用級だが、生年の注記（H-P02）が付くため claim としては注記つきとする。",
+      "world_paths": [
+        "lineage.memberships:hojo-ujimasa/hojo-house/birth"
+      ]
+    },
+    {
+      "id": "H-G09",
+      "kind": "lineage",
+      "claim_id": "H-G09",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏康の子。",
+      "source_ids": [
+        "W153-S06",
+        "W153-S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-G02 と同一主張の所属面。",
+      "world_paths": [
+        "lineage.memberships:hojo-ujiteru/hojo-house/birth"
+      ]
+    },
+    {
+      "id": "H-G10",
+      "kind": "lineage",
+      "claim_id": "H-G10",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏康の子。",
+      "source_ids": [
+        "W153-S08",
+        "W153-S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-G03 と同一主張の所属面。 続柄は記録し、1560年の役割・所在が保留の人物は初期名簿に加えない。",
+      "world_paths": []
+    },
+    {
+      "id": "H-G11",
+      "kind": "lineage",
+      "claim_id": "H-G11",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏康の子。",
+      "source_ids": [
+        "W153-S10",
+        "W153-S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-G04 と同一主張の所属面。 続柄は記録し、1560年の役割・所在が保留の人物は初期名簿に加えない。",
+      "world_paths": []
+    },
+    {
+      "id": "H-G12",
+      "kind": "lineage",
+      "claim_id": "H-G12",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "宗瑞の子。",
+      "source_ids": [
+        "W153-S11",
+        "W153-S12"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-P06 に連動。",
+      "world_paths": [
+        "lineage.memberships:hojo-genan/hojo-house/birth"
+      ]
+    },
+    {
+      "id": "H-G13",
+      "kind": "lineage",
+      "claim_id": "H-G13",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "氏綱の子。",
+      "source_ids": [
+        "W153-S11",
+        "W153-S12"
+      ],
+      "verdict": "held",
+      "note": "H-P09 に連動（概説レベルのみ）。",
+      "world_paths": []
+    },
+    {
+      "id": "H-G14",
+      "kind": "lineage",
+      "claim_id": "H-G14",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "幻庵の子。",
+      "source_ids": [
+        "W153-S11",
+        "W153-S12"
+      ],
+      "verdict": "held",
+      "note": "H-G06 と同一主張の所属面。",
+      "world_paths": []
+    },
+    {
+      "id": "H-G15",
+      "kind": "lineage",
+      "claim_id": "H-G15",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "玉縄系北条家。",
+      "source_ids": [
+        "W153-S12",
+        "W153-S16"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-P08 に連動。",
+      "world_paths": [
+        "lineage.memberships:hojo-yasushige/hojo-house/birth"
+      ]
+    },
+    {
+      "id": "H-G16",
+      "kind": "lineage",
+      "claim_id": "H-G16",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1556年5月以前に大石家家督を承継。月不詳。所属可能期間の意味は要設計照合。",
+      "source_ids": [
+        "W153-S06"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "県立歴史博物館の氏照解説（S06）が手がかり。月不詳のまま from=null とする暫定表現は pilot の規約に沿い妥当。「1556年5月以前」という上限の置き方は、開始時点（1560年5月）より前であることだけを主張しており、硬い前提として使わない範囲では妥当。",
+      "world_paths": [
+        "lineage.memberships:hojo-ujiteru/oishi-house/adoption",
+        "lineage.houses.oishi-house"
+      ]
+    },
+    {
+      "id": "H-G17",
+      "kind": "lineage",
+      "claim_id": "H-G17",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏康正室。開始・終了月未照合。",
+      "source_ids": [
+        "W153-S17",
+        "W153-S18"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-P11 に連動。開始・終了月未照合のまま null とする扱いは妥当。 今川氏親は開始前に没しており、今川家の出生所属で表す。",
+      "world_paths": [
+        "lineage.memberships:zuikeiin/hojo-house/marriage",
+        "lineage.memberships:zuikeiin/imagawa-house/birth"
+      ]
+    },
+    {
+      "id": "H-G18",
+      "kind": "lineage",
+      "claim_id": "H-G18",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏政正室。開始・終了月未照合。",
+      "source_ids": [
+        "W153-S19",
+        "W153-S20"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-P12 に連動。 全国版にある晴信・三条夫人と武田家へ接続する。",
+      "world_paths": [
+        "lineage.memberships:obaiin/hojo-house/marriage",
+        "lineage.parentage.obaiin",
+        "lineage.memberships:obaiin/takeda-house/birth"
+      ]
+    },
+    {
+      "id": "H-G19",
+      "kind": "lineage",
+      "claim_id": "H-G19",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏康正室。婚姻月・死亡月の確証待ち。",
+      "source_ids": [
+        "W153-S17",
+        "W153-S18"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-G17 と同じ。",
+      "world_paths": [
+        "lineage.unions:hojo-ujiyasu/zuikeiin"
+      ]
+    },
+    {
+      "id": "H-G20",
+      "kind": "lineage",
+      "claim_id": "H-G20",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1554婚。月は妙法寺記確認まで未入力、1569離縁説を初期に織り込まない。",
+      "source_ids": [
+        "W153-S19",
+        "W153-S20"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1554年婚は『妙法寺記』の引用（甲斐市立図書館 S19）に依る。本文確認まで月を未入力とする扱いは妥当であり、この年を機械判定の単独根拠にしないこと。1569年離縁説を初期に織り込まない扱いも妥当。",
+      "world_paths": [
+        "lineage.unions:hojo-ujimasa/obaiin"
+      ]
+    },
+    {
+      "id": "H-G21",
+      "kind": "lineage",
+      "claim_id": "H-G21",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "氏政当主。1560年5月時点の後継順位・幼児の生存未照合。氏直は1562出生で未収録。",
+      "source_ids": [
+        "W153-S02",
+        "W153-S19",
+        "W153-S20"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "後継順位・幼児の生存が未照合であることを partial と自己申告する扱いは妥当。氏直（1562年出生）を開始人物に入れない判断は正しい。空の heirs のエンジン側の扱いの検証は下書き §8 のとおり統合時の確認事項。",
+      "world_paths": [
+        "factions.hojo.head",
+        "factions.hojo.heirs",
+        "factions.hojo.heir_status"
+      ]
     },
     {
       "id": "hojo",
       "kind": "faction",
       "claim_id": "H-F01",
-      "evidence_type": "model",
-      "confidence": null,
-      "basis": "仮勢力。Issue の文面に無い追加で、関東出兵の目標と三国同盟の相手として置く。予定は空",
-      "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1559年末の家督譲渡後も氏康に実権が残る。",
+      "source_ids": [
+        "W153-S01",
+        "W153-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "氏政が当主。先例の根拠は sources/abdication.json の hojo-house。譲渡月は発火に使わない。",
+      "world_paths": [
+        "factions.hojo",
+        "lineage.houses.hojo-house.prior_split_authority"
+      ]
     },
     {
-      "id": "kozuke",
-      "kind": "region",
-      "claim_id": "H-R01",
-      "evidence_type": "model",
-      "confidence": null,
-      "basis": "1560年の北条方の上野をまとめた仮ノード。人口・石高・兵・兵糧・地形・隣接はモデルの仮値（新規6地域で同じ資源）",
-      "source_ids": [],
-      "verdict": "not_reviewed_here"
-    },
-    {
-      "id": "sagami",
-      "kind": "region",
-      "claim_id": "H-R02",
-      "evidence_type": "model",
-      "confidence": null,
-      "basis": "仮勢力の配置。人口・石高・兵・兵糧・地形・隣接はモデルの仮値（新規6地域で同じ資源）",
-      "source_ids": [],
-      "verdict": "not_reviewed_here"
-    },
-    {
-      "id": "imagawa-hojo",
+      "id": "takeda-hojo",
       "kind": "relation",
       "claim_id": "H-D01",
       "evidence_type": "official_secondary",
       "confidence": "probable",
-      "basis": "甲相駿三国同盟（1554年）",
+      "basis": "同盟",
       "source_ids": [
-        "S04",
-        "W09"
+        "W153-S01",
+        "W153-S19",
+        "W153-R01",
+        "W153-ALLIANCE"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "黄梅院の婚姻（H-G20）と連動し、武田側の判定（W-152 の T-D02）でも注記つき採用となっており双方向で整合する。注記: 1560年5月時点の同盟の実効性の厳密な状態は別途の照合事項。後の破綻を初期関係に織り込まない扱いは妥当。",
+      "world_paths": [
+        "relations:takeda-hojo"
+      ]
+    },
+    {
+      "id": "imagawa-hojo",
+      "kind": "relation",
+      "claim_id": "H-D02",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "同盟・姻戚",
+      "source_ids": [
+        "W153-S17",
+        "W153-S18",
+        "W153-R01",
+        "W153-ALLIANCE"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "瑞渓院の婚姻に由来する姻戚関係として支持される。注記: 開始時点は桶狭間直前であり、義元の死と同盟解消を同一視しない下書きの扱いは正しい（関係の変化は発生側の出来事として扱うべきもの）。",
+      "world_paths": [
+        "relations:imagawa-hojo"
+      ]
+    },
+    {
+      "id": "uesugi-hojo",
+      "kind": "relation",
+      "claim_id": "H-D03",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "勢力競合・敵対",
+      "source_ids": [
+        "W153-D01",
+        "W153-D02",
+        "W153-D03",
+        "W153-D05",
+        "W153-ISSUE-78"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "関東をめぐる競合は関東幕注文・上杉家文書の手がかり（D01、D02）で支持される。注記: 1560年5月の戦状態は不明であり、「競合・敵対」と「交戦中」を区別する下書きの留保は妥当。景虎と憲政の関係（管領継承の前段）も含めて、1560年秋以降の進攻はトレース対象として別管理する。 #78 の裁定で初期は hostile、1560-08 の予定で war。管理元は北条側。",
+      "world_paths": [
+        "relations:uesugi-hojo"
+      ]
+    },
+    {
+      "id": "hojo-satomi",
+      "kind": "relation",
+      "claim_id": "H-D04",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "房総・下総方面競合",
+      "source_ids": [
+        "W153-S25",
+        "W153-D04"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "長期対立の大枠は、千葉市立郷土博物館の原（富岡）文書目録（永禄3〜4年前後の書状、下総・房総情勢）に手がかりがあり、研究でも同目録が保存された。注記: 1560年5月の直接交戦・服属状況は U のままとする下書きの区別は妥当。 里見の勢力 ID は全国版にないため台帳に残す。",
+      "world_paths": []
+    },
+    {
+      "id": "hojo-satake",
+      "kind": "relation",
+      "claim_id": "H-D05",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "北関東の競合候補",
+      "source_ids": [
+        "W153-D01",
+        "W153-D02"
+      ],
+      "verdict": "held",
+      "note": "下書きの U は妥当。幕注文・上杉家文書での佐竹の位置づけは照合待ちであり、当月の直接交戦・同盟状態は未確定。",
+      "world_paths": []
+    },
+    {
+      "id": "hojo-koga-kubo",
+      "kind": "relation",
+      "claim_id": "H-D06",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "政局への関与・公方との関係",
+      "source_ids": [
+        "W153-D01",
+        "W153-D02"
+      ],
+      "verdict": "held",
+      "note": "下書きの U は妥当。足利藤氏等の擁立・家督対立は別途確認が要り、公方領を北条直轄にしない扱いは正しい（H-R24 と連動）。",
+      "world_paths": []
+    },
+    {
+      "id": "hojo-ota-narita",
+      "kind": "relation",
+      "claim_id": "H-D07",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "在地勢力への影響・対立候補",
+      "source_ids": [
+        "W153-S37",
+        "W153-D01"
+      ],
+      "verdict": "held",
+      "note": "下書きの U は妥当。1560年5月の所属は個別文書での確認が要る。太田康資と資正を別人として区別する扱いは正しい。",
+      "world_paths": []
+    },
+    {
+      "id": "hojo-kokushu",
+      "kind": "relation",
+      "claim_id": "H-D08",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "国衆・家名継承・自治",
+      "source_ids": [
+        "W153-S06",
+        "W153-S08",
+        "W153-S33",
+        "W153-S36"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "大石家との関係は H-G16 に連動し注記つき採用。藤田家（氏邦の承継時点）・上田氏（服属関係）は保留。内藤氏は H-P24 の注記つき採用に連動するが、自治度の数値・関係表現は設計判断（統合時の論点）。家名継承と本宗家の家督を区別する下書きの整理は妥当。",
+      "world_paths": [
+        "lineage.memberships:hojo-ujiteru/oishi-house/adoption",
+        "lineage.houses.oishi-house",
+        "persons.naito-tsunahide"
+      ]
+    },
+    {
+      "id": "uesugi-1560-etsuzan-war",
+      "kind": "schedule",
+      "claim_id": "H-D03",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "#78 裁定で1560-08に越山と同月の交戦へ移行。",
+      "source_ids": [
+        "W153-ISSUE-78",
+        "W153-D05"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "越山・撤収の既存予定を保持。小田原への作戦の置換は #87。",
+      "world_paths": [
+        "factions.uesugi.stub.schedule:uesugi-1560-etsuzan-war"
+      ]
+    },
+    {
+      "id": "sagami",
+      "kind": "region",
+      "claim_id": "H-R01",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "領国親ノード。寺社・国衆・共有支配を一律直轄としない。",
+      "source_ids": [
+        "W153-P01",
+        "W153-S01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "領国の中核であることは公的解説で一貫する。注記: 寺社・国衆・共有支配を一律直轄としない下書きの留保込みでのみ採用できる。 小田原を相模の拠点とし、寺社・国衆の個別支配は台帳に残す。",
+      "world_paths": [
+        "regions.sagami.controller"
+      ]
+    },
+    {
+      "id": "odawara",
+      "kind": "castle",
+      "claim_id": "H-R02",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "実権者・当主の本拠。総構を1590年の規模で1560年に実装しない。",
+      "source_ids": [
+        "W153-S01",
+        "W153-R01"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "当主・実権者の本拠であることは博物館の人物解説（御本城様の記述）で支持される。1590年の総構規模を1560年に実装しない注記は妥当。",
+      "world_paths": [
+        "ui/src/data/geography.national.ts:sagami"
+      ]
+    },
+    {
+      "id": "kuno",
+      "kind": "locality",
+      "claim_id": "H-R03",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "幻庵の屋敷・寺領関係。城郭とは区別。",
+      "source_ids": [
+        "W153-S11",
+        "W153-S13"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "幻庵の屋敷・寺領関係として H-P06 に連動。城郭と区別する扱いは妥当。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "tamanawa",
+      "kind": "castle",
+      "claim_id": "H-R04",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "東相模拠点、玉縄系一門。綱成・康成の在任分担保留。",
+      "source_ids": [
+        "W153-S14",
+        "W153-S15"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "東相模の拠点・玉縄系一門の城である大枠は妥当。注記: 綱成・康成の在任分担は未確定のままとする。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "kamakura",
+      "kind": "locality",
+      "claim_id": "H-R05",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "寺社・門前町等の重層支配。",
+      "source_ids": [
+        "W153-S15",
+        "W153-S32"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "寺社・門前町等の重層支配とする表現は妥当。直轄一律化しない留保込み。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "miura",
+      "kind": "locality",
+      "claim_id": "H-R06",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "三浦半島方面、後の氏規任命を先取りしない。三崎城の在勤者保留。",
+      "source_ids": [
+        "W153-P01",
+        "W153-S10"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "三浦半島方面の支配域として妥当。後の氏規任命を先取りせず、三崎城の在勤者を保留とする扱いは正しい。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "tsukui",
+      "kind": "castle",
+      "claim_id": "H-R07",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "内藤氏支配圏、在地勢力としての自治。",
+      "source_ids": [
+        "W153-S33",
+        "W153-S34"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-P24 に連動。在地勢力としての自治を併記する扱いは妥当（自治度の表現は設計事項）。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "izu",
+      "kind": "region",
+      "claim_id": "H-R08",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "領国親ノード。郡・城と資源の二重計上不可。",
+      "source_ids": [
+        "W153-P01",
+        "W153-S31"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "領国の中核として妥当。郡・城と資源の二重計上を禁じる留保込み。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "nirayama",
+      "kind": "castle",
+      "claim_id": "H-R09",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "伊豆北部の拠点。氏規の城主就任は後年。",
+      "source_ids": [
+        "W153-R02",
+        "W153-S10"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "伊豆北部の拠点として妥当。氏規の城主就任を後年とする扱いは正しい。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "tagata-mishima",
+      "kind": "locality",
+      "claim_id": "H-R10",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "伊豆北部の支配・交通結節。郡全域直轄とは限らない。",
+      "source_ids": [
+        "W153-P01",
+        "W153-S29"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "支配・交通の結節として妥当。郡全域直轄とは限らない留保込み。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "izu-shimizu",
+      "kind": "locality",
+      "claim_id": "H-R11",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "役帳の伊豆衆、清水康英の領域候補。加納・河津の個別給地は照合待ち。",
+      "source_ids": [
+        "W153-P01",
+        "W153-S29",
+        "W153-S30"
+      ],
+      "verdict": "held",
+      "note": "H-P18 の保留に連動。加納・河津の個別給地は照合待ちであり、領域としての確定は時期尚早。",
+      "world_paths": []
+    },
+    {
+      "id": "kozukue",
+      "kind": "castle",
+      "claim_id": "H-R12",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "当時の武蔵。三郎・氏堯・氏信の城主交代月は未確定。",
+      "source_ids": [
+        "W153-S11",
+        "W153-S13"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "北条の城である大枠は妥当。注記: 三郎・氏堯・氏信の城主交代月は未確定のままとする。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "edo",
+      "kind": "castle",
+      "claim_id": "H-R13",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "江戸衆、遠山・太田・富永。江戸期の市街範囲を投影しない。",
+      "source_ids": [
+        "W153-S24"
+      ],
+      "verdict": "adopted",
+      "note": "江戸衆の存在と顔ぶれは役帳に基づく港区史（ADEAC）の公的テキストで確認できる（adeac-minato-yakucho-edo.md:3）。江戸期の市街範囲を投影しない注記も妥当。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "kawagoe",
+      "kind": "castle",
+      "claim_id": "H-R14",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "武蔵の拠点、1546戦後の北条支配。政繁の初期城代は未確定。",
+      "source_ids": [
+        "W153-R03",
+        "W153-S23"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1546年戦後の北条支配は川越市の沿革（R03）が手がかり。注記: 政繁の初期城代は未確定（H-P14 の保留に連動）であり、城の支配と城代の在職は分けて扱うこと。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "yui",
+      "kind": "locality",
+      "claim_id": "H-R15",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "武蔵西部国衆、氏照の大石家承継。勝沼・滝山の在城月は未確定。",
+      "source_ids": [
+        "W153-S06",
+        "W153-R04"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "H-G16 に連動。勝沼・滝山の在城月を未確定とする留保込み。 全国版の地域粒度では個別の支配・資源ノードを作らず、出典に記録する。",
+      "world_paths": []
+    },
+    {
+      "id": "ashigara",
+      "kind": "castle",
+      "claim_id": "H-R16",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1555朱印状の造作・修築解釈と1560稼働の確認待ち。",
+      "source_ids": [
+        "W153-R05"
+      ],
+      "verdict": "held",
+      "note": "1555年朱印状の造作・修築の解釈と1560年の稼働確認が割れている。妥当。",
+      "world_paths": []
+    },
+    {
+      "id": "matsuyama",
+      "kind": "castle",
+      "claim_id": "H-R17",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "上田氏、太田氏、北条の争奪。1560年5月の支配未確定。",
+      "source_ids": [
+        "W153-S36",
+        "W153-S37"
+      ],
+      "verdict": "held",
+      "note": "上田・太田・北条の争奪の最中で、1560年5月の支配は未確定（H-P26 の保留に連動）。妥当。",
+      "world_paths": []
+    },
+    {
+      "id": "yamanaka",
+      "kind": "castle",
+      "claim_id": "H-R18",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "築城時期に幅。1569史料と1560時点の稼働を区別。",
+      "source_ids": [
+        "W153-R06"
+      ],
+      "verdict": "held",
+      "note": "築城時期に幅があり、1569年史料と1560年時点の稼働を区別する判断は正しい。妥当。",
+      "world_paths": []
+    },
+    {
+      "id": "takiyama",
+      "kind": "castle",
+      "claim_id": "H-R19",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "大石・氏照の城主、1567頃までの入城とする記載。1560年5月の在城未確定。",
+      "source_ids": [
+        "W153-S06",
+        "W153-S07"
+      ],
+      "verdict": "held",
+      "note": "氏照の入城は1567年頃までとする記載があり、1560年5月の在城は未確定。妥当。",
+      "world_paths": []
+    },
+    {
+      "id": "hachigata",
+      "kind": "castle",
+      "claim_id": "H-R20",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "藤田家・氏邦支配の開始月未確定。将来の北条拠点を先取りしない。",
+      "source_ids": [
+        "W153-S08",
+        "W153-S09"
+      ],
+      "verdict": "held",
+      "note": "藤田家・氏邦の支配開始月が未確定で、将来の北条拠点を先取りしない判断は正しい（H-P04 の保留に連動）。妥当。",
+      "world_paths": []
+    },
+    {
+      "id": "tenjinyama",
+      "kind": "castle",
+      "claim_id": "H-R21",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "藤田氏・氏邦の拠点、1560在任・所属は要照合。",
+      "source_ids": [
+        "W153-S08",
+        "W153-S09"
+      ],
+      "verdict": "held",
+      "note": "藤田家・氏邦の支配開始月が未確定で、将来の北条拠点を先取りしない判断は正しい（H-P04 の保留に連動）。妥当。",
+      "world_paths": []
+    },
+    {
+      "id": "iwatsuki",
+      "kind": "castle",
+      "claim_id": "H-R22",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "太田資正。北条従属・対立の時点を精査、初期北条に入れない。",
+      "source_ids": [
+        "W153-S16",
+        "W153-S37"
+      ],
+      "verdict": "held",
+      "note": "太田資正の城であり、北条従属・対立の時点が未精査。初期の北条側に入れない判断は正しい。妥当。",
+      "world_paths": []
+    },
+    {
+      "id": "tatebayashi",
+      "kind": "castle",
+      "claim_id": "H-R23",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560年の救援文書は時点確定前に初期支配にしない。",
+      "source_ids": [
+        "W153-D03"
+      ],
+      "verdict": "held",
+      "note": "1560年の救援文書（D03、東博 ColBase の氏康書状）は年次比定の確定前に初期支配の根拠にしない判断は妥当。救援の事実と支配は別の主張である。",
+      "world_paths": []
+    },
+    {
+      "id": "koga",
+      "kind": "castle",
+      "claim_id": "H-R24",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "古河公方、影響圏と直轄を分離。関宿も同様。",
+      "source_ids": [
+        "W153-D01",
+        "W153-D02"
+      ],
+      "verdict": "held",
+      "note": "公方の影響圏と北条直轄を分離する判断は正しい（H-D06 に連動）。妥当。",
+      "world_paths": []
+    },
+    {
+      "id": "konodai",
+      "kind": "castle",
+      "claim_id": "H-R25",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1564戦後の影響を1560に先取りしない。",
+      "source_ids": [
+        "W153-S25"
+      ],
+      "verdict": "held",
+      "note": "1564年戦後の影響を1560年に先取りしない判断は正しい。妥当。",
+      "world_paths": []
+    },
+    {
+      "id": "shimoda",
+      "kind": "castle",
+      "claim_id": "H-R26",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1588年以降。1560初期城から除外。",
+      "source_ids": [
+        "W153-S30"
+      ],
+      "verdict": "held",
+      "note": "1588年の築城のため除外は妥当（正しい除外）。",
+      "world_paths": []
+    },
+    {
+      "id": "hachioji",
+      "kind": "castle",
+      "claim_id": "H-R27",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "後年の氏照本拠。1560初期城から除外。",
+      "source_ids": [
+        "W153-S06",
+        "W153-S07"
+      ],
+      "verdict": "held",
+      "note": "後年の氏照本拠のため除外は妥当（正しい除外）。",
+      "world_paths": []
+    },
+    {
+      "id": "kozuke",
+      "kind": "region",
+      "claim_id": "H-M01",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "全国版の既存地域モデル",
+      "source_ids": [
+        "W153-ISSUE-78"
+      ],
+      "verdict": "not_applicable",
+      "note": "北条支配は暫定モデル。#78 の長野・沼田・由良の局地保持者と地域分割は関東統合で扱う。",
+      "world_paths": [
+        "regions.kozuke"
+      ]
+    },
+    {
+      "id": "sagami",
+      "kind": "region",
+      "claim_id": "H-M02",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "全国版の既存地域モデル",
+      "source_ids": [],
+      "verdict": "not_applicable",
+      "note": "小田原を相模の拠点として表示。人口・石高・兵・兵糧は既存の共通モデル値。",
+      "world_paths": [
+        "regions.sagami"
+      ]
     }
   ]
 }
