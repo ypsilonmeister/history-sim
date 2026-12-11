@@ -1,0 +1,2917 @@
+{
+  "meta": {
+    "issue": 86,
+    "unit": "W-160",
+    "quantities": {},
+    "inputs": "W-160・W-171・W-172・VERDICTS（リポジトリ外の調査入力）",
+    "counts": {
+      "by_verdict": {
+        "held": 39,
+        "adopted_with_note": 34,
+        "adopted": 22,
+        "downgraded": 1
+      },
+      "by_kind": {
+        "claim": {
+          "adopted": 16,
+          "held": 7,
+          "adopted_with_note": 20
+        },
+        "person": {
+          "held": 16,
+          "adopted_with_note": 6
+        },
+        "region": {
+          "adopted_with_note": 8,
+          "adopted": 5,
+          "held": 16,
+          "downgraded": 1
+        },
+        "structure": {
+          "adopted": 1
+        }
+      },
+      "W171": {
+        "adopted": 3,
+        "adopted_with_note": 5,
+        "held": 4
+      }
+    },
+    "decisions": {
+      "date": "2026-12-11",
+      "by": "ゆうや",
+      "notes": [
+        "裁定1。1559年4月離縁説と『江濃記』の1560年継承時説の両説がある。初期婚姻は置かない。",
+        "裁定2。博物館目録9（B3）の根拠に未到達のため初期収録から外す。照合後に再検討。",
+        "A8 は元亀3年（1572年）5月17日付の下坂四郎三郎正治宛書状。裁定3で訂正。初期在勤は未確認。",
+        "1534年説は裁定4により世界に置かない。",
+        "1522年説は裁定4により世界に置かない。"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "A1",
+      "title": "長浜城歴史博物館編『戦国大名浅井氏と北近江』2008、ISBN 9784883253739、古文書・画像賛釈文",
+      "url": "https://www.hanmoto.com/bd/isbn/9784883253739",
+      "note": "書誌確認。個別家臣の掲載・本文未照合。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "A2",
+      "title": "Historist 浅井長政",
+      "url": "https://www.historist.jp/word_j_a/entry/048872/",
+      "note": "1560年家督、1567頃婚姻、1573滅亡。月は未確認。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "A3",
+      "title": "長浜城歴史博物館 井戸村文書",
+      "url": "https://nagahama-rekihaku.jp/digital-museum/10",
+      "note": "久政の所領宛行状、宛先名と発給年を原画像で確認する。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "A4",
+      "title": "長浜市 一言主17 浅井家の450年",
+      "url": "https://www.city.nagahama.lg.jp/0000013701.html",
+      "note": "信長との関係・名乗り・婚姻、後年の共闘。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "A5",
+      "title": "長浜城歴史博物館『戦国大名浅井氏と小谷城』刊行物案内",
+      "url": "https://nagahama-rekihaku.jp/publication/407",
+      "note": "城郭と家臣調査の入口。個々の掲載未確認。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "A6",
+      "title": "浅井長政書状 阿閉甲斐守宛（長浜城歴史博物館、デジタルミュージアム51）",
+      "url": "https://nagahama-rekihaku.jp/digital-museum/51",
+      "note": "1571年原本、姉川関連、宛先の生没年不詳。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "A7",
+      "title": "長浜城歴史博物館 デジタルミュージアム 古文書一覧",
+      "url": "https://nagahama-rekihaku.jp/digital-museum?lang=ja&page=3&perPage=20&type_view=slide",
+      "note": "資料名・宛名から諸氏文書を追う入口。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "A8",
+      "title": "浅井長政書状 下坂四郎三郎宛（長浜城歴史博物館所蔵の公開紹介）",
+      "url": "https://www.fujifilm-fbfukui.com/ja/demo/nagahama-dx/03.html",
+      "note": "元亀3年（1572年）5月17日、下坂四郎三郎正治宛の感状・所領宛行状。W-171 の指摘と裁定3により訂正。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "A9",
+      "title": "滋賀県立図書館レファレンス「浅井長政の妻 お市の方」",
+      "url": "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000186883&page=ref_view",
+      "note": "A1 p.8,29,123–143、大日本史料等。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "A10",
+      "title": "太田浩司「お市の前半生」",
+      "url": "https://old.sunrise-pub.co.jp/%E3%81%8A%E5%B8%82%E3%81%A8%E4%B8%89%E5%A7%89%E5%A6%B9%E3%81%AE%E7%94%9F%E6%B6%AF%EF%BC%88%EF%BC%93%EF%BC%89%E3%80%80%E3%81%8A%E5%B8%82%E3%81%AE%E5%89%8D%E5%8D%8A%E7%94%9F/",
+      "note": "1567–68婚姻通説を条件として扱う。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "A11",
+      "title": "彦根観光協会 野良田表の戦い",
+      "url": "https://www.hikoneshi.com/sightseeing/article/noradaomote-no-tatakai",
+      "note": "肥田城と野良田。合戦の月・出典原典未照合。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "A12",
+      "title": "長浜城歴史博物館 垣見家文書",
+      "url": "https://nagahama-rekihaku.jp/digital-museum/17",
+      "note": "1573年8月の長政書状、離反・所領再配分。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "A13",
+      "title": "長浜城歴史博物館 長浜城の歴史",
+      "url": "https://nagahama-rekihaku.jp/highlight/nagahama-castle",
+      "note": "小谷陥落後の長浜築城、竹生島文書。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "A14",
+      "title": "長浜城歴史博物館 企画展「秀吉と秀長、天下への道のり」",
+      "url": "https://nagahama-rekihaku.jp/exhibit/599",
+      "note": "古橋村高橋家文書1573年8月11日。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "B1",
+      "title": "福井県立一乗谷朝倉氏遺跡博物館 朝倉氏の歴史",
+      "url": "https://asakura-museum.pref.fukui.lg.jp/site/history",
+      "note": "一門・郡司・年寄衆・奉行人、貞景と美濃斎藤の縁組。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "B2",
+      "title": "石川県立図書館 SHOSHO 朝倉義景",
+      "url": "https://www.library.pref.ishikawa.lg.jp/shosho/furucolle/list/prsn00248",
+      "note": "生没年1533–1573、孝景の子。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "B3",
+      "title": "朝倉義景知行宛行状 1557年10月5日、博物館目録9",
+      "url": "https://asakura-museum.pref.fukui.lg.jp/database_list/047_historicaldata/detail.php?id=9",
+      "note": "六条保、鳥居与一左衛門尉、図録『古文書が語る朝倉氏の歴史』。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "B4",
+      "title": "福井県史 通史編2 中世 朝倉氏の滅亡",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-04-05-02.htm",
+      "note": "小川文書・信長公記巻六・越州軍記・朝倉始末記への入口。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "B5",
+      "title": "福井県史 通史編3 近世一 越前支配",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T3/T3-0a1a2-02-01-01-03.htm",
+      "note": "小嶋吉右衛門家文書（資7）、野村家文書（資2）。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "B6",
+      "title": "福井県史 通史編2 中世 朝倉氏奉行人",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-02-03-02.htm",
+      "note": "大連三郎左衛門家文書、鳥居景近・高橋景業連署。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "B7",
+      "title": "福井県史 通史編2 中世 敦賀郡司",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-02-03-04.htm",
+      "note": "景紀→嫡男→景恒、1564/1570の交替。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "B8",
+      "title": "福井県史 通史編2 中世 朝倉氏四大文化圏",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-6-01-04-01-06.htm",
+      "note": "一乗谷、大野、府中、敦賀、景紀。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "B9",
+      "title": "朝倉義景感状 博物館歴史資料目録10",
+      "url": "https://asakura-museum.pref.fukui.lg.jp/database_list/047_historicaldata/detail.php?id=10",
+      "note": "大安寺又四郎宛。宛名・書札礼の比較用。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "B10",
+      "title": "福井県文書館 松平文庫テーマ展41",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/08/2022exhb/202210m/20221028m.html",
+      "note": "坪川家文書 A0141-00142、朝倉家法と城郭資料。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "C1",
+      "title": "日本大百科全書ほか 六角義賢（コトバンク）",
+      "url": "https://kotobank.jp/word/%E5%85%AD%E8%A7%92%E7%BE%A9%E8%B3%A2-153006",
+      "note": "生没・義弼への家督譲渡と実権・観音寺騒動。",
+      "evidence_type": "compiled",
+      "access": "viewed"
+    },
+    {
+      "id": "C2",
+      "title": "日本大百科全書 六角氏",
+      "url": "https://kotobank.jp/word/%E5%85%AD%E8%A7%92%E6%B0%8F-152997",
+      "note": "義賢・義弼父子、1563/1567/1568の推移。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "C3",
+      "title": "日本人名大辞典 六角義治",
+      "url": "https://kotobank.jp/word/%E5%85%AD%E8%A7%92%E7%BE%A9%E6%B2%BB-1121293",
+      "note": "生没年1545–1612、式目伝本の相違。",
+      "evidence_type": "compiled",
+      "access": "viewed"
+    },
+    {
+      "id": "C4",
+      "title": "三井文庫所蔵の戦国大名佐々木六角氏文書",
+      "url": "https://mitsui-bunko.or.jp/archives/recommend123/",
+      "note": "弘治期と推定される義賢文書、進藤新介、葛川明王院。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "C5",
+      "title": "日野町 中野城跡（日野城）",
+      "url": "https://www.town.shiga-hino.lg.jp/0000004850.html",
+      "note": "蒲生定秀・賢秀の本拠。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "C6",
+      "title": "日野町 蒲生氏郷",
+      "url": "https://www.town.shiga-hino.lg.jp/0000003695.html",
+      "note": "1556出生伝承、賢秀との父子関係。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "C7",
+      "title": "滋賀県立図書館レファレンス 観音寺騒動",
+      "url": "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000143839&page=ref_view",
+      "note": "1563年10月、関連文献一覧。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "C8",
+      "title": "滋賀県立図書館レファレンス 六角氏式目",
+      "url": "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000092721&page=ref_view",
+      "note": "1567年4月、今岡典和『六角氏式目の歴史的位置』、日本思想大系21。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "C9",
+      "title": "滋賀県 史跡観音寺城跡の調査と整備",
+      "url": "https://www.pref.shiga.lg.jp/sd00/2592.html",
+      "note": "居城、国衆との関係、1568退去。年号表記に矛盾があるため終末年は別照合。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "C10",
+      "title": "伊賀市デジタルアーカイブ 六角承禎書状写",
+      "url": "https://adeac.jp/iga-city/catalog/mp001490-100030",
+      "note": "『三重県史』資料編近世1 115–116頁、『伊賀史叢考』252–254頁。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "C11",
+      "title": "六角義治知行宛行状写 NDL書誌 R100000094-I189545",
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000094-I189545",
+      "note": "『三重県史』資料編近世1 116–117頁、退去後の権利主張。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "D1",
+      "title": "国立公文書館 朽木家古文書",
+      "url": "https://www.digital.archives.go.jp/pickup/71/80",
+      "note": "永禄11年12月12日浅井久政・長政起請文（朽木弥五郎宛）。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "D2",
+      "title": "『朽木家文書』 CiNii NCID BA82625092",
+      "url": "https://ci.nii.ac.jp/ncid/BA82625092",
+      "note": "全文翻刻の書誌。1560条の個別照合は未実施。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "D3",
+      "title": "文化遺産オンライン 朽木家古文書",
+      "url": "https://online.bunka.go.jp/db/heritages/detail/186662",
+      "note": "近江守護佐々木氏書状等、旧守護家と地頭領主の関係。京極高吉本人の証拠ではない。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "E1",
+      "title": "福井県史 通史編2 中世 若狭武田氏",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-04-02-01.htm",
+      "note": "白井家文書48・49、言継卿記、資2国会図書館古簡1号。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "E2",
+      "title": "日本人名大辞典 武田義統",
+      "url": "https://kotobank.jp/word/%E6%AD%A6%E7%94%B0%E7%BE%A9%E7%B5%B1-1088699",
+      "note": "1526–1567、1558家督。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "E3",
+      "title": "福井県史 年表1561–1580",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/nenpyo/rekishi/chrn24.html",
+      "note": "1561信豊・西福寺62、1564義統・芝田孫左衛門6。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "E4",
+      "title": "福井県史 通史編2 中世 若狭武田氏家臣団",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-03-02-01.htm",
+      "note": "白井家文書48・49、織田信長文書の研究222号。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "E5",
+      "title": "福井県史 通史編2 中世 粟屋氏",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-03-02-03.htm",
+      "note": "粟屋元隆と勝久の関係は不明、明通寺文書104号・上野山九十九家文書2号。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "E6",
+      "title": "福井県美浜町 町史跡国吉城址",
+      "url": "https://www.town.fukui-mihama.lg.jp/soshiki/30/493.html",
+      "note": "1556築城伝承、発掘調査入口。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "E7",
+      "title": "福井県美浜町 美浜町の主な文化財",
+      "url": "https://www.town.fukui-mihama.lg.jp/soshiki/29/461.html",
+      "note": "永禄6年以降の朝倉攻撃。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "E8",
+      "title": "小浜市 後瀬山城跡",
+      "url": "https://www1.city.obama.fukui.jp/kanko-bunka/jisha-shiseki/75.html",
+      "note": "1522築城、近世小浜城と区別。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "E9",
+      "title": "福井県史 通史編3 若狭衆",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T3/T3-0a1a2-02-02-03-01.htm",
+      "note": "仏国寺所蔵武田氏系図、信長公記。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "R1",
+      "title": "日本城郭協会 日本100名城・続日本100名城",
+      "url": "https://jokaku.jp/business/castles-search/",
+      "note": "小谷城・鎌刃城、彦根城は近世築城。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "R2",
+      "title": "滋賀県観光情報 小谷城跡",
+      "url": "https://www.biwako-visitors.jp/spot/detail/898/?active=spot",
+      "note": "浅井三代の居城、郭構造。",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "A15",
+      "title": "日本大百科全書ほか 浅井長政",
+      "url": "https://kotobank.jp/word/%E6%B5%85%E4%BA%95%E9%95%B7%E6%94%BF-24965",
+      "note": "人物・生没年の事典入口。",
+      "evidence_type": "compiled",
+      "access": "viewed"
+    },
+    {
+      "id": "W171-ASAKURA-TIMELINE",
+      "title": "朝倉氏略年表",
+      "publisher": "福井県立一乗谷朝倉氏遺跡博物館",
+      "url": "https://asakura-museum.pref.fukui.lg.jp/files/uploads/history_timeline_1.pdf",
+      "note": "天文2年9月24日の義景誕生、天文17年3月22日の孝景没。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "W172-TSURUGA-GUNJI",
+      "title": "朝倉氏による敦賀郡支配の変遷（上）",
+      "publisher": "福井県立図書館",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/tosyo/file/614716.pdf",
+      "note": "第三章第三節。景紀から孫を経て景恒に至る郡司継承。",
+      "evidence_type": "official_secondary",
+      "access": "viewed"
+    },
+    {
+      "id": "W172-S01",
+      "title": "小谷城の戦い",
+      "publisher": "ja.wikipedia.org",
+      "url": "https://ja.wikipedia.org/wiki/%E5%B0%8F%E8%B0%B7%E5%9F%8E%E3%81%AE%E6%88%A6%E3%81%84",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S02",
+      "title": "www.sunrise-pub.co.jp",
+      "publisher": "www.sunrise-pub.co.jp",
+      "url": "https://www.sunrise-pub.co.jp/about/duet/backnumber/komazarae/5523/",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S03",
+      "title": "16",
+      "publisher": "nagahama-rekihaku.jp",
+      "url": "https://nagahama-rekihaku.jp/digital-museum/16",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S04",
+      "title": "越前一向一揆",
+      "publisher": "ja.wikipedia.org",
+      "url": "https://ja.wikipedia.org/wiki/%E8%B6%8A%E5%89%8D%E4%B8%80%E5%90%91%E4%B8%80%E6%8F%86",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S05",
+      "title": "朝倉氏",
+      "publisher": "ja.wikipedia.org",
+      "url": "https://ja.wikipedia.org/wiki/%E6%9C%9D%E5%80%89%E6%B0%8F",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S06",
+      "title": "614584.pdf",
+      "publisher": "www.library-archives.pref.fukui.lg.jp",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/tosyo/file/614584.pdf",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S07",
+      "title": "12815",
+      "publisher": "rekishikaido.php.co.jp",
+      "url": "https://rekishikaido.php.co.jp/detail/12815",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S08",
+      "title": "蒲生賢秀",
+      "publisher": "ja.wikipedia.org",
+      "url": "https://ja.wikipedia.org/wiki/%E8%92%B2%E7%94%9F%E8%B3%A2%E7%A7%80",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S09",
+      "title": "386183",
+      "publisher": "diamond.jp",
+      "url": "https://diamond.jp/articles/-/386183?page=2",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S10",
+      "title": "浅井久政",
+      "publisher": "ja.wikipedia.org",
+      "url": "https://ja.wikipedia.org/wiki/%E6%B5%85%E4%BA%95%E4%B9%85%E6%94%BF",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S11",
+      "title": "615600.pdf",
+      "publisher": "www.library-archives.pref.fukui.lg.jp",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/bunsho/file/615600.pdf",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S12",
+      "title": "c6ece87358b4078c946eb85f83e32d6e.pdf",
+      "publisher": "static.chunichi.co.jp",
+      "url": "https://static.chunichi.co.jp/pdf/article/c6ece87358b4078c946eb85f83e32d6e.pdf",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S13",
+      "title": "逸見昌経",
+      "publisher": "ja.wikipedia.org",
+      "url": "https://ja.wikipedia.org/wiki/%E9%80%B8%E8%A6%8B%E6%98%8C%E7%B5%8C",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S14",
+      "title": "2545772",
+      "publisher": "www.digital.archives.go.jp",
+      "url": "https://www.digital.archives.go.jp/item/2545772",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S15",
+      "title": "939974",
+      "publisher": "toyokeizai.net",
+      "url": "https://toyokeizai.net/articles/-/939974?display=b",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S16",
+      "title": "index.php",
+      "publisher": "crd.ndl.go.jp",
+      "url": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000186883&page=ref_view",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S17",
+      "title": "index.php",
+      "publisher": "crd.ndl.go.jp",
+      "url": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000092721&page=ref_view",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S18",
+      "title": "T2-4-01-03-01-03.htm",
+      "publisher": "www.library-archives.pref.fukui.lg.jp",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-03-01-03.htm",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S19",
+      "title": "武田義統",
+      "publisher": "ja.wikipedia.org",
+      "url": "https://ja.wikipedia.org/wiki/%E6%AD%A6%E7%94%B0%E7%BE%A9%E7%B5%B1",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S20",
+      "title": "13.pdf",
+      "publisher": "www.city.maibara.lg.jp",
+      "url": "https://www.city.maibara.lg.jp/material/files/group/47/13.pdf",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S21",
+      "title": "2693.pdf",
+      "publisher": "www.town.fukui-mihama.lg.jp",
+      "url": "https://www.town.fukui-mihama.lg.jp/uploaded/attachment/2693.pdf",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S22",
+      "title": "六角義賢",
+      "publisher": "ja.wikipedia.org",
+      "url": "https://ja.wikipedia.org/wiki/%E5%85%AD%E8%A7%92%E7%BE%A9%E8%B3%A2",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S23",
+      "title": "detail.php",
+      "publisher": "www.fukui-rekimachi.jp",
+      "url": "https://www.fukui-rekimachi.jp/category/detail.php?post_id=30",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S24",
+      "title": "initial_state.json",
+      "publisher": "github.com",
+      "url": "https://github.com/ypsilonmeister/history-sim/blob/main/data/pilot/initial_state.json",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S25",
+      "title": "85_1_file.pdf",
+      "publisher": "www.fuku-e.com",
+      "url": "https://www.fuku-e.com/lsc/upfile/pamphlet/0000/0085/85_1_file.pdf",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S26",
+      "title": "Yamajiro-date.pdf",
+      "publisher": "www.city.shinshiro.lg.jp",
+      "url": "https://www.city.shinshiro.lg.jp/kanko/minzokugeino/YAMAJIRO-Summit-Date.files/Yamajiro-date.pdf",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W172-S27",
+      "title": "view",
+      "publisher": "drive.google.com",
+      "url": "https://drive.google.com/file/d/1n6W9TBpSxjRDCevAvRi-ZYj_n20dLDso/view",
+      "evidence_type": "unverified",
+      "access": "cited_only"
+    },
+    {
+      "id": "W171-WAKASA-RULE",
+      "title": "戦国末期若狭支配の動向",
+      "publisher": "福井県文書館",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/08/2019bulletin/matsuura.pdf#page=6",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "note": "信豊と義統の対立、隠居分、家臣団の動向。"
+    },
+    {
+      "id": "W171-AZAI-BIOGRAPHY",
+      "title": "浅井長政（国史大辞典・世界大百科事典）",
+      "publisher": "ジャパンナレッジ",
+      "url": "https://japanknowledge.com/introduction/keyword.html?i=1584",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "note": "久政の子、1545年生、1560年野良田合戦。"
+    }
+  ],
+  "records": [
+    {
+      "id": "azai-hisamasa",
+      "kind": "person",
+      "claim_id": "W160-azai-hisamasa",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "verdict": "adopted",
+      "note": "1560年の家督交替月は未確定。開始時の当主案、交替後も存命で家政関与。 案Aは久政当主。W-171は年内の交替を支持するが月は未確定。1526年説は Wikipedia 依拠。",
+      "review": "W-171",
+      "name": "浅井久政",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "1573",
+        "death_year": 1573
+      },
+      "alternatives": [
+        {
+          "head": "azai-nagamasa",
+          "de_facto_leader": "azai-hisamasa"
+        }
+      ]
+    },
+    {
+      "id": "azai-nagamasa",
+      "kind": "person",
+      "claim_id": "W160-azai-nagamasa",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "A1",
+        "A2",
+        "A4",
+        "A15",
+        "W171-AZAI-BIOGRAPHY"
+      ],
+      "verdict": "adopted",
+      "note": "当時名賢政の可能性。長政は検索用通称。交替の時点でheadへ変更する。 A15 の日本人名大辞典で1545年を確認。1560年の交替月は未確定。",
+      "review": "W-171",
+      "name": "浅井長政",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "1545",
+        "death_note": "1573",
+        "death_year": 1573
+      },
+      "month_assumed": true
+    },
+    {
+      "id": "azai-masamoto",
+      "kind": "person",
+      "claim_id": "W160-azai-masamoto",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A5",
+        "W172-S01"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。1573年小谷城自害時の弟としてWikipedia等に言及あり（Wikipedia根拠のため確度一段下げ）が、1560年時点の実在・在勤・政元/政之の異同は一次史料未照合。生年不明のためbirth_month不記載（§11-19）。",
+      "review": "W-172",
+      "name": "浅井政元",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "akao-kiyotsuna",
+      "kind": "person",
+      "claim_id": "W160-akao-kiyotsuna",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A5",
+        "W172-S01"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。海赤雨三将・1573年自害の記述はWikipedia・二次解説のみ（Wikipedia根拠のため確度一段下げ）。同時代文書での諱・1560年在勤未照合。生年不明。",
+      "review": "W-172",
+      "name": "赤尾清綱",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "kaiho-tsunachika",
+      "kind": "person",
+      "claim_id": "W160-kaiho-tsunachika",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A5"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。軍記の三将像を史実化しない方針は適切。A1・A5本文未照合のため保留。生年不明。",
+      "review": "W-172",
+      "name": "海北綱親",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "amenomori-kiyosada",
+      "kind": "person",
+      "claim_id": "W160-amenomori-kiyosada",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A5",
+        "W172-S01"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。弥兵衛の諱比定と1560年在勤が一次史料未照合（Wikipediaのみ＝一段下げ）。生年不明。",
+      "review": "W-172",
+      "name": "雨森清貞",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "isono-kazumasa",
+      "kind": "person",
+      "claim_id": "W160-isono-kazumasa",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A5",
+        "A7",
+        "W172-S02",
+        "W172-S01"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。1570年姉川（野村合戦）関連書状や佐和山城主としての後年活動は確認できるが、1560年5月時点の城主・支配範囲は未照合。生年不明。",
+      "review": "W-172",
+      "name": "磯野員昌",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "endo-naotsune",
+      "kind": "person",
+      "claim_id": "W160-endo-naotsune",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A5",
+        "A7"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。美濃遠藤盛数とID統合しない規律は適切。A1・A5・A7本文未照合のため1560年在勤は保留。生年不明。",
+      "review": "W-172",
+      "name": "遠藤直経",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "atsuchi-sadayuki",
+      "kind": "person",
+      "claim_id": "W160-atsuchi-sadayuki",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "A6",
+        "A1"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。長浜城歴史博物館51（1571年5月5日浅井長政書状）の解説でも宛先「阿閉甲斐守」は貞征（？-1582）の一族と見られるが詳細不明と明記。1560年在勤未確認。",
+      "review": "W-172",
+      "name": "阿閉貞征",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "shimotsuka-masaharu",
+      "kind": "person",
+      "claim_id": "W160-shimotsuka-masaharu",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "A8",
+        "W172-S03"
+      ],
+      "verdict": "held",
+      "note": "A8 は元亀3年（1572年）5月17日付の下坂四郎三郎正治宛書状。裁定3で訂正。初期在勤は未確認。",
+      "review": "W-172",
+      "name": "下坂四郎三郎正治",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "asakura-yoshikage",
+      "kind": "person",
+      "claim_id": "W160-asakura-yoshikage",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "B1",
+        "B2",
+        "B3",
+        "W171-ASAKURA-TIMELINE"
+      ],
+      "verdict": "adopted",
+      "note": "一乗谷の宗家当主。文化・外交と軍事能力は別モデル変数。 年表の天文2年9月24日条。孝景の子。",
+      "review": "W-171",
+      "name": "朝倉義景",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "1533",
+        "death_note": "1573",
+        "death_year": 1573
+      }
+    },
+    {
+      "id": "asakura-kageakira",
+      "kind": "person",
+      "claim_id": "W160-asakura-kageakira",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "B1",
+        "B4",
+        "B5"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "福井県史（B4）で大野郡司・1573年の行動および土橋信鏡への改称・1574年没の大枠を裏づけ。1560年時点の大野郡司任期は未照合のため注記つき採用。後年離反を初期忠誠に固定しない方針は妥当。生年不明。",
+      "review": "W-172",
+      "name": "朝倉景鏡",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "1574",
+        "death_year": 1574
+      }
+    },
+    {
+      "id": "asakura-kagetake",
+      "kind": "person",
+      "claim_id": "W160-asakura-kagetake",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "B4",
+        "B5",
+        "B6"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。福井県史（B4）に安居景健として1570–73年の活動が見えるが、1560年時点の職掌は未確認。生没年不明。",
+      "review": "W-172",
+      "name": "朝倉景健",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "asakura-kagenori",
+      "kind": "person",
+      "claim_id": "W160-asakura-kagenori",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "B7",
+        "B8",
+        "W172-TSURUGA-GUNJI"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "敦賀郡司を永禄初年頃嫡男へ譲ったと県史。初期は前郡司候補、在職を断定しない。 敦賀郡支配論文第三章。郡司の継承は確認できるが1560年の在職は断定しない。",
+      "review": "W-171",
+      "name": "朝倉景紀",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "asakura-kagetsune",
+      "kind": "person",
+      "claim_id": "W160-asakura-kagetsune",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "B7"
+      ],
+      "verdict": "held",
+      "note": "景紀の子。1564年兄の死後郡司となる。1560の城主にはしない。",
+      "review": "W-171",
+      "name": "朝倉景恒",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "maeba-yoshitsugu",
+      "kind": "person",
+      "claim_id": "W160-maeba-yoshitsugu",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "B4",
+        "B5",
+        "B6",
+        "W172-S04"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。福井県史（B4）で1573年信長寝返り・桂田長俊への改称を確認。1574年没はWikipedia等。1560年時点の職掌・諱は未照合のため保留。",
+      "review": "W-172",
+      "name": "前波吉継",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "1574",
+        "death_year": 1574
+      }
+    },
+    {
+      "id": "uozumi-kagekata",
+      "kind": "person",
+      "claim_id": "W160-uozumi-kagekata",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "B4",
+        "B5",
+        "B6",
+        "W172-S04"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。1574年謀殺はWikipedia（越前一向一揆）に記述あるが（一段下げ）、1560年時点の職掌・丹生郡支配未確認につき初期に郡司としない判断は妥当。",
+      "review": "W-172",
+      "name": "魚住景固",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "1574",
+        "death_year": 1574
+      }
+    },
+    {
+      "id": "yamazaki-yoshiie",
+      "kind": "person",
+      "claim_id": "W160-yamazaki-yoshiie",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "B1",
+        "B6",
+        "W172-S05"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。主要家臣団としての名はあるが（Wikipediaのみ＝一段下げ）、1560年在勤と個人比定・没年の一次史料照合が未了。",
+      "review": "W-172",
+      "name": "山崎吉家",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "torii-kagechika",
+      "kind": "person",
+      "claim_id": "W160-torii-kagechika",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "B6",
+        "B9",
+        "W172-S06"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。元亀4年（1573）推定書状に鳥居兵庫助が見えるが、1557年鳥居与一左衛門尉との同定および1560年在勤は未確認。",
+      "review": "W-172",
+      "name": "鳥居景近",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "takahashi-kagenari",
+      "kind": "person",
+      "claim_id": "W160-takahashi-kagenari",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "B6",
+        "W172-S06"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。後期奏者衆（高橋新介）として元亀4年推定文書に見えるが、1560年在勤・諱と読みは未照合。",
+      "review": "W-172",
+      "name": "高橋景業",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "rokkaku-yoshiharu",
+      "kind": "person",
+      "claim_id": "W160-rokkaku-yoshiharu",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "義弼。家督継承済み案。父と実権共有。 1545年説を採用。村井祐樹の1544年説を併記。義治が当主、義賢が実権者。",
+      "review": "W-171",
+      "name": "六角義治",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "1545",
+        "death_note": "1612",
+        "death_year": 1612
+      },
+      "month_assumed": true,
+      "alternatives": [
+        {
+          "birth_year": 1544,
+          "attribution": "村井祐樹"
+        }
+      ]
+    },
+    {
+      "id": "rokkaku-yoshikata",
+      "kind": "person",
+      "claim_id": "W160-rokkaku-yoshikata",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "C1",
+        "C2",
+        "C4"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "承禎。1558頃譲位説、隠居と政治軍事実権を分ける。 C1 の1521年を採用。Wikipedia 依拠を含むため確度は possible。義治が当主、義賢が実権者。",
+      "review": "W-171",
+      "name": "六角義賢",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "1521",
+        "death_note": "1598",
+        "death_year": 1598
+      },
+      "month_assumed": true
+    },
+    {
+      "id": "gamo-sadahide",
+      "kind": "person",
+      "claim_id": "W160-gamo-sadahide",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "C5",
+        "C6",
+        "W172-S07"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "日野の有力国衆・1563年観音寺騒動の調停役としての大枠は歴史街道（村井祐樹研究準拠）等で整合。ただしC5日野町公式ページ本文の直接閲覧が未了のため注記つき採用。生没年不明。",
+      "review": "W-172",
+      "name": "蒲生定秀",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "gamo-katahide",
+      "kind": "person",
+      "claim_id": "W160-gamo-katahide",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "C5",
+        "C6",
+        "W172-S08"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "定秀の子・1563年調停・1567年式目連署の大枠はあるが、本検証で直接参照できたのはWikipedia（1534–1584）中心のため確度を一段下げ（low）。§11-19により1534生年はWikipedia以外の出典確認まで世界birth_monthに置かない。日野当主移行を後年に保留した点は妥当。 1534年説は裁定4により世界に置かない。",
+      "review": "W-172",
+      "name": "蒲生賢秀",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "goto-katatoyo",
+      "kind": "person",
+      "claim_id": "W160-goto-katatoyo",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "C1",
+        "C7",
+        "W172-S07"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1563年10月観音寺騒動で六角義治に誅殺された重臣筆頭・後藤賢豊として整合。後藤但馬守との一次史料上の個人同定および生年未照合のため注記つき採用。",
+      "review": "W-172",
+      "name": "後藤賢豊",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "1563",
+        "death_year": 1563
+      }
+    },
+    {
+      "id": "shindo-katamori",
+      "kind": "person",
+      "claim_id": "W160-shindo-katamori",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "C4"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "三井文庫所蔵・弘治年間（1555–1558）前後推定の六角義賢書柬に「進藤新介」が見え、村井祐樹氏の解説で賢盛と推定されている。同定自体が推定である旨を注記して採用。生没年不明。",
+      "review": "W-172",
+      "name": "進藤賢盛",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "hirai-sadatake",
+      "kind": "person",
+      "claim_id": "W160-hirai-sadatake",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "C2",
+        "A1",
+        "W172-S09",
+        "W172-S10"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。六角重臣で浅井賢政（長政）の最初の妻の父とされるが、娘の実名・婚姻離縁の正確な年月と定武個人の1560年活動は一次史料未照合。",
+      "review": "W-172",
+      "name": "平井定武",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "kutsuki-mototsuna",
+      "kind": "person",
+      "claim_id": "W160-kutsuki-mototsuna",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "D1",
+        "D2"
+      ],
+      "verdict": "held",
+      "note": "1568浅井父子起請文の朽木弥五郎。1560年の当主・年齢を要確認。",
+      "review": "W-171",
+      "name": "朽木元綱",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "kyogoku-takayoshi",
+      "kind": "person",
+      "claim_id": "W160-kyogoku-takayoshi",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "D3",
+        "A1"
+      ],
+      "verdict": "held",
+      "note": "旧守護家の格式。現実の領地・支配力と別扱い。",
+      "review": "W-171",
+      "name": "京極高吉",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "wakasa-takeda-yoshimune",
+      "kind": "person",
+      "claim_id": "W160-wakasa-takeda-yoshimune",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "W171-WAKASA-RULE"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "甲斐武田と別勢力。1558頃家督継承、父との併存を検証。 1526年説は Wikipedia 依拠を含むため実行用には置かない。",
+      "review": "W-171",
+      "name": "武田義統",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "1526",
+        "death_note": "1567",
+        "death_year": 1567
+      }
+    },
+    {
+      "id": "wakasa-takeda-nobutoyo",
+      "kind": "person",
+      "claim_id": "W160-wakasa-takeda-nobutoyo",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "E1",
+        "E3",
+        "W171-WAKASA-RULE"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1561年の発給文書あり。前当主候補、統治権の分有を表現。 前当主。義統との統治権の分有は関係データとして固定しない。",
+      "review": "W-171",
+      "name": "武田信豊",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "wakasa-takeda-nobukata",
+      "kind": "person",
+      "claim_id": "W160-wakasa-takeda-nobukata",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "E1",
+        "E4",
+        "W172-S11"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H妥当。福井県文書館PDFで信豊袖判の信方直書への言及はあるが、1560年時点の在任・1567年反乱の詳細は未照合。生没年不明。",
+      "review": "W-172",
+      "name": "武田信方",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "awaya-katsuhisa",
+      "kind": "person",
+      "claim_id": "W160-awaya-katsuhisa",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "E5",
+        "E6",
+        "E7"
+      ],
+      "verdict": "held",
+      "note": "国吉城主伝承。勝長と勝久の同定・家系の異説があり別人の可能性を保留。",
+      "review": "W-171",
+      "name": "粟屋勝久",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "henmi-masatsune",
+      "kind": "person",
+      "claim_id": "W160-henmi-masatsune",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "E1",
+        "E4",
+        "W172-S12",
+        "W172-S13"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "高浜の有力国衆で1561年（永禄4年）に若狭武田氏に反旗を翻し砕導山城で敗れた大枠は一致。ただし1560年5月時点の離反状況・生没年（1522–1581説はWikipedia中心＝一段下げ）が未確定のため注記つき採用。生年は§11-19により未配置。 1522年説は裁定4により世界に置かない。",
+      "review": "W-172",
+      "name": "逸見昌経",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "OE-G01",
+      "kind": "genealogy",
+      "claim_id": "OE-G01",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "A2",
+        "A4",
+        "D1",
+        "W172-S14",
+        "W172-S15"
+      ],
+      "verdict": "adopted",
+      "note": "浅井久政・長政の父子関係は国立公文書館「浅井久政同長政連署起請文」等の一次史料目録・専門書紹介で確実。家督と独立して扱う設計も妥当。",
+      "review": "W-172",
+      "between": [
+        "azai-hisamasa",
+        "azai-nagamasa"
+      ]
+    },
+    {
+      "id": "OE-G02",
+      "kind": "genealogy",
+      "claim_id": "OE-G02",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A5",
+        "W172-S01"
+      ],
+      "verdict": "held",
+      "note": "下書きU妥当。azai-masamotoと同定未確認・兄弟関係断定禁止の方針を支持（Wikipedia根拠のみ＝一段下げ）。",
+      "review": "W-172",
+      "between": [
+        "azai-masamoto",
+        "azai-nagamasa"
+      ]
+    },
+    {
+      "id": "OE-G03",
+      "kind": "genealogy",
+      "claim_id": "OE-G03",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "A9",
+        "A10",
+        "A4",
+        "W172-S16"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "滋賀県立図書館レファレンス（国史大辞典2引用）により永禄10年（1567）末〜翌年初めの婚姻通説を確認。1560年時点では未成立とする扱いは妥当。",
+      "review": "W-172",
+      "between": [
+        "azai-nagamasa",
+        "oda-oichi"
+      ]
+    },
+    {
+      "id": "OE-G04",
+      "kind": "genealogy",
+      "claim_id": "OE-G04",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "A9",
+        "A4",
+        "W172-S16"
+      ],
+      "verdict": "adopted",
+      "note": "お市が織田信長の妹であることは公的レファレンス（国史大辞典2）で確認済み。ID重複禁止の注意も妥当。",
+      "review": "W-172",
+      "between": [
+        "oda-oichi",
+        "oda-nobunaga"
+      ]
+    },
+    {
+      "id": "OE-G05",
+      "kind": "genealogy",
+      "claim_id": "OE-G05",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "C1",
+        "C3",
+        "W172-S07",
+        "W172-S17"
+      ],
+      "verdict": "adopted",
+      "note": "六角義賢（承禎）と義治（義弼）の父子関係および当主／実権分離は六角氏式目レファレンス・村井祐樹研究準拠解説で裏づけ済み。",
+      "review": "W-172",
+      "between": [
+        "rokkaku-yoshikata",
+        "rokkaku-yoshiharu"
+      ]
+    },
+    {
+      "id": "OE-G06",
+      "kind": "genealogy",
+      "claim_id": "OE-G06",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "C5",
+        "C6",
+        "W172-S08"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "蒲生定秀→賢秀の父子関係の大枠は一致するが、C5・C6の日野町公式ページ本文未確認でWikipedia依拠のため確度一段下げ。継承年月未確認の注記は妥当。",
+      "review": "W-172",
+      "between": [
+        "gamo-sadahide",
+        "gamo-katahide"
+      ]
+    },
+    {
+      "id": "OE-G07",
+      "kind": "genealogy",
+      "claim_id": "OE-G07",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "C6",
+        "W172-S08"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "賢秀→氏郷（幼名鶴千代）の父子関係。C6日野町公式ページ本文未到達のため確度一段下げ。幼児（1556出生伝承）を活動人物に入れない判断は妥当。",
+      "review": "W-172",
+      "between": [
+        "gamo-katahide",
+        "gamo-ujisato"
+      ]
+    },
+    {
+      "id": "OE-G08",
+      "kind": "genealogy",
+      "claim_id": "OE-G08",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "B1",
+        "B4",
+        "W172-S05"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "朝倉義景と景鏡の一門・従兄弟関係。父母を架空IDで補わない方針は妥当。厳密な系譜一次史料未照合のため注記つき採用。",
+      "review": "W-172",
+      "between": [
+        "asakura-yoshikage",
+        "asakura-kageakira"
+      ]
+    },
+    {
+      "id": "OE-G09",
+      "kind": "genealogy",
+      "claim_id": "OE-G09",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "B7",
+        "W172-TSURUGA-GUNJI"
+      ],
+      "verdict": "adopted",
+      "note": "福井県立図書館PDF等で朝倉景紀と景恒の父子関係および1564年以降の敦賀郡司継承を裏づけ。兄を未登録のまま保留する扱いも妥当。 敦賀郡支配論文第三章第三節で景紀系の郡司継承を照合。",
+      "review": "W-172",
+      "between": [
+        "asakura-kagenori",
+        "asakura-kagetsune"
+      ]
+    },
+    {
+      "id": "OE-G10",
+      "kind": "genealogy",
+      "claim_id": "OE-G10",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "W172-S18",
+        "W172-S11",
+        "W171-WAKASA-RULE"
+      ],
+      "verdict": "adopted",
+      "note": "福井県史および福井県文書館PDFで若狭武田信豊・義統の父子関係と対立・前当主文書発給の並存を裏づけ。",
+      "review": "W-172",
+      "between": [
+        "wakasa-takeda-nobutoyo",
+        "wakasa-takeda-yoshimune"
+      ]
+    },
+    {
+      "id": "OE-G11",
+      "kind": "genealogy",
+      "claim_id": "OE-G11",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "E1",
+        "E4",
+        "W172-S19"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "義統と信方の兄弟関係はE1/E4本文未到達でWikipedia依拠のため確度一段下げ。1567年反乱をイベント候補に留める扱いは妥当。",
+      "review": "W-172",
+      "between": [
+        "wakasa-takeda-yoshimune",
+        "wakasa-takeda-nobukata"
+      ]
+    },
+    {
+      "id": "OE-G12",
+      "kind": "genealogy",
+      "claim_id": "OE-G12",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "E1",
+        "E9",
+        "W172-S06",
+        "W172-S19"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "義統→元明の父子・後継関係。1568年の越前連行は公的PDFで確認、1560年時点の出生・存在未確認につき初期ID未登録とする扱いは妥当。",
+      "review": "W-172",
+      "between": [
+        "wakasa-takeda-yoshimune",
+        "wakasa-takeda-motoaki"
+      ]
+    },
+    {
+      "id": "OE-G13",
+      "kind": "genealogy",
+      "claim_id": "OE-G13",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "C2",
+        "W172-S09",
+        "W172-S10"
+      ],
+      "verdict": "held",
+      "note": "裁定1。1559年4月離縁説と『江濃記』の1560年継承時説の両説がある。初期婚姻は置かない。",
+      "review": "W-172",
+      "between": [
+        "azai-nagamasa",
+        "hirai-daughter"
+      ]
+    },
+    {
+      "id": "OE-D01",
+      "kind": "relation",
+      "claim_id": "OE-D01",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "A2",
+        "A11",
+        "C2",
+        "W172-S15",
+        "W172-S09"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "浅井の六角従属から1560年対立・野良田合戦への推移は大枠裏づけあり。1560年5月時点の正確な対立段階が未確定のため初期関係未確定とする判断は妥当。 家督・関係の月が未確認のため初期関係は設定しない。subordinate による自立の表現は候補に留める。",
+      "review": "W-172",
+      "between": [
+        "azai",
+        "rokkaku"
+      ]
+    },
+    {
+      "id": "OE-D02",
+      "kind": "relation",
+      "claim_id": "OE-D02",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A4",
+        "B1",
+        "W172-S09"
+      ],
+      "verdict": "held",
+      "note": "下書きU妥当。1570年共闘は確実だが1560年5月時点の同盟条約・締結時点は一次史料未確認。",
+      "review": "W-172",
+      "between": [
+        "azai",
+        "asakura"
+      ]
+    },
+    {
+      "id": "OE-D03",
+      "kind": "relation",
+      "claim_id": "OE-D03",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "A4",
+        "A9",
+        "A10",
+        "W172-S16"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "浅井・織田同盟は1567–68年頃の将来事象であり1560年初期に入れない判断は妥当。",
+      "review": "W-172",
+      "between": [
+        "azai",
+        "oda"
+      ]
+    },
+    {
+      "id": "OE-D04",
+      "kind": "relation",
+      "claim_id": "OE-D04",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A5"
+      ],
+      "verdict": "held",
+      "note": "下書きU妥当。美濃斎藤との1560年時点の具体的な交戦・盟約は未確認。",
+      "review": "W-172",
+      "between": [
+        "azai",
+        "saito"
+      ]
+    },
+    {
+      "id": "OE-D05",
+      "kind": "relation",
+      "claim_id": "OE-D05",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "B1",
+        "B5"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "B1本文未取得のため確度一段下げ。貞景期の旧縁組を1560年軍事同盟に直結させない留保自体は妥当。",
+      "review": "W-172",
+      "between": [
+        "asakura",
+        "saito"
+      ]
+    },
+    {
+      "id": "OE-D06",
+      "kind": "relation",
+      "claim_id": "OE-D06",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "C9",
+        "C10",
+        "W172-S07"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "六角・織田の1568年敵対を1560年に先取りしない判断は妥当。",
+      "review": "W-172",
+      "between": [
+        "rokkaku",
+        "oda"
+      ]
+    },
+    {
+      "id": "OE-D07",
+      "kind": "relation",
+      "claim_id": "OE-D07",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "C2",
+        "A1",
+        "W172-S07"
+      ],
+      "verdict": "held",
+      "note": "下書きU妥当。1560年7月に義治が斎藤義龍娘との縁組を巡り義賢に叱責された件が知られるが、1560年5月時点の外交状態は未確定。",
+      "review": "W-172",
+      "between": [
+        "rokkaku",
+        "saito"
+      ]
+    },
+    {
+      "id": "OE-D08",
+      "kind": "relation",
+      "claim_id": "OE-D08",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "D1",
+        "W172-S14"
+      ],
+      "verdict": "adopted",
+      "note": "国立公文書館デジタルアーカイブ「浅井久政同長政連署起請文」（永禄11年12月12日）の所在・日付を完全確認。",
+      "review": "W-172",
+      "between": [
+        "azai",
+        "kutsuki"
+      ]
+    },
+    {
+      "id": "OE-D09",
+      "kind": "relation",
+      "claim_id": "OE-D09",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "D3",
+        "W172-S20"
+      ],
+      "verdict": "held",
+      "note": "下書きU妥当。京極氏（旧守護）の格式と浅井氏の実効支配の分離は米原市PDFと整合するが、1560年時点の従属方向は未確認。",
+      "review": "W-172",
+      "between": [
+        "azai",
+        "kyogoku"
+      ]
+    },
+    {
+      "id": "OE-D10",
+      "kind": "relation",
+      "claim_id": "OE-D10",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "E1",
+        "E5",
+        "E7",
+        "W172-S21",
+        "W172-S06"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1563年以降の国吉城攻撃・1568年武田元明移送は公的PDFで確認。1561年には朝倉が義統を援護しており、1560年初期に敵対固定しない判断は妥当。",
+      "review": "W-172",
+      "between": [
+        "asakura",
+        "wakasa-takeda"
+      ]
+    },
+    {
+      "id": "OE-D11",
+      "kind": "relation",
+      "claim_id": "OE-D11",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "E1",
+        "C2"
+      ],
+      "verdict": "held",
+      "note": "下書きU妥当。1558年頃の六角による若狭武田父子対立調停説は原典未照合。",
+      "review": "W-172",
+      "between": [
+        "rokkaku",
+        "wakasa-takeda"
+      ]
+    },
+    {
+      "id": "OE-D12",
+      "kind": "relation",
+      "claim_id": "OE-D12",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "C1",
+        "C2",
+        "W172-S22"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1558年の六角・三好対立と和議は確認できるがC1・C2本文未到達でWikipedia依拠のため確度一段下げ。W-159のmiyoshi勢力IDと整合。",
+      "review": "W-172",
+      "between": [
+        "rokkaku",
+        "miyoshi"
+      ]
+    },
+    {
+      "id": "OE-D13",
+      "kind": "relation",
+      "claim_id": "OE-D13",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "C1",
+        "W172-S22"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "W-159のashikaga-yoshiteruとID整合。1560年外交状態未確定とする扱い妥当（Wikipedia依拠のため確度一段下げ）。",
+      "review": "W-172",
+      "between": [
+        "rokkaku",
+        "ashikaga-yoshiteru"
+      ]
+    },
+    {
+      "id": "OE-D14",
+      "kind": "relation",
+      "claim_id": "OE-D14",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "E1",
+        "E3",
+        "W172-S19"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "義統正室が足利義晴娘（義輝・義昭姉妹）で1566年庇護へ至る点はW-159のashikaga-yoshiakiと整合。E1・E3本文未到達でWikipedia依拠のため一段下げ。",
+      "review": "W-172",
+      "between": [
+        "wakasa-takeda",
+        "ashikaga-yoshiaki"
+      ]
+    },
+    {
+      "id": "OE-D15",
+      "kind": "relation",
+      "claim_id": "OE-D15",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "E1",
+        "B1",
+        "W172-S23",
+        "W172-TSURUGA-GUNJI"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1566–67年以降の足利義秋（義昭）庇護は公的解説・図書館PDFで確認。1560年軍事同盟なしとする判断は妥当。",
+      "review": "W-172",
+      "between": [
+        "asakura",
+        "ashikaga-yoshiaki"
+      ]
+    },
+    {
+      "id": "OE-D16",
+      "kind": "relation",
+      "claim_id": "OE-D16",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W172-S24"
+      ],
+      "verdict": "adopted",
+      "note": "既存pilotのoda↔saito（war）を本バッチから変更しない規律は妥当。",
+      "review": "W-172",
+      "between": [
+        "oda",
+        "saito"
+      ]
+    },
+    {
+      "id": "OE-D17",
+      "kind": "relation",
+      "claim_id": "OE-D17",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "A6",
+        "A4",
+        "W172-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1570年姉川合戦での織田・徳川連合との敵対候補。既存松平ID使用・改姓時点別処理の方針は妥当。",
+      "review": "W-172",
+      "between": [
+        "azai",
+        "matsudaira"
+      ]
+    },
+    {
+      "id": "OE-E01",
+      "kind": "event",
+      "claim_id": "OE-E01",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W172-S15",
+        "W172-S10"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1560年浅井家督交替・野良田合戦（8月説）。交替月未確定につき初期分岐A/Bの検証対象とする設計は妥当。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E02",
+      "kind": "event",
+      "claim_id": "OE-E02",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W172-S07"
+      ],
+      "verdict": "adopted",
+      "note": "1563年（永禄6年）10月の観音寺騒動（後藤賢豊父子殺害・重臣離反・蒲生定秀ら調停）は複数出典で一致。死亡と支配低下を分離する設計も妥当。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E03",
+      "kind": "event",
+      "claim_id": "OE-E03",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W172-S21",
+        "W172-S06"
+      ],
+      "verdict": "adopted",
+      "note": "1563年（永禄6年）以降の朝倉による国吉城攻撃・若狭介入は美浜町PDF・福井県立図書館PDFで確認済み。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E04",
+      "kind": "event",
+      "claim_id": "OE-E04",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W172-TSURUGA-GUNJI"
+      ],
+      "verdict": "adopted",
+      "note": "1564年敦賀郡司交替（景紀→嫡男→景恒）は公的PDFで裏づけ済み。 敦賀郡支配論文第三章第三節で景紀系の郡司継承を照合。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E05",
+      "kind": "event",
+      "claim_id": "OE-E05",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W172-TSURUGA-GUNJI",
+        "W172-S23"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "足利義秋（義昭）の若狭・越前移動（1566–67年）。W-159のID利用および移動月の日記照合条件は妥当。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E06",
+      "kind": "event",
+      "claim_id": "OE-E06",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W172-S17"
+      ],
+      "verdict": "adopted",
+      "note": "1567年（永禄10年）4月制定の六角氏式目は滋賀県立図書館レファレンスで確認済み。家臣との合意制約として扱う点も史実に合致。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E07",
+      "kind": "event",
+      "claim_id": "OE-E07",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W172-S19",
+        "W171-WAKASA-RULE"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1567年義統没（永禄10年4月8日説はWikipedia中心＝一段下げ）および同年稲葉山陥落。元明の継承月確認を条件とする点は妥当。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E08",
+      "kind": "event",
+      "claim_id": "OE-E08",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W172-S16"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1567–68年頃の浅井・織田婚姻同盟。条約内容・朝倉攻撃禁止条件を未確認として固定しない方針は妥当。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E09",
+      "kind": "event",
+      "claim_id": "OE-E09",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W172-S07"
+      ],
+      "verdict": "adopted",
+      "note": "1568年信長上洛と六角の観音寺城退去。甲賀等での抵抗継続を踏まえ即座にexists=falseとしない設計は妥当。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E10",
+      "kind": "event",
+      "claim_id": "OE-E10",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W172-S14"
+      ],
+      "verdict": "adopted",
+      "note": "1568年（永禄11年）12月12日「浅井久政同長政連署起請文」（国立公文書館）で完全裏づけ。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E11",
+      "kind": "event",
+      "claim_id": "OE-E11",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W171-ASAKURA-TIMELINE",
+        "W172-S25"
+      ],
+      "verdict": "adopted",
+      "note": "元亀元年（1570）4月20日信長越前侵攻と浅井・織田破綻。共闘理由を単一原因に固定しない方針は妥当。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E12",
+      "kind": "event",
+      "claim_id": "OE-E12",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "A6",
+        "W172-S02"
+      ],
+      "verdict": "adopted",
+      "note": "元亀元年（1570）6月28日姉川合戦（浅井側呼称: 辰鼻表合戦／野村合戦）。兵数未入力の方針も妥当。",
+      "review": "W-172"
+    },
+    {
+      "id": "OE-E13",
+      "kind": "event",
+      "claim_id": "OE-E13",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W171-ASAKURA-TIMELINE",
+        "B4",
+        "W172-S26"
+      ],
+      "verdict": "adopted",
+      "note": "天正元年（1573）8月20日朝倉義景自尽、8月末〜9月1日小谷城落城・浅井宗家滅亡を確認。宗家滅亡と家臣個々の存続分離も妥当。",
+      "review": "W-172"
+    },
+    {
+      "id": "W160-ability-tags",
+      "kind": "structure",
+      "claim_id": "W160-ability-tags",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "probable",
+      "source_ids": [
+        "W172-S27"
+      ],
+      "verdict": "adopted",
+      "note": "全34名×6項目＝204能力値すべてにmodel（史料確度なし）を明示し、将来の離反（朝倉景鏡・逸見昌経等）や軍記の誇張（海赤雨三将）を初期忠誠・能力へ先取りしない規律を徹底しており、タグ付けとして妥当。",
+      "review": "W-172"
+    }
+  ],
+  "castles": [
+    {
+      "id": "omi-north",
+      "kind": "region",
+      "claim_id": "W160-omi-north",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "A1",
+        "A5",
+        "W172-S20"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "北近江（浅井支配域）。浅井・伊香・坂田のうち実効支配域のみとし全郡一律支配としない留保込みで妥当。",
+      "review": "W-172",
+      "name": "北近江（浅井支配域）",
+      "world_region": "omi_north",
+      "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "odani",
+      "kind": "castle",
+      "claim_id": "W160-odani",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "A5",
+        "R1",
+        "R2",
+        "W172-S20",
+        "W172-S26"
+      ],
+      "verdict": "adopted",
+      "note": "浅井宗家の本拠・小谷城。長浜城（1574年頃築城）と明確に区別する扱いも妥当。",
+      "review": "W-172",
+      "name": "小谷城",
+      "world_region": "omi_north",
+      "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "sawayama",
+      "kind": "castle",
+      "claim_id": "W160-sawayama",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A5"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。1560年時点の城主・六角/浅井境界が未確定。",
+      "review": "W-172",
+      "name": "佐和山城",
+      "world_region": null,
+      "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "yokoyama-omi",
+      "kind": "castle",
+      "claim_id": "W160-yokoyama-omi",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A5"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。1560年時点の初期保有未確認。",
+      "review": "W-172",
+      "name": "横山城",
+      "world_region": null,
+      "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "kamaha",
+      "kind": "castle",
+      "claim_id": "W160-kamaha",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "R1",
+        "A1"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。堀氏等地元領主との関係・1560年支配未確定。",
+      "review": "W-172",
+      "name": "鎌刃城",
+      "world_region": null,
+      "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "hida-omi",
+      "kind": "castle",
+      "claim_id": "W160-hida-omi",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A11"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。野良田合戦前後の支配変化が未確定。",
+      "review": "W-172",
+      "name": "肥田城",
+      "world_region": null,
+      "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "asatsuma-port",
+      "kind": "castle",
+      "claim_id": "W160-asatsuma-port",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A1",
+        "A7"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。琵琶湖水運の支配・徴税権主体が未照合。",
+      "review": "W-172",
+      "name": "朝妻湊",
+      "world_region": null,
+      "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "takebushima",
+      "kind": "castle",
+      "claim_id": "W160-takebushima",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A13"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。寺社独自権益を直轄化しない判断は適切。",
+      "review": "W-172",
+      "name": "竹生島",
+      "world_region": null,
+      "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "imahama",
+      "kind": "castle",
+      "claim_id": "W160-imahama",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "A13",
+        "W172-S26"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。1573年以前（1574年頃秀吉築城前）に長浜城を作らない判断は正しい除外。",
+      "review": "W-172",
+      "name": "今浜",
+      "world_region": null,
+      "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "ane-river",
+      "kind": "castle",
+      "claim_id": "W160-ane-river",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "A6",
+        "A1"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。戦場参照用であり恒常領域と二重計上しない方針は適切。",
+      "review": "W-172",
+      "name": "姉川流域",
+      "world_region": null,
+      "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "echizen",
+      "kind": "region",
+      "claim_id": "W160-echizen",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "B1",
+        "B8",
+        "W172-S23"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "越前（朝倉宗家勢力圏）。郡司・寺社・国衆の権益を含む集計親ノードとする留保込みで妥当。",
+      "review": "W-172",
+      "name": "越前（朝倉宗家勢力圏）",
+      "world_region": "echizen",
+      "controller_candidate": "asakura",
+      "quantities": {}
+    },
+    {
+      "id": "ichijodani",
+      "kind": "castle",
+      "claim_id": "W160-ichijodani",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "B1",
+        "B10",
+        "W172-S23",
+        "W171-ASAKURA-TIMELINE"
+      ],
+      "verdict": "adopted",
+      "note": "朝倉宗家の本拠・一乗谷（館・城下・山城）。国指定特別史跡等の公的解説で裏づけ済み。",
+      "review": "W-172",
+      "name": "一乗谷",
+      "world_region": "echizen",
+      "controller_candidate": "asakura",
+      "quantities": {}
+    },
+    {
+      "id": "ono-echizen",
+      "kind": "castle",
+      "claim_id": "W160-ono-echizen",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "B1",
+        "B5",
+        "B8",
+        "B4"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "大野郡（景鏡の支配域、直轄でない）。1560年時点の郡司任期は未照合のため注記つき採用。",
+      "review": "W-172",
+      "name": "大野郡",
+      "world_region": "echizen",
+      "controller_candidate": "asakura",
+      "quantities": {}
+    },
+    {
+      "id": "fuchu-echizen",
+      "kind": "castle",
+      "claim_id": "W160-fuchu-echizen",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "B8",
+        "B4"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "越前府中。地域拠点としての存在は福井県史で確認、1560年領主・境界は要照合のため注記つき採用。",
+      "review": "W-172",
+      "name": "府中",
+      "world_region": "echizen",
+      "controller_candidate": "asakura",
+      "quantities": {}
+    },
+    {
+      "id": "tsuruga",
+      "kind": "castle",
+      "claim_id": "W160-tsuruga",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "B7",
+        "B8",
+        "W172-TSURUGA-GUNJI"
+      ],
+      "verdict": "adopted",
+      "note": "敦賀郡（郡司支配）。朝倉景紀系による郡司支配と1570年以降の推移は公的PDFで裏づけ済み。 敦賀郡支配論文第三章第三節で景紀系の郡司継承を照合。",
+      "review": "W-172",
+      "name": "敦賀郡",
+      "world_region": "echizen",
+      "controller_candidate": "asakura",
+      "quantities": {}
+    },
+    {
+      "id": "kanegasaki",
+      "kind": "castle",
+      "claim_id": "W160-kanegasaki",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "B7",
+        "W172-S25"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。1570年4月の記述はあるが1560年時点の保有・城代未確認。",
+      "review": "W-172",
+      "name": "金ヶ崎城",
+      "world_region": null,
+      "controller_candidate": "asakura",
+      "quantities": {}
+    },
+    {
+      "id": "rokubo-ono",
+      "kind": "castle",
+      "claim_id": "W160-rokubo-ono",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "B1",
+        "B4"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。1573年義景最期の拠点（大野郡山田荘六坊賢松寺）であり1560年初期実装保留は適切。",
+      "review": "W-172",
+      "name": "大野六坊周辺",
+      "world_region": null,
+      "controller_candidate": "asakura",
+      "quantities": {}
+    },
+    {
+      "id": "rokujonomori",
+      "kind": "castle",
+      "claim_id": "W160-rokujonomori",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "B3"
+      ],
+      "verdict": "downgraded",
+      "note": "裁定2。博物館目録9（B3）の根拠に未到達のため初期収録から外す。照合後に再検討。",
+      "review": "W-172",
+      "name": "六条保",
+      "world_region": null,
+      "controller_candidate": "asakura",
+      "quantities": {}
+    },
+    {
+      "id": "omi-south",
+      "kind": "region",
+      "claim_id": "W160-omi-south",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "C2",
+        "C9",
+        "W172-S20",
+        "W172-S07"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "南近江（六角支配域）。守護と国衆自治を区別し均質直轄を否定する留保込みで妥当。",
+      "review": "W-172",
+      "name": "南近江（六角支配域）",
+      "world_region": "omi_south",
+      "controller_candidate": "rokkaku",
+      "quantities": {}
+    },
+    {
+      "id": "kannonji",
+      "kind": "castle",
+      "claim_id": "W160-kannonji",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "C9",
+        "W172-S07"
+      ],
+      "verdict": "adopted",
+      "note": "六角氏本拠・観音寺城。複数出典で裏づけ済み。",
+      "review": "W-172",
+      "name": "観音寺城",
+      "world_region": "omi_south",
+      "controller_candidate": "rokkaku",
+      "quantities": {}
+    },
+    {
+      "id": "hino-nakano",
+      "kind": "castle",
+      "claim_id": "W160-hino-nakano",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "C5",
+        "W172-S07",
+        "W172-S08"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "中野城（日野城）。蒲生氏の本拠でありrokkaku上位帰属の仮表現は妥当。C5日野町公式ページ未到達のため注記つき採用。",
+      "review": "W-172",
+      "name": "中野城（日野城）",
+      "world_region": "omi_south",
+      "controller_candidate": "rokkaku",
+      "quantities": {}
+    },
+    {
+      "id": "koka",
+      "kind": "castle",
+      "claim_id": "W160-koka",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "C9",
+        "C10",
+        "W172-S07"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。国衆・同名中の自治圏であり後年退去先を1560年初期直轄としない判断は適切。",
+      "review": "W-172",
+      "name": "甲賀",
+      "world_region": null,
+      "controller_candidate": "rokkaku",
+      "quantities": {}
+    },
+    {
+      "id": "katata",
+      "kind": "castle",
+      "claim_id": "W160-katata",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "C4",
+        "C9"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。湖上交通・自治・徴税権の内訳未照合。",
+      "review": "W-172",
+      "name": "堅田",
+      "world_region": null,
+      "controller_candidate": "rokkaku",
+      "quantities": {}
+    },
+    {
+      "id": "kutsuki-valley",
+      "kind": "castle",
+      "claim_id": "W160-kutsuki-valley",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。朽木荘地頭領主の根拠は国立公文書館にあるが、1560年家督不確定につき別勢力ごと保留とする判断は適切。",
+      "review": "W-172",
+      "name": "朽木谷",
+      "world_region": null,
+      "controller_candidate": "kutsuki",
+      "quantities": {}
+    },
+    {
+      "id": "wakasa",
+      "kind": "region",
+      "claim_id": "W160-wakasa",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "E1",
+        "E4",
+        "W172-S18",
+        "W172-S11"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "若狭（武田勢力圏）。守護名目と国衆自治を区別する留保込みで妥当。",
+      "review": "W-172",
+      "name": "若狭（武田勢力圏）",
+      "world_region": "wakasa",
+      "controller_candidate": "wakasa-takeda",
+      "quantities": {}
+    },
+    {
+      "id": "nocchiseyama",
+      "kind": "castle",
+      "claim_id": "W160-nocchiseyama",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "E8",
+        "W172-S26"
+      ],
+      "verdict": "adopted",
+      "note": "若狭武田氏居城・後瀬山城。近世小浜城（1601年以後）と明確に区別する判断も妥当。",
+      "review": "W-172",
+      "name": "後瀬山城",
+      "world_region": "wakasa",
+      "controller_candidate": "wakasa-takeda",
+      "quantities": {}
+    },
+    {
+      "id": "obama-port",
+      "kind": "castle",
+      "claim_id": "W160-obama-port",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "E1",
+        "E8"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。港湾・寺社・商人自治の内訳未照合。",
+      "review": "W-172",
+      "name": "小浜湊",
+      "world_region": null,
+      "controller_candidate": "wakasa-takeda",
+      "quantities": {}
+    },
+    {
+      "id": "kuniyoshi",
+      "kind": "castle",
+      "claim_id": "W160-kuniyoshi",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "E5",
+        "E6",
+        "E7",
+        "W172-S21"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。1556年築城伝承と1563年以降の防衛は美浜町PDFにあるが、1560年時点の粟屋自立・支配帰属を保留とする判断は適切。",
+      "review": "W-172",
+      "name": "国吉城",
+      "world_region": null,
+      "controller_candidate": "wakasa-takeda",
+      "quantities": {}
+    },
+    {
+      "id": "takahama-wakasa",
+      "kind": "castle",
+      "claim_id": "W160-takahama-wakasa",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "E1",
+        "E4",
+        "W172-S12",
+        "W172-S13"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "高浜（逸見氏勢力域、直轄でない）。1561年反乱時の拠点（砕導山城・後年の高浜城）との対応や1560年時点の帰属に留保があるため注記つき採用（Wikipedia補完のため一段下げ）。",
+      "review": "W-172",
+      "name": "高浜",
+      "world_region": "wakasa",
+      "controller_candidate": "wakasa-takeda",
+      "quantities": {}
+    },
+    {
+      "id": "mikata",
+      "kind": "castle",
+      "claim_id": "W160-mikata",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "E5",
+        "E7",
+        "W172-S11"
+      ],
+      "verdict": "held",
+      "note": "下書きU/H（初期除外）妥当。粟屋・熊谷等の権益が交錯し均質支配禁止とする判断は福井県文書館PDFとも整合。",
+      "review": "W-172",
+      "name": "三方郡",
+      "world_region": null,
+      "controller_candidate": "wakasa-takeda",
+      "quantities": {}
+    }
+  ]
+}

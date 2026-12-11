@@ -10,6 +10,7 @@ import patternBase from '@data/patterns/s0_patterns.json';
 import { monthIndex, type State } from '../engine/incident/index';
 import { buildRegistry, mergePatternData } from '../engine/naming/index';
 import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases } from '../engine/integration/gates';
+import { effectiveAuthority } from '../engine/incident/state';
 import { getWorld } from '../data/worlds';
 import { historyDeviations } from '../engine/integration/digest';
 import { checkReferenceFacts, matchingAbdications, validateReference } from '../engine/integration/referenceFacts';
@@ -41,7 +42,7 @@ describe('全国版の4軸ゲート', () => {
     expect(report.world.anonymous_control_amp0_identical).toBe(true);
     expect(report.world.time_shift_amp0_identical).toBe(true);
     expect(Object.values(report.determinism)).toEqual([true, true, true]);
-  }, 60000);
+  });
 });
 
 describe('全国版の通期実行', () => {
@@ -70,6 +71,38 @@ describe('全国版の通期実行', () => {
       const abdications = result.chronicle.filter((incident) => incident.kind === 'abdication'
         && (incident.roles.faction === 'saito' || incident.roles.faction === 'takeda'));
       expect(abdications, `amplitude ${amplitude}, seed ${SEEDS[index % SEEDS.length]}`).toEqual([]);
+    }
+  });
+
+  it('浅井・朝倉・若狭武田に生前譲渡がなく、六角の実権者が有効な間は蓄積しない', () => {
+    for (const [index, { amplitude, result }] of runs.entries()) {
+      const label = `amplitude ${amplitude}, seed ${SEEDS[index % SEEDS.length]}`;
+      expect(result.chronicle.filter((i) => i.kind === 'abdication'
+        && ['azai', 'asakura', 'wakasa-takeda', 'rokkaku'].some((id) => i.roles.faction === id)), label).toEqual([]);
+      const checkpoints = new Map([...result.timeline.keyframes].map(([month, frame]) => [month, frame.state]));
+      for (const incident of result.chronicle) {
+        if (incident.kind === 'authority_transferred' && incident.roles.faction === 'rokkaku') {
+          checkpoints.set(incident.month_index, result.timeline.getStateAtMonth(incident.month_index));
+        }
+      }
+      for (const [month, state] of checkpoints) {
+        const faction = state.factions.rokkaku;
+        if (effectiveAuthority(state, 'rokkaku')) {
+          expect(faction.abdication_progress, `${label}, month ${month}`).toBeFalsy();
+        } else if (faction.abdication_progress) {
+          expect(faction.abdication_progress.load, `${label}, month ${month}`)
+            .toBeLessThanOrEqual(Math.floor(faction.abdication_progress.limit * 3 / 4));
+        }
+      }
+    }
+  });
+
+  it('振幅0の全シードで1560年5月・6月・7月の浅井当主は久政', () => {
+    for (const [seed, result] of zero.entries()) {
+      for (const month of [5, 6, 7]) {
+        expect(result.seriesStates[monthIndex(1560, month)].factions.azai.head, `seed ${seed}, month ${month}`)
+          .toBe('azai-hisamasa');
+      }
     }
   });
 

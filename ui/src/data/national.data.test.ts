@@ -8,6 +8,8 @@ import patternExtra from '@data/national/patterns.json';
 import referenceData from '@data/national/reference.json';
 import imagawa from '@data/national/sources/imagawa.json';
 import ise from '@data/national/sources/ise.json';
+import omi from '@data/national/sources/omi.json';
+import abdication from '@data/national/sources/abdication.json';
 import hojo from '@data/national/sources/hojo.json';
 import saito from '@data/national/sources/saito.json';
 import takeda from '@data/national/sources/takeda.json';
@@ -25,10 +27,11 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。仮勢力の分は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, saito, imagawa, ise] as any[];
+const REVIEWED = [takeda, saito, imagawa, ise, omi] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
+const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const NEW_FACTIONS = ['takeda', 'uesugi', 'hojo'];
 const STATS = ['ambition', 'intellect', 'leadership', 'loyalty', 'politics', 'valor'];
 /** 斎藤の既存2名は縦切りと同じ人物だが、判定の記録は saito.json にある */
@@ -80,8 +83,8 @@ describe('全国版のデータ整合', () => {
     expect(world.period.end).toEqual([1567, 12]);
   });
 
-  it('新規6地域の資源は同じ1組', () => {
-    for (const id of NEW_REGIONS) {
+  it('新規10地域の資源は同じ1組', () => {
+    for (const id of [...NEW_REGIONS, ...OMI_REGIONS]) {
       const { controller: _c, neighbors: _n, terrain: _t, crossings: _x, ...resources } = world.regions[id];
       expect(resources, id).toEqual({
         occupier: null, occupying_campaign_id: null, occupation_months: 0, population: 10000, kokudaka: 3000,
@@ -203,7 +206,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro'].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -357,5 +360,93 @@ describe('今川の本データ化（Issue #74）', () => {
     expect(world.factions.hojo.stub).toBeDefined();
     expect(world.factions.hojo.de_facto_leader).toBeUndefined();
     expect(world.persons['hojo-ujiyasu'].role).toBe('retainer');
+  });
+});
+
+describe('近江・越前・若狭（Issue #86）', () => {
+  const factions = ['azai', 'asakura', 'rokkaku', 'wakasa-takeda'];
+  const claims = [...omi.records, ...omi.castles];
+  const roster = Object.entries<any>(world.persons).filter(([, person]) => factions.includes(person.faction));
+  const persons = omi.records.filter((record) => record.kind === 'person');
+
+  it('採用した14人だけを配置し、当主・実権者・生年月を裁定に合わせる', () => {
+    expect(roster.map(([id]) => id).sort()).toEqual([
+      'azai-hisamasa', 'azai-nagamasa', 'asakura-yoshikage', 'asakura-kageakira', 'asakura-kagenori',
+      'rokkaku-yoshiharu', 'rokkaku-yoshikata', 'gamo-sadahide', 'gamo-katahide', 'goto-katatoyo',
+      'shindo-katamori', 'wakasa-takeda-yoshimune', 'wakasa-takeda-nobutoyo', 'henmi-masatsune',
+    ].sort());
+    expect(persons.filter((p) => 'in_world' in p && p.in_world).map((p) => p.id).sort())
+      .toEqual(roster.map(([id]) => id).sort());
+    const held = persons.filter((p) => p.verdict === 'held');
+    expect(held).toHaveLength(20);
+    for (const p of held) expect(world.persons[p.id], p.id).toBeUndefined();
+    expect(Object.fromEntries(roster.filter(([, p]) => p.birth_month != null).map(([id, p]) => [id, p.birth_month])))
+      .toEqual({
+        'azai-nagamasa': 1545 * 12 + 1, 'asakura-yoshikage': 1533 * 12 + 9,
+        'rokkaku-yoshiharu': 1545 * 12 + 1, 'rokkaku-yoshikata': 1521 * 12 + 1,
+      });
+    expect(world.factions.azai).toMatchObject({ head: 'azai-hisamasa', heirs: ['azai-nagamasa'] });
+    expect(world.factions.rokkaku).toMatchObject({ head: 'rokkaku-yoshiharu', de_facto_leader: 'rokkaku-yoshikata' });
+    const ids = new Set(roster.map(([id]) => id));
+    expect(Object.fromEntries(Object.entries(world.lineage.parentage).filter(([id]) => ids.has(id)))).toEqual({
+      'azai-nagamasa': { father: 'azai-hisamasa', mother: null },
+      'rokkaku-yoshiharu': { father: 'rokkaku-yoshikata', mother: null },
+      'gamo-katahide': { father: 'gamo-sadahide', mother: null },
+      'wakasa-takeda-yoshimune': { father: 'wakasa-takeda-nobutoyo', mother: null },
+    });
+    expect(world.lineage.unions.filter(({ a, b }: { a: string; b: string }) => ids.has(a) || ids.has(b))).toEqual([]);
+  });
+
+  it('W-172 の判定集計・出典 ID・裁定を保持する', () => {
+    const reviewed = claims.filter((r) => r.review === 'W-172');
+    const count = (rows: typeof reviewed) => rows.reduce<Record<string, number>>((counts, r) => {
+      counts[r.verdict] = (counts[r.verdict] ?? 0) + 1;
+      return counts;
+    }, {});
+    expect(reviewed).toHaveLength(96);
+    expect(count(reviewed)).toEqual({ adopted: 22, adopted_with_note: 34, downgraded: 1, held: 39 });
+    expect(count(reviewed.filter((r) => r.kind === 'person'))).toEqual({ adopted_with_note: 6, held: 16 });
+    expect(count(reviewed.filter((r) => ['genealogy', 'relation', 'event'].includes(r.kind))))
+      .toEqual({ adopted: 16, adopted_with_note: 20, held: 7 });
+    expect(count(reviewed.filter((r) => ['region', 'castle'].includes(r.kind))))
+      .toEqual({ adopted: 5, adopted_with_note: 8, downgraded: 1, held: 16 });
+    expect(new Set(claims.map((r) => r.claim_id)).size).toBe(claims.length);
+    expect(new Set(omi.sources.map((s) => s.id)).size).toBe(omi.sources.length);
+    const sourcesFor = (id: string) => claims.find((r) => r.id === id)?.source_ids;
+    expect(sourcesFor('asakura-yoshikage')).toContain('W171-ASAKURA-TIMELINE');
+    for (const id of ['tsuruga', 'asakura-kagenori', 'OE-G09', 'OE-E04']) {
+      expect(sourcesFor(id), id).toContain('W172-TSURUGA-GUNJI');
+    }
+    expect(omi.sources.find((s) => s.id === 'A8')?.note).toContain('1572年）5月17日');
+    expect(omi.castles.find((r) => r.id === 'rokujonomori')?.verdict).toBe('downgraded');
+    expect(patternExtra.dictionaries.geography_hierarchy).not.toHaveProperty('rokujonomori');
+    expect(world.regions).not.toHaveProperty('rokujonomori');
+  });
+
+  it('内側の3辺と観察目標を登録し、先例裁定を世界に対応づける', () => {
+    expect(OMI_REGIONS.map((id) => {
+      const r = world.regions[id];
+      return [r.controller, r.neighbors, r.crossings];
+    })).toEqual([
+      ['azai', ['omi_south', 'echizen'], { echizen: 'pass' }],
+      ['rokkaku', ['omi_north'], {}],
+      ['asakura', ['omi_north', 'wakasa'], { omi_north: 'pass', wakasa: 'pass' }],
+      ['wakasa-takeda', ['echizen'], { echizen: 'pass' }],
+    ]);
+    const targets = targetData.targets.slice(-3);
+    expect(targets.map((t) => t.event_id)).toEqual([
+      'evt-1560-azai-succession', 'evt-1570-anegawa', 'evt-1573-azai-asakura-fall',
+    ]);
+    for (const t of targets) {
+      expect(t).toMatchObject({ tier: 'excluded', in_digest: false });
+      expect(t).not.toHaveProperty('pattern_id');
+    }
+    for (const faction of factions) {
+      const house = `${faction}-house` as keyof typeof abdication.houses;
+      const precedent = abdication.houses[house];
+      expect(precedent.verdict).toBe(faction === 'rokkaku' ? 'insufficient' : 'excluded_case');
+      expect(precedent.sources.length).toBeGreaterThan(0);
+      expect(Boolean(world.lineage.houses[house]?.prior_split_authority)).toBe(precedent.verdict === 'recorded');
+    }
   });
 });

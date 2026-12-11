@@ -13,7 +13,13 @@ const site = (id: keyof typeof coordinates, name: string, kind: Site['kind'], re
 };
 const at = (lat: number, lon: number) => project(lat, lon);
 
+const area = (vertices: Point[]) => path(vertices.map(([lat, lon]) => at(lat, lon))) + ' Z';
+
 const CASTLES = [
+  site('omi_north', '小谷城', 'honjo', 'omi_north', 'right'),
+  site('omi_south', '観音寺城', 'honjo', 'omi_south', 'right'),
+  site('echizen', '一乗谷', 'honjo', 'echizen', 'right'),
+  site('wakasa', '後瀬山城', 'honjo', 'wakasa', 'right'),
   site('owari', '清洲城', 'honjo', 'owari', 'left', [236, 552]),
   site('mino', '稲葉山城', 'honjo', 'mino', 'left', [232, 492]),
   site('mikawa', '岡崎城', 'honjo', 'mikawa', 'right', [330, 636]),
@@ -66,11 +72,20 @@ export const NATIONAL_GEO: GeoSet = {
     { name: '北国路', d: via('shinano_north', 'echigo') },
     { name: '三国路', d: via('echigo', 'kozuke') },
   ],
-  shapes: map.shapes,
+  // 全国版の実行区画を現行ビューポート内の概略図形で表示する。
+  shapes: {
+    ...map.shapes,
+    omi_north: area([[35.66, 136.12], [35.62, 136.37], [35.37, 136.44], [35.33, 136.19], [35.47, 136.16]]),
+    omi_south: area([[35.33, 136.19], [35.37, 136.44], [35.02, 136.32], [34.91, 136.08], [35.05, 135.96]]),
+    echizen: area([[36.18, 136.18], [36.13, 136.54], [35.79, 136.53], [35.62, 136.37], [35.66, 136.12], [35.85, 136.04]]),
+    wakasa: area([[35.48, 135.62], [35.55, 135.75], [35.62, 135.94], [35.66, 136.12], [35.51, 136.04], [35.40, 135.81], [35.42, 135.62]]),
+  },
   anchors: {
     oda: [226, 520], saito: [222, 446], matsudaira: [346, 604], imagawa: [552, 640],
     takeda: [606, 424], uesugi: [530, 56], hojo: [672, 520],
     kitabatake: at(34.72, 136.28), kuki: at(34.62, 136.93),
+    azai: at(35.51, 136.30), rokkaku: at(35.20, 136.18),
+    asakura: at(36.05, 136.30), 'wakasa-takeda': at(35.54, 135.84),
   },
   edgeNotes: [],
   offmapBox: null,
