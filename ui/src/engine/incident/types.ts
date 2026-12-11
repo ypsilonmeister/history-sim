@@ -461,6 +461,11 @@ export interface ConfigValues {
   CROSSING_DEFENSE: Record<string, number>;
   CROSSING_SUPPLY_PERCENT: Record<string, number>;
   TERRAIN_EVAL_PERCENT: number;
+  // 戦と村（Issue #98）: 切った状態（0）が既定。
+  LEVY_LABOR_WEIGHT_PERCENT: number;
+  FORAGE_ENABLED: number;
+  FORAGE_LOSS_PERCENT: number;
+  FORAGE_DEVASTATION: number;
 }
 
 export interface Snapshot {
