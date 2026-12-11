@@ -4,7 +4,7 @@ import { KIND_LABELS } from '../engine/integration/text.ts';
 import { chronicleEntries, isDetailOnly } from './chronicleDetail.ts';
 
 const SHOWN = [
-  'battle', 'invasion_launched', 'retreat', 'supply_exhausted', 'person_died', 'person_born', 'faction_extinct',
+  'battle', 'invasion_launched', 'retreat', 'supply_exhausted', 'foraging', 'person_died', 'person_born', 'faction_extinct',
   'succession', 'abdication', 'succession_unknown', 'succession_pending_birth', 'authority_transferred', 'control_changed',
   'vassal_independence', 'defection_succeeded', 'alliance_formed', 'relation_changed', 'intrigue_succeeded',
   'infiltration_completed', 'rebellion_succeeded', 'rebellion_failed', 'rebellion_reconciled', 'intervention',

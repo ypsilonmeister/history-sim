@@ -50,6 +50,21 @@ export interface InvasionCandidate {
   score: number;
 }
 
+export type EconomyProbeEvent =
+  | { kind: 'recovery'; month: number; rid: string; before: number; after: number }
+  | { kind: 'production'; month: number; rid: string; controller: string | null; amount: number;
+    regionShare: number; treasuryShare: number }
+  | { kind: 'upkeep'; month: number; cid: string; faction: string; origin: string; target: string; need: number;
+    foraged: number; lost: number; fromOrigin: number; fromTreasury: number; exhausted: boolean };
+
+export interface CapacityProbeEvent {
+  month: number;
+  faction: string;
+  total: number;
+  maintainable: number;
+  regions: { rid: string; popCeiling: number; upkeep: number }[];
+}
+
 export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births' | 'infiltrations';
 
 /** 過程が共有する実行文脈。状態の書込みは set() を通して差分を記録する。 */
@@ -63,6 +78,9 @@ export class Context {
   month_index = null as unknown as number;
   invasionProbe?: (event: ProbeEvent, state: State) => void;
   invasionScore?: (candidate: InvasionCandidate) => number;
+  /** 計測用の任意フック。状態・年代記・乱数には触れない（Issue #98）。 */
+  economyProbe?: (event: EconomyProbeEvent) => void;
+  capacityProbe?: (event: CapacityProbeEvent) => void;
   campaignEnded?: (id: string, month: number) => void;
   pending_deaths: [string, string, Incident][] = [];
 
@@ -151,6 +169,26 @@ function disbandExcess(state: State, cfg: ConfigValues, fid: string, maintainabl
   }
 }
 
+/** 出征中の兵が村を離れたことによる労働の損失（百分率 0〜100）。 */
+export function laborLossPercent(away: number, population: number, weightPercent: number): number {
+  if (weightPercent === 0 || away === 0) return 0;
+  const loss = BigInt(away) * BigInt(weightPercent) / BigInt(Math.max(1, population));
+  return loss >= 100n ? 100 : Number(loss);
+}
+
+/** 生産量。`laborLoss` が 0 なら現行の算術そのもの、それ以外は BigInt で丸めを 1 回にする。 */
+export function regionProduction(kokudaka: number, devastation: number, laborLoss: number): number {
+  const a = kokudaka * (100 - devastation);
+  if (laborLoss === 0) return floorDiv(a, 1000);
+  if (!Number.isSafeInteger(a)) throw new RangeError(`not a safe integer: ${a}`);
+  return Number(BigInt(a) * BigInt(100 - laborLoss) / 100000n);
+}
+
+/** 手取りが need（>= 1）になる最小の引き出し量。 */
+export function forageDraw(need: number, lossPercent: number): number {
+  return Math.floor(100 * (need - 1) / (100 - lossPercent)) + 1;
+}
+
 /**
  * read: regions, factions, campaigns
  * write: regions.{devastation,supply_stock,mobilizable_troops,garrison,population,occupier,
@@ -167,21 +205,36 @@ export function advanceEconomyAndSupply(ctx: Context): void {
   const targeted = new Set(activeCampaigns(state).map(([, c]) => req(c, 'target')));
   for (const rid of sortedKeys(regions)) {
     const r = regions[rid];
-    if (!targeted.has(rid)) r.devastation = Math.max(0, safeInt(r.devastation - cfg.DEVASTATION_RECOVERY));
+    if (!targeted.has(rid)) {
+      const before = r.devastation;
+      r.devastation = Math.max(0, safeInt(r.devastation - cfg.DEVASTATION_RECOVERY));
+      if (r.devastation < before) ctx.economyProbe?.({ kind: 'recovery', month: ctx.month_index, rid, before, after: r.devastation });
+    }
+  }
+
+  // 出征中の兵（出征元ごと）。生産の労働損失と徴募の余地の計算で共有する
+  const away = new Map<string, number>();
+  for (const [, c] of activeCampaigns(state)) {
+    const o = req(c, 'origin');
+    away.set(o, safeInt((away.get(o) ?? 0) + c.troops_active));
   }
 
   const produced = new Map<string, number>();
   for (const rid of sortedKeys(regions)) {
     const r = regions[rid];
     let amount = 0;
+    let share = 0;
     if (r.controller !== null && r.occupier === null) {
-      amount = floorDiv(r.kokudaka * (100 - r.devastation), 1000);
-      const share = floorDiv(amount * cfg.REGION_SUPPLY_SHARE_PERCENT, 100);
+      const loss = laborLossPercent(away.get(rid) ?? 0, r.population, cfg.LEVY_LABOR_WEIGHT_PERCENT);
+      amount = regionProduction(r.kokudaka, r.devastation, loss);
+      share = floorDiv(amount * cfg.REGION_SUPPLY_SHARE_PERCENT, 100);
       r.supply_stock = safeInt(r.supply_stock + share);
       const f = req(factions, r.controller);
       f.treasury_supply = safeInt(f.treasury_supply + safeInt(amount - share));
     }
     produced.set(rid, amount);
+    ctx.economyProbe?.({ kind: 'production', month: ctx.month_index, rid, controller: r.controller, amount,
+      regionShare: share, treasuryShare: safeInt(amount - share) });
   }
 
   const popCeiling = (r: Region) =>
@@ -192,13 +245,17 @@ export function advanceEconomyAndSupply(ctx: Context): void {
     const f = factions[fid];
     if (!f.exists) continue;
     let maintainable = 0;
+    const probeRegions: { rid: string; popCeiling: number; upkeep: number }[] = [];
     for (const [rid, r] of Object.entries(regions)) {
       if (r.controller === fid && r.occupier === null) {
         const upkeep = safeInt(safeInt(r.supply_stock + produced.get(rid)!) * cfg.TROOPS_PER_SUPPLY_UPKEEP);
         maintainable = safeInt(maintainable + Math.min(popCeiling(r), upkeep));
+        if (ctx.capacityProbe) probeRegions.push({ rid, popCeiling: popCeiling(r), upkeep });
       }
     }
     f.maintainable_troops = maintainable;
+    ctx.capacityProbe?.({ month: ctx.month_index, faction: fid, total: factionTotalTroops(state, fid), maintainable,
+      regions: probeRegions });
     if (factionTotalTroops(state, fid) > f.maintainable_troops) {
       overCapacity.add(fid);
       f.exhaustion = Math.min(100, safeInt(f.exhaustion + cfg.OVER_CAPACITY_EXHAUSTION));
@@ -211,10 +268,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
     const fid = r.controller;
     if (fid === null || r.occupier !== null) continue;
     const ceiling = popCeiling(r);
-    let field = 0;
-    for (const [, c] of activeCampaigns(state)) {
-      if (req(c, 'origin') === rid) field = safeInt(field + c.troops_active);
-    }
+    const field = away.get(rid) ?? 0;
     const headroom = safeInt(ceiling - safeInt(safeInt(r.mobilizable_troops + r.garrison) + field));
     if (!overCapacity.has(fid) && headroom > 0 && r.supply_stock > 0) {
       const recruited = Math.min(headroom, safeInt(r.supply_stock * cfg.TROOPS_PER_SUPPLY), cfg.MAX_MONTHLY_RECRUIT);
@@ -230,46 +284,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
   }
 
   for (const [cid, c] of activeCampaigns(state)) {
-    if (c.phase !== 'occupying') continue;
-    const originId = req(c, 'origin');
-    const origin = req(regions, originId);
-    const faction = req(factions, c.attacker);
-    const need = Math.max(1, floorDiv(c.troops_active * cfg.SUPPLY_PER_100_TROOPS, 100));
-    c.supply_line_ok = origin.controller === c.attacker && origin.occupier === null;
-    if (c.supply_line_ok) {
-      const stores = [
-        [origin as unknown as Record<string, number>, 'supply_stock'],
-        [faction as unknown as Record<string, number>, 'treasury_supply'],
-      ] as const;
-      for (const [store, field] of stores) {
-        const draw = Math.max(0, Math.min(safeInt(need - c.supply_carried), store[field]));
-        store[field] = safeInt(store[field] - draw);
-        c.supply_carried = safeInt(c.supply_carried + draw);
-      }
-    }
-    if (c.supply_carried >= need) {
-      c.supply_carried = safeInt(c.supply_carried - need);
-      continue;
-    }
-
-    const record = ctx.emit('supply_exhausted', {
-      campaignId: cid,
-      regionId: req(c, 'target'),
-      roles: { attacker: c.attacker, attacker_commander: c.commander },
-      causalLinks: [c.last_incident_id],
-      preStateRef: { attacker_troops: c.troops_active, supply_carried: c.supply_carried, need },
-    });
-    const diffs = record.state_diffs;
-    const attrition = Math.min(c.troops_active,
-      Math.max(1, floorDiv(c.troops_active * cfg.STARVATION_ATTRITION_PERCENT, 100)));
-    ctx.set(diffs, 'campaigns', cid, 'supply_carried', 0);
-    ctx.set(diffs, 'campaigns', cid, 'troops_active', safeInt(c.troops_active - attrition));
-    ctx.set(diffs, 'regions', originId, 'population', Math.max(0, safeInt(origin.population - attrition)));
-    clearOccupation(ctx, diffs, c.target);
-    record.outcome = { attrition };
-    c.last_incident_id = record.incident_id;
-    if (c.troops_active === 0) closeCampaign(ctx, diffs, cid, 'aborted');
-    else ctx.set(diffs, 'campaigns', cid, 'phase', 'retreating');
+    if (c.phase === 'occupying') settleOccupationUpkeep(ctx, cid);
   }
 
   const busy = new Set(activeCampaigns(state).map(([, c]) => c.attacker));
@@ -279,6 +294,96 @@ export function advanceEconomyAndSupply(ctx: Context): void {
       f.exhaustion = Math.max(0, safeInt(f.exhaustion - cfg.EXHAUSTION_DECAY));
     }
   }
+}
+
+/**
+ * 占領中の作戦 1 件の月次の維持。FORAGE_ENABLED なら先に占領地の在庫から現地調達し、
+ * 残りの必要量だけを持参・本国（origin → treasury）で賄う。賄えなければ supply_exhausted。
+ */
+export function settleOccupationUpkeep(ctx: Context, cid: string): void {
+  const { state, config: cfg } = ctx;
+  const { regions, factions } = state;
+  const c = req(state.campaigns, cid);
+  const originId = req(c, 'origin');
+  const origin = req(regions, originId);
+  const target = req(regions, req(c, 'target'));
+  const faction = req(factions, c.attacker);
+  const need = Math.max(1, floorDiv(c.troops_active * cfg.SUPPLY_PER_100_TROOPS, 100));
+  let remaining = need;
+  let foraged = 0;
+  let lost = 0;
+  let fromOrigin = 0;
+  let fromTreasury = 0;
+  let devBefore = 0;
+  if (cfg.FORAGE_ENABLED === 1) {
+    const p = cfg.FORAGE_LOSS_PERCENT;
+    const taken = Math.min(forageDraw(need, p), target.supply_stock);
+    if (taken > 0) {
+      foraged = taken;
+      lost = Number(BigInt(taken) * BigInt(p) / 100n);
+      target.supply_stock = safeInt(target.supply_stock - taken);
+      devBefore = target.devastation;
+      target.devastation = Math.min(100, safeInt(target.devastation + cfg.FORAGE_DEVASTATION));
+      remaining = safeInt(need - (taken - lost));
+    }
+  }
+  c.supply_line_ok = origin.controller === c.attacker && origin.occupier === null;
+  if (c.supply_line_ok) {
+    const stores = [
+      [origin as unknown as Record<string, number>, 'supply_stock'],
+      [faction as unknown as Record<string, number>, 'treasury_supply'],
+    ] as const;
+    for (const [store, field] of stores) {
+      const draw = Math.max(0, Math.min(safeInt(remaining - c.supply_carried), store[field]));
+      store[field] = safeInt(store[field] - draw);
+      c.supply_carried = safeInt(c.supply_carried + draw);
+      if (store === stores[0][0]) fromOrigin = draw;
+      else fromTreasury = draw;
+    }
+  }
+  const exhausted = c.supply_carried < remaining;
+  ctx.economyProbe?.({ kind: 'upkeep', month: ctx.month_index, cid, faction: c.attacker, origin: originId,
+    target: c.target, need, foraged, lost, fromOrigin, fromTreasury, exhausted });
+  let forageRecord: Incident | null = null;
+  if (foraged > 0) {
+    const defender = target.controller;
+    forageRecord = ctx.emit('foraging', {
+      campaignId: cid,
+      regionId: c.target,
+      roles: { attacker: c.attacker, attacker_commander: c.commander, ...(defender ? { defender } : {}) },
+      causalLinks: [c.last_incident_id],
+      outcome: { foraged, lost },
+    });
+    const diffs = forageRecord.state_diffs;
+    // 在庫と荒廃は上で直接書いたので、差分だけを再構成する
+    diffs.push({ path: `regions.${c.target}.supply_stock`, before: safeInt(target.supply_stock + foraged), after: target.supply_stock });
+    if (target.devastation !== devBefore) {
+      diffs.push({ path: `regions.${c.target}.devastation`, before: devBefore, after: target.devastation });
+    }
+  }
+  if (!exhausted) {
+    c.supply_carried = safeInt(c.supply_carried - remaining);
+    return;
+  }
+
+  const record = ctx.emit('supply_exhausted', {
+    campaignId: cid,
+    regionId: req(c, 'target'),
+    roles: { attacker: c.attacker, attacker_commander: c.commander },
+    causalLinks: [c.last_incident_id],
+    preStateRef: { attacker_troops: c.troops_active, supply_carried: c.supply_carried, need: remaining },
+  });
+  const diffs = record.state_diffs;
+  const attrition = Math.min(c.troops_active,
+    Math.max(1, floorDiv(c.troops_active * cfg.STARVATION_ATTRITION_PERCENT, 100)));
+  ctx.set(diffs, 'campaigns', cid, 'supply_carried', 0);
+  ctx.set(diffs, 'campaigns', cid, 'troops_active', safeInt(c.troops_active - attrition));
+  ctx.set(diffs, 'regions', originId, 'population', Math.max(0, safeInt(origin.population - attrition)));
+  clearOccupation(ctx, diffs, c.target);
+  record.outcome = { attrition };
+  c.last_incident_id = record.incident_id;
+  if (c.troops_active === 0) closeCampaign(ctx, diffs, cid, 'aborted');
+  else ctx.set(diffs, 'campaigns', cid, 'phase', 'retreating');
 }
 
 // ---------------------------------------------------------------- Stage 2
