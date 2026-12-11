@@ -29,7 +29,7 @@ describe('版', () => {
 
   it('版の違うスナップショットは拒否する', () => {
     const engine = build(RUNS[0]);
-    expect(() => IncidentEngine.fromSnapshot({ ...engine.toSnapshot(), rule_version: 'e1-0.1' }))
+    expect(() => IncidentEngine.fromSnapshot({ ...engine.toSnapshot(), rule_version: 'e4-0.14' }))
       .toThrow(IncidentValueError);
   });
 });

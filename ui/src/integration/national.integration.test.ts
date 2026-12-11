@@ -65,6 +65,14 @@ describe('全国版の通期実行', () => {
     console.info('北畠の生前継承の観測（月番号）', JSON.stringify(observations));
   });
 
+  it('斎藤・武田の通期の生前譲渡は全振幅・全シードで0件（Issue #85）', () => {
+    for (const [index, { amplitude, result }] of runs.entries()) {
+      const abdications = result.chronicle.filter((incident) => incident.kind === 'abdication'
+        && (incident.roles.faction === 'saito' || incident.roles.faction === 'takeda'));
+      expect(abdications, `amplitude ${amplitude}, seed ${SEEDS[index % SEEDS.length]}`).toEqual([]);
+    }
+  });
+
   it('振幅0で信長は1567年末まで、今川家と氏真は1564年末まで存続する（§11-24）', () => {
     const end = monthIndex(1567, 12);
     const imagawaDeadline = monthIndex(1564, 12);

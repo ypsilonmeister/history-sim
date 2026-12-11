@@ -710,7 +710,7 @@ export function validateAbdicationProgress(state: State, month: number): void {
 
 // basis=model, evidence_type=unverified, confidence=possible
 const ABDICATION_LIMIT = 10000;
-const ABDICATION_INCREMENT = { priorSplit: [400, 500, 1000], other: [50, 50, 250] };
+const ABDICATION_RATE = { priorSplit: [400, 500, 1000], other: [50, 50, 250] };
 
 export function resolveAbdications(ctx: Context): void {
   const { state, month_index: month } = ctx;
@@ -728,11 +728,14 @@ export function resolveAbdications(ctx: Context): void {
     const band = ageMonths < 480 ? 0 : ageMonths < 720 ? 1 : 2;
     const priorSplit = f.house != null && state.lineage?.houses?.[f.house]?.prior_split_authority;
     const heir = state.persons[successor];
-    const increment = ABDICATION_INCREMENT[priorSplit ? 'priorSplit' : 'other'][band]
+    const rate = ABDICATION_RATE[priorSplit ? 'priorSplit' : 'other'][band]
       * (heir.birth_month != null && !heir.minor ? 2 : 1);
     const previous = f.abdication_progress;
     const limit = previous?.limit ?? variedLimit(ctx, ABDICATION_LIMIT, 'abdication', fid);
-    const load = (previous?.load ?? 0) + increment;
+    const ceiling = priorSplit ? 2 * limit : Math.floor(3 * limit / 4);
+    const currentLoad = previous?.load ?? 0;
+    const increment = Math.ceil(rate * (ceiling - currentLoad) / (1.5 * limit));
+    const load = Math.min(ceiling, currentLoad + increment);
     if (load < limit) {
       ctx.set(null, 'factions', fid, 'abdication_progress', { head, successor, load, limit });
       continue;

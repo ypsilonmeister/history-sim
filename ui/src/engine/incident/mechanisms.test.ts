@@ -1388,8 +1388,8 @@ function abdicationWorld(priorSplit = true): State {
 }
 
 describe('生前譲渡（Issue #85）', () => {
-  it.each([[true, 400, 25], [false, 50, 200]])(
-    '先例あり=%s の増分と加算月数を匿名・年号シフト後も保つ', (priorSplit, increment, months) => {
+  it.each([[true, 534, 26], [false, 25, 2000]])(
+    '先例あり=%s の到達月または頭打ちを匿名・年号シフト後も保つ', (priorSplit, increment, months) => {
       const world = abdicationWorld(priorSplit);
       const anonymous = anonymizedWorld(world);
       expect(anonymous.world.lineage!.houses![anonymous.maps.houses.unused_house])
@@ -1404,22 +1404,23 @@ describe('生前譲渡（Issue #85）', () => {
           processes.resolveAbdications(engine.ctx);
           if (i === 0) expect(engine.state.factions[fid].abdication_progress).toMatchObject({ load: increment, limit: 10000 });
         }
-        expect(ofKind(engine, 'abdication').map((i) => i.month_index)).toEqual([start + months - 1]);
+        expect(ofKind(engine, 'abdication').map((i) => i.month_index)).toEqual(priorSplit ? [start + months - 1] : []);
+        if (!priorSplit) expect(engine.state.factions[fid].abdication_progress?.load).toBe(7500);
         expect(engine.rngCounters).toEqual({});
       }
     },
   );
 
-  it.each([[false, 39, 50], [false, 60, 250], [true, 40, 500], [true, 60, 1000]])(
-    '先例あり=%s、当主%s歳の増分と、成人到達月の倍増', (priorSplit, age, increment) => {
+  it.each([[false, 39, 25, 75], [false, 60, 125, 371], [true, 40, 667, 1956], [true, 60, 1334, 3823]])(
+    '先例あり=%s、当主%s歳の初月と後継候補の成人到達月の譲渡圧', (priorSplit, age, firstLoad, secondLoad) => {
       const world = abdicationWorld(priorSplit);
       world.persons.head_a.birth_month = START - age * 12;
       world.persons.heir.birth_month = START + 1 - 15 * 12;
       const engine = new IncidentEngine(world);
       engine.run(START, START);
-      expect(engine.state.factions.a.abdication_progress?.load).toBe(increment);
+      expect(engine.state.factions.a.abdication_progress?.load).toBe(firstLoad);
       engine.run(START + 1, START + 1);
-      expect(engine.state.factions.a.abdication_progress?.load).toBe(increment * 3);
+      expect(engine.state.factions.a.abdication_progress?.load).toBe(secondLoad);
     },
   );
 
@@ -1431,17 +1432,17 @@ describe('生前譲渡（Issue #85）', () => {
     engine.state.persons.head_a.active_campaign_id = 'campaign';
     engine.ctx.month_index++;
     processes.resolveAbdications(engine.ctx);
-    expect(faction.abdication_progress?.load).toBe(400);
+    expect(faction.abdication_progress?.load).toBe(534);
     engine.state.persons.head_a.active_campaign_id = null;
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 25; i++) {
       engine.ctx.month_index++;
       processes.resolveAbdications(engine.ctx);
     }
     const [abdication] = ofKind(engine, 'abdication');
     expect(abdication).toMatchObject({
-      month_index: START + 25, roles: { faction: 'a', predecessor: 'head_a', successor: 'heir' },
+      month_index: START + 26, roles: { faction: 'a', predecessor: 'head_a', successor: 'heir' },
       causal_links: [], outcome: { candidates: [{ person: 'head_a', eligible: false, reason: 'current_head' },
-        { person: 'heir', eligible: true, reason: null }], load: 10000, limit: 10000 },
+        { person: 'heir', eligible: true, reason: null }], load: 10107, limit: 10000 },
     });
     expect(faction).toMatchObject({ head: 'heir', status: 'active', de_facto_leader: 'head_a',
       head_change_incident_id: abdication.incident_id, abdication_progress: null, heirs: ['head_a'] });
@@ -1457,7 +1458,7 @@ describe('生前譲渡（Issue #85）', () => {
     '後継当主死亡後の家督と実権（%s）', (mode) => {
       const engine = new IncidentEngine(abdicationWorld());
       const { state, ctx } = engine;
-      for (let i = 0; i < 25; i++) {
+      for (let i = 0; i < 26; i++) {
         ctx.month_index = START + i;
         processes.resolveAbdications(ctx);
       }
@@ -1490,7 +1491,7 @@ describe('生前譲渡（Issue #85）', () => {
     const engine = new IncidentEngine(world, {
       config: new IncidentConfig({ DEFECTION_SUCCESS_MARGIN: mode === 'failed' ? 1000 : 0 }),
     });
-    for (let i = 0; i < 25; i++) {
+    for (let i = 0; i < 26; i++) {
       engine.ctx.month_index = START + i;
       processes.resolveAbdications(engine.ctx);
     }
@@ -1557,7 +1558,7 @@ describe('譲渡候補の月内失効', () => {
     ctx.month_index = START;
     processes.resolveAbdications(ctx);
     const f = state.factions.a;
-    expect(f.abdication_progress).toMatchObject({ successor: 'heir', load: 400 });
+    expect(f.abdication_progress).toMatchObject({ successor: 'heir', load: 534 });
     repertoire.resolveInfiltrations(ctx, [{
       kind: 'infiltration', actor_id: 'a', deciding_head_id: 'head_a', agent_id: 'heir',
       target_region: 'r2', priority_score: 100,
@@ -1573,7 +1574,7 @@ describe('譲渡候補の月内失効', () => {
     expect(f.abdication_progress).toBeNull();
     ctx.month_index++;
     processes.resolveAbdications(ctx);
-    expect(f.abdication_progress).toMatchObject({ head: 'head_a', successor: 'heir', load: 400 });
+    expect(f.abdication_progress).toMatchObject({ head: 'head_a', successor: 'heir', load: 534 });
     if (amplitude === 0) {
       expect(f.abdication_progress?.limit).toBe(10000);
       expect(engine.rngCounters).toEqual({});
