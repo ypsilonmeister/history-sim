@@ -133,7 +133,12 @@ export function main(argv: string[]): void {
           const rows = [...runs].flatMap(([amplitude, results]) => results.map((run, index) => ({
             amplitude, seed: seeds[index],
             aborted: run.abortedOnInvariantViolation,
-            trace: Object.fromEntries(Object.entries(assignTargets(run, traceTargets)).map(([id, a]) => [id, a.passed])),
+            trace: Object.fromEntries(Object.entries(assignTargets(run, traceTargets)).map(
+              ([id, { exact, partial_or_better, passed }]) => [id, { exact, partial_or_better, passed }],
+            )),
+            controllers: Object.fromEntries(Object.entries(run.seriesStates).map(([month, state]) => [
+              month, Object.fromEntries(Object.entries(state.regions).map(([id, r]) => [id, r.controller])),
+            ])),
             facts: checkReferenceFacts(run.chronicle, reference, (month) => run.timeline.getStateAtMonth(month)),
           })));
           writeFileSync(userPath(values['out-runs']), JSON.stringify(rows, null, 2) + '\n');
