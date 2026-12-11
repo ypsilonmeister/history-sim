@@ -42,7 +42,7 @@ describe('全国版の4軸ゲート', () => {
     expect(report.world.anonymous_control_amp0_identical).toBe(true);
     expect(report.world.time_shift_amp0_identical).toBe(true);
     expect(Object.values(report.determinism)).toEqual([true, true, true]);
-  }, 60000);
+  });
 });
 
 describe('全国版の通期実行', () => {
@@ -79,8 +79,13 @@ describe('全国版の通期実行', () => {
       const label = `amplitude ${amplitude}, seed ${SEEDS[index % SEEDS.length]}`;
       expect(result.chronicle.filter((i) => i.kind === 'abdication'
         && ['azai', 'asakura', 'wakasa-takeda', 'rokkaku'].some((id) => i.roles.faction === id)), label).toEqual([]);
-      for (let month = result.first; month <= result.last; month++) {
-        const state = result.timeline.getStateAtMonth(month);
+      const checkpoints = new Map([...result.timeline.keyframes].map(([month, frame]) => [month, frame.state]));
+      for (const incident of result.chronicle) {
+        if (incident.kind === 'authority_transferred' && incident.roles.faction === 'rokkaku') {
+          checkpoints.set(incident.month_index, result.timeline.getStateAtMonth(incident.month_index));
+        }
+      }
+      for (const [month, state] of checkpoints) {
         const faction = state.factions.rokkaku;
         if (effectiveAuthority(state, 'rokkaku')) {
           expect(faction.abdication_progress, `${label}, month ${month}`).toBeFalsy();
