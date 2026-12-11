@@ -14,6 +14,7 @@ import { IncidentToolDialog } from './IncidentToolDialog';
 import { IncidentSpecimenBoxModal } from './SpecimenBoxModal';
 import { MapOverlayControls } from './MapOverlayControls';
 import { Modal } from './Modal';
+import { SuccessionDialog } from './SuccessionDialog';
 import { ALL_LAYERS, fullView, IncidentMap, type GhostLevel, type Selection, type View } from './StrategicMap';
 import { WorldCompareModal } from './WorldCompareModal';
 
@@ -181,6 +182,12 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
                 onChange={(e) => setLessMotion(e.target.checked)} /> モーション軽減
             </label>
           </p>
+          <p>
+            <label>
+              <input type="checkbox" checked={sim.successionPause}
+                onChange={(e) => sim.setSuccessionPause(e.target.checked)} /> 家督交替で一時停止
+            </label>
+          </p>
         </Modal>
       )}
       {panel?.kind === 'specimens' && (
@@ -206,6 +213,12 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
       {panel?.kind === 'compare' && (
         <WorldCompareModal choices={choices()} initialLeft={panel.left}
           onClose={() => setPanel(null)} />
+      )}
+      {sim.succession && sim.successionCount && !panel && (
+        <SuccessionDialog key={sim.succession.key} card={sim.succession} count={sim.successionCount}
+          state={run.timeline.getStateAtMonth(sim.succession.month)}
+          onClose={() => sim.dismissSuccession(sim.succession!.key)}
+          onCloseMonth={() => sim.dismissMonthSuccessions(sim.succession!.month)} />
       )}
       {sim.ending && !panel && (
         <IncidentEndingModal run={run} baseline={baseline} def={def}

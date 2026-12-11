@@ -37,6 +37,22 @@ const real = (id: string): WorldDef => {
 export const OKEHAZAMA_SHORT = (): WorldDef => shortWorld(real(WORLD_ID), 3);
 export const NATIONAL_SHORT = (): WorldDef => shortWorld(real('national_1560'), 2);
 
+/**
+ * 全国版の初期状態で、指定した家の生前譲渡を限度の直前に置いた世界。最初の月に発火する。
+ * 浅井には本来ない家の先例を足す（先例の無い家は限度に届かないため）。
+ */
+export function abdicationWorld(months: number, factions: ('kitabatake' | 'azai')[] = ['kitabatake']): WorldDef {
+  const base = shortWorld(real('national_1560'), months);
+  const world = structuredClone(base.world) as State;
+  const heirs = { kitabatake: 'kitabatake-tomofusa', azai: 'azai-nagamasa' };
+  for (const fid of factions) {
+    const f = world.factions[fid];
+    world.lineage!.houses![f.house!].prior_split_authority = world.lineage!.houses!['kitabatake-house'].prior_split_authority;
+    f.abdication_progress = { head: f.head!, successor: heirs[fid], load: 9999, limit: 10000 };
+  }
+  return { ...base, world };
+}
+
 /** 桶狭間版の初期状態に、駿河を支配する独立勢力（氏真が当主）を足した 1 か月の世界。 */
 export function independentSnapshot(): WorldDef {
   const base = shortWorld(real(WORLD_ID), 1);

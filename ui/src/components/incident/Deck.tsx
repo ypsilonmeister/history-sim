@@ -4,15 +4,17 @@ import { SPEEDS, type IncidentSimulation, type Speed } from '../../state/useInci
 /** 各操作は DOM に1つだけ置き、画面ごとの配置は incident.css で切り替える。 */
 export function IncidentDeck({ sim, onTool }: { sim: IncidentSimulation; onTool: () => void }) {
   const { run, viewMonth } = sim;
+  const holdAtEnd = sim.successionPending && viewMonth === run.last;
   const recent = run.chronicle.filter((i) => i.month_index <= viewMonth && i.kind !== 'intervention').at(-1);
   return (
     <footer className="deck">
       <div className="transport" role="group" aria-label="再生">
         <button type="button" onClick={() => sim.goTo(run.first - 1)}>最初へ</button>
         <button type="button" onClick={() => sim.goTo(viewMonth - 1)} disabled={viewMonth < run.first}>前の月</button>
-        <button type="button" className="play" onClick={sim.togglePlay}>{sim.playing ? '一時停止' : '再生'}</button>
-        <button type="button" onClick={sim.stepForward} disabled={viewMonth >= run.last}>次の月</button>
-        <button type="button" onClick={() => sim.goTo(run.last)}>最後まで</button>
+        <button type="button" className="play" onClick={sim.togglePlay} disabled={holdAtEnd}>{sim.playing ? '一時停止' : '再生'}</button>
+        <button type="button" onClick={sim.stepForward}
+          disabled={viewMonth >= run.last || sim.successionPending}>次の月</button>
+        <button type="button" onClick={() => sim.goTo(run.last)} disabled={holdAtEnd}>最後まで</button>
       </div>
       <div className="iv-deck-row">
         <input type="range" aria-label="表示月" min={run.first - 1} max={run.last} value={viewMonth}

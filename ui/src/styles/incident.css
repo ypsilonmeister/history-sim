@@ -83,3 +83,15 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
     & .iv-deck-row { flex: 1; min-width: 0; }
     & .ticker, & .note { display: none; } }
 }
+
+/* 家督交替のダイアログ。生前譲渡は大きく見せる */
+dialog.modal.iv-succession { width: min(520px, 94vw); text-align: center;
+  &.abdication { width: min(720px, 94vw); border-width: 4px; border-style: double; }
+  & .row { justify-content: center; }
+  & .seal { color: var(--vermilion); } }
+[data-motion='full'] dialog.iv-succession { animation: rise 300ms ease-out; }
+.iv-succession-people { display: flex; gap: 32px; justify-content: center; & figure { margin: 0; } }
+.iv-succession-authority { font-family: var(--serif); font-size: 15px; color: var(--brass-light); }
+.history-event { border: 1px solid #6d5a2c; padding: 4px 8px; }
+.history-unrecorded { border: 1px dashed var(--muted); color: var(--muted); padding: 4px 8px; }
+.history-diverged { border: 1px solid var(--vermilion); background: #3d1712; padding: 4px 8px; text-align: left; margin: 6px 0; }
