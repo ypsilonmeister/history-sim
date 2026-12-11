@@ -1956,4 +1956,164 @@ describe('戦と村（Issue #98）', () => {
       expect(e.state.regions.r2.devastation).toBe(29);
     });
   });
+
+describe('侵攻判断の守備情報（Issue #71）', () => {
+  const config = new IncidentConfig({ INVASION_FIRST_CONTACT_PERCENT: 10, INVASION_MEMORY_MONTHS: 12 });
+  const estimate = (state: State, month = START, cfg = config, supply = 50) =>
+    processes.estimateInvasion(state, cfg, month, 'a', 'r1', 'r2', 200, supply);
+
+  it('交戦中でも初接触は予備を一部しか見込まず、観測の割合は期限まで減衰する', () => {
+    const state = twoSides({ r2: { mobilizable_troops: 400 } });
+    expect(estimate(state)).toMatchObject({ visible: 220, commanderDelta: 0, levyPercent: 10 });
+    const modifier = processes.commanderModifier(state.persons.head_b.stats);
+    state.defense_observations = [{
+      attacker: 'a', target: 'r2', defender: 'b', month_index: START, commander: 'head_b',
+      modifier, deployed: 100, levyAvailable: 200,
+    }];
+    expect(estimate(state, START + 6)).toMatchObject({ visible: 260, levyPercent: 30, commanderDelta: 20 });
+    expect(estimate(state, START + 12)).toEqual({ ...estimate(twoSides({ r2: { mobilizable_troops: 400 } }), START + 12) });
+    state.persons.head_b.active_campaign_id = 'busy';
+    expect(estimate(state, START + 6).commanderDelta).toBe(0);
+    state.persons.head_b.active_campaign_id = null;
+    state.persons.head_b.alive = false;
+    expect(estimate(state, START + 6).commanderDelta).toBe(0);
+    state.regions.r2.controller = null;
+    expect(estimate(state, START + 6).observation).toBeUndefined();
+  });
+
+  it('無守備の勝算と補給不足を別に評価し、占領地では駐留兵だけを数える', () => {
+    const state = twoSides({ r2: { garrison: 0, mobilizable_troops: 400, supply_stock: 0, controller: null } });
+    expect(estimate(state)).toMatchObject({ strength: 200, visible: 0 });
+    const hungry = new IncidentConfig({ INVASION_ATTACK_SUPPLY_EVAL: true });
+    expect(estimate(state, START, hungry, 0).attack).toBe(2 * hungry.NO_SUPPLY_POWER_PERCENT);
+    state.regions.r2.occupier = 'b';
+    state.regions.r2.occupying_campaign_id = 'army';
+    state.campaigns.army = {
+      attacker: 'b', commander: 'head_b', origin: 'r2', target: 'r2', troops_active: 61, supply_carried: 0,
+      supply_line_ok: true, phase: 'occupying', contested: false, objective_outcome: null, launch_month: START,
+    };
+    expect(estimate(state)).toMatchObject({ visible: 61, effVisible: 61 });
+    const occupationSupply = new IncidentConfig({ INVASION_OCCUPATION_SUPPLY_EVAL: true });
+    expect(estimate(state, START, occupationSupply).effVisible).toBe(Math.floor(61 * occupationSupply.NO_SUPPLY_POWER_PERCENT / 100));
+  });
+
+  it('同じ出目の知略補正は最後に丸める', () => {
+    expect(processes.invasionNoise(329, 40, null)).toBe(-2);
+    expect(processes.invasionNoise(329, 40, 0)).toBe(-2);
+    expect(processes.invasionNoise(329, 40, 100)).toBe(-1);
+  });
+
+  it('同じ目標を評価する複数の出発地は出目を共有する', () => {
+    const state = twoSides({ r1: { mobilizable_troops: 500 } });
+    state.regions.r3 = region('a', ['r2'], { mobilizable_troops: 600 });
+    state.regions.r2.neighbors.push('r3');
+    state.factions.a.maintainable_troops = 4000;
+    const cfg = new IncidentConfig({ INVASION_INTELLECT_NOISE: true, COMMIT_RATIO_PERCENT: 50 });
+    const engine = new IncidentEngine(state, { config: cfg, worldSeed: 5 });
+    const candidates: processes.InvasionEvaluation[] = [];
+    const [, traces] = processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 40, START, undefined,
+      c => candidates.push(c));
+    expect(candidates.map(c => c.origin)).toEqual(['r1', 'r3']);
+    expect(candidates.map(c => c.terms.leader)).toEqual([35, 35]);
+    expect(candidates[0].terms.noise).toBe(candidates[1].terms.noise);
+    expect(traces.find(t => t.faction === 'a')?.rng_traces).toHaveLength(1);
+    expect(engine.rngCounters['decision:a:r2']).toBe(1);
+  });
+
+  it('守備側の掌握限度だけを変えても攻撃側の戦力と動員枠は変わらない', () => {
+    const world = twoSides({ r2: { mobilizable_troops: 400 } });
+    const baseline = new IncidentConfig();
+    const reduced = new IncidentConfig({ COMMAND_DEFENDER_PERCENT: 100 });
+    const input = {
+      atkTroops: 1200, atkStats: world.persons.head_a.stats, atkHasSupply: true,
+      defTroops: 1200, defStats: world.persons.head_b.stats, defHasSupply: true, defense: 0,
+    };
+    const a = processes.battlePowers(baseline, input);
+    const b = processes.battlePowers(reduced, input);
+    expect(b.atkPower).toBe(a.atkPower);
+    expect(b.defEff).toBeLessThan(a.defEff);
+    expect(processes.expectedLevy(reduced, world.regions.r2)).toBe(processes.expectedLevy(baseline, world.regions.r2));
+  });
+
+  it.each([-1, 0, 1])('閾値との差 %i を整数の内訳から再構成できる', (delta) => {
+    const state = twoSides({ r1: { mobilizable_troops: 400 }, r2: { garrison: 0 } });
+    state.factions.a.maintainable_troops = 2000;
+    state.invasion_motives = [
+      { kind: 'request', attacker: 'a', requester: 'b', defender: 'b', start_month: START - 1,
+        expires_month: START + 2, points: 5, source: 'test' },
+      { kind: 'justification', attacker: 'a', defender: 'b', target: 'r2', start_month: START - 1,
+        expires_month: START + 2, points: 7, source: 'test' },
+    ];
+    const cfg = new IncidentConfig({ INVASION_THRESHOLD: 260 - delta, COMMIT_RATIO_PERCENT: 50 });
+    const engine = new IncidentEngine(state, { config: cfg });
+    const candidates: processes.InvasionEvaluation[] = [];
+    processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 0, START, undefined, c => candidates.push(c));
+    expect(candidates).toHaveLength(1);
+    const [entry] = candidates;
+    expect(entry.terms).toMatchObject({ strength: 200, leader: 50, request: 3, justification: 7, noise: 0 });
+    expect(entry.score).toBe(Object.values(entry.terms).reduce((sum, points) => sum + points, 0));
+    expect(entry.score - entry.threshold).toBe(delta);
+    expect(entry.reason).toBe(delta < 0 ? 'below_threshold' : 'selected');
+    expect(engine.rngCounters).toEqual({});
+    expect(processes.invasionMotives(state, START + 2, 'a', 'b', 'r2')).toEqual({ request: 0, justification: 0 });
+  });
+
+  it('即時動員を半分にしても残りは予備に残り、最初の観測は保存・再開・分岐に引き継がれる', () => {
+    const world = twoSides({ r2: { mobilizable_troops: 400 } });
+    world.campaigns.army = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 200, supply_carried: 100,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    world.persons.head_a.active_campaign_id = 'army';
+    const cfg = new IncidentConfig({ INVASION_MEMORY_MONTHS: 12, DEFENDER_IMMEDIATE_LEVY_PERCENT: 50 });
+    const engine = new IncidentEngine(world, { config: cfg });
+    engine.ctx.month_index = START;
+    processes.resolveCampaignsAndBattles(engine.ctx);
+    expect(engine.state.regions.r2.mobilizable_troops).toBe(300);
+    expect(engine.state.defense_observations).toEqual([expect.objectContaining({
+      commander: 'head_b', deployed: 100, levyAvailable: 200, month_index: START,
+    })]);
+    const snapshot = JSON.parse(JSON.stringify(engine.toSnapshot()));
+    const resumed = IncidentEngine.fromSnapshot(snapshot);
+    const branch = IncidentEngine.fromSnapshot(engine.toSnapshot(false));
+    for (const month of [START + 1, START + 12]) {
+      for (const next of [resumed, branch]) {
+        expect(estimate(next.state, month)).toEqual(estimate(engine.state, month));
+      }
+    }
+    resumed.ctx.month_index = START + 12;
+    processes.expireDefenseObservations(resumed.ctx);
+    expect(resumed.state.defense_observations).toEqual([]);
+    delete snapshot.state.defense_observations;
+    expect(estimate(IncidentEngine.fromSnapshot(snapshot).state, START + 1).observation).toBeUndefined();
+    branch.ctx.set(null, 'regions', 'r2', 'controller', 'a');
+    expect(branch.state.defense_observations).toEqual([]);
+    expect(engine.state.defense_observations).toHaveLength(1);
+
+    const uninterrupted = new IncidentEngine(world, { config: cfg });
+    uninterrupted.stepMonth(START);
+    const continued = IncidentEngine.fromSnapshot(uninterrupted.toSnapshot());
+    const fork = IncidentEngine.fromSnapshot(uninterrupted.toSnapshot(false));
+    uninterrupted.run(null, START + 12);
+    continued.run(null, START + 12);
+    fork.run(null, START + 12);
+    expect(continued.toSnapshot()).toStrictEqual(uninterrupted.toSnapshot());
+    expect(fork.toSnapshot(false)).toStrictEqual(uninterrupted.toSnapshot(false));
+  });
+
+  it('メンツは対立相手ごとの撤退負担として蓄積し、上限と月ごとの減衰がある', () => {
+    const engine = new IncidentEngine(twoSides(), {
+      config: new IncidentConfig({ WAR_GRIEVANCE_EVENT_POINTS: 5, WAR_GRIEVANCE_CAP: 8 }),
+    });
+    engine.ctx.month_index = START;
+    processes.addWarGrievance(engine.ctx, 'a', 'b');
+    processes.addWarGrievance(engine.ctx, 'a', 'b');
+    expect(processes.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
+    expect(processes.warGrievance(engine.state, START + 3, 'a', 'b')).toBe(5);
+    expect(processes.warGrievance(engine.state, START + 3, 'b', 'a')).toBe(0);
+    engine.ctx.month_index = START + 8;
+    processes.expireWarGrievances(engine.ctx);
+    expect(engine.state.war_grievances).toEqual([]);
+  });
+});
 });
