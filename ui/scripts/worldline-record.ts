@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util';
 import { localizeDeviation, worlds } from '../src/data/worlds.ts';
 import { compareStr } from '../src/engine/incident/pycompat.ts';
 import { historyDeviations } from '../src/engine/integration/digest.ts';
-import { runWithNaming } from '../src/engine/integration/runner.ts';
+import { runWithNaming, type IntegrationResult } from '../src/engine/integration/runner.ts';
 import { worldlineRecord } from '../src/engine/integration/worldline.ts';
 import { userPath } from './cli-common.ts';
 
@@ -39,10 +39,12 @@ const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: tru
   return e.name.endsWith('.ts') && !e.name.endsWith('.test.ts') ? [path] : [];
 });
 
-function render(): string {
-  const def = worlds()[WORLD_ID];
-  const seeds = SEEDS.map((worldSeed) =>
-    runWithNaming(def.world, { worldSeed, amplitude: 0, registry: def.registry }));
+export function renderNationalWorldline(
+  def = worlds()[WORLD_ID],
+  seeds: IntegrationResult[] = SEEDS.map((worldSeed) =>
+    runWithNaming(def.world, { worldSeed, amplitude: 0, registry: def.registry })),
+  experimentFingerprints: [string, string][] = [],
+): string {
   const main = seeds[SEEDS.indexOf(MAIN_SEED)];
   const engineSources = sources(join(ROOT, ENGINE))
     .sort((a, b) => compareStr(relative(ROOT, a), relative(ROOT, b)));
@@ -55,6 +57,7 @@ function render(): string {
     fingerprints: [
       ...INPUTS.map((name): [string, string] => [name, digest([join(ROOT, name)])]),
       [`${ENGINE}/**/*.ts（*.test.ts を除く）`, digest(engineSources)],
+      ...experimentFingerprints,
     ],
   });
 }
@@ -62,7 +65,7 @@ function render(): string {
 export function main(argv: string[]): void {
   const { values } = parseArgs({ args: argv, options: { out: { type: 'string' }, check: { type: 'boolean' } } });
   const out = values.out === undefined ? DEFAULT_OUT : userPath(values.out);
-  const record = render();
+  const record = renderNationalWorldline();
   if (!values.check) {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, record);

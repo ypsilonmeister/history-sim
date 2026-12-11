@@ -14,7 +14,7 @@ export class KeyframeTimeline {
   readonly first: number;
   readonly last: number;
 
-  constructor(initial: IncidentEngine, first: number, last: number) {
+  constructor(initial: IncidentEngine, first: number, last: number, private readonly interval = KEYFRAME_INTERVAL) {
     this.first = first;
     this.last = last;
     this.keyframes.set(first - 1, this.snapshot(initial));
@@ -22,15 +22,13 @@ export class KeyframeTimeline {
 
   /** 年代記と判断ログは状態の復元に要らないので、キーフレームには持たせない。 */
   private snapshot(engine: IncidentEngine): Snapshot {
-    return structuredClone({
-      ...engine.toSnapshot(), chronicle: [], decision_log: [],
-    });
+    return engine.toSnapshot(false);
   }
 
   /** stepMonth の直後に呼ぶ。 */
   capture(engine: IncidentEngine): void {
     const month = engine.currentMonth!;
-    if ((month - this.first + 1) % KEYFRAME_INTERVAL === 0 || month === this.last) {
+    if ((month - this.first + 1) % this.interval === 0 || month === this.last) {
       this.keyframes.set(month, this.snapshot(engine));
     }
   }

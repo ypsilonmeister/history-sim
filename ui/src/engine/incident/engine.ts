@@ -206,7 +206,7 @@ export class IncidentEngine {
 
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
     const [intents, trace] = processes.evaluateDecisions(
-      structuredClone(this.state), this.config, scratch, this.amplitude, idx);
+      structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore);
     ctx.rng.counters = scratch.counters;
     this.decisionLog.push({ month_index: idx, factions: trace });
 
@@ -240,7 +240,7 @@ export class IncidentEngine {
     return this.state;
   }
 
-  toSnapshot(): Snapshot {
+  toSnapshot(includeHistory = true): Snapshot {
     return structuredClone({
       rule_version: RULE_VERSION,
       world_seed: this.worldSeed,
@@ -249,8 +249,8 @@ export class IncidentEngine {
       current_month: this.currentMonth,
       state: this.state,
       rng_counters: this.rngCounters,
-      chronicle: this.chronicle,
-      decision_log: this.decisionLog,
+      chronicle: includeHistory ? this.chronicle : [],
+      decision_log: includeHistory ? this.decisionLog : [],
       interventions: this.interventions,
       next_incident_seq: this.ctx.next_incident_seq,
     });
