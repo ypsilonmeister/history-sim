@@ -80,7 +80,11 @@ describe('全国版のデータ整合', () => {
     }
     expect(world.relations.slice(0, base.relations.length)).toEqual(base.relations);
     expect(world.period.start).toEqual(base.period.start);
-    expect(world.period.end).toEqual([1567, 12]);
+    expect(world.period.end).toEqual([1573, 12]);
+    const { month } = (referenceData as any).final_state;
+    const at = (m: number[]) => m[0] * 12 + m[1];
+    expect(at(month)).toBeGreaterThanOrEqual(at(world.period.start));
+    expect(at(month)).toBeLessThanOrEqual(at(world.period.end));
   });
 
   it('新規10地域の資源は同じ1組', () => {

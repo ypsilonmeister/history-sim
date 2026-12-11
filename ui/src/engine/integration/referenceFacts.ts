@@ -5,6 +5,8 @@ import { req } from '../incident/pycompat.ts';
 import { pySum } from './pyformat.ts';
 import type { SeriesState } from './runner.ts';
 
+const monthOf = (year: number, month: number): number => year * 12 + month;
+
 export interface ReferenceFact {
   id: string;
   check_type: string;
@@ -35,6 +37,8 @@ export interface Reference {
   reference_facts: ReferenceFact[];
   historical_series: SeriesItem[];
   final_state: {
+    /** 採点する月 [年, 月]。無ければ実行の最終月で採点する。範囲外の実行はエラー（DESIGN.md §11）。 */
+    month?: [number, number];
     region_controllers?: Record<string, string | null>;
     faction_heads?: Record<string, string | null>;
     persons_alive?: Record<string, boolean>;
@@ -166,6 +170,20 @@ export interface FinalAlignment {
 }
 
 export const FINAL_RATES = ['region_controllers_rate', 'faction_heads_rate', 'persons_alive_rate'] as const;
+
+/** `final_state` を採点する月の状態。`month` が無ければ最終状態、実行範囲外ならエラー（黙って代替しない）。 */
+export function scoringState(
+  run: { state: SeriesState; seriesStates: Record<number, SeriesState>; first: number; last: number },
+  reference: Reference,
+): SeriesState {
+  const month = reference.final_state.month;
+  if (!month) return run.state;
+  const idx = monthOf(month[0], month[1]);
+  if (idx < run.first || idx > run.last || !Object.hasOwn(run.seriesStates, idx)) {
+    throw new Error(`final_state.month ${month[0]}-${month[1]} is outside the run range`);
+  }
+  return run.seriesStates[idx];
+}
 
 /** 期末状態の一致率（全項目の均等平均）と 3 内訳。 */
 export function finalStateAlignment(state: SeriesState, reference: Reference): FinalAlignment {

@@ -46,7 +46,7 @@ export const worlds = (): Record<string, WorldDef> => (cache ??= (() => {
       geo: OKEHAZAMA_GEO, defaultFocus: 'oda', factLabels: { ...BASE_FACT_LABELS, ujizane_succeeded_imagawa: '義元の戦死に続く今川氏真の継承が起きなかった' },
     },
     national_1560: {
-      id: 'national_1560', label: '全国版（1560–1567）', world: nationalWorld as unknown as State,
+      id: 'national_1560', label: '全国版（1560–1573）', world: nationalWorld as unknown as State,
       reference: validateReference(structuredClone(nationalReference) as unknown as Reference),
       registry: nationalRegistry, traceTargets: parseTraceTargets(nationalTargets),
       registryVersion: nationalRegistry.registry_version, geo: NATIONAL_GEO, defaultFocus: 'takeda',

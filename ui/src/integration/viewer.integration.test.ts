@@ -153,10 +153,10 @@ describe('全国版の表示', () => {
       && ['marching', 'occupying', 'retreating'].includes(c.phase))).toBe(false);
   });
 
-  it('「再生」で 1560-05 から自動で進み、第四次川中島のカットインをはさんで 1567-12 に結末が出る（英語 ID が出ない）', () => {
+  it('「再生」で 1560-05 から自動で進み、第四次川中島のカットインをはさんで 1573-12 に結末が出る（英語 ID が出ない）', () => {
     const r = run(NAT);
     expect(r.first).toBe(18725);
-    expect(r.last).toBe(toIndex([1567, 12]));
+    expect(r.last).toBe(toIndex(NAT.world.period.end as [number, number]));
     const card = cutInsFor(r, 18740);
     expect(card.map((c) => ('title' in c ? c.title : '') + ('events' in c ? JSON.stringify(c.events) : '')).join('\n')).toContain('川中島');
     const shown = [...titles(r), ...Object.keys(r.state.factions).map((f) => factionFullLabel(f, r.state))].join('\n');
