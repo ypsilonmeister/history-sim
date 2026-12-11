@@ -113,6 +113,16 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(c, 'persons', 'commander');
     fields(c, 'regions', 'origin', 'target');
   }
+  for (const o of out.defense_observations ?? []) {
+    fields(o, 'factions', 'attacker', 'defender');
+    fields(o, 'regions', 'target');
+    fields(o, 'persons', 'commander');
+  }
+  for (const m of out.invasion_motives ?? []) {
+    fields(m, 'factions', 'attacker', 'defender', 'requester');
+    fields(m, 'regions', 'target');
+  }
+  for (const g of out.war_grievances ?? []) fields(g, 'factions', 'actor', 'opponent');
   const lineage = out.lineage || {};
   if (source.lineage?.houses) lineage.houses = rekey('houses', structuredClone(source.lineage.houses));
   for (const m of lineage.memberships ?? []) {
@@ -173,6 +183,9 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [Object.values(out.factions), ['extinct_month', 'head_changed_month', 'leadership_head_changed_month', 'authority_transferred_month', 'independent_since_month']],
     [Object.values(out.campaigns), ['launch_month']],
     [Object.values(out.infiltrations || {}), ['start_month']],
+    [out.defense_observations ?? [], ['month_index']],
+    [out.invasion_motives ?? [], ['start_month', 'expires_month']],
+    [out.war_grievances ?? [], ['month_index']],
     [Object.values<Rec>(out.factions).flatMap((f) => f.stub?.schedule ?? []), ['month_index']],
   ];
   for (const [records, keys] of targets) {
@@ -198,7 +211,7 @@ const shiftGeneratedId = (id: string, offset: number): string =>
 
 const MONTH_KEYS = [
   'month_index', 'birth_month', 'died_month', 'extinct_month', 'launch_month', 'head_changed_month', 'authority_transferred_month',
-  'leadership_head_changed_month', 'independent_since_month', 'start_month', 'from', 'to',
+  'leadership_head_changed_month', 'independent_since_month', 'start_month', 'expires_month', 'from', 'to',
 ];
 
 /** 年号シフト世界の出力（年代記・状態）の絶対月を元へ戻す。 */

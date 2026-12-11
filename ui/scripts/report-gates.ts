@@ -130,12 +130,21 @@ export function main(argv: string[]): void {
       onRuns: (runs) => {
         if (values.deaths) deaths = deathTables(runs, reference);
         if (values['out-runs']) {
-          const rows = [...runs].flatMap(([amplitude, results]) => results.map((run, index) => ({
-            amplitude, seed: seeds[index],
-            aborted: run.abortedOnInvariantViolation,
-            trace: Object.fromEntries(Object.entries(assignTargets(run, traceTargets)).map(([id, a]) => [id, a.passed])),
-            facts: checkReferenceFacts(run.chronicle, reference, (month) => run.timeline.getStateAtMonth(month)),
-          })));
+          const rows = [...runs].flatMap(([amplitude, results]) => results.map((run, index) => {
+            const assignments = Object.entries(assignTargets(run, traceTargets));
+            return {
+              amplitude, seed: seeds[index],
+              aborted: run.abortedOnInvariantViolation,
+              trace: Object.fromEntries(assignments.map(([id, a]) => [id, a.passed])),
+              trace_assignments: Object.fromEntries(assignments.map(
+                ([id, { exact, partial_or_better, passed }]) => [id, { exact, partial_or_better, passed }],
+              )),
+              controllers: Object.fromEntries(Object.entries(run.seriesStates).map(([month, state]) => [
+                month, Object.fromEntries(Object.entries(state.regions).map(([id, r]) => [id, r.controller])),
+              ])),
+              facts: checkReferenceFacts(run.chronicle, reference, (month) => run.timeline.getStateAtMonth(month)),
+            };
+          }));
           writeFileSync(userPath(values['out-runs']), JSON.stringify(rows, null, 2) + '\n');
         }
       },

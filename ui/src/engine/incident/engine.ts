@@ -126,6 +126,16 @@ export class IncidentConfig {
       CROSSING_DEFENSE: { none: 0, river: 10, pass: 20 },
       CROSSING_SUPPLY_PERCENT: { none: 100, river: 115, pass: 140 },
       TERRAIN_EVAL_PERCENT: 0,
+      INVASION_FIRST_CONTACT_PERCENT: 0,
+      INVASION_MEMORY_MONTHS: 0,
+      INVASION_STRENGTH_PERCENT: 100,
+      INVASION_ATTACK_SUPPLY_EVAL: false,
+      INVASION_OCCUPATION_SUPPLY_EVAL: false,
+      INVASION_LEADER_INTELLECT: true,
+      INVASION_INTELLECT_NOISE: false,
+      DEFENDER_IMMEDIATE_LEVY_PERCENT: 100,
+      WAR_GRIEVANCE_EVENT_POINTS: 0,
+      WAR_GRIEVANCE_CAP: 12,
     };
     for (const key of Object.keys(overrides)) {
       if (!Object.hasOwn(values, key)) throw new IncidentValueError(`unknown config key: ${key}`);
@@ -199,6 +209,8 @@ export class IncidentEngine {
     const ctx = this.ctx;
     ctx.month_index = idx;
 
+    processes.expireDefenseObservations(ctx);
+    processes.expireWarGrievances(ctx);
     processes.advanceEconomyAndSupply(ctx);
     repertoire.advanceInfiltrationUpkeep(ctx);
     advanceLoyalty(ctx);
@@ -206,7 +218,7 @@ export class IncidentEngine {
 
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
     const [intents, trace] = processes.evaluateDecisions(
-      structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore);
+      structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore, ctx.invasionDecisionProbe);
     ctx.rng.counters = scratch.counters;
     this.decisionLog.push({ month_index: idx, factions: trace });
 

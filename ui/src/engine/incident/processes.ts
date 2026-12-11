@@ -14,7 +14,7 @@ import {
   InvariantViolationError, isStub, VALID_RELATION_KINDS,
 } from './state.ts';
 import type {
-  AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefectionIntent, Incident, InfiltrationIntent,
+  AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefenseObservation, DefectionIntent, Incident, InfiltrationIntent,
   Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, Relation, RngTrace, ScheduledIntent, State,
   StateDiff, VassalIndependenceIntent,
 } from './types.ts';
@@ -35,7 +35,8 @@ interface EmitArgs {
 
 type ProbeEvent =
   | { kind: 'launch'; record: Incident }
-  | { kind: 'battle_power'; record: Incident; atkPower: number; defEff: number }
+  | { kind: 'battle_power'; record: Incident; atkPower: number; defEff: number;
+      atkEff: number; unvariedOutcome: string; deployed: number; levyAvailable: number }
   | { kind: 'death'; record: Incident };
 
 export interface InvasionCandidate {
@@ -48,6 +49,14 @@ export interface InvasionCandidate {
   supply: number;
   exhaustion: number;
   score: number;
+}
+
+export interface InvasionEvaluation extends InvasionCandidate {
+  estimate: ReturnType<typeof estimateInvasion>;
+  terms: Record<'strength' | 'leader' | 'request' | 'justification' | 'noise' | 'burden' | 'adjustment', number>;
+  threshold: number;
+  reason: 'below_threshold' | 'lower_priority' | 'selected';
+  mainMotive: string;
 }
 
 export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births' | 'infiltrations';
@@ -63,6 +72,7 @@ export class Context {
   month_index = null as unknown as number;
   invasionProbe?: (event: ProbeEvent, state: State) => void;
   invasionScore?: (candidate: InvasionCandidate) => number;
+  invasionDecisionProbe?: (candidate: InvasionEvaluation) => void;
   campaignEnded?: (id: string, month: number) => void;
   pending_deaths: [string, string, Incident][] = [];
 
@@ -102,6 +112,10 @@ export class Context {
     const before = Object.hasOwn(target, field) ? target[field] : null;
     if (deepEqual(before, value)) return;
     target[field] = value;
+    if (section === 'regions' && (field === 'controller' || field === 'occupier')
+      && this.state.defense_observations) {
+      this.state.defense_observations = this.state.defense_observations.filter((o) => o.target !== key);
+    }
     if (diffs !== null) diffs.push({ path: `${section}.${key}.${field}`, before, after: value });
   }
 }
@@ -110,12 +124,15 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
   objective: string | null = null): void {
   const c = req(ctx.state.campaigns, cid);
   if (objective) c.objective_outcome = objective;
+  const target = req(ctx.state.regions, c.target);
+  const holder = target.occupier ?? target.controller;
+  const grievance = holder === null ? 0 : warGrievance(ctx.state, ctx.month_index, c.attacker, holder);
   const record = ctx.emit('retreat', {
     campaignId: cid,
     regionId: req(c, 'target'),
     roles: { attacker: c.attacker, attacker_commander: c.commander },
     causalLinks: [cause],
-    preStateRef: { attacker_troops: c.troops_active },
+    preStateRef: { attacker_troops: c.troops_active, ...(grievance > 0 ? { withdrawal_burden: grievance } : {}) },
     outcome: { phase, objective_outcome: req(c, 'objective_outcome') },
   });
   returnCampaignForces(ctx, record.state_diffs, cid, phase);
@@ -289,7 +306,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
  * 戻り値は (intents, trace)。
  */
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
-  month: number, invasionScore?: Context['invasionScore']): [AnyIntent[], DecisionEntry[]] {
+  month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe']): [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
   const trace: DecisionEntry[] = [];
@@ -331,16 +348,17 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       safeInt(
         safeInt(req(stats, 'ambition') * cfg.LEADER_WEIGHT_AMBITION)
         + safeInt(req(stats, 'leadership') * cfg.LEADER_WEIGHT_LEADERSHIP)
-        + safeInt(req(stats, 'intellect') * cfg.LEADER_WEIGHT_INTELLECT),
+        + (cfg.INVASION_LEADER_INTELLECT && !cfg.INVASION_INTELLECT_NOISE
+          ? safeInt(req(stats, 'intellect') * cfg.LEADER_WEIGHT_INTELLECT) : 0),
       ),
       100,
     );
-    const garrisonMod = commanderModifier(cfg.DEFAULT_GARRISON_COMMANDER);
     const over = factionTotalTroops(snapshot, fid) > f.maintainable_troops;
     const penalty = safeInt(f.exhaustion + (over ? cfg.OVER_CAPACITY_SCORE_PENALTY : 0));
 
     // [-score, target, origin, troops, supply]
     const candidates: [number, string, string, number, number][] = [];
+    const evaluations: InvasionEvaluation[] = [];
     const noiseByTarget = new Map<string, number>();
     const rngTraces: RngTrace[] = [];
     for (const originId of sortedKeys(regions)) {
@@ -353,31 +371,41 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const holder = target.occupier !== null ? target.occupier : target.controller;
         if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
         if (heldByStubFront(snapshot, fid, holder)) continue;
-        const visible = target.occupier !== null
-          ? req(snapshot.campaigns, target.occupying_campaign_id!).troops_active
-          : target.garrison;
+        if (Object.hasOwn(snapshot.campaigns, `cmp-${month}-${fid}-${targetId}`)) continue;
+        const crossing = crossingSupplyPercent(cfg, regions, originId, targetId);
+        const supply = launchSupply(cfg, origin.supply_stock, troops, crossing);
+        if (supply < cfg.MIN_LAUNCH_SUPPLY) continue;
         if (!noiseByTarget.has(targetId)) {
           let noise = 0;
           if (amplitude) {
             const [roll, rngTrace] = rng.roll('decision', `${fid}:${targetId}`);
             rngTraces.push(rngTrace);
-            noise = floorDiv((roll - 500) * amplitude, 5000);
+            noise = invasionNoise(roll, amplitude, cfg.INVASION_INTELLECT_NOISE ? req(stats, 'intellect') : null);
           }
           noiseByTarget.set(targetId, noise);
         }
-        const supply = launchSupply(
-          cfg, origin.supply_stock, troops, crossingSupplyPercent(cfg, regions, originId, targetId),
-        );
-        // 守将が見えない評価では、既定守将の指揮官補正 M に守備修正を加算する近似（解決の defMod と同じ加算形）
-        const defense = floorDiv(battlefieldDefense(cfg, regions, originId, targetId) * cfg.TERRAIN_EVAL_PERCENT, 100);
-        const effVisible = floorDiv(visible * safeInt(garrisonMod + defense), garrisonMod);
-        const strength = floorDiv(troops * 100, Math.max(1, effVisible + 100));
-        const score = safeInt(safeInt(safeInt(strength + leaderScore) - penalty) + noiseByTarget.get(targetId)!);
-        const adjustment = invasionScore?.({
+        const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
+        const motives = invasionMotives(snapshot, month, fid, holder, targetId);
+        const terms = {
+          strength: estimate.strength, leader: leaderScore, ...motives,
+          noise: noiseByTarget.get(targetId)!, burden: -penalty, adjustment: 0,
+        };
+        const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
+        const candidate = {
           month, attacker: fid, defender: holder, target: targetId, origin: originId,
           troops, supply, exhaustion: f.exhaustion, score,
-        }) ?? 0;
-        candidates.push([safeInt(-safeInt(score + adjustment)), targetId, originId, troops, supply]);
+        };
+        terms.adjustment = invasionScore?.(candidate) ?? 0;
+        const total = safeInt(score + terms.adjustment);
+        candidates.push([safeInt(-total), targetId, originId, troops, supply]);
+        if (probe) {
+          const mainMotive = (['strength', 'leader', 'request', 'justification'] as const)
+            .reduce((best, term) => terms[term] > terms[best] ? term : best);
+          evaluations.push({
+            ...candidate, score: total, estimate, terms, mainMotive, threshold: cfg.INVASION_THRESHOLD,
+            reason: total < cfg.INVASION_THRESHOLD ? 'below_threshold' : 'lower_priority',
+          });
+        }
       }
     }
 
@@ -398,6 +426,12 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         Object.assign(entry, { reason: 'invade', score, origin: originId, target: targetId });
       }
     }
+    for (const evaluation of evaluations) {
+      if (entry.reason === 'invade' && entry.origin === evaluation.origin && entry.target === evaluation.target) {
+        evaluation.reason = 'selected';
+      }
+      probe?.(evaluation);
+    }
     trace.push(entry);
   }
   return [[...intents, ...repertoire.evaluateIntents(snapshot, cfg, rng, amplitude, month)], trace];
@@ -407,6 +441,107 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
 export const commanderModifier = (s: Record<string, number>): number =>
   safeInt(safeInt(safeInt(100 + req(s, 'leadership')) + floorDiv(req(s, 'valor'), 2))
     + floorDiv(req(s, 'intellect'), 2));
+
+export function invasionNoise(roll: number, amplitude: number, intellect: number | null): number {
+  const delta = safeInt((roll - 500) * amplitude);
+  if (intellect === null) return floorDiv(delta, 5000);
+  const scale = 100 - floorDiv(Math.min(100, Math.max(0, intellect)), 2);
+  // 分子全体に倍率を掛けても安全整数を超えないように、商と余りに分ける。
+  const remainder = delta % 500000;
+  const whole = floorDiv(delta - remainder, 500000);
+  return safeInt(whole * scale + floorDiv(remainder * scale, 500000));
+}
+
+export function invasionMotives(state: State, month: number, attacker: string,
+  defender: string | null, target: string): { request: number; justification: number } {
+  const terms = { request: 0, justification: 0 };
+  for (const motive of state.invasion_motives ?? []) {
+    if (!motive.source || motive.attacker !== attacker || motive.defender !== defender
+      || (motive.target !== undefined && motive.target !== target)
+      || month < motive.start_month || month >= motive.expires_month
+      || (motive.kind === 'request' && !state.factions[motive.requester]?.exists)) continue;
+    const points = motive.kind === 'request'
+      ? floorDiv(motive.points * (motive.expires_month - month), motive.expires_month - motive.start_month)
+      : safeInt(motive.points);
+    terms[motive.kind] = safeInt(terms[motive.kind] + points);
+  }
+  return terms;
+}
+
+/** 公開の対立から生じる、戦争を終える判断の負担。月に1点ずつ失う。 */
+export function warGrievance(state: State, month: number, actor: string, opponent: string): number {
+  const entry = state.war_grievances?.find((g) => g.actor === actor && g.opponent === opponent);
+  return entry ? Math.max(0, entry.points - Math.max(0, month - entry.month_index)) : 0;
+}
+
+export function expireWarGrievances(ctx: Context): void {
+  const { state, month_index: month } = ctx;
+  if (!state.war_grievances) return;
+  state.war_grievances = state.war_grievances.filter((g) => state.factions[g.actor]?.exists
+    && state.factions[g.opponent]?.exists && g.points > month - g.month_index);
+}
+
+export function addWarGrievance(ctx: Context, actor: string, opponent: string): void {
+  const { state, month_index: month, config: cfg } = ctx;
+  if (actor === opponent || cfg.WAR_GRIEVANCE_EVENT_POINTS <= 0) return;
+  const points = Math.min(cfg.WAR_GRIEVANCE_CAP,
+    safeInt(warGrievance(state, month, actor, opponent) + cfg.WAR_GRIEVANCE_EVENT_POINTS));
+  const others = (state.war_grievances ?? []).filter((g) => g.actor !== actor || g.opponent !== opponent);
+  state.war_grievances = [...others, { actor, opponent, month_index: month, points }];
+}
+
+function observationMonthsLeft(observation: DefenseObservation, cfg: ConfigValues, month: number): number {
+  const age = month - observation.month_index;
+  return age < 0 ? 0 : Math.max(0, cfg.INVASION_MEMORY_MONTHS - age);
+}
+
+export function expireDefenseObservations(ctx: Context): void {
+  if (!ctx.state.defense_observations) return;
+  ctx.state.defense_observations = ctx.state.defense_observations.filter((o) => {
+    const region = ctx.state.regions[o.target];
+    return region && (region.occupier ?? region.controller) === o.defender
+      && observationMonthsLeft(o, ctx.config, ctx.month_index) > 0;
+  });
+}
+
+export function estimateInvasion(state: State, cfg: ConfigValues, month: number, attacker: string,
+  origin: string, targetId: string, troops: number, supply: number) {
+  const target = req(state.regions, targetId);
+  const holder = target.occupier ?? target.controller;
+  const occupation = target.occupying_campaign_id === null
+    ? null : req(state.campaigns, target.occupying_campaign_id);
+  const observation = (state.defense_observations ?? []).find((o) =>
+    o.attacker === attacker && o.target === targetId && o.defender === holder
+    && observationMonthsLeft(o, cfg, month) > 0);
+  const left = observation ? observationMonthsLeft(observation, cfg, month) : 0;
+  const initial = cfg.INVASION_FIRST_CONTACT_PERCENT;
+  const levyPercent = observation ? initial + floorDiv(
+    ((observation.levyAvailable === 0 ? 0
+      : Math.min(100, floorDiv(observation.deployed * 100, observation.levyAvailable))) - initial) * left,
+    cfg.INVASION_MEMORY_MONTHS,
+  ) : initial;
+  const levy = occupation || levyPercent === 0 ? 0 : floorDiv(expectedLevy(cfg, target) * levyPercent, 100);
+  const visible = occupation ? occupation.troops_active : safeInt(target.garrison + levy);
+  const garrisonMod = commanderModifier(cfg.DEFAULT_GARRISON_COMMANDER);
+  const commander = observation?.commander;
+  const available = commander && holder && (occupation?.commander === commander
+    ? state.persons[commander]?.alive && state.persons[commander].faction === holder
+    : freeCommanders(state, holder).includes(commander));
+  const commanderDelta = observation && available
+    ? floorDiv((observation.modifier - garrisonMod) * left, cfg.INVASION_MEMORY_MONTHS) : 0;
+  const terrain = floorDiv(
+    battlefieldDefense(cfg, state.regions, origin, targetId) * cfg.TERRAIN_EVAL_PERCENT, 100,
+  );
+  const eff = Math.max(0, floorDiv(visible * safeInt(garrisonMod + commanderDelta + terrain), garrisonMod));
+  const effVisible = occupation && cfg.INVASION_OCCUPATION_SUPPLY_EVAL && occupation.supply_carried <= 0
+    ? floorDiv(eff * cfg.NO_SUPPLY_POWER_PERCENT, 100) : eff;
+  const attack = cfg.INVASION_ATTACK_SUPPLY_EVAL && supply < marchSupplyNeed(
+    cfg, troops, crossingSupplyPercent(cfg, state.regions, origin, targetId),
+  )
+    ? floorDiv(troops * cfg.NO_SUPPLY_POWER_PERCENT, 100) : troops;
+  const strength = floorDiv(floorDiv(attack * 100, Math.max(1, effVisible + 100)) * cfg.INVASION_STRENGTH_PERCENT, 100);
+  return { attack, visible, effVisible, strength, observation, levyPercent, commanderDelta, terrain };
+}
 
 export function battlePowers(cfg: ConfigValues, input: {
   atkTroops: number; atkStats: Record<string, number>; atkHasSupply: boolean;
@@ -550,6 +685,10 @@ function applySetRelation(ctx: Context, iv: Intervention): void {
     return;
   }
   const record = ctx.emit('intervention', { roles: { factions: pair } });
+  if (relation === 'war' && repertoire.relationKind(ctx.state, a, b) !== 'war') {
+    addWarGrievance(ctx, a, b);
+    addWarGrievance(ctx, b, a);
+  }
   repertoire.setPairRelation(ctx, record.state_diffs, a, b, relation);
   if (relation !== null && FRIENDLY_KINDS.includes(relation)) {
     repertoire.abortCampaignsBetween(ctx, a, b, record.incident_id);
@@ -1398,6 +1537,8 @@ function resolveMarching(ctx: Context, cid: string): void {
   let defFaction: string | null;
   let defTroops: number;
   let defHasSupply: boolean;
+  let levyAvailable = 0;
+  let deployed = 0;
   if (occCid !== null) {
     const occ = req(state.campaigns, occCid);
     defFaction = target.occupier;
@@ -1408,9 +1549,10 @@ function resolveMarching(ctx: Context, cid: string): void {
   } else {
     defFaction = target.controller;
     if (defFaction !== null && target.supply_stock > 0 && target.mobilizable_troops > 0) {
-      const levy = expectedLevy(cfg, target);
-      ctx.set(diffs, 'regions', rid, 'mobilizable_troops', safeInt(target.mobilizable_troops - levy));
-      ctx.set(diffs, 'regions', rid, 'garrison', safeInt(target.garrison + levy));
+      levyAvailable = expectedLevy(cfg, target);
+      deployed = floorDiv(levyAvailable * cfg.DEFENDER_IMMEDIATE_LEVY_PERCENT, 100);
+      ctx.set(diffs, 'regions', rid, 'mobilizable_troops', safeInt(target.mobilizable_troops - deployed));
+      ctx.set(diffs, 'regions', rid, 'garrison', safeInt(target.garrison + deployed));
     }
     defTroops = target.garrison;
     defHasSupply = target.supply_stock > 0;
@@ -1450,12 +1592,23 @@ function resolveMarching(ctx: Context, cid: string): void {
     const atkInitial = c.troops_active;
     const a = req(req(persons, c.commander), 'stats');
     const d = defCommander ? req(req(persons, defCommander), 'stats') : cfg.DEFAULT_GARRISON_COMMANDER;
+    if (cfg.INVASION_MEMORY_MONTHS > 0 && !c.defense_observed) {
+      c.defense_observed = true;
+      if (defFaction !== null) {
+        const others = (state.defense_observations ?? []).filter((o) =>
+          o.attacker !== attacker || o.target !== rid || o.defender !== defFaction);
+        state.defense_observations = [...others, {
+          attacker, target: rid, defender: defFaction, month_index: ctx.month_index,
+          commander: defCommander, modifier: commanderModifier(d), deployed, levyAvailable,
+        }];
+      }
+    }
+    if (defFaction !== null) addWarGrievance(ctx, defFaction, attacker);
     const { atkPower, defEff } = battlePowers(cfg, {
       atkTroops: atkInitial, atkStats: a, atkHasSupply,
       defTroops, defStats: d, defHasSupply,
       defense: battlefieldDefense(cfg, state.regions, c.origin, rid),
     });
-    ctx.invasionProbe?.({ kind: 'battle_power', record, atkPower, defEff }, state);
     let swing = 0;
     if (ctx.amplitude) {
       const [roll, trace] = ctx.rng.roll('battle', cid);
@@ -1464,9 +1617,16 @@ function resolveMarching(ctx: Context, cid: string): void {
     }
     const atkEff = Math.max(1, floorDiv(atkPower * (100 + swing), 100));
 
-    if (atkEff > floorDiv(safeInt(defEff * cfg.BATTLE_DECISIVE_RATIO_PERCENT), 100)) battleOutcome = 'attacker_victory';
-    else if (defEff > floorDiv(safeInt(atkEff * cfg.BATTLE_DECISIVE_RATIO_PERCENT), 100)) battleOutcome = 'defender_victory';
-    else battleOutcome = 'stalemate';
+    const outcomeAtPower = (attack: number) => {
+      if (attack > floorDiv(safeInt(defEff * cfg.BATTLE_DECISIVE_RATIO_PERCENT), 100)) return 'attacker_victory';
+      if (defEff > floorDiv(safeInt(attack * cfg.BATTLE_DECISIVE_RATIO_PERCENT), 100)) return 'defender_victory';
+      return 'stalemate';
+    };
+    battleOutcome = outcomeAtPower(atkEff);
+    ctx.invasionProbe?.({
+      kind: 'battle_power', record, atkPower, defEff, atkEff,
+      unvariedOutcome: outcomeAtPower(atkPower), deployed, levyAvailable,
+    }, state);
 
     const losses = (troops: number, own: number, enemy: number) => {
       let permille = floorDiv(cfg.BASE_LOSS_PERMILLE * enemy, own);
@@ -1524,7 +1684,13 @@ function resolveMarching(ctx: Context, cid: string): void {
         [defFaction, membersOf(state, defFaction), battleOutcome === 'defender_victory'] as [string, string[], boolean],
       ]),
     ];
-    for (const [pid, reason] of fallen) killPerson(ctx, pid, battleId, reason);
+    for (const [pid, reason] of fallen) {
+      if (defFaction !== null) {
+        if (pid === c.commander) addWarGrievance(ctx, attacker, defFaction);
+        else addWarGrievance(ctx, defFaction, attacker);
+      }
+      killPerson(ctx, pid, battleId, reason);
+    }
     if (fallen.length) resolveDeathsAndSuccession(ctx);
     // 継承の後なので、この戦で当主になった人物は増減を受けない
     for (const [fid, members, won] of loyaltySides) applyBattleLoyalty(ctx, diffs, fid, members, won, battleId);
