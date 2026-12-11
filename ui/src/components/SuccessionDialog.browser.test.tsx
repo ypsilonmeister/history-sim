@@ -283,7 +283,7 @@ describe('史実との照合の表示', () => {
 
   it.each([['成立しなくなる', false], ['成立するようになる', true]])(
     '手入れ後のカードは手入れ後の実行結果で照合する（参照事実が%s）', async (_, holdsAfter) => {
-      // 同じ incident_id のまま、片方の実行結果だけ実権者を外して参照事実を不成立にする
+      // 同じ incident_id のまま、手入れの前後の片方だけ実権者を外して参照事実を不成立にする
       hook.transform = (raw, interventions) => {
         const result = raw as IntegrationResult;
         if ((interventions > 0) === holdsAfter) return result;
@@ -297,10 +297,26 @@ describe('史実との照合の表示', () => {
         };
         return { ...result, timeline };
       };
-      await show(withReference([], [{
+      const base = withReference([], [{
         id: 'fixture-abdication', check_type: 'abdication_with_authority',
         params: { faction: 'kitabatake', predecessor: 'kitabatake-tomonori', successor: 'kitabatake-tomofusa', window: [FIRST, FIRST] },
-      }]));
-      expect(dialogText()).toContain(holdsAfter ? '判定できません' : '一致');
+      }]);
+      // 手入れは翌月に入るので、2 か月の世界にする
+      const def = { ...base, world: abdicationWorld(2).world };
+
+      mount(def);
+      await button('次の月').click();
+      await poll(cutIn).not.toBeNull();
+      // カットイン中に投入する。手入れ前に作ったカードは、まだ一度も開いていない
+      expect(dialog()).toBeNull();
+      await kill('oda-nobunaga');
+      await poll(date).toBe(monthLabel(FIRST + 1));
+      await skipCutIns();
+      await poll(() => dialog()?.open).toBe(true);
+
+      expect(dialog()!.querySelector('h1')!.textContent).toContain('北畠家 家督譲渡');
+      expect(dialogText()).toContain(`${monthLabel(FIRST)}の家督交替`);
+      expect(dialogText()).toContain(holdsAfter ? '史実の家督交替と一致' : '判定できません');
+      expect(dialogText()).not.toContain(holdsAfter ? '判定できません' : '史実の家督交替と一致');
     });
 });
