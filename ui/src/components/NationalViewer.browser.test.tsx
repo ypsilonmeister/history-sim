@@ -38,17 +38,18 @@ const text = () => host.textContent ?? '';
 const goTo = async (month: number) => page.getByRole('slider', { name: '表示月' }).fill(String(month));
 
 describe('全国版の表示', () => {
-  it('既定で武田・上杉・北条が地図と凡例に出て、上杉・北条だけに「（仮）」が付く', async () => {
+  it('既定で武田・上杉・北条が地図と凡例に出て、上杉だけに「（仮）」が付く', async () => {
     mount();
     await expect.element(button('設定')).toBeInTheDocument();
     const legend = host.querySelector('.legend')!.textContent!;
     expect(legend).toContain('武田');
     expect(legend).toContain('上杉（仮）');
-    expect(legend).toContain('北条（仮）');
+    expect(legend).toContain('北条');
+    expect(legend).not.toContain('北条（仮）');
     expect(legend).not.toContain('武田（仮）');
     const map = host.querySelector('.iv-map')!.textContent!;
     expect(map).toContain('越後（上杉（仮））');
-    expect(map).toContain('相模（北条（仮））');
+    expect(map).toContain('相模（北条）');
     expect(map).toContain('甲斐（武田）');
     for (const id of ['kai', 'echigo', 'sagami']) expect(host.querySelector(`[data-region="${id}"]`), id).not.toBeNull();
     expect(host.querySelector('.iv-map')!.textContent).not.toContain('駿河（地図外）');

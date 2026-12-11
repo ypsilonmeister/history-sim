@@ -5,19 +5,27 @@ import { makeIncidentSpecimen, compareWorlds } from '../state/specimens.ts';
 import { staleVersions } from '../components/WorldCompareModal';
 import { getWorld, worldIds, worlds } from '../data/worlds.ts';
 import { runWithNaming } from './realRuns.ts';
+import { toIndex } from '../engine/integration/runner.ts';
 
 describe('世界の選択', () => {
   it.each(['okehazama_world', 'national_1560'])('%s は不変条件を満たし、その世界の命名器で最後まで走る', (id) => {
     const def = getWorld(id)!;
     expect(() => validateInvariants(structuredClone(def.world))).not.toThrow();
     const run = runWithNaming(def.world, { registry: def.registry });
-    expect(run.last).toBeGreaterThan(run.first);
+    const end = toIndex(def.world.period.end);
+    expect(run.last).toBe(end);
+    expect(run.seriesStates[end]).toBeDefined();
+    expect(run.invariantViolations).toEqual([]);
+    expect(run.abortedOnInvariantViolation).toBe(false);
     expect(def.registryVersion).toBe(def.registry.registry_version);
-    if (id === 'national_1560') {
-      const names = (run.namingReport?.matches ?? []).filter((m) => m.resolution_state === 'accepted')
-        .map((m) => m.pattern_id);
-      expect(names).toContain('pat-1561-kawanakajima4');
-    }
+  });
+
+  it('全国版の命名器が第四次川中島を成立と判定する', () => {
+    const def = getWorld('national_1560')!;
+    const run = runWithNaming(def.world, { registry: def.registry });
+    const names = (run.namingReport?.matches ?? []).filter((m) => m.resolution_state === 'accepted')
+      .map((m) => m.pattern_id);
+    expect(names).toContain('pat-1561-kawanakajima4');
   });
 });
 

@@ -9,7 +9,7 @@ const REGIONS: Record<string, string> = {
   omi_north: '北近江', omi_south: '南近江', echizen: '越前', wakasa: '若狭',
 };
 const FACTION_NAMES: Record<string, string> = {
-  oda: '織田', imagawa: '今川', saito: '斎藤', matsudaira: '松平', takeda: '武田',
+  oda: '織田', imagawa: '今川', saito: '斎藤', matsudaira: '松平', takeda: '武田', hojo: '北条',
   kitabatake: '北畠', kuki: '九鬼',
   azai: '浅井', asakura: '朝倉', rokkaku: '六角', 'wakasa-takeda': '若狭武田',
 };

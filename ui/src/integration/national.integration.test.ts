@@ -33,6 +33,11 @@ describe('全国版の4軸ゲート', () => {
     const zero = report.generation.trace.amplitude_zero;
     expect(zero.passed).toBe(true);
     expect(report.generation.trace.denominator).toBe(10);
+    for (const suffix of ['siege', 'held', 'withdrawal']) {
+      const id = `evt-1561-odawara-${suffix}`;
+      expect(report.generation.trace.excluded[id]).toContain('#87');
+      expect(zero.targets[id]).toBeUndefined();
+    }
     expect(zero.targets['evt-1561-kawanakajima4']).toMatchObject({ passed: true, scheduled_dependency: true });
     expect(report.generation.by_amplitude['0'].reference_fact_rates!.uesugi_attacked_takeda_at_kawanakajima).toBe(1);
     expect(report.classification.misclassified).toBe(0);
@@ -141,6 +146,43 @@ describe('全国版の通期実行', () => {
     for (const { chronicle } of zero) {
       expect(chronicle.filter((i) => i.kind === 'invasion_launched' && i.outcome.scheduled !== undefined)
         .map((i) => i.outcome.scheduled)).toEqual(['uesugi-1560-etsuzan', 'uesugi-1561-kawanakajima']);
+    }
+  });
+
+  it('越山前は対立に留まり、8月の交戦移行が越山の処理に先行する（#91）', () => {
+    const august = monthIndex(1560, 8);
+    const pair = (state: State) => state.relations.filter(({ between }) => (
+      between.includes('hojo') && between.includes('uesugi')
+    ));
+    for (const [seed, { chronicle, timeline }] of zero.entries()) {
+      for (const month of [5, 6, 7]) {
+        const state = timeline.getStateAtMonth(monthIndex(1560, month));
+        expect(pair(state).map((r) => r.kind), `seed ${seed}, month ${month}`).toEqual(['hostile']);
+        expect(state.factions.hojo.head).toBe('hojo-ujimasa');
+        expect(effectiveAuthority(state, 'hojo')).toBe('hojo-ujiyasu');
+      }
+      const scheduled = chronicle.filter((i) => i.outcome.scheduled === 'uesugi-1560-etsuzan-war');
+      expect(scheduled, `seed ${seed}`).toEqual([expect.objectContaining({
+        kind: 'relation_changed', month_index: august, outcome: expect.objectContaining({ relation: 'war' }),
+      })]);
+      const attempts = chronicle.filter((i) => i.outcome.scheduled === 'uesugi-1560-etsuzan');
+      expect(attempts, `seed ${seed}`).toEqual([expect.objectContaining({ month_index: august })]);
+      // 出兵そのものの成功は、直前の予定2件のテストで検証する。
+      expect(chronicle.indexOf(attempts[0]), `seed ${seed}`).toBeGreaterThan(chronicle.indexOf(scheduled[0]));
+      expect(pair(timeline.getStateAtMonth(august)).map((r) => r.kind)).toEqual(['war']);
+    }
+  });
+
+  it('越山前に北条は上杉へ出兵・交戦しない（#91）', () => {
+    const august = monthIndex(1560, 8);
+    for (const [seed, { chronicle }] of zero.entries()) {
+      const early = chronicle.filter((i) => i.month_index < august && (
+        i.roles.attacker === 'hojo' && (
+          (i.kind === 'invasion_launched' && i.region_id === 'echigo')
+          || (i.kind === 'battle' && i.roles.defender === 'uesugi')
+        )
+      ));
+      expect(early.map(({ incident_id, kind }) => ({ incident_id, kind })), `seed ${seed}`).toEqual([]);
     }
   });
 

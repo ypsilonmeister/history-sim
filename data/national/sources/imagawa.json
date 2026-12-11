@@ -2060,9 +2060,9 @@
         "S18"
       ],
       "verdict": "adopted_with_note",
-      "note": "氏親—瑞渓院（娘）—北条氏康（婚姻）。P W-153 S17/S18、今川・北条の婚姻関係を補強。瑞渓院は既存W-153 ID zuikeiin、重複追加しない。氏親は故人。",
+      "note": "氏親—瑞渓院（娘）—北条氏康（婚姻）。P W-153 S17/S18、今川・北条の婚姻関係を補強。#91 で W-153 の zuikeiin に出生所属と婚姻を反映。氏親は開始前に没している。",
       "person": "zuikeiin",
-      "in_world": false
+      "in_world": true
     },
     {
       "id": "i-g05",
