@@ -18,6 +18,7 @@ export function closeCampaign(ctx: Context, diffs: StateDiff[], cid: string, pha
   const c = req(ctx.state.campaigns, cid);
   // 進行中でなくなる瞬間に1回だけ、存続する攻撃側が疲弊する
   const faction = req(ctx.state.factions, c.attacker);
+  const ending = ACTIVE_PHASES.includes(c.phase) && !ACTIVE_PHASES.includes(phase);
   if (ACTIVE_PHASES.includes(c.phase) && faction.exists) {
     ctx.set(diffs, 'factions', c.attacker, 'exhaustion',
       Math.min(100, safeInt(faction.exhaustion + ctx.config.CAMPAIGN_END_EXHAUSTION)));
@@ -25,6 +26,7 @@ export function closeCampaign(ctx: Context, diffs: StateDiff[], cid: string, pha
   ctx.set(diffs, 'campaigns', cid, 'troops_active', 0);
   ctx.set(diffs, 'campaigns', cid, 'supply_carried', 0);
   ctx.set(diffs, 'campaigns', cid, 'phase', phase);
+  if (ending) ctx.campaignEnded?.(cid, ctx.month_index);
   if (req(ctx.state.persons, c.commander).active_campaign_id === cid) {
     ctx.set(diffs, 'persons', c.commander, 'active_campaign_id', null);
   }

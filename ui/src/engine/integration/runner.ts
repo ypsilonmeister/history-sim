@@ -72,6 +72,10 @@ export interface RunOptions {
   start?: When;
   end?: When;
   catchInvariantErrors?: boolean;
+  /** 計測用。判断を変更する実験では月末状態を毎月保存する。 */
+  configureEngine?: (engine: IncidentEngine) => void;
+  captureEveryMonth?: boolean;
+  captureStateHashes?: boolean;
 }
 
 export const toIndex = (when: When): number => (typeof when === 'number' ? when : monthIndex(when[0], when[1]));
@@ -146,6 +150,7 @@ export function runWithNaming(initialState: State, options: RunOptions = {}): In
     catchInvariantErrors = false,
   } = options;
   const engine = new IncidentEngine(initialState, { worldSeed, amplitude, interventions, config });
+  options.configureEngine?.(engine);
   const period = engine.state.period;
   const first = toIndex(options.start ?? period.start);
   const last = toIndex(options.end ?? period.end);
@@ -155,7 +160,7 @@ export function runWithNaming(initialState: State, options: RunOptions = {}): In
   const seriesStates: Record<number, SeriesState> = {};
   const stateHashes: string[] = [];
   const violations: IntegrationResult['invariantViolations'] = [];
-  const timeline = new KeyframeTimeline(engine, first, last);
+  const timeline = new KeyframeTimeline(engine, first, last, options.captureEveryMonth ? 1 : undefined);
   for (let idx = first; idx <= last; idx++) {
     const { persons, relations, regions } = engine.state;
     preByMonth[idx] = structuredClone({ persons, relations, regions });
@@ -168,7 +173,7 @@ export function runWithNaming(initialState: State, options: RunOptions = {}): In
     }
     postByMonth[idx] = { persons: structuredClone(engine.state.persons) };
     seriesStates[idx] = seriesState(engine.state);
-    stateHashes.push(canonicalStateHash(engine.state));
+    if (options.captureStateHashes !== false) stateHashes.push(canonicalStateHash(engine.state));
     timeline.capture(engine);
   }
 

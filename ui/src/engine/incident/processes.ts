@@ -38,6 +38,18 @@ type ProbeEvent =
   | { kind: 'battle_power'; record: Incident; atkPower: number; defEff: number }
   | { kind: 'death'; record: Incident };
 
+export interface InvasionCandidate {
+  month: number;
+  attacker: string;
+  defender: string | null;
+  target: string;
+  origin: string;
+  troops: number;
+  supply: number;
+  exhaustion: number;
+  score: number;
+}
+
 export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births' | 'infiltrations';
 
 /** 過程が共有する実行文脈。状態の書込みは set() を通して差分を記録する。 */
@@ -50,6 +62,8 @@ export class Context {
   next_incident_seq: number;
   month_index = null as unknown as number;
   invasionProbe?: (event: ProbeEvent, state: State) => void;
+  invasionScore?: (candidate: InvasionCandidate) => number;
+  campaignEnded?: (id: string, month: number) => void;
   pending_deaths: [string, string, Incident][] = [];
 
   constructor(state: State, config: ConfigValues, rng: Rng, amplitude: number, chronicle: Incident[],
@@ -275,7 +289,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
  * 戻り値は (intents, trace)。
  */
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
-  month: number): [AnyIntent[], DecisionEntry[]] {
+  month: number, invasionScore?: Context['invasionScore']): [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
   const trace: DecisionEntry[] = [];
@@ -359,7 +373,11 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const effVisible = floorDiv(visible * safeInt(garrisonMod + defense), garrisonMod);
         const strength = floorDiv(troops * 100, Math.max(1, effVisible + 100));
         const score = safeInt(safeInt(safeInt(strength + leaderScore) - penalty) + noiseByTarget.get(targetId)!);
-        candidates.push([safeInt(-score), targetId, originId, troops, supply]);
+        const adjustment = invasionScore?.({
+          month, attacker: fid, defender: holder, target: targetId, origin: originId,
+          troops, supply, exhaustion: f.exhaustion, score,
+        }) ?? 0;
+        candidates.push([safeInt(-safeInt(score + adjustment)), targetId, originId, troops, supply]);
       }
     }
 
