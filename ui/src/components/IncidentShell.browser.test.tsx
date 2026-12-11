@@ -53,10 +53,14 @@ async function intervene(person: string, stat: string, value: string) {
 }
 const weakenNobunaga = () => intervene('oda-nobunaga', 'leadership', '30');
 
+/** 家督交替のダイアログ（Issue #100）が出ていれば「続ける」で閉じる。この fixture には今川の死去継承がある。 */
+const continueSuccession = () => [...host.querySelectorAll<HTMLButtonElement>('dialog.iv-succession[open] button')]
+  .find((b) => b.textContent === '続ける')?.click();
+
 async function playToEnd() {
   await userEvent.selectOptions(page.getByRole('combobox', { name: '再生速度' }), '速い');
   await button('再生').click();
-  await expect.poll(() => text(), { timeout: 15_000, interval: 100 }).toContain('この世界の結末');
+  await expect.poll(() => { continueSuccession(); return text(); }, { timeout: 15_000, interval: 100 }).toContain('この世界の結末');
   expect(date()).toBe(monthLabel(LAST));
 }
 
@@ -116,7 +120,7 @@ describe('戦略画面シェル', () => {
     await new Promise((r) => setTimeout(r, 900));
     expect(date()).toBe(shown);
     await button('飛ばす').click();
-    await expect.poll(date).not.toBe(shown);
+    await expect.poll(() => { continueSuccession(); return date(); }).not.toBe(shown);
     await button('一時停止').click();
   });
 

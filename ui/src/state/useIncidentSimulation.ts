@@ -1,6 +1,7 @@
 /** 発生型ビューアの再生・手入れ・無介入との差分。 */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { cutInsFor, type CutInCard } from '../adapter/incidentView.ts';
+import { successionCardsFor, type SuccessionCard } from '../adapter/successionView.ts';
 import type { Intervention } from '../engine/incident/index.ts';
 import { diffChronicles, diffSummaries, highlightIncidents, summarizeState } from '../engine/integration/compare.ts';
 import { runWithNaming, type IntegrationResult } from '../engine/integration/runner.ts';
@@ -39,6 +40,13 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
   /** 表示待ちのカットイン。空になるまで再生も結末も待つ。 */
   const [cutIns, setCutIns] = useState<CutInCard[]>([]);
 
+  /** 表示待ちの家督交替。カットインと同じく、空になるまで再生も結末も待つ。 */
+  const [successions, setSuccessions] = useState<SuccessionCard[]>([]);
+  const [successionPause, setPause] = useState(true);
+  const successionPending = successions.length > 0;
+  const successionsOf = useCallback((result: IntegrationResult, month: number) =>
+    (successionPause ? successionCardsFor(result, def, month) : []), [def, successionPause]);
+
   const goTo = useCallback((month: number) => {
     const next = Math.max(first - 1, Math.min(last, month));
     setViewMonth(next);
@@ -48,19 +56,25 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
 
   /** 月を1つ進め、その月のカットインを出す（再生と「次の月」）。 */
   const advance = useCallback(() => {
-    if (viewMonth >= last) return;
+    // 待機中の家督交替を、次の月のカードで上書きしない
+    if (viewMonth >= last || successionPending) return;
     setCutIns(cutInsFor(current, viewMonth + 1));
+    setSuccessions(successionsOf(current, viewMonth + 1));
     goTo(viewMonth + 1);
-  }, [current, viewMonth, last, goTo]);
+  }, [current, viewMonth, last, goTo, successionPending, successionsOf]);
 
-  const waiting = cutIns.length > 0;
+  const waiting = cutIns.length > 0 || successionPending;
   useEffect(() => {
     if (!playing || waiting) return;
     const timer = setTimeout(advance, SPEEDS[speed]);
     return () => clearTimeout(timer);
   }, [playing, waiting, speed, advance]);
 
+  /** 最終月で家督交替が待機している間は、キューを捨てる操作（再生・最後まで）を受け付けない。 */
+  const holdAtEnd = successionPending && viewMonth === last;
+
   const togglePlay = () => {
+    if (holdAtEnd) return;
     if (!playing && viewMonth === last) {
       setViewMonth(first - 1);
       setCutIns([]);
@@ -77,6 +91,7 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
       setPlaying(false);
       setEnding(false);
       setCutIns([]);
+      setSuccessions([]);
       return result;
     } catch (error) {
       setNotice({ text: `再計算できないため変更を取り消しました: ${(error as Error).message}`, error: true });
@@ -92,8 +107,14 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
     const iv = { ...draft, month_index: targetMonth } as Intervention;
     const interventions = [...settings.interventions.filter((x) => slot(x) !== slot(iv)), iv]
       .sort((a, b) => a.month_index - b.month_index);
+    const pending = successions;
     const result = apply({ ...settings, interventions });
     if (!result) return false;
+    // 待機中の月の事件は変わらないので、各カードを元の月から手入れ後の結果で作り直す
+    setSuccessions([
+      ...pending.flatMap((c) => successionsOf(result, c.month).filter((x) => x.key === c.key)),
+      ...successionsOf(result, targetMonth),
+    ]);
     setViewMonth(targetMonth);
     setCutIns(cutInsFor(result, targetMonth));
     const [{ label }] = describeInterventions(result.chronicle, result.state, [iv]);
@@ -121,6 +142,19 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
     setNotice({ text });
   };
 
+  const head = successions[0];
+  const successionCount = useMemo(() => {
+    if (!head) return null;
+    const total = successionCardsFor(current, def, head.month).length;
+    const remaining = successions.filter((c) => c.month === head.month).length;
+    return { index: total - remaining + 1, total, remaining };
+  }, [current, def, head, successions]);
+
+  const setSuccessionPause = useCallback((on: boolean) => {
+    setPause(on);
+    if (!on) setSuccessions([]);
+  }, []);
+
   const state = useMemo(() => current.timeline.getStateAtMonth(viewMonth), [current, viewMonth]);
   const baselineState = useMemo(() => baseline.timeline.getStateAtMonth(viewMonth), [baseline, viewMonth]);
   const diff = useMemo(() => diffChronicles(baseline, current), [baseline, current]);
@@ -133,10 +167,20 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
     ending: ending && !waiting,
     cutIn: cutIns[0] ?? null,
     dismissCutIn: useCallback(() => setCutIns((q) => q.slice(1)), []),
-    stepForward: () => { setPlaying(false); advance(); },
+    succession: cutIns.length ? null : head ?? null,
+    successionCount, successionPending, successionPause, setSuccessionPause,
+    dismissSuccession: useCallback((key: string) => setSuccessions((q) => (q[0]?.key === key ? q.slice(1) : q)), []),
+    dismissMonthSuccessions: useCallback((month: number) => setSuccessions((q) => q.filter((c) => c.month !== month)), []),
+    stepForward: () => { if (successionPending) return; setPlaying(false); advance(); },
     closeEnding: useCallback(() => setEnding(false), []), notice, diff, marks, changed, baselineState,
     dateLabel: viewMonth < first ? `${monthLabel(first)} 開始前` : monthLabel(viewMonth),
-    goTo: (month: number) => { setPlaying(false); setCutIns([]); goTo(month); },
+    goTo: (month: number) => {
+      if (holdAtEnd && month >= last) return;
+      setPlaying(false);
+      setCutIns([]);
+      setSuccessions([]);
+      goTo(month);
+    },
     def, notify: (text: string, error?: boolean) => setNotice({ text, error }), togglePlay, intervene, removeIntervention, restart,
   };
 }
