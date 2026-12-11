@@ -323,7 +323,8 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
       lost = Number(BigInt(taken) * BigInt(p) / 100n);
       target.supply_stock = safeInt(target.supply_stock - taken);
       devBefore = target.devastation;
-      target.devastation = Math.min(100, safeInt(target.devastation + cfg.FORAGE_DEVASTATION));
+      // 増分を残り幅で先に制限する（巨大な増分でも安全整数を超えない）
+      target.devastation = devBefore + Math.min(cfg.FORAGE_DEVASTATION, Math.max(0, 100 - devBefore));
       remaining = safeInt(need - (taken - lost));
     }
   }

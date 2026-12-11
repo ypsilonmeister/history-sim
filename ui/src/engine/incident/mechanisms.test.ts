@@ -1815,6 +1815,62 @@ describe('戦と村（Issue #98）', () => {
     expect(run(true)).toStrictEqual(run(false));
   });
 
+  it('調達: 荒廃の増分が受理される上限値でも精算が完了し、荒廃は 100 になる', () => {
+    const { engine } = upkeep(occupying({ targetStock: 50, devastation: 10 }),
+      cfg({ ...forageOn, FORAGE_DEVASTATION: Number.MAX_SAFE_INTEGER }));
+    expect(engine.state.regions.r2.devastation).toBe(100);
+    expect(ofKind(engine, 'foraging')[0].state_diffs).toContainEqual(
+      { path: 'regions.r2.devastation', before: 10, after: 100 });
+  });
+
+  describe('economyProbe と実在庫の照合', () => {
+    const settle = (state: State, config: IncidentConfig) => {
+      const before = stores(state);
+      const { engine, events } = upkeep(state, config);
+      const after = stores(engine.state);
+      const up = events.find((e) => e.kind === 'upkeep');
+      return { before, after, up };
+    };
+
+    it.each([
+      ['充足（本国・蔵から引く）', { carried: 0, targetStock: 10, originStock: 4, treasury: 50 }],
+      ['補給線切れ', { carried: 0, targetStock: 50, lineOk: false, treasury: 50 }],
+      ['不足', { carried: 3, targetStock: 5, originStock: 2, treasury: 1 }],
+      ['調達のみで充足', { targetStock: 50, originStock: 40, treasury: 40 }],
+    ])('upkeep: %s', (_name, opts) => {
+      const { before, after, up } = settle(occupying(opts), cfg({ ...forageOn }));
+      expect(before.target - after.target).toBe(up.foraged);
+      expect(before.origin - after.origin).toBe(up.fromOrigin);
+      expect(before.treasury - after.treasury).toBe(up.fromTreasury);
+      expect(up.exhausted).toBe(after.carried === 0 && before.carried + up.fromOrigin + up.fromTreasury < up.need - (up.foraged - up.lost));
+    });
+
+    it('production: 地域在庫と蔵の実増分に一致する（出征元の労働損失つき）', () => {
+      const s = twoSides({ r1: { kokudaka: 10000, population: 1000, garrison: 300, mobilizable_troops: 0, supply_stock: 10 } });
+      s.campaigns.c1 = {
+        attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 100, supply_carried: 100,
+        supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+      };
+      s.persons.head_a = { ...person('a'), active_campaign_id: 'c1' };
+      const e = new IncidentEngine(s, { config: cfg({ LEVY_LABOR_WEIGHT_PERCENT: 200 }) });
+      e.ctx.month_index = START;
+      const ev: any[] = [];
+      e.ctx.economyProbe = (x) => ev.push(x);
+      const stock0 = e.state.regions.r1.supply_stock;
+      const treasury0 = e.state.factions.a.treasury_supply;
+      // 徴募で在庫が減らないよう、人口上限の余地を使い切らせる
+      e.state.regions.r1.mobilizable_troops = 100000;
+      processes.advanceEconomyAndSupply(e.ctx);
+      const p = ev.find((x) => x.kind === 'production' && x.rid === 'r1');
+      expect(p.amount).toBe(800);
+      expect(p.regionShare + p.treasuryShare).toBe(p.amount);
+      expect(e.state.regions.r1.supply_stock - stock0).toBe(p.regionShare);
+      const others = ev.filter((x) => x.kind === 'production' && x.controller === 'a');
+      expect(e.state.factions.a.treasury_supply - treasury0)
+        .toBe(others.reduce((sum, x) => sum + x.treasuryShare, 0));
+    });
+  });
+
   describe('荒廃の回復（stepMonth 経由）', () => {
     const stubOf = (schedule: object[]) => ({ replace_with: 'x', schedule });
     const world = (devastation: number, schedule: object[], config: object = forageOn) => {
@@ -1836,6 +1892,57 @@ describe('戦と村（Issue #98）', () => {
       e.ctx.month_index = START;
       processes.advanceEconomyAndSupply(e.ctx);
       expect([e.state.regions.r1.devastation, e.state.regions.r2.devastation]).toStrictEqual([4, 20]);
+    });
+
+    const devAt = (e: IncidentEngine, from: number, to: number, rid = 'r2') => {
+      const out: number[] = [];
+      for (let m = from; m <= to; m++) { e.stepMonth(m); out.push(e.state.regions[rid].devastation); }
+      return out;
+    };
+
+    it('荒廃 0 から占領を 1 回通す: 調達 1 回で 20、支配移転の翌々月から月 1 で戻り START+21 に 0', () => {
+      const e = world(0, [invadeAt(START)]);
+      e.stepMonth(START);
+      expect(e.state.regions.r2.devastation).toBe(10);
+      expect(e.state.regions.r2.occupier).toBe('a');
+      const c = Object.values(e.state.campaigns)[0];
+      const need = Math.max(1, Math.floor(c.troops_active * 5 / 100));
+      expect(c.supply_carried).toBeGreaterThan(need);
+      expect(e.state.regions.r2.supply_stock).toBeGreaterThanOrEqual(processes.forageDraw(need, 30));
+      e.stepMonth(START + 1);
+      expect(ofKind(e, 'foraging')).toHaveLength(1);
+      expect(e.state.regions.r2.devastation).toBe(20);
+      expect(e.state.regions.r2.controller).toBe('a');
+      expect(e.state.regions.r2.occupier).toBeNull();
+      const rest = devAt(e, START + 2, START + 21);
+      expect(rest[0]).toBe(19);
+      expect(rest.at(-1)).toBe(0);
+      expect(rest.filter((d) => d === 0)).toHaveLength(1);
+    });
+
+    it('占領地の在庫が 0 なら調達 0 回で、ピークは 10', () => {
+      const e = world(0, [invadeAt(START)]);
+      e.stepMonth(START);
+      e.state.regions.r2.supply_stock = 0;
+      const dev = devAt(e, START + 1, START + 3);
+      expect(ofKind(e, 'foraging')).toHaveLength(0);
+      expect(Math.max(10, ...dev)).toBe(10);
+    });
+
+    it('反復被害: 2 回目の占領で 36 に達し、START+7 から回復して START+42 に 0', () => {
+      const e = world(0, [invadeAt(START), invadeAt(START + 5)]);
+      const first = devAt(e, START, START + 4);
+      expect(first.at(-1)).toBe(17);
+      // 持ち主 b・守備 100・在庫 50・出撃可能兵 0 へ戻し、攻め手の本国も整える
+      Object.assign(e.state.regions.r2, { controller: 'b', occupier: null, occupying_campaign_id: null,
+        occupation_months: 0, garrison: 100, supply_stock: 50, mobilizable_troops: 0 });
+      Object.assign(e.state.regions.r1, { mobilizable_troops: 800, supply_stock: 200 });
+      const second = devAt(e, START + 5, START + 6);
+      expect(second).toStrictEqual([26, 36]);
+      const tail = devAt(e, START + 7, START + 42);
+      expect(tail[0]).toBe(35);
+      expect(tail.at(-1)).toBe(0);
+      expect(tail.filter((d) => d === 0)).toHaveLength(1);
     });
 
     it('同じ月に新しく攻められた地域は先に 1 回復し、その後に合戦の 10', () => {
