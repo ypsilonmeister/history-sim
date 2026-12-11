@@ -28,8 +28,8 @@ import { } from '../engine/integration/trace';
 const world = worldData as any;
 const base = baseWorld as any;
 const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi] as any[];
-/** つむぎの判定案と裁定を反映したサイドカー。仮勢力の分は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, saito, imagawa, ise, omi] as any[];
+/** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
+const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const NEW_FACTIONS = ['takeda', 'uesugi', 'hojo'];
@@ -105,7 +105,7 @@ describe('全国版のデータ整合', () => {
     for (const entry of SCHEDULE) expect(has('schedule', entry.id), entry.id).toBe(true);
     for (const sidecar of SIDECARS) {
       for (const r of [...sidecar.records, ...(sidecar.castles ?? [])]) {
-        // 判定案があるのは武田だけ。仮勢力には採用の印を付けない
+        // 判定済みのサイドカーだけが採用の印を持つ。未判定の仮勢力には付けない
         expect(REVIEWED.includes(sidecar) ? ['adopted', 'adopted_with_note', 'downgraded', 'held', 'not_applicable']
           : ['not_reviewed_here', 'held'], r.id).toContain(r.verdict);
         const sources = r.source_ids.map((id: string) => sidecar.sources.find((s: any) => s.id === id));
@@ -174,6 +174,50 @@ describe('全国版のデータ整合', () => {
     expect(() => mergePatternData(patternBase, { dictionaries: { geography_hierarchy: { otaka: 'mino' } } }))
       .toThrow(/conflicting/);
     expect(() => buildRegistry(mergePatternData(patternExtra, patternExtra))).toThrow(/duplicate/);
+  });
+});
+
+describe('上杉（越後）の本データ化（Issue #87）', () => {
+  const all = [...uesugi.records, ...uesugi.castles] as any[];
+  const NEW9 = ['nagao-masakage', 'naoe-kagetsuna', 'nakajo-fujisuke', 'irobe-katsunaga', 'honjo-shigenaga',
+    'kitajo-takahiro', 'takanashi-masayori', 'murakami-yoshikiyo', 'kawada-nagachika'];
+  const persons = uesugi.records.filter((r: any) => r.kind === 'person') as any[];
+  const inWorld = Object.keys(world.persons).filter((id) => world.persons[id].faction === 'uesugi');
+
+  it('world の上杉の人物は、既存2名と採用・注記つき採用の新規9名だけ', () => {
+    expect(inWorld.sort()).toEqual(['uesugi-kakizaki-kageie', 'uesugi-kenshin', ...NEW9].sort());
+    for (const id of NEW9) {
+      const r = persons.find((p) => p.id === id);
+      expect(['adopted', 'adopted_with_note'], id).toContain(r.verdict);
+      expect(world.persons[id], id).not.toHaveProperty('birth_month');
+      expect(uesugi.records.some((x: any) => x.kind === 'stats' && x.id === id && x.evidence_type === 'model'), id).toBe(true);
+    }
+    for (const r of persons.filter((p) => ['held', 'downgraded'].includes(p.verdict) || p.in_world === false)) {
+      if (r.id !== 'uesugi-kakizaki-kageie') expect(world.persons, r.id).not.toHaveProperty(r.id);
+    }
+  });
+
+  it('判定の語彙：not_reviewed_here がなく、注記つき採用は note を持ち、格下げ・保留は確度を下げる', () => {
+    for (const r of all) {
+      expect(r.verdict, r.id).not.toBe('not_reviewed_here');
+      if (r.verdict === 'adopted_with_note') expect(r.note, r.id).toBeTruthy();
+      if (r.verdict === 'downgraded' || r.verdict === 'held') expect([null, 'tradition'], r.id).toContain(r.confidence);
+    }
+    const count = (v: string) => all.filter((r) => r.review === 'W-173' && r.verdict === v).length;
+    expect([count('adopted'), count('adopted_with_note'), count('downgraded'), count('held')]).toEqual([53, 53, 3, 29]);
+  });
+
+  it('撤収予定は世界にもサイドカーにもなく、謙信の出生所属と名跡継承は分けてある', () => {
+    expect(SCHEDULE.map((s) => s.id)).toEqual(['uesugi-1560-etsuzan', 'uesugi-1561-kawanakajima', 'uesugi-1561-kawanakajima-withdraw']);
+    expect(all.some((r) => r.id === 'uesugi-1560-etsuzan-withdraw')).toBe(false);
+    const memberships = world.lineage.memberships.filter((m: any) => m.person === 'uesugi-kenshin');
+    expect(memberships).toEqual([
+      { person: 'uesugi-kenshin', house: 'nagao-fuchu-house', kind: 'birth', from: null, to: null },
+      // 月番号の整数（1561*12+4）。文字列では期間の制限が掛からない
+      { person: 'uesugi-kenshin', house: 'uesugi-house', kind: 'adoption', from: 1561 * 12 + 4, to: null },
+    ]);
+    expect(world.factions.uesugi.house).toBe('nagao-fuchu-house');
+    expect(world.factions.uesugi).toMatchObject({ heirs: [], heir_status: 'unknown', name: '上杉' });
   });
 });
 
