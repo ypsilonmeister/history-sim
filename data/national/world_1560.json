@@ -1641,6 +1641,24 @@
   "campaigns": {},
   "flags": {},
   "lineage": {
+    "houses": {
+      "kitabatake-house": {
+        "prior_split_authority": {
+          "basis": "inference",
+          "evidence_type": "official_secondary",
+          "confidence": "possible",
+          "source": "https://www.info.city.tsu.mie.jp/_res/projects/default_project/_page_/001/004/661/15985.pdf#page=25"
+        }
+      },
+      "hojo-house": {
+        "prior_split_authority": {
+          "basis": "inference",
+          "evidence_type": "official_secondary",
+          "confidence": "possible",
+          "source": "https://www.city.odawara.kanagawa.jp/encycl/neohojo5/009/"
+        }
+      }
+    },
     "parentage": {
       "imagawa-ujizane": {
         "father": "imagawa-yoshimoto",

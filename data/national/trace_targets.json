@@ -246,7 +246,7 @@
       "event_id": "evt-1562-kitabatake-succession",
       "order": 110,
       "tier": "excluded",
-      "reason": "観察目標。1562年中に具房が家督を継ぎ、具教が存命の実権者として残ること。生前譲渡の共通機構は裁定待ち。",
+      "reason": "家督と実権を同月末に照合する目標。trace tier の昇格は別裁定とし、既存ゲートの分母から除外する。振幅0・20シードの成立は Issue #85 の統合テストで必須評価する。",
       "in_digest": false
     }
   ]

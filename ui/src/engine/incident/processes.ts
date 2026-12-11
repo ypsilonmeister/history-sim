@@ -9,9 +9,9 @@ import { battlefieldDefense, crossingSupplyPercent } from './terrain.ts';
 import * as repertoire from './repertoire.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
-  activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isFriendly,
+  abdicationHead, activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isFriendly,
   effectiveAuthority, heldByStubFront, invasionDecisionMaker,
-  isStub, VALID_RELATION_KINDS,
+  InvariantViolationError, isStub, VALID_RELATION_KINDS,
 } from './state.ts';
 import type {
   AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefectionIntent, Incident, InfiltrationIntent,
@@ -550,6 +550,8 @@ export function killPerson(ctx: Context, pid: string, cause: string | null, reas
   ctx.set(record.state_diffs, 'persons', pid, 'alive', false);
   ctx.set(record.state_diffs, 'persons', pid, 'died_month', ctx.month_index);
   ctx.set(record.state_diffs, 'persons', pid, 'death_incident_id', record.incident_id);
+  const fid = ctx.state.persons[pid].faction;
+  if (fid !== null) reconcileAbdication(ctx, fid, record.state_diffs);
   ctx.pending_deaths.push([pid, record.incident_id, record]);
   return record;
 }
@@ -563,21 +565,26 @@ const MORTALITY_INCREMENTS: Record<string, readonly [number, number, number]> = 
   frail: [420, 420, 420],
 };
 const MORTALITY_LIMIT = 10000;
-const MORTALITY_SWING_PERCENT = 50;
+const LIMIT_SWING_PERCENT = 50;
 
 /** 振幅 > 0 では、人物ごとに最初の評価で1回だけ限度を決めて保存する。振幅 0 は乱数を引かない。 */
 function mortalityLimit(ctx: Context, pid: string): number {
   const stored = ctx.state.persons[pid].mortality_limit;
   if (stored !== undefined) return stored;
   if (!ctx.amplitude) return MORTALITY_LIMIT;
-  const [roll] = ctx.rng.roll('mortality', pid);
-  // この振幅で出目 ±1 でも振れ幅の上下限に届く。先に丸めて積が安全整数を超えないようにする。
-  const amplitude = Math.min(ctx.amplitude, MORTALITY_SWING_PERCENT * 1000);
-  const swing = Math.min(MORTALITY_SWING_PERCENT,
-    Math.max(-MORTALITY_SWING_PERCENT, floorDiv((roll - 500) * amplitude, 1000)));
-  const limit = floorDiv(MORTALITY_LIMIT * (100 + swing), 100);
+  const limit = variedLimit(ctx, MORTALITY_LIMIT, 'mortality', pid);
   ctx.set(null, 'persons', pid, 'mortality_limit', limit);
   return limit;
+}
+
+function variedLimit(ctx: Context, base: number, purpose: string, scope: string): number {
+  if (!ctx.amplitude) return base;
+  const [roll] = ctx.rng.roll(purpose, scope);
+  // この振幅で出目 ±1 でも振れ幅の上下限に届く。先に丸めて積が安全整数を超えないようにする。
+  const amplitude = Math.min(ctx.amplitude, LIMIT_SWING_PERCENT * 1000);
+  const swing = Math.min(LIMIT_SWING_PERCENT,
+    Math.max(-LIMIT_SWING_PERCENT, floorDiv((roll - 500) * amplitude, 1000)));
+  return floorDiv(base * (100 + swing), 100);
 }
 
 /**
@@ -636,12 +643,7 @@ export function resolveDeathsAndSuccession(ctx: Context): void {
     if (causeId !== undefined) {
       const head = f.head;
       if (f.exists && f.status === 'active' && head !== null && state.persons[head].alive) {
-        const transfer = ctx.emit('authority_transferred', {
-          roles: { faction: fid, predecessor: authority!, successor: head }, causalLinks: [causeId],
-        });
-        ctx.set(transfer.state_diffs, 'factions', fid, 'de_facto_leader', null);
-        ctx.set(transfer.state_diffs, 'factions', fid, 'authority_transferred_month', ctx.month_index);
-        ctx.set(transfer.state_diffs, 'factions', fid, 'authority_transfer_incident_id', transfer.incident_id);
+        recordAuthorityTransfer(ctx, fid, authority!, head, causeId);
       } else {
         const death = deaths.find(([pid]) => pid === authority)![2];
         ctx.set(death.state_diffs, 'factions', fid, 'de_facto_leader', null);
@@ -666,6 +668,92 @@ export function resolveBirthsAndRegencies(ctx: Context): void {
   if (targets.size) resolveFactions(ctx, targets, bornThisMonth);
 }
 
+export function recordAuthorityTransfer(ctx: Context, fid: string, predecessor: string, successor: string,
+  causeId: string): void {
+  const transfer = ctx.emit('authority_transferred', {
+    roles: { faction: fid, predecessor, successor }, causalLinks: [causeId],
+  });
+  ctx.set(transfer.state_diffs, 'factions', fid, 'de_facto_leader', null);
+  ctx.set(transfer.state_diffs, 'factions', fid, 'authority_transferred_month', ctx.month_index);
+  ctx.set(transfer.state_diffs, 'factions', fid, 'authority_transfer_incident_id', transfer.incident_id);
+}
+
+function abdicationCandidates(state: State, fid: string, month: number) {
+  return lineage.evaluateHeirs(state, fid, month, (pid) => {
+    if (pid === state.factions[fid].head) return 'current_head';
+    return isActiveInfiltrationAgent(state, pid) ? 'active_infiltration_agent' : null;
+  });
+}
+
+function isCurrentAbdicationPair(state: State, fid: string, month: number): boolean {
+  const progress = state.factions[fid].abdication_progress!;
+  return progress.head === abdicationHead(state, fid)
+    && progress.successor === abdicationCandidates(state, fid, month)[0];
+}
+
+export function reconcileAbdication(ctx: Context, fid: string, diffs: StateDiff[] | null): void {
+  if (ctx.state.factions[fid].abdication_progress && !isCurrentAbdicationPair(ctx.state, fid, ctx.month_index)) {
+    ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
+  }
+}
+
+export function validateAbdicationProgress(state: State, month: number): void {
+  for (const [fid, f] of Object.entries(state.factions)) {
+    const progress = f.abdication_progress;
+    if (progress != null && !(typeof progress.head === 'string' && typeof progress.successor === 'string'
+        && Number.isSafeInteger(progress.load) && Number.isSafeInteger(progress.limit)
+        && progress.load > 0 && progress.load < progress.limit && isCurrentAbdicationPair(state, fid, month))) {
+      throw new InvariantViolationError(`factions.${fid}.abdication_progress is invalid or stale`);
+    }
+  }
+}
+
+// basis=model, evidence_type=unverified, confidence=possible
+const ABDICATION_LIMIT = 10000;
+const ABDICATION_RATE = { priorSplit: [400, 500, 1000], other: [50, 50, 250] };
+
+export function resolveAbdications(ctx: Context): void {
+  const { state, month_index: month } = ctx;
+  for (const fid of sortedKeys(state.factions)) {
+    const f = state.factions[fid];
+    reconcileAbdication(ctx, fid, null);
+    const head = abdicationHead(state, fid);
+    if (head === null || effectiveAuthority(state, fid) !== null) continue;
+    const predecessor = state.persons[head];
+    if (predecessor.active_campaign_id !== null || isActiveInfiltrationAgent(state, head)) continue;
+    const [successor, candidates] = abdicationCandidates(state, fid, month);
+    if (successor === null) continue;
+
+    const ageMonths = predecessor.birth_month == null ? 0 : month - predecessor.birth_month;
+    const band = ageMonths < 480 ? 0 : ageMonths < 720 ? 1 : 2;
+    const priorSplit = f.house != null && state.lineage?.houses?.[f.house]?.prior_split_authority;
+    const heir = state.persons[successor];
+    const rate = ABDICATION_RATE[priorSplit ? 'priorSplit' : 'other'][band]
+      * (heir.birth_month != null && !heir.minor ? 2 : 1);
+    const previous = f.abdication_progress;
+    const limit = previous?.limit ?? variedLimit(ctx, ABDICATION_LIMIT, 'abdication', fid);
+    const ceiling = priorSplit ? 2 * limit : Math.floor(3 * limit / 4);
+    const currentLoad = previous?.load ?? 0;
+    const increment = Math.ceil(rate * (ceiling - currentLoad) / (1.5 * limit));
+    const load = Math.min(ceiling, currentLoad + increment);
+    if (load < limit) {
+      ctx.set(null, 'factions', fid, 'abdication_progress', { head, successor, load, limit });
+      continue;
+    }
+
+    const record = ctx.emit('abdication', {
+      roles: { faction: fid, predecessor: head, successor }, outcome: { candidates, load, limit },
+    });
+    const diffs = record.state_diffs;
+    ctx.set(diffs, 'factions', fid, 'head', successor);
+    ctx.set(diffs, 'persons', successor, 'role', 'head');
+    ctx.set(diffs, 'persons', head, 'role', 'de_facto_leader');
+    ctx.set(diffs, 'factions', fid, 'de_facto_leader', head);
+    ctx.set(diffs, 'factions', fid, 'heirs', f.heirs!.filter((pid) => pid !== successor));
+    markHeadChange(ctx, diffs, fid, record.incident_id, false);
+  }
+}
+
 interface Target {
   mode: 'head_died' | 'regency_reeval';
   causeId: string | null;
@@ -685,13 +773,18 @@ function incOrder(incId: unknown): [number, number] | null {
   return isInt(parts[1]) && isInt(parts[2]) ? [Number(parts[1]), Number(parts[2])] : null;
 }
 
-/** 当主が交代した月と原因は、従属勢力の自立と忠誠の勾配が読む。寵愛は当主個人のものなので消える。 */
-export function markHeadChange(ctx: Context, diffs: StateDiff[], fid: string, incidentId: string): void {
+/** 家督履歴を更新し、指導者交代を伴うときは自立・忠誠判定向けの履歴にも記録する。 */
+export function markHeadChange(ctx: Context, diffs: StateDiff[], fid: string, incidentId: string, leadershipChanged = true): void {
   if (ctx.state.factions[fid].de_facto_leader != null && effectiveAuthority(ctx.state, fid) === null) {
     ctx.set(diffs, 'factions', fid, 'de_facto_leader', null);
   }
   ctx.set(diffs, 'factions', fid, 'head_changed_month', ctx.month_index);
   ctx.set(diffs, 'factions', fid, 'head_change_incident_id', incidentId);
+  if (leadershipChanged) {
+    ctx.set(diffs, 'factions', fid, 'leadership_head_changed_month', ctx.month_index);
+    ctx.set(diffs, 'factions', fid, 'leadership_head_change_incident_id', incidentId);
+  }
+  ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
   ctx.set(diffs, 'factions', fid, 'favored_heir', null);
 }
 
@@ -705,7 +798,8 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
   for (const fid of fids) {
     const f = state.factions[fid];
     const { mode } = targets.get(fid)!;
-    const [successor, candidates] = lineage.evaluateHeirs(state, fid, ctx.month_index);
+    const [heir, candidates] = lineage.evaluateHeirs(state, fid, ctx.month_index);
+    const successor = heir ?? (mode === 'head_died' ? effectiveAuthority(state, fid) : null);
     if (successor !== null) {
       plans.set(fid, { action: 'succeed', successor, candidates, pending: null });
       continue;
@@ -809,6 +903,7 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
     if (f.de_facto_leader != null) ctx.set(diffs, 'factions', fid, 'de_facto_leader', null);
     ctx.set(diffs, 'factions', fid, 'status', 'extinct');
     ctx.set(diffs, 'factions', fid, 'head', null);
+    ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
     ctx.set(diffs, 'factions', fid, 'extinct_month', ctx.month_index);
     ctx.set(diffs, 'factions', fid, 'extinct_incident_id', record.incident_id);
     ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
@@ -878,6 +973,8 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
         ctx.set(diffs, 'persons', pid, 'active_campaign_id', null);
       }
     }
+
+    if (absorbedBy !== null) reconcileAbdication(ctx, absorbedBy, diffs);
 
     const removed: Relation[] = [];
     const kept: Relation[] = [];

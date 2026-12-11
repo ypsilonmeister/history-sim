@@ -168,9 +168,16 @@ export class IncidentEngine {
     this.config = config ?? new IncidentConfig();
     this.state = structuredClone(state);
     this.state.infiltrations ??= {};
+    for (const faction of Object.values(this.state.factions)) {
+      if (faction.leadership_head_changed_month === undefined) {
+        faction.leadership_head_changed_month = faction.head_changed_month ?? null;
+        faction.leadership_head_change_incident_id = faction.head_change_incident_id ?? null;
+      }
+    }
     const refMonth = minorRefMonth ?? toIndex(req(req(this.state, 'period'), 'start'));
     lineage.syncMinors(this.state, refMonth, this.config.ADULT_AGE);
     validateInvariants(this.state);
+    processes.validateAbdicationProgress(this.state, refMonth);
     this.worldSeed = worldSeed;
     this.amplitude = amplitude;
     this.interventions = structuredClone(interventions ?? []);
@@ -210,14 +217,17 @@ export class IncidentEngine {
     validateInvariants(this.state);
 
     processes.resolveBirthsAndRegencies(ctx);
+    processes.resolveAbdications(ctx);
     validateInvariants(this.state);
 
     processes.resolveConflictsAndLaunch(ctx, intents);
     validateInvariants(this.state);
+    processes.validateAbdicationProgress(this.state, idx);
 
     processes.resolveCampaignsAndBattles(ctx);
     processes.mobilizeReserves(ctx);
     validateInvariants(this.state);
+    processes.validateAbdicationProgress(this.state, idx);
     this.currentMonth = idx;
   }
 

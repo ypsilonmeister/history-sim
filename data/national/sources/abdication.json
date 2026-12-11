@@ -1,0 +1,63 @@
+{
+  "issue": 85,
+  "checked_on": "2026-12-11",
+  "criterion": "期間前に家督が移り、存命の前当主に実権が残ったことを一次史料または典拠付きの公的二次資料から追える場合に先例を付与。死去・追放・外圧での交代は対象外。",
+  "houses": {
+    "kitabatake-house": {
+      "verdict": "recorded",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "sources": ["https://www.info.city.tsu.mie.jp/_res/projects/default_project/_page_/001/004/661/15985.pdf#page=25"],
+      "note": "津市発掘調査報告書第2-2表。具教の継承（1539年ごろの比定）と天文14年ごろまでの晴具の実権の記載から重なりを推定。『澤氏古文書』等の原史料は未照合。具房への譲渡は評価にのみ使う。"
+    },
+    "hojo-house": {
+      "verdict": "recorded",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "sources": [
+        "https://www.city.odawara.kanagawa.jp/encycl/neohojo5/009/",
+        "https://ch.kanagawa-museum.jp/dm/gohojyo/relation/d_houjyo_04.html",
+        "https://www.odawara-digital-museum.jp/point/detail/38/",
+        "https://www.city.odawara.kanagawa.jp/kanko/hojo/p09347.html"
+      ],
+      "note": "小田原市の旧展示と県立歴史博物館は1559年12月の氏政継承とし、和田家文書の解説は氏康の隠居後の権限を確認する。小田原市の観光年表は1560年と記す。日付は発火に使わない。"
+    },
+    "imagawa-house": {
+      "verdict": "insufficient",
+      "sources": ["imagawa.json#S01", "imagawa.json#S05", "imagawa.json#S06", "https://scmh.jp/special_exhibition/20240427.html"],
+      "note": "1557年・1558年までの譲渡説、部分委任説、義元死後の承継説がある。発給文書と継承時期の照合は保留し、初期世界の実権者指定のみで先例を付与しない。"
+    },
+    "oda-house": {
+      "verdict": "excluded_case",
+      "sources": ["https://www.city.gifu.lg.jp/_res/projects/default_project/_page_/001/005/568/keikaku2ki_202603.pdf#page=42"],
+      "note": "信秀から信長への家督移動は信秀の死に続く。照合した交代は対象外。"
+    },
+    "matsudaira-house": {
+      "verdict": "excluded_case",
+      "sources": ["https://www.city.okazaki.lg.jp/_res/projects/default_project/_page_/001/004/593/syououji.pdf#page=2"],
+      "note": "元康の前代の広忠は1549年に死去したとされ、死因に異説がある。存命のまま実権を保持した譲渡の根拠は確認できない。"
+    },
+    "saito-house": {
+      "verdict": "insufficient",
+      "sources": ["https://www.city.gifu.lg.jp/kankoubunka/kankou/1013051/1005097/1034742/1034737.html"],
+      "note": "道三から義龍への家督譲渡・隠居と後の対立は岐阜市の解説で確認できる。譲渡後も道三が家中の実権を保持した裏付けは不足。"
+    },
+    "takeda-house": {
+      "verdict": "excluded_case",
+      "sources": ["https://sitereports.nabunken.go.jp/files/attach/8/8938/6806_1_%E7%94%B2%E5%BA%9C%E5%9F%8E%E4%B8%8B%E7%94%BA%E9%81%BA%E8%B7%A1%E5%8C%97%E5%8F%A3%E7%9C%8C%E6%9C%89%E5%9C%B0.pdf#page=17"],
+      "note": "山梨県埋蔵文化財センター報告書第258集の年表にある信虎の駿河追放は対象外。"
+    },
+    "uesugi-house": {
+      "verdict": "insufficient",
+      "sources": ["https://joetsukankonavi.jp/kenshinkousai/chronology/"],
+      "note": "晴景から景虎への交代は守護上杉定実の調停による。晴景が家督移動後に実権を保持した裏付けは不足。"
+    },
+    "kuki-house": {
+      "verdict": "insufficient",
+      "sources": ["ise.json#P04"],
+      "note": "志摩・鳥羽の資料候補は伊勢・志摩サイドカーに記載。期間前の交代で存命の前当主に実権が残ったことを確認できる資料は未確認。"
+    }
+  }
+}

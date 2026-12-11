@@ -26,6 +26,7 @@ export function stripDisplay<T>(value: T): T {
 function houses(world: Rec): Set<string> {
   const lineage = world.lineage || {};
   const found = [
+    ...Object.keys(lineage.houses ?? {}),
     ...Object.values<Rec>(world.factions).map((f) => f.house),
     ...(lineage.memberships ?? []).map((m: Rec) => m.house),
     ...Object.values<Rec>(world.births || {}).map((b) => b.house),
@@ -81,6 +82,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
   for (const f of Object.values<Rec>(out.factions)) {
     fields(f, 'persons', 'head', 'de_facto_leader', 'favored_heir');
     fields(f, 'houses', 'house');
+    if (f.abdication_progress) fields(f.abdication_progress, 'persons', 'head', 'successor');
     if ('heirs' in f) f.heirs = f.heirs.map((v: string) => sub('persons', v));
     if ('absorbers' in f) f.absorbers = f.absorbers.map((v: string) => sub('factions', v));
     fields(f, 'factions', 'overlord');
@@ -112,6 +114,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(c, 'regions', 'origin', 'target');
   }
   const lineage = out.lineage || {};
+  if (source.lineage?.houses) lineage.houses = rekey('houses', structuredClone(source.lineage.houses));
   for (const m of lineage.memberships ?? []) {
     fields(m, 'persons', 'person');
     fields(m, 'houses', 'house');
@@ -167,7 +170,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [Object.values(out.persons), ['birth_month', 'died_month']],
     [lineage.memberships ?? [], ['from', 'to']],
     [lineage.unions ?? [], ['from', 'to']],
-    [Object.values(out.factions), ['extinct_month', 'head_changed_month', 'authority_transferred_month', 'independent_since_month']],
+    [Object.values(out.factions), ['extinct_month', 'head_changed_month', 'leadership_head_changed_month', 'authority_transferred_month', 'independent_since_month']],
     [Object.values(out.campaigns), ['launch_month']],
     [Object.values(out.infiltrations || {}), ['start_month']],
     [Object.values<Rec>(out.factions).flatMap((f) => f.stub?.schedule ?? []), ['month_index']],
@@ -180,14 +183,22 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
   for (const birth of Object.values<Rec>(out.births || {})) {
     birth.window = birth.window.map((m: number | null) => shift(m, offset));
   }
+  for (const f of Object.values<Rec>(out.factions)) {
+    for (const field of ['head_change_incident_id', 'leadership_head_change_incident_id', 'authority_transfer_incident_id']) {
+      if (typeof f[field] === 'string') f[field] = shiftGeneratedId(f[field], offset);
+    }
+  }
   const converted = structuredClone(interventions);
   for (const iv of converted) iv.month_index += offset;
   return { world: out as unknown as State, interventions: converted };
 }
 
+const shiftGeneratedId = (id: string, offset: number): string =>
+  id.replace(/(?<![\p{L}\p{N}_])(inc|cmp|inf)-(\d+)-/gu, (_, p, n) => `${p}-${Number(n) + offset}-`);
+
 const MONTH_KEYS = [
   'month_index', 'birth_month', 'died_month', 'extinct_month', 'launch_month', 'head_changed_month', 'authority_transferred_month',
-  'independent_since_month', 'start_month', 'from', 'to',
+  'leadership_head_changed_month', 'independent_since_month', 'start_month', 'from', 'to',
 ];
 
 /** 年号シフト世界の出力（年代記・状態）の絶対月を元へ戻す。 */
@@ -209,7 +220,7 @@ export function restoreMonths<T>(value: T, yearOffset = 100): T {
       return out;
     }
     if (typeof v === 'string') {
-      return v.replace(/(?<![\p{L}\p{N}_])(inc|cmp|inf)-(\d+)-/gu, (_, p, n) => `${p}-${Number(n) + offset}-`);
+      return shiftGeneratedId(v, offset);
     }
     return v;
   };

@@ -89,7 +89,7 @@ function generation(
     const ok = results.filter((r) => !r.abortedOnInvariantViolation);
     const entry: Rec = { runs: results.length, scored_runs: ok.length };
     if (ok.length) {
-      const checked = ok.map((r) => checkReferenceFacts(r.chronicle, reference));
+      const checked = ok.map((r) => checkReferenceFacts(r.chronicle, reference, (month) => r.timeline.getStateAtMonth(month)));
       const finals = ok.map((r) => finalStateAlignment(r.state, reference));
       const points = ok.map((r) => checkpointScores(r.chronicle, r.seriesStates, reference));
       const keys = [...new Set(points.flatMap((p) => Object.keys(p)))].sort(compareStr);

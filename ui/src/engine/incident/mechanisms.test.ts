@@ -215,7 +215,7 @@ describe('従属勢力の自立', () => {
   it('兵は残す守備隊と隣の宗主領に分かれ、合計は変わらない', () => {
     const engine = new IncidentEngine(vassalWorld());
     engine.ctx.month_index = START;
-    engine.ctx.set(null, 'factions', 'lord', 'head_changed_month', START);
+    processes.markHeadChange(engine.ctx, [], 'lord', 'synthetic-head-change');
     const total = () => Object.values(engine.state.regions)
       .reduce((sum, r) => sum + r.garrison + r.mobilizable_troops, 0);
     const before = total();
@@ -398,7 +398,7 @@ describe('自立後の外交の待機', () => {
     state.regions.rw = region('w', []);
     const engine = new IncidentEngine(state, { config: new IncidentConfig({ ALLIANCE_ACCEPT_THRESHOLD: -1000 }) });
     engine.ctx.month_index = START;
-    engine.ctx.set(null, 'factions', 'lord', 'head_changed_month', START);
+    processes.markHeadChange(engine.ctx, [], 'lord', 'synthetic-head-change');
     processes.resolveConflictsAndLaunch(engine.ctx, [
       { kind: 'alliance', proposer_id: proposer, deciding_head_id: `head_${proposer}`, target_id: target,
         priority_score: 100 },
@@ -416,7 +416,7 @@ describe('自立後の外交の待機', () => {
     state.regions.rw = region('w', ['home']);
     const engine = new IncidentEngine(state, { config: new IncidentConfig({ ALLIANCE_ACCEPT_THRESHOLD: -1000 }) });
     engine.ctx.month_index = START;
-    engine.ctx.set(null, 'factions', 'lord', 'head_changed_month', START);
+    processes.markHeadChange(engine.ctx, [], 'lord', 'synthetic-head-change');
     processes.resolveConflictsAndLaunch(engine.ctx, [
       { kind: 'alliance', proposer_id: 'w', deciding_head_id: 'head_w', target_id: 'lord', priority_score: 100 },
       { kind: 'vassal_independence', faction_id: 'v', overlord_id: 'lord', deciding_head_id: 'head_v',
@@ -1287,13 +1287,16 @@ describe('実権と家督（Issue #74）', () => {
     expect(ofKind(engine, 'authority_transferred')).toHaveLength(1);
   });
 
-  it('実権者の離反で参照だけを解除する', () => {
+  it('実権者の離反で参照を解除し、離反にリンクする実権移行を記録する', () => {
     const state = designateAuthority(twoSides());
     state.persons.authority.stats.loyalty = 0;
     const engine = play(state, 1, []);
     expect(engine.state.persons.authority.faction).not.toBe('a');
     expect(engine.state.factions.a.de_facto_leader).toBeNull();
-    expect(ofKind(engine, 'authority_transferred')).toEqual([]);
+    expect(ofKind(engine, 'authority_transferred')).toMatchObject([{
+      causal_links: [ofKind(engine, 'defection_succeeded')[0].incident_id],
+      roles: { faction: 'a', predecessor: 'authority', successor: 'head_a' },
+    }]);
   });
 
   it('存命当主の追放は家督の継承を発行し、同勢力の実権者を維持する', () => {
@@ -1319,19 +1322,19 @@ describe('実権と家督（Issue #74）', () => {
   });
 
   it('摂政中に後継者が確定すると摂政にリンクする継承を発行する', () => {
-    const state = designateAuthority(vassalWorld(), 'lord');
+    const state = vassalWorld();
     state.factions.lord.heir_status = 'partial';
-    state.persons.heir_l.alive = false;
+    state.factions.lord.heirs = [];
     const engine = play(state, 1);
     const [regency] = ofKind(engine, 'succession_unknown');
     expect(regency).toBeDefined();
-    engine.state.factions.lord.heirs = ['authority'];
+    engine.state.factions.lord.heirs = ['heir_l'];
     engine.ctx.month_index = START + 1;
     processes.resolveBirthsAndRegencies(engine.ctx);
     expect(ofKind(engine, 'succession')).toMatchObject([{
-      month_index: START + 1, causal_links: [regency.incident_id], roles: { successor: 'authority' },
+      month_index: START + 1, causal_links: [regency.incident_id], roles: { successor: 'heir_l' },
     }]);
-    expect(engine.state.factions.lord).toMatchObject({ head: 'authority', de_facto_leader: null });
+    expect(engine.state.factions.lord).toMatchObject({ head: 'heir_l', status: 'active' });
     expect(ofKind(engine, 'authority_transferred')).toEqual([]);
   });
 
@@ -1362,5 +1365,259 @@ describe('実権と家督（Issue #74）', () => {
     later.stepMonth(START + 1200);
     later.stepMonth(START + 1201);
     expect(restoreMonths(meaningful(later))).toEqual(meaningful(original));
+  });
+});
+
+function abdicationWorld(priorSplit = true): State {
+  const state = twoSides();
+  state.relations = [];
+  state.factions.a = {
+    ...state.factions.a, house: 'house_a', heirs: ['head_a', 'heir'], heir_status: 'partial',
+    head_changed_month: START - 1, head_change_incident_id: `inc-${START - 1}-0001`,
+  };
+  state.persons.heir = { ...person('a'), role: 'retainer', minor: true };
+  const precedent = { basis: 'model', evidence_type: 'unverified', confidence: 'possible', source: 'synthetic' } as const;
+  state.lineage = {
+    houses: {
+      unused_house: { prior_split_authority: precedent },
+      house_a: priorSplit ? { prior_split_authority: precedent } : {},
+    },
+    memberships: ['head_a', 'heir'].map((pid) => ({ person: pid, house: 'house_a', kind: 'birth' })),
+  };
+  return state;
+}
+
+describe('生前譲渡（Issue #85）', () => {
+  it.each([[true, 534, 26], [false, 25, 2000]])(
+    '先例あり=%s の到達月または頭打ちを匿名・年号シフト後も保つ', (priorSplit, increment, months) => {
+      const world = abdicationWorld(priorSplit);
+      const anonymous = anonymizedWorld(world);
+      expect(anonymous.world.lineage!.houses![anonymous.maps.houses.unused_house])
+        .toEqual(world.lineage!.houses!.unused_house);
+      for (const [state, fid, start] of [
+        [world, 'a', START], [anonymous.world, anonymous.maps.factions.a, START],
+        [timeShiftedWorld(world).world, 'a', START + 1200],
+      ] as const) {
+        const engine = new IncidentEngine(state);
+        for (let i = 0; i < months; i++) {
+          engine.ctx.month_index = start + i;
+          processes.resolveAbdications(engine.ctx);
+          if (i === 0) expect(engine.state.factions[fid].abdication_progress).toMatchObject({ load: increment, limit: 10000 });
+        }
+        expect(ofKind(engine, 'abdication').map((i) => i.month_index)).toEqual(priorSplit ? [start + months - 1] : []);
+        if (!priorSplit) expect(engine.state.factions[fid].abdication_progress?.load).toBe(7500);
+        expect(engine.rngCounters).toEqual({});
+      }
+    },
+  );
+
+  it.each([[false, 39, 25, 75], [false, 60, 125, 371], [true, 40, 667, 1956], [true, 60, 1334, 3823]])(
+    '先例あり=%s、当主%s歳の初月と後継候補の成人到達月の譲渡圧', (priorSplit, age, firstLoad, secondLoad) => {
+      const world = abdicationWorld(priorSplit);
+      world.persons.head_a.birth_month = START - age * 12;
+      world.persons.heir.birth_month = START + 1 - 15 * 12;
+      const engine = new IncidentEngine(world);
+      engine.run(START, START);
+      expect(engine.state.factions.a.abdication_progress?.load).toBe(firstLoad);
+      engine.run(START + 1, START + 1);
+      expect(engine.state.factions.a.abdication_progress?.load).toBe(secondLoad);
+    },
+  );
+
+  it('作戦中は積算を保留し、若年継承後も前当主が判断と指揮を担う', () => {
+    const engine = new IncidentEngine(abdicationWorld());
+    engine.ctx.month_index = START;
+    processes.resolveAbdications(engine.ctx);
+    const faction = engine.state.factions.a;
+    engine.state.persons.head_a.active_campaign_id = 'campaign';
+    engine.ctx.month_index++;
+    processes.resolveAbdications(engine.ctx);
+    expect(faction.abdication_progress?.load).toBe(534);
+    engine.state.persons.head_a.active_campaign_id = null;
+    for (let i = 0; i < 25; i++) {
+      engine.ctx.month_index++;
+      processes.resolveAbdications(engine.ctx);
+    }
+    const [abdication] = ofKind(engine, 'abdication');
+    expect(abdication).toMatchObject({
+      month_index: START + 26, roles: { faction: 'a', predecessor: 'head_a', successor: 'heir' },
+      causal_links: [], outcome: { candidates: [{ person: 'head_a', eligible: false, reason: 'current_head' },
+        { person: 'heir', eligible: true, reason: null }], load: 10107, limit: 10000 },
+    });
+    expect(faction).toMatchObject({ head: 'heir', status: 'active', de_facto_leader: 'head_a',
+      head_change_incident_id: abdication.incident_id, abdication_progress: null, heirs: ['head_a'] });
+    expect(latestLeadershipChange(faction)).toEqual({ month: START - 1, incidentId: `inc-${START - 1}-0001` });
+    expect(invasionDecisionMaker(engine.state, 'a')).toBe('head_a');
+    expect(freeCommanders(engine.state, 'a')).toEqual(['head_a']);
+    engine.ctx.month_index++;
+    processes.resolveAbdications(engine.ctx);
+    expect(faction.abdication_progress).toBeNull();
+  });
+
+  it.each(['ordinary', 'ranked-former-head', 'restoration', 'both-die'])(
+    '後継当主死亡後の家督と実権（%s）', (mode) => {
+      const engine = new IncidentEngine(abdicationWorld());
+      const { state, ctx } = engine;
+      for (let i = 0; i < 26; i++) {
+        ctx.month_index = START + i;
+        processes.resolveAbdications(ctx);
+      }
+      const f = state.factions.a;
+      f.heirs = mode === 'ranked-former-head' ? ['head_a'] : [];
+      if (mode === 'ordinary') {
+        state.persons.other = { ...person('a'), role: 'retainer' };
+        state.lineage!.memberships!.push({ person: 'other', house: 'house_a', kind: 'birth' });
+        f.heirs = ['other'];
+      }
+      ctx.month_index++;
+      const death = processes.killPerson(ctx, 'heir', null, 'intervention');
+      if (mode === 'both-die') processes.killPerson(ctx, 'head_a', null, 'intervention');
+      processes.resolveDeathsAndSuccession(ctx);
+      const [change] = ofKind(engine, mode === 'both-die' ? 'succession_unknown' : 'succession');
+      const successor = mode === 'ordinary' ? 'other' : mode === 'both-die' ? null : 'head_a';
+      expect(f).toMatchObject({ head: successor, status: successor ? 'active' : 'regency',
+        de_facto_leader: mode === 'ordinary' ? 'head_a' : null,
+        head_change_incident_id: change.incident_id, leadership_head_change_incident_id: change.incident_id });
+      expect(change.causal_links).toEqual([death.incident_id]);
+      expect(ofKind(engine, 'authority_transferred')).toEqual([]);
+      if (successor) expect(state.persons[successor].role).toBe('head');
+      if (mode === 'ordinary') expect(invasionDecisionMaker(state, 'a')).toBe('head_a');
+      validateInvariants(state);
+    },
+  );
+
+  it.each(['switch_faction', 'independence', 'following_child', 'failed'] as const)('前当主の離反による実権移行（%s）', (mode) => {
+    const world = abdicationWorld();
+    const engine = new IncidentEngine(world, {
+      config: new IncidentConfig({ DEFECTION_SUCCESS_MARGIN: mode === 'failed' ? 1000 : 0 }),
+    });
+    for (let i = 0; i < 26; i++) {
+      engine.ctx.month_index = START + i;
+      processes.resolveAbdications(engine.ctx);
+    }
+    const { state, ctx } = engine;
+    const independence = mode === 'independence' || mode === 'following_child';
+    if (independence) {
+      state.regions.home = region('a', ['r1'], { kokudaka: 100 });
+      state.regions.r1.neighbors.push('home');
+    }
+    const defector = mode === 'following_child' ? 'retainer' : 'head_a';
+    if (mode === 'following_child') {
+      state.persons.retainer = { ...person('a'), role: 'retainer' };
+      state.lineage!.parentage = { head_a: { father: defector, mother: null } };
+    }
+    state.persons[defector].stats.loyalty = 0;
+    ctx.month_index++;
+    repertoire.resolveDefections(ctx, [{
+      kind: 'defection', mode: independence ? 'independence' : 'switch_faction',
+      person_id: defector, origin_faction_id: 'a', target_faction_id: independence ? null : 'b', priority_score: 100,
+    }]);
+    if (mode === 'failed') {
+      expect(ofKind(engine, 'defection_failed')).toHaveLength(1);
+      expect(ofKind(engine, 'authority_transferred')).toEqual([]);
+      expect(invasionDecisionMaker(state, 'a')).toBe('head_a');
+      return;
+    }
+    const [defection] = ofKind(engine, 'defection_succeeded');
+    const [transfer] = ofKind(engine, 'authority_transferred');
+    expect(transfer).toMatchObject({ roles: { faction: 'a', predecessor: 'head_a', successor: 'heir' },
+      causal_links: [defection.incident_id] });
+    expect(ofKind(engine, 'authority_transferred')).toHaveLength(1);
+    expect(latestLeadershipChange(state.factions.a)).toEqual({ month: ctx.month_index, incidentId: transfer.incident_id });
+    expect(invasionDecisionMaker(state, 'a')).toBe('heir');
+    expect(freeCommanders(state, 'a')).toEqual([]);
+    validateInvariants(state);
+  });
+
+  it('進捗・限度・乱数カウンタを復元し、候補の戦死でその組を破棄する', () => {
+    const engine = new IncidentEngine(abdicationWorld(), { amplitude: 20, worldSeed: 3 });
+    engine.run(START, START + 1);
+    const saved = engine.toSnapshot();
+    expect(saved.rng_counters['abdication:a']).toBe(1);
+    const restored = IncidentEngine.fromSnapshot(saved);
+    expect(restored.toSnapshot()).toEqual(saved);
+    expect(() => IncidentEngine.fromSnapshot({ ...saved, rule_version: 'e4-0.12' })).toThrow(/rule_version/);
+    for (const run of [engine, restored]) {
+      run.run(START + 2, START + 2);
+      const death = processes.killPerson(run.ctx, 'heir', 'battle', 'battle');
+      processes.resolveDeathsAndSuccession(run.ctx);
+      expect(death.state_diffs).toContainEqual(expect.objectContaining({ path: 'factions.a.abdication_progress', after: null }));
+      expect(run.toSnapshot().state.factions.a.abdication_progress).toBeNull();
+      expect(run.rngCounters['abdication:a']).toBe(1);
+    }
+    expect(restored.toSnapshot()).toEqual(engine.toSnapshot());
+  });
+});
+
+describe('譲渡候補の月内失効', () => {
+  it.each([0, 20])('潜入開始で進捗を破棄し、同月内に復帰しても限度を引き継がない（振幅%s）', (amplitude) => {
+    const world = abdicationWorld();
+    world.persons.heir.minor = false;
+    const engine = new IncidentEngine(world, { amplitude });
+    const { ctx, state } = engine;
+    ctx.month_index = START;
+    processes.resolveAbdications(ctx);
+    const f = state.factions.a;
+    expect(f.abdication_progress).toMatchObject({ successor: 'heir', load: 534 });
+    repertoire.resolveInfiltrations(ctx, [{
+      kind: 'infiltration', actor_id: 'a', deciding_head_id: 'head_a', agent_id: 'heir',
+      target_region: 'r2', priority_score: 100,
+    }]);
+    const [started] = ofKind(engine, 'infiltration_started');
+    expect(started.state_diffs).toContainEqual(expect.objectContaining({ path: 'factions.a.abdication_progress', after: null }));
+    expect(f.abdication_progress).toBeNull();
+    processes.resolveAbdications(ctx);
+    expect(f.abdication_progress).toBeNull();
+    state.relations = [{ between: ['a', 'b'], kind: 'alliance' }];
+    repertoire.reconcileInfiltrations(ctx, started.incident_id);
+    expect(ofKind(engine, 'infiltration_aborted')).toHaveLength(1);
+    expect(f.abdication_progress).toBeNull();
+    ctx.month_index++;
+    processes.resolveAbdications(ctx);
+    expect(f.abdication_progress).toMatchObject({ head: 'head_a', successor: 'heir', load: 534 });
+    if (amplitude === 0) {
+      expect(f.abdication_progress?.limit).toBe(10000);
+      expect(engine.rngCounters).toEqual({});
+    } else expect(engine.rngCounters['abdication:a']).toBe(2);
+  });
+
+  it('候補の離反事件に進捗の失効を記録する', () => {
+    const world = abdicationWorld();
+    world.persons.heir.minor = false;
+    world.persons.heir.stats.loyalty = 0;
+    const engine = new IncidentEngine(world);
+    const { ctx, state } = engine;
+    ctx.month_index = START;
+    processes.resolveAbdications(ctx);
+    expect(state.factions.a.abdication_progress?.successor).toBe('heir');
+    repertoire.resolveDefections(ctx, [{
+      kind: 'defection', mode: 'switch_faction', person_id: 'heir',
+      origin_faction_id: 'a', target_faction_id: 'b', priority_score: 100,
+    }]);
+    expect(ofKind(engine, 'defection_succeeded')[0].state_diffs)
+      .toContainEqual(expect.objectContaining({ path: 'factions.a.abdication_progress', after: null }));
+    expect(state.factions.a.abdication_progress).toBeNull();
+  });
+
+  it('次点候補の積算中に上位候補が帰還したら、解除事件に失効を記録する', () => {
+    const world = abdicationWorld();
+    world.persons.heir.minor = false;
+    world.persons.backup = { ...person('a'), role: 'retainer', minor: true };
+    world.factions.a.heirs!.push('backup');
+    world.lineage!.memberships!.push({ person: 'backup', house: 'house_a', kind: 'birth' });
+    const engine = new IncidentEngine(world);
+    const { ctx, state } = engine;
+    ctx.month_index = START;
+    repertoire.resolveInfiltrations(ctx, [{
+      kind: 'infiltration', actor_id: 'a', deciding_head_id: 'head_a', agent_id: 'heir',
+      target_region: 'r2', priority_score: 100,
+    }]);
+    processes.resolveAbdications(ctx);
+    expect(state.factions.a.abdication_progress?.successor).toBe('backup');
+    state.relations = [{ between: ['a', 'b'], kind: 'alliance' }];
+    repertoire.reconcileInfiltrations(ctx);
+    expect(ofKind(engine, 'infiltration_aborted')[0].state_diffs)
+      .toContainEqual(expect.objectContaining({ path: 'factions.a.abdication_progress', after: null }));
+    expect(state.factions.a.abdication_progress).toBeNull();
   });
 });
