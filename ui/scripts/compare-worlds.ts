@@ -7,11 +7,13 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { type State } from '../src/engine/incident/index';
 import { runWithNaming } from '../src/integration/realRuns';
+import { compareOmi } from './compare-omi';
 
 const hash = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
 
 export function main(argv: string[]): void {
-  const [path] = argv;
+  const [path, ...args] = argv;
+  if (path === '--omi86') return compareOmi(args);
   if (!path) throw new Error('usage: compare-worlds.ts <world.json>');
   const world = JSON.parse(readFileSync(path, 'utf8'));
   world.period.end = [1562, 12];

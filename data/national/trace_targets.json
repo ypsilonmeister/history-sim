@@ -248,6 +248,27 @@
       "tier": "excluded",
       "reason": "家督と実権を同月末に照合する目標。trace tier の昇格は別裁定とし、既存ゲートの分母から除外する。振幅0・20シードの成立は Issue #85 の統合テストで必須評価する。",
       "in_digest": false
+    },
+    {
+      "event_id": "evt-1560-azai-succession",
+      "order": 115,
+      "tier": "excluded",
+      "reason": "観察目標。家臣団の圧力による1560年の家督交替は現行の生前継承の対象外。",
+      "in_digest": false
+    },
+    {
+      "event_id": "evt-1570-anegawa",
+      "order": 120,
+      "tier": "excluded",
+      "reason": "観察目標。実行期間外で、連合軍の援軍も未実装。",
+      "in_digest": false
+    },
+    {
+      "event_id": "evt-1573-azai-asakura-fall",
+      "order": 125,
+      "tier": "excluded",
+      "reason": "観察目標。実行期間外。宗家・本拠の喪失と家臣個々の存命を区別する（OE-E13）。",
+      "in_digest": false
     }
   ]
 }

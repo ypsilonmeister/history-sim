@@ -209,6 +209,74 @@
       "source_ids": [],
       "verdict": "adopted_with_note",
       "note": "W-155 の概略区分。出典と範囲は ise.json の地域レコード shima_tashiro を参照。"
+    },
+    {
+      "id": "omi_north",
+      "kind": "terrain",
+      "value": "plain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "単位3の実行区画・経路の概略（Issue #86）。"
+    },
+    {
+      "id": "omi_south",
+      "kind": "terrain",
+      "value": "plain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "単位3の実行区画・経路の概略（Issue #86）。"
+    },
+    {
+      "id": "echizen",
+      "kind": "terrain",
+      "value": "hill",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "単位3の実行区画・経路の概略（Issue #86）。"
+    },
+    {
+      "id": "wakasa",
+      "kind": "terrain",
+      "value": "hill",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "単位3の実行区画・経路の概略（Issue #86）。"
+    },
+    {
+      "id": "echizen~omi_north",
+      "kind": "crossing",
+      "value": "pass",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "単位3の実行区画・経路の概略（Issue #86）。",
+      "map_feature": null
+    },
+    {
+      "id": "echizen~wakasa",
+      "kind": "crossing",
+      "value": "pass",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "note": "単位3の実行区画・経路の概略（Issue #86）。",
+      "map_feature": null
     }
   ]
 }

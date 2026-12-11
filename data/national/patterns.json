@@ -6,7 +6,16 @@
       "kawanakajima": "shinano_north",
       "tage-kitabatake-yakata": "ise_south",
       "kiriyama-ise": "ise_south",
-      "tashiro-shima": "shima_tashiro"
+      "tashiro-shima": "shima_tashiro",
+      "odani": "omi_north",
+      "ichijodani": "echizen",
+      "kannonji": "omi_south",
+      "nocchiseyama": "wakasa",
+      "tsuruga": "echizen",
+      "ono-echizen": "echizen",
+      "fuchu-echizen": "echizen",
+      "hino-nakano": "omi_south",
+      "takahama-wakasa": "wakasa"
     }
   },
   "patterns": [

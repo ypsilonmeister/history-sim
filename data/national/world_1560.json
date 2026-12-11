@@ -171,6 +171,53 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0
+    },
+    "azai": {
+      "exists": true,
+      "head": "azai-hisamasa",
+      "status": "active",
+      "house": "azai-house",
+      "heirs": [
+        "azai-nagamasa"
+      ],
+      "heir_status": "known",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "asakura": {
+      "exists": true,
+      "head": "asakura-yoshikage",
+      "status": "active",
+      "house": "asakura-house",
+      "heirs": [],
+      "heir_status": "unknown",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "rokkaku": {
+      "exists": true,
+      "head": "rokkaku-yoshiharu",
+      "de_facto_leader": "rokkaku-yoshikata",
+      "status": "active",
+      "house": "rokkaku-house",
+      "heirs": [],
+      "heir_status": "unknown",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "wakasa-takeda": {
+      "exists": true,
+      "head": "wakasa-takeda-yoshimune",
+      "status": "active",
+      "house": "wakasa-takeda-house",
+      "heirs": [],
+      "heir_status": "unknown",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
     }
   },
   "persons": {
@@ -1350,6 +1397,220 @@
         "ambition": 53
       },
       "active_campaign_id": null
+    },
+    "azai-hisamasa": {
+      "name": "浅井久政",
+      "alive": true,
+      "faction": "azai",
+      "role": "head",
+      "stats": {
+        "leadership": 70,
+        "valor": 55,
+        "intellect": 72,
+        "politics": 79,
+        "loyalty": 83,
+        "ambition": 52
+      },
+      "active_campaign_id": null
+    },
+    "azai-nagamasa": {
+      "name": "浅井長政",
+      "alive": true,
+      "faction": "azai",
+      "role": "heir",
+      "stats": {
+        "leadership": 78,
+        "valor": 76,
+        "intellect": 67,
+        "politics": 62,
+        "loyalty": 80,
+        "ambition": 73
+      },
+      "active_campaign_id": null,
+      "birth_month": 18541
+    },
+    "asakura-yoshikage": {
+      "name": "朝倉義景",
+      "alive": true,
+      "faction": "asakura",
+      "role": "head",
+      "stats": {
+        "leadership": 77,
+        "valor": 60,
+        "intellect": 75,
+        "politics": 82,
+        "loyalty": 80,
+        "ambition": 65
+      },
+      "active_campaign_id": null,
+      "birth_month": 18405
+    },
+    "asakura-kageakira": {
+      "name": "朝倉景鏡",
+      "alive": true,
+      "faction": "asakura",
+      "role": "lord",
+      "stats": {
+        "leadership": 77,
+        "valor": 72,
+        "intellect": 73,
+        "politics": 73,
+        "loyalty": 78,
+        "ambition": 63
+      },
+      "active_campaign_id": null
+    },
+    "asakura-kagenori": {
+      "name": "朝倉景紀",
+      "alive": true,
+      "faction": "asakura",
+      "role": "retainer",
+      "stats": {
+        "leadership": 76,
+        "valor": 70,
+        "intellect": 70,
+        "politics": 72,
+        "loyalty": 82,
+        "ambition": 44
+      },
+      "active_campaign_id": null
+    },
+    "rokkaku-yoshiharu": {
+      "name": "六角義治",
+      "alive": true,
+      "faction": "rokkaku",
+      "role": "head",
+      "stats": {
+        "leadership": 62,
+        "valor": 59,
+        "intellect": 59,
+        "politics": 57,
+        "loyalty": 80,
+        "ambition": 69
+      },
+      "active_campaign_id": null,
+      "birth_month": 18541
+    },
+    "rokkaku-yoshikata": {
+      "name": "六角義賢",
+      "alive": true,
+      "faction": "rokkaku",
+      "role": "de_facto_leader",
+      "stats": {
+        "leadership": 84,
+        "valor": 72,
+        "intellect": 82,
+        "politics": 85,
+        "loyalty": 84,
+        "ambition": 70
+      },
+      "active_campaign_id": null,
+      "birth_month": 18253
+    },
+    "gamo-sadahide": {
+      "name": "蒲生定秀",
+      "alive": true,
+      "faction": "rokkaku",
+      "role": "lord",
+      "stats": {
+        "leadership": 79,
+        "valor": 70,
+        "intellect": 78,
+        "politics": 81,
+        "loyalty": 84,
+        "ambition": 55
+      },
+      "active_campaign_id": null
+    },
+    "gamo-katahide": {
+      "name": "蒲生賢秀",
+      "alive": true,
+      "faction": "rokkaku",
+      "role": "retainer",
+      "stats": {
+        "leadership": 69,
+        "valor": 68,
+        "intellect": 67,
+        "politics": 65,
+        "loyalty": 81,
+        "ambition": 51
+      },
+      "active_campaign_id": null
+    },
+    "goto-katatoyo": {
+      "name": "後藤賢豊",
+      "alive": true,
+      "faction": "rokkaku",
+      "role": "retainer",
+      "stats": {
+        "leadership": 73,
+        "valor": 67,
+        "intellect": 72,
+        "politics": 76,
+        "loyalty": 82,
+        "ambition": 53
+      },
+      "active_campaign_id": null
+    },
+    "shindo-katamori": {
+      "name": "進藤賢盛",
+      "alive": true,
+      "faction": "rokkaku",
+      "role": "retainer",
+      "stats": {
+        "leadership": 70,
+        "valor": 65,
+        "intellect": 75,
+        "politics": 74,
+        "loyalty": 80,
+        "ambition": 48
+      },
+      "active_campaign_id": null
+    },
+    "wakasa-takeda-yoshimune": {
+      "name": "武田義統",
+      "alive": true,
+      "faction": "wakasa-takeda",
+      "role": "head",
+      "stats": {
+        "leadership": 68,
+        "valor": 59,
+        "intellect": 67,
+        "politics": 69,
+        "loyalty": 77,
+        "ambition": 67
+      },
+      "active_campaign_id": null
+    },
+    "wakasa-takeda-nobutoyo": {
+      "name": "武田信豊",
+      "alive": true,
+      "faction": "wakasa-takeda",
+      "role": "retainer",
+      "stats": {
+        "leadership": 75,
+        "valor": 65,
+        "intellect": 76,
+        "politics": 78,
+        "loyalty": 75,
+        "ambition": 58
+      },
+      "active_campaign_id": null
+    },
+    "henmi-masatsune": {
+      "name": "逸見昌経",
+      "alive": true,
+      "faction": "wakasa-takeda",
+      "role": "lord",
+      "stats": {
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 68,
+        "politics": 70,
+        "loyalty": 75,
+        "ambition": 62
+      },
+      "active_campaign_id": null
     }
   },
   "regions": {
@@ -1578,6 +1839,83 @@
       "garrison": 0,
       "mobilizable_troops": 0,
       "supply_stock": 0
+    },
+    "omi_north": {
+      "controller": "azai",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "omi_south",
+        "echizen"
+      ],
+      "terrain": "plain",
+      "crossings": {
+        "echizen": "pass"
+      },
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "omi_south": {
+      "controller": "rokkaku",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "omi_north"
+      ],
+      "terrain": "plain",
+      "crossings": {},
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "echizen": {
+      "controller": "asakura",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "omi_north",
+        "wakasa"
+      ],
+      "terrain": "hill",
+      "crossings": {
+        "omi_north": "pass",
+        "wakasa": "pass"
+      },
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "wakasa": {
+      "controller": "wakasa-takeda",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "echizen"
+      ],
+      "terrain": "hill",
+      "crossings": {
+        "echizen": "pass"
+      },
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
     }
   },
   "relations": [
@@ -1657,7 +1995,15 @@
           "confidence": "possible",
           "source": "https://www.city.odawara.kanagawa.jp/encycl/neohojo5/009/"
         }
-      }
+      },
+      "azai-house": {},
+      "asakura-house": {},
+      "rokkaku-house": {},
+      "gamo-house": {},
+      "goto-house": {},
+      "shindo-house": {},
+      "wakasa-takeda-house": {},
+      "henmi-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -1718,6 +2064,22 @@
       },
       "nagano-tomofuji": {
         "father": "kitabatake-tomonori",
+        "mother": null
+      },
+      "azai-nagamasa": {
+        "father": "azai-hisamasa",
+        "mother": null
+      },
+      "rokkaku-yoshiharu": {
+        "father": "rokkaku-yoshikata",
+        "mother": null
+      },
+      "gamo-katahide": {
+        "father": "gamo-sadahide",
+        "mother": null
+      },
+      "wakasa-takeda-yoshimune": {
+        "father": "wakasa-takeda-nobutoyo",
         "mother": null
       }
     },
@@ -2173,6 +2535,104 @@
       {
         "person": "kuki-joryu",
         "house": "kuki-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "azai-hisamasa",
+        "house": "azai-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "azai-nagamasa",
+        "house": "azai-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "asakura-yoshikage",
+        "house": "asakura-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "asakura-kageakira",
+        "house": "asakura-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "asakura-kagenori",
+        "house": "asakura-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "rokkaku-yoshiharu",
+        "house": "rokkaku-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "rokkaku-yoshikata",
+        "house": "rokkaku-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "gamo-sadahide",
+        "house": "gamo-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "gamo-katahide",
+        "house": "gamo-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "goto-katatoyo",
+        "house": "goto-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "shindo-katamori",
+        "house": "shindo-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "wakasa-takeda-yoshimune",
+        "house": "wakasa-takeda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "wakasa-takeda-nobutoyo",
+        "house": "wakasa-takeda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "henmi-masatsune",
+        "house": "henmi-house",
         "kind": "birth",
         "from": null,
         "to": null

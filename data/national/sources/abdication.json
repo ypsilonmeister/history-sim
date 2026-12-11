@@ -58,6 +58,46 @@
       "verdict": "insufficient",
       "sources": ["ise.json#P04"],
       "note": "志摩・鳥羽の資料候補は伊勢・志摩サイドカーに記載。期間前の交代で存命の前当主に実権が残ったことを確認できる資料は未確認。"
+    },
+    "azai-house": {
+      "verdict": "excluded_case",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "sources": [
+        "https://ja.wikisource.org/wiki/浅井三代記/第十"
+      ],
+      "note": "亮政から久政への交替は死去。1560年の長政への交替は家臣団の圧力による期間内の事例。"
+    },
+    "asakura-house": {
+      "verdict": "excluded_case",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "sources": [
+        "https://asakura-museum.pref.fukui.lg.jp/files/uploads/history_timeline_1.pdf"
+      ],
+      "note": "天文17年3月22日の孝景没後の継承。"
+    },
+    "rokkaku-house": {
+      "verdict": "insufficient",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "sources": [
+        "https://kotobank.jp/word/%E5%85%AD%E8%A7%92%E7%BE%A9%E8%B3%A2-153006"
+      ],
+      "note": "義治の家督と義賢の実権の分離は支持される。期間前の譲渡時期と実権残存の両方について先例を置く基準には未達。"
+    },
+    "wakasa-takeda-house": {
+      "verdict": "excluded_case",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "sources": [
+        "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-04-02-01.htm"
+      ],
+      "note": "信豊と義統の家臣団の対立を背景とする外圧型の継承。"
     }
   }
 }

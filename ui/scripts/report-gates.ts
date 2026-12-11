@@ -1,11 +1,12 @@
 /** 4軸ゲートの実測レポート（DESIGN.md §11-3）。npm run gates -- [引数] */
 import { gateFailures, GATE_DEFAULTS } from '../src/integration/gateDefaults.ts';
+import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { deathTables } from '../src/engine/integration/deaths.ts';
 import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases, type GateReport } from '../src/engine/integration/gates.ts';
 import { pyRepr } from '../src/engine/integration/pyformat.ts';
-import { validateReference } from '../src/engine/integration/referenceFacts.ts';
-import { parseTraceTargets, type TraceReport } from '../src/engine/integration/trace.ts';
+import { checkReferenceFacts, validateReference } from '../src/engine/integration/referenceFacts.ts';
+import { assignTargets, parseTraceTargets, type TraceReport } from '../src/engine/integration/trace.ts';
 import { compareStr } from '../src/engine/incident/pycompat.ts';
 import { buildRegistry, mergePatternData } from '../src/engine/naming/index.ts';
 import {
@@ -97,7 +98,7 @@ export function main(argv: string[]): void {
       'eval-cases': { type: 'string' }, 'trace-targets': { type: 'string' }, seeds: { type: 'string', default: GATE_DEFAULTS.seeds },
       amplitudes: { type: 'string', default: GATE_DEFAULTS.amplitudes }, deaths: { type: 'boolean', default: false },
       'extra-patterns': { type: 'string' }, 'extra-eval-cases': { type: 'string' },
-      'out-json': { type: 'string' }, 'out-md': { type: 'string' }, check: { type: 'boolean', default: false },
+      'out-json': { type: 'string' }, 'out-md': { type: 'string' }, 'out-runs': { type: 'string' }, check: { type: 'boolean', default: false },
     },
   });
   const path = (value: string | undefined, fallback: string) => (value ? userPath(value) : fallback);
@@ -117,15 +118,27 @@ export function main(argv: string[]): void {
   if (extra.extra_patterns) patterns = mergePatternData(patterns, readJson(extra.extra_patterns));
   let cases = readJson(paths.eval_cases);
   if (extra.extra_eval_cases) cases = mergeEvalCases(cases, readJson(extra.extra_eval_cases));
+  const traceTargets = parseTraceTargets(readJson(paths.trace_targets));
+  const seeds = intList(values.seeds!);
+  const amplitudes = intList(values.amplitudes!);
   let deaths: ReturnType<typeof deathTables> | undefined;
   const report: Report = {
     ...evaluateFourAxes(readJson(paths.world), reference, {
       registry: buildRegistry(patterns),
       classificationCases: parseNamingEvalCases(cases),
-      seeds: intList(values.seeds!),
-      amplitudes: intList(values.amplitudes!),
-      traceTargets: parseTraceTargets(readJson(paths.trace_targets)),
-      onRuns: values.deaths ? (runs) => { deaths = deathTables(runs, reference); } : undefined,
+      seeds, amplitudes, traceTargets,
+      onRuns: (runs) => {
+        if (values.deaths) deaths = deathTables(runs, reference);
+        if (values['out-runs']) {
+          const rows = [...runs].flatMap(([amplitude, results]) => results.map((run, index) => ({
+            amplitude, seed: seeds[index],
+            aborted: run.abortedOnInvariantViolation,
+            trace: Object.fromEntries(Object.entries(assignTargets(run, traceTargets)).map(([id, a]) => [id, a.passed])),
+            facts: checkReferenceFacts(run.chronicle, reference, (month) => run.timeline.getStateAtMonth(month)),
+          })));
+          writeFileSync(userPath(values['out-runs']), JSON.stringify(rows, null, 2) + '\n');
+        }
+      },
     }),
     inputs_sha256: inputHashes({ ...paths, ...extra }),
   };
