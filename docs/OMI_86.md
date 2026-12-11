@@ -1,6 +1,6 @@
 # 近江・越前・若狭の全国版投入候補（Issue #86）
 
-**投入保留。** 振幅40・シード3で `evt-1561-oda-matsudaira-peace` が成立から不成立に変わった。Issue #86 の裁定はシードごとの維持を求めている。振幅0の月末支配は全20シードで一致した。
+2026-12-11 の [Issue #86 の追加裁定](https://github.com/ypsilonmeister/history-sim/issues/86) で、(a) のシード別の厳密適用は振幅0に限る。振幅10・20・40の反転はシード別に記録し、振幅20以下で必須目標が exact から不成立になった場合、または系統的な劣化が見られる場合は投入を止める。振幅40・シード3の `evt-1561-oda-matsudaira-peace` の partial → 不成立は **受理した逸脱**。
 
 ## 入力と裁定
 
@@ -72,6 +72,8 @@ npm run gates -- \
 | 10 | asakura 4、azai 5、rokkaku 11 | rokkaku 20 | asakura 16、azai 2、wakasa-takeda 2 | wakasa-takeda 20 | 0 | 187 / 1560-05 / seed 2 | 185 / 1560-06 / seed 0 | 6 |
 | 20 | asakura 4、azai 3、rokkaku 13 | rokkaku 20 | asakura 17、wakasa-takeda 3 | wakasa-takeda 20 | 0 | 174 / 1560-05 / seed 2 | 184 / 1560-06 / seed 0 | 6 |
 | 40 | asakura 5、azai 4、rokkaku 11 | rokkaku 20 | asakura 15、azai 1、wakasa-takeda 4 | wakasa-takeda 20 | 0 | 163 / 1560-05 / seed 2 | 223 / 1560-06 / seed 0 | 1 |
+
+振幅0の全20シードで北近江の期末支配が朝倉となる挙動は、新規地域の再現課題として [Issue #105](https://github.com/ypsilonmeister/history-sim/issues/105) で追う。
 
 振幅0の20シードで、1560年5・6・7月の各月末は久政が当主。以後の変化を以下に記す。
 
