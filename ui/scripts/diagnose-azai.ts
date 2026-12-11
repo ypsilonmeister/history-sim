@@ -152,7 +152,7 @@ function measure(levels: Level[], out: string) {
     registry: hash(JSON.stringify(def.registry)), trace: hash(JSON.stringify(def.traceTargets)),
   };
   const meta = { baseline: 'cbdea5f0f54c87a3038c9e75a89bb71f7136a3ab', ruleVersion: RULE_VERSION,
-    registryVersion: def.registry.registry_version, changes, inputs, amplitude: 0, seeds, period: world.period };
+    registryVersion: def.registry.registry_version, changes, inputs, amplitude: 0, seeds, period: { ...world.period, end: [1567, 12] } };
   write('inputs.json', meta);
   const outRuns = [];
   const runs = [];
