@@ -144,7 +144,7 @@ describe('全国版の通期実行', () => {
     }
   });
 
-  it('撤収により、上野と北信濃はどの run でも上杉領にならない', () => {
+  it('上野と北信濃はどの run でも上杉領にならない', () => {
     for (const { result } of runs) {
       const gained = result.chronicle.flatMap((i) => i.state_diffs)
         .filter((d) => /^regions\.(kozuke|shinano_north)\.controller$/.test(d.path) && d.after === 'uesugi');
