@@ -1,6 +1,13 @@
 {
   "meta": {
-    "comment": "仮勢力 上杉の出典サイドカー"
+    "comment": "仮勢力 上杉の出典サイドカー。W-161（なぎ）の下書きに W-173（みお の検証、138件）の判定を反映した",
+    "issue": 87,
+    "review": "判定の元は W-173 と、Issue #87 に投稿した判定下書き（2026-12-11）。つむぎの裁定は未了",
+    "source_access": "viewed はページ本文を開いた出典だけ。search_excerpt / cited_only は W-161 の区分のままで、確認の根拠にしない",
+    "notes": [
+      "W-173 が参照する S09_irobe は出典索引に無い。長野市の上杉方主要人物ページ（W161-S06）の色部勝長の節で確認した",
+      "note の「W-173:」以下は W-173 の判定理由の転記で、そこに書かれた確認は本サイドカーの evidence_type の根拠にしていない"
+    ]
   },
   "sources": [
     {
@@ -44,6 +51,438 @@
       "evidence_type": "compiled",
       "access": "viewed",
       "checked_on": "2026-12-09"
+    },
+    {
+      "id": "W161-S01",
+      "title": "上越市公式観光Navi「年表で見る上杉謙信公の生涯」",
+      "url": "https://joetsukankonavi.jp/kenshinkousai/chronology/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "1552〜1569の概略。年表の月表記は旧暦の可能性。個別の軍事規模・人物評価は採用しない。"
+    },
+    {
+      "id": "W161-S02",
+      "title": "上越市史 別編1 上杉氏文書集一",
+      "url": "https://www.city.joetsu.niigata.jp/soshiki/koubunsho/koubunsyokan-shishi-beppen-01.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-10",
+      "note": "市の史料集概要・年別目次。永禄元〜10年の発給・受給文書を日付と宛所で追う。本文未通読。"
+    },
+    {
+      "id": "W161-S03",
+      "title": "上越市指定文化財 上杉謙信書状",
+      "url": "https://www.city.joetsu.niigata.jp/site/cultural-property/cultural-property-city058.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-10",
+      "note": "蔵田五郎左衛門宛。永禄4年比定・政虎印判の2月使用問題。年不記載のため比定に留保。"
+    },
+    {
+      "id": "W161-S04",
+      "title": "新潟県立歴史博物館 越後文書宝翰集の世界",
+      "url": "https://nbz.or.jp/?p=2179",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-10",
+      "note": "色部氏・三浦和田中条氏・羽黒氏・大見安田氏・毛利安田氏・斉藤氏等の文書群目録と編纂史料。"
+    },
+    {
+      "id": "W161-S05",
+      "title": "長野市 川中島の戦い 年表",
+      "url": "https://kawanakajima.nagano.jp/timeline/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "1550守護断絶、1553〜1564の信濃方面、1561年の出兵・合戦。軍記依拠部分は要分離。"
+    },
+    {
+      "id": "W161-S06",
+      "title": "長野市 川中島の戦い 上杉方主要人物",
+      "url": "https://kawanakajima.nagano.jp/character/category/co-uesugi/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "人物別解説。軍記由来の逸話・疑問符付き生没年を確定値としない。"
+    },
+    {
+      "id": "W161-S07",
+      "title": "長野市 第4次川中島の戦い",
+      "url": "https://kawanakajima.nagano.jp/illusts/4th/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-10",
+      "note": "戦役の時間・地域。軍記に由来する布陣・兵数・一騎討ちは入力しない。"
+    },
+    {
+      "id": "W161-S08",
+      "title": "小田原市 四代氏政の時代",
+      "url": "https://www.city.odawara.kanagawa.jp/encycl/neohojo5/009/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "1561年3月小田原包囲・閏3月16日鎌倉で名跡・管領職継承とする解説。"
+    },
+    {
+      "id": "W161-S09",
+      "title": "千葉市史 第1巻 原始古代中世編 関東の戦乱",
+      "url": "https://adeac.jp/chiba-city/texthtml/d100010/mp000010-100010/ht003050",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "1560年8月厩橋、関東諸将の催促、1561年3月包囲・6月帰国、後続の関東戦線。途中帰国説も含む。"
+    },
+    {
+      "id": "W161-S10",
+      "title": "国立国会図書館レファレンス協同DB 関東幕注文",
+      "url": "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000312930&page=ref_view",
+      "evidence_type": "unverified",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "所在・翻刻への案内。幕注文の記載者・地域別集団と編纂時期を確認。"
+    },
+    {
+      "id": "W161-S11",
+      "title": "米沢市上杉博物館 特別展 関東管領上杉謙信",
+      "url": "https://www2.denkoku-no-mori.yonezawa.yamagata.jp/115kensin.htm",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-10",
+      "note": "検索結果で関東幕注文・関東管領展示を確認したがページ取得失敗。現物・目録再確認。"
+    },
+    {
+      "id": "W161-S12",
+      "title": "厚木市郷土資料館 上杉謙信（長尾景虎）",
+      "url": "https://www.city.atsugi.kanagawa.jp/atsugicitymuseum/2/greatfiguresinhistory/46735.html",
+      "evidence_type": "unverified",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "1530年生・1578年没、1561年小田原攻め。"
+    },
+    {
+      "id": "W161-S13",
+      "title": "南魚沼市 国指定文化財 坂戸城跡",
+      "url": "https://www.city.minamiuonuma.niigata.jp/docs/3818.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "上田長尾氏の独自性、1551年政景の誓詞、坂戸城。"
+    },
+    {
+      "id": "W161-S14",
+      "title": "長岡市 本与板城跡",
+      "url": "https://www.city.nagaoka.niigata.jp/kankou/rekishi/ijin/kanetsugu/motoyoitajyo.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "直江景綱の本与板入城伝承、三代の居城。"
+    },
+    {
+      "id": "W161-S15",
+      "title": "新潟県立歴史博物館 本庄繁長起請文案 ID35349",
+      "url": "https://jmapps.ne.jp/ngrhk/det.html?data_id=35349",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "1551年本庄繁長→色部勝長の起請文案、一族間の関係。文書画像・翻刻は未照合。"
+    },
+    {
+      "id": "W161-S16",
+      "title": "上越市 柿崎家文書について",
+      "url": "https://www.city.joetsu.niigata.jp/soshiki/koubunsho/kakizakikemonzyo.html",
+      "evidence_type": "unverified",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "柿崎家伝来文書群の所在。"
+    },
+    {
+      "id": "W161-S17",
+      "title": "新発田市 新発田重家と上杉景勝の抗争1",
+      "url": "https://www.city.shibata.lg.jp/kanko/bunka/shiro/gaiyo/1005179.html",
+      "evidence_type": "unverified",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "長敦・重家の役割。後年の功績を1560へ逆投影しない。"
+    },
+    {
+      "id": "W161-S18",
+      "title": "長野市 村上義清",
+      "url": "https://kawanakajima.nagano.jp/character/murakami-yoshikiyo/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "武田により北信濃を追われ景虎に庇護、1573年根知城で没。"
+    },
+    {
+      "id": "W161-S19",
+      "title": "長野市 高梨政頼",
+      "url": "https://kawanakajima.nagano.jp/character/takanashi-masayori/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "中野から退き飯山を拠点に対武田。"
+    },
+    {
+      "id": "W161-S20",
+      "title": "長岡市 直江兼続の生涯",
+      "url": "https://www.city.nagaoka.niigata.jp/kankou/rekishi/ijin/kanetsugu/syougai.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "樋口兼豊の子、1560年出生説。月不明で初期生存は確定しない。"
+    },
+    {
+      "id": "W161-S21",
+      "title": "長野市 上杉景勝",
+      "url": "https://kawanakajima.nagano.jp/character/uesugi-kagekatsu/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "1555〜1623。長尾政景の子。"
+    },
+    {
+      "id": "W161-S22",
+      "title": "国立国会図書館典拠 上杉景勝",
+      "url": "https://id.ndl.go.jp/auth/ndlna/00624268",
+      "evidence_type": "compiled",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "1555〜1623。典拠データ。"
+    },
+    {
+      "id": "W161-S23",
+      "title": "上越市 春日山城跡",
+      "url": "https://www.city.joetsu.niigata.jp/site/cultural-property/cultural-property-jpn002.html",
+      "evidence_type": "unverified",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "城域が段階的に拡張。最終期の総構を初期へ流用しない。"
+    },
+    {
+      "id": "W161-S24",
+      "title": "上越市 埋蔵文化財センター",
+      "url": "https://www.city.joetsu.niigata.jp/soshiki/bunkagyousei/sisetu-maizou.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "府中・春日山城出土品。港と城下の機能。"
+    },
+    {
+      "id": "W161-S25",
+      "title": "上越観光Navi 御館跡",
+      "url": "https://joetsukankonavi.jp/spot/detail.php?id=371",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "憲政・謙信政庁。後年の御館の乱と区別。"
+    },
+    {
+      "id": "W161-S26",
+      "title": "富山市 富山城の歴史 戦国期",
+      "url": "https://www.city.toyama.toyama.jp/etc/maibun/toyamajyo/history/sengoku2.htm",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "1560年神保長職が富山城から増山城へ退く。椎名との抗争。"
+    },
+    {
+      "id": "W161-S27",
+      "title": "長野市 第5次川中島の戦い",
+      "url": "https://kawanakajima.nagano.jp/illusts/5th/",
+      "evidence_type": "unverified",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "1564年3月越後侵入・7月以降信濃出兵の解説。"
+    },
+    {
+      "id": "W161-S28",
+      "title": "ジャパンサーチ 国立国会図書館ギャラリー 上杉謙信",
+      "url": "https://jpsearch.go.jp/gallery/ndl-1Aoq44nvM7g",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "関東管領・足利藤氏擁立、1569年越相同盟。"
+    },
+    {
+      "id": "W161-S29",
+      "title": "古河歴史博物館 古河公方 足利氏",
+      "url": "https://www.city.ibaraki-koga.lg.jp/soshiki/rekihaku/tenji/kogakubouasikagasi.html",
+      "evidence_type": "unverified",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "公方の政治的基盤。藤氏・義氏の個別文書は別途調査。"
+    },
+    {
+      "id": "W161-S30",
+      "title": "長野市 中条藤資",
+      "url": "https://kawanakajima.nagano.jp/character/nakajo-fujisuke/",
+      "evidence_type": "unverified",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "1561年参陣・1568年本庄反乱への対応。没年疑問符あり。"
+    },
+    {
+      "id": "W161-S31",
+      "title": "長野市 上杉四天王",
+      "url": "https://kawanakajima.nagano.jp/character/category/co-uesugi/uesugi4/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-10",
+      "note": "宇佐美定満と軍記上の定行を区別、直江実綱と幼少兼続の混同注意。"
+    },
+    {
+      "id": "W161-S32",
+      "title": "日本大百科全書等 本庄繁長",
+      "url": "https://kotobank.jp/word/本庄繁長-1108654",
+      "evidence_type": "compiled",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "和暦年対応と西暦換算の混在。天文8年/1539表記と1540年暦日換算を分離。"
+    },
+    {
+      "id": "W161-S33",
+      "title": "国会図書館サーチ 越後揚北衆と上杉謙信",
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000137-I9784864036306",
+      "evidence_type": "unverified",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "本庄・色部・中条・新発田氏の研究書書誌。内容未読。"
+    },
+    {
+      "id": "W161-S34",
+      "title": "長野市 新発田長敦",
+      "url": "https://kawanakajima.nagano.jp/character/shibata-nagaatsu/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "後年の家督・外交。1560年の職掌は要確認。"
+    },
+    {
+      "id": "W161-S35",
+      "title": "上田市立博物館 生島足島神社文書 関東を巡る対立",
+      "url": "https://museum.umic.jp/ikushima/history/takeda-tairitsu.html",
+      "evidence_type": "unverified",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "武田の西上野進出、関東・信濃の連関。"
+    },
+    {
+      "id": "W161-S36",
+      "title": "日本大百科全書等 上杉謙信",
+      "url": "https://kotobank.jp/word/上杉謙信-33780",
+      "evidence_type": "compiled",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "越後統合と国衆連合、信濃・関東の活動、継承問題。"
+    },
+    {
+      "id": "W161-S37",
+      "title": "大日本古文書 家わけ第十二 上杉家文書 一・二（東京大学史料編纂所）",
+      "url": "https://www.hi.u-tokyo.ac.jp/",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-10",
+      "note": "永禄3〜4年の関東幕注文、文書集二の天正3年軍役帳（639・640は二次翻刻サイトの手掛かり）。巻・番号を原典で照合。"
+    },
+    {
+      "id": "W161-S38",
+      "title": "新潟県史 資料編3 中世一・資料編4 中世二／影印北越中世文書",
+      "url": null,
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-10",
+      "note": "国衆起請文・軍忠状・知行文書。S04の参考文献。個々の文書番号は未確認。"
+    },
+    {
+      "id": "W161-S39",
+      "title": "奥山庄史料集・色部史料集・越後国人領主色部氏史料集",
+      "url": null,
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-10",
+      "note": "S04掲載の編纂史料。国衆の分家・権利・被官を照合。"
+    },
+    {
+      "id": "W161-S40",
+      "title": "謙信記・甲越信戦録・北越軍記等",
+      "url": null,
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-10",
+      "note": "後代軍記。S06・S31の引用元。人物同定や逸話の反証用、能力・兵数・正確な戦術の根拠にはしない。"
+    },
+    {
+      "id": "W161-S41",
+      "title": "上杉氏文書集一と新潟県史の長尾一門・奉行連署文書検索",
+      "url": null,
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-10",
+      "note": "永禄初年で人物ごとの官途・花押・宛先・差出人を確認する索引タスク。"
+    },
+    {
+      "id": "W161-S42",
+      "title": "長野市 川中島の戦い 上杉方（人物別解説・別ページ）",
+      "url": "https://kawanakajima.nagano.jp/character/category/co-uesugi/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-10",
+      "note": "生没年の異説は各見出しと本文の食い違いを残す。"
+    },
+    {
+      "id": "W161-S43",
+      "title": "東大和デジタルアーカイブ 中世4",
+      "url": "https://higashiyamatoarchive.net/omeka/index.php/items/show/1678",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "藤氏・里見・憲政の要請、武蔵の国衆の呼応。"
+    },
+    {
+      "id": "W161-S44",
+      "title": "長野市 横山城跡",
+      "url": "https://kawanakajima.nagano.jp/tour/tour-453/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "善光寺東方の拠点。戦役時の利用を恒久領有と区別。"
+    },
+    {
+      "id": "W161-S45",
+      "title": "新潟県 坂戸山",
+      "url": "https://www.pref.niigata.lg.jp/site/minamiuonuma-miryoku/1345064465114.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-12",
+      "note": "上田荘の軍事政治中心。"
+    },
+    {
+      "id": "W161-S46",
+      "title": "米沢上杉まつり 上杉二十五将",
+      "url": "https://samidare.jp/uesugi/note?lid=68361&p=log",
+      "evidence_type": "compiled",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-10",
+      "note": "後世の人物リスト。初期登場年・役職の証明ではない。"
+    },
+    {
+      "id": "W161-S47",
+      "title": "国会図書館典拠検索・自治体史（古河市史、群馬県史資料編中世、前橋市史）",
+      "url": null,
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-10",
+      "note": "古河公方・厩橋・沼田・白井長尾・上野国衆の時点照合。"
+    },
+    {
+      "id": "W161-S48",
+      "title": "上越市史 通史編2 中世・新潟県史 通史編2 中世一・各市町村史",
+      "url": null,
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-10",
+      "note": "頸城・古志・魚沼・蒲原・岩船の領域、峠・港・市・寺社。"
     }
   ],
   "records": [
@@ -51,19 +490,24 @@
       "id": "uesugi-kenshin",
       "kind": "person",
       "claim_id": "U-P01",
-      "evidence_type": "compiled",
+      "evidence_type": "official_secondary",
       "confidence": "probable",
-      "basis": "生年（1530年1月）と没年を Wikipedia で確認。生年はコトバンク掲載の事典でも確認",
+      "basis": "生年（1530年1月）を上越市観光Navi・長野市の年表の本文で確認（2026-12-12）。生没年は Wikipedia と事典でも確認",
       "source_ids": [
         "E01",
-        "W02"
+        "W02",
+        "W161-S01",
+        "W161-S05"
       ],
-      "verdict": "not_reviewed_here",
+      "verdict": "adopted_with_note",
       "month_assumed": false,
       "life_history": {
         "birth_year": 1530,
         "death_year": 1578
-      }
+      },
+      "review": "W-173",
+      "in_world": true,
+      "note": "W-161 E-P01。出生は長尾府中家で、1561年の山内上杉の名跡継承（閏3月16日）と関東管領就任は時点を分ける。名跡の所属は、閏月を表せないため儀礼の後の最初の通常月 1561-04 から（basis=model）。関東管領就任は E-D06・E-T10 の時点付き記録にだけ置く"
     },
     {
       "id": "uesugi-kenshin",
@@ -73,19 +517,22 @@
       "confidence": null,
       "basis": "能力値はモデルの固定値",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "not_applicable"
     },
     {
       "id": "uesugi-kakizaki-kageie",
       "kind": "person",
       "claim_id": "U-P02",
       "evidence_type": "compiled",
-      "confidence": "probable",
+      "confidence": null,
       "basis": "景虎の家臣、1561年の出陣を Wikipedia で確認。生年は書かない",
       "source_ids": [
         "W05"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "held",
+      "review": "W-173",
+      "in_world": true,
+      "note": "W-161 E-P02。W-173 は保留。統合前からある world の配置と値は変えない。長野市の人物ページ（W161-S06、2026-12-12 閲覧）に記述はあるが、判定は W-173 に従う"
     },
     {
       "id": "uesugi-kakizaki-kageie",
@@ -95,7 +542,7 @@
       "confidence": null,
       "basis": "能力値はモデルの固定値",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "not_applicable"
     },
     {
       "id": "uesugi",
@@ -105,7 +552,7 @@
       "confidence": null,
       "basis": "仮勢力（DESIGN.md §11-18）。1560年の景虎に後継は置かない",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "not_applicable"
     },
     {
       "id": "uesugi-1560-etsuzan",
@@ -118,19 +565,8 @@
         "N02",
         "W01"
       ],
-      "verdict": "not_reviewed_here"
-    },
-    {
-      "id": "uesugi-1560-etsuzan-withdraw",
-      "kind": "schedule",
-      "claim_id": "U-S02",
-      "evidence_type": "model",
-      "confidence": null,
-      "basis": "モデル上の撤収月。史実の帰国は1561年6月で、エンジンは長期の滞陣を表せない。",
-      "source_ids": [
-        "N02"
-      ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted_with_note",
+      "note": "E-T07 の判定を引く: 越山の開始月は一次史料と未照合"
     },
     {
       "id": "uesugi-1561-kawanakajima",
@@ -142,7 +578,7 @@
       "source_ids": [
         "N01"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "adopted"
     },
     {
       "id": "uesugi-1561-kawanakajima-withdraw",
@@ -152,7 +588,7 @@
       "confidence": null,
       "basis": "モデル上の撤収月。史実の帰陣日は軍記系で未確認。",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "not_applicable"
     },
     {
       "id": "echigo",
@@ -162,7 +598,7 @@
       "confidence": null,
       "basis": "仮勢力の配置。人口・石高・兵・兵糧・地形・隣接はモデルの仮値（新規6地域で同じ資源）",
       "source_ids": [],
-      "verdict": "not_reviewed_here"
+      "verdict": "not_applicable"
     },
     {
       "id": "uesugi-hojo",
@@ -175,7 +611,2839 @@
         "N02",
         "W01"
       ],
-      "verdict": "not_reviewed_here"
+      "verdict": "not_applicable",
+      "note": "判定の対象外。world の値は war（cf3bbb0 時点）。E-D22 は Issue #78 の裁定で初期 hostile・1560年8月の越山で war に改まり、その変更は PR #110 が持つ"
+    },
+    {
+      "id": "nagao-masakage",
+      "kind": "person",
+      "claim_id": "E-P03",
+      "basis": "1551年の誓詞・臣従と坂戸城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S13",
+        "W161-S45",
+        "W161-S20",
+        "W161-S21",
+        "W161-S20",
+        "W161-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 南魚沼市『坂戸城跡』・長岡市『直江兼続の生涯』等で1551年臣礼・坂戸城拠点・1564年没を確認。注記: 生年1526はWikipediaのみに依拠するため§11-19により世界データへは不採用（下書きのbirth_year:null維持が妥当）。能力値modelタグ妥当。",
+      "name": "長尾政景",
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "usami-sadamitsu",
+      "kind": "person",
+      "claim_id": "E-P04",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S06",
+        "W161-S06",
+        "W161-S31",
+        "W161-S02"
+      ],
+      "verdict": "downgraded",
+      "review": "W-173",
+      "note": "W-173: 下書きU。軍師像は後世軍記（宇佐美定行）由来の要素が強く、生没年（1489?〜1564?）・琵琶島城在城は一次史料・公的解説での直接裏づけ未確認（Wikipedia参照レベル）。確度を一段下げて格下げ（初期保留維持）。",
+      "name": "宇佐美定満",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "naoe-kagetsuna",
+      "kind": "person",
+      "claim_id": "E-P05",
+      "basis": "直江景綱の本与板城入城と奉行職を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S14",
+        "W161-S06",
+        "W161-S31",
+        "W161-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 長岡市『本与板城跡』で景虎期の与板/本与板城主としての実態を確認。注記: 1560年時点の『実綱』表記は妥当だが、生年1509?・没年1577はWikipedia主体のため§11-19に従い生年は置かない（下書きのbirth_year:null妥当、death_year:1577は注記扱い）。",
+      "name": "直江実綱（後の景綱）",
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "uesugi-saito-tomonobu",
+      "kind": "person",
+      "claim_id": "E-P06",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S06",
+        "W161-S06",
+        "W161-S04",
+        "W161-S02",
+        "W161-S38"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 下書きU。越後文書宝翰集や長野市カテゴリ一覧に名は見えるが個別解説・一次発給文書に未到達のため保留。",
+      "name": "斎藤朝信",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "honjo-saneyori",
+      "kind": "person",
+      "claim_id": "E-P07",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S06",
+        "W161-S06",
+        "W161-S02",
+        "W161-S41"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 下書きはPだが、栃尾城関連の一次文書・公的解題に未到達（Wikipedia川中島記事等の二次情報のみ）。本庄繁長（揚北衆本庄氏）との別系統注記は重要だが、確証不足のため保留。",
+      "name": "本庄実乃（実仍・慶秀）",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "nakajo-fujisuke",
+      "kind": "person",
+      "claim_id": "E-P08",
+      "basis": "揚北衆・鳥坂城主を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S06",
+        "W161-S04",
+        "W161-S30",
+        "W161-S30",
+        "W161-S04",
+        "W161-S39",
+        "W161-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 長野市川中島サイト『上杉方主要人物』一覧サマリで鳥坂城主・揚北衆・血染めの感状を確認。注記: 越後文書宝翰集等の一次文書原文には未到達、生没年未詳（1568没/1574没の両説あり）のため生没年未入力は妥当。",
+      "name": "中条藤資",
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "irobe-katsunaga",
+      "kind": "person",
+      "claim_id": "E-P09",
+      "basis": "揚北衆・平林城主を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S06",
+        "W161-S04",
+        "W161-S04",
+        "W161-S15",
+        "W161-S39"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 長野市『色部修理進勝長』および新潟県立歴史博物館『色部氏文書』解説で平林城主・揚北衆を確認。注記: 没年に永禄11年(1568)と永禄12年(1569)1月の表記揺れあり（長野市ページ内でも見出し1568・本文1569が混在）。生年1493?はWikipedia説のため置かない。",
+      "name": "色部勝長",
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1568
+      }
+    },
+    {
+      "id": "honjo-shigenaga",
+      "kind": "person",
+      "claim_id": "E-P10",
+      "basis": "天文20年の本庄繁長起請文案を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S15",
+        "W161-S33",
+        "W161-S32",
+        "W161-S33",
+        "W161-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 下書きはPだが、新潟県立歴史博物館『本庄繁長起請文案(ID35349)』とコトバンクに直接到達できず。注記: 生年は天文8年12月4日（旧暦1539年末＝西暦1540年1月）のため『1539』と『1540』の差が生じる。§11-19により非Wikipedia一次出典の直接確認まではbirth_year:1539の確定入力は保留・要注記。",
+      "name": "本庄繁長",
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "shibata-nagaatsu",
+      "kind": "person",
+      "claim_id": "E-P11",
+      "basis": "揚北衆・新発田城主を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S34",
+        "W161-S06",
+        "W161-S33",
+        "W161-S17",
+        "W161-S33"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 長野市『上杉方主要人物』サマリで新発田城主・揚北衆・1580年没を確認（下書きU→公的解説あり）。ただし一次文書未照合のため初期保留維持・注記つき採用。",
+      "name": "新発田長敦",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1580
+      }
+    },
+    {
+      "id": "shibata-shigeie",
+      "kind": "person",
+      "claim_id": "E-P12",
+      "basis": "長敦の弟で家を継いだ重家を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S34",
+        "W161-S33",
+        "W161-S17",
+        "W161-S33"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 下書きU。1560年時点は五十公野治長であり、1580年の兄長敦没後に新発田重家を継承。新発田市ページ未到達でWikipedia主体確認のため確度を一段下げ、1560初期人物としての配置は保留のまま注記つき採用。",
+      "name": "新発田治長（後の重家）",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "amakasu-kagemochi",
+      "kind": "person",
+      "claim_id": "E-P13",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S06",
+        "W161-S31",
+        "W161-S02"
+      ],
+      "verdict": "downgraded",
+      "review": "W-173",
+      "note": "W-173: 下書きU。第四次川中島での殿軍（甘粕長重との同一性・後世軍記での脚色含む）がWikipedia中心で、公的解題・一次史料に未到達のため格下げ。",
+      "name": "甘粕景持",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "yasuda-nagahide",
+      "kind": "person",
+      "claim_id": "E-P14",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S04",
+        "W161-S06",
+        "W161-S06",
+        "W161-S04",
+        "W161-S38"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 下書きP。安田氏（蒲原安田/刈羽安田の別や『長秀』の実在・一次文書）に未到達のため保留（要裁定：同姓異流の混同リスク）。",
+      "name": "安田長秀",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "kitajo-takahiro",
+      "kind": "person",
+      "claim_id": "E-P15",
+      "basis": "1554年の北条高広の謀反と翌年の鎮圧を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S01",
+        "W161-S02",
+        "W161-S04"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 下書きはP。1554-1555の離反・帰参と後の厩橋城代はWikipedia等で確認できるが、1560年5月時点の正確な立場を示す一次文書に未到達のため確度Uへ下げ注記つき採用。",
+      "name": "北条高広（きたじょう）",
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "takanashi-masayori",
+      "kind": "person",
+      "claim_id": "E-P16",
+      "basis": "飯山城を拠点に対武田を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S19",
+        "W161-S05",
+        "W161-S05",
+        "W161-S02"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 長野市『高梨政頼』で長尾家縁戚・1555〜1558頃に中野郷から飯山城へ退き景虎庇護下で対武田戦線にあったことを確認。生没年1508?〜1576?は未確定のため未入力が妥当。",
+      "name": "高梨政頼",
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "murakami-yoshikiyo",
+      "kind": "person",
+      "claim_id": "E-P17",
+      "basis": "景虎への救援要請と庇護を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S18",
+        "W161-S05",
+        "W161-S02"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 長野市『川中島の戦い』年表・人物カテゴリで1553年葛尾城自落後の景虎への救援要請と対武田共闘を確認。",
+      "name": "村上義清",
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1573
+      }
+    },
+    {
+      "id": "kawada-nagachika",
+      "kind": "person",
+      "claim_id": "E-P18",
+      "basis": "1559年に召し抱えられた近臣を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S06",
+        "W161-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 長野市『上杉方主要人物』で近江守山出身・1559年上洛時の召し抱え・1581年没を確認。注記: 1560年5月時点では新参の近臣（永禄年間に関東・のち越中派遣）であり、重臣扱いにしない前提で注記つき採用。",
+      "name": "河田長親",
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1581
+      }
+    },
+    {
+      "id": "yamayoshi-toyomori",
+      "kind": "person",
+      "claim_id": "E-P19",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S06",
+        "W161-S06",
+        "W161-S02",
+        "W161-S41"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 下書きU。三条城主山吉氏（行盛・豊守の世代交代時期が1560年時点で未確定）であり、一次史料未照合のため保留。",
+      "name": "山吉豊守",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "yoshie-kagetsugu",
+      "kind": "person",
+      "claim_id": "E-P20",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S02",
+        "W161-S38",
+        "W161-S46"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 下書きU。参照先S02/S38/S46いずれも未到達のため保留。",
+      "name": "吉江景資",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "yoshie-sukekata",
+      "kind": "person",
+      "claim_id": "E-P21",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S02",
+        "W161-S38",
+        "W161-S41"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 下書きU。参照先S02/S38/S41いずれも未到達のため保留。",
+      "name": "吉江資堅",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "yamamotodera-sadanaga",
+      "kind": "person",
+      "claim_id": "E-P22",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S02",
+        "W161-S37",
+        "W161-S46"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 下書きU。定長と孝長の同定保留そのものが未検証（一次史料未照合）のため保留・要裁定。",
+      "name": "山本寺定長（孝長との同定保留）",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "takemata-yoshitsuna",
+      "kind": "person",
+      "claim_id": "E-P23",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S02",
+        "W161-S37",
+        "W161-S38",
+        "W161-S46"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 下書きU。参照先S02/S37/S38/S46いずれも未到達（Wikipedia上杉謙信記事に1524-1582の記載はあるが一次未照合）のため保留。",
+      "name": "竹俣慶綱",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "kaji-harutsuna",
+      "kind": "person",
+      "claim_id": "E-P24",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S02",
+        "W161-S37",
+        "W161-S38",
+        "W161-S46"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 下書きU。参照先S02/S37/S38/S46いずれも未到達のため保留。",
+      "name": "加地春綱",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "nagao-kagenobu",
+      "kind": "person",
+      "claim_id": "E-P25",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S02",
+        "W161-S06",
+        "W161-S41"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 下書きU。古志長尾氏の栖吉城主・景信の1560年時点の動向は一次文書未照合のため保留。",
+      "name": "長尾景信（後の上杉景信）",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "nagao-fujikage",
+      "kind": "person",
+      "claim_id": "E-P26",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S02",
+        "W161-S38",
+        "W161-S41"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 下書きU。下田長尾氏の藤景は系譜・一次文書未照合のため保留。",
+      "name": "長尾藤景",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "uesugi-kagekatsu",
+      "kind": "person",
+      "claim_id": "E-P27",
+      "basis": "長尾政景の子、1555〜1623を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S21",
+        "W161-S22",
+        "W161-S13",
+        "W161-S20",
+        "W161-S22",
+        "W161-S13",
+        "W161-S20"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 長野市・長岡市・NDL典拠で1555年（弘治元年11月27日＝ユリウス暦1556年1月8日）生・1623年没・長尾政景次男を確認。1560年5月時点は5歳の幼少期であり『喜平次（後の上杉景勝）』として養子入り前を分離している点は適切。初期保留（minor）妥当。",
+      "name": "喜平次（後の上杉景勝）",
+      "in_world": false,
+      "life_history": {
+        "birth_year": 1555,
+        "death_year": 1623
+      }
+    },
+    {
+      "id": "sentoin",
+      "kind": "person",
+      "claim_id": "E-P28",
+      "basis": "景虎の姉、景勝の母を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S21",
+        "W161-S20",
+        "W161-S13",
+        "W161-S13",
+        "W161-S02",
+        "W161-S41"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 長岡市『直江兼続の生涯』等で長尾政景妻・上杉景勝実母・景虎の姉を確認。注記: 1560年時点の法号（仙洞院/仙桃院）以前の呼称・綾姫等の異称と1560時点の実務関与は史料不足のため初期保留のまま注記つき採用。",
+      "name": "仙洞院（仙桃院表記もあり）",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "higuchi-kanetoyo",
+      "kind": "person",
+      "claim_id": "E-P29",
+      "basis": "政景の家臣で兼続の父を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S20",
+        "W161-S02",
+        "W161-S41"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 長岡市『直江兼続の生涯』で長尾政景家臣・樋口兼豊（兼続の実父）であることを確認。ただし1560年の具体事績・生没年不明のため初期保留のまま注記つき採用。",
+      "name": "樋口兼豊",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "naoe-kanetsugu",
+      "kind": "person",
+      "claim_id": "E-P30",
+      "basis": "1560年に樋口兼豊の子として誕生を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S20",
+        "W161-S31"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 長岡市『直江兼続の生涯』で1560年（永禄3年）誕生・1619年没・幼名与六・1581年直江家継承を確認。注記: 1560年5月時点では誕生年（月日未詳、0歳）のため初期人物配置は保留（minor）が妥当。§11-19的には生年1560は非Wikipedia確認済みだが乳児のため初期盤面外。",
+      "name": "樋口与六（後の直江兼続）",
+      "in_world": false,
+      "life_history": {
+        "birth_year": 1560,
+        "death_year": 1619
+      }
+    },
+    {
+      "id": "uesugi-norimasa",
+      "kind": "person",
+      "claim_id": "E-P31",
+      "basis": "関東管領、越後への庇護を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S09",
+        "W161-S01",
+        "W161-S08",
+        "W161-S11",
+        "W161-S25",
+        "W161-S08",
+        "W161-S02",
+        "W161-S25",
+        "W161-S37"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 小田原市『四代氏政の時代』・上越観光Navi『御館跡』・米沢市上杉博物館目録で関東管領・山内上杉当主として越後へ逃れ1561年閏3月16日に名跡・関東管領職を景虎へ譲渡したことを確認。外部・前当主としての分離が適切。",
+      "name": "山内上杉憲政",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "ashikaga-fujiuji",
+      "kind": "person",
+      "claim_id": "E-P32",
+      "basis": "景虎が擁した古河公方の子息を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S43",
+        "W161-S28",
+        "W161-S09",
+        "W161-S29",
+        "W161-S47"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 下書きはPだが古河歴史博物館・ジャパンサーチ等に直接到達できずWikipedia中心の確認。1560秋〜1561春の景虎による古河公方擁立は史実大枠として確認できるが、1560年5月時点の所在地・動静を要確認（W-153 H-D06の保留判定とも連動）。",
+      "name": "足利藤氏",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "ashikaga-yoshiuji",
+      "kind": "person",
+      "claim_id": "E-P33",
+      "basis": "北条が家督を相続させた古河公方を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S09",
+        "W161-S29",
+        "W161-S47"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 下書きはPだが古河歴史博物館未到達でWikipedia中心の確認。北条氏康・氏政の庇護下の第5代古河公方。生年1541/1543両説あり未入力は妥当。W-153との整合注記。",
+      "name": "足利義氏",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "shiina-yasutane",
+      "kind": "person",
+      "claim_id": "E-P34",
+      "basis": "1560年3月の景虎の支援を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S01",
+        "W161-S26",
+        "W161-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1560年3月に神保長職に攻められ景虎に支援を要請した新川郡国衆。富山市公式ページに未到達のため注記つき採用（W-169でも本ID shiina-yasutane を継承しておりID・記述ともに整合）。",
+      "name": "椎名康胤",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "jinbo-nagamoto",
+      "kind": "person",
+      "claim_id": "E-P35",
+      "basis": "1560年に富山城を攻められ増山城へ退くを出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S26",
+        "W161-S01",
+        "W161-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1560年3月の景虎越中出兵で富山城を放棄し増山城へ退いた越中西部守護代系。富山市公式ページ未到達のため注記つき採用（W-169でも本ID jinbo-nagamoto を継承しておりID・記述ともに整合）。",
+      "name": "神保長職",
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      }
+    },
+    {
+      "id": "nagao-masakage",
+      "kind": "stats",
+      "claim_id": "E-P03",
+      "basis": "能力値はモデルの固定値（W-161 の調整提案）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable"
+    },
+    {
+      "id": "naoe-kagetsuna",
+      "kind": "stats",
+      "claim_id": "E-P05",
+      "basis": "能力値はモデルの固定値（W-161 の調整提案）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable"
+    },
+    {
+      "id": "nakajo-fujisuke",
+      "kind": "stats",
+      "claim_id": "E-P08",
+      "basis": "能力値はモデルの固定値（W-161 の調整提案）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable"
+    },
+    {
+      "id": "irobe-katsunaga",
+      "kind": "stats",
+      "claim_id": "E-P09",
+      "basis": "能力値はモデルの固定値（W-161 の調整提案）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable"
+    },
+    {
+      "id": "honjo-shigenaga",
+      "kind": "stats",
+      "claim_id": "E-P10",
+      "basis": "能力値はモデルの固定値（W-161 の調整提案）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable"
+    },
+    {
+      "id": "kitajo-takahiro",
+      "kind": "stats",
+      "claim_id": "E-P15",
+      "basis": "能力値はモデルの固定値（W-161 の調整提案）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable"
+    },
+    {
+      "id": "takanashi-masayori",
+      "kind": "stats",
+      "claim_id": "E-P16",
+      "basis": "能力値はモデルの固定値（W-161 の調整提案）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable"
+    },
+    {
+      "id": "murakami-yoshikiyo",
+      "kind": "stats",
+      "claim_id": "E-P17",
+      "basis": "能力値はモデルの固定値（W-161 の調整提案）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable"
+    },
+    {
+      "id": "kawada-nagachika",
+      "kind": "stats",
+      "claim_id": "E-P18",
+      "basis": "能力値はモデルの固定値（W-161 の調整提案）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable"
+    },
+    {
+      "id": "E-D01",
+      "kind": "relation",
+      "claim_id": "E-D01",
+      "basis": "長尾家の家督相続を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S01",
+        "W161-S05",
+        "W161-S05"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 長尾景虎が越後長尾当主（勢力キーuesugiはエンジン互換用、1561名乗りと独立）。",
+      "between": [
+        "person:uesugi-kenshin",
+        "faction:uesugi"
+      ],
+      "relation": "head",
+      "time": "initial"
+    },
+    {
+      "id": "E-D02",
+      "kind": "genealogy",
+      "claim_id": "E-D02",
+      "basis": "長尾為景の子としての誕生を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S01",
+        "W161-S11",
+        "W161-S36"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 長尾景虎の出生所属は府中長尾家（nagao-fuchu-house）。既存worldのuesugi-house出生扱いを要修正（STR-02）。",
+      "between": [
+        "person:uesugi-kenshin",
+        "house:nagao-fuchu-house"
+      ],
+      "relation": "birth_membership",
+      "time": "initial"
+    },
+    {
+      "id": "E-D03",
+      "kind": "genealogy",
+      "claim_id": "E-D03",
+      "basis": "1561年閏3月の山内上杉の名字・管領職の継承を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S08",
+        "W161-S05",
+        "W161-S11",
+        "W161-S03",
+        "W161-S28"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 山内上杉の名跡継承は1561年（永禄4年閏3月）であり1560-05から完全分離済み。",
+      "between": [
+        "person:uesugi-kenshin",
+        "house:uesugi-house"
+      ],
+      "relation": "name_succession",
+      "time": "1561"
+    },
+    {
+      "id": "E-D04",
+      "kind": "genealogy",
+      "claim_id": "E-D04",
+      "basis": "憲政が関東管領・山内上杉を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S09",
+        "W161-S01",
+        "W161-S08",
+        "W161-S11",
+        "W161-S08"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 山内上杉憲政は1560-05時点の名跡・関東管領保持者。",
+      "between": [
+        "person:uesugi-norimasa",
+        "house:uesugi-house"
+      ],
+      "relation": "prior_head",
+      "time": "initial"
+    },
+    {
+      "id": "E-D05",
+      "kind": "relation",
+      "claim_id": "E-D05",
+      "basis": "憲政の越後への庇護を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S01",
+        "W161-S09",
+        "W161-S25",
+        "W161-S25"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 景虎と憲政の越後における庇護関係。憲政の越後入り年次（1552年等）は諸説あり時期注記。",
+      "between": [
+        "person:uesugi-norimasa",
+        "person:uesugi-kenshin"
+      ],
+      "relation": "protection",
+      "time": "initial"
+    },
+    {
+      "id": "E-D06",
+      "kind": "relation",
+      "claim_id": "E-D06",
+      "basis": "永禄4年閏3月16日の鶴岡八幡宮での継承を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S08",
+        "W161-S11",
+        "W161-S03"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 関東管領職譲渡は1561年閏3月16日（鶴岡八幡宮）。小田原市解説・上杉博物館目録で確認。",
+      "between": [
+        "person:uesugi-norimasa",
+        "person:uesugi-kenshin"
+      ],
+      "relation": "office_transfer",
+      "time": "1561 intercalary 3 candidate"
+    },
+    {
+      "id": "E-D07",
+      "kind": "relation",
+      "claim_id": "E-D07",
+      "basis": "天文20年の政景の誓詞を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S13",
+        "W161-S02"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 長尾政景の1551年誓詞・臣礼は南魚沼市『坂戸城跡』で確認。",
+      "between": [
+        "person:nagao-masakage",
+        "person:uesugi-kenshin"
+      ],
+      "relation": "submission_oath",
+      "time": "1551"
+    },
+    {
+      "id": "E-D08",
+      "kind": "genealogy",
+      "claim_id": "E-D08",
+      "basis": "仙桃院は景虎の姉を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S21",
+        "W161-S20",
+        "W161-S41"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 仙洞院（政景室）は景虎の姉。長岡市・長野市公式解説で確認。",
+      "between": [
+        "person:sentoin",
+        "person:uesugi-kenshin"
+      ],
+      "relation": "sibling",
+      "time": "initial"
+    },
+    {
+      "id": "E-D09",
+      "kind": "genealogy",
+      "claim_id": "E-D09",
+      "basis": "政景が景虎の姉をめとるを出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S45",
+        "W161-S13",
+        "W161-S20",
+        "W161-S20",
+        "W161-S13"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 長尾政景と仙洞院の婚姻は南魚沼市・長岡市で確認。",
+      "between": [
+        "person:nagao-masakage",
+        "person:sentoin"
+      ],
+      "relation": "marriage",
+      "time": "initial"
+    },
+    {
+      "id": "E-D10",
+      "kind": "genealogy",
+      "claim_id": "E-D10",
+      "basis": "景勝は政景の子を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S21",
+        "W161-S13",
+        "W161-S13"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 喜平次（上杉景勝）の実父は長尾政景。",
+      "between": [
+        "person:uesugi-kagekatsu",
+        "person:nagao-masakage"
+      ],
+      "relation": "father",
+      "time": "initial"
+    },
+    {
+      "id": "E-D11",
+      "kind": "genealogy",
+      "claim_id": "E-D11",
+      "basis": "景勝の母は仙桃院を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S21",
+        "W161-S20",
+        "W161-S20"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 喜平次（上杉景勝）の実母は仙洞院。",
+      "between": [
+        "person:uesugi-kagekatsu",
+        "person:sentoin"
+      ],
+      "relation": "mother",
+      "time": "initial"
+    },
+    {
+      "id": "E-D12",
+      "kind": "genealogy",
+      "claim_id": "E-D12",
+      "basis": "政景没後の養子入りを出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S21",
+        "W161-S36"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 景勝の景虎養子入りは1564年政景没後（post-1560）。初期状態に混入させない扱い妥当。",
+      "between": [
+        "person:uesugi-kagekatsu",
+        "person:uesugi-kenshin"
+      ],
+      "relation": "later_adoption",
+      "time": "post-1560"
+    },
+    {
+      "id": "E-D13",
+      "kind": "genealogy",
+      "claim_id": "E-D13",
+      "basis": "兼続は樋口兼豊の子を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S20",
+        "W161-S31"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 直江兼続（樋口与六）の実父は樋口兼豊。長岡市公式解説で確認。",
+      "between": [
+        "person:naoe-kanetsugu",
+        "person:higuchi-kanetoyo"
+      ],
+      "relation": "father",
+      "time": "birth uncertain"
+    },
+    {
+      "id": "E-D14",
+      "kind": "genealogy",
+      "claim_id": "E-D14",
+      "basis": "天正9年の直江家継承を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S20",
+        "W161-S31"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 直江家継承は1581年（天正9年）。1560-05に混入させない扱い妥当。",
+      "between": [
+        "person:naoe-kanetsugu",
+        "house:naoe-house"
+      ],
+      "relation": "later_name_succession",
+      "time": "1581"
+    },
+    {
+      "id": "E-D15",
+      "kind": "relation",
+      "claim_id": "E-D15",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S15",
+        "W161-S04"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 本庄繁長と色部勝長の1551年誓詞は新潟県立歴史博物館データ未到達のため保留。",
+      "between": [
+        "person:honjo-shigenaga",
+        "person:irobe-katsunaga"
+      ],
+      "relation": "oath",
+      "time": "1551"
+    },
+    {
+      "id": "E-D16",
+      "kind": "genealogy",
+      "claim_id": "E-D16",
+      "basis": "主張が載る本文を確認できていない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S06",
+        "W161-S06",
+        "W161-S15"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 本庄繁長（揚北衆・越後本庄氏）と本庄実乃（古志長尾・栃尾衆）の別系統区別は妥当だが一次系譜未照合のため注記つき採用。",
+      "between": [
+        "person:honjo-shigenaga",
+        "person:honjo-saneyori"
+      ],
+      "relation": "not_same_lineage",
+      "time": "initial"
+    },
+    {
+      "id": "E-D17",
+      "kind": "genealogy",
+      "claim_id": "E-D17",
+      "basis": "重家は長敦の弟を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S34",
+        "W161-S06",
+        "W161-S17"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 新発田治長（重家）は新発田長敦の弟。新発田市公式未到達のため注記つき採用。",
+      "between": [
+        "person:shibata-shigeie",
+        "person:shibata-nagaatsu"
+      ],
+      "relation": "younger_sibling",
+      "time": "initial candidate"
+    },
+    {
+      "id": "E-D18",
+      "kind": "relation",
+      "claim_id": "E-D18",
+      "basis": "北条高広の謀反は翌年鎮圧を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S01",
+        "W161-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 北条高広の1554-1555離反・帰参はWikipedia等で確認できるが一次文書未照合のため確度Uへ下げ注記つき採用。",
+      "between": [
+        "person:kitajo-takahiro",
+        "faction:uesugi"
+      ],
+      "relation": "return_to_service",
+      "time": "1555"
+    },
+    {
+      "id": "E-D19",
+      "kind": "relation",
+      "claim_id": "E-D19",
+      "basis": "村上義清の庇護と軍事協力を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S18",
+        "W161-S05"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 村上義清の1553年葛尾城自落と景虎の軍事支援・保護は長野市公式で確認。",
+      "between": [
+        "person:murakami-yoshikiyo",
+        "person:uesugi-kenshin"
+      ],
+      "relation": "protection_military_cooperation",
+      "time": "initial"
+    },
+    {
+      "id": "E-D20",
+      "kind": "relation",
+      "claim_id": "E-D20",
+      "basis": "高梨政頼の庇護と軍事協力を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S19",
+        "W161-S05",
+        "W161-S05"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 高梨政頼と景虎の縁戚・軍事連携は長野市『高梨政頼』で確認。",
+      "between": [
+        "person:takanashi-masayori",
+        "person:uesugi-kenshin"
+      ],
+      "relation": "protection_military_cooperation",
+      "time": "initial"
+    },
+    {
+      "id": "E-D21",
+      "kind": "relation",
+      "claim_id": "E-D21",
+      "basis": "川中島の対峙を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S05",
+        "W161-S35"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 長尾(上杉)と武田の対立（川中島）は確実だが、1560年5月時点の直接交戦有無は限定して扱う（W-152と整合）。",
+      "between": [
+        "faction:uesugi",
+        "faction:takeda"
+      ],
+      "relation": "war",
+      "time": "initial model"
+    },
+    {
+      "id": "E-D22",
+      "kind": "relation",
+      "claim_id": "E-D22",
+      "basis": "越山以降の北条との交戦を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S09",
+        "W161-S08"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 要調整（W-153矛盾点）: 下書きはkind='war'(initial model)だが、W-153(H-D03)は「1560-05時点の交戦状態は不明であり『競合・敵対(rivalry)』と『交戦中(war)』を区別すべき」と判定。景虎の越山は1560年8月〜のため、1560-05初期はwarではなくrivalry/hostileとすべき。",
+      "between": [
+        "faction:uesugi",
+        "faction:hojo"
+      ],
+      "relation": "war",
+      "time": "initial model"
+    },
+    {
+      "id": "E-D23",
+      "kind": "relation",
+      "claim_id": "E-D23",
+      "basis": "1554年の甲相駿三国同盟を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S05",
+        "W161-S08",
+        "W161-S35",
+        "W161-S09"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 武田・北条の同盟（甲相駿三国同盟）は1560-05時点で継続（W-152/W-153と整合）。",
+      "between": [
+        "faction:takeda",
+        "faction:hojo"
+      ],
+      "relation": "alliance",
+      "time": "existing external"
+    },
+    {
+      "id": "E-D24",
+      "kind": "relation",
+      "claim_id": "E-D24",
+      "basis": "藤氏の要請と擁立を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S43",
+        "W161-S28"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 下書きPだが1560-05時点の支援関係は未確定（1560秋〜1561春の越山に伴う擁立）。W-153 H-D06（保留）と整合させるため注記つき採用（Uへ降格）。",
+      "between": [
+        "person:ashikaga-fujiuji",
+        "person:uesugi-kenshin"
+      ],
+      "relation": "political_support",
+      "time": "1560-61 candidate"
+    },
+    {
+      "id": "E-D25",
+      "kind": "relation",
+      "claim_id": "E-D25",
+      "basis": "北条が義氏に家督を相続させたを出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S09",
+        "W161-S29"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 北条氏による足利義氏擁立は確認できるが、古河歴史博物館未到達・W-153と歩調を合わせ注記つき採用。",
+      "between": [
+        "person:ashikaga-yoshiuji",
+        "faction:hojo"
+      ],
+      "relation": "political_support",
+      "time": "initial"
+    },
+    {
+      "id": "E-D26",
+      "kind": "relation",
+      "claim_id": "E-D26",
+      "basis": "藤氏の幽閉と義氏の相続を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S09",
+        "W161-S28",
+        "W161-S29"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 足利藤氏と足利義氏の古河公方家督競合（1561顕在化）。W-153 H-D06の保留方針に合わせ1560-05固定は避ける。",
+      "between": [
+        "person:ashikaga-fujiuji",
+        "person:ashikaga-yoshiuji"
+      ],
+      "relation": "rival_claimants",
+      "time": "1561 candidate"
+    },
+    {
+      "id": "E-D27",
+      "kind": "relation",
+      "claim_id": "E-D27",
+      "basis": "1560年3月の椎名支援を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S01",
+        "W161-S26"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1560年3月の椎名康胤への景虎軍事支援。富山市公式未到達のため注記つき採用（W-169と整合）。",
+      "between": [
+        "person:shiina-yasutane",
+        "person:uesugi-kenshin"
+      ],
+      "relation": "military_support",
+      "time": "1560-03"
+    },
+    {
+      "id": "E-D28",
+      "kind": "relation",
+      "claim_id": "E-D28",
+      "basis": "神保と椎名の抗争を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S26",
+        "W161-S01"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1560年春の神保長職と椎名康胤の抗争。W-169と整合。",
+      "between": [
+        "person:jinbo-nagamoto",
+        "person:shiina-yasutane"
+      ],
+      "relation": "conflict",
+      "time": "1560 spring"
+    },
+    {
+      "id": "E-D29",
+      "kind": "relation",
+      "claim_id": "E-D29",
+      "basis": "1560年の神保攻めを出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S26",
+        "W161-S01"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1560年春の景虎と神保長職の交戦。W-169と整合。",
+      "between": [
+        "person:jinbo-nagamoto",
+        "person:uesugi-kenshin"
+      ],
+      "relation": "conflict",
+      "time": "1560 spring"
+    },
+    {
+      "id": "E-D30",
+      "kind": "base",
+      "claim_id": "E-D30",
+      "basis": "本与板城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S14",
+        "W161-S31"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 直江実綱（景綱）の本与板城拠点は長岡市『本与板城跡』で確認。",
+      "between": [
+        "person:naoe-kagetsuna",
+        "region:motoyoita"
+      ],
+      "relation": "base_candidate",
+      "time": "initial"
+    },
+    {
+      "id": "E-D31",
+      "kind": "base",
+      "claim_id": "E-D31",
+      "basis": "坂戸城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S13",
+        "W161-S45"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 長尾政景の坂戸城拠点は南魚沼市『坂戸城跡』で確認。",
+      "between": [
+        "person:nagao-masakage",
+        "region:sakado"
+      ],
+      "relation": "base",
+      "time": "initial"
+    },
+    {
+      "id": "E-D32",
+      "kind": "base",
+      "claim_id": "E-D32",
+      "basis": "平林城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S06",
+        "W161-S04"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 色部勝長の平林城拠点は長野市『色部修理進勝長』で確認。",
+      "between": [
+        "person:irobe-katsunaga",
+        "region:hirabayashi"
+      ],
+      "relation": "base",
+      "time": "initial"
+    },
+    {
+      "id": "E-D33",
+      "kind": "base",
+      "claim_id": "E-D33",
+      "basis": "本庄城は繁長の居城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S06",
+        "W161-S33",
+        "W161-S15",
+        "W161-S33"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 本庄繁長の本庄城（村上）拠点。NDL書誌で揚北衆確認、起請文案ページ未到達のため注記つき採用。",
+      "between": [
+        "person:honjo-shigenaga",
+        "region:honjo-iwafune"
+      ],
+      "relation": "base",
+      "time": "initial"
+    },
+    {
+      "id": "E-D34",
+      "kind": "base",
+      "claim_id": "E-D34",
+      "basis": "飯山城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S19"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 高梨政頼の飯山城拠点（弘治年間に中野郷から移動）は長野市『高梨政頼』で確認。",
+      "between": [
+        "person:takanashi-masayori",
+        "region:iiyama"
+      ],
+      "relation": "base_candidate",
+      "time": "initial"
+    },
+    {
+      "id": "E-D35",
+      "kind": "base",
+      "claim_id": "E-D35",
+      "basis": "春日山城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S01",
+        "W161-S23"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 長尾景虎の春日山城拠点は上越観光Naviで確認。",
+      "between": [
+        "person:uesugi-kenshin",
+        "region:kasugayama"
+      ],
+      "relation": "base",
+      "time": "initial"
+    },
+    {
+      "id": "E-D36",
+      "kind": "base",
+      "claim_id": "E-D36",
+      "basis": "憲政の居館としての御館を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S25",
+        "W161-S01"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 上杉憲政の御館居館は上越観光Navi『御館跡』で確認。",
+      "between": [
+        "person:uesugi-norimasa",
+        "region:otate"
+      ],
+      "relation": "residence",
+      "time": "initial candidate"
+    },
+    {
+      "id": "E-D37",
+      "kind": "base",
+      "claim_id": "E-D37",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S06",
+        "W161-S06",
+        "W161-S16"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 柿崎景家の柿崎城拠点は下書きPだが上越市柿崎家文書に未到達のため保留。",
+      "between": [
+        "person:uesugi-kakizaki-kageie",
+        "region:kakizaki"
+      ],
+      "relation": "base_candidate",
+      "time": "initial"
+    },
+    {
+      "id": "E-T01",
+      "kind": "event",
+      "claim_id": "E-T01",
+      "basis": "1550年の定実死去と国主待遇を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S05",
+        "W161-S01"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 1550年越後守護上杉定実死去に伴う景虎の国主化（前史コンテキスト）。",
+      "time": "1550-02",
+      "name": "越後守護上杉定実死去、景虎の実質国主待遇"
+    },
+    {
+      "id": "E-T02",
+      "kind": "event",
+      "claim_id": "E-T02",
+      "basis": "天文20年の誓詞を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S13",
+        "W161-S02"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 1551年長尾政景の誓詞・臣礼。南魚沼市『坂戸城跡』で確認。",
+      "time": "1551",
+      "name": "政景の誓詞・臣礼"
+    },
+    {
+      "id": "E-T03",
+      "kind": "event",
+      "claim_id": "E-T03",
+      "basis": "1552年の憲政の越後入りを出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S01",
+        "W161-S09",
+        "W161-S11",
+        "W161-S28"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 上杉憲政の越後庇護。1552年（天文21年）説と他の年次説あり、下書きの注記どおり時期諸説を留保。",
+      "time": "1552",
+      "name": "憲政の越後庇護（1552説、別時期説要照合）"
+    },
+    {
+      "id": "E-T04",
+      "kind": "event",
+      "claim_id": "E-T04",
+      "basis": "川中島の対峙を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S05",
+        "W161-S18",
+        "W161-S19",
+        "W161-S18",
+        "W161-S19"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 1553〜1557年の川中島対峙。長野市年表で確認。",
+      "time": "1553〜1557",
+      "name": "川中島方面の度重なる対峙"
+    },
+    {
+      "id": "E-T05",
+      "kind": "event",
+      "claim_id": "E-T05",
+      "basis": "1559年の上洛と拝謁を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S01",
+        "W161-S11",
+        "W161-S28"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1559年再上洛・足利義輝拝謁と御内書（1559年6月26日）を米沢市上杉博物館目録で確認。七免許の詳細解釈には後世編纂差あり注記。",
+      "time": "1559",
+      "name": "再上洛・足利義輝拝謁"
+    },
+    {
+      "id": "E-T06",
+      "kind": "event",
+      "claim_id": "E-T06",
+      "basis": "1560年3月の越中出兵を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S01",
+        "W161-S26"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1560年3月越中出兵（椎名支援・富山城退去）。富山市公式未到達のため注記つき採用。",
+      "time": "1560-03",
+      "name": "椎名支援、神保長職を富山城から退かせる"
+    },
+    {
+      "id": "E-T07",
+      "kind": "event",
+      "claim_id": "E-T07",
+      "basis": "永禄3年8月の越山と厩橋入城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S09",
+        "W161-S01",
+        "W161-S11",
+        "W161-S28"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1560年8月最初の越山・厩橋拠点。関東幕注文（S10/S11）で裏づけあるが越山開始月の一次史料未照合のため注記。",
+      "time": "1560-08",
+      "name": "最初の越山、厩橋を拠点とする"
+    },
+    {
+      "id": "E-T08",
+      "kind": "event",
+      "claim_id": "E-T08",
+      "basis": "関東諸将への催促を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S09",
+        "W161-S10",
+        "W161-S11",
+        "W161-S10",
+        "W161-S43"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 1560秋〜1561春の関東諸将催促（関東幕注文、永禄3〜4年成立）。NDLレファ協・上杉博物館目録で確認。",
+      "time": "1560秋〜1561春",
+      "name": "諸将への催促・連携、古河方面"
+    },
+    {
+      "id": "E-T09",
+      "kind": "event",
+      "claim_id": "E-T09",
+      "basis": "1561年3月の小田原包囲を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S08",
+        "W161-S09"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 1561年3月小田原城包囲（非落城）。小田原市『四代氏政の時代』およびW-153で確認。",
+      "time": "1561-03",
+      "name": "小田原包囲・非落城"
+    },
+    {
+      "id": "E-T10",
+      "kind": "event",
+      "claim_id": "E-T10",
+      "basis": "閏3月16日の鎌倉での継承を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S08",
+        "W161-S11",
+        "W161-S01",
+        "W161-S03"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 1561年閏3月16日鎌倉鶴岡八幡宮での山内上杉名跡・関東管領職継承。小田原市解説で確認。1560-05からの分離対象。",
+      "time": "1561-閏03-16候補",
+      "name": "山内上杉名跡と関東管領職の継承儀礼"
+    },
+    {
+      "id": "E-T11",
+      "kind": "event",
+      "claim_id": "E-T11",
+      "basis": "六月の越後帰国を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S09",
+        "W161-S01"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1561年6月関東からの帰国。千葉市史未到達のため注記つき採用。",
+      "time": "1561-06",
+      "name": "帰国"
+    },
+    {
+      "id": "E-T12",
+      "kind": "event",
+      "claim_id": "E-T12",
+      "basis": "1561年8月14日の出陣を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S05",
+        "W161-S07"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 1561年8月第四次川中島出兵。長野市年表で確認。",
+      "time": "1561-08",
+      "name": "第四次川中島へ出兵"
+    },
+    {
+      "id": "E-T13",
+      "kind": "event",
+      "claim_id": "E-T13",
+      "basis": "1561年9月10日の合戦を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S05",
+        "W161-S07"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 1561年9月第四次川中島合戦。長野市年表で確認。",
+      "time": "1561-09",
+      "name": "第四次川中島の合戦"
+    },
+    {
+      "id": "E-T14",
+      "kind": "event",
+      "claim_id": "E-T14",
+      "basis": "主張が載る本文を確認できていない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S05",
+        "W161-S07",
+        "W161-S05"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 1561年9月以降帰陣。長野市年表で確認。",
+      "time": "1561-09以降",
+      "name": "帰陣・北信濃の武田優勢"
+    },
+    {
+      "id": "E-T15",
+      "kind": "event",
+      "claim_id": "E-T15",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S01",
+        "W161-S01",
+        "W161-S02"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 1561年後半の輝虎改名（下書きU）。正確な改名月日・一字拝領時期の一次文書未照合のため保留。",
+      "time": "1561後半",
+      "name": "輝虎への改名"
+    },
+    {
+      "id": "E-T16",
+      "kind": "event",
+      "claim_id": "E-T16",
+      "basis": "1563年の騎西・小山攻略を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S01",
+        "W161-S02",
+        "W161-S09"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1562〜1563関東再出兵（騎西・小山）。個別自治体史未到達のため注記つき採用。",
+      "time": "1562〜1563",
+      "name": "関東再出兵、1563騎西・小山攻略"
+    },
+    {
+      "id": "E-T17",
+      "kind": "event",
+      "claim_id": "E-T17",
+      "basis": "1564年1月の小田城攻略を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S01",
+        "W161-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1564年常陸小田城攻略。千葉市史・一次文書未到達のため注記つき採用。",
+      "time": "1564-01",
+      "name": "小田城攻略"
+    },
+    {
+      "id": "E-T18",
+      "kind": "event",
+      "claim_id": "E-T18",
+      "basis": "1564年の第五次出兵を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S05",
+        "W161-S27"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 1564年第五次川中島出兵。長野市年表で確認（武田の越後進入説は要注記）。",
+      "time": "1564-03〜08",
+      "name": "武田の越後進入説、第五次川中島への出兵"
+    },
+    {
+      "id": "E-T19",
+      "kind": "event",
+      "claim_id": "E-T19",
+      "basis": "永禄7年の政景溺死を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S20",
+        "W161-S13",
+        "W161-S13",
+        "W161-S31"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1564年7月長尾政景溺死。死因に事故説・謀殺説（宇佐美定満等）あり、故意説を固定しない下書き方針は妥当。",
+      "time": "1564-07",
+      "name": "政景の溺死"
+    },
+    {
+      "id": "E-T20",
+      "kind": "event",
+      "claim_id": "E-T20",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S09",
+        "W161-S02"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 1565年土気方面救援要請等。千葉市史未到達のため保留。",
+      "time": "1565",
+      "name": "土気方面への救援要請等"
+    },
+    {
+      "id": "E-T21",
+      "kind": "event",
+      "claim_id": "E-T21",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S09",
+        "W161-S02"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 1566年2月臼井城攻撃。千葉市史未到達のため保留。",
+      "time": "1566-02",
+      "name": "臼井城攻撃・非攻略"
+    },
+    {
+      "id": "E-T22",
+      "kind": "event",
+      "claim_id": "E-T22",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S09",
+        "W161-S02"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 1567年関東・越後国衆離反例。千葉市史・一次文書未到達のため保留。",
+      "time": "1567",
+      "name": "北条との競合継続、国衆の離反例"
+    },
+    {
+      "id": "E-T23",
+      "kind": "event",
+      "claim_id": "E-T23",
+      "basis": "1568年の本庄謀反と1570年の北条との和睦を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S01",
+        "W161-S28",
+        "W161-S15"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 1568〜1569年本庄繁長の乱・越中戦・越相同盟。長野市『色部勝長』等で確認。本庄繁長起請文案未到達のため注記つき採用。",
+      "time": "1568〜1569",
+      "name": "本庄繁長反乱・越中戦・越相同盟"
+    },
+    {
+      "id": "STR-01",
+      "kind": "structure",
+      "claim_id": "STR-01",
+      "basis": "設計上の扱いの判定（史実の主張ではない）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 1560-05時点の『長尾景虎（越後長尾）』と1561年閏3月の『山内上杉名跡継承・関東管領就任・上杉政虎改名』の完全分離設計。Block 0/1/2とも1561年要素の初期状態混入なしと確認。"
+    },
+    {
+      "id": "STR-02",
+      "kind": "structure",
+      "claim_id": "STR-02",
+      "basis": "設計上の扱いの判定（史実の主張ではない）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 既存worldのuesugi-kenshinのlineage.membershipsがuesugi-house出生扱いになっている不備の検出と、nagao-fuchu-house出生への修正提案（E-D02）。勢力ID 'uesugi' のエンジン互換維持も現実的だが、画面表示名候補『越後長尾（1560年時点）』と併せて裁定要。"
+    },
+    {
+      "id": "STR-03",
+      "kind": "structure",
+      "claim_id": "STR-03",
+      "basis": "設計上の扱いの判定（史実の主張ではない）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 全35名の能力値提案に stats_evidence_type: 'model' を付与し『役割からの設計仮説であり測定事実ではない』と明記している運用は適切。"
+    },
+    {
+      "id": "STR-04",
+      "kind": "structure",
+      "claim_id": "STR-04",
+      "basis": "設計上の扱いの判定（史実の主張ではない）",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 他バッチとの接続整合: W-169（越中：shiina-yasutane, jinbo-nagamoto, matsukura, toyama, masuyama）およびW-152（kaizu）とはID・記述とも整合。ただしW-153（北条）との接続でE-D22（faction:uesugi -> faction:hojo）が初期 'war' となっており、W-153のH-D03（1560-05は 'rivalry/hostile' 止まりで 'war' と区別）と矛盾するため要修正。"
+    },
+    {
+      "id": "echigo",
+      "kind": "geography",
+      "claim_id": "E-R01",
+      "basis": "越後を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S01",
+        "W161-S04",
+        "W161-S02",
+        "W161-S04"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 越後国領域キー維持。国衆自治を含む概括支配注記は史実に整合。",
+      "name": "越後国",
+      "site_type": "existing"
+    },
+    {
+      "id": "shinano_north",
+      "kind": "geography",
+      "claim_id": "E-R02",
+      "basis": "北信濃の戦域を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S05",
+        "W161-S19"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 北信濃外部領域。W-152との境界接続領域。",
+      "name": "北信濃",
+      "site_type": "existing_external"
+    },
+    {
+      "id": "kozuke",
+      "kind": "geography",
+      "claim_id": "E-R03",
+      "basis": "上野の厩橋城への出陣を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S09",
+        "W161-S08",
+        "W161-S10",
+        "W161-S08",
+        "W161-S47"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 上野外部領域。1560-05時点の支配権は関東諸将・北条競合として未固定。",
+      "name": "上野",
+      "site_type": "existing_external"
+    },
+    {
+      "id": "sagami",
+      "kind": "geography",
+      "claim_id": "E-R04",
+      "basis": "相模の小田原を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S08",
+        "W161-S09"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 相模外部領域（W-153管轄）。",
+      "name": "相模",
+      "site_type": "existing_external"
+    },
+    {
+      "id": "fuchu-naoetsu",
+      "kind": "geography",
+      "claim_id": "E-R06",
+      "basis": "越後府中（今の直江津周辺）を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S24",
+        "W161-S01",
+        "W161-S03",
+        "W161-S48"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 府中・直江津。上越市史通史編等未到達だが基本地理として確認、港湾規模の数値推定は保留。",
+      "name": "府中・直江津",
+      "site_type": "port_town"
+    },
+    {
+      "id": "otate",
+      "kind": "geography",
+      "claim_id": "E-R07",
+      "basis": "御館を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S25",
+        "W161-S01"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 御館。上越観光Navi『御館跡』で上杉憲政の居館として確認。",
+      "name": "御館",
+      "site_type": "residence"
+    },
+    {
+      "id": "rinsenji",
+      "kind": "geography",
+      "claim_id": "E-R08",
+      "basis": "林泉寺を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S01",
+        "W161-S23"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 林泉寺。上越観光Navi・上越市文化財等で確認。",
+      "name": "林泉寺",
+      "site_type": "temple"
+    },
+    {
+      "id": "nakajo-okuyama",
+      "kind": "geography",
+      "claim_id": "E-R20",
+      "basis": "奥山・鳥坂城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S06",
+        "W161-S04",
+        "W161-S04",
+        "W161-S30",
+        "W161-S39"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 中条・奥山荘。長野市川中島サイトサマリで鳥坂城主・中条藤資を確認（個別ページ未到達のため注記つき採用）。",
+      "name": "中条・奥山荘",
+      "site_type": "locality"
+    },
+    {
+      "id": "takemata",
+      "kind": "geography",
+      "claim_id": "E-R23",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S38",
+        "W161-S41"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 竹俣氏拠点（下書きU）。一次史料未照合のため保留。",
+      "name": "竹俣氏拠点",
+      "site_type": "locality"
+    },
+    {
+      "id": "agakita",
+      "kind": "geography",
+      "claim_id": "E-R25",
+      "basis": "阿賀野川以北の揚北を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S06",
+        "W161-S33",
+        "W161-S04",
+        "W161-S33",
+        "W161-S39"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 阿賀北（揚北）。長野市解説・NDL書誌『越後揚北衆と上杉謙信』で概念・地域実在を確認。",
+      "name": "阿賀北（揚北）",
+      "site_type": "locality"
+    },
+    {
+      "id": "numata",
+      "kind": "geography",
+      "claim_id": "E-R31",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S09",
+        "W161-S47"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 沼田（外部、下書きU）。群馬県史・自治体史未照合のため保留。",
+      "name": "沼田",
+      "site_type": "locality_external"
+    },
+    {
+      "id": "kamakura",
+      "kind": "geography",
+      "claim_id": "E-R33",
+      "basis": "鶴岡八幡宮を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S08",
+        "W161-S11",
+        "W161-S03"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 鎌倉鶴岡八幡宮（外部）。1561閏3月16日継承儀礼の場として小田原市解説で確認。",
+      "name": "鎌倉鶴岡八幡宮",
+      "site_type": "ceremony_site"
+    },
+    {
+      "id": "koga",
+      "kind": "geography",
+      "claim_id": "E-R34",
+      "basis": "古河を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S09",
+        "W161-S29"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 古河（外部）。古河歴史博物館未到達・W-153(H-R24)で公方領扱い検討中のため注記つき採用。",
+      "name": "古河",
+      "site_type": "political_site"
+    },
+    {
+      "id": "mikuni-pass",
+      "kind": "geography",
+      "claim_id": "E-R38",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S13",
+        "W161-S47",
+        "W161-S48"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 三国峠・越山経路（下書きU）。交通路としては実在するが1560-05段階の経路モデル候補のため保留。",
+      "name": "三国峠・越山経路",
+      "site_type": "pass_candidate"
+    },
+    {
+      "id": "shinano-pass",
+      "kind": "geography",
+      "claim_id": "E-R39",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S19",
+        "W161-S05",
+        "W161-S48"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 北信濃越後間の峠群（下書きU）。交通路モデル候補のため保留。",
+      "name": "北信濃越後間の峠群",
+      "site_type": "pass_candidate"
+    }
+  ],
+  "castles": [
+    {
+      "id": "kasugayama",
+      "kind": "castle",
+      "claim_id": "E-R05",
+      "basis": "春日山城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S01",
+        "W161-S23",
+        "W161-S24"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 春日山城（長尾景虎本拠）。上越観光Navi等で確認。",
+      "name": "春日山城",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "sakado",
+      "kind": "castle",
+      "claim_id": "E-R09",
+      "basis": "坂戸城跡を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S13",
+        "W161-S45"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 坂戸城・上田荘。南魚沼市『坂戸城跡』で確認。",
+      "name": "坂戸城・上田荘",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "tochio",
+      "kind": "castle",
+      "claim_id": "E-R10",
+      "basis": "栃尾城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S01",
+        "W161-S06",
+        "W161-S02"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 栃尾城。景虎の若年期拠点および本庄実乃の在城地として言及あり、一次文書未照合のため注記つき採用。",
+      "name": "栃尾城",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "suyoshi",
+      "kind": "castle",
+      "claim_id": "E-R11",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S01",
+        "W161-S41"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 栖吉城（下書きU）。古志長尾氏の居城だが一次史料・自治体文化財ページ未照合のため保留。",
+      "name": "栖吉城",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "motoyoita",
+      "kind": "castle",
+      "claim_id": "E-R12",
+      "basis": "本与板城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S14",
+        "W161-S31"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 本与板城。長岡市『本与板城跡』で直江実綱（景綱）居城として確認。",
+      "name": "本与板城",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "kakizaki",
+      "kind": "castle",
+      "claim_id": "E-R13",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S06",
+        "W161-S06",
+        "W161-S16"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 柿崎城（下書きP）。上越市『柿崎家文書』未到達のため保留。",
+      "name": "柿崎城（木崎城）",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "biwajima-kashiwazaki",
+      "kind": "castle",
+      "claim_id": "E-R14",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S31",
+        "W161-S48"
+      ],
+      "verdict": "downgraded",
+      "review": "W-173",
+      "note": "W-173: 琵琶島城（下書きU）。宇佐美定満在城は一次史料未確認・軍記由来説が強いため格下げ。",
+      "name": "琵琶島城（柏崎）",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "kitajo",
+      "kind": "castle",
+      "claim_id": "E-R15",
+      "basis": "柏崎の北条城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S01",
+        "W161-S02",
+        "W161-S48"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 北条城（柏崎）（下書きP）。自治体ページ未到達・Wikipedia確認のためUへ下げ注記つき採用。",
+      "name": "北条城（柏崎）",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "akada",
+      "kind": "castle",
+      "claim_id": "E-R16",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S06",
+        "W161-S48"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 赤田城（下書きU）。斎藤朝信の拠点だが一次・公的ページ未到達のため保留。",
+      "name": "赤田城",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "sanjo",
+      "kind": "castle",
+      "claim_id": "E-R17",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S06",
+        "W161-S41"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 三条城・蒲原（下書きU）。山吉氏拠点だが1560時点の城主世代未確定・公的ページ未到達のため保留。",
+      "name": "三条城・蒲原",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "honjo-iwafune",
+      "kind": "castle",
+      "claim_id": "E-R18",
+      "basis": "繁長の本庄城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S06",
+        "W161-S33",
+        "W161-S15",
+        "W161-S33",
+        "W161-S39"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 本庄城（村上）（下書きP）。NDL書誌で揚北衆確認、起請文案未到達のためUへ下げ注記つき採用。",
+      "name": "本庄城（村上）",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "hirabayashi",
+      "kind": "castle",
+      "claim_id": "E-R19",
+      "basis": "平林城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S06",
+        "W161-S04",
+        "W161-S04",
+        "W161-S39"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 平林城。長野市『色部修理進勝長』・新潟県立歴史博物館『色部氏文書』で確認。",
+      "name": "平林城",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "shibata",
+      "kind": "castle",
+      "claim_id": "E-R21",
+      "basis": "新発田城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S06",
+        "W161-S33",
+        "W161-S17",
+        "W161-S34"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 新発田城。新発田長敦拠点。新発田市個別ページ未到達のため注記つき採用。",
+      "name": "新発田城",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "kaji",
+      "kind": "castle",
+      "claim_id": "E-R22",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S38",
+        "W161-S41",
+        "W161-S48"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 加地城（下書きU）。一次史料未照合のため保留。",
+      "name": "加地城",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "yasuda-kanbara",
+      "kind": "castle",
+      "claim_id": "E-R24",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S04",
+        "W161-S06"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 安田城（阿賀野）（下書きP）。蒲原安田と刈羽安田の別を含め一次史料未到達のため保留。",
+      "name": "安田城（阿賀野）",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "nechi",
+      "kind": "castle",
+      "claim_id": "E-R26",
+      "basis": "原典で確認していない。W-173 の判定を引く",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W161-S18",
+        "W161-S48"
+      ],
+      "verdict": "held",
+      "review": "W-173",
+      "note": "W-173: 根知城（下書きU）。信越境の城郭だが一次史料・公的ページ未到達のため保留。",
+      "name": "根知城",
+      "parent_region": "echigo",
+      "quantities": {}
+    },
+    {
+      "id": "iiyama",
+      "kind": "castle",
+      "claim_id": "E-R27",
+      "basis": "飯山城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S19",
+        "W161-S05"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 飯山城（外部）。長野市『高梨政頼』で弘治年間以降の政頼拠点として確認。",
+      "name": "飯山城",
+      "parent_region": "shinano_north",
+      "quantities": {}
+    },
+    {
+      "id": "yokoyama-zenkoji",
+      "kind": "castle",
+      "claim_id": "E-R28",
+      "basis": "善光寺横山城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S44",
+        "W161-S05"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 善光寺・横山城（外部）。長野市川中島年表で景虎の信濃陣地として確認。",
+      "name": "善光寺・横山城",
+      "parent_region": "shinano_north",
+      "quantities": {}
+    },
+    {
+      "id": "kaizu",
+      "kind": "castle",
+      "claim_id": "E-R29",
+      "basis": "1560年の海津城築城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S05",
+        "W161-S07"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 海津城（外部）。W-152とID一致。1560-05時点の完成・城代任命は未確定（W-152で保留判定）のため同趣旨を注記。",
+      "name": "海津城",
+      "parent_region": "shinano_north",
+      "quantities": {}
+    },
+    {
+      "id": "mayabashi",
+      "kind": "castle",
+      "claim_id": "E-R30",
+      "basis": "厩橋城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S09",
+        "W161-S28",
+        "W161-S47"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 厩橋城（外部）。1560年秋〜冬の景虎関東拠点だが1560-05時点は北条方。自治体史未到達のため注記つき採用。",
+      "name": "厩橋城",
+      "parent_region": "kozuke",
+      "quantities": {}
+    },
+    {
+      "id": "odawara",
+      "kind": "castle",
+      "claim_id": "E-R32",
+      "basis": "小田原城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W161-S08",
+        "W161-S09"
+      ],
+      "verdict": "adopted",
+      "review": "W-173",
+      "note": "W-173: 小田原城（外部）。小田原市公式・W-153と完全整合。",
+      "name": "小田原城",
+      "parent_region": "sagami",
+      "quantities": {}
+    },
+    {
+      "id": "matsukura",
+      "kind": "castle",
+      "claim_id": "E-R35",
+      "basis": "松倉城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S01",
+        "W161-S26"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 松倉城（越中）（外部）。W-169とID一致、椎名氏拠点候補。富山市未到達のため注記つき採用。",
+      "name": "松倉城（越中）",
+      "parent_region": null,
+      "quantities": {}
+    },
+    {
+      "id": "toyama",
+      "kind": "castle",
+      "claim_id": "E-R36",
+      "basis": "富山城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S26",
+        "W161-S01"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 富山城（外部）。W-169とID一致。1560年3月神保長職退去後の恒久支配は未確定。",
+      "name": "富山城",
+      "parent_region": null,
+      "quantities": {}
+    },
+    {
+      "id": "masuyama",
+      "kind": "castle",
+      "claim_id": "E-R37",
+      "basis": "増山城を出典のページ本文で確認（2026-12-12）",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "W161-S26"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "W-173",
+      "note": "W-173: 増山城（外部）。W-169とID一致、神保長職の退去先。",
+      "name": "増山城",
+      "parent_region": null,
+      "quantities": {}
     }
   ]
 }

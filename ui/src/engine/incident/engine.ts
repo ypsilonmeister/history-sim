@@ -126,11 +126,34 @@ export class IncidentConfig {
       CROSSING_DEFENSE: { none: 0, river: 10, pass: 20 },
       CROSSING_SUPPLY_PERCENT: { none: 100, river: 115, pass: 140 },
       TERRAIN_EVAL_PERCENT: 0,
+      // 戦と村（Issue #98）。仮値の候補は設計 2-4。採用は計測後の停止点で決める。切った状態が既定。
+      LEVY_LABOR_WEIGHT_PERCENT: 0,
+      FORAGE_ENABLED: 0,
+      FORAGE_LOSS_PERCENT: 0,
+      FORAGE_DEVASTATION: 0,
+      INVASION_FIRST_CONTACT_PERCENT: 0,
+      INVASION_MEMORY_MONTHS: 0,
+      INVASION_STRENGTH_PERCENT: 100,
+      INVASION_ATTACK_SUPPLY_EVAL: false,
+      INVASION_OCCUPATION_SUPPLY_EVAL: false,
+      INVASION_LEADER_INTELLECT: true,
+      INVASION_INTELLECT_NOISE: false,
+      DEFENDER_IMMEDIATE_LEVY_PERCENT: 100,
+      WAR_GRIEVANCE_EVENT_POINTS: 0,
+      WAR_GRIEVANCE_CAP: 12,
     };
     for (const key of Object.keys(overrides)) {
       if (!Object.hasOwn(values, key)) throw new IncidentValueError(`unknown config key: ${key}`);
     }
     Object.assign(this, values, overrides);
+    const w = this.LEVY_LABOR_WEIGHT_PERCENT;
+    if (!Number.isSafeInteger(w) || w < 0) throw new IncidentValueError('LEVY_LABOR_WEIGHT_PERCENT must be a non-negative safe integer');
+    if (this.FORAGE_ENABLED !== 0 && this.FORAGE_ENABLED !== 1) throw new IncidentValueError('FORAGE_ENABLED must be 0 or 1');
+    const p = this.FORAGE_LOSS_PERCENT;
+    if (!Number.isInteger(p) || p < 0 || p > 99) throw new IncidentValueError('FORAGE_LOSS_PERCENT must be an integer in 0..99');
+    if (!Number.isSafeInteger(this.FORAGE_DEVASTATION) || this.FORAGE_DEVASTATION < 0) {
+      throw new IncidentValueError('FORAGE_DEVASTATION must be a non-negative safe integer');
+    }
   }
 }
 
@@ -199,6 +222,8 @@ export class IncidentEngine {
     const ctx = this.ctx;
     ctx.month_index = idx;
 
+    processes.expireDefenseObservations(ctx);
+    processes.expireWarGrievances(ctx);
     processes.advanceEconomyAndSupply(ctx);
     repertoire.advanceInfiltrationUpkeep(ctx);
     advanceLoyalty(ctx);
@@ -206,7 +231,7 @@ export class IncidentEngine {
 
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
     const [intents, trace] = processes.evaluateDecisions(
-      structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore);
+      structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore, ctx.invasionDecisionProbe);
     ctx.rng.counters = scratch.counters;
     this.decisionLog.push({ month_index: idx, factions: trace });
 

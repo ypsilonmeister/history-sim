@@ -7,6 +7,7 @@ import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases, type GateReport
 import { pyRepr } from '../src/engine/integration/pyformat.ts';
 import { checkReferenceFacts, validateReference } from '../src/engine/integration/referenceFacts.ts';
 import { assignTargets, parseTraceTargets, type TraceReport } from '../src/engine/integration/trace.ts';
+import { IncidentConfig } from '../src/engine/incident/index.ts';
 import { compareStr } from '../src/engine/incident/pycompat.ts';
 import { buildRegistry, mergePatternData } from '../src/engine/naming/index.ts';
 import {
@@ -16,6 +17,9 @@ import {
 
 export type Report = GateReport & {
   inputs_sha256: Record<string, string>;
+  /** --config で渡した上書きと、実際に使った全定数 */
+  config_overrides?: Record<string, unknown>;
+  config?: Record<string, unknown>;
   death_tables?: ReturnType<typeof deathTables>;
 };
 
@@ -85,6 +89,9 @@ export function markdown(report: Report): string {
   lines.push('', '## (d) 決定性と非干渉', '');
   lines.push(...Object.entries(report.determinism).map(([k, v]) => `- ${k}: ${pyRepr(v)}`));
   lines.push('', '## 未検証の範囲', '', ...report.unverified_scope.map((s) => `- ${s}`));
+  if (report.config_overrides) {
+    lines.push('', '## 定数の上書き（--config）', '', ...Object.entries(report.config_overrides).map(([k, v]) => `- ${k}: ${pyRepr(v)}`));
+  }
   lines.push('', '## 入力 SHA-256', '', ...Object.entries(report.inputs_sha256).map(([k, v]) => `- ${k}: ${v}`));
   if (report.death_tables) lines.push(...deathSection(report.death_tables));
   return `${lines.join('\n')}\n`;
@@ -98,7 +105,7 @@ export function main(argv: string[]): void {
       'eval-cases': { type: 'string' }, 'trace-targets': { type: 'string' }, seeds: { type: 'string', default: GATE_DEFAULTS.seeds },
       amplitudes: { type: 'string', default: GATE_DEFAULTS.amplitudes }, deaths: { type: 'boolean', default: false },
       'extra-patterns': { type: 'string' }, 'extra-eval-cases': { type: 'string' },
-      'out-json': { type: 'string' }, 'out-md': { type: 'string' }, 'out-runs': { type: 'string' }, check: { type: 'boolean', default: false },
+      config: { type: 'string' }, 'out-json': { type: 'string' }, 'out-md': { type: 'string' }, 'out-runs': { type: 'string' }, check: { type: 'boolean', default: false },
     },
   });
   const path = (value: string | undefined, fallback: string) => (value ? userPath(value) : fallback);
@@ -113,6 +120,10 @@ export function main(argv: string[]): void {
   const extra: Record<string, string> = {};
   if (values['extra-patterns']) extra.extra_patterns = userPath(values['extra-patterns']);
   if (values['extra-eval-cases']) extra.extra_eval_cases = userPath(values['extra-eval-cases']);
+  // 上書きは Partial<ConfigValues>。未知のキーは IncidentConfig の構築時に例外になる
+  if (values.config) extra.config = userPath(values.config);
+  const overrides = extra.config ? readJson(extra.config) as Record<string, number> : null;
+  const config = overrides ? new IncidentConfig(overrides) : undefined;
   const reference = validateReference(readJson(paths.reference));
   let patterns = readJson(paths.patterns);
   if (extra.extra_patterns) patterns = mergePatternData(patterns, readJson(extra.extra_patterns));
@@ -126,22 +137,35 @@ export function main(argv: string[]): void {
     ...evaluateFourAxes(readJson(paths.world), reference, {
       registry: buildRegistry(patterns),
       classificationCases: parseNamingEvalCases(cases),
-      seeds, amplitudes, traceTargets,
+      seeds, amplitudes, traceTargets, config,
       onRuns: (runs) => {
         if (values.deaths) deaths = deathTables(runs, reference);
         if (values['out-runs']) {
-          const rows = [...runs].flatMap(([amplitude, results]) => results.map((run, index) => ({
-            amplitude, seed: seeds[index],
-            aborted: run.abortedOnInvariantViolation,
-            trace: Object.fromEntries(Object.entries(assignTargets(run, traceTargets)).map(([id, a]) => [id, a.passed])),
-            facts: checkReferenceFacts(run.chronicle, reference, (month) => run.timeline.getStateAtMonth(month)),
-          })));
+          const rows = [...runs].flatMap(([amplitude, results]) => results.map((run, index) => {
+            const assignments = Object.entries(assignTargets(run, traceTargets));
+            return {
+              amplitude, seed: seeds[index],
+              aborted: run.abortedOnInvariantViolation,
+              trace: Object.fromEntries(assignments.map(([id, a]) => [id, a.passed])),
+              trace_assignments: Object.fromEntries(assignments.map(
+                ([id, { exact, partial_or_better, passed }]) => [id, { exact, partial_or_better, passed }],
+              )),
+              controllers: Object.fromEntries(Object.entries(run.seriesStates).map(([month, state]) => [
+                month, Object.fromEntries(Object.entries(state.regions).map(([id, r]) => [id, r.controller])),
+              ])),
+              facts: checkReferenceFacts(run.chronicle, reference, (month) => run.timeline.getStateAtMonth(month)),
+            };
+          }));
           writeFileSync(userPath(values['out-runs']), JSON.stringify(rows, null, 2) + '\n');
         }
       },
     }),
     inputs_sha256: inputHashes({ ...paths, ...extra }),
   };
+  if (config) {
+    report.config_overrides = overrides!;
+    report.config = { ...config };
+  }
   if (deaths) report.death_tables = deaths;
   emit(report, markdown(report), values['out-json'], values['out-md']);
   if (values.check) {

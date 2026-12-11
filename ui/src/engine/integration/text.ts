@@ -61,7 +61,7 @@ export const monthLabel = (index: number) => `${Math.floor((index - 1) / 12)}-${
 
 export const KIND_LABELS: Record<string, string> = {
   battle: '合戦', person_died: '死亡', faction_extinct: '勢力断絶', control_changed: '支配変化',
-  invasion_launched: '出陣', retreat: '撤退', succession: '継承', abdication: '生前譲渡', authority_transferred: '実権移行', supply_exhausted: '兵站切れ',
+  invasion_launched: '出陣', retreat: '撤退', succession: '継承', abdication: '生前譲渡', authority_transferred: '実権移行', supply_exhausted: '兵站切れ', foraging: '現地調達',
   intervention: '手入れ', intent_rejected: '出陣見送り', conflict_resolved: '作戦競合の解消',
   person_born: '誕生', birth_cancelled: '出生の取り消し',
   succession_unknown: '後継不明', succession_pending_birth: '出生待ちの摂政',
@@ -167,6 +167,8 @@ export function incidentTitle(incident: Incident, state: Named): string {
       return `${factionFullLabel(role('faction'), state)}の継承: ${person('successor')}`;
     case 'supply_exhausted':
       return `${faction('attacker')}の兵站切れ`;
+    case 'foraging':
+      return `${faction('attacker')}の現地調達（${region}・調達 ${outcome.foraged}・損失 ${outcome.lost}）`;
     case 'alliance_formed':
     case 'alliance_rejected': {
       const pair = incident.roles.factions;

@@ -29,7 +29,7 @@ describe('全国版の地図', () => {
     const { world } = national();
     for (const id of Object.keys(world.regions)) expect(NATIONAL_GEO.sites[id], id).toBeDefined();
     for (const id of Object.keys(world.regions)) expect(NATIONAL_GEO.shapes[id], id).toBeDefined();
-    // 受け入れ線は1567-12まで（#101、DESIGN.md §11-28）。延長分は走らせない。起点・目標は地域なので、上の全地域の拠点検査が延長分も覆う。
+    // 受け入れ線は1567-12まで（#101、DESIGN.md §11-29）。延長分は走らせない。起点・目標は地域なので、上の全地域の拠点検査が延長分も覆う。
     const accepted = structuredClone(world);
     accepted.period.end = [1567, 12];
     const run = new IncidentEngine(accepted);

@@ -91,6 +91,7 @@ export interface Region {
 }
 
 export interface Campaign {
+  defense_observed?: boolean;
   attacker: string;
   commander: string;
   origin: string;
@@ -169,6 +170,40 @@ export interface Infiltration {
 /** 月番号か [year, month]。 */
 export type When = number | number[];
 
+export interface DefenseObservation {
+  attacker: string;
+  target: string;
+  defender: string;
+  month_index: number;
+  commander: string | null;
+  modifier: number;
+  deployed: number;
+  levyAvailable: number;
+}
+
+/** 入力側が根拠と有効期間を管理する開戦動機。 */
+type MotiveBasis = {
+  attacker: string;
+  defender: string;
+  start_month: number;
+  expires_month: number;
+  points: number;
+  source: string;
+  target?: string;
+};
+
+export type InvasionMotive = MotiveBasis & (
+  | { kind: 'request'; requester: string }
+  | { kind: 'justification'; target: string }
+);
+
+export interface WarGrievance {
+  actor: string;
+  opponent: string;
+  month_index: number;
+  points: number;
+}
+
 export interface State {
   period: { start: When; end: When };
   factions: Record<string, Faction>;
@@ -179,6 +214,9 @@ export interface State {
   lineage?: Lineage;
   births?: Record<string, Birth>;
   infiltrations?: Record<string, Infiltration>;
+  defense_observations?: DefenseObservation[];
+  invasion_motives?: InvasionMotive[];
+  war_grievances?: WarGrievance[];
   meta?: unknown;
   flags?: unknown;
 }
@@ -338,6 +376,16 @@ export interface ConfigValues {
   LAUNCH_SUPPLY_MONTHS: number;
   OVER_CAPACITY_SCORE_PENALTY: number;
   INVASION_THRESHOLD: number;
+  INVASION_FIRST_CONTACT_PERCENT: number;
+  INVASION_MEMORY_MONTHS: number;
+  INVASION_STRENGTH_PERCENT: number;
+  INVASION_ATTACK_SUPPLY_EVAL: boolean;
+  INVASION_OCCUPATION_SUPPLY_EVAL: boolean;
+  INVASION_LEADER_INTELLECT: boolean;
+  INVASION_INTELLECT_NOISE: boolean;
+  DEFENDER_IMMEDIATE_LEVY_PERCENT: number;
+  WAR_GRIEVANCE_EVENT_POINTS: number;
+  WAR_GRIEVANCE_CAP: number;
   NO_SUPPLY_POWER_PERCENT: number;
   BASE_LOSS_PERMILLE: number;
   MIN_LOSS_PERMILLE: number;
@@ -413,6 +461,11 @@ export interface ConfigValues {
   CROSSING_DEFENSE: Record<string, number>;
   CROSSING_SUPPLY_PERCENT: Record<string, number>;
   TERRAIN_EVAL_PERCENT: number;
+  // 戦と村（Issue #98）: 切った状態（0）が既定。
+  LEVY_LABOR_WEIGHT_PERCENT: number;
+  FORAGE_ENABLED: number;
+  FORAGE_LOSS_PERCENT: number;
+  FORAGE_DEVASTATION: number;
 }
 
 export interface Snapshot {

@@ -88,7 +88,7 @@
       "head": "uesugi-kenshin",
       "heir_status": "unknown",
       "heirs": [],
-      "house": "uesugi-house",
+      "house": "nagao-fuchu-house",
       "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
@@ -104,14 +104,6 @@
             "target": "kozuke",
             "evidence_type": "official_secondary",
             "comment": "永禄3年8月の越山。春日山を出て上野の厩橋城に入る。"
-          },
-          {
-            "id": "uesugi-1560-etsuzan-withdraw",
-            "month_index": 18729,
-            "action": "withdraw",
-            "target": "kozuke",
-            "evidence_type": "model",
-            "comment": "モデル上の撤収月。史実の帰国は1561年6月で、エンジンは長期の滞陣を表せない。"
           },
           {
             "id": "uesugi-1561-kawanakajima",
@@ -772,6 +764,141 @@
         "intellect": 50,
         "politics": 40,
         "loyalty": 80
+      }
+    },
+    "nagao-masakage": {
+      "name": "長尾政景",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 76,
+        "valor": 65,
+        "intellect": 65,
+        "politics": 72,
+        "loyalty": 58,
+        "ambition": 62
+      }
+    },
+    "naoe-kagetsuna": {
+      "name": "直江実綱（後の景綱）",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 62,
+        "valor": 55,
+        "intellect": 76,
+        "politics": 82,
+        "loyalty": 77,
+        "ambition": 40
+      }
+    },
+    "nakajo-fujisuke": {
+      "name": "中条藤資",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 72,
+        "valor": 63,
+        "intellect": 66,
+        "politics": 72,
+        "loyalty": 70,
+        "ambition": 50
+      }
+    },
+    "irobe-katsunaga": {
+      "name": "色部勝長",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 71,
+        "valor": 67,
+        "intellect": 66,
+        "politics": 66,
+        "loyalty": 72,
+        "ambition": 50
+      }
+    },
+    "honjo-shigenaga": {
+      "name": "本庄繁長",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 66,
+        "valor": 68,
+        "intellect": 60,
+        "politics": 58,
+        "loyalty": 55,
+        "ambition": 62
+      }
+    },
+    "kitajo-takahiro": {
+      "name": "北条高広（きたじょう）",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 68,
+        "valor": 62,
+        "intellect": 62,
+        "politics": 58,
+        "loyalty": 53,
+        "ambition": 59
+      }
+    },
+    "takanashi-masayori": {
+      "name": "高梨政頼",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 58,
+        "intellect": 62,
+        "politics": 64,
+        "loyalty": 65,
+        "ambition": 50
+      }
+    },
+    "murakami-yoshikiyo": {
+      "name": "村上義清",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 77,
+        "valor": 75,
+        "intellect": 60,
+        "politics": 57,
+        "loyalty": 65,
+        "ambition": 63
+      }
+    },
+    "kawada-nagachika": {
+      "name": "河田長親",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 51,
+        "valor": 47,
+        "intellect": 66,
+        "politics": 67,
+        "loyalty": 70,
+        "ambition": 38
       }
     },
     "hojo-ujimasa": {
@@ -2004,7 +2131,9 @@
       "goto-house": {},
       "shindo-house": {},
       "wakasa-takeda-house": {},
-      "henmi-house": {}
+      "henmi-house": {},
+      "nagao-fuchu-house": {},
+      "nagao-ueda-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -2248,7 +2377,21 @@
       },
       {
         "person": "uesugi-kenshin",
+        "house": "nagao-fuchu-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "uesugi-kenshin",
         "house": "uesugi-house",
+        "kind": "adoption",
+        "from": 18736,
+        "to": null
+      },
+      {
+        "person": "nagao-masakage",
+        "house": "nagao-ueda-house",
         "kind": "birth",
         "from": null,
         "to": null
