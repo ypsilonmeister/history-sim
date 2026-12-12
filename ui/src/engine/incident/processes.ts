@@ -55,9 +55,10 @@ export type ResourceProbeEvent =
   | { kind: 'recruitment'; rid: string; field: number; headroom: number; supplyLimit: number;
       monthlyLimit: number; overCapacity: boolean }
   | { kind: 'recruited'; rid: string; amount: number }
-  | { kind: 'disbanded'; rid: string; mobile: number; garrison: number }
+  | { kind: 'disbanded'; rid: string; mobile: number; garrison: number; garrisonSurplus: number; garrisonBelowFloor: number }
+  | { kind: 'levy_return'; rid: string; deployed: number; levyLoss: number; returned: number }
   | { kind: 'garrison_transfer'; rid: string; amount: number }
-  | { kind: 'reserve_release'; rid: string; populationFloor: number; floor: number; amount: number }
+  | { kind: 'reserve_release'; rid: string; populationFloor: number; threatFloor: number; floor: number; amount: number }
   | { kind: 'launch_resources'; rid: string; target: string; schedule: string | undefined;
       troops: number; supply: number; minTroops: number; minSupply: number }
   | { kind: 'battle_resources'; rid: string; campaign: string; deployed: number; attackerLosses: number;
@@ -181,12 +182,36 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
 // ---------------------------------------------------------------- Stage 1
 
 /**
+ * 守備隊の下限（§11-34）。人口由来の下限と、隣接する交戦・敵対勢力が投入できる兵に脅威床の係数を掛けた値の大きい方。
+ * read: regions, relations
+ */
+function reserveFloor(state: State, cfg: ConfigValues, rid: string): { populationFloor: number; threatFloor: number; floor: number } {
+  const { regions } = state;
+  const r = regions[rid];
+  const fid = r.controller;
+  const populationFloor = floorDiv(floorDiv(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation), 100000), 2);
+  let threatFloor = 0;
+  if (fid !== null) {
+    for (const n of req(r, 'neighbors')) {
+      const other = req(regions, n);
+      if (other.controller === null || other.occupier !== null) continue;
+      const hostile = state.relations.some((rel) =>
+        (rel.kind === 'war' || rel.kind === 'hostile') && rel.between.includes(fid) && rel.between.includes(other.controller!));
+      if (!hostile) continue;
+      threatFloor = Math.max(threatFloor, floorDiv(
+        floorDiv(other.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100) * cfg.RESERVE_THREAT_FLOOR_PERCENT, 100));
+    }
+  }
+  return { populationFloor, threatFloor, floor: Math.max(populationFloor, threatFloor) };
+}
+
+/**
  * 維持できない勢力の兵を村へ帰す（§11-17）。占領されていない自領の兵だけが対象で、
  * 総数 min(超過, OVER_CAPACITY_DISBAND, 対象の兵) を兵数に比例して最大剰余法で配る。人口は変えない。
  * read: regions, factions, campaigns
  * write: regions.{mobilizable_troops,garrison}
  */
-function disbandExcess(ctx: Context, fid: string, maintainable: number): void {
+function disbandExcess(ctx: Context, fid: string, maintainable: number, floors: Map<string, number> | null): void {
   const { state, config: cfg } = ctx;
   const held = Object.entries(state.regions)
     .filter(([, r]) => r.controller === fid && r.occupier === null)
@@ -203,10 +228,15 @@ function disbandExcess(ctx: Context, fid: string, maintainable: number): void {
   for (const s of shares) {
     const quota = left > 0 ? s.quota + 1 : s.quota;
     left -= 1;
-    const mobile = Math.min(quota, s.r.mobilizable_troops);
+    // 削減順（§11-34）: 下限を超える守備隊 → 出撃可能兵 → 残りの守備隊。floors が null なら従来（出撃可能兵 → 守備隊）
+    const surplus = floors === null ? 0
+      : Math.min(quota, Math.max(0, safeInt(s.r.garrison - (floors.get(s.rid) ?? 0))));
+    const mobile = Math.min(safeInt(quota - surplus), s.r.mobilizable_troops);
+    const belowFloor = safeInt(quota - surplus - mobile);
     s.r.mobilizable_troops = safeInt(s.r.mobilizable_troops - mobile);
-    s.r.garrison = safeInt(s.r.garrison - safeInt(quota - mobile));
-    ctx.resourceProbe?.({ kind: 'disbanded', rid: s.rid, mobile, garrison: quota - mobile }, state);
+    s.r.garrison = safeInt(s.r.garrison - surplus - belowFloor);
+    ctx.resourceProbe?.({ kind: 'disbanded', rid: s.rid, mobile, garrison: surplus + belowFloor,
+      garrisonSurplus: surplus, garrisonBelowFloor: belowFloor }, state);
   }
 }
 
@@ -282,6 +312,12 @@ export function advanceEconomyAndSupply(ctx: Context): void {
     floorDiv(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation), 100000);
 
   const overCapacity = new Set<string>();
+  // 削減順の下限は月初の状態で固定する（勢力の処理順に依存させない。§11-34）
+  let disbandFloors: Map<string, number> | null = null;
+  if (cfg.DISBAND_GARRISON_SURPLUS_FIRST === 1) {
+    disbandFloors = new Map();
+    for (const rid of sortedKeys(regions)) disbandFloors.set(rid, reserveFloor(state, cfg, rid).floor);
+  }
   for (const fid of sortedKeys(factions)) {
     const f = factions[fid];
     if (!f.exists) continue;
@@ -300,7 +336,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
     if (factionTotalTroops(state, fid) > f.maintainable_troops) {
       overCapacity.add(fid);
       f.exhaustion = Math.min(100, safeInt(f.exhaustion + cfg.OVER_CAPACITY_EXHAUSTION));
-      disbandExcess(ctx, fid, maintainable);
+      disbandExcess(ctx, fid, maintainable, disbandFloors);
     }
   }
 
@@ -1989,6 +2025,19 @@ function resolveMarching(ctx: Context, cid: string): void {
   } else if (c.phase === 'marching') {
     retreat(ctx, cid, 'retreated', battleId);
   }
+
+  // 防衛臨時招集の生存分を出撃可能兵へ戻す（§11-34）。占領判定の後。月の上限には数えない
+  if (occCid === null && deployed > 0 && defTroops > 0 && objective !== 'occupied'
+    && cfg.DEFENDER_LEVY_RETURN_PERCENT > 0 && target.controller === defFaction && target.occupier === null) {
+    const levyLoss = floorDiv(defLosses * deployed, defTroops);
+    const returned = Math.min(floorDiv(safeInt(deployed - levyLoss) * cfg.DEFENDER_LEVY_RETURN_PERCENT, 100),
+      Math.max(0, target.garrison));
+    ctx.resourceProbe?.({ kind: 'levy_return', rid, deployed, levyLoss, returned }, state);
+    if (returned > 0) {
+      ctx.set(diffs, 'regions', rid, 'garrison', safeInt(target.garrison - returned));
+      ctx.set(diffs, 'regions', rid, 'mobilizable_troops', safeInt(target.mobilizable_troops + returned));
+    }
+  }
 }
 
 // ---------------------------------------------------------------- 月末の動員
@@ -2001,23 +2050,14 @@ function resolveMarching(ctx: Context, cid: string): void {
 export function mobilizeReserves(ctx: Context): void {
   const { state, config: cfg } = ctx;
   const { regions } = state;
-  const enemies = (a: string, b: string) => state.relations.some((rel) =>
-    (rel.kind === 'war' || rel.kind === 'hostile') && rel.between.includes(a) && rel.between.includes(b));
-
   const moves: [Region, number][] = [];
   for (const rid of sortedKeys(regions)) {
     const r = regions[rid];
     const fid = r.controller;
     if (fid === null || r.occupier !== null) continue;
-    const populationFloor = floorDiv(floorDiv(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation), 100000), 2);
-    let floor = populationFloor;
-    for (const n of req(r, 'neighbors')) {
-      const other = req(regions, n);
-      if (other.controller === null || other.occupier !== null || !enemies(fid, other.controller)) continue;
-      floor = Math.max(floor, floorDiv(other.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100));
-    }
+    const { populationFloor, threatFloor, floor } = reserveFloor(state, cfg, rid);
     const amount = Math.min(cfg.MAX_MONTHLY_GARRISON_REINFORCE, Math.max(0, safeInt(r.garrison - floor)));
-    ctx.resourceProbe?.({ kind: 'reserve_release', rid, populationFloor, floor, amount }, state);
+    ctx.resourceProbe?.({ kind: 'reserve_release', rid, populationFloor, threatFloor, floor, amount }, state);
     if (amount > 0) moves.push([r, amount]);
   }
   for (const [r, amount] of moves) {

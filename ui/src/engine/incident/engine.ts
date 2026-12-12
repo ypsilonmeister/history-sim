@@ -139,6 +139,10 @@ export class IncidentConfig {
       INVASION_LEADER_INTELLECT: true,
       INVASION_INTELLECT_NOISE: false,
       DEFENDER_IMMEDIATE_LEVY_PERCENT: 100,
+      // 兵の会計（§11-34）。既定は従来の挙動
+      DEFENDER_LEVY_RETURN_PERCENT: 0,
+      RESERVE_THREAT_FLOOR_PERCENT: 100,
+      DISBAND_GARRISON_SURPLUS_FIRST: 0,
       WAR_GRIEVANCE_EVENT_POINTS: 0,
       WAR_GRIEVANCE_CAP: 12,
     };
@@ -151,6 +155,13 @@ export class IncidentConfig {
     if (this.FORAGE_ENABLED !== 0 && this.FORAGE_ENABLED !== 1) throw new IncidentValueError('FORAGE_ENABLED must be 0 or 1');
     const p = this.FORAGE_LOSS_PERCENT;
     if (!Number.isInteger(p) || p < 0 || p > 99) throw new IncidentValueError('FORAGE_LOSS_PERCENT must be an integer in 0..99');
+    for (const key of ['DEFENDER_LEVY_RETURN_PERCENT', 'RESERVE_THREAT_FLOOR_PERCENT'] as const) {
+      const v = this[key];
+      if (!Number.isInteger(v) || v < 0 || v > 100) throw new IncidentValueError(`${key} must be an integer in 0..100`);
+    }
+    if (this.DISBAND_GARRISON_SURPLUS_FIRST !== 0 && this.DISBAND_GARRISON_SURPLUS_FIRST !== 1) {
+      throw new IncidentValueError('DISBAND_GARRISON_SURPLUS_FIRST must be 0 or 1');
+    }
     if (!Number.isSafeInteger(this.FORAGE_DEVASTATION) || this.FORAGE_DEVASTATION < 0) {
       throw new IncidentValueError('FORAGE_DEVASTATION must be a non-negative safe integer');
     }
