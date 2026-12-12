@@ -7,6 +7,7 @@ import evalExtra from '@data/national/naming_eval_cases.json';
 import patternExtra from '@data/national/patterns.json';
 import referenceData from '@data/national/reference.json';
 import imagawa from '@data/national/sources/imagawa.json';
+import kinai from '@data/national/sources/kinai.json';
 import ise from '@data/national/sources/ise.json';
 import omi from '@data/national/sources/omi.json';
 import abdication from '@data/national/sources/abdication.json';
@@ -27,9 +28,9 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi] as any[];
+const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const NEW_FACTIONS = ['takeda', 'uesugi', 'hojo'];
@@ -104,8 +105,8 @@ describe('全国版のデータ整合', () => {
     for (const id of Object.keys(world.persons)) {
       if (!(id in base.persons) || (id in saitoRoster)) expect(has('person', id), id).toBe(true);
     }
-    for (const id of NEW_REGIONS) expect(has('region', id), id).toBe(true);
-    for (const id of NEW_FACTIONS) expect(has('faction', id), id).toBe(true);
+    for (const id of [...NEW_REGIONS, 'settsu_akutagawa', 'yamato_shigisan']) expect(has('region', id), id).toBe(true);
+    for (const id of [...NEW_FACTIONS, 'miyoshi']) expect(has('faction', id), id).toBe(true);
     for (const entry of SCHEDULE) expect(has('schedule', entry.id), entry.id).toBe(true);
     for (const sidecar of SIDECARS) {
       for (const r of [...sidecar.records, ...(sidecar.castles ?? [])]) {
@@ -254,7 +255,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan'].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -510,7 +511,8 @@ describe('近江・越前・若狭（Issue #86）', () => {
       ['asakura', ['omi_north', 'wakasa'], { omi_north: 'pass', wakasa: 'pass' }],
       ['wakasa-takeda', ['echizen'], { echizen: 'pass' }],
     ]);
-    const targets = targetData.targets.slice(-3);
+    const omiTargetIds = new Set(['evt-1560-azai-succession', 'evt-1570-anegawa', 'evt-1573-azai-asakura-fall']);
+    const targets = targetData.targets.filter((target) => omiTargetIds.has(target.event_id));
     expect(targets.map((t) => t.event_id)).toEqual([
       'evt-1560-azai-succession', 'evt-1570-anegawa', 'evt-1573-azai-asakura-fall',
     ]);
@@ -525,5 +527,50 @@ describe('近江・越前・若狭（Issue #86）', () => {
       expect(precedent.sources.length).toBeGreaterThan(0);
       expect(Boolean(world.lineage.houses[house]?.prior_split_authority)).toBe(precedent.verdict === 'recorded');
     }
+  });
+});
+
+describe('畿内の初期投入（Issue #88）', () => {
+  it('三好家の父子・家臣と独立した局地拠点を読み込む', () => {
+    expect(world.factions.miyoshi).toMatchObject({
+      status: 'active', head: 'miyoshi-nagayoshi', heirs: ['miyoshi-yoshioki'],
+      heir_status: 'known', house: 'miyoshi-house', home_region: 'settsu_akutagawa',
+      treasury_supply: 0, maintainable_troops: 0,
+    });
+    expect(world.persons['miyoshi-nagayoshi']).toMatchObject({ faction: 'miyoshi', role: 'head', birth_month: 1522 * 12 + 1 });
+    expect(world.persons['miyoshi-yoshioki']).toMatchObject({ faction: 'miyoshi', role: 'heir', birth_month: 1542 * 12 + 1 });
+    expect(world.persons['matsunaga-hisahide']).toMatchObject({ faction: 'miyoshi', role: 'retainer' });
+    expect(worldData.persons['matsunaga-hisahide']).not.toHaveProperty('birth_month');
+    expect(world.lineage.parentage['miyoshi-yoshioki']).toEqual({ father: 'miyoshi-nagayoshi', mother: null });
+    for (const person of ['miyoshi-nagayoshi', 'miyoshi-yoshioki']) {
+      expect(world.lineage.memberships).toContainEqual({ person, house: 'miyoshi-house', kind: 'birth', from: null, to: null });
+    }
+    for (const id of ['settsu_akutagawa', 'yamato_shigisan']) {
+      expect(world.regions[id]).toMatchObject({ controller: 'miyoshi', neighbors: [], population: 0,
+        kokudaka: 0, supply_stock: 0, garrison: 0, mobilizable_troops: 0 });
+      expect(Object.keys(world.regions[id].crossings ?? {})).toEqual([]);
+    }
+    for (const id of ['miyoshi-yoshitsugu', 'ikeda-katsumasa', 'itami-chikaoki', 'tsutsui-junkei',
+      'hosokawa-fujitaka', 'hosokawa-harumoto', 'ashikaga-yoshiteru', 'ashikaga-yoshiaki']) {
+      expect(world.persons).not.toHaveProperty(id);
+      expect(world.lineage.parentage).not.toHaveProperty(id);
+    }
+    for (const id of ['kyoto', 'imori', 'sakai', 'nara', 'kasuga', 'ishiyama', 'ikeda', 'itami']) {
+      expect(world.regions).not.toHaveProperty(id);
+    }
+    expect(JSON.stringify(worldData)).not.toMatch(/\bS6\b/);
+    expect(kinai.sources.map((source) => source.id)).not.toContain('S6');
+    expect(kinai.audit).toContainEqual(expect.objectContaining({ source_label: 'S6' }));
+    expect(patternExtra.dictionaries.geography_hierarchy).toMatchObject({
+      akutagawa: 'settsu_akutagawa', shigisan: 'yamato_shigisan',
+    });
+  });
+
+  it('上洛は姉川の直前に採点対象外の観察目標として登録される', () => {
+    const index = targetData.targets.findIndex((target) => target.event_id === 'evt-1568-joraku');
+    expect(targetData.targets[index - 1].event_id).toBe('evt-1560-azai-succession');
+    expect(targetData.targets[index]).toMatchObject({ order: 117, tier: 'excluded', in_digest: false });
+    expect(targetData.targets[index]).not.toHaveProperty('pattern_id');
+    expect(targetData.targets[index + 1].event_id).toBe('evt-1570-anegawa');
   });
 });

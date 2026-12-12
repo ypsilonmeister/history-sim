@@ -340,6 +340,26 @@
         "P101-ONO"
       ],
       "verdict": "held"
+    },
+    {
+      "id": "settsu_akutagawa",
+      "kind": "terrain",
+      "value": "mountain",
+      "feature": "芥川山城周辺",
+      "basis": "山城周辺の局地モデル。城跡の所在と出典は sources/kinai.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "yamato_shigisan",
+      "kind": "terrain",
+      "value": "mountain",
+      "feature": "信貴山城周辺",
+      "basis": "山城周辺の局地モデル。城跡の所在と出典は sources/kinai.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
     }
   ]
 }

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { IncidentEngine } from '../engine/incident/index.ts';
 import { factionFullLabel, factionLabel } from '../engine/integration/text.ts';
 import { } from '../components/WorldCompareModal';
-import { MAP_H, MAP_W } from './geography.ts';
+import projection from '@data/national/map_projection.json';
+import { makeProjector, MAP_H, MAP_W } from './geography.ts';
 import { NATIONAL_GEO } from './geography.national.ts';
 import { FACTIONS } from './metadata.ts';
 import { DEFAULT_WORLD_ID, getWorld, initialWorldId, localizeDeviation } from './worlds.ts';
@@ -48,7 +49,13 @@ describe('全国版の地図', () => {
     ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => expect(dist(a, b), `${a}-${b}`).toBeGreaterThanOrEqual(48)));
     for (const id of ids) {
       const { display, marker = display } = NATIONAL_GEO.sites[id];
-      for (const [x, y] of [display, marker]) {
+      // 芥川山城は投影の西端より西。地理座標は引出線に使い、拠点の表示は内側に置く。
+      if (id === 'settsu_akutagawa') {
+        const { north, west, latUnit, lonUnit } = projection;
+        expect(marker).toEqual(makeProjector(north, west, latUnit, lonUnit)(...NATIONAL_GEO.sites[id].geo));
+        expect(marker[0]).toBeLessThan(0);
+      }
+      for (const [x, y] of id === 'settsu_akutagawa' ? [display] : [display, marker]) {
         expect(x > 0 && x < MAP_W && y > 0 && y < (NATIONAL_GEO.viewportHeight ?? MAP_H), id).toBe(true);
       }
     }

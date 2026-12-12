@@ -5,7 +5,8 @@
     "force_ratio_note": "初期兵力の比と構図（#51）: 三河の動員を 750→1600 に上げ、今川の最初の遠征軍（動員の75%）が織田の守備（尾張 700〜800）を上回る構図にした。数値は史実の推定ではなくモデルの前提で、見るのは比と構図だけ。合戦式に『指揮の掌握限度』（統率×12人まで全力、超過は10%寄与、守備側は限度2倍。IncidentConfig の COMMAND_*）を加えたうえで、桶狭間 exact と能力値による勝敗の変化が両立する範囲として置いた。",
     "saito_note": "単元1（Issue #59）: 斎藤の人物7名を追加し、期間を1567年12月まで伸ばした。義龍の生年は出典が食い違うので置かない（frail は生年が無くても自然死の対象、DESIGN.md §11-14）。出典は sources/saito.json、実測は docs/SAITO_59.md。",
     "period_note": "期間延長（Issue #101）: 期末を1573年12月まで伸ばした。1568-01〜1573-12は観測値で受け入れ線は置かない。期末の参照事実（reference.json の final_state）は month で1567-12の状態を採点する。",
-    "imagawa_note": "裁定2（2026-12-09）により氏真を当主、義元を実権者とする。氏真＝駿河・遠江の統治、義元＝三河・軍事の分担はモデル上の解釈で、同時代文書で直接確認されていない。家督譲渡の年と「調」印の発給者は確定しない。"
+    "imagawa_note": "裁定2（2026-12-09）により氏真を当主、義元を実権者とする。氏真＝駿河・遠江の統治、義元＝三河・軍事の分担はモデル上の解釈で、同時代文書で直接確認されていない。家督譲渡の年と「調」印の発給者は確定しない。",
+    "kinai_note": "畿内（Issue #88）の初期状態と項目別の採否は sources/kinai.json を参照。"
   },
   "period": {
     "start": [
@@ -209,6 +210,20 @@
       "heirs": [],
       "heir_status": "unknown",
       "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "miyoshi": {
+      "exists": true,
+      "status": "active",
+      "head": "miyoshi-nagayoshi",
+      "heir_status": "known",
+      "heirs": [
+        "miyoshi-yoshioki"
+      ],
+      "house": "miyoshi-house",
+      "home_region": "settsu_akutagawa",
+      "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0
     }
@@ -1739,6 +1754,53 @@
         "ambition": 62
       },
       "active_campaign_id": null
+    },
+    "miyoshi-nagayoshi": {
+      "alive": true,
+      "faction": "miyoshi",
+      "name": "三好長慶",
+      "role": "head",
+      "stats": {
+        "leadership": 88,
+        "valor": 72,
+        "intellect": 88,
+        "politics": 90,
+        "loyalty": 70,
+        "ambition": 85
+      },
+      "active_campaign_id": null,
+      "birth_month": 18265
+    },
+    "miyoshi-yoshioki": {
+      "alive": true,
+      "faction": "miyoshi",
+      "name": "三好義興",
+      "role": "heir",
+      "stats": {
+        "leadership": 65,
+        "valor": 60,
+        "intellect": 68,
+        "politics": 70,
+        "loyalty": 85,
+        "ambition": 45
+      },
+      "active_campaign_id": null,
+      "birth_month": 18505
+    },
+    "matsunaga-hisahide": {
+      "alive": true,
+      "faction": "miyoshi",
+      "name": "松永久秀",
+      "role": "retainer",
+      "stats": {
+        "leadership": 80,
+        "valor": 70,
+        "intellect": 88,
+        "politics": 86,
+        "loyalty": 80,
+        "ambition": 65
+      },
+      "active_campaign_id": null
     }
   },
   "regions": {
@@ -2044,6 +2106,34 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200
+    },
+    "settsu_akutagawa": {
+      "controller": "miyoshi",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "mountain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "yamato_shigisan": {
+      "controller": "miyoshi",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "mountain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
     }
   },
   "relations": [
@@ -2133,7 +2223,8 @@
       "wakasa-takeda-house": {},
       "henmi-house": {},
       "nagao-fuchu-house": {},
-      "nagao-ueda-house": {}
+      "nagao-ueda-house": {},
+      "miyoshi-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -2210,6 +2301,10 @@
       },
       "wakasa-takeda-yoshimune": {
         "father": "wakasa-takeda-nobutoyo",
+        "mother": null
+      },
+      "miyoshi-yoshioki": {
+        "father": "miyoshi-nagayoshi",
         "mother": null
       }
     },
@@ -2777,6 +2872,20 @@
       {
         "person": "henmi-masatsune",
         "house": "henmi-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "miyoshi-nagayoshi",
+        "house": "miyoshi-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "miyoshi-yoshioki",
+        "house": "miyoshi-house",
         "kind": "birth",
         "from": null,
         "to": null
