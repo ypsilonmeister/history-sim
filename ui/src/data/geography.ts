@@ -30,6 +30,7 @@ export interface Site {
   /** 支配色を引く地域 id */
   region: string;
   label: 'top' | 'bottom' | 'left' | 'right';
+  showCastleName?: boolean;
 }
 
 export const makeSite = (project: (lat: number, lon: number) => Point) =>

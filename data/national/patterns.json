@@ -15,7 +15,9 @@
       "ono-echizen": "echizen",
       "fuchu-echizen": "echizen",
       "hino-nakano": "omi_south",
-      "takahama-wakasa": "wakasa"
+      "takahama-wakasa": "wakasa",
+      "akutagawa": "settsu_akutagawa",
+      "shigisan": "yamato_shigisan"
     }
   },
   "patterns": [

@@ -257,6 +257,13 @@
       "in_digest": false
     },
     {
+      "event_id": "evt-1568-joraku",
+      "order": 117,
+      "tier": "excluded",
+      "reason": "観察目標。織田の上洛は美濃攻略（evt-1567-inabayama、excluded）に依存し、基準エンジンではその攻略が成立しない。",
+      "in_digest": false
+    },
+    {
       "event_id": "evt-1570-anegawa",
       "order": 120,
       "tier": "excluded",

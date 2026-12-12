@@ -1,0 +1,811 @@
+{
+  "batch": "W-159",
+  "issue": 88,
+  "as_of": "1560-05",
+  "sources": [
+    {
+      "id": "RULING",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "url": "https://github.com/ypsilonmeister/history-sim/issues/88#issuecomment-7640034265"
+    },
+    {
+      "id": "CROSS-BATCH",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "url": "https://github.com/ypsilonmeister/history-sim/issues/78"
+    },
+    {
+      "id": "S1",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "url": "https://www.city.daito.lg.jp/site/history/2761.html"
+    },
+    {
+      "id": "S2",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000094-I1549314"
+    },
+    {
+      "id": "S3",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "url": "https://www.city.takatsuki.osaka.jp/site/history/4622.html"
+    },
+    {
+      "id": "S4",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "url": "https://www.city.takatsuki.osaka.jp/site/history/34269.html"
+    },
+    {
+      "id": "S5",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "url": "https://www.city.sakai.lg.jp/kanko/hakubutsukan/exhibition/kikaku_tokubetsu/kako/74549120220902185140834.files/sakai_rekishitizu.pdf"
+    },
+    {
+      "id": "S7",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "url": "https://www.city.sakai.lg.jp/kanko/rekishi/bunkazai/bunkazai/isekishokai/kangotoshi.html"
+    },
+    {
+      "id": "P1",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "locator": "多聞院日記 第1巻（該当本文未照合）",
+      "url": ""
+    },
+    {
+      "id": "P3",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "locator": "東京大学史料編纂所『大日本史料』第九編（永禄年間の編年条。該当本文未照合）",
+      "url": "https://wwwap.hi.u-tokyo.ac.jp/ships/"
+    },
+    {
+      "id": "DAITO",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "locator": "大東市プレスリリース（W-159 照合 daito-press.md:8,10）",
+      "url": ""
+    },
+    {
+      "id": "YOSHIOKI",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "locator": "高槻市広報誌『たかつきDAYS』（W-159 照合 takatsuki-yoshioki.md:5,8–9）、『戦国人名事典』、天野忠幸2021",
+      "url": "https://www.city.takatsuki.osaka.jp/uploaded/attachment/47806.pdf"
+    },
+    {
+      "id": "SHIJONAWATE",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "locator": "四條畷市「飯盛城跡」（W-159 照合 shijonawate-imori.md:5）",
+      "url": ""
+    },
+    {
+      "id": "KYUHAKU",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "locator": "九州国立博物館 特別展『細川家の至宝』（W-159 照合 kyuhaku-fujitaka.md:5–6）",
+      "url": "https://www.kyuhaku.jp/exhibition/exhibition_s26.html"
+    },
+    {
+      "id": "TENRI",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "locator": "幡鎌一弘『史文』28号（W-159 照合 tenri-shibun28.md:5,8–9）",
+      "url": ""
+    },
+    {
+      "id": "WIKI",
+      "access": "viewed",
+      "evidence_type": "wikipedia_basic",
+      "locator": "Wikipedia 人物項目（W-159 imozuru 照合、基本項目のみ）",
+      "url": ""
+    },
+    {
+      "id": "GONAISHO",
+      "access": "viewed",
+      "evidence_type": "primary_catalogue",
+      "locator": "国立公文書館蔵 朽木家古文書 足利義輝御内書 天文20年2月12日付 朽木晴綱宛（W-159 照合）",
+      "url": ""
+    },
+    {
+      "id": "SHIGISAN",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "url": "https://www.pref.nara.lg.jp/ikasu-nara/naranoshiro/shigisanjo/index.html"
+    },
+    {
+      "id": "AKUTAGAWA-COORD",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "url": "https://sitereports.nabunken.go.jp/ja/138646",
+      "locator": "大阪府教育委員会『摂津における中世城館の調査』116頁"
+    },
+    {
+      "id": "SHIGISAN-COORD",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "url": "https://geoshape.ex.nii.ac.jp/nrct-poi/resource/30/300000020100.html"
+    },
+    {
+      "id": "W164",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "locator": "W-164 丹波・播磨・備前 下書き（人物表）",
+      "url": ""
+    },
+    {
+      "id": "W174",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "locator": "W-174 照合報告（W164-E15・R31、STR-01）",
+      "url": ""
+    },
+    {
+      "id": "COLLATION",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "locator": "W-159 imozuru_collation.md および VERDICTS_draft.md（2026-12-12裁定優先）",
+      "url": ""
+    },
+    {
+      "id": "P2",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "locator": "多聞院日記 第2巻（永禄10〜11年。該当本文未照合）",
+      "url": ""
+    }
+  ],
+  "audit": [
+    {
+      "claim_id": "W159-AUDIT-W231",
+      "source_label": "S6",
+      "note": "永禄9年2月の藤孝副状を所報57号の公開目録で特定できず根拠から除外。本文再確認は W-231。"
+    }
+  ],
+  "records": [
+    {
+      "claim_id": "W159-NAGAYOSHI-BIRTH",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "DAITO"
+      ],
+      "note": "月不詳につき年のみ採用。入力は1月換算。",
+      "subject": "miyoshi-nagayoshi",
+      "birth_year": 1522,
+      "month_assumed": true,
+      "kind": "person",
+      "id": "miyoshi-nagayoshi"
+    },
+    {
+      "claim_id": "W159-YOSHIOKI-BIRTH",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "YOSHIOKI",
+        "RULING"
+      ],
+      "note": "下書きの不明を1542年に訂正。月不詳につき入力は1月換算。",
+      "subject": "miyoshi-yoshioki",
+      "birth_year": 1542,
+      "month_assumed": true,
+      "kind": "person",
+      "id": "miyoshi-yoshioki"
+    },
+    {
+      "claim_id": "W159-FATHER-HEIR",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "S3",
+        "S4",
+        "YOSHIOKI"
+      ],
+      "note": "義興は長慶の嫡男。1560年5月の初期状態では長慶が当主、義興が唯一の後継。五月時点の譲渡は確定できない。",
+      "world_paths": [
+        "factions.miyoshi",
+        "lineage.houses.miyoshi-house",
+        "lineage.parentage.miyoshi-yoshioki",
+        "lineage.memberships"
+      ],
+      "kind": "faction",
+      "id": "miyoshi"
+    },
+    {
+      "claim_id": "W159-SERVICE-HISAHIDE",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "S3",
+        "COLLATION"
+      ],
+      "note": "久秀は長慶の家臣。信貴山の拠点は独立勢力として扱わない。",
+      "subject": "matsunaga-hisahide",
+      "world_paths": [
+        "persons.matsunaga-hisahide.faction",
+        "persons.matsunaga-hisahide.role"
+      ],
+      "kind": "person",
+      "id": "matsunaga-hisahide"
+    },
+    {
+      "claim_id": "W159-HISAHIDE-BIRTH",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "P2",
+        "COLLATION",
+        "RULING"
+      ],
+      "note": "1508年説は1568年条の数え61歳から逆算、1510年説は辞典標準で一次典拠は未特定。いずれも実行入力に置かない。",
+      "alternatives": [
+        1508,
+        1510
+      ],
+      "kind": "claim",
+      "id": "W159-HISAHIDE-BIRTH"
+    },
+    {
+      "claim_id": "W159-AKUTAGAWA",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "note": "1560年5月は長慶の芥川山城周辺の局地拠点。摂津一国の支配を示す区画ではない。",
+      "subject": "settsu_akutagawa",
+      "kind": "region",
+      "id": "settsu_akutagawa"
+    },
+    {
+      "claim_id": "W159-SHIGISAN",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SHIGISAN",
+        "COLLATION"
+      ],
+      "note": "久秀の大和拠点。1559年の城主化説と1560年11月の居城化説は時点の表現が異なる。軍事上の帰属は三好とモデル化し、個人の入城日は固定しない。",
+      "subject": "yamato_shigisan",
+      "kind": "region",
+      "id": "yamato_shigisan"
+    },
+    {
+      "claim_id": "W159-MAP-COORDINATES",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "AKUTAGAWA-COORD",
+        "SHIGISAN-COORD"
+      ],
+      "note": "城跡の代表点。芥川山城は大阪府教育委員会調査報告（116頁、世界測地系）、信貴山城は地名データセット 300000020100。表示の引出線と局地多角形は描画上のモデル。",
+      "coordinates": {
+        "settsu_akutagawa": [
+          34.8811,
+          135.5883
+        ],
+        "yamato_shigisan": [
+          34.616335,
+          135.67871
+        ]
+      },
+      "kind": "claim",
+      "id": "W159-MAP-COORDINATES"
+    },
+    {
+      "claim_id": "W159-MODEL-INITIAL",
+      "verdict": "adopted",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "能力値は W-159 の調整値。地域の人口・石高・兵力・兵糧と勢力の蓄え・扶養兵力・疲弊は孤立拠点の北畠・九鬼に合わせ初期値0。境界・軍事帰属は局地モデル。隣接・crossings は追加なし。近江・若狭から山城は経路の根拠と実行区画の整備後に検討する。",
+      "kind": "claim",
+      "id": "W159-MODEL-INITIAL"
+    },
+    {
+      "claim_id": "W159-IMORI-CONFLICT",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "S1",
+        "S2",
+        "SHIJONAWATE"
+      ],
+      "note": "畠山高政と長慶の対立、4月の安見宗房の飯盛籠城、年内の長慶の移転を記録。五月の占有、宗房の直政比定と高政への主従は保留。",
+      "kind": "claim",
+      "id": "W159-IMORI-CONFLICT"
+    },
+    {
+      "claim_id": "W159-SUCCESSION-1560",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "S4",
+        "YOSHIOKI",
+        "SHIJONAWATE"
+      ],
+      "note": "長慶は年内に飯盛へ（四條畷市は11月）、義興は芥川城主。高槻市広報は家督・畿内支配の移行を記す。実権は長慶が保持したとする見解もあり、移行度合いは未確定。生前継承は一般機構で観測し、城主化や移転は日付指定しない。",
+      "kind": "claim",
+      "id": "W159-SUCCESSION-1560"
+    },
+    {
+      "claim_id": "W159-DEATHS-1563",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "S4",
+        "YOSHIOKI"
+      ],
+      "note": "義興・晴元が死去。死因は固定しない。",
+      "death_year": 1563,
+      "subjects": [
+        "miyoshi-yoshioki",
+        "hosokawa-harumoto"
+      ],
+      "kind": "claim",
+      "id": "W159-DEATHS-1563"
+    },
+    {
+      "claim_id": "W159-DEATH-1564",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "DAITO",
+        "S5"
+      ],
+      "note": "長慶が死去。冬康の死や義継の継承は個別照合を要する。",
+      "death_year": 1564,
+      "subject": "miyoshi-nagayoshi",
+      "kind": "claim",
+      "id": "W159-DEATH-1564"
+    },
+    {
+      "claim_id": "W159-BROTHERS",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "wikipedia_basic",
+      "confidence": "possible",
+      "source_ids": [
+        "WIKI",
+        "S5",
+        "COLLATION"
+      ],
+      "note": "長慶の弟の実休（阿波）、安宅冬康（淡路）、十河一存（讃岐）。各地盤の範囲と既存IDは四国側で照合。実休1562・冬康1564・一存1561の没年は未照合。",
+      "kind": "claim",
+      "id": "W159-BROTHERS"
+    },
+    {
+      "claim_id": "W159-YOSHITSUGU-PARENT",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "P3",
+        "CROSS-BATCH"
+      ],
+      "note": "一存との父子は保留。根拠採用後の初期系譜は十河側とし、三好本宗家の初期後継には含めない。",
+      "subject": "miyoshi-yoshitsugu",
+      "kind": "claim",
+      "id": "W159-YOSHITSUGU-PARENT"
+    },
+    {
+      "claim_id": "W159-YOSHITSUGU-ADOPTION",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "P3",
+        "CROSS-BATCH"
+      ],
+      "note": "長慶への養子入りと三好家継承は1563年以降の別個の時点付き候補。",
+      "subject": "miyoshi-yoshitsugu",
+      "kind": "claim",
+      "id": "W159-YOSHITSUGU-ADOPTION"
+    },
+    {
+      "claim_id": "W159-IKEDA",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "W164",
+        "W174",
+        "COLLATION"
+      ],
+      "note": "W-159最終判定とW-164は勝正の1560年家督を保留。W-174 E15の1570年追放から当主・池田城の初期支配を遡及しない。",
+      "subject": "ikeda-katsumasa",
+      "kind": "claim",
+      "id": "W159-IKEDA"
+    },
+    {
+      "claim_id": "W159-ITAMI",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "W164",
+        "W174",
+        "COLLATION"
+      ],
+      "note": "初期帰属と没年は未確定。W-159は1574年説、W-164は不明。W-174 R31が裏づけるのは1574年の対立・城の奪取であり、没年は機械判定に使わない。",
+      "subject": "itami-chikaoki",
+      "alternatives": [
+        1574,
+        null
+      ],
+      "kind": "claim",
+      "id": "W159-ITAMI"
+    },
+    {
+      "claim_id": "W159-JUNKEI",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "TENRI",
+        "WIKI",
+        "RULING"
+      ],
+      "note": "1560年は幼少の当主。1549年5月以後の病気退隠に伴う生前譲渡説（幡鎌）と1550年の父死去による継承説（Wikipedia）を併記。支配域・後見を初期固定せず、人物を投入する場合は minor を検討する。",
+      "subject": "tsutsui-junkei",
+      "kind": "claim",
+      "id": "W159-JUNKEI"
+    },
+    {
+      "claim_id": "W159-HARUMOTO",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "S3",
+        "S4"
+      ],
+      "note": "江口の戦い後に追放された旧管領。1560年の居所や軍事実権は固定しない。",
+      "subject": "hosokawa-harumoto",
+      "kind": "claim",
+      "id": "W159-HARUMOTO"
+    },
+    {
+      "claim_id": "W159-FUJITAKA",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "KYUHAKU"
+      ],
+      "note": "1534年生、1610年没。義輝の近侍。制度側台帳に保持し、将来の生年配置の典拠も九州国立博物館。",
+      "subject": "hosokawa-fujitaka",
+      "birth_year": 1534,
+      "kind": "claim",
+      "id": "W159-FUJITAKA"
+    },
+    {
+      "claim_id": "W159-BIRTH-UPGRADE",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "wikipedia_basic",
+      "confidence": "possible",
+      "source_ids": [
+        "WIKI",
+        "TENRI",
+        "RULING"
+      ],
+      "note": "公的資料による格上げ候補。順慶は研究論文で補助される。初期実行入力には置かない。",
+      "birth_year_candidates": {
+        "ashikaga-yoshiteru": 1536,
+        "hosokawa-harumoto": 1514,
+        "ashikaga-yoshiaki": 1537,
+        "tsutsui-junkei": 1549
+      },
+      "kind": "claim",
+      "id": "W159-BIRTH-UPGRADE"
+    },
+    {
+      "claim_id": "W159-YOSHIAKI",
+      "verdict": "downgraded",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "COLLATION",
+        "RULING",
+        "P1",
+        "P2"
+      ],
+      "note": "義輝の弟という基本項目と、未照合の1560年の所在・動静を分ける。将軍就任を初期に先取りしない。",
+      "subject": "ashikaga-yoshiaki",
+      "kind": "claim",
+      "id": "W159-YOSHIAKI"
+    },
+    {
+      "claim_id": "W159-D01",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "S2",
+        "DAITO"
+      ],
+      "note": "1560年4月6日長慶から権少輔宛。飯盛方面の情勢伝達。発給の記録で、報告か軍令か、受領・履行は未確認。",
+      "kind": "claim",
+      "id": "W159-D01"
+    },
+    {
+      "claim_id": "W159-D02",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "RULING"
+      ],
+      "note": "1566年2月の藤孝副状と宛所は未確認。発給・受領・服従・履行を推定しない。",
+      "kind": "claim",
+      "id": "W159-D02"
+    },
+    {
+      "claim_id": "W159-D03-ISSUANCE",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "primary_catalogue",
+      "confidence": "confirmed",
+      "source_ids": [
+        "GONAISHO"
+      ],
+      "note": "義輝の御内書発給実例。発給の証拠として記録し受領・履行は未確認。",
+      "kind": "claim",
+      "id": "W159-D03-ISSUANCE"
+    },
+    {
+      "claim_id": "W159-D03-MEDIATION",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "P3"
+      ],
+      "note": "永禄3〜8年の個別和睦斡旋は宛所・日付・原文の確認待ち。",
+      "kind": "claim",
+      "id": "W159-D03-MEDIATION"
+    },
+    {
+      "claim_id": "W159-D04",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "P3"
+      ],
+      "note": "義栄・義昭の将軍宣下は個別照合待ち。朝廷の任官は軍事指揮権と区別する。",
+      "kind": "claim",
+      "id": "W159-D04"
+    },
+    {
+      "claim_id": "W159-D05",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "S5",
+        "S7"
+      ],
+      "note": "1566年の堺会合衆の仲介は交渉の記録。1568年の矢銭要求と納付、自治と軍事支配を分ける。",
+      "kind": "claim",
+      "id": "W159-D05"
+    },
+    {
+      "claim_id": "W159-INSTITUTIONS",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "P3",
+        "CROSS-BATCH"
+      ],
+      "note": "将軍家・朝廷は正統性・指令の記録。京都、奈良、春日社は御所・町・寺社権益が重なる地点として保持。石山・加賀本願寺は寺内町、宗教ネットワーク、軍事動員を別々に単位4〜5へ送る。勢力・支配者・指令機構の実行入力は保留。",
+      "places": [
+        "kyoto",
+        "nara",
+        "kasuga",
+        "ishiyama",
+        "kaga-honganji"
+      ],
+      "kind": "claim",
+      "id": "W159-INSTITUTIONS"
+    },
+    {
+      "claim_id": "W159-JORAKU",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "note": "入洛と芥川入城は別。三好滅亡や堺直轄化を代替指標にしない。美濃攻略に依存し現行型には専用判定がないため採点・digest対象外。",
+      "event_id": "evt-1568-joraku",
+      "year": 1568,
+      "kind": "claim",
+      "id": "W159-JORAKU"
+    },
+    {
+      "claim_id": "W159-EIROKU-INCIDENT",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "P1",
+        "P3"
+      ],
+      "note": "1565年の永禄の変への義継・三人衆・久通・久秀の関与や所在を硬い前提にしない。",
+      "kind": "claim",
+      "id": "W159-EIROKU-INCIDENT"
+    },
+    {
+      "claim_id": "W159-YOSHITERU-OFFICE",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "wikipedia_basic",
+      "confidence": "possible",
+      "source_ids": [
+        "WIKI",
+        "COLLATION"
+      ],
+      "note": "義輝は第13代将軍。1546年就任の裏づけは基本項目の範囲で、軍事指揮権や勢力の入力に使わない。",
+      "kind": "claim",
+      "id": "W159-YOSHITERU-OFFICE"
+    },
+    {
+      "claim_id": "W159-KYOTO",
+      "verdict": "adopted_with_note",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "P3",
+        "COLLATION"
+      ],
+      "note": "将軍御所・朝廷・町衆が重なる地点として候補を保持する。単一の軍事支配者は未確定。",
+      "kind": "claim",
+      "id": "W159-KYOTO"
+    },
+    {
+      "claim_id": "W159-NARA-KASUGA",
+      "verdict": "adopted_with_note",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "P1",
+        "P2",
+        "COLLATION"
+      ],
+      "note": "奈良・春日社は興福寺・東大寺・町の権益や寺社所領を区別して地点候補に残す。原典は入口の照合まで。",
+      "kind": "claim",
+      "id": "W159-NARA-KASUGA"
+    },
+    {
+      "claim_id": "W159-TRACE-1561",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "P3",
+        "COLLATION"
+      ],
+      "note": "一存の死去・飯盛千句は未照合。役職授与の発給主体と日付を確認する。",
+      "kind": "claim",
+      "id": "W159-TRACE-1561"
+    },
+    {
+      "claim_id": "W159-TRACE-1562",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "P3",
+        "COLLATION"
+      ],
+      "note": "久米田・教興寺の戦いと実休の死去は未照合。順序や参加勢力を固定しない。",
+      "kind": "claim",
+      "id": "W159-TRACE-1562"
+    },
+    {
+      "claim_id": "W159-TRACE-1567",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "unverified",
+      "source_ids": [
+        "S5",
+        "P2",
+        "COLLATION"
+      ],
+      "note": "義継が久秀を頼ったことは堺の年表に記載。奈良の戦闘と東大寺大仏殿焼失の原因・責任は個別照合待ち。",
+      "kind": "claim",
+      "id": "W159-TRACE-1567"
+    }
+  ],
+  "observations": [
+    {
+      "claim_id": "W159-HISAHIDE-1577",
+      "verdict": "out_of_period",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SHIGISAN",
+        "COLLATION"
+      ],
+      "note": "松永離反は期間外。1560年の所属・忠誠に遡及しない。",
+      "year": 1577,
+      "kind": "claim",
+      "id": "W159-HISAHIDE-1577"
+    },
+    {
+      "claim_id": "W159-ARAKI-1578",
+      "verdict": "out_of_period",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W174"
+      ],
+      "note": "荒木離反は期間外。1560年の所属・忠誠に遡及しない。",
+      "year": 1578,
+      "kind": "claim",
+      "id": "W159-ARAKI-1578"
+    }
+  ]
+}

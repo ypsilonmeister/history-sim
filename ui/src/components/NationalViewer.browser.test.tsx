@@ -88,6 +88,39 @@ describe('全国版の表示', () => {
     assertCastlesInView();
   });
 
+  it('畿内の城名と支配チップを表示し、両方の拠点を選択できる', async () => {
+    mount();
+    await expect.element(button('設定')).toBeInTheDocument();
+    const map = host.querySelector<SVGSVGElement>('svg.map')!;
+    for (const [id, name, region] of [
+      ['settsu_akutagawa', '芥川山城', '芥川周辺'],
+      ['yamato_shigisan', '信貴山城', '信貴山周辺'],
+    ]) {
+      const castle = map.querySelector<SVGGElement>(`[data-region="${id}"]`)!;
+      expect(castle.textContent).toContain(name);
+      expect(castle.textContent).toContain(`${region}（三好）`);
+      expect(castle.querySelector('.site-leader')).not.toBeNull();
+      const chip = castle.querySelector('.chip')!.getBoundingClientRect();
+      expect(chip.left).toBeGreaterThan(map.getScreenCTM()!.e);
+      await button(`${region}の詳細`).click();
+      expect(castle.querySelector('.select-ring')).not.toBeNull();
+    }
+    const fills = map.querySelectorAll<SVGPathElement>('g[clip-path] path[fill="#704a31"]');
+    expect(fills).toHaveLength(2);
+    const land = map.querySelector<SVGPathElement>('clipPath path')!;
+    for (const fill of fills) {
+      const { x, y, width, height } = fill.getBBox();
+      const center = new DOMPoint(x + width / 2, y + height / 2);
+      expect(fill.isPointInFill(center) && land.isPointInFill(center)).toBe(true);
+    }
+    const owner = map.querySelector<SVGGElement>('[aria-label="三好長慶を見る"]')!.getBoundingClientRect();
+    for (const label of map.querySelectorAll('.castle-name')) {
+      const bounds = label.getBoundingClientRect();
+      expect(bounds.left > owner.right || bounds.right < owner.left
+        || bounds.top > owner.bottom || bounds.bottom < owner.top).toBe(true);
+    }
+  });
+
   it('「再生」で最初の月から自動で進み、カットインが自動で閉じて続き、最後の月に結末が出る（英語 ID が出ない）', async () => {
     mount();
     await expect.element(button('設定')).toBeInTheDocument();
