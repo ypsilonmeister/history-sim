@@ -63,6 +63,8 @@ export type ResourceProbeEvent =
       troops: number; supply: number; minTroops: number; minSupply: number }
   | { kind: 'battle_resources'; rid: string; campaign: string; deployed: number; attackerLosses: number;
       defenderLosses: number; atkPower: number; atkEff: number; defEff: number; attackerRisk: number;
+      /** 秩序ある退却の補正を掛ける前の危険度（§11-35）と、補正の入力 */
+      attackerRiskUncorrected: number; attackerInitial: number; attackerLeadership: number;
       marchCost: number; carried: number; reverseEdge: boolean; safeOrigin: boolean };
 
 export type EconomyProbeEvent =
@@ -82,7 +84,7 @@ export interface CapacityProbeEvent {
 
 export interface InvasionEvaluation extends InvasionCandidate {
   estimate: ReturnType<typeof estimateInvasion>;
-  terms: Record<'strength' | 'leader' | 'request' | 'justification' | 'noise' | 'burden' | 'adjustment', number>;
+  terms: Record<'strength' | 'leader' | 'request' | 'justification' | 'rear' | 'pretext' | 'noise' | 'burden' | 'adjustment', number>;
   threshold: number;
   reason: 'below_threshold' | 'lower_priority' | 'selected';
   mainMotive: string;
@@ -182,6 +184,50 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
 // ---------------------------------------------------------------- Stage 1
 
 /**
+ * 地域 n から勢力 fid へ投入されうる兵（§11-35）。n の支配者が存在し、n が占領されておらず、
+ * fid と war か hostile の関係にあるときだけ、出撃可能兵に COMMIT_RATIO_PERCENT を掛けた値。そうでなければ 0。
+ * 脅威床（reserveFloor）と背後の脅威（rearTerm）が共有する。
+ * read: regions, relations
+ */
+function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string): number {
+  const other = req(state.regions, n);
+  if (other.controller === null || other.occupier !== null) return 0;
+  const hostile = state.relations.some((rel) =>
+    (rel.kind === 'war' || rel.kind === 'hostile') && rel.between.includes(fid) && rel.between.includes(other.controller!));
+  return hostile ? floorDiv(other.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100) : 0;
+}
+
+/**
+ * 背後の脅威の項（§11-35、0以下）。出撃元の留守の守りに対し、目標を除く隣接地域の敵が投入できる兵の優位を、
+ * 勝算の項と同じ物差し（優位 × 100 / (守り + 100)）で測る。複数の敵は重ねず、最大だけを取る。
+ * read: regions, relations
+ */
+export function rearTerm(state: State, cfg: ConfigValues, fid: string, originId: string, targetId: string, troops: number): number {
+  if (cfg.REAR_THREAT_PERCENT === 0) return 0;
+  const origin = req(state.regions, originId);
+  const home = safeInt(origin.garrison + (origin.mobilizable_troops - troops));
+  let threat = 0;
+  for (const n of req(origin, 'neighbors')) {
+    if (n === targetId) continue;
+    threat = Math.max(threat, enemyLaunch(state, cfg, fid, n));
+  }
+  const pressure = floorDiv(Math.max(0, threat - home) * 100, home + 100);
+  return 0 - floorDiv(pressure * cfg.REAR_THREAT_PERCENT, 100);
+}
+
+/**
+ * hostile 相手への出兵に対する名分差の項（§11-35、0以下）。遺恨があるほど小さくなり、0で止まる。
+ * war・関係なし・無主では 0。名分（justification）は加点側にだけ入るので、ここでは引かない。
+ * read: relations, war_grievances
+ */
+export function pretextTerm(state: State, cfg: ConfigValues, month: number, fid: string, holder: string | null): number {
+  if (cfg.HOSTILE_PRETEXT_PENALTY === 0 || holder === null) return 0;
+  const rels = state.relations.filter((rel) => rel.between.includes(fid) && rel.between.includes(holder));
+  if (rels.some((rel) => rel.kind === 'war') || !rels.some((rel) => rel.kind === 'hostile')) return 0;
+  return 0 - Math.max(0, cfg.HOSTILE_PRETEXT_PENALTY - warGrievance(state, month, fid, holder));
+}
+
+/**
  * 守備隊の下限（§11-34）。人口由来の下限と、隣接する交戦・敵対勢力が投入できる兵に脅威床の係数を掛けた値の大きい方。
  * read: regions, relations
  */
@@ -193,13 +239,13 @@ function reserveFloor(state: State, cfg: ConfigValues, rid: string): { populatio
   let threatFloor = 0;
   if (fid !== null) {
     for (const n of req(r, 'neighbors')) {
-      const other = req(regions, n);
-      if (other.controller === null || other.occupier !== null) continue;
-      const hostile = state.relations.some((rel) =>
-        (rel.kind === 'war' || rel.kind === 'hostile') && rel.between.includes(fid) && rel.between.includes(other.controller!));
-      if (!hostile) continue;
-      threatFloor = Math.max(threatFloor, floorDiv(
-        floorDiv(other.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100) * cfg.RESERVE_THREAT_FLOOR_PERCENT, 100));
+      let launch = enemyLaunch(state, cfg, fid, n);
+      if (launch === 0) continue;
+      if (cfg.RESERVE_THREAT_SHARED === 1) {
+        const own = req(regions[n], 'neighbors').filter((m) => regions[m].controller === fid && regions[m].occupier === null).length;
+        launch = floorDiv(launch, Math.max(1, own));
+      }
+      threatFloor = Math.max(threatFloor, floorDiv(launch * cfg.RESERVE_THREAT_FLOOR_PERCENT, 100));
     }
   }
   return { populationFloor, threatFloor, floor: Math.max(populationFloor, threatFloor) };
@@ -559,6 +605,8 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const motives = invasionMotives(snapshot, month, fid, holder, targetId);
         const terms = {
           strength: estimate.strength, leader: leaderScore, ...motives,
+          rear: rearTerm(snapshot, cfg, fid, originId, targetId, troops),
+          pretext: pretextTerm(snapshot, cfg, month, fid, holder),
           noise: noiseByTarget.get(targetId)!, burden: -penalty, adjustment: 0,
         };
         const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
@@ -1732,6 +1780,7 @@ export function commanderDeathRisk(
   initial: number,
   lost: number,
   routeOrigin: string | null = null,
+  isDefender = false,
 ): number {
   const regions = state.regions;
   const target = req(regions, regionId);
@@ -1751,6 +1800,13 @@ export function commanderDeathRisk(
   });
   if (!hasRoute) {
     risk = floorDiv(safeInt(risk * cfg.NO_ROUTE_RISK_PERCENT), 100);
+  }
+  if (cfg.ORDERLY_RETREAT_PERCENT < 100) {
+    // 掌握できている兵の割合が高いほど、秩序立って退けて指揮官を失いにくい（§11-35）。battlePowers と同じ掌握限度
+    let limit = safeInt(req(ownStats, 'leadership') * cfg.COMMAND_TROOPS_PER_LEADERSHIP);
+    if (isDefender) limit = floorDiv(safeInt(limit * cfg.COMMAND_DEFENDER_PERCENT), 100);
+    const share = Math.min(100, floorDiv(safeInt(limit * 100), initial));
+    risk = floorDiv(safeInt(risk * (100 - floorDiv((100 - cfg.ORDERLY_RETREAT_PERCENT) * share, 100))), 100);
   }
   return risk;
 }
@@ -1776,12 +1832,13 @@ export function evaluateCommanderCasualty(
   isLoser: boolean,
   rngTraces: RngTrace[],
   routeOrigin: string | null = null,
+  isDefender = false,
 ): string | null {
   if (pid === null) return null;
   if (initial - lost === 0) return 'wipeout';
   if (!isLoser) return null;
   const cfg = ctx.config;
-  let risk = commanderDeathRisk(ctx.state, cfg, regionId, ownFaction, ownStats, enemyStats, initial, lost, routeOrigin);
+  let risk = commanderDeathRisk(ctx.state, cfg, regionId, ownFaction, ownStats, enemyStats, initial, lost, routeOrigin, isDefender);
   if (ctx.amplitude) {
     const [roll, trace] = ctx.rng.roll('battle_casualty', `${cid}:${pid}`);
     rngTraces.push(trace);
@@ -1921,6 +1978,9 @@ function resolveMarching(ctx: Context, cid: string): void {
       kind: 'battle_resources', rid, campaign: cid, deployed, attackerLosses: atkLosses, defenderLosses: defLosses,
       atkPower, atkEff, defEff,
       attackerRisk: commanderDeathRisk(state, cfg, rid, attacker, a, d, atkInitial, atkLosses, c.origin),
+      attackerRiskUncorrected: commanderDeathRisk(state, { ...cfg, ORDERLY_RETREAT_PERCENT: 100 } as ConfigValues,
+        rid, attacker, a, d, atkInitial, atkLosses, c.origin),
+      attackerInitial: atkInitial, attackerLeadership: req(a, 'leadership'),
       marchCost: need, carried: c.supply_carried, reverseEdge: target.neighbors.includes(c.origin),
       safeOrigin: state.regions[c.origin].controller === attacker && state.regions[c.origin].occupier === null,
     }, state);
@@ -1955,13 +2015,13 @@ function resolveMarching(ctx: Context, cid: string): void {
     }
 
     const fallen: [string, string][] = [];
-    const sides: [string | null, string | null, Record<string, number>, Record<string, number>, number, number, boolean, string | null][] = [
-      [c.commander, attacker, a, d, atkInitial, atkLosses, battleOutcome === 'defender_victory', c.origin],
-      [defCommander, defFaction, d, a, defTroops, defLosses, battleOutcome === 'attacker_victory', defRouteOrigin],
+    const sides: [string | null, string | null, Record<string, number>, Record<string, number>, number, number, boolean, string | null, boolean][] = [
+      [c.commander, attacker, a, d, atkInitial, atkLosses, battleOutcome === 'defender_victory', c.origin, false],
+      [defCommander, defFaction, d, a, defTroops, defLosses, battleOutcome === 'attacker_victory', defRouteOrigin, true],
     ];
-    for (const [pid, ownFaction, ownStats, enemyStats, initial, lost, isLoser, routeOrigin] of sides) {
+    for (const [pid, ownFaction, ownStats, enemyStats, initial, lost, isLoser, routeOrigin, isDefender] of sides) {
       const reason = evaluateCommanderCasualty(
-        ctx, cid, rid, pid, ownFaction, ownStats, enemyStats, initial, lost, isLoser, record.rng_traces, routeOrigin,
+        ctx, cid, rid, pid, ownFaction, ownStats, enemyStats, initial, lost, isLoser, record.rng_traces, routeOrigin, isDefender,
       );
       if (reason !== null) fallen.push([pid!, reason]);
     }
