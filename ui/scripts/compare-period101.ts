@@ -10,6 +10,7 @@ import { canonicalStateHash, monthIndex, type State } from '../src/engine/incide
 import { runWithNaming, type IntegrationResult } from '../src/engine/integration/runner';
 import { buildRegistry, mergePatternData } from '../src/engine/naming/index';
 import { intList, readJson } from './cli-common';
+import { relationKind } from '../src/engine/incident/repertoire';
 
 const COMMON_END = monthIndex(1567, 12);
 
@@ -58,6 +59,45 @@ function namingDiff(l: Summary, r: Summary) {
   return { equal: sameIds && strict, boundary: l.boundaryIds.size };
 }
 
+// 段2では両版とも通期を観測する。合否は4軸ゲートと月末支配の照合で判定する。
+function observeRouteRun(run: IntegrationResult, input: State) {
+  if (run.abortedOnInvariantViolation || run.first !== monthIndex(1560, 5)
+      || run.last !== monthIndex(1573, 12)) throw new Error('Incomplete stage 2 run');
+
+  const houses = ['azai', 'asakura'];
+  const pairs = [
+    ['oda', 'matsudaira'], ['azai', 'asakura'],
+    ['oda', 'azai'], ['oda', 'asakura'], ['matsudaira', 'azai'], ['matsudaira', 'asakura'],
+    ['saito', 'azai'], ['saito', 'asakura'],
+  ];
+  const retainers = Object.keys(input.persons).filter((id) => {
+    const { faction } = input.persons[id];
+    return faction !== null && houses.includes(faction) && input.factions[faction].head !== id;
+  });
+
+  const months = [];
+  for (let month = run.first; month <= run.last; month++) {
+    const state = run.timeline.getStateAtMonth(month);
+    months.push({
+      month,
+      hash: canonicalStateHash(state),
+      controllers: Object.fromEntries(Object.entries(state.regions).map(([id, r]) => [id, r.controller])),
+      heads: Object.fromEntries(Object.entries(state.factions).map(([id, f]) => [id, f.head])),
+      houses: Object.fromEntries(houses.map((id) => {
+        const { head, exists, extinct_month, extinct_incident_id } = state.factions[id];
+        const person = head === null ? null : state.persons[head];
+        return [id, { head, exists, extinct_month, extinct_incident_id, head_alive: person?.alive }];
+      })),
+      retainers: Object.fromEntries(retainers.map((id) => {
+        const { alive, faction } = state.persons[id];
+        return [id, { alive, faction }];
+      })),
+      relations: Object.fromEntries(pairs.map(([a, b]) => [`${a}~${b}`, relationKind(state, a, b)])),
+    });
+  }
+  return { months, chronicle: run.chronicle };
+}
+
 export function compare101(argv: string[]): void {
   const [baseRoot, candRoot, ...rest] = argv;
   if (!baseRoot || !candRoot) throw new Error('usage: --period101 <baseline_root> <candidate_root>');
@@ -74,6 +114,17 @@ export function compare101(argv: string[]): void {
     runWithNaming(structuredClone(input.world) as State, {
       worldSeed, amplitude, registry: input.registry, captureEveryMonth: true, catchInvariantErrors: true,
     });
+
+  if (rest.includes('--stage2')) {
+    for (const amplitude of amplitudes) {
+      for (const seed of seeds) {
+        const baseline = observeRouteRun(go(base, seed, amplitude), base.world);
+        const candidate = observeRouteRun(go(cand, seed, amplitude), cand.world);
+        console.log(JSON.stringify({ amplitude, seed, baseline, candidate }));
+      }
+    }
+    return;
+  }
 
   // 自己検査: 基準どうしの2回実行で同じ手順のハッシュが一致する
   const a = summarize(go(base, 0, 0), period);

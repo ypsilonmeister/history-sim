@@ -1,8 +1,45 @@
 {
   "meta": {
-    "comment": "地形と経路の障害（Issue #57、DESIGN.md §11-21）の根拠サイドカー。値は下書きで、実際に開いた出典での照合は未実施（evidence_type は unverified）。地理の事実（terrain・crossing）と、効きの強さ（coefficient, model）を分けて置く。辺の id は地域 id を辞書順に ~ でつないだもの（対称なので1レコード）。候補のうち越後の2辺（echigo~kozuke・echigo~shinano_north）と mino~owari は、入れると上杉の史実の予定の出兵（兵糧の倍率で実行できなくなる）や武田の西進の対照を動かすため、照合が済むまで none のままにした（docs/TERRAIN_57.md）。 伊勢・志摩の追加2区画は W-155 の実行上の概略区分。"
+    "comment": "地形と経路の障害（Issue #57、DESIGN.md §11-21）の根拠サイドカー。既存の地形・障害のうち未照合の値は unverified。Issue #101 の route には閲覧した資料と投入判定を記録する。地理の事実（terrain・crossing）と、効きの強さ（coefficient, model）を分けて置く。辺の id は地域 id を辞書順に ~ でつないだもの（対称なので1レコード）。候補のうち越後の2辺（echigo~kozuke・echigo~shinano_north）と mino~owari は、入れると上杉の史実の予定の出兵（兵糧の倍率で実行できなくなる）や武田の西進の対照を動かすため、照合が済むまで none のままにした（docs/TERRAIN_57.md）。 伊勢・志摩の追加2区画は W-155 の実行上の概略区分。"
   },
-  "sources": [],
+  "sources": [
+    {
+      "id": "P101-NAGAHAMA",
+      "title": "長浜市歴史的風致維持向上計画",
+      "publisher": "長浜市",
+      "url": "https://www.city.nagahama.lg.jp/cmsfiles/contents/0000001/1238/R8rekimachikeikaku_1.pdf#page=20",
+      "locator": "p.25、北国脇往還と近世近江の陸上交通図",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P101-FUKUI",
+      "title": "図説福井県史 中世11 交通と市町の展開（1）",
+      "publisher": "福井県文書館",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/zusetsu/B11/B111.htm",
+      "locator": "中世の街道と交通路図",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P101-NEXCO",
+      "title": "北陸道楽 Vol.47 越前美濃街道で見つけた今と昔の宝物",
+      "publisher": "中日本高速道路",
+      "url": "https://www.c-nexco.co.jp/activity/hokurikudoraku/pdf/hokuroku_aw26_01.pdf#page=2",
+      "locator": "pp.2–3 の広域図、pp.8–9 の九頭竜・油坂峠・白鳥",
+      "access": "viewed",
+      "evidence_type": "compiled"
+    },
+    {
+      "id": "P101-ONO",
+      "title": "大野市文化財保存活用地域計画",
+      "publisher": "大野市",
+      "url": "https://www.city.ono.fukui.jp/shisei/seisaku-keikaku/bunka-sports/bunnkazaikeikaku.files/tokekomi.pdf#page=94",
+      "locator": "p.88、美濃街道・油坂峠六字名号塔",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    }
+  ],
   "records": [
     {
       "id": "suruga",
@@ -277,6 +314,32 @@
       "verdict": "adopted_with_note",
       "note": "単位3の実行区画・経路の概略（Issue #86）。",
       "map_feature": null
+    },
+    {
+      "id": "mino~omi_north",
+      "kind": "route",
+      "feature": "北国脇往還（関ヶ原・藤川・春照・小谷・木之本）",
+      "basis": "長浜市の計画は戦国期の沿道の合戦と大垣から木之本への軍勢の移動を記す。関ヶ原から伊吹山麓を回る湖北への接続で、南近江を経由しない。生成面と概略面に離隔がある。両辺を入れた試走で振幅0の月末支配が変化したため投入保留。",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "P101-NAGAHAMA"
+      ],
+      "verdict": "held"
+    },
+    {
+      "id": "echizen~mino",
+      "kind": "route",
+      "feature": "美濃街道（白鳥・油坂峠・穴馬・大野）",
+      "basis": "福井県史の中世美濃街道を、大野市の国境の峠と1575年の郡上から大野への軍事行動、街道図の白鳥・九頭竜・大野の位置で照合した。穴馬は歴史地理では越前側だが描画では美濃面にかかる。試走では油坂峠に pass を置いた。両辺を入れた試走で振幅0の月末支配が変化したため投入保留。",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "P101-FUKUI",
+        "P101-NEXCO",
+        "P101-ONO"
+      ],
+      "verdict": "held"
     }
   ]
 }
