@@ -395,6 +395,12 @@ export interface ConfigValues {
   INVASION_LEADER_INTELLECT: boolean;
   INVASION_INTELLECT_NOISE: boolean;
   DEFENDER_IMMEDIATE_LEVY_PERCENT: number;
+  /** 防衛臨時招集の生存分を戦闘後に出撃可能兵へ戻す百分率（0〜100、0 = 返還なし。§11-34） */
+  DEFENDER_LEVY_RETURN_PERCENT: number;
+  /** mobilizeReserves の脅威床の係数（0〜100、100 = 従来。§11-34） */
+  RESERVE_THREAT_FLOOR_PERCENT: number;
+  /** 0/1。1 なら帰農で、下限を超える守備隊を出撃可能兵より先に減らす（§11-34） */
+  DISBAND_GARRISON_SURPLUS_FIRST: number;
   WAR_GRIEVANCE_EVENT_POINTS: number;
   WAR_GRIEVANCE_CAP: number;
   NO_SUPPLY_POWER_PERCENT: number;
