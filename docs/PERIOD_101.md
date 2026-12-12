@@ -76,6 +76,29 @@
 - 診断の片辺試走も振幅0・シード0で実施。越前のみでは1562-01の越前の支配移転を再現。北近江のみでは1561-10に浅井→斎藤（`inc-18741-0165` → `inc-18742-0174`）。どちらも片辺採用の根拠にはできない。
 - 両辺の候補では同じシードの16地域×164か月で、1567-12まで127セル、1568-01以降144セルの支配が異なる。全勢力の当主差は若狭武田のみで、候補では基準が空位の1561-04から期末まで武田義統が当主。
 
+### 80組のセル照合
+
+振幅0・10・20・40、各シード0..19。両版80組ずつについて、振幅・シードの重複や欠損、中断がなく、全16地域×164か月を収録していることを確認した。比較窓ごとの母数は各振幅で29,440セルと23,040セル。 両版の4軸ゲートは終了コード0、`gateFailures` は空。入力ハッシュは世界データだけが異なる。
+
+| 振幅 | 支配差 1560-05〜1567-12 | 支配差 1568-01〜1573-12 | トレースの変更セル | 参照事実の反転 |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 2,540 | 2,880 | 0 | 0 |
+| 10 | 1,491 | 2,832 | 4 | 0 |
+| 20 | 1,556 | 2,670 | 14 | 0 |
+| 40 | 1,635 | 2,416 | 11 | 0 |
+
+振幅0では成立→不成立はないが、月末支配は52,480セル中5,420セルが異なり、停止条件を満たす。振幅10/20には必須目標の exact→不成立はなく、成立→不成立はシード13に限られた。同じシードで振幅40でも再現する。
+
+| 目標 ID | 変化 | 振幅別のシード |
+| --- | --- | --- |
+| `evt-1561-moribe` | 部分一致→完全一致 | 10: 1, 5, 17 ／ 20: 1, 5, 8, 13, 15 ／ 40: 5, 13, 17 |
+| `evt-1561-yoshitatsu-death` | 不成立→部分一致 | 10: 10 ／ 20: 0, 2, 4, 11, 14, 15, 18 ／ 40: 0, 8, 14, 15, 18 |
+| `evt-1561-oda-matsudaira-peace` | 部分一致→不成立 | 20・40: 13 |
+| `evt-1562-kaminogo` | 代替成立→不成立 | 20・40: 13 |
+| `evt-1562-kaminogo` | 不成立→代替成立 | 40: 4 |
+
+シード13の振幅20・40では、基準の松平元康は1560-10に駿河で今川と交戦して生存（`inc-18730-0041`）。織田とは振幅20で1560-12（`inc-18732-0043`）、振幅40で1561-01（`inc-18733-0051`）に同盟を結ぶ。候補では1560-10の出兵先が尾張に変わり、元康は織田との会戦で死亡（`inc-18730-0037` → `0038` → `0039`）。候補では和睦の観測窓で同盟が成立せず、上ノ郷の代替条件である駿河での対今川戦も所定の期間に起きなかった。
+
 ### 増援と存続（振幅0・シード0）
 
 - 通期の月末で、織田―松平は1561-01から同盟。浅井―朝倉と、その両勢力に対する織田・松平の4組は、基準・候補とも関係なし。
@@ -130,6 +153,23 @@ node scripts/run-ts.mjs scripts/compare-worlds.ts --period101 \
 jq -c 'first(.baseline.months as $b | .candidate.months as $c |
   range(0; $b|length) as $i | select($b[$i].controllers != $c[$i].controllers) |
   {month: $b[$i].month, baseline: $b[$i].controllers, candidate: $c[$i].controllers})' "$out/stage2.jsonl"
+```
+
+4軸ゲートとセル照合用の生データは、上で `cd ui` した位置から次で生成する。
+
+```sh
+for input in "$base" "$candidate"; do
+  npm run gates -- \
+    --world "$input/data/national/world_1560.json" \
+    --reference "$base/data/national/reference.json" \
+    --trace-targets "$base/data/national/trace_targets.json" \
+    --patterns "$base/data/patterns/s0_patterns.json" \
+    --eval-cases "$base/data/integration/naming_eval_cases.json" \
+    --extra-patterns "$base/data/national/patterns.json" \
+    --extra-eval-cases "$base/data/national/naming_eval_cases.json" \
+    --amplitudes 0,10,20,40 --seeds 0:20 --check \
+    --out-json "$input/gates.json" --out-md "$input/gates.md" --out-runs "$input/runs.json"
+done
 ```
 
 月番号18745は1562-01。再開するには、新しい候補で振幅0の通期支配を一致させ、目標・参照事実のセル単位の受け入れ線を満たす必要がある。初期外交やエンジンに手を入れる場合は接続試走の範囲を越えるため、設計の再裁定が必要。
