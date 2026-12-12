@@ -294,6 +294,35 @@ describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json�
     }
   });
 
+  it('段2の候補辺は根拠と判定を持ち、保留中は両方向とも接続しない', () => {
+    const recordKeys = records.map((r) => `${r.kind}:${r.id}`);
+    expect(new Set(recordKeys).size).toBe(recordKeys.length);
+    const sourceIds = terrain.sources.map((s) => s.id);
+    expect(new Set(sourceIds).size).toBe(sourceIds.length);
+    for (const source of terrain.sources) {
+      for (const value of [source.id, source.title, source.publisher, source.url, source.locator]) {
+        expect(value.trim()).not.toBe('');
+      }
+      expect(['viewed', 'cited_only']).toContain(source.access);
+      expect(['official_secondary', 'compiled']).toContain(source.evidence_type);
+    }
+
+    const routes = records.filter((r) => r.kind === 'route');
+    expect(routes.map((r) => r.id).sort()).toEqual(['echizen~mino', 'mino~omi_north']);
+    for (const route of routes) {
+      expect(route.feature.trim(), route.id).not.toBe('');
+      expect(route.source_ids.length, route.id).toBeGreaterThan(0);
+      expect(['confirmed', 'probable', 'possible', 'tradition', null]).toContain(route.confidence);
+      if (route.evidence_type === 'compiled') expect(route.confidence).not.toBe('confirmed');
+      expect(route.verdict, route.id).toBe('held');
+      const [a, b] = route.id.split('~');
+      for (const [origin, destination] of [[a, b], [b, a]]) {
+        expect(world.regions[origin].neighbors, route.id).not.toContain(destination);
+        expect(world.regions[origin].crossings ?? {}, route.id).not.toHaveProperty(destination);
+      }
+    }
+  });
+
   it('辺の map_feature は、地図に描いた河川・山地の名前か、明示の null', () => {
     const rivers = NATIONAL_GEO.rivers.map((r) => r.name);
     const mountains = NATIONAL_GEO.mountains.map((m) => m.name);
