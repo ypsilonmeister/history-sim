@@ -20,8 +20,35 @@ export const regionLabel = (id: string | null | undefined) => (id ? REGIONS[id] 
 /** 人物名と仮勢力を引ける状態（標本の要約でもよい）。 */
 type Named = {
   persons: Record<string, { name?: string }>;
-  factions?: Record<string, { name?: string; stub?: unknown }>;
+  factions?: Record<string, { name?: string; stub?: unknown; head?: string | null }>;
+  /** 名跡継承による表示名の切替に使う。無い状態（標本の要約など）は静的な名前に落とす。 */
+  lineage?: { memberships?: { person: string; house: string; from?: number | null; to?: number | null }[] };
+  current_month?: number | null;
 };
+
+/**
+ * 家 → 勢力の表示名。当主の所属のうち、その月に有効で `from` が最も新しいものの家がここにあれば、その名前を使う。
+ * 表示用のメタデータで、史実の主張ではない（STR-02、Issue #87、§11-33）。
+ */
+export const HOUSE_FACTION_NAMES: Record<string, string> = {
+  'nagao-fuchu-house': '越後長尾',
+  'uesugi-house': '上杉',
+};
+
+function houseDisplayName(id: string, state?: Named): string | null {
+  const month = state?.current_month;
+  const head = state?.factions?.[id]?.head;
+  const memberships = state?.lineage?.memberships;
+  if (month == null || !head || !memberships) return null;
+  let best: { house: string; from: number } | null = null;
+  for (const m of memberships) {
+    if (m.person !== head) continue;
+    const from = m.from ?? -Infinity;
+    if (from > month || (m.to != null && m.to < month)) continue;
+    if (!best || from > best.from) best = { house: m.house, from };
+  }
+  return best ? HOUSE_FACTION_NAMES[best.house] ?? null : null;
+}
 
 const INDEPENDENT = 'fac_ind_';
 export const isIndependent = (id: string | null | undefined): id is string => !!id?.startsWith(INDEPENDENT);
@@ -32,6 +59,8 @@ const isStubIn = (id: string | null | undefined, state?: Named): boolean =>
 /** 「（仮）」を含まない名前。独立勢力（fac_ind_<人物ID>）は「<人物名>方」で、内部 ID は画面に出さない。 */
 function bareLabel(id: string | null | undefined, state?: Named): string {
   if (!id) return 'なし';
+  const byHouse = houseDisplayName(id, state);
+  if (byHouse) return byHouse;
   if (isStubIn(id, state)) return state!.factions![id!].name ?? FACTION_NAMES[id!] ?? id!;
   if (!isIndependent(id)) return FACTION_NAMES[id] ?? id;
   const pid = id.slice(INDEPENDENT.length);
@@ -138,7 +167,9 @@ function operationLabel(prefix: string, id: string, state?: Named): string {
 const text = (v: string | string[] | null | undefined) => (typeof v === 'string' ? v : null);
 
 /** 1件の出来事の要約（命名を使わない生成名）。 */
-export function incidentTitle(incident: Incident, state: Named): string {
+export function incidentTitle(incident: Incident, named: Named): string {
+  // 出来事の月の勢力名で書く（最終状態を渡されても名跡継承の前後が合う）
+  const state: Named = { persons: named.persons, factions: named.factions, lineage: named.lineage, current_month: incident.month_index };
   const { kind, outcome } = incident;
   const region = regionLabel(incident.region_id);
   const role = (key: string) => text(incident.roles[key]);
