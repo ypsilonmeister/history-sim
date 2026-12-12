@@ -2,6 +2,7 @@
 export interface FactionMeta { name: string; short: string; main: string; accent: string }
 
 export const FACTIONS: Record<string, FactionMeta> = {
+  miyoshi: { name: '三好', short: '三', main: '#704a31', accent: '#fcdf9f' },
   oda: { name: '織田', short: '織', main: '#1d1e24', accent: '#d8b24c' },
   imagawa: { name: '今川', short: '今', main: '#9e242c', accent: '#f5efe2' },
   saito: { name: '斎藤', short: '斎', main: '#244c7c', accent: '#d0d8e4' },

@@ -276,6 +276,10 @@ export function IncidentMap(p: IncidentMapProps) {
                 ) : <Castle site={site} />}
               </g>
               {displaced && <Castle site={site} />}
+              {site.showCastleName && (
+                <text className="castle-name" x={site.label === 'left' ? -28 : 28} y="-12"
+                  textAnchor={site.label === 'left' ? 'end' : 'start'}>{site.name}</text>
+              )}
               {r.controller && <g transform="translate(14 0)"><Flag faction={r.controller} state={state} /></g>}
               {differs && was && ghostOpacity > 0 && (
                 <g transform="translate(-32 -2)" opacity={ghostOpacity} data-ghost={id}>
