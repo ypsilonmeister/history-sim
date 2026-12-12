@@ -155,8 +155,9 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
     if (!on) setSuccessions([]);
   }, []);
 
-  const state = useMemo(() => current.timeline.getStateAtMonth(viewMonth), [current, viewMonth]);
-  const baselineState = useMemo(() => baseline.timeline.getStateAtMonth(viewMonth), [baseline, viewMonth]);
+  // 勢力名の切替（名跡継承、§11-33）に表示月が要る。State は月を持たないので、表示用に足す（エンジンの State は変えない）
+  const state = useMemo(() => ({ ...current.timeline.getStateAtMonth(viewMonth), current_month: viewMonth }), [current, viewMonth]);
+  const baselineState = useMemo(() => ({ ...baseline.timeline.getStateAtMonth(viewMonth), current_month: viewMonth }), [baseline, viewMonth]);
   const diff = useMemo(() => diffChronicles(baseline, current), [baseline, current]);
   const marks = useMemo(() => (settings.interventions.length ? highlightIncidents(current.chronicle, diff) : new Map()),
     [current, diff, settings.interventions]);

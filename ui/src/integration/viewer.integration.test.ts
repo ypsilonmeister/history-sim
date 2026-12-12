@@ -132,7 +132,7 @@ describe('発生型ビューア', () => {
 describe('全国版の表示', () => {
   it('既定の世界は全国版で、武田・上杉・北条が仮勢力の表記を持つ', () => {
     expect(initialWorldId('')).toBe('national_1560');
-    expect(factionLabel('uesugi', NAT.world)).toBe('上杉（仮）');
+    expect(factionLabel('uesugi', NAT.world)).toBe('越後長尾（仮）');
     expect(factionLabel('hojo', NAT.world)).toBe('北条（仮）');
     expect(factionLabel('takeda', NAT.world)).toBe('武田');
   });

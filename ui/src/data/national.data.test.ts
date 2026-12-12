@@ -209,7 +209,21 @@ describe('上杉（越後）の本データ化（Issue #87）', () => {
       if (r.verdict === 'downgraded' || r.verdict === 'held') expect([null, 'tradition'], r.id).toContain(r.confidence);
     }
     const count = (v: string) => all.filter((r) => r.review === 'W-173' && r.verdict === v).length;
-    expect([count('adopted'), count('adopted_with_note'), count('downgraded'), count('held')]).toEqual([53, 53, 3, 29]);
+    // W-173 の判定は 53/53/3/29。W-230 と 2026-12-12 の裁定で柿崎景家の3件（E-P02・E-D37・E-R13）が保留から注記つき採用になった
+    expect(all.filter((r) => r.upgraded_by === 'W-230').map((r) => r.claim_id).sort()).toEqual(['E-D37', 'E-R13', 'U-P02']);
+    expect([count('adopted'), count('adopted_with_note'), count('downgraded'), count('held')]).toEqual([53, 56, 3, 26]);
+  });
+
+  it('W-230 と 2026-12-12 の裁定：柿崎景家は奉行で生年なし、本庄繁長は生年を置かず、安田長秀・山本寺定長は world に無い', () => {
+    expect(world.persons['uesugi-kakizaki-kageie']).toMatchObject({ faction: 'uesugi', role: 'retainer' });
+    expect(world.persons['uesugi-kakizaki-kageie']).not.toHaveProperty('birth_month');
+    expect(world.persons['honjo-shigenaga']).not.toHaveProperty('birth_month');
+    expect(world.persons['yasuda-nagahide']).toBeUndefined();
+    expect(world.persons['yamamotodera-sadanaga']).toBeUndefined();
+    const adopted = (cid: string) => all.find((r) => r.claim_id === cid && r.kind !== 'stats');
+    for (const cid of ['U-P02', 'E-D37', 'E-R13']) expect(adopted(cid).verdict, cid).toBe('adopted_with_note');
+    expect(adopted('E-P10').alternatives.map((a: any) => a.value)).toEqual([1540, 1539]);
+    expect(all.some((r) => r.source_ids?.includes('S09_irobe'))).toBe(false);
   });
 
   it('撤収予定は世界にもサイドカーにもなく、謙信の出生所属と名跡継承は分けてある', () => {
@@ -222,7 +236,7 @@ describe('上杉（越後）の本データ化（Issue #87）', () => {
       { person: 'uesugi-kenshin', house: 'uesugi-house', kind: 'adoption', from: 1561 * 12 + 4, to: null },
     ]);
     expect(world.factions.uesugi.house).toBe('nagao-fuchu-house');
-    expect(world.factions.uesugi).toMatchObject({ heirs: [], heir_status: 'unknown', name: '上杉' });
+    expect(world.factions.uesugi).toMatchObject({ heirs: [], heir_status: 'unknown', name: '越後長尾' });
   });
 });
 

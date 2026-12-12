@@ -44,7 +44,8 @@ describe('標本の世界', () => {
     const result = compareWorlds(nat, nat);
     const all = Object.values(result).flat().map((r) => `${r.label} ${r.left} ${r.right}`).join('\n');
     expect(all).not.toMatch(/uesugi|hojo/);
-    expect(all).toContain('上杉家（仮）');
+    // 標本の要約は系譜と月を持たないので静的な名前（越後長尾）に落ちる。1561-04 以降も切り替わらない（§11-33 で許容）
+    expect(all).toContain('越後長尾家（仮）');
     expect(worldIds()).toEqual(Object.keys(worlds()));
   });
 });

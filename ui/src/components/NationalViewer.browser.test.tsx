@@ -43,11 +43,11 @@ describe('全国版の表示', () => {
     await expect.element(button('設定')).toBeInTheDocument();
     const legend = host.querySelector('.legend')!.textContent!;
     expect(legend).toContain('武田');
-    expect(legend).toContain('上杉（仮）');
+    expect(legend).toContain('越後長尾（仮）');
     expect(legend).toContain('北条（仮）');
     expect(legend).not.toContain('武田（仮）');
     const map = host.querySelector('.iv-map')!.textContent!;
-    expect(map).toContain('越後（上杉（仮））');
+    expect(map).toContain('越後（越後長尾（仮））');
     expect(map).toContain('相模（北条（仮））');
     expect(map).toContain('甲斐（武田）');
     for (const id of ['kai', 'echigo', 'sagami']) expect(host.querySelector(`[data-region="${id}"]`), id).not.toBeNull();
@@ -186,7 +186,7 @@ describe('全国版の表示', () => {
   });
 });
 
-const FACTION_NAME: Record<string, string> = { takeda: '武田', uesugi: '上杉', hojo: '北条' };
+const FACTION_NAME: Record<string, string> = { takeda: '武田', uesugi: '越後長尾', hojo: '北条' };
 const SIZES = [[1366, 768], [1100, 700], [769, 600], [390, 844], [844, 390]] as const;
 
 describe('全国版（人物 37 名）の画面サイズ', () => {

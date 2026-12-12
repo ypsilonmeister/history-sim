@@ -119,7 +119,16 @@ describe('発生型ビューア', () => {
     const state = { ...def.world, campaigns: { c1: camp('uesugi', 'echigo', 'shinano_north', 'marching') } } as unknown as State;
     root.render(<IncidentMap state={state} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]} />);
     await expect.poll(() => arrowTitles().length).toBe(1);
-    expect(arrowTitles()[0]).toMatch(/上杉（仮）.*進軍中/);
+    expect(arrowTitles()[0]).toMatch(/越後長尾（仮）.*進軍中/);
     expect(arrowTitles()[0]).toContain('越後→北信濃');
+  });
+
+  it('名跡継承（1561-04）の前後で、上杉の勢力名の表示が切り替わる', async () => {
+    const def = NATIONAL_SHORT();
+    const at = (month: number) => ({ ...def.world, current_month: month, campaigns: { c1: camp('uesugi', 'echigo', 'shinano_north', 'marching') } } as unknown as State);
+    root.render(<IncidentMap state={at(1561 * 12 + 3)} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]} />);
+    await expect.poll(() => arrowTitles()[0]).toMatch(/^越後長尾（仮）/);
+    root.render(<IncidentMap state={at(1561 * 12 + 4)} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]} />);
+    await expect.poll(() => arrowTitles()[0]).toMatch(/^上杉（仮）/);
   });
 });
