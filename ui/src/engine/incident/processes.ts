@@ -51,6 +51,19 @@ export interface InvasionCandidate {
   score: number;
 }
 
+export type ResourceProbeEvent =
+  | { kind: 'recruitment'; rid: string; field: number; headroom: number; supplyLimit: number;
+      monthlyLimit: number; overCapacity: boolean }
+  | { kind: 'recruited'; rid: string; amount: number }
+  | { kind: 'disbanded'; rid: string; mobile: number; garrison: number }
+  | { kind: 'garrison_transfer'; rid: string; amount: number }
+  | { kind: 'reserve_release'; rid: string; populationFloor: number; floor: number; amount: number }
+  | { kind: 'launch_resources'; rid: string; target: string; schedule: string | undefined;
+      troops: number; supply: number; minTroops: number; minSupply: number }
+  | { kind: 'battle_resources'; rid: string; campaign: string; deployed: number; attackerLosses: number;
+      defenderLosses: number; atkPower: number; atkEff: number; defEff: number; attackerRisk: number;
+      marchCost: number; carried: number; reverseEdge: boolean; safeOrigin: boolean };
+
 export type EconomyProbeEvent =
   | { kind: 'recovery'; month: number; rid: string; before: number; after: number }
   | { kind: 'production'; month: number; rid: string; controller: string | null; amount: number;
@@ -88,6 +101,7 @@ export class Context {
   invasionProbe?: (event: ProbeEvent, state: State) => void;
   invasionScore?: (candidate: InvasionCandidate) => number;
   /** 計測用の任意フック。状態・年代記・乱数には触れない（Issue #98）。 */
+  resourceProbe?: (event: ResourceProbeEvent, state: State) => void;
   economyProbe?: (event: EconomyProbeEvent) => void;
   capacityProbe?: (event: CapacityProbeEvent) => void;
   invasionDecisionProbe?: (candidate: InvasionEvaluation) => void;
@@ -164,7 +178,8 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
  * read: regions, factions, campaigns
  * write: regions.{mobilizable_troops,garrison}
  */
-function disbandExcess(state: State, cfg: ConfigValues, fid: string, maintainable: number): void {
+function disbandExcess(ctx: Context, fid: string, maintainable: number): void {
+  const { state, config: cfg } = ctx;
   const held = Object.entries(state.regions)
     .filter(([, r]) => r.controller === fid && r.occupier === null)
     .map(([rid, r]) => ({ rid, r, troops: safeInt(r.mobilizable_troops + r.garrison) }));
@@ -183,6 +198,7 @@ function disbandExcess(state: State, cfg: ConfigValues, fid: string, maintainabl
     const mobile = Math.min(quota, s.r.mobilizable_troops);
     s.r.mobilizable_troops = safeInt(s.r.mobilizable_troops - mobile);
     s.r.garrison = safeInt(s.r.garrison - safeInt(quota - mobile));
+    ctx.resourceProbe?.({ kind: 'disbanded', rid: s.rid, mobile, garrison: quota - mobile }, state);
   }
 }
 
@@ -276,7 +292,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
     if (factionTotalTroops(state, fid) > f.maintainable_troops) {
       overCapacity.add(fid);
       f.exhaustion = Math.min(100, safeInt(f.exhaustion + cfg.OVER_CAPACITY_EXHAUSTION));
-      disbandExcess(state, cfg, fid, maintainable);
+      disbandExcess(ctx, fid, maintainable);
     }
   }
 
@@ -287,16 +303,21 @@ export function advanceEconomyAndSupply(ctx: Context): void {
     const ceiling = popCeiling(r);
     const field = away.get(rid) ?? 0;
     const headroom = safeInt(ceiling - safeInt(safeInt(r.mobilizable_troops + r.garrison) + field));
+    ctx.resourceProbe?.({ kind: 'recruitment', rid, field, headroom,
+      supplyLimit: r.supply_stock * cfg.TROOPS_PER_SUPPLY, monthlyLimit: cfg.MAX_MONTHLY_RECRUIT,
+      overCapacity: overCapacity.has(fid) }, state);
     if (!overCapacity.has(fid) && headroom > 0 && r.supply_stock > 0) {
       const recruited = Math.min(headroom, safeInt(r.supply_stock * cfg.TROOPS_PER_SUPPLY), cfg.MAX_MONTHLY_RECRUIT);
       r.supply_stock = safeInt(r.supply_stock - floorDiv(recruited + cfg.TROOPS_PER_SUPPLY - 1, cfg.TROOPS_PER_SUPPLY));
       r.mobilizable_troops = safeInt(r.mobilizable_troops + recruited);
+      ctx.resourceProbe?.({ kind: 'recruited', rid, amount: recruited }, state);
     }
     const shortfall = safeInt(floorDiv(ceiling, 2) - r.garrison);
     if (shortfall > 0 && r.mobilizable_troops > 0) {
       const transfer = Math.min(cfg.MAX_MONTHLY_GARRISON_REINFORCE, shortfall, r.mobilizable_troops);
       r.mobilizable_troops = safeInt(r.mobilizable_troops - transfer);
       r.garrison = safeInt(r.garrison + transfer);
+      ctx.resourceProbe?.({ kind: 'garrison_transfer', rid, amount: transfer }, state);
     }
   }
 
@@ -1420,6 +1441,8 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     }
     const troops = Math.min(safeInt(intent.troops_requested), origin.mobilizable_troops);
     const supply = Math.min(safeInt(intent.supply_requested), origin.supply_stock);
+    ctx.resourceProbe?.({ kind: 'launch_resources', rid: intent.origin_region, target: intent.target_region,
+      schedule: intent.scheduled, troops, supply, minTroops: cfg.MIN_INVASION_TROOPS, minSupply: cfg.MIN_LAUNCH_SUPPLY }, state);
     if (troops < cfg.MIN_INVASION_TROOPS || supply < cfg.MIN_LAUNCH_SUPPLY) {
       reject(intent, 'insufficient_resources');
       continue;
@@ -1742,6 +1765,13 @@ function resolveMarching(ctx: Context, cid: string): void {
 
     atkLosses = losses(atkInitial, atkEff, defEff);
     defLosses = losses(defTroops, defEff, atkEff);
+    if (ctx.resourceProbe) ctx.resourceProbe({
+      kind: 'battle_resources', rid, campaign: cid, deployed, attackerLosses: atkLosses, defenderLosses: defLosses,
+      atkPower, atkEff, defEff,
+      attackerRisk: commanderDeathRisk(state, cfg, rid, attacker, a, d, atkInitial, atkLosses, c.origin),
+      marchCost: need, carried: c.supply_carried, reverseEdge: target.neighbors.includes(c.origin),
+      safeOrigin: state.regions[c.origin].controller === attacker && state.regions[c.origin].occupier === null,
+    }, state);
 
     const originId = req(c, 'origin');
     const origin = req(state.regions, originId);
@@ -1863,13 +1893,15 @@ export function mobilizeReserves(ctx: Context): void {
     const r = regions[rid];
     const fid = r.controller;
     if (fid === null || r.occupier !== null) continue;
-    let floor = floorDiv(floorDiv(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation), 100000), 2);
+    const populationFloor = floorDiv(floorDiv(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation), 100000), 2);
+    let floor = populationFloor;
     for (const n of req(r, 'neighbors')) {
       const other = req(regions, n);
       if (other.controller === null || other.occupier !== null || !enemies(fid, other.controller)) continue;
       floor = Math.max(floor, floorDiv(other.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100));
     }
     const amount = Math.min(cfg.MAX_MONTHLY_GARRISON_REINFORCE, Math.max(0, safeInt(r.garrison - floor)));
+    ctx.resourceProbe?.({ kind: 'reserve_release', rid, populationFloor, floor, amount }, state);
     if (amount > 0) moves.push([r, amount]);
   }
   for (const [r, amount] of moves) {
