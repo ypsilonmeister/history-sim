@@ -1,5 +1,5 @@
 {
-"rule_version":"e4-0.16",
+"rule_version":"e4-0.17",
 "rng_salt":"e1-0.1",
 "rng_key_format":"{rng_salt}:{world_seed}:{purpose}:{scope_id}:{seq}",
 "rng_samples":[

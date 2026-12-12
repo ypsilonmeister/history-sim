@@ -2076,3 +2076,168 @@ describe('侵攻判断の守備情報（Issue #71）', () => {
   });
 });
 });
+
+function retainerPressureWorld(): State {
+  const world = abdicationWorld();
+  for (const [index, id] of ['r_a', 'r_b', 'r_c', 'r_d', 'r_e'].entries()) {
+    world.persons[id] = { ...person('a'), role: 'retainer' };
+    if (index < 2) world.persons[id].retainer_pressure_profile = {
+      faction: 'a', independent_authority: true, support: { head: 'head_a', successor: 'heir' },
+    };
+  }
+  return world;
+}
+
+describe('家臣団による生前継承（Issue #103）', () => {
+  it.each([[0, 0, START], [10, 7, START + 1], [20, 8, START + 2], [40, 9, START + 3]])(
+    '連続2か月の4対3で発動し、途中保存からも再現する（振幅%s、シード%s、開始月%s）',
+    (amplitude, worldSeed, start) => {
+      const world = retainerPressureWorld();
+      if (amplitude > 0) {
+        world.persons = Object.fromEntries(Object.entries(world.persons).reverse());
+        world.factions = Object.fromEntries(Object.entries(world.factions).reverse());
+      }
+      const engine = new IncidentEngine(world, { amplitude, worldSeed });
+      engine.stepMonth(start);
+      expect(engine.state.factions.a.retainer_pressure_progress).toEqual({
+        head: 'head_a', successor: 'heir', months: 1, last_month: start,
+      });
+      const saved = engine.toSnapshot();
+      const restored = IncidentEngine.fromSnapshot(saved);
+      for (const run of [engine, restored]) {
+        run.run(start + 1, start + 2);
+        expect(ofKind(run, 'abdication')).toHaveLength(1);
+        expect(ofKind(run, 'abdication')[0]).toMatchObject({
+          month_index: start + 1, roles: { faction: 'a', predecessor: 'head_a', successor: 'heir' },
+          outcome: { trigger: 'retainer_pressure', support_influence: 4, total_influence: 7, months: 2,
+            first_month: start, last_month: start + 1,
+            supporters: [{ person: 'r_a', influence: 2 }, { person: 'r_b', influence: 2 }] },
+        });
+        expect(run.state.factions.a).toMatchObject({
+          head: 'heir', de_facto_leader: 'head_a', head_changed_month: start + 1,
+          abdication_progress: null, retainer_pressure_progress: null,
+        });
+        expect(run.state.persons.head_a).toMatchObject({ alive: true, faction: 'a' });
+        expect(invasionDecisionMaker(run.state, 'a')).toBe('head_a');
+        expect(run.state.persons.r_a.retainer_pressure_profile).toMatchObject({
+          support: null, independent_authority: true,
+        });
+        expect(Object.keys(run.rngCounters).filter((key) => key.startsWith('retainer_pressure'))).toEqual([]);
+      }
+      expect(restored.toSnapshot()).toEqual(engine.toSnapshot());
+    },
+  );
+
+  it('ID と開始年を置き換えても事件と差分が一致する', () => {
+    const world = retainerPressureWorld();
+    const original = play(world, 2, []);
+    const anonymous = anonymizedWorld(world);
+    const shifted = timeShiftedWorld(anonymous.world);
+    const run = new IncidentEngine(shifted.world);
+    run.run(START + 1200, START + 1201);
+    expect(restoreMonths(restoreIds(ofKind(run, 'abdication'), anonymous.maps))).toEqual(ofKind(original, 'abdication'));
+  });
+
+  it.each(['tied', 'weak_unanimous', 'one_supporter', 'defeat', 'stub', 'other_authority'] as const)(
+    '支持の量・割合・当主の条件を検査する（%s）', (mode) => {
+      const world = retainerPressureWorld();
+      if (mode === 'tied') world.persons.extra = { ...person('a'), role: 'retainer' };
+      if (mode === 'weak_unanimous') {
+        for (const id of ['r_c', 'r_d', 'r_e']) delete world.persons[id];
+        for (const id of ['r_a', 'r_b']) world.persons[id].retainer_pressure_profile!.independent_authority = false;
+      }
+      if (mode === 'one_supporter') world.persons.r_a.retainer_pressure_profile!.support = null;
+      if (mode === 'defeat') {
+        for (const id of ['r_a', 'r_b']) world.persons[id].retainer_pressure_profile!.support = null;
+        world.relations = [{ between: ['a', 'b'], kind: 'war' }];
+        world.regions.r2.garrison = 2000;
+        world.campaigns.c1 = {
+          attacker: 'a', commander: 'r_c', origin: 'r1', target: 'r2', troops_active: 600, supply_carried: 999,
+          supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+        };
+        world.persons.r_c.active_campaign_id = 'c1';
+      }
+      if (mode === 'stub') world.factions.a.stub = { replace_with: 'unloaded', schedule: [] };
+      if (mode === 'other_authority') {
+        world.factions.a.de_facto_leader = 'r_c';
+        world.persons.r_c.role = 'de_facto_leader';
+      }
+      const engine = new IncidentEngine(world);
+      if (mode === 'defeat') {
+        engine.ctx.month_index = START;
+        processes.resolveCampaignsAndBattles(engine.ctx);
+        expect(ofKind(engine, 'battle')[0].outcome.battle_outcome).toBe('defender_victory');
+        expect(engine.state.persons.head_a.alive).toBe(true);
+      }
+      engine.run(START, START + 1);
+      expect(ofKind(engine, 'abdication')).toEqual([]);
+      expect(engine.state.factions.a.retainer_pressure_progress ?? null).toBeNull();
+    },
+  );
+
+  it.each(['supporter_dies', 'heir_dies', 'supporter_leaves', 'heir_leaves', 'head_commands'] as const)(
+    '決裁前の状態変化で連続加算を中断する（%s）', (mode) => {
+      const engine = new IncidentEngine(retainerPressureWorld());
+      engine.stepMonth(START);
+      const { ctx, state } = engine;
+      ctx.month_index = START + 1;
+      if (mode === 'head_commands') {
+        ctx.set(null, 'persons', 'head_a', 'active_campaign_id', 'campaign');
+      } else {
+        const target = mode.startsWith('heir') ? 'heir' : 'r_a';
+        if (mode.endsWith('dies')) processes.killPerson(ctx, target, null, 'intervention');
+        else ctx.set(null, 'persons', target, 'faction', 'b');
+      }
+      processes.resolveAbdications(ctx);
+      expect(ofKind(engine, 'abdication')).toEqual([]);
+      expect(state.factions.a.retainer_pressure_progress).toBeNull();
+      if (mode === 'head_commands') {
+        expect(state.persons.r_a.retainer_pressure_profile!.support).not.toBeNull();
+        ctx.set(null, 'persons', 'head_a', 'active_campaign_id', null);
+        ctx.month_index++;
+        processes.resolveAbdications(ctx);
+        expect(state.factions.a.retainer_pressure_progress?.months).toBe(1);
+      } else if (mode.startsWith('heir')) {
+        expect(state.persons.r_a.retainer_pressure_profile!.support).toBeNull();
+      } else {
+        expect(state.persons.r_a.retainer_pressure_profile).toBeNull();
+      }
+    },
+  );
+
+  it('同じ月に先例型も成立する場合は外圧で一度だけ交替する', () => {
+    const world = retainerPressureWorld();
+    const engine = new IncidentEngine(world);
+    engine.stepMonth(START);
+    const saved = engine.toSnapshot();
+    saved.state.factions.a.abdication_progress!.load = 9999;
+    const precedentOnly = structuredClone(saved);
+    for (const id of ['r_a', 'r_b']) delete precedentOnly.state.persons[id].retainer_pressure_profile;
+    delete precedentOnly.state.factions.a.retainer_pressure_progress;
+    const control = IncidentEngine.fromSnapshot(precedentOnly);
+    control.stepMonth(START + 1);
+    expect(ofKind(control, 'abdication')).toHaveLength(1);
+
+    const run = IncidentEngine.fromSnapshot(saved);
+    run.stepMonth(START + 1);
+    const records = ofKind(run, 'abdication');
+    expect(records).toHaveLength(1);
+    expect(records[0].outcome.trigger).toBe('retainer_pressure');
+    expect(records[0].state_diffs.filter((diff) => diff.path === 'factions.a.head_changed_month')).toHaveLength(1);
+    expect(run.state.factions.a).toMatchObject({ abdication_progress: null, retainer_pressure_progress: null });
+  });
+
+  it('入力と復元で不正なプロファイルや進捗を拒否する', () => {
+    const world = retainerPressureWorld();
+    const engine = new IncidentEngine(world);
+    engine.stepMonth(START);
+    const badMonth = engine.toSnapshot();
+    badMonth.state.factions.a.retainer_pressure_progress!.last_month--;
+    expect(() => IncidentEngine.fromSnapshot(badMonth)).toThrow(/retainer_pressure_progress/);
+    const lostSupport = engine.toSnapshot();
+    lostSupport.state.persons.r_b.retainer_pressure_profile!.support = null;
+    expect(() => IncidentEngine.fromSnapshot(lostSupport)).toThrow(/retainer_pressure_progress/);
+    world.persons.r_a.retainer_pressure_profile!.faction = 'b';
+    expect(() => new IncidentEngine(world)).toThrow(/retainer_pressure_profile/);
+  });
+});

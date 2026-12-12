@@ -1,6 +1,16 @@
 /** engine/incident の状態と記録の型。キー名は Python 版のスネークケースのまま。 */
 
+export interface RetainerPressurePair {
+  head: string;
+  successor: string;
+}
+
 export interface Person {
+  retainer_pressure_profile?: {
+    faction: string;
+    independent_authority: boolean;
+    support: RetainerPressurePair | null;
+  } | null;
   alive: boolean;
   faction: string | null;
   role: string;
@@ -45,6 +55,7 @@ export interface Faction {
   authority_transfer_incident_id?: string | null;
   leadership_head_changed_month?: number | null;
   leadership_head_change_incident_id?: string | null;
+  retainer_pressure_progress?: (RetainerPressurePair & { months: number; last_month: number }) | null;
   abdication_progress?: { head: string; successor: string; load: number; limit: number } | null;
   heir_status: string;
   treasury_supply: number;

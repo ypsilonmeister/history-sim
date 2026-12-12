@@ -6,16 +6,16 @@
 
 - 世界: national_1560 / 振幅: 0 / 介入: なし / 主シード: 0 / 集計シード: 0..19
 - 期間: 1560-05〜1573-12
-- RULE_VERSION: e4-0.16
-- registry_version: s0-patterns-0.2+sha256:c4573bfaa9f08e9d
+- RULE_VERSION: e4-0.17
+- registry_version: s0-patterns-0.2+sha256:102af3759e498573
 - 入力指紋（sha256 先頭12桁）:
-  - data/national/world_1560.json: 563467b3f295
+  - data/national/world_1560.json: d4a51db7cf40
   - data/national/reference.json: 77ca8626b2f0
-  - data/national/trace_targets.json: fe9d64233bb4
-  - data/national/patterns.json: b659ff910bea
+  - data/national/trace_targets.json: 9b257cd02095
+  - data/national/patterns.json: 4fe70e41463e
   - data/patterns/s0_patterns.json: 91f7b5e901a3
   - ui/src/data/worlds.ts: 1bafae2bb172
-  - ui/src/engine/**/*.ts（*.test.ts を除く）: 5a7b5d8c77d4
+  - ui/src/engine/**/*.ts（*.test.ts を除く）: be80a2c83044
 
 ## 期末の要約（シード0）
 
@@ -37,8 +37,6 @@
 | 南近江 (omi_south) | 六角 (rokkaku) | 六角 (rokkaku) |
 | 越前 (echizen) | 朝倉 (asakura) | 朝倉 (asakura) |
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) | 若狭武田 (wakasa-takeda) |
-| 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) | 三好 (miyoshi) |
-| 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) | 三好 (miyoshi) |
 
 | 勢力 | 期末当主 | 状態 |
 |---|---|---|
@@ -55,7 +53,6 @@
 | 朝倉 (asakura) | 朝倉義景 (asakura-yoshikage) | 存続 |
 | 六角 (rokkaku) | 六角義治 (rokkaku-yoshiharu) | 存続 |
 | 若狭武田 (wakasa-takeda) | 不在 | 存続（regency） |
-| 三好 (miyoshi) | 三好長慶 (miyoshi-nagayoshi) | 存続 |
 
 ## 支配の推移（シード0、区間）
 
@@ -75,8 +72,6 @@
 - 南近江 (omi_south): 1560-05〜1573-12 六角 (rokkaku)
 - 越前 (echizen): 1560-05〜1573-12 朝倉 (asakura)
 - 若狭 (wakasa): 1560-05〜1573-12 若狭武田 (wakasa-takeda)
-- 芥川周辺 (settsu_akutagawa): 1560-05〜1573-12 三好 (miyoshi)
-- 信貴山周辺 (yamato_shigisan): 1560-05〜1573-12 三好 (miyoshi)
 
 ## 当主の推移（シード0、区間）
 
@@ -93,7 +88,6 @@
 - 朝倉 (asakura): 1560-05〜1573-12 朝倉義景 (asakura-yoshikage)
 - 六角 (rokkaku): 1560-05〜1573-12 六角義治 (rokkaku-yoshiharu)
 - 若狭武田 (wakasa-takeda): 1560-05〜1561-03 武田義統 (wakasa-takeda-yoshimune) → 1561-04〜1573-12 不在
-- 三好 (miyoshi): 1560-05〜1573-12 三好長慶 (miyoshi-nagayoshi)
 
 ## トレース目標（シード0）
 
@@ -264,8 +258,6 @@
 | 南近江 (omi_south) | 六角 (rokkaku) 20/20 |
 | 越前 (echizen) | 朝倉 (asakura) 20/20 |
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) 20/20 |
-| 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) 20/20 |
-| 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) 20/20 |
 
 | 目標 | 成立 |
 |---|---|
