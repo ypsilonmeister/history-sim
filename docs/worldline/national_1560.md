@@ -37,8 +37,8 @@
 | 南近江 (omi_south) | 六角 (rokkaku) | 六角 (rokkaku) |
 | 越前 (echizen) | 朝倉 (asakura) | 朝倉 (asakura) |
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) | 若狭武田 (wakasa-takeda) |
-| 芥川周辺 (settsu_akutagawa) | miyoshi | miyoshi |
-| 信貴山周辺 (yamato_shigisan) | miyoshi | miyoshi |
+| 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) | 三好 (miyoshi) |
+| 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) | 三好 (miyoshi) |
 
 | 勢力 | 期末当主 | 状態 |
 |---|---|---|
@@ -55,7 +55,7 @@
 | 朝倉 (asakura) | 朝倉義景 (asakura-yoshikage) | 存続 |
 | 六角 (rokkaku) | 六角義治 (rokkaku-yoshiharu) | 存続 |
 | 若狭武田 (wakasa-takeda) | 不在 | 存続（regency） |
-| miyoshi | 三好長慶 (miyoshi-nagayoshi) | 存続 |
+| 三好 (miyoshi) | 三好長慶 (miyoshi-nagayoshi) | 存続 |
 
 ## 支配の推移（シード0、区間）
 
@@ -75,8 +75,8 @@
 - 南近江 (omi_south): 1560-05〜1573-12 六角 (rokkaku)
 - 越前 (echizen): 1560-05〜1573-12 朝倉 (asakura)
 - 若狭 (wakasa): 1560-05〜1573-12 若狭武田 (wakasa-takeda)
-- 芥川周辺 (settsu_akutagawa): 1560-05〜1573-12 miyoshi
-- 信貴山周辺 (yamato_shigisan): 1560-05〜1573-12 miyoshi
+- 芥川周辺 (settsu_akutagawa): 1560-05〜1573-12 三好 (miyoshi)
+- 信貴山周辺 (yamato_shigisan): 1560-05〜1573-12 三好 (miyoshi)
 
 ## 当主の推移（シード0、区間）
 
@@ -93,7 +93,7 @@
 - 朝倉 (asakura): 1560-05〜1573-12 朝倉義景 (asakura-yoshikage)
 - 六角 (rokkaku): 1560-05〜1573-12 六角義治 (rokkaku-yoshiharu)
 - 若狭武田 (wakasa-takeda): 1560-05〜1561-03 武田義統 (wakasa-takeda-yoshimune) → 1561-04〜1573-12 不在
-- miyoshi: 1560-05〜1573-12 三好長慶 (miyoshi-nagayoshi)
+- 三好 (miyoshi): 1560-05〜1573-12 三好長慶 (miyoshi-nagayoshi)
 
 ## トレース目標（シード0）
 
@@ -264,8 +264,8 @@
 | 南近江 (omi_south) | 六角 (rokkaku) 20/20 |
 | 越前 (echizen) | 朝倉 (asakura) 20/20 |
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) 20/20 |
-| 芥川周辺 (settsu_akutagawa) | miyoshi 20/20 |
-| 信貴山周辺 (yamato_shigisan) | miyoshi 20/20 |
+| 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) 20/20 |
+| 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) 20/20 |
 
 | 目標 | 成立 |
 |---|---|
