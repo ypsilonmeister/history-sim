@@ -10,7 +10,7 @@ import patternBase from '@data/patterns/s0_patterns.json';
 import { monthIndex, type State } from '../engine/incident/index';
 import { buildRegistry, mergePatternData } from '../engine/naming/index';
 import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases } from '../engine/integration/gates';
-import { effectiveAuthority } from '../engine/incident/state';
+import { effectiveAuthority, invasionDecisionMaker } from '../engine/incident/state';
 import { getWorld } from '../data/worlds';
 import { historyDeviations } from '../engine/integration/digest';
 import { checkReferenceFacts, matchingAbdications, validateReference } from '../engine/integration/referenceFacts';
@@ -94,6 +94,31 @@ describe('全国版の通期実行', () => {
             .toBeLessThanOrEqual(Math.floor(faction.abdication_progress.limit * 3 / 4));
         }
       }
+    }
+  });
+
+  it('浅井の案Aと支持入力の欠測を確認し、全振幅で1560年中の外圧交替を照合する（Issue #103）', () => {
+    const initial = world as State;
+    expect(initial.factions.azai.head).toBe('azai-hisamasa');
+    expect(initial.factions.azai.heirs?.[0]).toBe('azai-nagamasa');
+    expect(Object.entries(initial.persons).filter(([, person]) => person.faction === 'azai').map(([id]) => id).sort())
+      .toEqual(['azai-hisamasa', 'azai-nagamasa']);
+    expect(initial.lineage?.unions?.filter((union) => [union.a, union.b].includes('azai-nagamasa')) ?? []).toEqual([]);
+    for (const [index, { amplitude, result }] of runs.entries()) {
+      const label = `amplitude ${amplitude}, seed ${SEEDS[index % SEEDS.length]}`;
+      expect(result.abortedOnInvariantViolation, label).toBeFalsy();
+      const transfers = result.chronicle.filter((i) => i.kind === 'abdication'
+        && i.roles.faction === 'azai' && i.outcome.trigger === 'retainer_pressure'
+        && i.month_index >= monthIndex(1560, 5) && i.month_index <= monthIndex(1560, 12));
+      const reproduced = transfers.filter((i) => {
+        const state = result.timeline.getStateAtMonth(i.month_index);
+        return i.roles.predecessor === 'azai-hisamasa' && i.roles.successor === 'azai-nagamasa'
+          && state.factions.azai.head === 'azai-nagamasa' && state.persons['azai-hisamasa'].alive
+          && state.persons['azai-hisamasa'].faction === 'azai'
+          && invasionDecisionMaker(state, 'azai') === 'azai-hisamasa';
+      });
+      expect(reproduced, label).toEqual([]);
+      expect(transfers, label).toEqual([]);
     }
   });
 

@@ -201,6 +201,7 @@ export class IncidentEngine {
     lineage.syncMinors(this.state, refMonth, this.config.ADULT_AGE);
     validateInvariants(this.state);
     processes.validateAbdicationProgress(this.state, refMonth);
+    processes.validateRetainerPressure(this.state, minorRefMonth);
     this.worldSeed = worldSeed;
     this.amplitude = amplitude;
     this.interventions = structuredClone(interventions ?? []);
@@ -246,11 +247,13 @@ export class IncidentEngine {
     validateInvariants(this.state);
 
     processes.resolveConflictsAndLaunch(ctx, intents);
+    processes.reconcileRetainerPressure(ctx);
     validateInvariants(this.state);
     processes.validateAbdicationProgress(this.state, idx);
 
     processes.resolveCampaignsAndBattles(ctx);
     processes.mobilizeReserves(ctx);
+    processes.reconcileRetainerPressure(ctx);
     validateInvariants(this.state);
     processes.validateAbdicationProgress(this.state, idx);
     this.currentMonth = idx;

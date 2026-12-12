@@ -15,7 +15,7 @@ import {
 } from './state.ts';
 import type {
   AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefenseObservation, DefectionIntent, Incident, InfiltrationIntent,
-  Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, Relation, RngTrace, ScheduledIntent, State,
+  Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, Relation, RetainerPressurePair, RngTrace, ScheduledIntent, State,
   StateDiff, VassalIndependenceIntent,
 } from './types.ts';
 
@@ -135,6 +135,14 @@ export class Context {
       this.state.defense_observations = this.state.defense_observations.filter((o) => o.target !== key);
     }
     if (diffs !== null) diffs.push({ path: `${section}.${key}.${field}`, before, after: value });
+    if (section === 'persons' && (field === 'faction' || (field === 'alive' && value === false))) {
+      this.set(diffs, 'persons', key, 'retainer_pressure_profile', null);
+      clearRetainerSupport(this, diffs, (pair) => pair.head === key || pair.successor === key);
+    }
+    if (section === 'factions' && field === 'head') {
+      this.set(diffs, 'factions', key, 'retainer_pressure_progress', null);
+      clearRetainerSupport(this, diffs, (pair, faction) => faction === key && pair.head !== value);
+    }
   }
 }
 
@@ -955,6 +963,7 @@ function isCurrentAbdicationPair(state: State, fid: string, month: number): bool
 }
 
 export function reconcileAbdication(ctx: Context, fid: string, diffs: StateDiff[] | null): void {
+  reconcileFactionRetainerPressure(ctx, fid, diffs);
   if (ctx.state.factions[fid].abdication_progress && !isCurrentAbdicationPair(ctx.state, fid, ctx.month_index)) {
     ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
   }
@@ -971,6 +980,95 @@ export function validateAbdicationProgress(state: State, month: number): void {
   }
 }
 
+function clearRetainerSupport(ctx: Context, diffs: StateDiff[] | null,
+  invalid: (pair: RetainerPressurePair, faction: string) => boolean): void {
+  for (const pid of sortedKeys(ctx.state.persons)) {
+    const profile = ctx.state.persons[pid].retainer_pressure_profile;
+    if (profile?.support && invalid(profile.support, profile.faction)) {
+      ctx.set(diffs, 'persons', pid, 'retainer_pressure_profile', { ...profile, support: null });
+    }
+  }
+}
+
+// basis=model, evidence_type=unverified, confidence=possible
+const RETAINER_PRESSURE_MONTHS = 2;
+const MIN_SUPPORTERS = 2;
+const MIN_SUPPORT_INFLUENCE = 4;
+
+function availableAbdicationHead(state: State, fid: string): string | null {
+  const head = abdicationHead(state, fid);
+  return head !== null && effectiveAuthority(state, fid) === null
+    && state.persons[head].active_campaign_id === null && !isActiveInfiltrationAgent(state, head) ? head : null;
+}
+
+function retainerPressure(state: State, fid: string, head: string, successor: string) {
+  const faction = state.factions[fid];
+  const supporters: { person: string; influence: number }[] = [];
+  let totalInfluence = 0;
+  let supportInfluence = 0;
+  for (const pid of sortedKeys(state.persons)) {
+    const person = state.persons[pid];
+    if (!person.alive || person.minor || person.faction !== fid || pid === head
+      || pid === faction.de_facto_leader || faction.heirs?.includes(pid)) continue;
+    const profile = person.retainer_pressure_profile;
+    const influence = profile?.independent_authority ? 2 : 1;
+    totalInfluence += influence;
+    if (profile?.support?.head !== head || profile.support.successor !== successor) continue;
+    supporters.push({ person: pid, influence });
+    supportInfluence += influence;
+  }
+  // 人数の下限は影響力のモデル値を変更しても維持する。
+  if (supporters.length < MIN_SUPPORTERS || supportInfluence < MIN_SUPPORT_INFLUENCE
+    || 2 * supportInfluence <= totalInfluence) return null;
+  return { supporters, support_influence: supportInfluence, total_influence: totalInfluence };
+}
+
+function currentRetainerPressure(state: State, fid: string, pair: RetainerPressurePair, month: number) {
+  return pair.head === availableAbdicationHead(state, fid)
+    && pair.successor === abdicationCandidates(state, fid, month)[0]
+    && retainerPressure(state, fid, pair.head, pair.successor) !== null;
+}
+
+function reconcileFactionRetainerPressure(ctx: Context, fid: string, diffs: StateDiff[] | null): void {
+  const { state, month_index: month } = ctx;
+  const progress = state.factions[fid].retainer_pressure_progress;
+  if (progress && !currentRetainerPressure(state, fid, progress, month)) {
+    ctx.set(diffs, 'factions', fid, 'retainer_pressure_progress', null);
+  }
+}
+
+export function reconcileRetainerPressure(ctx: Context): void {
+  for (const fid of sortedKeys(ctx.state.factions)) reconcileFactionRetainerPressure(ctx, fid, null);
+}
+
+export function validateRetainerPressure(state: State, processedMonth: number | null): void {
+  for (const [pid, person] of Object.entries(state.persons)) {
+    const profile = person.retainer_pressure_profile;
+    if (profile == null) continue;
+    const support = profile.support;
+    if (!person.alive || typeof profile.faction !== 'string' || profile.faction !== person.faction
+      || !Object.hasOwn(state.factions, profile.faction) || typeof profile.independent_authority !== 'boolean'
+      || !(support === null || (support && typeof support.head === 'string' && typeof support.successor === 'string'
+        && support.head !== support.successor && Object.hasOwn(state.persons, support.head)
+        && Object.hasOwn(state.persons, support.successor)
+        && state.factions[profile.faction].head === support.head
+        && [support.head, support.successor].every((id) =>
+          state.persons[id].alive && state.persons[id].faction === profile.faction)))) {
+      throw new InvariantViolationError(`persons.${pid}.retainer_pressure_profile is invalid`);
+    }
+  }
+  for (const [fid, faction] of Object.entries(state.factions)) {
+    const progress = faction.retainer_pressure_progress;
+    if (progress != null && !(processedMonth !== null && Number.isSafeInteger(progress.last_month)
+      && progress.last_month === processedMonth && Number.isSafeInteger(progress.months)
+      && typeof progress.head === 'string' && typeof progress.successor === 'string'
+      && progress.months >= 1 && progress.months < RETAINER_PRESSURE_MONTHS
+      && currentRetainerPressure(state, fid, progress, processedMonth))) {
+      throw new InvariantViolationError(`factions.${fid}.retainer_pressure_progress is invalid or stale`);
+    }
+  }
+}
+
 // basis=model, evidence_type=unverified, confidence=possible
 const ABDICATION_LIMIT = 10000;
 const ABDICATION_RATE = { priorSplit: [400, 500, 1000], other: [50, 50, 250] };
@@ -979,14 +1077,28 @@ export function resolveAbdications(ctx: Context): void {
   const { state, month_index: month } = ctx;
   for (const fid of sortedKeys(state.factions)) {
     const f = state.factions[fid];
-    reconcileAbdication(ctx, fid, null);
-    const head = abdicationHead(state, fid);
-    if (head === null || effectiveAuthority(state, fid) !== null) continue;
+    if (f.abdication_progress && !isCurrentAbdicationPair(state, fid, month)) {
+      ctx.set(null, 'factions', fid, 'abdication_progress', null);
+    }
+    const head = availableAbdicationHead(state, fid);
+    const [successor, candidates] = head === null ? [null, []] : abdicationCandidates(state, fid, month);
+    const pressure = head !== null && successor !== null ? retainerPressure(state, fid, head, successor) : null;
+    if (pressure && head !== null && successor !== null) {
+      const previous = f.retainer_pressure_progress;
+      const months = previous?.head === head && previous.successor === successor && previous.last_month === month - 1
+        ? previous.months + 1 : 1;
+      if (months >= RETAINER_PRESSURE_MONTHS) {
+        applyAbdication(ctx, fid, head, successor, {
+          trigger: 'retainer_pressure', candidates, ...pressure, months, first_month: month - months + 1, last_month: month,
+        }, [...new Set([f.head_change_incident_id, f.authority_transfer_incident_id])]);
+        continue;
+      }
+      ctx.set(null, 'factions', fid, 'retainer_pressure_progress', { head, successor, months, last_month: month });
+    } else {
+      ctx.set(null, 'factions', fid, 'retainer_pressure_progress', null);
+    }
+    if (head === null || successor === null) continue;
     const predecessor = state.persons[head];
-    if (predecessor.active_campaign_id !== null || isActiveInfiltrationAgent(state, head)) continue;
-    const [successor, candidates] = abdicationCandidates(state, fid, month);
-    if (successor === null) continue;
-
     const ageMonths = predecessor.birth_month == null ? 0 : month - predecessor.birth_month;
     const band = ageMonths < 480 ? 0 : ageMonths < 720 ? 1 : 2;
     const priorSplit = f.house != null && state.lineage?.houses?.[f.house]?.prior_split_authority;
@@ -1004,17 +1116,20 @@ export function resolveAbdications(ctx: Context): void {
       continue;
     }
 
-    const record = ctx.emit('abdication', {
-      roles: { faction: fid, predecessor: head, successor }, outcome: { candidates, load, limit },
-    });
-    const diffs = record.state_diffs;
-    ctx.set(diffs, 'factions', fid, 'head', successor);
-    ctx.set(diffs, 'persons', successor, 'role', 'head');
-    ctx.set(diffs, 'persons', head, 'role', 'de_facto_leader');
-    ctx.set(diffs, 'factions', fid, 'de_facto_leader', head);
-    ctx.set(diffs, 'factions', fid, 'heirs', f.heirs!.filter((pid) => pid !== successor));
-    markHeadChange(ctx, diffs, fid, record.incident_id, false);
+    applyAbdication(ctx, fid, head, successor, { candidates, load, limit });
   }
+}
+
+function applyAbdication(ctx: Context, fid: string, head: string, successor: string,
+  outcome: Record<string, unknown>, causalLinks?: EmitArgs['causalLinks']): void {
+  const record = ctx.emit('abdication', { roles: { faction: fid, predecessor: head, successor }, outcome, causalLinks });
+  const diffs = record.state_diffs;
+  ctx.set(diffs, 'factions', fid, 'head', successor);
+  ctx.set(diffs, 'persons', successor, 'role', 'head');
+  ctx.set(diffs, 'persons', head, 'role', 'de_facto_leader');
+  ctx.set(diffs, 'factions', fid, 'de_facto_leader', head);
+  ctx.set(diffs, 'factions', fid, 'heirs', ctx.state.factions[fid].heirs!.filter((pid) => pid !== successor));
+  markHeadChange(ctx, diffs, fid, record.incident_id, false);
 }
 
 interface Target {
@@ -1456,6 +1571,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       last_incident_id: record.incident_id,
     };
     ctx.set(diffs, 'persons', commanderId, 'active_campaign_id', cid);
+    reconcileFactionRetainerPressure(ctx, fid, diffs);
     if (!approved.has(intent.target_region)) approved.set(intent.target_region, []);
     approved.get(intent.target_region)!.push(cid);
   }
