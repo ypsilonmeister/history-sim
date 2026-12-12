@@ -143,6 +143,11 @@ export class IncidentConfig {
       DEFENDER_LEVY_RETURN_PERCENT: 0,
       RESERVE_THREAT_FLOOR_PERCENT: 100,
       DISBAND_GARRISON_SURPLUS_FIRST: 0,
+      // 戦争コア Step 2（§11-35）。既定は従来の挙動
+      REAR_THREAT_PERCENT: 0,
+      HOSTILE_PRETEXT_PENALTY: 0,
+      ORDERLY_RETREAT_PERCENT: 100,
+      RESERVE_THREAT_SHARED: 0,
       WAR_GRIEVANCE_EVENT_POINTS: 0,
       WAR_GRIEVANCE_CAP: 12,
     };
@@ -158,6 +163,18 @@ export class IncidentConfig {
     for (const key of ['DEFENDER_LEVY_RETURN_PERCENT', 'RESERVE_THREAT_FLOOR_PERCENT'] as const) {
       const v = this[key];
       if (!Number.isInteger(v) || v < 0 || v > 100) throw new IncidentValueError(`${key} must be an integer in 0..100`);
+    }
+    if (!Number.isInteger(this.REAR_THREAT_PERCENT) || this.REAR_THREAT_PERCENT < 0 || this.REAR_THREAT_PERCENT > 200) {
+      throw new IncidentValueError('REAR_THREAT_PERCENT must be an integer in 0..200');
+    }
+    if (!Number.isSafeInteger(this.HOSTILE_PRETEXT_PENALTY) || this.HOSTILE_PRETEXT_PENALTY < 0) {
+      throw new IncidentValueError('HOSTILE_PRETEXT_PENALTY must be a non-negative safe integer');
+    }
+    if (!Number.isInteger(this.ORDERLY_RETREAT_PERCENT) || this.ORDERLY_RETREAT_PERCENT < 1 || this.ORDERLY_RETREAT_PERCENT > 100) {
+      throw new IncidentValueError('ORDERLY_RETREAT_PERCENT must be an integer in 1..100');
+    }
+    if (this.RESERVE_THREAT_SHARED !== 0 && this.RESERVE_THREAT_SHARED !== 1) {
+      throw new IncidentValueError('RESERVE_THREAT_SHARED must be 0 or 1');
     }
     if (this.DISBAND_GARRISON_SURPLUS_FIRST !== 0 && this.DISBAND_GARRISON_SURPLUS_FIRST !== 1) {
       throw new IncidentValueError('DISBAND_GARRISON_SURPLUS_FIRST must be 0 or 1');

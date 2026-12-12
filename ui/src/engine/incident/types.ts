@@ -401,6 +401,14 @@ export interface ConfigValues {
   RESERVE_THREAT_FLOOR_PERCENT: number;
   /** 0/1。1 なら帰農で、下限を超える守備隊を出撃可能兵より先に減らす（§11-34） */
   DISBAND_GARRISON_SURPLUS_FIRST: number;
+  /** 背後の脅威の項の係数（0〜200、0 = 項は常に0。§11-35） */
+  REAR_THREAT_PERCENT: number;
+  /** hostile 相手への出兵に引く名分差の基準点（0以上、0 = 項は常に0。§11-35） */
+  HOSTILE_PRETEXT_PENALTY: number;
+  /** 敗軍の指揮官の戦死危険度を掌握の度合いで和らげる係数（1〜100、100 = 補正なし。§11-35） */
+  ORDERLY_RETREAT_PERCENT: number;
+  /** 0/1。1 なら脅威床で敵地域の投入兵を、接する自領の数で割る（§11-35） */
+  RESERVE_THREAT_SHARED: number;
   WAR_GRIEVANCE_EVENT_POINTS: number;
   WAR_GRIEVANCE_CAP: number;
   NO_SUPPLY_POWER_PERCENT: number;
