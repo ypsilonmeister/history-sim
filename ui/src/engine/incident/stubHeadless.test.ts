@@ -51,13 +51,16 @@ describe('人物のいない仮勢力', () => {
     });
   }
 
-  it('守りが薄ければ占領され、地域を全部失うと勢力の状態も整合したまま進む', () => {
+  it('守りが薄ければ地域を全部失う。勢力の status は active のまま残る（観測）', () => {
     const state = world();
     for (const id of ['s1', 's2']) Object.assign(state.regions[id], { garrison: 20, mobilizable_troops: 0, population: 1000, kokudaka: 0, supply_stock: 0 });
     const engine = new IncidentEngine(state, { amplitude: 0, worldSeed: 7 });
     for (let m = START; m < START + 96; m++) { engine.stepMonth(m); validateInvariants(engine.state); }
     const lost = ['s1', 's2'].filter((id) => engine.state.regions[id].controller !== 's' || engine.state.regions[id].occupier !== null);
-    expect(lost.length).toBeGreaterThan(0);
+    expect(lost).toStrictEqual(['s1', 's2']);
+    const kinds = new Set(engine.chronicle.map((i) => i.kind));
+    for (const kind of ['invasion_launched', 'battle', 'control_changed']) expect(kinds.has(kind)).toBe(true);
+    expect(engine.state.factions.s.status).toBe('active');
   });
 
   it('同じシードで2回進めると年代記が一致する', () => {
