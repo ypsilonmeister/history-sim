@@ -70,12 +70,24 @@ describe('防衛臨時招集の戦闘後返還（§11-34）', () => {
     expect(engine.state).toStrictEqual(base.state);
   });
 
-  it('同じ地域への2戦目の招集は、返還後の出撃可能兵から計算される', () => {
-    const first = battle(defended(), { DEFENDER_LEVY_RETURN_PERCENT: 100 });
-    const without = battle(defended());
-    expect(r2Of(first).mobilizable_troops).toBeGreaterThan(r2Of(without).mobilizable_troops);
-    // 返還があれば、2戦目で招集できる量（expectedLevy の元）が増える
-    expect(r2Of(first).mobilizable_troops).toBeGreaterThan(0);
+  it('同じ月の2戦目の招集は、返還後の出撃可能兵から計算される', () => {
+    const twoCampaigns = () => {
+      const state = defended();
+      state.persons.cmd2 = { ...state.persons.head_a, role: 'retainer', active_campaign_id: 'c2' };
+      state.campaigns.c2 = { ...state.campaigns.c1, commander: 'cmd2' };
+      return state;
+    };
+    const secondDeployed = (percent: number) => {
+      const probe: ResourceProbeEvent[] = [];
+      battle(twoCampaigns(), { DEFENDER_LEVY_RETURN_PERCENT: percent }, probe);
+      const rows = probe.filter((e) => e.kind === 'battle_resources');
+      expect(rows.map((e) => e.kind === 'battle_resources' && e.campaign)).toStrictEqual(['c1', 'c2']);
+      return rows.map((e) => (e.kind === 'battle_resources' ? e.deployed : -1));
+    };
+    const [firstBase, secondBase] = secondDeployed(0);
+    const [firstReturn, secondReturn] = secondDeployed(100);
+    expect(firstReturn).toBe(firstBase); // 1戦目は返還の影響を受けない
+    expect(secondReturn).toBeGreaterThan(secondBase);
   });
 
   it('プローブの有無で状態が変わらない（返還が実際に起きるケース）', () => {
