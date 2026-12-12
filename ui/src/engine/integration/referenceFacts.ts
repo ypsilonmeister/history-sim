@@ -84,10 +84,9 @@ export function matchingAbdications(chronicle: Incident[], params: ReferenceFact
   });
 }
 
-/** {事実ID: 成否}。後の事実は ref で指した事実を満たすインシデントから因果で辿る。 */
-export function checkReferenceFacts(chronicle: Incident[], reference: Reference, getStateAtMonth?: MonthState): Record<string, boolean> {
+/** {事実ID: 根拠となる事件}。後の事実は ref で指した事実を満たすインシデントから因果で辿る。 */
+export function matchReferenceFacts(chronicle: Incident[], reference: Reference, getStateAtMonth?: MonthState): Record<string, Incident[]> {
   const found: Record<string, Incident[]> = {};
-  const result: Record<string, boolean> = {};
   for (const fact of reference.reference_facts) {
     const { check_type: kind, params } = fact;
     const base = (fact.ref && found[fact.ref]) || [];
@@ -111,9 +110,13 @@ export function checkReferenceFacts(chronicle: Incident[], reference: Reference,
       hits = matchingAbdications(chronicle, params, getStateAtMonth);
     } else throw new Error(`unknown reference fact check_type: ${kind}`);
     found[fact.id] = hits;
-    result[fact.id] = hits.length > 0;
   }
-  return result;
+  return found;
+}
+
+export function checkReferenceFacts(chronicle: Incident[], reference: Reference, getStateAtMonth?: MonthState): Record<string, boolean> {
+  return Object.fromEntries(Object.entries(matchReferenceFacts(chronicle, reference, getStateAtMonth))
+    .map(([id, hits]) => [id, hits.length > 0]));
 }
 
 export function holds(state: SeriesState, kind: string, params: Record<string, any>): boolean {

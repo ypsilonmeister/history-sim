@@ -4,42 +4,15 @@ import { incidentTitle, diffLabel } from '../integration/text';
 import { anonymizedWorld, restoreIds, restoreMonths, timeShiftedWorld } from '../integration/transforms';
 import { closeCampaign } from './forces';
 import {
-  IncidentConfig, IncidentEngine, validateInvariants, type InvasionIntent, type Intervention, type RebellionIntent, type Region, type State,
+  IncidentConfig, IncidentEngine, validateInvariants, type InvasionIntent, type Intervention, type RebellionIntent, type State,
 } from './index';
 import * as processes from './processes';
 import * as repertoire from './repertoire';
 import { advanceLoyalty } from './loyalty';
 import { freeCommanders, invasionDecisionMaker, latestLeadershipChange } from './state';
 
-const region = (controller: string, neighbors: string[], extra: Partial<Region> = {}): Region => ({
-  controller, occupier: null, occupying_campaign_id: null, occupation_months: 0, neighbors, terrain: 'plain',
-  population: 4000, kokudaka: 1000, devastation: 0, garrison: 200, mobilizable_troops: 0, supply_stock: 50, ...extra,
-});
-
-const faction = (head: string) => ({
-  exists: true, status: 'active', head, heir_status: 'none', treasury_supply: 100, maintainable_troops: 0, exhaustion: 0,
-});
-
-const person = (fid: string) => ({
-  alive: true, faction: fid, role: 'head', active_campaign_id: null,
-  stats: { ambition: 50, leadership: 50, valor: 50, intellect: 50, politics: 50, loyalty: 80 },
-});
-
-function twoSides(overrides: Record<string, Partial<Region>> = {}): State {
-  return {
-    period: { start: [1, 1], end: [3, 12] },
-    factions: { a: faction('head_a'), b: faction('head_b') },
-    persons: { head_a: person('a'), head_b: person('b') },
-    regions: {
-      r1: region('a', ['r2'], { garrison: 600, ...overrides.r1 }),
-      r2: region('b', ['r1'], overrides.r2),
-    },
-    relations: [{ between: ['a', 'b'], kind: 'war' }],
-    campaigns: {},
-  };
-}
-
-const START = 12; // 1年1月
+import { faction, person, region, START, twoSides } from '../../test-fixtures/twoSides.ts';
+import { recoveryWorld, resetRecoveryFront, FORAGE_REGRESSION } from '../../test-fixtures/warSociety.ts';
 
 describe('動員と復興', () => {
   const mobilize = (state: State) => {
@@ -1626,7 +1599,7 @@ describe('譲渡候補の月内失効', () => {
 
 describe('戦と村（Issue #98）', () => {
   const cfg = (o: Record<string, number> = {}) => new IncidentConfig(o);
-  const forageOn = { FORAGE_ENABLED: 1, FORAGE_LOSS_PERCENT: 30, FORAGE_DEVASTATION: 10 };
+  const forageOn = FORAGE_REGRESSION;
 
   /** 占領中の作戦 c1（a の r1 → b の r2）。 */
   function occupying(opts: { carried?: number; troops?: number; targetStock?: number; originStock?: number;
@@ -1872,18 +1845,6 @@ describe('戦と村（Issue #98）', () => {
   });
 
   describe('荒廃の回復（stepMonth 経由）', () => {
-    const stubOf = (schedule: object[]) => ({ replace_with: 'x', schedule });
-    const world = (devastation: number, schedule: object[], config: object = forageOn) => {
-      const state = twoSides({
-        r1: { garrison: 100, mobilizable_troops: 800, supply_stock: 200, population: 20000 },
-        r2: { population: 1000, garrison: 100, supply_stock: 50, devastation },
-      });
-      state.factions.a = { ...state.factions.a, stub: stubOf(schedule) } as never;
-      state.factions.b = { ...state.factions.b, stub: stubOf([]) } as never;
-      return new IncidentEngine(state, { config: cfg(config as Record<string, number>) });
-    };
-    const invadeAt = (m: number) => ({ id: `i${m}`, month_index: m, action: 'invade', origin: 'r1', target: 'r2' });
-
     it('月初に占領中の作戦の対象は回復せず、対象外は月 1 減る', () => {
       const state = occupying();
       state.regions.r1.devastation = 5;
@@ -1901,7 +1862,7 @@ describe('戦と村（Issue #98）', () => {
     };
 
     it('荒廃 0 から占領を 1 回通す: 調達 1 回で 20、支配移転の翌々月から月 1 で戻り START+21 に 0', () => {
-      const e = world(0, [invadeAt(START)]);
+      const e = new IncidentEngine(recoveryWorld([START], 21), { config: cfg(forageOn) });
       e.stepMonth(START);
       expect(e.state.regions.r2.devastation).toBe(10);
       expect(e.state.regions.r2.occupier).toBe('a');
@@ -1921,7 +1882,7 @@ describe('戦と村（Issue #98）', () => {
     });
 
     it('占領地の在庫が 0 なら調達 0 回で、ピークは 10', () => {
-      const e = world(0, [invadeAt(START)]);
+      const e = new IncidentEngine(recoveryWorld([START], 21), { config: cfg(forageOn) });
       e.stepMonth(START);
       e.state.regions.r2.supply_stock = 0;
       const dev = devAt(e, START + 1, START + 3);
@@ -1930,13 +1891,11 @@ describe('戦と村（Issue #98）', () => {
     });
 
     it('反復被害: 2 回目の占領で 36 に達し、START+7 から回復して START+42 に 0', () => {
-      const e = world(0, [invadeAt(START), invadeAt(START + 5)]);
+      const e = new IncidentEngine(recoveryWorld([START, START + 5], 42), { config: cfg(forageOn) });
       const first = devAt(e, START, START + 4);
       expect(first.at(-1)).toBe(17);
       // 持ち主 b・守備 100・在庫 50・出撃可能兵 0 へ戻し、攻め手の本国も整える
-      Object.assign(e.state.regions.r2, { controller: 'b', occupier: null, occupying_campaign_id: null,
-        occupation_months: 0, garrison: 100, supply_stock: 50, mobilizable_troops: 0 });
-      Object.assign(e.state.regions.r1, { mobilizable_troops: 800, supply_stock: 200 });
+      resetRecoveryFront(e.state);
       const second = devAt(e, START + 5, START + 6);
       expect(second).toStrictEqual([26, 36]);
       const tail = devAt(e, START + 7, START + 42);
@@ -1946,7 +1905,7 @@ describe('戦と村（Issue #98）', () => {
     });
 
     it('同じ月に新しく攻められた地域は先に 1 回復し、その後に合戦の 10', () => {
-      const e = world(20, [invadeAt(START)]);
+      const e = new IncidentEngine(recoveryWorld([START], 21, 20), { config: cfg(forageOn) });
       const rec: any[] = [];
       e.ctx.economyProbe = (x) => { if (x.kind === 'recovery') rec.push(x); };
       e.stepMonth(START);
