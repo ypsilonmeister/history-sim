@@ -1,3 +1,4 @@
+import { CHUBU_GEO } from '../data/geography.national';
 import { useEffect, useState } from 'react';
 import { factionFullLabel, factionLabel, factionStatusLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
 import type { WorldDef, WorldSource } from '../data/worlds.ts';
@@ -55,8 +56,13 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
   const [selection, setSelection] = useState<Selection>(null);
   const [focus, setFocus] = useState(def.defaultFocus);
   const [sheet, setSheet] = useState(false);
-  const defaultView = fullView(def.geo);
-  const [view, setView] = useState<View>(defaultView);
+  const [mapSheet, setMapSheet] = useState<'national' | 'chubu'>('national');
+  const hasMapSheets = def.geo.overview === true;
+  const geo = hasMapSheets && mapSheet === 'chubu' ? CHUBU_GEO : def.geo;
+  const defaultView = fullView(geo);
+  const [views, setViews] = useState<Partial<Record<typeof mapSheet, View>>>({});
+  const view = views[mapSheet] ?? defaultView;
+  const setView = (next: View) => setViews((previous) => ({ ...previous, [mapSheet]: next }));
   const [layers, setLayers] = useState(ALL_LAYERS);
   const [ghostLevel, setGhostLevel] = useState<GhostLevel>('標準');
   const [diffOnly, setDiffOnly] = useState(false);
@@ -109,15 +115,15 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
         onSpecimens={() => setPanel({ kind: 'specimens' })} onCompare={() => setPanel({ kind: 'compare' })}
         onSettings={() => setPanel({ kind: 'settings' })} />
 
-      <main className="stage-area iv-map">
-        <IncidentMap state={state} geo={def.geo} monthEvents={monthEvents(run.chronicle)}
+      <main className="stage-area iv-map" data-overview={geo.overview || undefined}>
+        <IncidentMap key={mapSheet} state={state} geo={geo} monthEvents={monthEvents(run.chronicle)}
           changedRegions={settings.interventions.length ? sim.changed.regions : []}
           ghost={sim.baselineState} ghostEvents={monthEvents(baseline.chronicle)} ghostLevel={ghostLevel}
           diffOnly={diffOnly} layers={layers} view={view} onView={setView} selection={selection} onSelect={open}
           onRelation={(between) => open({ kind: 'faction', id: between[0] })} />
-        <MapOverlayControls view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
+        <MapOverlayControls mapSheet={hasMapSheets ? mapSheet : undefined} onMapSheet={setMapSheet} view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
           onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
-          note={def.geo.note} attribution={def.geo.attribution} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
+          note={geo.note} attribution={geo.attribution} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
         {sim.cutIn && <IncidentCutIn key={sim.cutIn.key} card={sim.cutIn} state={run.state} onDone={sim.dismissCutIn} />}
       </main>
 

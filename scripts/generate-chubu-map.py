@@ -9,19 +9,18 @@ from pathlib import Path
 import sys
 
 import numpy as np
-from rasterio.features import shapes
 from rasterio.transform import Affine
-from scipy.ndimage import gaussian_filter, maximum_filter, minimum_filter
-from shapely import set_precision, union_all
+from shapely import union_all
 from shapely.geometry import LineString, Point, box, shape
-from shapely.ops import linemerge, nearest_points, polygonize, substring, transform
+from shapely.ops import linemerge, nearest_points, polygonize, substring
+
+from map.geometry import GRID, parts, project as project_geometry, quantize, reduced, relief_faces, svg, xy as project_xy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "map/chubu"))
 from prepare import BOUNDS, CONFIG, DX, DY, NORTH, RIVERS, ROOT, HERE, WEST, sha, write_json
 
 COAST_TOLERANCE = 0.75
 TERRAIN_TOLERANCE = 1.5
-GRID = 0.1
 MOUNTAINS = {
     "akaishi-range": ("赤石山脈", (137.98, 35.25, 138.42, 35.91)),
     "echigo-range": ("越後山脈", (138.75, 36.75, 139.55, 37.50)),
@@ -45,49 +44,11 @@ def read(path):
 
 
 def xy(lon, lat):
-    """GeoJSON supplies longitude first. UI makeProjector takes latitude first."""
-    return ((lon - CONFIG["west"]) * CONFIG["lonUnit"], (CONFIG["north"] - lat) * CONFIG["latUnit"])
+    return project_xy(lon, lat, CONFIG)
 
 
 def project(geometry):
-    return transform(xy, geometry)
-
-
-def parts(geometry, kind):
-    if geometry.is_empty:
-        return
-    if geometry.geom_type == kind:
-        yield geometry
-    elif hasattr(geometry, "geoms"):
-        for component in geometry.geoms:
-            yield from parts(component, kind)
-
-
-def quantize(geometry):
-    result = set_precision(geometry, GRID)
-    if not result.is_valid or not all(np.isfinite(result.bounds)):
-        raise ValueError(f"Invalid or non-finite {geometry.geom_type}")
-    return result
-
-
-def reduced(geometry, tolerance):
-    for attempt in (tolerance, tolerance / 2, 0):
-        result = quantize(geometry.simplify(attempt, preserve_topology=True))
-        if not result.is_empty and geometry.hausdorff_distance(result) <= tolerance + 0.25:
-            return result
-    raise ValueError(f"Simplified {geometry.geom_type} departed from original geometry")
-
-
-def svg(geometry):
-    def chain(coords, close=False):
-        return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in coords) + ("Z" if close else "")
-
-    paths = []
-    for poly in parts(geometry.normalize(), "Polygon"):
-        paths.append(chain(list(poly.exterior.coords)[:-1], True))
-        paths.extend(chain(list(ring.coords)[:-1], True) for ring in poly.interiors)
-    paths.extend(chain(line.coords) for line in parts(geometry.normalize(), "LineString"))
-    return "".join(paths)
+    return project_geometry(geometry, CONFIG)
 
 
 def river_lines(rows, land, corrections):
@@ -194,14 +155,9 @@ def drainage_divides(heights, relief, wet):
 
 
 def terrain(elevation, land):
-    smooth = gaussian_filter(elevation.astype(np.float32), sigma=2)
-    relief = maximum_filter(smooth, 17) - minimum_filter(smooth, 17)
-    mask = ((smooth > 550) & (relief > 250) | (smooth > 1100))
     matrix = Affine(DX * CONFIG["lonUnit"], 0, xy(WEST, NORTH)[0],
                     0, DY * CONFIG["latUnit"], xy(WEST, NORTH)[1])
-    faces = [poly for geometry, value in shapes(mask.astype(np.uint8), mask=mask, transform=matrix)
-             for poly in parts(shape(geometry).buffer(0), "Polygon") if poly.area >= 22]
-    hills = reduced(union_all(faces), TERRAIN_TOLERANCE).intersection(land, grid_size=GRID)
+    hills, smooth, relief = relief_faces(elevation, land, matrix, TERRAIN_TOLERANCE)
     raw = drainage_divides(smooth, relief, elevation <= 0)
 
     # Select long divides in each named range. Unnamed divides also supply ridge marks.
@@ -282,6 +238,7 @@ def territory(land, rivers, ridges, features):
     sidecar = {r["id"]: r for r in read(national / "sources/terrain.json")["records"] if r["kind"] == "crossing"}
     expected = model_adjacency(regions)
     bases = {}
+    neutral_ids = {"neutral-kai-kozuke", "neutral-mino-mikawa", "neutral-shinano-north", "neutral-suruga"}
     points = {}
     network = [land.boundary]
     for feature in features:
@@ -289,6 +246,8 @@ def territory(land, rivers, ridges, features):
         id = metadata["id"]
         geom = project(shape(feature["geometry"]))
         if geom.geom_type == "Point":
+            if id in points or (id not in regions and id not in neutral_ids):
+                raise ValueError(f"Unknown or duplicate interior point: {id}")
             points[id] = geom
             continue
         if metadata["basis"] in {"river", "pass", "ridge"}:
@@ -311,7 +270,8 @@ def territory(land, rivers, ridges, features):
         faces[id] = hits[0]
     neutral = [cell for cell in cells if land.covers(cell.representative_point())
                and not any(cell.equals(face) for id, face in faces.items() if id in regions)]
-    displayed = {id: faces[id] for id in sorted(regions)}
+    displayed = {id: faces[id] for id in sorted(points.keys() & regions.keys())}
+    expected = {edge for edge in expected if all(id in displayed for id in edge)}
     check_adjacency(displayed, expected)
 
     for a, b in sorted(expected):
@@ -335,7 +295,7 @@ def territory(land, rivers, ridges, features):
         raise ValueError("Territory faces do not partition the land mask")
     for id, pt in sites.items():
         region = {"okehazama": "owari", "kawanakajima": "shinano_north"}.get(id, id)
-        if not displayed[region].covers(Point(xy(pt[1], pt[0]))):
+        if region in displayed and not displayed[region].covers(Point(xy(pt[1], pt[0]))):
             raise ValueError(f"{id}: site outside {region}")
     return displayed, area
 

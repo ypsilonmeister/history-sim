@@ -1,5 +1,5 @@
 import { useId, type KeyboardEvent } from 'react';
-import { MAP_H, MAP_W, OKEHAZAMA_GEO, type GeoSet, type Point, type Site } from '../data/geography';
+import { OKEHAZAMA_GEO, type GeoSet, type Point, type Site } from '../data/geography';
 import { FACTIONS } from '../data/metadata';
 import { factionAnchor } from '../adapter/incidentView.ts';
 import { IncidentConfig, type Incident, type State } from '../engine/incident/index.ts';
@@ -13,7 +13,7 @@ export const ALL_LAYERS: Layers = { territory: true, ghost: true, roads: true, c
 export const GHOST_LEVELS = { 濃い: 1, 標準: 0.75, 薄い: 0.4, オフ: 0 } as const;
 export type GhostLevel = keyof typeof GHOST_LEVELS;
 export interface View { cx: number; cy: number; k: number }
-export const fullView = (geo: GeoSet): View => ({ cx: MAP_W / 2, cy: (geo.viewportHeight ?? MAP_H) / 2, k: 1 });
+export const fullView = (geo: GeoSet): View => ({ cx: geo.width / 2, cy: geo.viewportHeight / 2, k: 1 });
 
 export type Selection =
   | { kind: 'region' | 'person' | 'faction'; id: string }
@@ -140,8 +140,8 @@ interface IncidentMapProps {
 export function IncidentMap(p: IncidentMapProps) {
   const { state, monthEvents, changedRegions, ghost = p.state, layers = ALL_LAYERS, geo = OKEHAZAMA_GEO, view = fullView(geo) } = p;
   const uid = useId().replace(/:/g, '');
-  const height = geo.viewportHeight ?? MAP_H;
-  const { svgRef, dragging, moved, handlers } = usePanZoom(view, height, p.onView);
+  const height = geo.viewportHeight;
+  const { svgRef, dragging, moved, handlers } = usePanZoom(view, geo.width, height, p.onView);
   const months = new IncidentConfig().CONSOLIDATION_MONTHS;
   const { cx, cy, k } = view;
   const ghostOpacity = layers.ghost ? GHOST_LEVELS[p.ghostLevel ?? '標準'] : 0;
@@ -149,7 +149,7 @@ export function IncidentMap(p: IncidentMapProps) {
   const button = (label: string, pick: () => void) =>
     ({ role: 'button', tabIndex: 0, 'aria-label': label, onClick: () => !moved() && pick(), onKeyDown: activate(pick) });
 
-  // この図に拠点が無い地域（全国の仮置きで足した地域。全国シートは未実装）が起点・目標の矢印は描かない
+  // 両端の拠点が表示中のシートにある作戦を描く。
   const arrows = campaignArrows(state, monthEvents).filter((a) => geo.sites[a.origin] && geo.sites[a.target]);
   const current = new Set(arrows.map(arrowKey));
   const ghostArrows = campaignArrows(ghost, p.ghostEvents ?? []).filter((a) => !current.has(arrowKey(a)) && geo.sites[a.origin] && geo.sites[a.target]);
@@ -186,7 +186,7 @@ export function IncidentMap(p: IncidentMapProps) {
   });
 
   return (
-    <svg ref={svgRef} className={dragging ? 'map dragging' : 'map'} viewBox={`0 0 ${MAP_W} ${height}`} role="group"
+    <svg ref={svgRef} className={dragging ? 'map dragging' : 'map'} viewBox={`0 0 ${geo.width} ${height}`} role="group"
       aria-label="勢力図と進行中の作戦" {...handlers}>
       <defs>
         <pattern id={`${uid}-ghost`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -200,7 +200,8 @@ export function IncidentMap(p: IncidentMapProps) {
         </marker>
         <clipPath id={`${uid}-land`}><path d={geo.land} clipRule="evenodd" /></clipPath>
       </defs>
-      <g className="camera" style={{ transform: `translate(${MAP_W / 2 - cx * k}px, ${height / 2 - cy * k}px) scale(${k})` }}>
+      <rect width={geo.width} height={height} className="sea" />
+      <g className="camera" style={{ transform: `translate(${geo.width / 2 - cx * k}px, ${height / 2 - cy * k}px) scale(${k})` }}>
         <MapTerrain clipId={`${uid}-land`} geo={geo} />
 
         {layers.territory && (
@@ -257,6 +258,7 @@ export function IncidentMap(p: IncidentMapProps) {
         {layers.castles && Object.entries(state.regions).map(([id, r]) => {
           const site = geo.sites[id];
           if (!site) return null;
+          const label = geo.overview && site.kind === 'area' ? site.name : regionLabel(id);
           const [x, y] = site.display;
           const [dx, dy] = site.marker ? [site.marker[0] - x, site.marker[1] - y] : [0, 0];
           const select = () => p.onSelect?.({ kind: 'region', id });
@@ -288,10 +290,10 @@ export function IncidentMap(p: IncidentMapProps) {
                   <Flag faction={was} state={ghost} ghost />
                 </g>
               )}
-              <g className="chip" transform="translate(0 26)">
+              {(!geo.overview || k > 1 || r.controller || p.selection?.id === id) && <g className="chip" transform="translate(0 26)">
                 <rect x="-62" y="-11" width="124" height="22" rx="3" />
-                <text textAnchor="middle" y="4">{regionLabel(id)}（{factionLabel(r.controller, state)}）</text>
-              </g>
+                <text textAnchor="middle" y="4">{label}（{factionLabel(r.controller, state)}）</text>
+              </g>}
               {r.occupier && (
                 <g className="occupation">
                   <g transform="translate(-34 0)"><Flag faction={r.occupier} state={state} /></g>
@@ -305,7 +307,7 @@ export function IncidentMap(p: IncidentMapProps) {
               )}
               {p.onSelect && (
                 <rect className="hit" x="-24" y="-22" width="48" height="60"
-                  {...button(`${regionLabel(id)}の詳細`, select)} />
+                  {...button(`${label}の詳細`, select)} />
               )}
             </g>
           );

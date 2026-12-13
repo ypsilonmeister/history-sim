@@ -6,6 +6,8 @@ import {
 const ZOOMS = [['広域', 0.85], ['標準', 1], ['近接', 1.85]] as const;
 
 export function MapOverlayControls(p: {
+  mapSheet?: 'national' | 'chubu';
+  onMapSheet?: (sheet: 'national' | 'chubu') => void;
   view: View; defaultView: View; onView: (v: View) => void; layers: Layers; onLayers: (l: Layers) => void;
   diffOnly: boolean; onDiffOnly: (v: boolean) => void; ghost: GhostLevel; onGhost: (g: GhostLevel) => void;
   /** ゴーストが指すもの（レイヤー名と凡例）。 */
@@ -20,6 +22,14 @@ export function MapOverlayControls(p: {
   return (
     <>
       <div className="map-controls">
+        {p.mapSheet && (
+          <div className="segmented" role="group" aria-label="地図シート">
+            {([['national', '全国'], ['chubu', '中部']] as const).map(([sheet, label]) => (
+              <button key={sheet} type="button" aria-pressed={p.mapSheet === sheet}
+                onClick={() => p.onMapSheet?.(sheet)}>{label}</button>
+            ))}
+          </div>
+        )}
         <div className="segmented" role="group" aria-label="ズーム段階">
           {ZOOMS.map(([name, k]) => (
             <button key={name} type="button" aria-pressed={p.view.k === k}

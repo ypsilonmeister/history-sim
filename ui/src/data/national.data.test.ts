@@ -15,7 +15,7 @@ import hojo from '@data/national/sources/hojo.json';
 import saito from '@data/national/sources/saito.json';
 import takeda from '@data/national/sources/takeda.json';
 import terrain from '@data/national/sources/terrain.json';
-import { NATIONAL_GEO } from './geography.national';
+import { CHUBU_GEO } from './geography.national';
 import uesugi from '@data/national/sources/uesugi.json';
 import { STUB_NEIGHBORS, STUB_REGIONS } from './stubs127.fixture';
 import targetData from '@data/national/trace_targets.json';
@@ -339,9 +339,9 @@ describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json�
     }
   });
 
-  it('辺の map_feature は、地図に描いた河川・山地の名前か、明示の null', () => {
-    const rivers = NATIONAL_GEO.rivers.map((r) => r.name);
-    const mountains = NATIONAL_GEO.mountains.map((m) => m.name);
+  it('辺の map_feature は、中部シートに描いた河川・山地の名前か、明示の null', () => {
+    const rivers = CHUBU_GEO.rivers.map((r) => r.name);
+    const mountains = CHUBU_GEO.mountains.map((m) => m.name);
     for (const r of records.filter((x) => x.kind === 'crossing')) {
       expect(r, r.id).toHaveProperty('map_feature');
       if (r.map_feature !== null) expect(r.value === 'river' ? rivers : mountains, r.id).toContain(r.map_feature);

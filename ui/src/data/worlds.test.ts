@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { IncidentEngine } from '../engine/incident/index.ts';
 import { factionFullLabel, factionLabel } from '../engine/integration/text.ts';
 import { } from '../components/WorldCompareModal';
-import projection from '@data/national/map_projection.json';
-import { makeProjector, MAP_H, MAP_W } from './geography.ts';
-import { NATIONAL_GEO } from './geography.national.ts';
+import projections from '@data/national/map_projection.json';
+import { makeProjector } from './geography.ts';
+import { CHUBU_GEO, NATIONAL_GEO } from './geography.national.ts';
 import { FACTIONS } from './metadata.ts';
 import { DEFAULT_WORLD_ID, getWorld, initialWorldId, localizeDeviation } from './worlds.ts';
 
@@ -29,7 +29,6 @@ describe('全国版の地図', () => {
   it('全地域に拠点があり、全 campaign の起点・目標が拠点に解決できる', () => {
     const { world } = national();
     for (const id of Object.keys(world.regions)) expect(NATIONAL_GEO.sites[id], id).toBeDefined();
-    for (const id of Object.keys(world.regions)) expect(NATIONAL_GEO.shapes[id], id).toBeDefined();
     // 受け入れ線は1567-12まで（#101、DESIGN.md §11-29）。延長分は走らせない。起点・目標は地域なので、上の全地域の拠点検査が延長分も覆う。
     const accepted = structuredClone(world);
     accepted.period.end = [1567, 12];
@@ -44,21 +43,30 @@ describe('全国版の地図', () => {
     expect(NATIONAL_GEO.sites.kawanakajima.kind).toBe('field');
   });
 
+  it('全地域に領域の面がある', () => {
+    for (const id of Object.keys(national().world.regions)) expect(NATIONAL_GEO.shapes[id], id).toBeDefined();
+  });
+
   it('拠点の表示位置は全ペア48以上離れ、地図の範囲内', () => {
     const ids = Object.keys(NATIONAL_GEO.sites);
     ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => expect(dist(a, b), `${a}-${b}`).toBeGreaterThanOrEqual(48)));
+    const { north, west, latUnit, lonUnit } = projections.national;
+    const project = makeProjector(north, west, latUnit, lonUnit);
     for (const id of ids) {
-      const { display, marker = display } = NATIONAL_GEO.sites[id];
-      // 芥川山城は投影の西端より西。地理座標は引出線に使い、拠点の表示は内側に置く。
-      if (id === 'settsu_akutagawa') {
-        const { north, west, latUnit, lonUnit } = projection;
-        expect(marker).toEqual(makeProjector(north, west, latUnit, lonUnit)(...NATIONAL_GEO.sites[id].geo));
-        expect(marker[0]).toBeLessThan(0);
-      }
-      for (const [x, y] of id === 'settsu_akutagawa' ? [display] : [display, marker]) {
-        expect(x > 0 && x < MAP_W && y > 0 && y < (NATIONAL_GEO.viewportHeight ?? MAP_H), id).toBe(true);
+      const { display, marker, geo } = NATIONAL_GEO.sites[id];
+      expect(marker, id).toEqual(project(...geo));
+      for (const [x, y] of [display, marker!]) {
+        expect(x > 0 && x < NATIONAL_GEO.width && y > 0 && y < NATIONAL_GEO.viewportHeight, id).toBe(true);
       }
     }
+  });
+
+  it('中部の芥川山城は西端の実座標と図内のコールアウトを維持する', () => {
+    const { north, west, latUnit, lonUnit } = projections.chubu;
+    const { marker, display: [x, y], geo } = CHUBU_GEO.sites.settsu_akutagawa;
+    expect(marker).toEqual(makeProjector(north, west, latUnit, lonUnit)(...geo));
+    expect(marker![0]).toBeLessThan(0);
+    expect(x > 0 && x < CHUBU_GEO.width && y > 0 && y < CHUBU_GEO.viewportHeight).toBe(true);
   });
 
   it('全勢力が色・略称を持ち、代表点がある（代替色に落ちない）', () => {

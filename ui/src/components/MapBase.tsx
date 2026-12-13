@@ -3,11 +3,11 @@
  * 1つにまとめず 地形 → 街道 → 地点 に分けている。
  */
 import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import { MAP_W, OKEHAZAMA_GEO, type GeoSet } from '../data/geography';
+import { OKEHAZAMA_GEO, type GeoSet } from '../data/geography';
 import type { View } from './StrategicMap';
 
 /** ドラッグで移動、ホイールで拡大。unit は viewBox 1 あたりの画面 px。 */
-export function usePanZoom(view: View, height: number, onView?: (v: View) => void) {
+export function usePanZoom(view: View, width: number, height: number, onView?: (v: View) => void) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [unit, setUnit] = useState(0.8);
   const drag = useRef<{ x: number; y: number; view: View; moved: boolean } | null>(null);
@@ -17,11 +17,11 @@ export function usePanZoom(view: View, height: number, onView?: (v: View) => voi
     const el = svgRef.current!;
     const observer = new ResizeObserver(() => {
       const r = el.getBoundingClientRect();
-      if (r.width && r.height) setUnit(Math.min(r.width / MAP_W, r.height / height));
+      if (r.width && r.height) setUnit(Math.min(r.width / width, r.height / height));
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [height]);
+  }, [width, height]);
 
   const endDrag = () => setDragging(false);
   const handlers = {
@@ -55,7 +55,6 @@ export function usePanZoom(view: View, height: number, onView?: (v: View) => voi
 export function MapTerrain({ clipId, geo = OKEHAZAMA_GEO }: { clipId: string; geo?: GeoSet }) {
   return (
     <g aria-hidden="true">
-      <rect x="-500" y="-400" width="2000" height="1520" className="sea" />
       <path d={geo.land} className="land" fillRule="evenodd" />
       <g clipPath={`url(#${clipId})`}>
         {geo.plains.map((m) => <ellipse key={m.name} className="plain" cx={m.at[0]} cy={m.at[1]} rx={m.rx} ry={m.ry} />)}
@@ -75,7 +74,7 @@ export function MapTerrain({ clipId, geo = OKEHAZAMA_GEO }: { clipId: string; ge
         ))}
       </g>
       <g className={geo.terrainPaths ? "terrain-rivers" : undefined} clipPath={geo.terrainPaths ? `url(#${clipId})` : undefined}>
-        {geo.rivers.map((r) => <path key={r.name} className="river" d={r.d}><title>{r.name}</title></path>)}
+        {geo.rivers.map((r) => <path key={r.id ?? r.name} className="river" d={r.d}><title>{r.name}</title></path>)}
       </g>
       {geo.provinces.map((v) => <text key={v.name} className="province" x={v.at[0]} y={v.at[1]}>{v.name}</text>)}
     </g>
@@ -93,7 +92,7 @@ export function MapPlaces({ geo = OKEHAZAMA_GEO }: { geo?: GeoSet }) {
     <g aria-hidden="true">
       {geo.places.map((s) => (
         <g key={s.id} transform={`translate(${s.display[0]} ${s.display[1]})`} className="place">
-          {s.marker && <line className="site-leader" x1={s.marker[0] - s.display[0]} y1={s.marker[1] - s.display[1]} x2="0" y2="0" />}
+          {s.marker && (s.marker[0] !== s.display[0] || s.marker[1] !== s.display[1]) && <line className="site-leader" x1={s.marker[0] - s.display[0]} y1={s.marker[1] - s.display[1]} x2="0" y2="0" />}
           <circle r="3" cx={s.marker && s.marker[0] - s.display[0]} cy={s.marker && s.marker[1] - s.display[1]} />
           <text x={s.label === 'left' ? -7 : 7} y={geo.lowLabels.includes(s.id) ? 14 : 4} textAnchor={s.label === 'left' ? 'end' : 'start'}>{s.name}</text>
         </g>

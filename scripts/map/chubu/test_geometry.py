@@ -1,10 +1,13 @@
 import runpy
+import sys
 import unittest
 from pathlib import Path
 
 from shapely.geometry import box
 
-generator = runpy.run_path(str(Path(__file__).resolve().parents[2] / "generate-chubu-map.py"))
+scripts = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(scripts))
+generator = runpy.run_path(str(scripts / "generate-chubu-map.py"))
 check_adjacency = generator["check_adjacency"]
 
 
