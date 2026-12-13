@@ -1386,31 +1386,14 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
 
     const record = ctx.emit('faction_extinct', { roles, causalLinks: links });
     extinctRecords.set(fid, record);
-    const diffs = record.state_diffs;
-    ctx.set(diffs, 'factions', fid, 'exists', false);
-    if (f.de_facto_leader != null) ctx.set(diffs, 'factions', fid, 'de_facto_leader', null);
-    ctx.set(diffs, 'factions', fid, 'status', 'extinct');
-    ctx.set(diffs, 'factions', fid, 'head', null);
-    ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
-    ctx.set(diffs, 'factions', fid, 'extinct_month', ctx.month_index);
-    ctx.set(diffs, 'factions', fid, 'extinct_incident_id', record.incident_id);
-    ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
-    ctx.set(diffs, 'factions', fid, 'favored_heir', null);
+    retireFaction(ctx, fid, record, causeId);
 
-    const abortCause = causeId || record.incident_id;
-    for (const [cid, c] of activeCampaigns(state)) {
-      if (c.attacker === fid) abortCampaign(ctx, cid, abortCause);
-    }
-    for (const rid of sortedKeys(state.regions)) {
-      if (state.regions[rid].occupier === fid) clearOccupation(ctx, diffs, rid);
-    }
   }
 
   // 4. 断絶の第 2 段: 吸収先決定、地域・物資・人物・relations の処分
   for (const fid of extinctFids) {
     const f = state.factions[fid];
     const record = extinctRecords.get(fid)!;
-    const diffs = record.state_diffs;
     const { candidates } = plans.get(fid)!;
     const transferCause = targets.get(fid)!.causeId || record.incident_id;
 
@@ -1422,78 +1405,108 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
       }
     }
 
-    const regionsOutcome: Record<string, { disposition: string; controller: string | null }> = {};
-    for (const rid of sortedKeys(state.regions)) {
-      const r = state.regions[rid];
-      if (r.controller !== fid) continue;
-      if (r.occupier !== null) {
-        const newOwner = r.occupier;
-        // 断絶処理の途中なので、浸透の整合は末尾でまとめて取る
-        transferControl(ctx, r.occupying_campaign_id!, transferCause, false);
-        regionsOutcome[rid] = { disposition: 'occupied', controller: newOwner };
-      } else if (absorbedBy !== null) {
-        ctx.set(diffs, 'regions', rid, 'controller', absorbedBy);
-        regionsOutcome[rid] = { disposition: 'absorbed', controller: absorbedBy };
-      } else {
-        disperse(diffs, 'regions', rid, 'garrison', r.garrison);
-        disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
-        ctx.set(diffs, 'regions', rid, 'controller', null);
-        ctx.set(diffs, 'regions', rid, 'garrison', 0);
-        ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
-        regionsOutcome[rid] = { disposition: 'fragmented', controller: null };
-      }
-    }
+    distributeFaction(ctx, fid, record, absorbedBy, transferCause, candidates);
+  }
+  repertoire.reconcileInfiltrations(ctx);
+}
 
-    if (absorbedBy !== null) {
-      const treasury = f.treasury_supply;
-      if (treasury > 0) {
-        ctx.set(diffs, 'factions', absorbedBy, 'treasury_supply',
-          safeInt(state.factions[absorbedBy].treasury_supply + treasury));
-        ctx.set(diffs, 'factions', fid, 'treasury_supply', 0);
-      }
-    }
+export function retireFaction(ctx: Context, fid: string, record: Incident, causeId: string | null): void {
+  const { state } = ctx;
+  const f = state.factions[fid];
+  const diffs = record.state_diffs;
+  ctx.set(diffs, 'factions', fid, 'exists', false);
+  if (f.de_facto_leader != null) ctx.set(diffs, 'factions', fid, 'de_facto_leader', null);
+  ctx.set(diffs, 'factions', fid, 'status', 'extinct');
+  ctx.set(diffs, 'factions', fid, 'head', null);
+  ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
+  ctx.set(diffs, 'factions', fid, 'extinct_month', ctx.month_index);
+  ctx.set(diffs, 'factions', fid, 'extinct_incident_id', record.incident_id);
+  ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
+  ctx.set(diffs, 'factions', fid, 'favored_heir', null);
 
-    for (const pid of sortedKeys(state.persons)) {
-      const p = state.persons[pid];
-      if (p.alive && p.faction === fid) {
-        ctx.set(diffs, 'persons', pid, 'faction', absorbedBy);
-        ctx.set(diffs, 'persons', pid, 'role', 'retainer');
-        ctx.set(diffs, 'persons', pid, 'active_campaign_id', null);
-      }
-    }
+  const abortCause = causeId || record.incident_id;
+  for (const [cid, c] of activeCampaigns(state)) {
+    if (c.attacker === fid) abortCampaign(ctx, cid, abortCause);
+  }
+  for (const rid of sortedKeys(state.regions)) {
+    if (state.regions[rid].occupier === fid) clearOccupation(ctx, diffs, rid);
+  }
+}
 
-    if (absorbedBy !== null) reconcileAbdication(ctx, absorbedBy, diffs);
-
-    const removed: Relation[] = [];
-    const kept: Relation[] = [];
-    for (const rel of req(state, 'relations')) {
-      if (req(rel, 'between').includes(fid)) removed.push({ ...rel, between: [...rel.between].sort(compareStr) });
-      else kept.push(rel);
-    }
-    if (removed.length) {
-      const key = (rel: Relation) => pyJson(rel, { compact: true, ensureAscii: false });
-      removed.sort((a, b) => compareStr(key(a), key(b)));
-      state.relations = kept;
-      for (const rel of removed) diffs.push({ path: 'relations', before: rel, after: null });
-    }
-
-    record.outcome = {
-      disposition: absorbedBy !== null ? 'absorbed' : 'fragmented',
-      absorbed_by: absorbedBy,
-      regions: regionsOutcome,
-      candidates,
-    };
-    for (const pid of sortedKeys(state.persons)) {
-      if (state.persons[pid].subverted_by === fid) ctx.set(diffs, 'persons', pid, 'subverted_by', null);
-    }
-    // 断絶した勢力の従属関係は、どちら側でも解く
-    ctx.set(diffs, 'factions', fid, 'overlord', null);
-    for (const other of sortedKeys(state.factions)) {
-      if (state.factions[other].overlord === fid) ctx.set(diffs, 'factions', other, 'overlord', null);
+export function distributeFaction(ctx: Context, fid: string, record: Incident, absorbedBy: string | null,
+  transferCause: string, candidates: unknown): void {
+  const { state } = ctx;
+  const f = state.factions[fid];
+  const diffs = record.state_diffs;
+  const regionsOutcome: Record<string, { disposition: string; controller: string | null }> = {};
+  for (const rid of sortedKeys(state.regions)) {
+    const r = state.regions[rid];
+    if (r.controller !== fid) continue;
+    if (r.occupier !== null) {
+      const newOwner = r.occupier;
+      // 断絶処理の途中なので、浸透の整合は末尾でまとめて取る
+      transferControl(ctx, r.occupying_campaign_id!, transferCause, false);
+      regionsOutcome[rid] = { disposition: 'occupied', controller: newOwner };
+    } else if (absorbedBy !== null) {
+      ctx.set(diffs, 'regions', rid, 'controller', absorbedBy);
+      regionsOutcome[rid] = { disposition: 'absorbed', controller: absorbedBy };
+    } else {
+      disperse(diffs, 'regions', rid, 'garrison', r.garrison);
+      disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
+      ctx.set(diffs, 'regions', rid, 'controller', null);
+      ctx.set(diffs, 'regions', rid, 'garrison', 0);
+      ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
+      regionsOutcome[rid] = { disposition: 'fragmented', controller: null };
     }
   }
 
-  repertoire.reconcileInfiltrations(ctx);
+  if (absorbedBy !== null) {
+    const treasury = f.treasury_supply;
+    if (treasury > 0) {
+      ctx.set(diffs, 'factions', absorbedBy, 'treasury_supply',
+        safeInt(state.factions[absorbedBy].treasury_supply + treasury));
+      ctx.set(diffs, 'factions', fid, 'treasury_supply', 0);
+    }
+  }
+
+  for (const pid of sortedKeys(state.persons)) {
+    const p = state.persons[pid];
+    if (p.alive && p.faction === fid) {
+      ctx.set(diffs, 'persons', pid, 'faction', absorbedBy);
+      ctx.set(diffs, 'persons', pid, 'role', 'retainer');
+      ctx.set(diffs, 'persons', pid, 'active_campaign_id', null);
+    }
+  }
+
+  if (absorbedBy !== null) reconcileAbdication(ctx, absorbedBy, diffs);
+
+  const removed: Relation[] = [];
+  const kept: Relation[] = [];
+  for (const rel of req(state, 'relations')) {
+    if (req(rel, 'between').includes(fid)) removed.push({ ...rel, between: [...rel.between].sort(compareStr) });
+    else kept.push(rel);
+  }
+  if (removed.length) {
+    const key = (rel: Relation) => pyJson(rel, { compact: true, ensureAscii: false });
+    removed.sort((a, b) => compareStr(key(a), key(b)));
+    state.relations = kept;
+    for (const rel of removed) diffs.push({ path: 'relations', before: rel, after: null });
+  }
+
+  record.outcome = {
+    disposition: absorbedBy !== null ? 'absorbed' : 'fragmented',
+    absorbed_by: absorbedBy,
+    regions: regionsOutcome,
+    candidates,
+  };
+  for (const pid of sortedKeys(state.persons)) {
+    if (state.persons[pid].subverted_by === fid) ctx.set(diffs, 'persons', pid, 'subverted_by', null);
+  }
+  // 断絶した勢力の従属関係は、どちら側でも解く
+  ctx.set(diffs, 'factions', fid, 'overlord', null);
+  for (const other of sortedKeys(state.factions)) {
+    if (state.factions[other].overlord === fid) ctx.set(diffs, 'factions', other, 'overlord', null);
+  }
 }
 
 /** 占領軍を守備隊にして支配を確定する。旧支配者の兵は離散し、現地の物資は残る。 */
