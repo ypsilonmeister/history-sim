@@ -98,6 +98,51 @@ describe('家督交替ダイアログ', () => {
     expect(dialog()).toBeNull();
   });
 
+  it('再生後に Esc だけで同月4件を順に確認すると再生が続く', async () => {
+    hook.transform = (raw) => {
+      const result = raw as IntegrationResult;
+      const chronicle = result.chronicle.flatMap((incident) => incident.kind === 'abdication'
+        ? Array.from({ length: 4 }, (_, i) => ({ ...incident, incident_id: `${incident.incident_id}-${i}` }))
+        : [incident]);
+      return { ...result, chronicle };
+    };
+    mount(abdicationWorld(2));
+    await play();
+    await poll(dialogText).toContain('4件中1件目');
+    const hostDialog = dialog()!;
+    for (let i = 1; i <= 4; i++) {
+      await poll(() => hostDialog.textContent).toContain(`4件中${i}件目`);
+      expect(hostDialog.open).toBe(true);
+      expect(hostDialog.matches(':modal')).toBe(true);
+      expect(document.activeElement).toBe(element('続ける'));
+      expect(date()).toBe(monthLabel(FIRST));
+      await userEvent.keyboard('{Escape}');
+    }
+    await poll(date).toBe(monthLabel(FIRST + 1));
+    expect(dialog()).toBeNull();
+  });
+
+  it('Esc の長押しでは送らず、取り消せない閉鎖要求の後も次のカードを表示する', async () => {
+    mount(abdicationWorld(2, ['azai', 'kitabatake']));
+    await play();
+    await poll(dialogText).toContain('2件中1件目');
+    const current = dialog()!;
+    const repeat = new KeyboardEvent('keydown', { key: 'Escape', repeat: true, bubbles: true, cancelable: true });
+    element('続ける').dispatchEvent(repeat);
+    expect(repeat.defaultPrevented).toBe(true);
+    await wait(30);
+    expect(dialogText()).toContain('2件中1件目');
+
+    // 取り消し不可の cancel に続いてブラウザが dialog を閉じるケースを再現する。
+    current.dispatchEvent(new Event('cancel', { cancelable: false }));
+    current.close();
+    await poll(dialogText).toContain('2件中2件目');
+    expect(current.matches(':modal')).toBe(true);
+    expect(document.activeElement).toBe(element('続ける'));
+    await proceed();
+    await poll(date).toBe(monthLabel(FIRST + 1));
+  });
+
   it.each(['続ける', 'Esc'])('同じ月の2件目も %s のあとに開き、すべて閉じると再生が進む', async (how) => {
     mount(abdicationWorld(2, ['azai', 'kitabatake']));
     await play();

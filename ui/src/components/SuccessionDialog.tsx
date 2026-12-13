@@ -51,7 +51,19 @@ export function SuccessionDialog({ card, state, count, onClose, onCloseMonth }: 
   return (
     <dialog ref={host} className="succession-host" aria-labelledby={titleId}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
-      onKeyDown={(e) => { if (e.key === 'Escape' && e.repeat) e.preventDefault(); }}>
+      onKeyDown={(e) => {
+        // Esc が続くと cancel が取り消せなくなるため、キー入力の段階で処理する。
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        if (!e.repeat) onClose();
+      }}
+      onClose={({ currentTarget }) => {
+        // 戻る操作などでブラウザが閉じても、未確認のカードがあれば表示を復元する。
+        if (currentTarget.isConnected && !currentTarget.open) {
+          currentTarget.showModal();
+          next.current?.focus({ preventScroll: true });
+        }
+      }}>
       <CutInFrame key={card.key} rank="S" className={`iv-succession${abdication ? ' abdication' : ''}`}>
         <small>
           {monthLabel(card.month)}の家督交替{count.total > 1 && ` ${count.total}件中${count.index}件目`}
