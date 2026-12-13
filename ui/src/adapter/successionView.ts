@@ -1,4 +1,4 @@
-/** 家督交替（生前譲渡・死去継承）のダイアログの表示モデルと文面を作る純関数（React に依存しない）。 */
+/** 家督交替（生前譲渡・死去継承）のカットインの表示モデルと文面を作る純関数（React に依存しない）。 */
 import type { WorldDef } from '../data/worlds.ts';
 import { isStub, type Incident, type State } from '../engine/incident/index.ts';
 import { acceptedMatches } from '../engine/integration/compare.ts';
@@ -251,4 +251,13 @@ export function divergenceLines(card: SuccessionCard, state: State): { title: st
       `出典の注記: ${d.sourceNote}`,
     ],
   };
+}
+
+export type SuccessionCutIn = {
+  type: 'succession'; key: string; month: number; card: SuccessionCard; index: number; total: number;
+};
+
+export function successionCutInsFor(run: Run, world: World, month: number): SuccessionCutIn[] {
+  return successionCardsFor(run, world, month).map((card, i, all) =>
+    ({ type: 'succession', key: card.key, month, card, index: i + 1, total: all.length }));
 }

@@ -5,7 +5,7 @@ import type { Reference, ReferenceFact, SeriesItem } from '../engine/integration
 import { REASON_LABELS } from '../engine/integration/text.ts';
 import type { PatternMatch } from '../engine/naming/index.ts';
 import {
-  authorityLines, contextLines, divergenceLines, eventLine, successionCardsFor, successionTitle,
+  authorityLines, contextLines, divergenceLines, eventLine, successionCardsFor, successionCutInsFor, successionTitle,
 } from './successionView.ts';
 
 // 月番号 18726 = 1560-06
@@ -286,4 +286,10 @@ describe('死去継承の文脈', () => {
       stateOf({ oda: faction('c', { de_facto_leader: 'a' }) }));
     expect(keep.restored).toBe(false);
   });
+});
+
+it('交替のカットインは年代記の順に事件のキーと月内の通し番号を持つ', () => {
+  const run = runOf([...aToB(), abdication('ab', 'b', 'c')], stateOf({ oda: faction('c') }));
+  const entries = successionCutInsFor(run, worldOf(referenceOf()), M);
+  expect(entries.map(({ key, index, total }) => [key, index, total])).toEqual([['s1', 1, 2], ['ab', 2, 2]]);
 });
