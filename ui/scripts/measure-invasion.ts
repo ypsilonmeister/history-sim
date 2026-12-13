@@ -6,6 +6,7 @@ import { IncidentConfig, IncidentEngine, RULE_VERSION, monthIndex, type Incident
 import type { Context, InvasionEvaluation, ResourceProbeEvent } from '../src/engine/incident/processes.ts';
 import { effectiveAuthority, heldByStubFront } from '../src/engine/incident/state.ts';
 import { invasionHistory, nonScheduled } from '../src/engine/integration/invasions.ts';
+import { observeStubFront } from '../src/engine/integration/stubFrontControl.ts';
 import { toIndex } from '../src/engine/integration/runner.ts';
 
 import { intList } from './cli-common.ts';
@@ -107,6 +108,7 @@ function outcome(engine: IncidentEngine) {
 function run(world: State, seed: number, amplitude: number, config: IncidentConfig, control: boolean,
   measure: boolean, region?: string) {
   const engine = new IncidentEngine(world, { worldSeed: seed, amplitude, config });
+  const finishStubFront = observeStubFront(engine);
   const regionIds = region === '*' ? Object.keys(world.regions) : region ? [region] : [];
   const observe = new Set(regionIds);
   const snapshots = regionIds.map(rid => ({ rid, initial: resources(engine.state, rid),
@@ -124,7 +126,8 @@ function run(world: State, seed: number, amplitude: number, config: IncidentConf
   let suruga: { month: number; controller: string | null } | null = null;
   let held: string[] = [];
   const stubFront: { month: number; targets: string[] }[] = [];
-  const unprobed = measure || region ? new IncidentEngine(world, { worldSeed: seed, amplitude, config }) : undefined;
+  const unprobed = measure || region || amplitude === 0
+    ? new IncidentEngine(world, { worldSeed: seed, amplitude, config }) : undefined;
   for (let month = toIndex(world.period.start); month <= (control ? acceptedEnd : fullEnd); month++) {
     if (month === kawanakajimaMonth) kenshinAliveAtKawanakajima = engine.state.persons['uesugi-kenshin']?.alive ?? null;
     engine.stepMonth(month);
@@ -170,7 +173,7 @@ function run(world: State, seed: number, amplitude: number, config: IncidentConf
     previous.set(key, { month: record.month_index, campaign: record.campaign_id! });
   }
   return {
-    seed, held, suruga, directedGaps,
+    seed, held, suruga, directedGaps, ...finishStubFront(),
     schedule: engine.chronicle.filter(i => i.roles.attacker === 'uesugi' && i.outcome.scheduled
       && (i.kind === 'invasion_launched' || i.kind === 'intent_rejected')),
     kenshinAliveAtKawanakajima,

@@ -260,7 +260,8 @@ export class IncidentEngine {
 
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
     const [intents, trace] = processes.evaluateDecisions(
-      structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore, ctx.invasionDecisionProbe);
+      structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore,
+      ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe);
     ctx.rng.counters = scratch.counters;
     this.decisionLog.push({ month_index: idx, factions: trace });
 
