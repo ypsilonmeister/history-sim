@@ -2,6 +2,14 @@ import projection from '../../../data/national/map_projection.json';
 
 const { north, west, latUnit, lonUnit, width: MAP_W, height: MAP_H } = projection.okehazama;
 
+export const EVENT_PLACES: Record<string, string> = {
+  'pat-1560-okehazama': 'okehazama',
+  'pat-1561-moribe': 'moribe',
+  'pat-1561-kawanakajima4': 'kawanakajima',
+};
+
+export const sitePoint = (geo: GeoSet, id: string): Point => geo.sites[id].marker ?? geo.sites[id].display;
+
 export type Point = [number, number];
 
 export const projectGeo = (lat: number, lon: number): Point =>
@@ -141,7 +149,6 @@ export const FACTION_ANCHOR: Record<string, Point> = {
 
 /** 地図範囲外の地点は北端に置く */
 export const GUJO_EDGE: Point = [projectGeo(35.52, 136.96)[0], 16];
-export const sitePoint = (id: string): Point => SITES[id].display;
 
 export interface GeoMountain { name: string; at: Point; rx: number; ry: number }
 

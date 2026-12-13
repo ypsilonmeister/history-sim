@@ -1,4 +1,7 @@
 /** 戦略画面シェルの表示: カットイン、パネル、再生の完走（L3）。短い fixture 世界で UI の振る舞いだけを見る。世界の結果は L4 node（viewer.integration.test.ts）。 */
+import '../styles/layout.css';
+import '../styles/animations.css';
+import '../styles/incident.css';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -42,6 +45,7 @@ const button = (name: string) => page.getByRole('button', { name, exact: true })
 const tab = (name: string) => page.getByRole('tab', { name, exact: true });
 const text = (selector?: string) => (selector ? host.querySelector(selector) : host)?.textContent ?? '';
 const card = () => host.querySelector('.iv-cutin');
+const transform = () => host.querySelector<SVGGElement>('.camera')?.style.transform;
 const date = () => text('.iv-date');
 
 async function intervene(person: string, stat: string, value: string) {
@@ -74,6 +78,40 @@ describe('戦略画面シェル', () => {
     await playToEnd();
   });
 
+  it.each(['自動終了', '飛ばす', 'スライダー'])('%s でドラッグ中の視点に戻る', async (close) => {
+    await button('近接').click();
+    const svg = host.querySelector('svg.map')!;
+    const drag = (type: string, x: number) => svg.dispatchEvent(new PointerEvent(type, { buttons: 1, clientX: x }));
+    const zoomed = transform();
+    drag('pointerdown', 30);
+    drag('pointermove', 60);
+    await expect.poll(transform).not.toBe(zoomed);
+    await expect.poll(transform).toBeTruthy();
+    const original = transform();
+    await button('次の月').click();
+    await expect.poll(() => card()?.hasAttribute('data-focused')).toBe(true);
+    expect(transform()).not.toBe(original);
+    drag('pointermove', 100);
+    if (close === '飛ばす') await button('飛ばす').click();
+    if (close === 'スライダー') await page.getByRole('slider', { name: '表示月' }).fill(String(FIRST - 1));
+    await expect.poll(transform, { timeout: 4500 }).toBe(original);
+    drag('pointermove', 130);
+    await new Promise(requestAnimationFrame);
+    expect(transform()).toBe(original);
+  });
+
+  it('モーション軽減時は移動と復帰を即時に行う', async () => {
+    await button('設定').click();
+    const duration = () => getComputedStyle(host.querySelector('.camera')!).transitionDuration;
+    expect(duration()).toBe('0.5s');
+    await page.getByLabelText('モーション軽減').click();
+    await button('閉じる').click();
+    await button('次の月').click();
+    expect(duration()).toBe('0s');
+    await button('飛ばす').click();
+    expect(duration()).toBe('0s');
+  });
+
   it('完全一致がカットインと年代記の両方に出る', async () => {
     const exact = cardsOf(runOf(), FIRST).find((c) => c.type === 'exact');
     // 前提: 最初の月に完全一致のカードがある（無ければ世界が変わったということ）
@@ -90,8 +128,13 @@ describe('戦略画面シェル', () => {
     const partial = cardsOf(runOf([WEAKEN]), FIRST).find((c) => c.type === 'partial') as Extract<CutInCard, { title: string }>;
     expect(partial, '最初の月に部分一致のカードがある').toBeDefined();
     expect(partial.diffs.length).toBeGreaterThan(0);
+    await expect.poll(transform).toBeTruthy();
+    const original = transform();
     await weakenNobunaga();
     await expect.poll(() => card()?.getAttribute('data-type')).toBe('partial');
+    expect(transform()).toBe(original);
+    expect(card()!.hasAttribute('data-focused')).toBe(false);
+    expect(getComputedStyle(card()!).alignItems).toBe('center');
     for (const where of [card()!.textContent, text('.iv-chronicle')]) {
       expect(where).toContain('部分一致');
       for (const diff of partial.diffs) expect(where).toContain(diff);
@@ -103,12 +146,15 @@ describe('戦略画面シェル', () => {
     let month = FIRST;
     while (month <= LAST && cardsOf(run, month)[0]?.type !== 'unnamed') month++;
     expect(month, 'fixture の期間に無名の大事件がある').toBeLessThanOrEqual(LAST);
+    await expect.poll(transform).toBeTruthy();
+    const original = transform();
     const slider = page.getByRole('slider', { name: '表示月' });
     await slider.fill(String(month));
     expect(card()).toBeNull();
     await slider.fill(String(month - 1));
     await button('次の月').click();
     await expect.poll(() => card()?.textContent).toContain('無名の大事件');
+    expect(transform()).toBe(original);
     expect(text('.iv-chronicle')).toContain('無名の大事件');
   });
 

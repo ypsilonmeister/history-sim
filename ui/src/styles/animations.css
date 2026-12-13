@@ -1,7 +1,7 @@
 /* 動きは data-motion='full'（OS 設定とアプリ内トグルの両方で軽減されていない）ときだけ有効にする。
    指定がない場合は最終状態をそのまま表示する。 */
 [data-motion='full'] {
-  & .camera { transition: transform 350ms ease; }
+  & .camera { transition: transform 500ms ease; }
   & .map.dragging .camera { transition: none; }
   & .flag .cloth { transform-box: fill-box; transform-origin: left center; animation: sway 3.2s ease-in-out infinite; }
   & .cutin-panel { animation: rise 300ms ease-out; }

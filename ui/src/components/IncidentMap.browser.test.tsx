@@ -10,7 +10,8 @@ import '../styles/incident.css';
 import type { Incident, State } from '../engine/incident/index.ts';
 import projections from '../../../data/national/map_projection.json';
 import coordinates from '../../../data/national/map_sites.json';
-import { NATIONAL_GEO } from '../data/geography.national.ts';
+import { OKEHAZAMA_GEO, sitePoint } from '../data/geography';
+import { CHUBU_GEO, NATIONAL_GEO } from '../data/geography.national.ts';
 import { INITIAL_STATE as WORLD } from '../test-fixtures/uiState.ts';
 import { fixtureSource, NATIONAL_SHORT, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
 import { IncidentMap } from './StrategicMap';
@@ -186,5 +187,86 @@ describe('地図シート', () => {
     root.render(<IncidentViewer worlds={fixtureSource(OKEHAZAMA_SHORT())} />);
     await expect.element(page.getByRole('group', { name: 'ズーム段階' })).toBeVisible();
     expect(page.getByRole('group', { name: '地図シート' }).query()).toBeNull();
+  });
+});
+
+describe('地図カメラ', () => {
+  for (const geo of [NATIONAL_GEO, CHUBU_GEO, OKEHAZAMA_GEO]) {
+    it.each([[1366, 768], [390, 844], [844, 390]])(geo.id + ' %i×%i で地点がカードの上に見える', async (width, height) => {
+      await page.viewport(width, height);
+      const def = geo === OKEHAZAMA_GEO ? OKEHAZAMA_SHORT() : NATIONAL_SHORT();
+      root.render(<IncidentViewer worlds={fixtureSource(def)} />);
+      if (geo === CHUBU_GEO) await page.getByRole('button', { name: '中部', exact: true }).click();
+      await page.getByRole('button', { name: '次の月' }).click();
+      await expect.poll(() => host.querySelector('.cutin[data-focused]')).toBeTruthy();
+      const camera = host.querySelector<SVGGElement>('.camera')!;
+      await Promise.all(camera.getAnimations().map((a) => a.finished));
+      const point = new DOMPoint(...sitePoint(geo, 'okehazama')).matrixTransform(camera.getScreenCTM()!);
+      const svg = camera.ownerSVGElement!.getBoundingClientRect();
+      expect(point.x).toBeCloseTo(svg.left + svg.width / 2, 0);
+      expect(point.y).toBeCloseTo(svg.top + svg.height * 0.28, 0);
+      expect(point.y).toBeLessThan(host.querySelector('.cutin-panel')!.getBoundingClientRect().top);
+    });
+  }
+
+  it('ピンチの中点・上下限、指を離した後のドラッグとクリック抑止', async () => {
+    await page.viewport(1366, 768);
+    root.render(<IncidentViewer worlds={fixtureSource(OKEHAZAMA_SHORT())} />);
+    await page.getByRole('tab', { name: '地域・城' }).click();
+    await expect.poll(() => host.querySelector('svg.map')).toBeTruthy();
+    const svg = host.querySelector<SVGSVGElement>('svg.map')!;
+    const camera = host.querySelector<SVGGElement>('.camera')!;
+    const matrix = () => new DOMMatrix(camera.style.transform);
+    const r = svg.getBoundingClientRect();
+    const unit = Math.min(r.width / OKEHAZAMA_GEO.width, r.height / OKEHAZAMA_GEO.viewportHeight);
+    const send = (type: string, id: number, x: number, primary = false) =>
+      svg.dispatchEvent(new PointerEvent(type, {
+        pointerId: id, buttons: 1, isPrimary: primary, clientX: r.left + r.width / 2 + x, clientY: 100,
+      }));
+    send('pointerdown', 1, 0, true);
+    send('pointerdown', 2, 50);
+    send('pointermove', 2, 100);
+    await expect.poll(() => matrix().a).toBe(2);
+    const center = OKEHAZAMA_GEO.width / 2;
+    const offset = () => (matrix().e + center * matrix().a - center) * unit;
+    expect(offset()).toBeCloseTo(0, 2);
+    send('pointermove', 2, 250);
+    await expect.poll(() => matrix().a).toBe(4);
+    expect(offset()).toBeCloseTo(25, 2);
+    send('pointermove', 2, 10);
+    await expect.poll(() => camera.style.transform).toContain('scale(0.85)');
+    send('pointerup', 2, 10);
+    const before = offset();
+    send('pointermove', 1, 20);
+    await expect.poll(offset).toBeCloseTo(before + 20, 2);
+    send('pointerup', 1, 20);
+    const control = page.getByRole('combobox', { name: '地域・城を選ぶ' });
+    const selected = (control.element() as HTMLSelectElement).value;
+    svg.querySelector('[aria-label="美濃の詳細"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await expect.element(control).toHaveValue(selected);
+    send('pointerdown', 3, 0, true);
+    send('pointerdown', 4, 50, true);
+    send('pointermove', 4, 80);
+    await expect.poll(offset).toBeCloseTo(before + 50, 2);
+    expect(camera.style.transform).toContain('scale(0.85)');
+  });
+
+  it('ホイールと Ctrl＋ホイールはカーソル下の地点を保つ', async () => {
+    await page.viewport(1366, 768);
+    root.render(<IncidentViewer worlds={fixtureSource(OKEHAZAMA_SHORT())} />);
+    await expect.poll(() => host.querySelector('svg.map')).toBeTruthy();
+    const svg = host.querySelector('svg.map')!;
+    const camera = host.querySelector<SVGGElement>('.camera')!;
+    const cursor = new DOMPoint(125, 162);
+    const point = () => cursor.matrixTransform(camera.getScreenCTM()!.inverse());
+    const anchor = point();
+    for (const ctrlKey of [false, true]) {
+      const wheel = new WheelEvent('wheel', { ctrlKey, deltaY: -20, cancelable: true, clientX: cursor.x, clientY: cursor.y });
+      svg.dispatchEvent(wheel);
+      expect(wheel.defaultPrevented).toBe(true);
+      await expect.poll(() => new DOMMatrix(camera.style.transform).a).toBeCloseTo(ctrlKey ? 1.12 * Math.exp(0.2) : 1.12);
+      expect(point().x).toBeCloseTo(anchor.x, 1);
+      expect(point().y).toBeCloseTo(anchor.y, 1);
+    }
   });
 });

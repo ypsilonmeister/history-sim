@@ -1,5 +1,6 @@
+import { eventView } from './mapCamera';
 import { useId, type KeyboardEvent } from 'react';
-import { OKEHAZAMA_GEO, type GeoSet, type Point, type Site } from '../data/geography';
+import { OKEHAZAMA_GEO, sitePoint, type GeoSet, type Point, type Site } from '../data/geography';
 import { FACTIONS } from '../data/metadata';
 import { factionAnchor } from '../adapter/incidentView.ts';
 import { IncidentConfig, type Incident, type State } from '../engine/incident/index.ts';
@@ -102,8 +103,6 @@ function campaignArrows(state: State, monthEvents: Incident[]): Arrow[] {
   return [...active, ...moved];
 }
 
-const sitePoint = (geo: GeoSet, id: string): Point => geo.sites[id].marker ?? geo.sites[id].display;
-
 const arrowKey = (a: Arrow) => [a.attacker, a.origin, a.target, a.back].join('|');
 
 /** 往路は上、復路は下に膨らませる。同じ向きの中では順にずらす（チップは lift の半分だけ動くので、高さ24より広く取る）。 */
@@ -130,6 +129,7 @@ interface IncidentMapProps {
   diffOnly?: boolean;
   layers?: Layers;
   view?: View;
+  focus?: Point | null;
   onView?: (v: View) => void;
   selection?: Selection;
   onSelect?: (s: Selection) => void;
@@ -141,9 +141,9 @@ export function IncidentMap(p: IncidentMapProps) {
   const { state, monthEvents, changedRegions, ghost = p.state, layers = ALL_LAYERS, geo = OKEHAZAMA_GEO, view = fullView(geo) } = p;
   const uid = useId().replace(/:/g, '');
   const height = geo.viewportHeight;
-  const { svgRef, dragging, moved, handlers } = usePanZoom(view, geo.width, height, p.onView);
+  const { svgRef, dragging, moved, unit, svgHeight } = usePanZoom(view, geo, p.focus ? undefined : p.onView);
   const months = new IncidentConfig().CONSOLIDATION_MONTHS;
-  const { cx, cy, k } = view;
+  const { cx, cy, k } = p.focus && svgHeight ? eventView(geo, view, p.focus, unit, svgHeight) : view;
   const ghostOpacity = layers.ghost ? GHOST_LEVELS[p.ghostLevel ?? '標準'] : 0;
   const dim = (same: boolean) => (p.diffOnly && same ? 0.3 : 1);
   const button = (label: string, pick: () => void) =>
@@ -187,7 +187,7 @@ export function IncidentMap(p: IncidentMapProps) {
 
   return (
     <svg ref={svgRef} className={dragging ? 'map dragging' : 'map'} viewBox={`0 0 ${geo.width} ${height}`} role="group"
-      aria-label="勢力図と進行中の作戦" {...handlers}>
+      aria-label="勢力図と進行中の作戦">
       <defs>
         <pattern id={`${uid}-ghost`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line y2="10" stroke="#d4af37" strokeWidth="3" />

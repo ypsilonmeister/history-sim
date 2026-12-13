@@ -1,5 +1,5 @@
 /** 発生型エンジンの型から画面の表示モデルを作る純関数（React に依存しない）。 */
-import { OKEHAZAMA_GEO, type GeoSet, type Point } from '../data/geography.ts';
+import { EVENT_PLACES, OKEHAZAMA_GEO, sitePoint, type GeoSet, type Point } from '../data/geography.ts';
 import type { Incident, Person, State } from '../engine/incident/index.ts';
 import { acceptedMatches, isMajorKind, type ChronicleDiff } from '../engine/integration/compare.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
@@ -14,13 +14,20 @@ export const TERRAIN_LABELS: Record<string, string> = {
 
 export type CutInCard =
   | {
-    type: 'exact' | 'partial'; key: string; month: number; title: string; region: string | null;
+    type: 'exact' | 'partial'; patternId: string; key: string; month: number; title: string; region: string | null;
     diffs: string[]; events: string[]; fallen: string[];
   }
   | {
     type: 'unnamed'; key: string; month: number;
     events: { id: string; title: string; note: '競合' | '判定保留' | null }[];
   };
+
+export function cutInPoint(card: CutInCard, geo: GeoSet): Point | null {
+  if (card.type !== 'exact') return null;
+  const place = EVENT_PLACES[card.patternId];
+  const id = geo.sites[place] ? place : card.region;
+  return id && geo.sites[id] ? sitePoint(geo, id) : null;
+}
 
 type CutInSource = Pick<IntegrationResult, 'chronicle' | 'namingReport' | 'state'>;
 
@@ -37,7 +44,7 @@ export function cutInsFor({ chronicle, namingReport, state }: CutInSource, month
     const parts = m.candidate_incident_ids.map((id) => byId.get(id)).filter((i): i is Incident => !!i);
     if (!parts.length || Math.max(...parts.map((i) => i.month_index)) !== month) continue;
     cards.push({
-      type: m.status, key: m.match_id, month, title: m.display_name!,
+      type: m.status, patternId: m.pattern_id, key: m.match_id, month, title: m.display_name!,
       region: byId.get(m.primary_incident_id)?.region_id ?? null,
       diffs: m.diffs.map((d) => formatDiff(d.expected, d.observed, state)),
       events: parts.map((i) => incidentTitle(i, state)),
