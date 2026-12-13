@@ -1,0 +1,735 @@
+{
+  "meta": {
+    "resource_scale": 8,
+    "artificial": true
+  },
+  "period": {
+    "start": [
+      1552,
+      4
+    ],
+    "end": [
+      1560,
+      4
+    ]
+  },
+  "factions": {
+    "oda": {
+      "exists": true,
+      "status": "active",
+      "head": "oda-nobunaga",
+      "heir_status": "partial",
+      "heirs": [
+        "oda-nobuyuki"
+      ],
+      "house": "oda-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "弾正忠家",
+      "nominal_superior": "oda_yamato"
+    },
+    "oda_yamato": {
+      "exists": true,
+      "status": "active",
+      "head": "nobutomo",
+      "heir_status": "partial",
+      "heirs": [],
+      "house": "oda_yamato-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "清洲織田家",
+      "nominal_superior": "shiba"
+    },
+    "oda_ise": {
+      "exists": true,
+      "status": "active",
+      "head": "nobuyasu",
+      "heir_status": "partial",
+      "heirs": [
+        "nobukata"
+      ],
+      "house": "oda_ise-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "岩倉織田家",
+      "nominal_superior": "shiba"
+    },
+    "shiba": {
+      "exists": true,
+      "status": "active",
+      "head": "yoshimune",
+      "heir_status": "partial",
+      "heirs": [
+        "yoshikane"
+      ],
+      "house": "shiba-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "斯波家",
+      "nominal_house": {
+        "host": "oda_yamato",
+        "lean_to": null,
+        "lean": 0
+      }
+    },
+    "mizuno": {
+      "exists": true,
+      "status": "active",
+      "head": "nobumoto",
+      "heir_status": "partial",
+      "heirs": [],
+      "house": "mizuno-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "水野家"
+    },
+    "imagawa": {
+      "exists": true,
+      "status": "active",
+      "head": "imagawa-yoshimoto",
+      "heir_status": "partial",
+      "heirs": [],
+      "house": "imagawa-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "今川家",
+      "stub": {
+        "replace_with": "imagawa",
+        "schedule": []
+      }
+    },
+    "saito": {
+      "exists": true,
+      "status": "active",
+      "head": "dosan",
+      "heir_status": "partial",
+      "heirs": [],
+      "house": "saito-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "斎藤家",
+      "stub": {
+        "replace_with": "saito",
+        "schedule": []
+      }
+    }
+  },
+  "persons": {
+    "oda-nobunaga": {
+      "name": "織田信長",
+      "alive": true,
+      "faction": "oda",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 90,
+        "leadership": 95,
+        "valor": 90,
+        "intellect": 90,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "birth_month": 18414
+    },
+    "oda-nobuyuki": {
+      "name": "織田信行",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 60,
+        "valor": 55,
+        "intellect": 60,
+        "politics": 55,
+        "ambition": 75,
+        "loyalty": 90
+      }
+    },
+    "oda-nobukiyo": {
+      "name": "織田信清",
+      "alive": true,
+      "faction": "oda",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "oda-nobumitsu": {
+      "name": "織田信光",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "shibata": {
+      "name": "柴田勝家",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 85,
+        "valor": 90,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "hayashi": {
+      "name": "林秀貞",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 80,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "mother": {
+      "name": "信忠生母（比定保留）",
+      "alive": true,
+      "faction": "oda",
+      "role": "house_authority",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "nobutomo": {
+      "name": "織田信友",
+      "alive": true,
+      "faction": "oda_yamato",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 40,
+        "ambition": 80,
+        "loyalty": 80
+      }
+    },
+    "sakai": {
+      "name": "坂井大膳",
+      "alive": true,
+      "faction": "oda_yamato",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "nobuyasu": {
+      "name": "織田信安",
+      "alive": true,
+      "faction": "oda_ise",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "nobukata": {
+      "name": "織田信賢",
+      "alive": true,
+      "faction": "oda_ise",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "yoshimune": {
+      "name": "斯波義統",
+      "alive": true,
+      "faction": "shiba",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "yoshikane": {
+      "name": "斯波義銀",
+      "alive": true,
+      "faction": "shiba",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "nobumoto": {
+      "name": "水野信元",
+      "alive": true,
+      "faction": "mizuno",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "imagawa-yoshimoto": {
+      "name": "今川義元",
+      "alive": true,
+      "faction": "imagawa",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    },
+    "dosan": {
+      "name": "斎藤道三",
+      "alive": true,
+      "faction": "saito",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 55,
+        "politics": 55,
+        "ambition": 45,
+        "loyalty": 80
+      }
+    }
+  },
+  "regions": {
+    "kiyosu": {
+      "controller": "oda_yamato",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "iwakura",
+        "nagoya",
+        "shobata"
+      ],
+      "terrain": "plain",
+      "population": 9000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 360,
+      "mobilizable_troops": 540,
+      "supply_stock": 400
+    },
+    "iwakura": {
+      "controller": "oda_ise",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "inuyama",
+        "mino",
+        "kiyosu",
+        "suemori"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3330,
+      "devastation": 0,
+      "garrison": 400,
+      "mobilizable_troops": 600,
+      "supply_stock": 400
+    },
+    "nagoya": {
+      "controller": "oda",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "suemori",
+        "shobata",
+        "narumi",
+        "kiyosu"
+      ],
+      "terrain": "plain",
+      "population": 12000,
+      "kokudaka": 4008,
+      "devastation": 0,
+      "garrison": 480,
+      "mobilizable_troops": 720,
+      "supply_stock": 400,
+      "resource_holder": {
+        "kind": "head"
+      }
+    },
+    "suemori": {
+      "controller": "oda",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "iwakura",
+        "narumi",
+        "nagoya"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3330,
+      "devastation": 0,
+      "garrison": 400,
+      "mobilizable_troops": 600,
+      "supply_stock": 400,
+      "resource_holder": {
+        "kind": "person",
+        "person": "oda-nobuyuki"
+      }
+    },
+    "shobata": {
+      "controller": "oda",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "kiyosu",
+        "nagoya"
+      ],
+      "terrain": "plain",
+      "population": 12000,
+      "kokudaka": 3999,
+      "devastation": 0,
+      "garrison": 480,
+      "mobilizable_troops": 720,
+      "supply_stock": 400,
+      "resource_holder": {
+        "kind": "head"
+      }
+    },
+    "inuyama": {
+      "controller": "oda",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "mino",
+        "iwakura"
+      ],
+      "terrain": "plain",
+      "population": 6000,
+      "kokudaka": 2001,
+      "devastation": 0,
+      "garrison": 240,
+      "mobilizable_troops": 360,
+      "supply_stock": 400,
+      "resource_holder": {
+        "kind": "person",
+        "person": "oda-nobukiyo"
+      }
+    },
+    "narumi": {
+      "controller": "imagawa",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "ogawa",
+        "mikawa",
+        "nagoya",
+        "suemori"
+      ],
+      "terrain": "plain",
+      "population": 7000,
+      "kokudaka": 2331,
+      "devastation": 0,
+      "garrison": 280,
+      "mobilizable_troops": 420,
+      "supply_stock": 400
+    },
+    "ogawa": {
+      "controller": "mizuno",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "mikawa",
+        "narumi"
+      ],
+      "terrain": "plain",
+      "population": 6000,
+      "kokudaka": 2001,
+      "devastation": 0,
+      "garrison": 240,
+      "mobilizable_troops": 360,
+      "supply_stock": 400,
+      "resource_holder": {
+        "kind": "head"
+      }
+    },
+    "mikawa": {
+      "controller": "imagawa",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "narumi",
+        "ogawa"
+      ],
+      "terrain": "plain",
+      "population": 12000,
+      "kokudaka": 3999,
+      "devastation": 0,
+      "garrison": 480,
+      "mobilizable_troops": 720,
+      "supply_stock": 400
+    },
+    "mino": {
+      "controller": "saito",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "iwakura",
+        "inuyama"
+      ],
+      "terrain": "plain",
+      "population": 12000,
+      "kokudaka": 3999,
+      "devastation": 0,
+      "garrison": 480,
+      "mobilizable_troops": 720,
+      "supply_stock": 400
+    }
+  },
+  "relations": [
+    {
+      "between": [
+        "oda",
+        "mizuno"
+      ],
+      "kind": "alliance"
+    },
+    {
+      "between": [
+        "oda",
+        "imagawa"
+      ],
+      "kind": "war"
+    }
+  ],
+  "campaigns": {},
+  "lineage": {
+    "houses": {
+      "oda-house": {},
+      "oda_yamato-house": {},
+      "oda_ise-house": {},
+      "shiba-house": {},
+      "mizuno-house": {},
+      "imagawa-house": {},
+      "saito-house": {}
+    },
+    "memberships": [
+      {
+        "person": "oda-nobunaga",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "oda-nobuyuki",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "oda-nobukiyo",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "oda-nobumitsu",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "shibata",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "hayashi",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "mother",
+        "house": "oda-house",
+        "kind": "marriage",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "nobutomo",
+        "house": "oda_yamato-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "sakai",
+        "house": "oda_yamato-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "nobuyasu",
+        "house": "oda_ise-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "nobukata",
+        "house": "oda_ise-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yoshimune",
+        "house": "shiba-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yoshikane",
+        "house": "shiba-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "nobumoto",
+        "house": "mizuno-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "imagawa-yoshimoto",
+        "house": "imagawa-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "dosan",
+        "house": "saito-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      }
+    ],
+    "unions": [
+      {
+        "a": "oda-nobunaga",
+        "b": "mother"
+      }
+    ],
+    "parentage": {}
+  },
+  "births": {
+    "oda-nobutada": {
+      "status": "pending",
+      "father": "oda-nobunaga",
+      "mother": "mother",
+      "house": "oda-house",
+      "heir_to": "oda",
+      "window": [
+        18685,
+        18696
+      ],
+      "stats": {
+        "ambition": 50,
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "name": "織田信忠"
+    }
+  }
+}
