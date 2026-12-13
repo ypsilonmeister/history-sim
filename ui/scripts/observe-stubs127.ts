@@ -7,7 +7,7 @@ import { type State } from '../src/engine/incident/index';
 import { runWithNaming } from '../src/engine/integration/runner';
 import { worlds } from '../src/data/worlds';
 import { monthIndex } from '../src/engine/incident/index';
-import { STUB_FACTIONS, STUB_REGIONS } from '../src/data/stubs127.fixture';
+import { STUB_FACTIONS, STUB_REGIONS, STUB_SIDECARS } from '../src/data/stubs127.fixture';
 import { intList } from './cli-common';
 
 export function main(argv: string[]): void {
@@ -15,10 +15,19 @@ export function main(argv: string[]): void {
   const amplitudes = intList(opt('--amplitudes', '0,10,20,40'));
   const seeds = intList(opt('--seeds', '0:20'));
   const w = worlds()['national_1560'];
+  const world = structuredClone(w.world) as State;
+  if (argv.includes('--with-excluded')) { // 外した辺（sidecar の excluded_edges）を戻した世界
+    for (const sc of Object.values(STUB_SIDECARS)) {
+      for (const e of sc.meta.excluded_edges as { a: string; b: string }[]) {
+        world.regions[e.a].neighbors.push(e.b);
+        world.regions[e.b].neighbors.push(e.a);
+      }
+    }
+  }
   const stubSet = new Set(STUB_REGIONS);
   for (const amplitude of amplitudes) {
     for (const worldSeed of seeds) {
-      const r = runWithNaming(structuredClone(w.world) as State, { worldSeed, amplitude, enableNaming: false, catchInvariantErrors: true });
+      const r = runWithNaming(structuredClone(world) as State, { worldSeed, amplitude, enableNaming: false, catchInvariantErrors: true });
       const into = new Map<string, number>();
       const battles = new Map<string, number>();
       let firstInvasion: number | null = null;

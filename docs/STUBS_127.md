@@ -43,9 +43,22 @@
 
 毛利・尼子の `status` が 1573-12 に `active` でなかった run×勢力: **0**（全 80 run）。地域を失っても `status` は `active` のまま残る（`stubHeadless.test.ts` の観測と同じ）。
 
+
+## 外した6辺を戻した世界の観測（`observe-stubs127.ts --with-excluded`、振幅 0・20・40 × シード 0..19）
+
+外した辺（`kai~musashi`・`shinano_south~musashi`・`shinano_south~hida`・`echizen~kaga`・`settsu_akutagawa~tamba/harima`）を全部戻した世界。受け入れ線なしの観測値。`settsu_akutagawa` の2辺は戻しても侵攻に現れない（芥川は三好の局地拠点）。
+
+| 振幅 | 侵攻のあった run | 最初の侵攻（月番号） | 地域別（run 数） | 1573-12 に初期値と違う地域（取り手 run 数、上位10） |
+|---|---|---|---|---|
+| 0 | 20 | 18726 | kaga 20, hida 20, musashi 20, shimousa 20, hitachi 20 | kaga=asakura 20, hida=takeda 20, shimousa=takeda 20, musashi=takeda 20 |
+| 20 | 20 | 18725 | hida 19, kaga 18, tamba 10, etchu 8, musashi 7, shimousa 3, shimotsuke 1, hitachi 1, awa_boso 1 | mutsu=takeda 20, dewa=takeda 20, etchu=takeda 20, noto=takeda 20, hitachi=takeda 20, shimotsuke=takeda 20, shimousa=takeda 20, kazusa=takeda 20, awa_boso=takeda 20, musashi=takeda 20 |
+| 40 | 20 | 18725 | hida 19, kaga 17, tamba 12, etchu 8, musashi 7, shimotsuke 2, kazusa 1, noto 1, mutsu 1 | mutsu=takeda 20, dewa=takeda 20, etchu=takeda 20, noto=takeda 20, hitachi=takeda 20, shimotsuke=takeda 20, shimousa=takeda 20, kazusa=takeda 20, awa_boso=takeda 20, musashi=takeda 20 |
+
+振幅0でも、20 run すべてで武田が飛騨・武蔵・下総を、朝倉が加賀を取る。つまり外した辺を戻すと振幅0の既存18地域の結果が変わる（既存の支配・年代記の変化は、この表の外で `compare-worlds.ts --stubs127` が検出する）。振幅20・40 では武田が奥羽・関東残部・北陸の広い範囲を取る。辺を戻す判断（受け入れ線を満たす歴史的な見え方か）はオーナーの裁定事項。
+
 ## 測っていないこと
 
-- 武田の西・南への侵攻 run の既存の上限（0/4/6/7、§11-20 裁定）との比較。新しい辺で武田（`shinano_north~etchu`）や斎藤（`mino~hida`）の前線が変わるので、振幅>0の比較は別に取る必要がある。
+- （外した辺を戻した世界は上で測った。）武田の西・南への侵攻 run の既存の上限（0/4/6/7、§11-20 裁定）との比較。新しい辺で武田（`shinano_north~etchu`）や斎藤（`mino~hida`）の前線が変わるので、振幅>0の比較は別に取る必要がある。
 - 新しい仮勢力を相手にした `stub_front`（§11-20）の発火数。仮勢力は予定が空なので 0 の見込みだが、数えていない。
 - 振幅>0 の既存トレース・参照事実の変化。`docs/worldline/national_1560.md` は振幅0・シード0 の記録で、既存部分は不変。
 
