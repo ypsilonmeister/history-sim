@@ -91,6 +91,8 @@ export const NATIONAL_GEO: GeoSet = {
     kitabatake: at(34.72, 136.28), kuki: at(34.62, 136.93),
     azai: at(35.51, 136.30), rokkaku: at(35.20, 136.18),
     asakura: at(36.05, 136.30), 'wakasa-takeda': at(35.54, 135.84),
+    // この図の範囲外（全国シートは未実装）。地域の代表点を投影した座標で、画面の外に出る
+    mori: at(34.52, 132.56), amago: at(35.28, 132.95),
   },
   edgeNotes: [],
   offmapBox: null,

@@ -6,7 +6,8 @@
     "saito_note": "単元1（Issue #59）: 斎藤の人物7名を追加し、期間を1567年12月まで伸ばした。義龍の生年は出典が食い違うので置かない（frail は生年が無くても自然死の対象、DESIGN.md §11-14）。出典は sources/saito.json、実測は docs/SAITO_59.md。",
     "period_note": "期間延長（Issue #101）: 期末を1573年12月まで伸ばした。1568-01〜1573-12は観測値で受け入れ線は置かない。期末の参照事実（reference.json の final_state）は month で1567-12の状態を採点する。",
     "imagawa_note": "裁定2（2026-12-09）により氏真を当主、義元を実権者とする。氏真＝駿河・遠江の統治、義元＝三河・軍事の分担はモデル上の解釈で、同時代文書で直接確認されていない。家督譲渡の年と「調」印の発給者は確定しない。",
-    "kinai_note": "畿内（Issue #88）の初期状態と項目別の採否は sources/kinai.json を参照。"
+    "kinai_note": "畿内（Issue #88）の初期状態と項目別の採否は sources/kinai.json を参照。",
+    "stubs_127_note": "全国シートと残り全圏の仮置き（Issue #127）: 令制国1つ＝地域1つで 38 地域（支配者あり 4、無支配 34）と仮勢力 2（mori・amago）を足した。人物は置かない。資源・兵力は全地域で同じテンプレート値（人口10000・石高3000・守備500・動員200・補給200・地形plain）で、史実の推定値ではない（basis=model）。支配は下書きが国の項目に単一の勢力を書き検証が採用したものだけで、それ以外は無支配。出典と判定は sources/stubs_*.json、設計は DESIGN_11.md §11-36。"
   },
   "period": {
     "start": [
@@ -226,6 +227,36 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0
+    },
+    "mori": {
+      "exists": true,
+      "status": "active",
+      "head": null,
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "毛利",
+      "stub": {
+        "replace_with": "mori",
+        "schedule": []
+      }
+    },
+    "amago": {
+      "exists": true,
+      "status": "active",
+      "head": null,
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "尼子",
+      "stub": {
+        "replace_with": "amago",
+        "schedule": []
+      }
     }
   },
   "persons": {
@@ -1867,7 +1898,8 @@
       "occupation_months": 0,
       "neighbors": [
         "owari",
-        "shinano_south"
+        "shinano_south",
+        "hida"
       ],
       "terrain": "hill",
       "crossings": {
@@ -1933,7 +1965,8 @@
       "occupation_months": 0,
       "neighbors": [
         "shinano_south",
-        "echigo"
+        "echigo",
+        "etchu"
       ],
       "terrain": "plain",
       "population": 10000,
@@ -1950,7 +1983,10 @@
       "occupation_months": 0,
       "neighbors": [
         "shinano_north",
-        "kozuke"
+        "kozuke",
+        "dewa",
+        "etchu",
+        "mutsu"
       ],
       "terrain": "plain",
       "population": 10000,
@@ -1968,7 +2004,10 @@
       "neighbors": [
         "shinano_south",
         "echigo",
-        "sagami"
+        "sagami",
+        "musashi",
+        "mutsu",
+        "shimotsuke"
       ],
       "terrain": "hill",
       "crossings": {
@@ -1989,7 +2028,8 @@
       "neighbors": [
         "kai",
         "kozuke",
-        "suruga"
+        "suruga",
+        "musashi"
       ],
       "terrain": "plain",
       "crossings": {
@@ -2094,7 +2134,8 @@
       "occupying_campaign_id": null,
       "occupation_months": 0,
       "neighbors": [
-        "echizen"
+        "echizen",
+        "tamba"
       ],
       "terrain": "hill",
       "crossings": {
@@ -2134,6 +2175,687 @@
       "garrison": 0,
       "mobilizable_troops": 0,
       "supply_stock": 0
+    },
+    "tamba": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "harima",
+        "wakasa"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "harima": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bizen",
+        "inaba",
+        "tamba"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "bizen": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bitchu",
+        "harima"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "aki": {
+      "controller": "mori",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bingo",
+        "iwami",
+        "suo"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "suo": {
+      "controller": "mori",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "aki",
+        "iwami",
+        "nagato"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "nagato": {
+      "controller": "mori",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "iwami",
+        "suo"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "izumo": {
+      "controller": "amago",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bingo",
+        "hoki",
+        "iwami"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "bingo": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "aki",
+        "bitchu",
+        "hoki",
+        "iwami",
+        "izumo"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "iwami": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "aki",
+        "bingo",
+        "izumo",
+        "nagato",
+        "suo"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "hoki": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bingo",
+        "bitchu",
+        "inaba",
+        "izumo"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "inaba": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "harima",
+        "hoki"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "bitchu": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bingo",
+        "bizen",
+        "hoki"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "tosa": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "awa",
+        "iyo"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "iyo": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "awa",
+        "sanuki",
+        "tosa"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "awa": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "iyo",
+        "sanuki",
+        "tosa"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "sanuki": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "awa",
+        "iyo"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "awaji": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "satsuma": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "higo",
+        "oosumi"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "oosumi": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "hyuga",
+        "satsuma"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "hyuga": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bungo",
+        "higo",
+        "oosumi"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "buzen": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bungo",
+        "chikuzen"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "bungo": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "buzen",
+        "chikugo",
+        "chikuzen",
+        "higo",
+        "hyuga"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "chikuzen": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bungo",
+        "buzen",
+        "chikugo",
+        "hizen"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "chikugo": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bungo",
+        "chikuzen",
+        "higo",
+        "hizen"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "hizen": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "chikugo",
+        "chikuzen"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "higo": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bungo",
+        "chikugo",
+        "hyuga",
+        "satsuma"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "mutsu": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "dewa",
+        "echigo",
+        "hitachi",
+        "kozuke",
+        "shimotsuke"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "dewa": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "echigo",
+        "mutsu"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "etchu": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "echigo",
+        "hida",
+        "kaga",
+        "noto",
+        "shinano_north"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "noto": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "etchu",
+        "kaga"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "kaga": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "etchu",
+        "hida",
+        "noto"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "hida": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "etchu",
+        "kaga",
+        "mino"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "hitachi": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "mutsu",
+        "shimotsuke",
+        "shimousa"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "shimotsuke": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "hitachi",
+        "kozuke",
+        "mutsu",
+        "shimousa"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "shimousa": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "hitachi",
+        "kazusa",
+        "musashi",
+        "shimotsuke"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "kazusa": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "awa_boso",
+        "shimousa"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "awa_boso": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "kazusa"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
+    },
+    "musashi": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "kozuke",
+        "sagami",
+        "shimousa"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200
     }
   },
   "relations": [

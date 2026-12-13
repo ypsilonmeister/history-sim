@@ -1,0 +1,70 @@
+# 全国の仮置きの観測（Issue #127）
+
+生成: `node scripts/run-ts.mjs scripts/observe-stubs127.ts`（振幅 0・10・20・40 × シード 0..19、命名なし）の出力を集計した。**受け入れ線は置かない観測値**（`docs/PERIOD_101.md` の流儀。Issue 本文の「§10-4 の形」は DESIGN.md・DESIGN_11.md に無いので、これに読み替えた）。
+
+**どの世界の値か**: 既存×新規の辺のうち `kai~musashi`・`shinano_south~musashi`・`shinano_south~hida`・`echizen~kaga`（受け入れ線のため）と `settsu_akutagawa~tamba/harima`（局地拠点の形のため）を外した世界。外した辺は `sources/stubs_*.json` の `meta.excluded_edges`。外した辺を戻すと振幅0でも既存18地域が変わる（DESIGN_11.md §11-36）。
+
+## 新しい地域へ実勢力が侵攻した run 数（20 run 中）と、最初の月
+
+| 振幅 | 侵攻のあった run | 最初の侵攻（月番号） | 地域別（run 数） |
+|---|---|---|---|
+| 0 | 0 | - | - |
+| 10 | 10 | 18725 | tamba 7, etchu 4 |
+| 20 | 17 | 18725 | hida 14, tamba 10, etchu 6, kaga 3, noto 1, harima 1 |
+| 40 | 16 | 18725 | hida 13, tamba 12, etchu 6, harima 4, kaga 2, noto 2, inaba 1 |
+
+月番号 18725 は 1560-05（実行の最初の月）。
+
+1567-12 の取り手（20 run 中）: 振幅20は越中・能登・加賀が20 run とも武田、飛騨が武田17・斎藤3、丹波が若狭武田10、播磨が若狭武田1。振幅40は越中・能登・加賀が武田20、飛騨が武田16・斎藤4、丹波が若狭武田9、播磨が若狭武田2。振幅10は越中が武田4、丹波が若狭武田7。武田が北陸へ広がる主な経路は、残した辺 `shinano_north~etchu`（越中）と、そこから先の無支配域づたい（能登・加賀）。外した辺（`shinano_south~hida` ほか）を戻すと、この広がりはさらに大きくなる見込み（計測していない）。
+
+## 支配が初期値（毛利・尼子の4地域以外は無支配）から変わった run 数（20 run 中）
+
+| 振幅 | 時点 | 変わった地域（run 数） |
+|---|---|---|
+| 0 | 1567-12 | - |
+| 0 | 1573-12 | - |
+| 10 | 1567-12 | tamba 7, etchu 4 |
+| 10 | 1573-12 | tamba 7, etchu 4 |
+| 20 | 1567-12 | etchu 20, noto 20, kaga 20, hida 20, tamba 10, harima 1 |
+| 20 | 1573-12 | etchu 20, noto 20, kaga 20, hida 20, tamba 10, harima 1 |
+| 40 | 1567-12 | etchu 20, noto 20, kaga 20, hida 20, tamba 9, harima 2 |
+| 40 | 1573-12 | etchu 20, noto 20, kaga 20, hida 20, tamba 12, harima 2 |
+
+## 新しい地域での合戦のあった run 数
+
+| 振幅 | 地域別（run 数） |
+|---|---|
+| 0 | - |
+| 10 | tamba 7, etchu 4 |
+| 20 | hida 14, tamba 10, etchu 6, kaga 3, noto 1, harima 1 |
+| 40 | hida 13, tamba 12, etchu 6, harima 4, kaga 2, noto 2, inaba 1 |
+
+## 新しい仮勢力の断絶
+
+毛利・尼子の `status` が 1573-12 に `active` でなかった run×勢力: **0**（全 80 run）。地域を失っても `status` は `active` のまま残る（`stubHeadless.test.ts` の観測と同じ）。
+
+## 測っていないこと
+
+- 武田の西・南への侵攻 run の既存の上限（0/4/6/7、§11-20 裁定）との比較。新しい辺で武田（`shinano_north~etchu`）や斎藤（`mino~hida`）の前線が変わるので、振幅>0の比較は別に取る必要がある。
+- 新しい仮勢力を相手にした `stub_front`（§11-20）の発火数。仮勢力は予定が空なので 0 の見込みだが、数えていない。
+- 振幅>0 の既存トレース・参照事実の変化。`docs/worldline/national_1560.md` は振幅0・シード0 の記録で、既存部分は不変。
+
+## 再現手順
+
+入力（下書き W-164〜W-170、検証 W-174〜W-180）はリポジトリの外（`HS_INPUTS`、既定 `/home/yuya/agent-work/hs-inputs/`）。サイドカーの `meta.inputs` に W 番号とファイルの SHA-256 を残してある。
+
+```sh
+# 国の接し方の表と代表点（shapely が要る。CODH から85件の GeoJSON を取得する）
+python3 scripts/map/national/prepare_adjacency.py /tmp/codh
+# 世界・サイドカー・map_sites への取り込み（標準ライブラリのみ。決定的）
+python3 scripts/stubs/build_stubs.py            # 書き出し
+python3 scripts/stubs/build_stubs.py --check    # 現在の data/ と一致するか
+# 振幅0の不変（基準は仮置きを足す前の worktree）
+cd ui && node scripts/run-ts.mjs scripts/compare-worlds.ts --stubs127 <基準のルート> <このリポジトリ> --seeds 0:20
+# 既存×新規の辺を1本ずつ足したときの影響
+cd ui && node scripts/run-ts.mjs scripts/measure-stubs127-edges.ts <基準のルート> <このリポジトリ> --seeds 0:2
+```
+
+## 出典とクレジット
+
+国の接し方と地図の代表点は、CODH『旧国・旧郡境界データセット』（https://geoshape.ex.nii.ac.jp/kg/ 、人間文化研究機構「幕末明治地勢地図境界データ」を加工、doi:10.20676/00000454、[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)）から計算した。リポジトリに置くのは国の組と共有境界長、代表点（小数3桁）だけで、ポリゴンは置かない。**非商用ライセンスの派生値を含む（座標を含む）。この扱いでよいかはオーナーの判断事項**。幕末の国境で1560年の国境を代用している（`basis: inference`）。

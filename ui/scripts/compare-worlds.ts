@@ -9,6 +9,7 @@ import { type State } from '../src/engine/incident/index';
 import { runWithNaming } from '../src/integration/realRuns';
 import { compareOmi } from './compare-omi';
 import { compare101 } from './compare-period101';
+import { main as compareStubs127 } from './compare-stubs127';
 
 const hash = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
 
@@ -16,6 +17,7 @@ export function main(argv: string[]): void {
   const [path, ...args] = argv;
   if (path === '--omi86') return compareOmi(args);
   if (path === '--period101') return compare101(args);
+  if (path === '--stubs127') return compareStubs127(args);
   if (!path) throw new Error('usage: compare-worlds.ts <world.json>');
   const world = JSON.parse(readFileSync(path, 'utf8'));
   world.period.end = [1562, 12];

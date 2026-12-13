@@ -1,0 +1,1068 @@
+{
+ "meta": {
+  "source": "CODH 旧国・旧郡境界データセット（幕末の国境）",
+  "url": "https://geoshape.ex.nii.ac.jp/kg/",
+  "doi": "10.20676/00000454",
+  "license": "CC BY-NC 4.0（ポリゴンは配布しない。国の組と共有境界長のみ）",
+  "credit": "人間文化研究機構「幕末明治地勢地図境界データ」を加工",
+  "basis": "inference",
+  "note": "幕末の国境で1560年の国境を代用。陸奥（K27-K31）・出羽（K32,K33）は明治の分割国を束ねた。海峡は陸で接しないので辺にしない。",
+  "min_shared_km": 8.0,
+  "points_note": "representative_points は国ポリゴンの代表点（[緯度, 経度]、小数3桁）。地図の地点の座標に使う",
+  "geojson_sha256_of_hashes": "45bc13c5285dfe0b0ad96e20b4bb20afb0d7baad68e163c496a4c6540b002dfe",
+  "geojson_sha256": {
+   "K01": "4a7bd2f167ab1fce5c19dbf3d5ebed7750c33255bff07504069dda224b93e38e",
+   "K02": "07cae0f35985b9f664e5b901f2f9c449c55facbe466b7ab6a5ef3c5c10e65e8c",
+   "K03": "174d46f4d6cfa78a8214c7646fa9f6567d27e73704bc097c50e306366ae75dd6",
+   "K04": "69bf135437b87de34137a17af0bf9bca8f54623f4cb017cf43a67be851bfd6cc",
+   "K05": "770f6fed13d0a48921ef4d2a869655eeb56305db3686d9204c1e1b677401e312",
+   "K06": "e53631a4df809fa6ba94a061460dda7661a47f4d684d2e8174cf4327ad0902e8",
+   "K07": "68cc67b5695982fe2e7c1c3f4d4d16f8138d3b43cd8ee236d2d1c250db20ff96",
+   "K08": "dd27f3bd4df4488ddaa91fdf1589d342bb20a3e85993f30dee4780b5b2d21157",
+   "K09": "7d424a98241f310cfd0e2036b6c44d4800c236f559684bdb4498e2b3eb152009",
+   "K10": "07b0165158e942c30a36b3b0456032a2892a39ddd3b27dc081013882f67e3237",
+   "K11": "3651bc8bae912724a2c3daf5715cfa44951bb13b2669af1bce32475265f84b32",
+   "K12": "d733a40501c9ece638837fe49b1c94da93ac6521b2043f6918cc65ffe305c3d9",
+   "K13": "5fbc7998ad96fdb2db372948bf204a84463e05cab7d3cf6d794f405b3df8ce23",
+   "K14": "69fb13130b274877e525e48e92ee1c8462003112fbc40cf62317900a7530fde6",
+   "K15": "f300b1a493d6c9d704b7ce4020145d7c48bd76fb0e78de63477d42953eac8aca",
+   "K16": "a8ad0918c34af3f77bf332acb805f119bdbed1e2a9766fa48a834b6c36363ded",
+   "K17": "1ebeb6f29d538f37c080c6a8997b9da7de8e575be629319dd2126d7243c09fbc",
+   "K18": "99a2281e87f8c572f46148386685c8836266c74ae0f4c2abc3caeb777a93ee97",
+   "K19": "203aac2851eaba24073e9e11df94a3b0b1397294b941f76d8b1159a40e0a0976",
+   "K20": "17e86aea2b49cf57c9fa27e72b57f71d1ba2e3bf45adedcc2e3b66fdc5afeb7c",
+   "K21": "dbcd5f288cd954ed2fcbd624cd1de99e52847edbf476829925edd639ad6940f5",
+   "K22": "e834f7735e6c2e017d8bba912945e7d6a3abcaad9b2935393ff42ac41eac4829",
+   "K23": "69565985f12ef5f1bf11e039e944d79f5b0df1324cb620a1e423e6baab228ad4",
+   "K24": "1f29e351c73aa60fa73461253d7cf399152cda2cd7bb242b325a86162841b2da",
+   "K25": "3b675723e4e87a2e64c6dc96a4c7c1880529a24d231ce30a408b255e2791036e",
+   "K26": "175f7f184befa8370d3f0e7bb534b4d1a5881c0ef7b975d35717c618094ef0aa",
+   "K27": "0c3eee93a3b5bbffa60feaf47837d999b3c05f18fe1baae76de6a7bfa6b6fee4",
+   "K28": "b14b1b609029c7f2365e35d549cd55c83f6222c8a3413175920211f7a4f68644",
+   "K29": "a65250a735d11161fd8002e178e3d1ee0e6a433720519ec4356f9e704aad0152",
+   "K30": "28749b2af77532a3c1406dd0b87664a01db5fc28095ea04b24681d8df4e25d65",
+   "K31": "baab3031941c039fafa37dfb6b074194cda138ab20b273c041735ee5e3534128",
+   "K32": "109a33eea7229f07ad55b4e5b1accdecb025bb666bcbcc33005aab972dba311b",
+   "K33": "e87c2217f9937d0b35b67bcbebe6aed4a824031d40948937676374a49775e8fd",
+   "K34": "6b47ca283454dbeff802046a7cba9b617496f9e080f1b4552e6c83525aaf717c",
+   "K35": "a1389f03115e73a625259bc5b07c7b827528920775893bb0029b50a26b0f630d",
+   "K36": "588326a8b8236139fcea9e29b827398c55577c5a9af5c7a33cd445a45d8d53d4",
+   "K37": "db15dd6c77edaf8d90c2a79c862ab6a658cf5e10b1e93f7dafa0ccc509806f49",
+   "K38": "fd999f99ab55d48b936c8854887fda213a533d73605837f3f20d5b5a8f7a68e1",
+   "K39": "0eaf8b2625dbfa11be775b5a3aa9c8ca62f03350f2fb7f2b44ecbcb29c41ad31",
+   "K40": "f87d0eddec13aaf96d26b25928105c72438de4e18b3dd4ca908c513eea3563af",
+   "K41": "61b3c0467392b85a958ae3993f4cd751b8175ddc75c9acb93dc2ccb9ffdd7914",
+   "K42": "30d23ee8b36de9d34678e81762a64cfbe7dc55a869413ba1b12ff98f6c2ed2cb",
+   "K43": "c69f47cdd013a7fb64578f5d3cb7fc731b882214d7c4a623c0099e1e1d8895a4",
+   "K44": "794682588e56b2eb78a550f97ddda3433b8233989ddac606d9abe914f3fc3399",
+   "K45": "4c20d83d1fdb06c0fe2b1386315f25ea26a9320645b1612c40a76610c8200bf3",
+   "K46": "309d65bf2a2df3c79617ec708776cdb87284d319cda2e0a2d0f2d7ca6a417090",
+   "K47": "cd2586fb25a25ff514b7a7a662b8b3218a02d6203fd5fc44fcf6dc49456e8958",
+   "K48": "28a1caccd07668e53ebeb5a94e799d012783c6138eb481c2fbf1561768a4818d",
+   "K49": "4bab8620604c893299b351a21bedf31b93f2c3a5b51c53e5f54cb79236eb4110",
+   "K50": "58aaf0ab3f0b964ce3f6dde375011982b361c3d09643fa8a7a1a236ddd809178",
+   "K51": "9e3bb9215027e7d67f5f150fa14af87ed09b76f7a85ffb9013020a1365ff2fd5",
+   "K52": "b062fb6354ffb57887d04235d5f982af25e8d806c3928e729b670ef48869307c",
+   "K53": "6603df6294cd1269bb8f8486454889c2086a3fda87f1a566d791e2d58f6865dc",
+   "K54": "29404b219b5e75e75a6b24218ee2f72fe5d6d0a054165c9c6bc76aa0d8ade7bf",
+   "K55": "c2fcc4e3022509e3a368018e61015bf56b5a175668d76ee9a271831c33193d54",
+   "K56": "5d46e4a51126479baa0bfa120f07946b9f7abc7cd1cc9f40094600dc22280054",
+   "K57": "060d5e7b374e6bd4c68282756b616319eb93bdc8c8a75fec53767d50b1e367e7",
+   "K58": "df47da160675c8a6293b06bee976a2ade177c35d03d6d97a7a5b2c8ddeec1957",
+   "K59": "5752882e0d9eef537d4408c95f88f1b6f7e1465bbe2d6484ecb8c18be950daeb",
+   "K60": "312f5b055a587451749b291b6ecc160ce005cda20feb3239f54bb69476b24ad3",
+   "K61": "b98688f596389e6d7aacefc8b61e9aba09b1936e6a25ef42aa3f1f0f9077a733",
+   "K62": "758e4127ab03e9ef1de10a39c519824713b654cf0d79bfe0c21d71c59d4f940c",
+   "K63": "4425131f1f0f04eb0b702dce19eee872fa8544b985efcf761a5541913ce8c53c",
+   "K64": "0d71fcc12d4e95d2353f1c3c45814e2c9e5f374d98b4894ce8be8cfd90eed6e7",
+   "K65": "eee0bb0ef33c2d83b9444e848f998d760471bbb4588072eefa2a5e7694340d11",
+   "K66": "ffe38de098feedbbe91be40bd43dc7c97b645be6e238b785b24d001f65e19c1f",
+   "K67": "02b71d8719df72cce731297bf42a9e2db68a59b7858e5d1ddcdc22175eb3d011",
+   "K68": "e3d3abf750aa77790b3da2fb24479e18e58be983e31446f4bc50a07e0d486af0",
+   "K69": "f86aa14a6183e02c652f9e33f74134a8c8f05ffb002381d30babc9beabfc0f27",
+   "K70": "70d82d180056031577547eb29b3a3d8a66fbc759c1797a64d086e4ae879e2426",
+   "K71": "32eaf83743b6bd9dc272b9ed141daea83e80e4e26ea455b3f66de8926d085af5",
+   "K72": "49106c648515c2cfdf2339950da505a08953f58cfc44f3801d9d3ba26369d6ea",
+   "K73": "1b046e9c1d7510686a3401ed943b41031fcbaa3435523a5fc394093f99b8c653"
+  },
+  "computed_with": "shapely; shared_km は基準緯度36°の等距離円筒で測った概算。辺の有無の判定にだけ使う"
+ },
+ "provinces": [
+  "aki",
+  "awa",
+  "awa_boso",
+  "awaji",
+  "bingo",
+  "bitchu",
+  "bizen",
+  "bungo",
+  "buzen",
+  "chikugo",
+  "chikuzen",
+  "dewa",
+  "echigo",
+  "echizen",
+  "etchu",
+  "harima",
+  "hida",
+  "higo",
+  "hitachi",
+  "hizen",
+  "hoki",
+  "hyuga",
+  "iga",
+  "iki",
+  "inaba",
+  "ise",
+  "iwami",
+  "iyo",
+  "izu",
+  "izumi",
+  "izumo",
+  "kaga",
+  "kai",
+  "kawachi",
+  "kazusa",
+  "kii",
+  "kozuke",
+  "mikawa",
+  "mimasaka",
+  "mino",
+  "musashi",
+  "mutsu",
+  "nagato",
+  "noto",
+  "oki",
+  "omi",
+  "oosumi",
+  "owari",
+  "sado",
+  "sagami",
+  "sanuki",
+  "satsuma",
+  "settsu",
+  "shima",
+  "shimotsuke",
+  "shimousa",
+  "shinano",
+  "suo",
+  "suruga",
+  "tajima",
+  "tamba",
+  "tango",
+  "tosa",
+  "totomi",
+  "tsushima",
+  "wakasa",
+  "yamashiro",
+  "yamato"
+ ],
+ "below_threshold": [
+  {
+   "a": "echizen",
+   "b": "hida",
+   "shared_km": 2.6
+  },
+  {
+   "a": "hyuga",
+   "b": "satsuma",
+   "shared_km": 4.4
+  },
+  {
+   "a": "musashi",
+   "b": "shimotsuke",
+   "shared_km": 3.4
+  },
+  {
+   "a": "omi",
+   "b": "tamba",
+   "shared_km": 6.0
+  }
+ ],
+ "representative_points": {
+  "aki": [
+   34.523,
+   132.558
+  ],
+  "awa": [
+   33.893,
+   134.181
+  ],
+  "awa_boso": [
+   35.041,
+   139.926
+  ],
+  "awaji": [
+   34.4,
+   134.833
+  ],
+  "bingo": [
+   34.736,
+   133.072
+  ],
+  "bitchu": [
+   34.818,
+   133.569
+  ],
+  "bizen": [
+   34.693,
+   134.045
+  ],
+  "bungo": [
+   33.215,
+   131.353
+  ],
+  "buzen": [
+   33.64,
+   130.915
+  ],
+  "chikugo": [
+   33.225,
+   130.616
+  ],
+  "chikuzen": [
+   33.642,
+   130.585
+  ],
+  "dewa": [
+   39.11,
+   140.317
+  ],
+  "echigo": [
+   37.645,
+   139.158
+  ],
+  "echizen": [
+   35.911,
+   136.405
+  ],
+  "etchu": [
+   36.627,
+   137.268
+  ],
+  "harima": [
+   34.982,
+   134.683
+  ],
+  "hida": [
+   36.07,
+   137.188
+  ],
+  "higo": [
+   32.645,
+   130.804
+  ],
+  "hitachi": [
+   36.342,
+   140.265
+  ],
+  "hizen": [
+   33.063,
+   130.017
+  ],
+  "hoki": [
+   35.305,
+   133.44
+  ],
+  "hyuga": [
+   32.1,
+   131.191
+  ],
+  "iga": [
+   34.724,
+   136.188
+  ],
+  "iki": [
+   33.784,
+   129.71
+  ],
+  "inaba": [
+   35.392,
+   134.234
+  ],
+  "ise": [
+   34.711,
+   136.408
+  ],
+  "iwami": [
+   34.787,
+   132.087
+  ],
+  "iyo": [
+   33.52,
+   132.704
+  ],
+  "izu": [
+   34.895,
+   138.955
+  ],
+  "izumi": [
+   34.44,
+   135.429
+  ],
+  "izumo": [
+   35.276,
+   132.953
+  ],
+  "kaga": [
+   36.415,
+   136.59
+  ],
+  "kai": [
+   35.57,
+   138.687
+  ],
+  "kawachi": [
+   34.609,
+   135.544
+  ],
+  "kazusa": [
+   35.445,
+   140.18
+  ],
+  "kii": [
+   33.909,
+   135.342
+  ],
+  "kozuke": [
+   36.47,
+   138.919
+  ],
+  "mikawa": [
+   34.934,
+   137.316
+  ],
+  "mimasaka": [
+   35.111,
+   133.99
+  ],
+  "mino": [
+   35.601,
+   136.92
+  ],
+  "musashi": [
+   35.798,
+   139.432
+  ],
+  "mutsu": [
+   39.169,
+   141.346
+  ],
+  "nagato": [
+   34.296,
+   131.241
+  ],
+  "noto": [
+   37.125,
+   136.812
+  ],
+  "oki": [
+   36.255,
+   133.276
+  ],
+  "omi": [
+   35.247,
+   136.109
+  ],
+  "oosumi": [
+   31.533,
+   130.814
+  ],
+  "owari": [
+   35.06,
+   136.955
+  ],
+  "sado": [
+   38.067,
+   138.351
+  ],
+  "sagami": [
+   35.404,
+   139.281
+  ],
+  "sanuki": [
+   34.206,
+   134.038
+  ],
+  "satsuma": [
+   31.671,
+   130.448
+  ],
+  "settsu": [
+   34.833,
+   135.405
+  ],
+  "shima": [
+   34.376,
+   136.81
+  ],
+  "shimotsuke": [
+   36.677,
+   139.779
+  ],
+  "shimousa": [
+   35.927,
+   139.999
+  ],
+  "shinano": [
+   36.114,
+   138.132
+  ],
+  "suo": [
+   34.151,
+   131.808
+  ],
+  "suruga": [
+   35.229,
+   138.755
+  ],
+  "tajima": [
+   35.415,
+   134.763
+  ],
+  "tamba": [
+   35.185,
+   135.361
+  ],
+  "tango": [
+   35.557,
+   135.043
+  ],
+  "tosa": [
+   33.302,
+   133.06
+  ],
+  "totomi": [
+   34.971,
+   137.899
+  ],
+  "tsushima": [
+   34.501,
+   129.362
+  ],
+  "wakasa": [
+   35.537,
+   135.93
+  ],
+  "yamashiro": [
+   35.013,
+   135.731
+  ],
+  "yamato": [
+   34.32,
+   135.897
+  ]
+ },
+ "edges": [
+  {
+   "a": "aki",
+   "b": "bingo",
+   "shared_km": 115.1
+  },
+  {
+   "a": "aki",
+   "b": "iwami",
+   "shared_km": 129.1
+  },
+  {
+   "a": "aki",
+   "b": "suo",
+   "shared_km": 56.0
+  },
+  {
+   "a": "awa",
+   "b": "iyo",
+   "shared_km": 21.1
+  },
+  {
+   "a": "awa",
+   "b": "sanuki",
+   "shared_km": 106.8
+  },
+  {
+   "a": "awa",
+   "b": "tosa",
+   "shared_km": 112.4
+  },
+  {
+   "a": "awa_boso",
+   "b": "kazusa",
+   "shared_km": 59.1
+  },
+  {
+   "a": "bingo",
+   "b": "bitchu",
+   "shared_km": 90.8
+  },
+  {
+   "a": "bingo",
+   "b": "hoki",
+   "shared_km": 17.5
+  },
+  {
+   "a": "bingo",
+   "b": "iwami",
+   "shared_km": 20.4
+  },
+  {
+   "a": "bingo",
+   "b": "izumo",
+   "shared_km": 68.1
+  },
+  {
+   "a": "bitchu",
+   "b": "bizen",
+   "shared_km": 84.1
+  },
+  {
+   "a": "bitchu",
+   "b": "hoki",
+   "shared_km": 44.4
+  },
+  {
+   "a": "bitchu",
+   "b": "mimasaka",
+   "shared_km": 47.0
+  },
+  {
+   "a": "bizen",
+   "b": "harima",
+   "shared_km": 43.3
+  },
+  {
+   "a": "bizen",
+   "b": "mimasaka",
+   "shared_km": 89.5
+  },
+  {
+   "a": "bungo",
+   "b": "buzen",
+   "shared_km": 119.4
+  },
+  {
+   "a": "bungo",
+   "b": "chikugo",
+   "shared_km": 45.5
+  },
+  {
+   "a": "bungo",
+   "b": "chikuzen",
+   "shared_km": 16.7
+  },
+  {
+   "a": "bungo",
+   "b": "higo",
+   "shared_km": 114.3
+  },
+  {
+   "a": "bungo",
+   "b": "hyuga",
+   "shared_km": 85.1
+  },
+  {
+   "a": "buzen",
+   "b": "chikuzen",
+   "shared_km": 79.2
+  },
+  {
+   "a": "chikugo",
+   "b": "chikuzen",
+   "shared_km": 44.1
+  },
+  {
+   "a": "chikugo",
+   "b": "higo",
+   "shared_km": 69.5
+  },
+  {
+   "a": "chikugo",
+   "b": "hizen",
+   "shared_km": 60.7
+  },
+  {
+   "a": "chikuzen",
+   "b": "hizen",
+   "shared_km": 64.6
+  },
+  {
+   "a": "dewa",
+   "b": "echigo",
+   "shared_km": 145.9
+  },
+  {
+   "a": "dewa",
+   "b": "mutsu",
+   "shared_km": 664.5
+  },
+  {
+   "a": "echigo",
+   "b": "etchu",
+   "shared_km": 32.7
+  },
+  {
+   "a": "echigo",
+   "b": "kozuke",
+   "shared_km": 82.8
+  },
+  {
+   "a": "echigo",
+   "b": "mutsu",
+   "shared_km": 182.5
+  },
+  {
+   "a": "echigo",
+   "b": "shinano",
+   "shared_km": 174.6
+  },
+  {
+   "a": "echizen",
+   "b": "kaga",
+   "shared_km": 74.7
+  },
+  {
+   "a": "echizen",
+   "b": "mino",
+   "shared_km": 115.7
+  },
+  {
+   "a": "echizen",
+   "b": "omi",
+   "shared_km": 58.0
+  },
+  {
+   "a": "echizen",
+   "b": "wakasa",
+   "shared_km": 31.9
+  },
+  {
+   "a": "etchu",
+   "b": "hida",
+   "shared_km": 137.9
+  },
+  {
+   "a": "etchu",
+   "b": "kaga",
+   "shared_km": 63.4
+  },
+  {
+   "a": "etchu",
+   "b": "noto",
+   "shared_km": 51.8
+  },
+  {
+   "a": "etchu",
+   "b": "shinano",
+   "shared_km": 60.9
+  },
+  {
+   "a": "harima",
+   "b": "inaba",
+   "shared_km": 22.2
+  },
+  {
+   "a": "harima",
+   "b": "mimasaka",
+   "shared_km": 58.8
+  },
+  {
+   "a": "harima",
+   "b": "settsu",
+   "shared_km": 67.1
+  },
+  {
+   "a": "harima",
+   "b": "tajima",
+   "shared_km": 61.4
+  },
+  {
+   "a": "harima",
+   "b": "tamba",
+   "shared_km": 57.7
+  },
+  {
+   "a": "hida",
+   "b": "kaga",
+   "shared_km": 34.3
+  },
+  {
+   "a": "hida",
+   "b": "mino",
+   "shared_km": 130.3
+  },
+  {
+   "a": "hida",
+   "b": "shinano",
+   "shared_km": 79.9
+  },
+  {
+   "a": "higo",
+   "b": "hyuga",
+   "shared_km": 170.8
+  },
+  {
+   "a": "higo",
+   "b": "satsuma",
+   "shared_km": 51.4
+  },
+  {
+   "a": "hitachi",
+   "b": "mutsu",
+   "shared_km": 96.0
+  },
+  {
+   "a": "hitachi",
+   "b": "shimotsuke",
+   "shared_km": 127.8
+  },
+  {
+   "a": "hitachi",
+   "b": "shimousa",
+   "shared_km": 194.6
+  },
+  {
+   "a": "hoki",
+   "b": "inaba",
+   "shared_km": 32.8
+  },
+  {
+   "a": "hoki",
+   "b": "izumo",
+   "shared_km": 86.8
+  },
+  {
+   "a": "hoki",
+   "b": "mimasaka",
+   "shared_km": 86.0
+  },
+  {
+   "a": "hyuga",
+   "b": "oosumi",
+   "shared_km": 125.5
+  },
+  {
+   "a": "iga",
+   "b": "ise",
+   "shared_km": 66.8
+  },
+  {
+   "a": "iga",
+   "b": "omi",
+   "shared_km": 51.5
+  },
+  {
+   "a": "iga",
+   "b": "yamashiro",
+   "shared_km": 9.1
+  },
+  {
+   "a": "iga",
+   "b": "yamato",
+   "shared_km": 47.6
+  },
+  {
+   "a": "inaba",
+   "b": "mimasaka",
+   "shared_km": 70.5
+  },
+  {
+   "a": "inaba",
+   "b": "tajima",
+   "shared_km": 44.1
+  },
+  {
+   "a": "ise",
+   "b": "kii",
+   "shared_km": 50.0
+  },
+  {
+   "a": "ise",
+   "b": "mino",
+   "shared_km": 47.3
+  },
+  {
+   "a": "ise",
+   "b": "omi",
+   "shared_km": 59.4
+  },
+  {
+   "a": "ise",
+   "b": "owari",
+   "shared_km": 17.0
+  },
+  {
+   "a": "ise",
+   "b": "shima",
+   "shared_km": 33.1
+  },
+  {
+   "a": "ise",
+   "b": "yamato",
+   "shared_km": 75.9
+  },
+  {
+   "a": "iwami",
+   "b": "izumo",
+   "shared_km": 71.2
+  },
+  {
+   "a": "iwami",
+   "b": "nagato",
+   "shared_km": 59.9
+  },
+  {
+   "a": "iwami",
+   "b": "suo",
+   "shared_km": 62.3
+  },
+  {
+   "a": "iyo",
+   "b": "sanuki",
+   "shared_km": 10.7
+  },
+  {
+   "a": "iyo",
+   "b": "tosa",
+   "shared_km": 233.8
+  },
+  {
+   "a": "izu",
+   "b": "sagami",
+   "shared_km": 14.8
+  },
+  {
+   "a": "izu",
+   "b": "suruga",
+   "shared_km": 28.9
+  },
+  {
+   "a": "izumi",
+   "b": "kawachi",
+   "shared_km": 48.8
+  },
+  {
+   "a": "izumi",
+   "b": "kii",
+   "shared_km": 58.4
+  },
+  {
+   "a": "kaga",
+   "b": "noto",
+   "shared_km": 9.4
+  },
+  {
+   "a": "kai",
+   "b": "musashi",
+   "shared_km": 57.9
+  },
+  {
+   "a": "kai",
+   "b": "sagami",
+   "shared_km": 48.8
+  },
+  {
+   "a": "kai",
+   "b": "shinano",
+   "shared_km": 110.5
+  },
+  {
+   "a": "kai",
+   "b": "suruga",
+   "shared_km": 163.7
+  },
+  {
+   "a": "kawachi",
+   "b": "kii",
+   "shared_km": 21.3
+  },
+  {
+   "a": "kawachi",
+   "b": "settsu",
+   "shared_km": 52.4
+  },
+  {
+   "a": "kawachi",
+   "b": "yamashiro",
+   "shared_km": 17.2
+  },
+  {
+   "a": "kawachi",
+   "b": "yamato",
+   "shared_km": 64.4
+  },
+  {
+   "a": "kazusa",
+   "b": "shimousa",
+   "shared_km": 136.0
+  },
+  {
+   "a": "kii",
+   "b": "yamato",
+   "shared_km": 204.9
+  },
+  {
+   "a": "kozuke",
+   "b": "musashi",
+   "shared_km": 129.8
+  },
+  {
+   "a": "kozuke",
+   "b": "mutsu",
+   "shared_km": 20.5
+  },
+  {
+   "a": "kozuke",
+   "b": "shimotsuke",
+   "shared_km": 161.2
+  },
+  {
+   "a": "kozuke",
+   "b": "shinano",
+   "shared_km": 169.2
+  },
+  {
+   "a": "mikawa",
+   "b": "mino",
+   "shared_km": 58.1
+  },
+  {
+   "a": "mikawa",
+   "b": "owari",
+   "shared_km": 48.9
+  },
+  {
+   "a": "mikawa",
+   "b": "shinano",
+   "shared_km": 45.8
+  },
+  {
+   "a": "mikawa",
+   "b": "totomi",
+   "shared_km": 95.3
+  },
+  {
+   "a": "mino",
+   "b": "omi",
+   "shared_km": 81.4
+  },
+  {
+   "a": "mino",
+   "b": "owari",
+   "shared_km": 95.0
+  },
+  {
+   "a": "mino",
+   "b": "shinano",
+   "shared_km": 95.5
+  },
+  {
+   "a": "musashi",
+   "b": "sagami",
+   "shared_km": 90.9
+  },
+  {
+   "a": "musashi",
+   "b": "shimousa",
+   "shared_km": 82.9
+  },
+  {
+   "a": "musashi",
+   "b": "shinano",
+   "shared_km": 10.4
+  },
+  {
+   "a": "mutsu",
+   "b": "shimotsuke",
+   "shared_km": 128.9
+  },
+  {
+   "a": "nagato",
+   "b": "suo",
+   "shared_km": 98.1
+  },
+  {
+   "a": "omi",
+   "b": "wakasa",
+   "shared_km": 49.4
+  },
+  {
+   "a": "omi",
+   "b": "yamashiro",
+   "shared_km": 106.2
+  },
+  {
+   "a": "oosumi",
+   "b": "satsuma",
+   "shared_km": 103.8
+  },
+  {
+   "a": "sagami",
+   "b": "suruga",
+   "shared_km": 37.0
+  },
+  {
+   "a": "settsu",
+   "b": "tamba",
+   "shared_km": 87.0
+  },
+  {
+   "a": "settsu",
+   "b": "yamashiro",
+   "shared_km": 14.4
+  },
+  {
+   "a": "shimotsuke",
+   "b": "shimousa",
+   "shared_km": 35.7
+  },
+  {
+   "a": "shinano",
+   "b": "suruga",
+   "shared_km": 55.2
+  },
+  {
+   "a": "shinano",
+   "b": "totomi",
+   "shared_km": 35.6
+  },
+  {
+   "a": "suruga",
+   "b": "totomi",
+   "shared_km": 109.3
+  },
+  {
+   "a": "tajima",
+   "b": "tamba",
+   "shared_km": 43.3
+  },
+  {
+   "a": "tajima",
+   "b": "tango",
+   "shared_km": 52.7
+  },
+  {
+   "a": "tamba",
+   "b": "tango",
+   "shared_km": 74.0
+  },
+  {
+   "a": "tamba",
+   "b": "wakasa",
+   "shared_km": 42.1
+  },
+  {
+   "a": "tamba",
+   "b": "yamashiro",
+   "shared_km": 98.6
+  },
+  {
+   "a": "tango",
+   "b": "wakasa",
+   "shared_km": 16.8
+  },
+  {
+   "a": "yamashiro",
+   "b": "yamato",
+   "shared_km": 54.3
+  }
+ ]
+}
