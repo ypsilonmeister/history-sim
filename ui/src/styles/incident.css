@@ -85,13 +85,16 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
 }
 
 /* 家督交替のダイアログ。生前譲渡は大きく見せる */
-dialog.modal.iv-succession { width: min(520px, 94vw); text-align: center;
-  &.abdication { width: min(720px, 94vw); border-width: 4px; border-style: double; }
-  & .row { justify-content: center; }
-  & .seal { color: var(--vermilion); } }
-[data-motion='full'] dialog.iv-succession { animation: rise 300ms ease-out; }
-.iv-succession-people { display: flex; gap: 32px; justify-content: center; & figure { margin: 0; } }
-.iv-succession-authority { font-family: var(--serif); font-size: 15px; color: var(--brass-light); }
+dialog.succession-host { position: fixed; inset: 0; width: 100%; height: 100dvh;
+  max-width: none; max-height: none; margin: 0; padding: 0; border: none; background: transparent;
+  &::backdrop { background: transparent; } }
+.app.iv-shell .iv-succession { cursor: default;
+  & .cutin-panel { max-width: min(520px, 92%); padding-bottom: 0; overflow-wrap: anywhere; }
+  &.abdication .cutin-panel { max-width: min(720px, 92%); }
+  & .cutin-people { gap: 32px; flex-wrap: wrap; }
+  & .row { justify-content: center; position: sticky; bottom: 0; background: var(--paper); padding: 4px; margin-bottom: 16px; }
+  & .row button:focus-visible { outline-color: var(--ink); } }
+.iv-succession-authority { font-family: var(--serif); font-size: 15px; }
 .history-event { border: 1px solid #6d5a2c; padding: 4px 8px; }
-.history-unrecorded { border: 1px dashed var(--muted); color: var(--muted); padding: 4px 8px; }
-.history-diverged { border: 1px solid var(--vermilion); background: #3d1712; padding: 4px 8px; text-align: left; margin: 6px 0; }
+.history-unrecorded { border: 1px dashed #6a6152; color: #6a6152; padding: 4px 8px; }
+.history-diverged { border: 1px solid var(--vermilion); padding: 4px 8px; text-align: left; margin: 6px 0; }
