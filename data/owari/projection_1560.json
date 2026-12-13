@@ -1,0 +1,5 @@
+{
+  "regions": ["kiyosu", "iwakura", "nagoya", "suemori", "shobata", "inuyama", "narumi", "ogawa"],
+  "required": ["kiyosu", "iwakura", "nagoya", "suemori", "shobata", "inuyama"],
+  "scale": 8
+}

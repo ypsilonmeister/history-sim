@@ -1,3 +1,4 @@
+import { rebellionBase } from './authority.ts';
 /**
  * 当主に対する家臣の忠誠（stats.loyalty）の変動。条件が続く間の勾配と、出来事での増減だけで、
  * 乱数は使わない。関係の状態は当主×家臣の値1つで、人物どうしのグラフは持たない。
@@ -85,6 +86,7 @@ export function advanceLoyalty(ctx: Context): void {
     const faction = state.factions[fid];
     let delta = 0;
     if (isSlighted(state, fid, pid)) delta -= cfg.LOYALTY_SLIGHTED_DECAY;
+    else if (isHeirCandidate(state,fid,pid) && rebellionBase(state,cfg,fid,pid) !== null) delta -= cfg.LOYALTY_BASE_DECAY;
     else if (isCloseKin(state, pid, faction.head!, month)) delta += cfg.LOYALTY_KINSHIP_GAIN;
     const { month: changed, incidentId } = latestLeadershipChange(faction);
     const unsettled = changed !== null && month - changed <= cfg.SUCCESSION_UNSETTLED_MONTHS;

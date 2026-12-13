@@ -93,7 +93,10 @@ export function matchReferenceFacts(chronicle: Incident[], reference: Reference,
     const ids = new Set(base.map((i) => i.incident_id));
     const fromBase = (i: Incident) => i.causal_links.some((l) => ids.has(l));
     let hits: Incident[];
-    if (kind === 'battle') hits = battles(chronicle, params);
+    if (kind === 'control_changed') hits = chronicle.filter(i=>i.kind===kind && i.region_id===params.region
+      && i.roles.attacker===params.attacker && i.roles.defender===params.defender
+      && i.month_index>=params.window[0] && i.month_index<=params.window[1]);
+    else if (kind === 'battle') hits = battles(chronicle, params);
     else if (kind === 'battle_outcome') hits = base.filter((i) => i.outcome.battle_outcome === params.equals);
     else if (kind === 'death_from_battle') {
       hits = chronicle.filter((i) => i.kind === 'person_died' && i.roles.person === params.person

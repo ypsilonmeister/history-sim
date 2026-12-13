@@ -1,3 +1,4 @@
+import { clearNominal, afterConquest, nominal } from './authority.ts';
 /** 月次の閉ループを構成する過程（§11-1）。各関数の doc コメントが read/write の契約。 */
 import { abortCampaign, clearOccupation, closeCampaign, disperse, returnCampaignForces } from './forces.ts';
 import * as lineage from './lineage.ts';
@@ -11,7 +12,7 @@ import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } f
 import {
   abdicationHead, activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isFriendly,
   effectiveAuthority, heldByStubFront, invasionDecisionMaker,
-  InvariantViolationError, isStub, VALID_RELATION_KINDS,
+  InvariantViolationError, isNominalHouse, isStub, VALID_RELATION_KINDS,
 } from './state.ts';
 import type {
   AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefenseObservation, DefectionIntent, Incident, InfiltrationIntent,
@@ -148,6 +149,12 @@ export class Context {
     const before = Object.hasOwn(target, field) ? target[field] : null;
     if (deepEqual(before, value)) return;
     target[field] = value;
+    if (section === 'regions' && field === 'controller') this.set(diffs,'regions',key,'resource_holder',null);
+    if (section === 'persons' && (field === 'faction' || (field === 'alive' && !value))) {
+      for (const [id,r] of Object.entries(this.state.regions))
+        if (r.resource_holder?.kind === 'person' && r.resource_holder.person === key)
+          this.set(diffs,'regions',id,'resource_holder',null);
+    }
     if (section === 'regions' && (field === 'controller' || field === 'occupier')
       && this.state.defense_observations) {
       this.state.defense_observations = this.state.defense_observations.filter((o) => o.target !== key);
@@ -535,6 +542,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     const head = invasionDecisionMaker(snapshot, fid);
     let reason: string | null = null;
     if (!f.exists) reason = 'extinct';
+    else if (isNominalHouse(snapshot,fid)) reason = 'nominal_house';
     else if (isStub(snapshot, fid)) {
       // 仮勢力は野望を評価せず乱数も引かない。当月の予定をそのまま渡す
       reason = 'stub';
@@ -609,6 +617,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
         const motives = invasionMotives(snapshot, month, fid, holder, targetId);
         const terms = {
+          nominal: nominal(snapshot,cfg,month,fid,holder).score,
           strength: estimate.strength, leader: leaderScore, ...motives,
           rear: rearTerm(snapshot, cfg, fid, originId, targetId, troops),
           pretext: pretextTerm(snapshot, cfg, month, fid, holder),
@@ -643,7 +652,10 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       if (score < cfg.INVASION_THRESHOLD) {
         Object.assign(entry, { reason: 'below_threshold', score });
       } else {
+        const target = regions[targetId];
+        const {cause} = nominal(snapshot,cfg,month,fid,target.occupier ?? target.controller);
         intents.push({
+          ...(cause ? {nominal_cause:cause} : {}),
           attacker_id: fid, deciding_head_id: head!, commander_id: commander, origin_region: originId,
           target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: score,
         });
@@ -1386,8 +1398,8 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
 
     const record = ctx.emit('faction_extinct', { roles, causalLinks: links });
     extinctRecords.set(fid, record);
+    clearNominal(ctx,record.state_diffs,fid);
     retireFaction(ctx, fid, record, causeId);
-
   }
 
   // 4. 断絶の第 2 段: 吸収先決定、地域・物資・人物・relations の処分
@@ -1532,6 +1544,7 @@ function transferControl(ctx: Context, cid: string, cause: string | null | undef
   ctx.set(diffs, 'regions', rid, 'garrison', c.troops_active);
   ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
   closeCampaign(ctx, diffs, cid, 'completed');
+  if (reconcile) afterConquest(ctx,record);
   if (reconcile) repertoire.reconcileInfiltrations(ctx, record.incident_id);
 }
 
@@ -1666,6 +1679,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     }
 
     const record = ctx.emit('invasion_launched', {
+      causalLinks: [intent.nominal_cause?.against === holder ? intent.nominal_cause?.incident_id : null],
       campaignId: cid,
       regionId: intent.target_region,
       roles: { attacker: fid, attacker_commander: commanderId },

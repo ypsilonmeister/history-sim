@@ -1,3 +1,4 @@
+import { resolveNominalAuthority } from './authority.ts';
 /**
  * 月次ループの進行、年代記、保存と再開。
  * 入力は現在の世界状態と介入だけで、史実パターン・未来の時系列・発生日は受け取らない（§11-6）。
@@ -113,6 +114,15 @@ export class IncidentConfig {
       LOYALTY_DEFEAT_LOSS: 3,
       LOYALTY_GRUDGE_LOSS: 30,
       // 謀反: 発火の条件と、成否の分かれ目
+      NOMINAL_DEFIANCE_PENALTY: 100,
+      NOMINAL_CAUSE_BONUS: 20,
+      NOMINAL_CAUSE_MONTHS: 24,
+      NOMINAL_LEAN_LIMIT: 300,
+      NOMINAL_LEAN_DECAY: 5,
+      LORD_KILL_MARGIN: 20,
+      LOYALTY_BASE_DECAY: 1,
+      REBELLION_BASE_PERCENT: 25,
+      LORD_KILL_ENABLED: 1,
       REBELLION_MAX_LOYALTY: 35,
       REBELLION_MIN_AMBITION: 50,
       REBELLION_SUCCESS_MARGIN: 10,
@@ -155,6 +165,14 @@ export class IncidentConfig {
       if (!Object.hasOwn(values, key)) throw new IncidentValueError(`unknown config key: ${key}`);
     }
     Object.assign(this, values, overrides);
+    for (const key of [
+      'NOMINAL_DEFIANCE_PENALTY', 'NOMINAL_CAUSE_BONUS', 'NOMINAL_CAUSE_MONTHS', 'NOMINAL_LEAN_LIMIT',
+      'NOMINAL_LEAN_DECAY', 'LORD_KILL_MARGIN', 'LOYALTY_BASE_DECAY', 'REBELLION_BASE_PERCENT', 'LORD_KILL_ENABLED',
+    ] as const) {
+      const v = this[key];
+      if (!Number.isSafeInteger(v) || v < 0 || (key === 'LORD_KILL_ENABLED' && v > 1)
+        || (key === 'REBELLION_BASE_PERCENT' && v > 100)) throw new IncidentValueError(key);
+    }
     const w = this.LEVY_LABOR_WEIGHT_PERCENT;
     if (!Number.isSafeInteger(w) || w < 0) throw new IncidentValueError('LEVY_LABOR_WEIGHT_PERCENT must be a non-negative safe integer');
     if (this.FORAGE_ENABLED !== 0 && this.FORAGE_ENABLED !== 1) throw new IncidentValueError('FORAGE_ENABLED must be 0 or 1');
@@ -251,6 +269,8 @@ export class IncidentEngine {
     const ctx = this.ctx;
     ctx.month_index = idx;
 
+    for (const [id,f] of Object.entries(ctx.state.factions))
+      if (f.nominal_cause && f.nominal_cause.expires_month <= idx) ctx.set(null,'factions',id,'nominal_cause',null);
     processes.expireDefenseObservations(ctx);
     processes.expireWarGrievances(ctx);
     processes.advanceEconomyAndSupply(ctx);
@@ -273,6 +293,7 @@ export class IncidentEngine {
 
     processes.resolveBirthsAndRegencies(ctx);
     processes.resolveAbdications(ctx);
+    resolveNominalAuthority(ctx);
     validateInvariants(this.state);
 
     processes.resolveConflictsAndLaunch(ctx, intents);

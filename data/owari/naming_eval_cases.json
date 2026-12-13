@@ -1,0 +1,214 @@
+{
+  "cases": [
+    {
+      "id": "kiyosu-positive",
+      "category": "positive",
+      "incidents": [
+        {
+          "incident_id": "c",
+          "kind": "control_changed",
+          "month_index": 18652,
+          "region_id": "kiyosu",
+          "roles": {
+            "attacker": "oda",
+            "defender": "oda_yamato"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "kiyosu": {
+            "neighbors": []
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-kiyosu",
+          "primary_incident_id": "c",
+          "status": "exact",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "kiyosu-near_negative",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "c",
+          "kind": "control_changed",
+          "month_index": 18652,
+          "region_id": "kiyosu",
+          "roles": {
+            "attacker": "oda",
+            "defender": "mizuno"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "kiyosu": {
+            "neighbors": []
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-kiyosu",
+          "primary_incident_id": "c",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "kiyosu-missing_data",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "c",
+          "kind": "control_changed",
+          "month_index": 18652,
+          "region_id": "kiyosu",
+          "roles": {
+            "attacker": "oda",
+            "defender": null
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "kiyosu": {
+            "neighbors": []
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-kiyosu",
+          "primary_incident_id": "c",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    },
+    {
+      "id": "iwakura-positive",
+      "category": "positive",
+      "incidents": [
+        {
+          "incident_id": "c",
+          "kind": "control_changed",
+          "month_index": 18703,
+          "region_id": "iwakura",
+          "roles": {
+            "attacker": "oda",
+            "defender": "oda_ise"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "iwakura": {
+            "neighbors": []
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-iwakura",
+          "primary_incident_id": "c",
+          "status": "exact",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "iwakura-near_negative",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "c",
+          "kind": "control_changed",
+          "month_index": 18703,
+          "region_id": "iwakura",
+          "roles": {
+            "attacker": "oda",
+            "defender": "mizuno"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "iwakura": {
+            "neighbors": []
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-iwakura",
+          "primary_incident_id": "c",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "iwakura-missing_data",
+      "category": "missing_data",
+      "incidents": [
+        {
+          "incident_id": "c",
+          "kind": "control_changed",
+          "month_index": 18703,
+          "region_id": "iwakura",
+          "roles": {
+            "attacker": "oda",
+            "defender": null
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {}
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "iwakura": {
+            "neighbors": []
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-iwakura",
+          "primary_incident_id": "c",
+          "status": "indeterminate",
+          "resolution_state": "deferred"
+        }
+      ]
+    }
+  ]
+}

@@ -84,6 +84,12 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(f, 'houses', 'house');
     if (f.abdication_progress) fields(f.abdication_progress, 'persons', 'head', 'successor');
     if (f.retainer_pressure_progress) fields(f.retainer_pressure_progress, 'persons', 'head', 'successor');
+    fields(f,'factions','nominal_superior');
+    if(f.nominal_house) {
+      fields(f.nominal_house,'factions','host','lean_to');
+      if(f.nominal_house.pending_refuge) fields(f.nominal_house.pending_refuge,'factions','against');
+    }
+    if(f.nominal_cause) fields(f.nominal_cause,'factions','against');
     if ('heirs' in f) f.heirs = f.heirs.map((v: string) => sub('persons', v));
     if ('absorbers' in f) f.absorbers = f.absorbers.map((v: string) => sub('factions', v));
     fields(f, 'factions', 'overlord');
@@ -108,6 +114,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     }
   }
   for (const r of Object.values<Rec>(out.regions)) {
+    if(r.resource_holder) fields(r.resource_holder,'persons','person');
     r.neighbors = r.neighbors.map((n: string) => sub('regions', n));
     if (r.crossings) r.crossings = rekey('regions', r.crossings);
     fields(r, 'factions', 'controller', 'occupier');
@@ -183,7 +190,8 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
   for (const key of ['start', 'end']) out.period[key] = [out.period[key][0] + yearOffset, out.period[key][1]];
   const lineage = out.lineage || {};
   const targets: [Rec[], string[]][] = [
-    [Object.values(out.persons), ['birth_month', 'died_month']],
+    [Object.values<Rec>(out.factions).flatMap(f=>f.nominal_cause ?? []), ['expires_month']],
+    [Object.values(out.persons), ['birth_month', 'died_month', 'pardoned_month']],
     [lineage.memberships ?? [], ['from', 'to']],
     [lineage.unions ?? [], ['from', 'to']],
     [Object.values(out.factions), ['extinct_month', 'head_changed_month', 'leadership_head_changed_month', 'authority_transferred_month', 'independent_since_month']],
@@ -204,6 +212,9 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     birth.window = birth.window.map((m: number | null) => shift(m, offset));
   }
   for (const f of Object.values<Rec>(out.factions)) {
+    for (const link of [f.nominal_cause, f.nominal_house?.pending_refuge]) {
+      if (link) link.incident_id = shiftGeneratedId(link.incident_id, offset);
+    }
     for (const field of ['head_change_incident_id', 'leadership_head_change_incident_id', 'authority_transfer_incident_id']) {
       if (typeof f[field] === 'string') f[field] = shiftGeneratedId(f[field], offset);
     }
@@ -217,7 +228,7 @@ const shiftGeneratedId = (id: string, offset: number): string =>
   id.replace(/(?<![\p{L}\p{N}_])(inc|cmp|inf)-(\d+)-/gu, (_, p, n) => `${p}-${Number(n) + offset}-`);
 
 const MONTH_KEYS = [
-  'month_index', 'birth_month', 'died_month', 'extinct_month', 'launch_month', 'head_changed_month', 'authority_transferred_month',
+  'month_index', 'birth_month', 'died_month', 'pardoned_month', 'extinct_month', 'launch_month', 'head_changed_month', 'authority_transferred_month',
   'leadership_head_changed_month', 'independent_since_month', 'start_month', 'first_month', 'last_month', 'expires_month', 'from', 'to',
 ];
 

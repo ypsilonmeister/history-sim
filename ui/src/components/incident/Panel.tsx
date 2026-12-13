@@ -102,6 +102,8 @@ function Factions(p: Props) {
             <h3><Crest faction={id} label={factionLabel(id, state)} /> {factionFullLabel(id, state)}（{factionStatusLabel(state, id)}）</h3>
             {f.stub && <p className="note">仮勢力: 史実の予定で動く。{f.stub.replace_with} で置き換え予定</p>}
             <p>当主: {f.head ? person(f.head) : '不在'}</p>
+            {f.nominal_house && <p>寄寓先 {f.nominal_house.host ? factionLabel(f.nominal_house.host,state) : 'なし'}</p>}
+            {f.nominal_superior && <p>名義上の上位 {factionLabel(f.nominal_superior,state)}</p>}
             <p>後継: {HEIR_LABELS[f.heir_status] ?? f.heir_status}
               {(f.heirs ?? []).filter((h) => state.persons[h]).map((h) => <span key={h}> {person(h)}</span>)}</p>
             <p className="num">{FACTION_FIELDS.map((k) => `${FIELD_LABELS[k]} ${f[k]}`).join('／')}</p>
@@ -117,7 +119,7 @@ function Factions(p: Props) {
 
 function Regions(p: Props) {
   const { state, run, viewMonth, baselineState } = p.sim;
-  const selected = p.selection?.kind === 'region' && state.regions[p.selection.id] ? p.selection.id : 'owari';
+  const selected = p.selection?.kind === 'region' && state.regions[p.selection.id] ? p.selection.id : (state.regions.owari ? 'owari' : Object.keys(state.regions)[0]);
   const region = state.regions[selected];
   const stubHeld = isStub(state, region.controller);
   const was = baselineState.regions[selected];
@@ -137,6 +139,7 @@ function Regions(p: Props) {
       <section className="paper">
         <h3><Crest faction={region.controller ?? ''} label={factionLabel(region.controller, state)} /> {regionLabel(selected)}</h3>
         <p>支配: {factionLabel(region.controller, state)}</p>
+        {region.resource_holder && <p>資源帰属 {region.resource_holder.kind === "head" ? "当主" : personLabel(state, region.resource_holder.person)}</p>}
         {region.occupier && <p>占領: {factionLabel(region.occupier, state)}（{region.occupation_months}か月）</p>}
         <p>地形: {TERRAIN_LABELS[region.terrain] ?? region.terrain}</p>
         <p className="num">{REGION_FIELDS.map((k) => `${FIELD_LABELS[k]} ${region[k]}`).join('／')}</p>
