@@ -124,8 +124,7 @@ const overview = projections.national;
 const overviewProject = makeProjector(overview.north, overview.west, overview.latUnit, overview.lonUnit);
 const fromChubu = ([x, y]: Point) => overviewProject(north - y / latUnit, west + x / lonUnit);
 
-// Keep the site mark on its projected coordinate and displace only the selection
-// target. Reserving space for every target also keeps keyboard focus predictable.
+// 印は実座標に置き、選択用の表示点だけをずらして間隔を確保する。
 const occupied: Point[] = [];
 function overviewSite(site: Site): Site {
   const marker = overviewProject(...site.geo);
@@ -155,8 +154,7 @@ const overviewAnchors = Object.fromEntries(Object.keys(world.factions).map((id) 
   return [id, held ? overviewSites[held[0]].marker! : fromChubu(CHUBU_GEO.anchors[id])];
 }));
 
-// Reproject the existing SVG detail areas for the initial overview. The nationwide
-// territory network will replace these paths when its shared edges are verified.
+// 中部の既存面は全国シートへ再投影する。
 const overviewDetailShapes = Object.fromEntries(
   Object.entries(CHUBU_GEO.shapes).map(([id, d]) => [
     id,
@@ -165,6 +163,12 @@ const overviewDetailShapes = Object.fromEntries(
         .map((value) => value.toFixed(1)).join(' ')),
   ]),
 );
+
+// #130 と同じ大きさの暫定面を、全国シートの実座標を中心に置く。
+const provisionalShapes = Object.fromEntries(PROVINCE_SITES.map(({ id }) => {
+  const [x, y] = overviewSites[id].marker!;
+  return [id, `M${x - 20} ${y - 14}L${x + 20} ${y - 14}L${x + 20} ${y + 14}L${x - 20} ${y + 14}Z`];
+}));
 
 const overviewVia = (...ids: string[]) => path(ids.map((id) => overviewSites[id].marker!));
 export const NATIONAL_GEO: GeoSet = {
@@ -176,7 +180,7 @@ export const NATIONAL_GEO: GeoSet = {
   rivers: nationalMap.rivers,
   mountains: [],
   terrainPaths: { hills: nationalMap.hills, ridges: [] },
-  shapes: overviewDetailShapes,
+  shapes: { ...overviewDetailShapes, ...provisionalShapes },
   sites: overviewSites,
   places: PLACES.map(({ id }) => overviewSites[id]),
   provinces: [],
@@ -193,7 +197,7 @@ export const NATIONAL_GEO: GeoSet = {
     { name: 'Natural Earth', url: 'https://www.naturalearthdata.com/' },
     { name: 'NOAA ETOPO 2022', url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model' },
   ],
-  note: '現代の地形を使用。地域間の移動は世界データの隣接で決まる。',
+  note: '現代の地形を使用。追加38地域の四角い塗りは暫定表示。地域間の移動は世界データの隣接で決まる。',
 };
 
 export type { Point };
