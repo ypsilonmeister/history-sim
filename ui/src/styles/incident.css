@@ -84,11 +84,8 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
     & .ticker, & .note { display: none; } }
 }
 
-/* 家督交替のダイアログ。生前譲渡は大きく見せる */
-dialog.succession-host { position: fixed; inset: 0; width: 100%; height: 100dvh;
-  max-width: none; max-height: none; margin: 0; padding: 0; border: none; background: transparent;
-  &::backdrop { background: transparent; } }
-.app.iv-shell .iv-succession { cursor: default;
+/* 家督交替のカットイン。生前譲渡は大きく見せる */
+.app.iv-shell .iv-succession {
   & .cutin-panel { max-width: min(520px, 92%); padding-bottom: 0; overflow-wrap: anywhere; }
   &.abdication .cutin-panel { max-width: min(720px, 92%); }
   & .cutin-people { gap: 32px; flex-wrap: wrap; }

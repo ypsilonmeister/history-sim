@@ -1,3 +1,5 @@
+import { SuccessionCutIn } from './SuccessionCutIn';
+import type { SuccessionCutIn as SuccessionEntry } from '../../adapter/successionView';
 import { CutInFrame } from './CutInFrame';
 import { useEffect } from 'react';
 import { portraitPerson, type CutInCard } from '../../adapter/incidentView.ts';
@@ -5,17 +7,30 @@ import type { State } from '../../engine/incident/index.ts';
 import { monthLabel, regionLabel } from '../../engine/integration/text.ts';
 import { PortraitFrame } from '../PortraitFrame';
 
-const DURATION = { exact: 2400, partial: 3200, unnamed: 1200 };
+const DURATION = { exact: 2400, partial: 3200, unnamed: 1200, succession: 3200 };
 
 /** 命名された大事件は全面、無名の大事件は下帯。地図の上にだけ重ねる。 */
-export function IncidentCutIn({ card, state, onDone, focused }: { focused: boolean; card: CutInCard; state: State; onDone: () => void }) {
+export function IncidentCutIn({ card, state, onDone, focused }: { focused: boolean; card: CutInCard | SuccessionEntry; state: State; onDone: () => void }) {
   useEffect(() => {
     const timer = setTimeout(onDone, focused ? 3000 : DURATION[card.type]);
     return () => clearTimeout(timer);
   }, [card, onDone, focused]);
+  const succession = card.type === 'succession';
+  const className = succession ? `iv-cutin iv-succession${card.card.kind === 'abdication' ? ' abdication' : ''}` : 'iv-cutin';
+  // クリックは外側の onDone に届く。ここにも付けると1回で2枚飛ぶ
+  const skip = <button type="button" className={succession ? 'gold' : undefined}>飛ばす</button>;
   return (
-    <CutInFrame rank={card.type === 'unnamed' ? 'B' : 'S'} className="iv-cutin" data-type={card.type}
+    <CutInFrame rank={card.type === 'unnamed' ? 'B' : 'S'} className={className} data-type={card.type}
       data-focused={focused || undefined} role="status" onClick={onDone}>
+      {succession ? <SuccessionCutIn entry={card} state={state} /> : <EventContent card={card} state={state} />}
+      {succession ? <div className="row">{skip}</div> : skip}
+    </CutInFrame>
+  );
+}
+
+function EventContent({ card, state }: { card: CutInCard; state: State }) {
+  return (
+    <>
       <small>{monthLabel(card.month)}{card.type !== 'unnamed' && card.region && `・${regionLabel(card.region)}`}</small>
       {card.type === 'unnamed' ? (
         <>
@@ -42,8 +57,6 @@ export function IncidentCutIn({ card, state, onDone, focused }: { focused: boole
           )}
         </>
       )}
-      {/* クリックは外側の onDone に届く。ここにも付けると1回で2枚飛ぶ */}
-      <button type="button">飛ばす</button>
-    </CutInFrame>
+    </>
   );
 }

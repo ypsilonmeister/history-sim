@@ -16,7 +16,6 @@ import { IncidentToolDialog } from './IncidentToolDialog';
 import { IncidentSpecimenBoxModal } from './SpecimenBoxModal';
 import { MapOverlayControls } from './MapOverlayControls';
 import { Modal } from './Modal';
-import { SuccessionDialog } from './SuccessionDialog';
 import { ALL_LAYERS, fullView, IncidentMap, type GhostLevel, type Selection, type View } from './StrategicMap';
 import { WorldCompareModal } from './WorldCompareModal';
 
@@ -60,7 +59,7 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
   const [mapSheet, setMapSheet] = useState<'national' | 'chubu'>('national');
   const hasMapSheets = def.geo.overview === true;
   const geo = hasMapSheets && mapSheet === 'chubu' ? CHUBU_GEO : def.geo;
-  const eventPoint = sim.cutIn && cutInPoint(sim.cutIn, geo);
+  const eventPoint = sim.cutIn && sim.cutIn.type !== 'succession' ? cutInPoint(sim.cutIn, geo) : null;
   const defaultView = fullView(geo);
   const [views, setViews] = useState<Partial<Record<typeof mapSheet, View>>>({});
   const view = views[mapSheet] ?? defaultView;
@@ -126,7 +125,8 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
         <MapOverlayControls mapSheet={hasMapSheets ? mapSheet : undefined} onMapSheet={setMapSheet} view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
           onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
           note={geo.note} attribution={geo.attribution} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
-        {sim.cutIn && <IncidentCutIn focused={!!eventPoint} key={sim.cutIn.key} card={sim.cutIn} state={run.state} onDone={sim.dismissCutIn} />}
+        {sim.cutIn && <IncidentCutIn focused={!!eventPoint} key={sim.cutIn.key} card={sim.cutIn}
+          state={sim.cutIn.type === 'succession' ? run.timeline.getStateAtMonth(sim.cutIn.month) : run.state} onDone={sim.dismissCutIn} />}
       </main>
 
       <aside className="side">
@@ -190,12 +190,6 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
                 onChange={(e) => setLessMotion(e.target.checked)} /> モーション軽減
             </label>
           </p>
-          <p>
-            <label>
-              <input type="checkbox" checked={sim.successionPause}
-                onChange={(e) => sim.setSuccessionPause(e.target.checked)} /> 家督交替で一時停止
-            </label>
-          </p>
         </Modal>
       )}
       {panel?.kind === 'specimens' && (
@@ -221,12 +215,6 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
       {panel?.kind === 'compare' && (
         <WorldCompareModal choices={choices()} initialLeft={panel.left}
           onClose={() => setPanel(null)} />
-      )}
-      {sim.succession && sim.successionCount && !panel && (
-        <SuccessionDialog card={sim.succession} count={sim.successionCount}
-          state={run.timeline.getStateAtMonth(sim.succession.month)}
-          onClose={() => sim.dismissSuccession(sim.succession!.key)}
-          onCloseMonth={() => sim.dismissMonthSuccessions(sim.succession!.month)} />
       )}
       {sim.ending && !panel && (
         <IncidentEndingModal run={run} baseline={baseline} def={def}
