@@ -17,6 +17,7 @@ import takeda from '@data/national/sources/takeda.json';
 import terrain from '@data/national/sources/terrain.json';
 import { NATIONAL_GEO } from './geography.national';
 import uesugi from '@data/national/sources/uesugi.json';
+import { STUB_NEIGHBORS, STUB_REGIONS } from './stubs127.fixture';
 import targetData from '@data/national/trace_targets.json';
 import worldData from '@data/national/world_1560.json';
 import patternBase from '@data/patterns/s0_patterns.json';
@@ -74,7 +75,7 @@ describe('全国版のデータ整合', () => {
         expect(world[section][id], id).toEqual(expected);
       }
     }
-    const added: Record<string, string[]> = { suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south'] };
+    const added: Record<string, string[]> = { suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south', ...STUB_NEIGHBORS.mino] };
     for (const [id, r] of Object.entries<any>(base.regions)) {
       const { crossings: _c, ...own } = world.regions[id];
       expect(own, id).toEqual({ ...r, neighbors: [...r.neighbors, ...(added[id] ?? [])] });
@@ -269,7 +270,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan'].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -291,7 +292,7 @@ describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json�
 
   it('世界の terrain・crossings がサイドカーのレコードと過不足なく一致する', () => {
     const terrains = Object.fromEntries(records.filter((r) => r.kind === 'terrain').map((r) => [r.id, r.value]));
-    expect(terrains).toEqual(Object.fromEntries(Object.entries<any>(world.regions).map(([id, r]) => [id, r.terrain])));
+    expect(terrains).toEqual(Object.fromEntries(Object.entries<any>(world.regions).filter(([id]) => !STUB_REGIONS.includes(id)).map(([id, r]) => [id, r.terrain])));
     const crossings = Object.fromEntries(records.filter((r) => r.kind === 'crossing').map((r) => [r.id, r.value]));
     expect(crossings).toEqual(Object.fromEntries(edges));
   });
@@ -523,7 +524,7 @@ describe('近江・越前・若狭（Issue #86）', () => {
       ['azai', ['omi_south', 'echizen'], { echizen: 'pass' }],
       ['rokkaku', ['omi_north'], {}],
       ['asakura', ['omi_north', 'wakasa'], { omi_north: 'pass', wakasa: 'pass' }],
-      ['wakasa-takeda', ['echizen'], { echizen: 'pass' }],
+      ['wakasa-takeda', ['echizen', ...STUB_NEIGHBORS.wakasa], { echizen: 'pass' }],
     ]);
     const omiTargetIds = new Set(['evt-1560-azai-succession', 'evt-1570-anegawa', 'evt-1573-azai-asakura-fall']);
     const targets = targetData.targets.filter((target) => omiTargetIds.has(target.event_id));

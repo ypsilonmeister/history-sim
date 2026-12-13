@@ -149,11 +149,12 @@ export function IncidentMap(p: IncidentMapProps) {
   const button = (label: string, pick: () => void) =>
     ({ role: 'button', tabIndex: 0, 'aria-label': label, onClick: () => !moved() && pick(), onKeyDown: activate(pick) });
 
-  const arrows = campaignArrows(state, monthEvents);
+  // この図に拠点が無い地域（全国の仮置きで足した地域。全国シートは未実装）が起点・目標の矢印は描かない
+  const arrows = campaignArrows(state, monthEvents).filter((a) => geo.sites[a.origin] && geo.sites[a.target]);
   const current = new Set(arrows.map(arrowKey));
-  const ghostArrows = campaignArrows(ghost, p.ghostEvents ?? []).filter((a) => !current.has(arrowKey(a)));
+  const ghostArrows = campaignArrows(ghost, p.ghostEvents ?? []).filter((a) => !current.has(arrowKey(a)) && geo.sites[a.origin] && geo.sites[a.target]);
   const lost = ghost.relations.filter((g) => !state.relations.some((r) => sameRelation(r, g)));
-  const infiltrations = Object.values(state.infiltrations ?? {}).filter((i) => i.phase === 'active');
+  const infiltrations = Object.values(state.infiltrations ?? {}).filter((i) => i.phase === 'active' && geo.sites[i.target_region]);
 
   const relationLine = (r: { between: string[]; kind: string }, world: State, ghostLine: boolean) => {
     const [a, b] = r.between.map((f) => factionAnchor(world, f, geo));
@@ -255,6 +256,7 @@ export function IncidentMap(p: IncidentMapProps) {
 
         {layers.castles && Object.entries(state.regions).map(([id, r]) => {
           const site = geo.sites[id];
+          if (!site) return null;
           const [x, y] = site.display;
           const [dx, dy] = site.marker ? [site.marker[0] - x, site.marker[1] - y] : [0, 0];
           const select = () => p.onSelect?.({ kind: 'region', id });

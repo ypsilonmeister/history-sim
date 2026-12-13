@@ -2,6 +2,7 @@ import { makeProjector, makeSite, path, type GeoSet, type Point, type Site } fro
 import projection from '../../../data/national/map_projection.json';
 import coordinates from '../../../data/national/map_sites.json';
 import map from './generated/chubu-basemap.json';
+import world from '../../../data/national/world_1560.json';
 
 const { north, west, latUnit, lonUnit } = projection;
 const project = makeProjector(north, west, latUnit, lonUnit);
@@ -41,7 +42,47 @@ const PLACES = [
   site('kawanakajima', '八幡原（川中島）', 'field', 'shinano_north', 'right', [556, 258]),
 ];
 
-export const NATIONAL_SITES = Object.fromEntries([...CASTLES, ...PLACES].map((s) => [s.id, s]));
+// 仮アンカー（Issue #127、PR #130）。全国シート（別 Issue）の投影で再配置されるまでの仮置き。
+// 現行の投影（中部シート）の外にある令制国は、緯度経度（map_sites.json）を投影した点を図の内側へ
+// 寄せ、既存拠点と52以上離れる最寄りの空きへずらして置く。表示位置は地理を表さない。geo は真の座標。
+const PROVISIONAL_NAMES: Record<string, string> = {
+  tamba: '丹波', harima: '播磨', bizen: '備前', aki: '安芸', suo: '周防', nagato: '長門', izumo: '出雲',
+  bingo: '備後', iwami: '石見', hoki: '伯耆', inaba: '因幡', bitchu: '備中', tosa: '土佐', iyo: '伊予',
+  awa: '阿波', sanuki: '讃岐', awaji: '淡路', satsuma: '薩摩', oosumi: '大隅', hyuga: '日向', buzen: '豊前',
+  bungo: '豊後', chikuzen: '筑前', chikugo: '筑後', hizen: '肥前', higo: '肥後', mutsu: '陸奥', dewa: '出羽',
+  etchu: '越中', noto: '能登', kaga: '加賀', hida: '飛騨', hitachi: '常陸', shimotsuke: '下野',
+  shimousa: '下総', kazusa: '上総', awa_boso: '安房', musashi: '武蔵',
+};
+const PROVISIONAL_GAP = 52;
+const placed: Point[] = [...CASTLES, ...PLACES].map((s) => s.display);
+const nearestFree = ([x0, y0]: Point): Point => {
+  const [w, h] = [projection.width, projection.viewportHeight];
+  const cx = Math.min(Math.max(x0, 30), w - 30);
+  const cy = Math.min(Math.max(y0, 30), h - 30);
+  for (let r = 0; r < 2000; r += 8) {
+    const steps = Math.max(1, Math.round(r / 6));
+    for (let k = 0; k < steps; k++) {
+      const t = (2 * Math.PI * k) / steps;
+      const x = cx + r * Math.cos(t), y = cy + r * Math.sin(t);
+      if (x < 30 || x > w - 30 || y < 30 || y > h - 30) continue;
+      if (placed.every(([px, py]) => Math.hypot(px - x, py - y) >= PROVISIONAL_GAP)) return [Math.round(x), Math.round(y)];
+    }
+  }
+  throw new Error('仮アンカーの置き場が無い');
+};
+const siteRegions = new Set([...CASTLES, ...PLACES].map((s) => s.region));
+const PROVISIONAL = Object.keys(world.regions).filter((id) => !siteRegions.has(id)).map((id) => {
+  const [lat, lon] = coordinates[id as keyof typeof coordinates];
+  const display = nearestFree(project(lat, lon));
+  placed.push(display);
+  return { ...makeNationalSite(id, PROVISIONAL_NAMES[id] ?? id, lat, lon, 'area', id, 'right', display), marker: display };
+});
+const PROVISIONAL_SHAPES = Object.fromEntries(PROVISIONAL.map((s) => {
+  const [x, y] = s.display;
+  return [s.id, `M${x - 20} ${y - 14}L${x + 20} ${y - 14}L${x + 20} ${y + 14}L${x - 20} ${y + 14}Z`];
+}));
+
+export const NATIONAL_SITES = Object.fromEntries([...CASTLES, ...PLACES, ...PROVISIONAL].map((s) => [s.id, s]));
 const via = (...ids: string[]) => path(ids.map((id) => NATIONAL_SITES[id].marker));
 
 export const NATIONAL_GEO: GeoSet = {
@@ -82,6 +123,7 @@ export const NATIONAL_GEO: GeoSet = {
     omi_north: area([[35.66, 136.12], [35.62, 136.37], [35.37, 136.44], [35.33, 136.19], [35.47, 136.16]]),
     omi_south: area([[35.33, 136.19], [35.37, 136.44], [35.02, 136.32], [34.91, 136.08], [35.05, 135.96]]),
     echizen: area([[36.18, 136.18], [36.13, 136.54], [35.79, 136.53], [35.62, 136.37], [35.66, 136.12], [35.85, 136.04]]),
+    ...PROVISIONAL_SHAPES,
     wakasa: area([[35.48, 135.62], [35.55, 135.75], [35.62, 135.94], [35.66, 136.12], [35.51, 136.04], [35.40, 135.81], [35.42, 135.62]]),
   },
   anchors: {
@@ -91,6 +133,8 @@ export const NATIONAL_GEO: GeoSet = {
     kitabatake: at(34.72, 136.28), kuki: at(34.62, 136.93),
     azai: at(35.51, 136.30), rokkaku: at(35.20, 136.18),
     asakura: at(36.05, 136.30), 'wakasa-takeda': at(35.54, 135.84),
+    // この図の範囲外（全国シートは未実装）。地域の代表点を投影した座標で、画面の外に出る
+    mori: at(34.52, 132.56), amago: at(35.28, 132.95),
   },
   edgeNotes: [],
   offmapBox: null,
