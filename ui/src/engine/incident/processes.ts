@@ -107,6 +107,7 @@ export class Context {
   resourceProbe?: (event: ResourceProbeEvent, state: State) => void;
   economyProbe?: (event: EconomyProbeEvent) => void;
   capacityProbe?: (event: CapacityProbeEvent) => void;
+  stubFrontRejectionProbe?: (month: number, attacker: string, origin: string, target: string) => void;
   invasionDecisionProbe?: (candidate: InvasionEvaluation) => void;
   campaignEnded?: (id: string, month: number) => void;
   pending_deaths: [string, string, Incident][] = [];
@@ -523,7 +524,8 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
  * 戻り値は (intents, trace)。
  */
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
-  month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe']): [AnyIntent[], DecisionEntry[]] {
+  month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe'],
+  stubFrontRejectionProbe?: Context['stubFrontRejectionProbe']): [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
   const trace: DecisionEntry[] = [];
@@ -587,7 +589,10 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const target = req(regions, targetId);
         const holder = target.occupier !== null ? target.occupier : target.controller;
         if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
-        if (heldByStubFront(snapshot, fid, holder)) continue;
+        if (heldByStubFront(snapshot, fid, holder)) {
+          stubFrontRejectionProbe?.(month, fid, originId, targetId);
+          continue;
+        }
         if (Object.hasOwn(snapshot.campaigns, `cmp-${month}-${fid}-${targetId}`)) continue;
         const crossing = crossingSupplyPercent(cfg, regions, originId, targetId);
         const supply = launchSupply(cfg, origin.supply_stock, troops, crossing);
