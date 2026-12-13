@@ -221,7 +221,7 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
           onClose={() => setPanel(null)} />
       )}
       {sim.succession && sim.successionCount && !panel && (
-        <SuccessionDialog key={sim.succession.key} card={sim.succession} count={sim.successionCount}
+        <SuccessionDialog card={sim.succession} count={sim.successionCount}
           state={run.timeline.getStateAtMonth(sim.succession.month)}
           onClose={() => sim.dismissSuccession(sim.succession!.key)}
           onCloseMonth={() => sim.dismissMonthSuccessions(sim.succession!.month)} />
