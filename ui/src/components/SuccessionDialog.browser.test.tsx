@@ -2,13 +2,18 @@
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import '../styles/tokens.css';
+import '../styles/layout.css';
+import '../styles/animations.css';
+import '../styles/incident.css';
+import { authorityLines, contextLines, eventLine, successionCardsFor, successionTitle } from '../adapter/successionView.ts';
 import { App } from '../App';
 import type { WorldDef } from '../data/worlds.ts';
 import { toIndex, type IntegrationResult } from '../engine/integration/runner.ts';
 import { monthLabel } from '../engine/integration/text.ts';
 import type { PatternMatch } from '../engine/naming/index.ts';
 import { clearSpecimens } from '../state/specimenDb.ts';
-import { abdicationWorld, fixtureSource } from '../test-fixtures/worlds.ts';
+import { abdicationWorld, fixtureSource, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
 
 /** 実行器の結果を差し替える口。既定は実エンジンのまま。 */
 const hook = vi.hoisted(() => ({
@@ -31,6 +36,7 @@ let host: HTMLElement;
 beforeEach(async () => {
   await clearSpecimens();
   host = document.body.appendChild(document.createElement('div'));
+  host.id = 'root';
   root = createRoot(host);
 });
 afterEach(() => {
@@ -44,7 +50,7 @@ const FIRST = toIndex(abdicationWorld(1).world.period.start);
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const element = (name: string) => [...host.querySelectorAll('button')].find((b) => b.textContent === name)!;
 const date = () => host.querySelector('.iv-date')?.textContent ?? '';
-const dialog = () => host.querySelector<HTMLDialogElement>('dialog.iv-succession');
+const dialog = () => host.querySelector<HTMLDialogElement>('dialog.succession-host');
 const dialogText = () => (dialog()?.open ? dialog()!.textContent ?? '' : '');
 const cutIn = () => host.querySelector<HTMLElement>('.iv-cutin');
 const chronicle = () => host.querySelector('.iv-chronicle')?.textContent ?? '';
@@ -82,24 +88,27 @@ describe('家督交替ダイアログ', () => {
     expect(dialogText()).toContain('生前譲渡');
     expect(dialogText()).toContain('実権は前当主 北畠具教が保つ');
     expect(cutIn()).toBeNull();
-    await wait(600);
+    await wait(3300);
+    await userEvent.click(dialog()!, { position: { x: 3, y: 3 } });
+    await userEvent.click(dialog()!.querySelector('h2')!);
+    expect(dialogText()).toContain('北畠家 家督譲渡');
     expect(date()).toBe(monthLabel(FIRST));
     await proceed();
     await poll(date).toBe(monthLabel(FIRST + 1));
     expect(dialog()).toBeNull();
   });
 
-  it.each(['閉じる', 'Esc'])('同じ月の2件目も %s のあとに開き、すべて閉じると再生が進む', async (how) => {
+  it.each(['続ける', 'Esc'])('同じ月の2件目も %s のあとに開き、すべて閉じると再生が進む', async (how) => {
     mount(abdicationWorld(2, ['azai', 'kitabatake']));
     await play();
     await poll(dialogText).toContain('2件中1件目');
     expect(dialogText()).toContain('浅井家');
     if (how === 'Esc') await userEvent.keyboard('{Escape}');
-    else await button('閉じる').click();
+    else await button('続ける').click();
     await poll(dialogText).toContain('2件中2件目');
     expect(dialogText()).toContain('北畠家');
     expect(date()).toBe(monthLabel(FIRST));
-    await button('閉じる').click();
+    await button('続ける').click();
     await poll(date).toBe(monthLabel(FIRST + 1));
   });
 
@@ -108,6 +117,7 @@ describe('家督交替ダイアログ', () => {
     await play();
     await poll(dialogText).toContain('2件中1件目');
     await button('この月の残りを閉じる').click();
+    await poll(() => document.activeElement === host.querySelector('.play')).toBe(true);
     await poll(date).toBe(monthLabel(FIRST + 1));
     expect(dialog()).toBeNull();
   });
@@ -192,7 +202,7 @@ describe('家督交替ダイアログ', () => {
     const seen: string[] = [];
     while (dialog()?.open) {
       const current = dialog()!;
-      seen.push(`${current.querySelector('.note')!.textContent!.slice(0, 7)} ${current.querySelector('h1')!.textContent!.split('家')[0]}`);
+      seen.push(`${current.querySelector('small')!.textContent!.slice(0, 7)} ${current.querySelector('h2')!.textContent!.split('家')[0]}`);
       await proceed();
       await wait(30);
     }
@@ -314,9 +324,160 @@ describe('史実との照合の表示', () => {
       await skipCutIns();
       await poll(() => dialog()?.open).toBe(true);
 
-      expect(dialog()!.querySelector('h1')!.textContent).toContain('北畠家 家督譲渡');
+      expect(dialog()!.querySelector('h2')!.textContent).toContain('北畠家 家督譲渡');
       expect(dialogText()).toContain(`${monthLabel(FIRST)}の家督交替`);
       expect(dialogText()).toContain(holdsAfter ? '史実の家督交替と一致' : '判定できません');
       expect(dialogText()).not.toContain(holdsAfter ? '判定できません' : '史実の家督交替と一致');
     });
 });
+
+function frameStyle(selector: string) {
+  const panel = host.querySelector(selector + ' .cutin.rank-S > .cutin-panel')!;
+  const { backgroundColor, color, border } = getComputedStyle(panel);
+  const { fontFamily, fontSize } = getComputedStyle(panel.querySelector('h2')!);
+  return { backgroundColor, color, border, fontFamily, fontSize };
+}
+
+it.each([
+  ['死去継承', OKEHAZAMA_SHORT()], ['生前譲渡', abdicationWorld(2)],
+] as const)('%s の本文と枠', async (kind, def) => {
+  let run: IntegrationResult;
+  hook.transform = (raw) => (run = raw as IntegrationResult);
+  mount(def);
+  await button('次の月').click();
+  await poll(cutIn).not.toBeNull();
+  const named = kind === '死去継承';
+  const style = named && frameStyle('main.iv-map');
+  if (named) expect(cutIn()!.dataset.type).toMatch(/^(exact|partial)$/);
+  await skipCutIns();
+  await poll(() => dialog()?.open).toBe(true);
+  const actual = frameStyle('dialog.succession-host:modal');
+  if (named) expect(actual).toEqual(style);
+  const month = toIndex(def.world.period.start);
+  const card = successionCardsFor(run!, def, month)[0];
+  const state = run!.timeline.getStateAtMonth(month);
+  for (const line of [successionTitle(card, state), ...authorityLines(card, state),
+    ...contextLines(card, state), eventLine(card.history)]) {
+    if (line) expect(dialogText()).toContain(line);
+  }
+});
+
+it('カード送りでモーダルを保ち、キーボードの選択と復帰先を示す', async () => {
+  mount(abdicationWorld(3, ['azai', 'kitabatake']));
+  await play();
+  const player = host.querySelector('.play');
+  await poll(dialogText).toContain('2件中1件目');
+  const first = dialog()!;
+  const next = element('続ける');
+  expect(document.activeElement).toBe(next);
+  for (const [keys, name] of [['{Tab}', 'この月の残りを閉じる'], ['{Shift>}{Tab}{/Shift}', '続ける']]) {
+    await userEvent.keyboard(keys);
+    const target = element(name);
+    expect(document.activeElement).toBe(target);
+    expect(target.matches(':focus-visible')).toBe(true);
+    const css = getComputedStyle(target);
+    expect([css.outlineStyle, css.outlineWidth, css.outlineOffset, css.outlineColor])
+      .toEqual(['solid', '3px', '1px', 'rgb(31, 27, 24)']);
+    expect(getComputedStyle(target.closest('.row')!).backgroundColor).toBe('rgb(242, 234, 217)');
+  }
+  await proceed();
+  await poll(dialogText).toContain('2件中2件目');
+  expect(dialog()).toBe(first);
+  expect(element('続ける')).not.toBe(next);
+  expect(document.activeElement).toBe(element('続ける'));
+  await userEvent.click(first, { position: { x: 5, y: 5 } });
+  await userEvent.keyboard('{Escape}');
+  await poll(() => document.activeElement === player).toBe(true);
+});
+
+it.each([
+  [1366, 768, false], [390, 844, false], [390, 844, true], [844, 390, false],
+] as const)('%d×%d（パネル展開 %s）で背後の入力を遮断する', async (width, height, expanded) => {
+  const original = [innerWidth, innerHeight] as const;
+  await page.viewport(width, height);
+  try {
+    mount(abdicationWorld(3, ['azai', 'kitabatake']));
+    await addIntervention();
+    await poll(cutIn).not.toBeNull();
+    await button('再生').click();
+    if (expanded) await button('▲ 広げる').click();
+    await skipCutIns();
+    await poll(dialogText).toContain('2件中1件目');
+    await wait(350);
+    const logs = () => host.querySelector('.iv-interventions')?.textContent;
+    const before = [date(), logs(), dialogText()];
+    expect(logs()).toContain('削除');
+    const targets = width === 1366
+      ? ['最初へ', '前の月', '最後まで', '表示月', '削除', 'すべて消す', '手入れ', '設定']
+      : [expanded ? '削除' : '最初へ'];
+    for (const name of targets) {
+      const target = name === '表示月' ? host.querySelector('input[aria-label="表示月"]')! : element(name);
+      expect(target.matches(':enabled')).toBe(true);
+      const rect = target.getBoundingClientRect();
+      const position = { x: rect.left + rect.width * (name === '表示月' ? 0.9 : 0.5), y: rect.top + rect.height / 2 };
+      const hit = document.elementFromPoint(position.x, position.y)!;
+      expect(hit.closest('button'), name).toBeNull();
+      await userEvent.click(dialog()!, { position });
+      expect([date(), logs(), dialogText()]).toEqual(before);
+      expect(host.querySelectorAll('dialog[open]')).toHaveLength(1);
+    }
+    for (const title of ['浅井家', '北畠家']) {
+      await poll(dialogText).toContain(title);
+      await wait(350);
+      const panel = dialog()!.querySelector('.cutin-panel')!;
+      expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth);
+      const next = element('続ける');
+      const r = next.getBoundingClientRect();
+      expect(r.top >= 0 && r.bottom <= height && r.left >= 0 && r.right <= width).toBe(true);
+      expect(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)).toBe(next);
+      await proceed();
+    }
+    expect(host.querySelector('.sheet-open') !== null).toBe(expanded);
+    await poll(date).toBe(monthLabel(FIRST + 1));
+    if (expanded) {
+      await button('削除').click();
+      await poll(logs).toBeUndefined();
+    } else {
+      await button('最初へ').click();
+      await poll(date).not.toBe(monthLabel(FIRST + 1));
+    }
+  } finally {
+    await page.viewport(...original);
+  }
+}, 15000);
+
+async function addIntervention() {
+  await button('手入れ').click();
+  await userEvent.selectOptions(page.getByRole('combobox', { name: '人物', exact: true }), 'oda-nobunaga');
+  await page.getByLabelText(/^値/).fill('30');
+  await button('この手入れを投入').click();
+}
+
+it('確認画面がなければ月移動・設定・手入れを操作できる', async () => {
+  const original = [innerWidth, innerHeight] as const;
+  await page.viewport(1366, 768);
+  try {
+    mount(abdicationWorld(3, ['azai', 'kitabatake']));
+    await toggleSetting();
+    for (const name of ['削除', 'すべて消す']) {
+      await addIntervention();
+      await button(name).click();
+      await poll(() => host.querySelector('.iv-interventions')).toBeNull();
+    }
+    expect(date()).toBe(monthLabel(FIRST + 1));
+    await button('前の月').click();
+    await poll(date).toBe(monthLabel(FIRST));
+    await button('最初へ').click();
+    await poll(date).not.toBe(monthLabel(FIRST));
+    const slider = host.querySelector('input[aria-label="表示月"]')!;
+    const rect = slider.getBoundingClientRect();
+    await userEvent.click(slider, { position: { x: rect.width * 0.9, y: rect.height / 2 } });
+    await poll(date).toBe(monthLabel(FIRST + 2));
+    await button('閉じる').click();
+    await button('最初へ').click();
+    await button('最後まで').click();
+    await poll(date).toBe(monthLabel(FIRST + 2));
+  } finally {
+    await page.viewport(...original);
+  }
+}, 15000);

@@ -54,7 +54,7 @@ async function intervene(person: string, stat: string, value: string) {
 const weakenNobunaga = () => intervene('oda-nobunaga', 'leadership', '30');
 
 /** 家督交替のダイアログ（Issue #100）が出ていれば「続ける」で閉じる。この fixture には今川の死去継承がある。 */
-const continueSuccession = () => [...host.querySelectorAll<HTMLButtonElement>('dialog.iv-succession[open] button')]
+const continueSuccession = () => [...host.querySelectorAll<HTMLButtonElement>('.iv-succession button')]
   .find((b) => b.textContent === '続ける')?.click();
 
 async function playToEnd() {
