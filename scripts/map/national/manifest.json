@@ -1,0 +1,35 @@
+{
+  "python": "3.12",
+  "requirements": "../chubu/requirements.txt",
+  "sources": {
+    "land": {
+      "file": "land.zip",
+      "version": "5.1.1",
+      "url": "https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_land.zip",
+      "source": "Natural Earth 1:10m Land",
+      "terms": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "sha256": "e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc"
+    },
+    "rivers": {
+      "file": "rivers.zip",
+      "version": "5.0.0",
+      "url": "https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_rivers_lake_centerlines.zip",
+      "source": "Natural Earth 1:10m Rivers and Lake Centerlines",
+      "terms": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "sha256": "ded71b01870855ccfe19b51f2ec14c9bb48fae23c0e9f3c11974d426433b5c38"
+    },
+    "elevation": {
+      "file": "elevation.tif",
+      "version": "2022 v1",
+      "url": "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif",
+      "source": "NOAA NCEI ETOPO 2022, 60 arc-second ice surface",
+      "terms": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.dem%3Aetopo_2022%3Bview%3Diso",
+      "sha256": "9d27d4b8ea8e76977e2988bca667d7c8fa68b927355feffcddd6b4875a7fd08e"
+    }
+  },
+  "inputs": {
+    "elevation.npz": "48c7bca99fa81366b330e6d7336c336150bd6b9e89eafdf697eadaf31f26b003",
+    "land.json": "ebc3b3fa7e041948f51b143318b176821ee93b4bb6eaafc16e969161831023f1",
+    "rivers.json": "82b7e2f9b74423d952930f9ee144dea4bffc7d7458d53ddaea55eb5dd3350d3c"
+  }
+}

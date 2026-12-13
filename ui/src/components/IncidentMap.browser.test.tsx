@@ -1,4 +1,6 @@
 /** 地図の部品テスト（L3）。状態は fixture（世界の初期状態に手を加えたもの）を props で渡し、世界は走らせない。 */
+import { page } from 'vitest/browser';
+import { IncidentViewer } from './IncidentViewer';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '../styles/tokens.css';
@@ -6,11 +8,11 @@ import '../styles/layout.css';
 import '../styles/animations.css';
 import '../styles/incident.css';
 import type { Incident, State } from '../engine/incident/index.ts';
-import projection from '../../../data/national/map_projection.json';
+import projections from '../../../data/national/map_projection.json';
 import coordinates from '../../../data/national/map_sites.json';
 import { NATIONAL_GEO } from '../data/geography.national.ts';
 import { INITIAL_STATE as WORLD } from '../test-fixtures/uiState.ts';
-import { NATIONAL_SHORT } from '../test-fixtures/worlds.ts';
+import { fixtureSource, NATIONAL_SHORT, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
 import { IncidentMap } from './StrategicMap';
 
 let root: Root;
@@ -92,8 +94,8 @@ describe('発生型ビューア', () => {
     await expect.poll(() => host.querySelectorAll('.campaign .march')).toHaveLength(2);
 
     const project = ([lat, lon]: number[]) => ({
-      x: (lon - projection.west) * projection.lonUnit,
-      y: (projection.north - lat) * projection.latUnit,
+      x: (lon - projections.national.west) * projections.national.lonUnit,
+      y: (projections.national.north - lat) * projections.national.latUnit,
     });
     const owari = project(coordinates.owari);
     const mino = project(coordinates.mino);
@@ -107,7 +109,7 @@ describe('発生型ビューア', () => {
     expectPoint(returning.getPointAtLength(0), owari);
     expectPoint(returning.getPointAtLength(returning.getTotalLength()), mino);
 
-    const castle = host.querySelector<SVGCircleElement>('[data-region="owari"] circle.keep')!;
+    const castle = host.querySelector<SVGGraphicsElement>('[data-region="owari"] .keep')!;
     const camera = host.querySelector<SVGGElement>('.camera')!;
     expectPoint(new DOMPoint().matrixTransform(camera.getCTM()!.inverse().multiply(castle.getCTM()!)), owari);
     const [x, y] = NATIONAL_GEO.sites.owari.display;
@@ -130,5 +132,59 @@ describe('発生型ビューア', () => {
     await expect.poll(() => arrowTitles()[0]).toMatch(/^越後長尾（仮）/);
     root.render(<IncidentMap state={at(1561 * 12 + 4)} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]} />);
     await expect.poll(() => arrowTitles()[0]).toMatch(/^上杉（仮）/);
+  });
+});
+
+describe('地図シート', () => {
+  it('中部と全国の視点を別々に保持し、表示中のシートを全景に戻せる', async () => {
+    root.render(<IncidentViewer worlds={fixtureSource(NATIONAL_SHORT())} />);
+    const national = page.getByRole('button', { name: '全国', exact: true });
+    const chubu = page.getByRole('button', { name: '中部', exact: true });
+    const camera = () => (host.querySelector('.camera') as SVGGElement)?.style.transform;
+    const dimensions = () => host.querySelector('svg.map')?.getAttribute('viewBox');
+    const nationalBox = `0 0 ${projections.national.width} ${projections.national.height}`;
+    const chubuBox = `0 0 ${projections.chubu.width} ${projections.chubu.viewportHeight}`;
+    await expect.element(national).toHaveAttribute('aria-pressed', 'true');
+    expect(dimensions()).toBe(nationalBox);
+    const region = page.getByRole('button', { name: '陸奥の詳細', exact: true });
+    const regionControl = page.getByRole('combobox', { name: '地域・城を選ぶ' });
+    await region.click();
+    await expect.element(regionControl).toHaveValue('mutsu');
+    const month = page.getByRole('slider', { name: '表示月' });
+    const selectedMonth = (month.element() as HTMLInputElement).value;
+    await page.getByRole('button', { name: '近接' }).click();
+    await expect.poll(camera).toContain('scale(1.85)');
+    const svg = host.querySelector('svg.map')!;
+    const [width, height] = [projections.national.width, projections.national.height];
+    const bounds = svg.getBoundingClientRect();
+    const unit = Math.min(bounds.width / width, bounds.height / height);
+    const cameraX = () => new DOMMatrix(camera()).e;
+    const zoomedX = cameraX();
+    svg.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 50 }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, buttons: 1, clientX: 80 }));
+    await expect.poll(() => (cameraX() - zoomedX) * unit).toBeCloseTo(30, 2);
+    const nationalCamera = camera();
+    await chubu.click();
+    await expect.element(chubu).toHaveAttribute('aria-pressed', 'true');
+    expect(dimensions()).toBe(chubuBox);
+    expect(region.query()).toBeNull();
+    await expect.element(regionControl).toHaveValue('mutsu');
+    await expect.element(month).toHaveValue(selectedMonth);
+    await expect.poll(camera).toBe('translate(0px, 0px) scale(1)');
+    await page.getByRole('button', { name: '広域' }).click();
+    await expect.poll(camera).toContain('scale(0.85)');
+    await national.click();
+    await expect.poll(camera).toBe(nationalCamera);
+    expect(host.querySelector('[data-region="mutsu"] .select-ring')).not.toBeNull();
+    await chubu.click();
+    await expect.poll(camera).toContain('scale(0.85)');
+    await page.getByRole('button', { name: '標準', exact: true }).click();
+    await expect.poll(camera).toBe('translate(0px, 0px) scale(1)');
+  });
+
+  it('桶狭間版にはシートの操作を表示しない', async () => {
+    root.render(<IncidentViewer worlds={fixtureSource(OKEHAZAMA_SHORT())} />);
+    await expect.element(page.getByRole('group', { name: 'ズーム段階' })).toBeVisible();
+    expect(page.getByRole('group', { name: '地図シート' }).query()).toBeNull();
   });
 });

@@ -1,9 +1,11 @@
 import { makeProjector, makeSite, path, type GeoSet, type Point, type Site } from './geography.ts';
-import projection from '../../../data/national/map_projection.json';
+import projections from '../../../data/national/map_projection.json';
 import coordinates from '../../../data/national/map_sites.json';
 import map from './generated/chubu-basemap.json';
 import world from '../../../data/national/world_1560.json';
+import nationalMap from './generated/national-basemap.json';
 
+const projection = projections.chubu;
 const { north, west, latUnit, lonUnit } = projection;
 const project = makeProjector(north, west, latUnit, lonUnit);
 const makeNationalSite = makeSite(project);
@@ -42,10 +44,7 @@ const PLACES = [
   site('kawanakajima', '八幡原（川中島）', 'field', 'shinano_north', 'right', [556, 258]),
 ];
 
-// 仮アンカー（Issue #127、PR #130）。全国シート（別 Issue）の投影で再配置されるまでの仮置き。
-// 現行の投影（中部シート）の外にある令制国は、緯度経度（map_sites.json）を投影した点を図の内側へ
-// 寄せ、既存拠点と52以上離れる最寄りの空きへずらして置く。表示位置は地理を表さない。geo は真の座標。
-const PROVISIONAL_NAMES: Record<string, string> = {
+const PROVINCE_NAMES: Record<string, string> = {
   tamba: '丹波', harima: '播磨', bizen: '備前', aki: '安芸', suo: '周防', nagato: '長門', izumo: '出雲',
   bingo: '備後', iwami: '石見', hoki: '伯耆', inaba: '因幡', bitchu: '備中', tosa: '土佐', iyo: '伊予',
   awa: '阿波', sanuki: '讃岐', awaji: '淡路', satsuma: '薩摩', oosumi: '大隅', hyuga: '日向', buzen: '豊前',
@@ -53,42 +52,18 @@ const PROVISIONAL_NAMES: Record<string, string> = {
   etchu: '越中', noto: '能登', kaga: '加賀', hida: '飛騨', hitachi: '常陸', shimotsuke: '下野',
   shimousa: '下総', kazusa: '上総', awa_boso: '安房', musashi: '武蔵',
 };
-const PROVISIONAL_GAP = 52;
-const placed: Point[] = [...CASTLES, ...PLACES].map((s) => s.display);
-const nearestFree = ([x0, y0]: Point): Point => {
-  const [w, h] = [projection.width, projection.viewportHeight];
-  const cx = Math.min(Math.max(x0, 30), w - 30);
-  const cy = Math.min(Math.max(y0, 30), h - 30);
-  for (let r = 0; r < 2000; r += 8) {
-    const steps = Math.max(1, Math.round(r / 6));
-    for (let k = 0; k < steps; k++) {
-      const t = (2 * Math.PI * k) / steps;
-      const x = cx + r * Math.cos(t), y = cy + r * Math.sin(t);
-      if (x < 30 || x > w - 30 || y < 30 || y > h - 30) continue;
-      if (placed.every(([px, py]) => Math.hypot(px - x, py - y) >= PROVISIONAL_GAP)) return [Math.round(x), Math.round(y)];
-    }
-  }
-  throw new Error('仮アンカーの置き場が無い');
-};
-const siteRegions = new Set([...CASTLES, ...PLACES].map((s) => s.region));
-const PROVISIONAL = Object.keys(world.regions).filter((id) => !siteRegions.has(id)).map((id) => {
-  const [lat, lon] = coordinates[id as keyof typeof coordinates];
-  const display = nearestFree(project(lat, lon));
-  placed.push(display);
-  return { ...makeNationalSite(id, PROVISIONAL_NAMES[id] ?? id, lat, lon, 'area', id, 'right', display), marker: display };
-});
-const PROVISIONAL_SHAPES = Object.fromEntries(PROVISIONAL.map((s) => {
-  const [x, y] = s.display;
-  return [s.id, `M${x - 20} ${y - 14}L${x + 20} ${y - 14}L${x + 20} ${y + 14}L${x - 20} ${y + 14}Z`];
-}));
+const PROVINCE_SITES = Object.entries(PROVINCE_NAMES).map(([id, name]) =>
+  site(id as keyof typeof coordinates, name, 'area', id, 'right'),
+);
 
-export const NATIONAL_SITES = Object.fromEntries([...CASTLES, ...PLACES, ...PROVISIONAL].map((s) => [s.id, s]));
-const via = (...ids: string[]) => path(ids.map((id) => NATIONAL_SITES[id].marker));
+const CHUBU_SITES = Object.fromEntries([...CASTLES, ...PLACES].map((s) => [s.id, s]));
+const via = (...ids: string[]) => path(ids.map((id) => CHUBU_SITES[id].marker));
 
-export const NATIONAL_GEO: GeoSet = {
+export const CHUBU_GEO: GeoSet = {
   id: 'national_1560',
+  width: projection.width,
   viewportHeight: projection.viewportHeight,
-  sites: NATIONAL_SITES,
+  sites: CHUBU_SITES,
   places: PLACES,
   land: map.land,
   rivers: map.rivers,
@@ -123,7 +98,6 @@ export const NATIONAL_GEO: GeoSet = {
     omi_north: area([[35.66, 136.12], [35.62, 136.37], [35.37, 136.44], [35.33, 136.19], [35.47, 136.16]]),
     omi_south: area([[35.33, 136.19], [35.37, 136.44], [35.02, 136.32], [34.91, 136.08], [35.05, 135.96]]),
     echizen: area([[36.18, 136.18], [36.13, 136.54], [35.79, 136.53], [35.62, 136.37], [35.66, 136.12], [35.85, 136.04]]),
-    ...PROVISIONAL_SHAPES,
     wakasa: area([[35.48, 135.62], [35.55, 135.75], [35.62, 135.94], [35.66, 136.12], [35.51, 136.04], [35.40, 135.81], [35.42, 135.62]]),
   },
   anchors: {
@@ -133,8 +107,6 @@ export const NATIONAL_GEO: GeoSet = {
     kitabatake: at(34.72, 136.28), kuki: at(34.62, 136.93),
     azai: at(35.51, 136.30), rokkaku: at(35.20, 136.18),
     asakura: at(36.05, 136.30), 'wakasa-takeda': at(35.54, 135.84),
-    // この図の範囲外（全国シートは未実装）。地域の代表点を投影した座標で、画面の外に出る
-    mori: at(34.52, 132.56), amago: at(35.28, 132.95),
   },
   edgeNotes: [],
   offmapBox: null,
@@ -145,6 +117,83 @@ export const NATIONAL_GEO: GeoSet = {
     { name: 'NASA JPL SRTMGL1', url: 'https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003' },
   ],
   note: '現代の地形を使用。勢力圏と移動を区切る無支配域はゲーム用のモデル。',
+};
+
+
+const overview = projections.national;
+const overviewProject = makeProjector(overview.north, overview.west, overview.latUnit, overview.lonUnit);
+const fromChubu = ([x, y]: Point) => overviewProject(north - y / latUnit, west + x / lonUnit);
+
+// Keep the site mark on its projected coordinate and displace only the selection
+// target. Reserving space for every target also keeps keyboard focus predictable.
+const occupied: Point[] = [];
+function overviewSite(site: Site): Site {
+  const marker = overviewProject(...site.geo);
+  const gap = 48;
+  for (let radius = site.showCastleName || site.id === 'shinano_north' ? 24 : 0; radius <= overview.width; radius += 12) {
+    const count = radius ? Math.ceil(2 * Math.PI * radius / 12) : 1;
+    for (let i = 0; i < count; i++) {
+      const angle = 2 * Math.PI * i / count;
+      const display: Point = [marker[0] + radius * Math.cos(angle), marker[1] + radius * Math.sin(angle)];
+      const [x, y] = display;
+      if (x < gap || x > overview.width - gap || y < gap || y > overview.height - gap) continue;
+      if (occupied.some(([a, b]) => Math.hypot(a - x, b - y) < gap)) continue;
+      occupied.push(display);
+      return { ...site, marker, display, showCastleName: site.showCastleName || site.id === 'shinano_north' };
+    }
+  }
+  throw new Error(`全国シートに ${site.id} の表示位置を取れない`);
+}
+
+const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SITES].map((source) => {
+  const site = overviewSite(source);
+  return [site.id, site];
+}));
+
+const overviewAnchors = Object.fromEntries(Object.keys(world.factions).map((id) => {
+  const held = Object.entries(world.regions).find(([, region]) => region.controller === id);
+  return [id, held ? overviewSites[held[0]].marker! : fromChubu(CHUBU_GEO.anchors[id])];
+}));
+
+// Reproject the existing SVG detail areas for the initial overview. The nationwide
+// territory network will replace these paths when its shared edges are verified.
+const overviewDetailShapes = Object.fromEntries(
+  Object.entries(CHUBU_GEO.shapes).map(([id, d]) => [
+    id,
+    d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) =>
+      fromChubu([Number(x), Number(y)])
+        .map((value) => value.toFixed(1)).join(' ')),
+  ]),
+);
+
+const overviewVia = (...ids: string[]) => path(ids.map((id) => overviewSites[id].marker!));
+export const NATIONAL_GEO: GeoSet = {
+  ...CHUBU_GEO,
+  width: overview.width,
+  viewportHeight: overview.height,
+  overview: true,
+  land: nationalMap.land,
+  rivers: nationalMap.rivers,
+  mountains: [],
+  terrainPaths: { hills: nationalMap.hills, ridges: [] },
+  shapes: overviewDetailShapes,
+  sites: overviewSites,
+  places: PLACES.map(({ id }) => overviewSites[id]),
+  provinces: [],
+  anchors: overviewAnchors,
+  roads: [
+    { name: '東海道', d: overviewVia('owari', 'mikawa', 'suruga', 'sagami') },
+    { name: '美濃路', d: overviewVia('owari', 'mino') },
+    { name: '甲州路', d: overviewVia('suruga', 'kai', 'shinano_south') },
+    { name: '中山道', d: overviewVia('mino', 'shinano_south', 'shinano_north', 'kozuke') },
+    { name: '北国路', d: overviewVia('shinano_north', 'echigo') },
+    { name: '三国路', d: overviewVia('echigo', 'kozuke') },
+  ],
+  attribution: [
+    { name: 'Natural Earth', url: 'https://www.naturalearthdata.com/' },
+    { name: 'NOAA ETOPO 2022', url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model' },
+  ],
+  note: '現代の地形を使用。地域間の移動は世界データの隣接で決まる。',
 };
 
 export type { Point };

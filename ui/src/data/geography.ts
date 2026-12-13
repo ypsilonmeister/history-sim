@@ -1,16 +1,11 @@
 import projection from '../../../data/national/map_projection.json';
 
-/** 戦略地図の座標系。緯度1度=900、経度は cos(35.1°) 補正の等縮尺（viewBox 1000×720）。 */
-export const { width: MAP_W, height: MAP_H } = projection;
-const NORTH = 35.52;
-const WEST = 136.35;
-const LAT_UNIT = 900;
-const LON_UNIT = 736;
+const { north, west, latUnit, lonUnit, width: MAP_W, height: MAP_H } = projection.okehazama;
 
 export type Point = [number, number];
 
 export const projectGeo = (lat: number, lon: number): Point =>
-  [(lon - WEST) * LON_UNIT, (NORTH - lat) * LAT_UNIT];
+  [(lon - west) * lonUnit, (north - lat) * latUnit];
 
 /** 北端・西端・縮尺から投影関数を作る（世界ごとの地図で共有）。 */
 export const makeProjector = (north: number, west: number, latUnit: number, lonUnit: number) =>
@@ -152,12 +147,14 @@ export interface GeoMountain { name: string; at: Point; rx: number; ry: number }
 
 /** 世界ごとの地図（座標・地形・街道・勢力圏・地図外の注記）。 */
 export interface GeoSet {
-  viewportHeight?: number;
+  width: number;
+  overview?: boolean;
+  viewportHeight: number;
   id: string;
   sites: Record<string, Site>;
   places: Site[];
   land: string;
-  rivers: { name: string; d: string }[];
+  rivers: { id?: string; name: string; d: string }[];
   mountains: (GeoMountain | { name: string })[];
   terrainPaths?: { hills: string; ridges: { name: string; d: string }[] };
   plains: GeoMountain[];
@@ -184,6 +181,8 @@ const INCIDENT_SHAPES: Record<string, string> = {
 
 export const OKEHAZAMA_GEO: GeoSet = {
   id: 'okehazama_world',
+  width: MAP_W,
+  viewportHeight: MAP_H,
   sites: SITES,
   places: PLACES,
   land: LAND,

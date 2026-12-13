@@ -14,7 +14,7 @@ from shapely.geometry import LineString, box, mapping, shape
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-CONFIG = json.loads((ROOT / "data/national/map_projection.json").read_text())
+CONFIG = json.loads((ROOT / "data/national/map_projection.json").read_text())["chubu"]
 WEST = CONFIG["west"] - CONFIG["paddingDegrees"]
 NORTH = CONFIG["north"] + CONFIG["paddingDegrees"]
 EAST = CONFIG["west"] + CONFIG["width"] / CONFIG["lonUnit"] + CONFIG["paddingDegrees"]

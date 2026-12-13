@@ -1,10 +1,30 @@
 {
-  "north": 37.5,
-  "west": 135.6,
-  "latUnit": 245,
-  "lonUnit": 198,
-  "width": 1000,
-  "height": 720,
-  "viewportHeight": 780,
-  "paddingDegrees": 0.25
+  "national": {
+    "north": 42,
+    "west": 128,
+    "south": 30,
+    "east": 143,
+    "latUnit": 164.80906366663862,
+    "lonUnit": 133.33333333333334,
+    "width": 2000,
+    "height": 1978
+  },
+  "chubu": {
+    "north": 37.5,
+    "west": 135.6,
+    "latUnit": 245,
+    "lonUnit": 198,
+    "width": 1000,
+    "height": 720,
+    "viewportHeight": 780,
+    "paddingDegrees": 0.25
+  },
+  "okehazama": {
+    "north": 35.52,
+    "west": 136.35,
+    "latUnit": 900,
+    "lonUnit": 736,
+    "width": 1000,
+    "height": 720
+  }
 }
