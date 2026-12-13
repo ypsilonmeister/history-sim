@@ -32,16 +32,18 @@ describe('防衛臨時招集の戦闘後返還（§11-34）', () => {
   // 防衛側が勝つ（占領されない）配置: 攻撃側は小勢
   const defended = () => marching(150, { garrison: 301, mobilizable_troops: 401 });
 
-  it('返還 0 は現行と状態が完全に一致する', () => {
-    const base = battle(defended());
-    const zero = battle(defended(), { DEFENDER_LEVY_RETURN_PERCENT: 0 });
-    expect(zero.state).toStrictEqual(base.state);
-    expect(zero.chronicle).toStrictEqual(base.chronicle);
+  it('返還 0 では招集兵の生存者全員が守備に残る', () => {
+    const engine = battle(defended(), { DEFENDER_LEVY_RETURN_PERCENT: 0 });
+    const outcome = engine.chronicle.find((i) => i.kind === 'battle')!.outcome;
+    expect(outcome.objective_outcome).not.toBe('occupied');
+    const deployed = Math.floor(401 / 2); // 即時招集100%でも招集可能なのは出撃可能兵の半数まで
+    expect(r2Of(engine).mobilizable_troops).toBe(401 - deployed);
+    expect(r2Of(engine).garrison).toBe(301 + deployed - Number(outcome.defender_losses));
   });
 
-  it.each([50, 100])('返還 %i%%: 式どおりに戻り、兵の総数が保存される', (percent) => {
+  it.each([50, 100])('返還 %i%%: 返還なしと比べて式どおりに戻り、兵の総数が保存される', (percent) => {
     const probe: ResourceProbeEvent[] = [];
-    const base = battle(defended());
+    const base = battle(defended(), { DEFENDER_LEVY_RETURN_PERCENT: 0 });
     const engine = battle(defended(), { DEFENDER_LEVY_RETURN_PERCENT: percent }, probe);
     const ret = probe.find((e) => e.kind === 'levy_return');
     expect(ret).toBeDefined();
@@ -49,7 +51,7 @@ describe('防衛臨時招集の戦闘後返還（§11-34）', () => {
     const outcome = engine.chronicle.find((i) => i.kind === 'battle')!.outcome;
     expect(outcome.objective_outcome).not.toBe('occupied');
     const defLosses = Number(outcome.defender_losses);
-    // 招集分は 301+... のうち出撃可能兵 401 の全量（即時招集100%）。損耗は按分し、端数は常備側が負う
+    // 招集分は出撃可能兵401人のうち200人。損耗は按分し、端数は常備側が負う
     expect(ret.deployed).toBeGreaterThan(0);
     expect(ret.levyLoss).toBe(Math.floor(defLosses * ret.deployed / (301 + ret.deployed)));
     expect(ret.returned).toBe(Math.floor((ret.deployed - ret.levyLoss) * percent / 100));

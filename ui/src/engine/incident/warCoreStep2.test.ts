@@ -126,9 +126,8 @@ describe('秩序ある退却 ORDERLY_RETREAT_PERCENT', () => {
       s, cfgOf({ ORDERLY_RETREAT_PERCENT: pct }), 'r2', isDefender ? 'b' : 'a',
       { leadership, intellect: 50 }, { leadership: 50, valor: 50 }, initial, Math.floor(initial / 2), 'r1', isDefender);
   };
-  it('100 は補正なし（既定と同じ）', () => {
-    expect(risk(100, 90, 100)).toBe(processes.commanderDeathRisk(
-      twoSides(), cfgOf(), 'r2', 'a', { leadership: 90, intellect: 50 }, { leadership: 50, valor: 50 }, 100, 50, 'r1'));
+  it('100 は補正なし', () => {
+    expect(risk(100, 90, 100)).toBe(441); // floor(500 × 150 / 170)
   });
   it('share 100 / 40 / 0 で危険度が式どおり', () => {
     const base = risk(100, 90, 1000); // limit 1080 ≥ 1000 → share 100
@@ -182,7 +181,7 @@ describe('脅威床の分配 RESERVE_THREAT_SHARED', () => {
   });
 });
 
-describe('設定の検証と既定の不変（§11-35）', () => {
+describe('設定の検証と既定値（§11-35・§11-38）', () => {
   it.each([
     { REAR_THREAT_PERCENT: -1 }, { REAR_THREAT_PERCENT: 201 }, { REAR_THREAT_PERCENT: 1.5 },
     { ORDERLY_RETREAT_PERCENT: 0 }, { ORDERLY_RETREAT_PERCENT: 101 },
@@ -190,7 +189,14 @@ describe('設定の検証と既定の不変（§11-35）', () => {
   ])('範囲外 %j は例外', (bad) => {
     expect(() => new IncidentConfig(bad)).toThrow(IncidentValueError);
   });
-  it('4キーを明示的に既定値にしても、状態・年代記・判断ログ・乱数カウンターが一致する', () => {
+  it('§11-38 で C のみを既定にする', () => {
+    expect(new IncidentConfig()).toMatchObject({
+      DEFENDER_LEVY_RETURN_PERCENT: 50, ORDERLY_RETREAT_PERCENT: 90,
+      INVASION_MEMORY_MONTHS: 0, REAR_THREAT_PERCENT: 0, HOSTILE_PRETEXT_PENALTY: 0,
+      INVASION_INTELLECT_NOISE: false, INVASION_FIRST_CONTACT_PERCENT: 0, RESERVE_THREAT_SHARED: 0,
+    });
+  });
+  it('C を含む5キーを明示的に既定値にしても、状態・年代記・判断ログ・乱数カウンターが一致する', () => {
     const run = (cfg: Partial<IncidentConfig>) => {
       const engine = new IncidentEngine(twoSides({ r2: { mobilizable_troops: 800 } }),
         { worldSeed: 3, amplitude: 20, config: new IncidentConfig(cfg) });
@@ -198,7 +204,10 @@ describe('設定の検証と既定の不変（§11-35）', () => {
       return engine;
     };
     const x = run({});
-    const y = run({ REAR_THREAT_PERCENT: 0, HOSTILE_PRETEXT_PENALTY: 0, ORDERLY_RETREAT_PERCENT: 100, RESERVE_THREAT_SHARED: 0 });
+    const y = run({
+      DEFENDER_LEVY_RETURN_PERCENT: 50, ORDERLY_RETREAT_PERCENT: 90,
+      REAR_THREAT_PERCENT: 0, HOSTILE_PRETEXT_PENALTY: 0, RESERVE_THREAT_SHARED: 0,
+    });
     expect(y.state).toStrictEqual(x.state);
     expect(y.chronicle).toStrictEqual(x.chronicle);
     expect(y.decisionLog ?? null).toStrictEqual(x.decisionLog ?? null);

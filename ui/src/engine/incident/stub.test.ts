@@ -687,7 +687,7 @@ describe('S13: 牽制', () => {
   // この世界の実測。仮勢力が居るだけでは変わらず、予定の出兵があると b への侵攻が 5 回目まで続く（指揮の掌握限度の追加後の実測。#51）
   it('予定の出兵があると、b への侵攻の時期が変わる', () => {
     expect({ absent: towardB('absent'), idle: towardB('idle'), scheduled: towardB('scheduled') })
-      .toStrictEqual({ absent: [0, 1, 2, 3], idle: [0, 1, 2, 3], scheduled: [0, 1, 2, 3, 4] });
+      .toStrictEqual({ absent: [0, 1, 2], idle: [0, 1, 2], scheduled: [0, 1, 2, 3, 4] });
   });
 });
 

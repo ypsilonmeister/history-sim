@@ -82,7 +82,7 @@ describe('統合用の世界の縦断', () => {
   it('無介入は元康が翌月に自立し、半年後に織田と結び、今川と松平が期末まで残る', () => {
     const when = (kind: string) => baseline.chronicle.filter((i) => i.kind === kind).map((i) => i.month_index);
     expect(when('vassal_independence')).toStrictEqual([MAY + 1]);
-    expect(when('alliance_formed')).toStrictEqual([MAY + 8]);
+    expect(when('alliance_formed')).toStrictEqual([MAY + 7]);
     expect([baseline.state.factions.imagawa.exists, baseline.state.factions.matsudaira.exists]).toStrictEqual([true, true]);
   });
 
@@ -97,11 +97,11 @@ describe('ダイジェスト・標本・比較', () => {
   it('無介入のずれは目標に無い合戦だけで、手入れありは決定論的な順位で返す', () => {
     expect(historyDeviations(baseline, REFERENCE, registry)
       .map((d) => `${d.detail} ${d.title.replace(/・(?:[^・]*勝利|引き分け)・損害.*$/, '）')}`)).toStrictEqual([
-      ['1560-11', '美濃', '織田対斎藤'], ['1560-11', '尾張', '松平対織田'], ['1560-12', '尾張', '松平対織田'],
-      ['1561-02', '尾張', '斎藤対織田'], ['1561-07', '尾張', '斎藤対織田'], ['1561-08', '駿河', '松平対今川'],
-      ['1561-12', '駿河', '松平対今川'], ['1562-02', '尾張', '斎藤対織田'], ['1562-02', '駿河', '松平対今川'],
-      ['1562-04', '駿河', '松平対今川'], ['1562-08', '駿河', '松平対今川'], ['1562-10', '美濃', '織田対斎藤'],
-      ['1562-12', '駿河', '松平対今川'],
+      ['1560-08', '美濃', '織田対斎藤'], ['1560-08', '尾張', '斎藤対織田'], ['1560-11', '尾張', '松平対織田'],
+      ['1561-01', '尾張', '斎藤対織田'], ['1561-01', '駿河', '松平対今川'], ['1561-08', '駿河', '松平対今川'],
+      ['1561-12', '駿河', '松平対今川'], ['1562-01', '美濃', '織田対斎藤'], ['1562-01', '尾張', '斎藤対織田'],
+      ['1562-02', '駿河', '松平対今川'], ['1562-06', '駿河', '松平対今川'], ['1562-09', '美濃', '織田対斎藤'],
+      ['1562-10', '駿河', '松平対今川'],
     ].map(([month, region, sides]) => `${month} 史実にない大事件: ${region}の合戦（${sides}）`));
 
     const current = run(SCENARIO_A);

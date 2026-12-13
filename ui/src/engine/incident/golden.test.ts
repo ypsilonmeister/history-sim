@@ -29,7 +29,7 @@ describe('版', () => {
 
   it('版の違うスナップショットは拒否する', () => {
     const engine = build(RUNS[0]);
-    expect(() => IncidentEngine.fromSnapshot({ ...engine.toSnapshot(), rule_version: 'e4-0.14' }))
+    expect(() => IncidentEngine.fromSnapshot({ ...engine.toSnapshot(), rule_version: 'e4-0.17' }))
       .toThrow(IncidentValueError);
   });
 });
@@ -144,7 +144,7 @@ describe('被覆', () => {
       'defection_failed', 'defection_succeeded', 'faction_extinct', 'foraging', 'infiltration_aborted', 'infiltration_completed',
       'infiltration_exposed', 'infiltration_progressed', 'infiltration_retargeted', 'infiltration_stalled',
       'infiltration_started', 'intent_rejected', 'intervention', 'intrigue_exposed', 'intrigue_failed',
-      'intrigue_succeeded', 'invasion_launched', 'person_born', 'person_died', 'retreat', 'succession',
+      'intrigue_succeeded', 'invasion_launched', 'loyalty_wavered', 'person_born', 'person_died', 'retreat', 'succession',
       'succession_pending_birth', 'succession_unknown', 'supply_exhausted',
     ]);
     expect(seen(incidents.map((i) => i.outcome.objective_outcome))).toStrictEqual([
