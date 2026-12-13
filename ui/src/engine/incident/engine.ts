@@ -139,14 +139,14 @@ export class IncidentConfig {
       INVASION_LEADER_INTELLECT: true,
       INVASION_INTELLECT_NOISE: false,
       DEFENDER_IMMEDIATE_LEVY_PERCENT: 100,
-      // 兵の会計（§11-34）。既定は従来の挙動
-      DEFENDER_LEVY_RETURN_PERCENT: 0,
+      // 兵の会計（§11-34）。返還率のみ §11-38 で既定を変更
+      DEFENDER_LEVY_RETURN_PERCENT: 50,
       RESERVE_THREAT_FLOOR_PERCENT: 100,
       DISBAND_GARRISON_SURPLUS_FIRST: 0,
-      // 戦争コア Step 2（§11-35）。既定は従来の挙動
+      // 戦争コア Step 2（§11-35）。秩序ある退却のみ §11-38 で既定を変更
       REAR_THREAT_PERCENT: 0,
       HOSTILE_PRETEXT_PENALTY: 0,
-      ORDERLY_RETREAT_PERCENT: 100,
+      ORDERLY_RETREAT_PERCENT: 90,
       RESERVE_THREAT_SHARED: 0,
       WAR_GRIEVANCE_EVENT_POINTS: 0,
       WAR_GRIEVANCE_CAP: 12,

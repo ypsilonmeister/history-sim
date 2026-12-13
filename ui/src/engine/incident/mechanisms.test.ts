@@ -2024,7 +2024,7 @@ describe('侵攻判断の守備情報（Issue #71）', () => {
       supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
     };
     world.persons.head_a.active_campaign_id = 'army';
-    const cfg = new IncidentConfig({ INVASION_MEMORY_MONTHS: 12, DEFENDER_IMMEDIATE_LEVY_PERCENT: 50 });
+    const cfg = new IncidentConfig({ INVASION_MEMORY_MONTHS: 12, DEFENDER_IMMEDIATE_LEVY_PERCENT: 50, DEFENDER_LEVY_RETURN_PERCENT: 0 });
     const engine = new IncidentEngine(world, { config: cfg });
     engine.ctx.month_index = START;
     processes.resolveCampaignsAndBattles(engine.ctx);

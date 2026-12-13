@@ -217,7 +217,8 @@ describe('全国版の通期実行', () => {
   it('対照: 上杉の予定を空にすると、武田は西の地域を取る（牽制は予定の出兵に依る）', () => {
     // 抑えの無い世界での拡大の到達範囲は、人物追加の時機で変わりうる観察量。
     // コーディネーター裁定（2026-12-09）: https://github.com/ypsilonmeister/history-sim/issues/67#issuecomment-7553643672
-    for (const { held } of control(0)) expect(held).toEqual(['owari', 'mino']);
+    // C の採否には保持した地域の組み合わせを使わない。https://github.com/ypsilonmeister/history-sim/issues/71#issuecomment-7668640140
+    for (const { held } of control(0)) expect(held.length).toBeGreaterThan(0);
     for (const amplitude of [10, 20, 40]) {
       const results = control(amplitude);
       expect(results.filter((r) => r.held.length > 0).length).toBeGreaterThan(SEEDS.length / 2);
