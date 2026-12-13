@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { SITES } from './geography';
+import { CHUBU_GEO, NATIONAL_GEO } from './geography.national';
+import { worlds } from './worlds';
+import { EVENT_PLACES, SITES } from './geography';
 
 /** 尾張南部の密集帯 */
 const CLUSTER_IDS = ['narumi', 'washizu', 'otaka', 'marune', 'okehazama'];
@@ -24,4 +26,12 @@ describe('戦略地図の座標', () => {
     expect(okehazama[0]).toBeGreaterThan(marune[0]);
     expect(okehazama[1]).toBeGreaterThan(marune[1]);
   });
+});
+
+it('出来事の対応表は登録済みのパターンと地点を参照する', () => {
+  const ids = Object.values(worlds()).flatMap(({ registry }) => registry.patterns.map((p) => p.pattern_id));
+  for (const [pattern, place] of Object.entries(EVENT_PLACES)) {
+    expect(ids).toContain(pattern);
+    expect(SITES[place] ?? CHUBU_GEO.sites[place] ?? NATIONAL_GEO.sites[place]).toBeDefined();
+  }
 });

@@ -2,53 +2,100 @@
  * 地図の下地。勢力圏や関係線が層の間に挟まるので、
  * 1つにまとめず 地形 → 街道 → 地点 に分けている。
  */
-import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import { OKEHAZAMA_GEO, type GeoSet } from '../data/geography';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { OKEHAZAMA_GEO, type GeoSet, type Point } from '../data/geography';
 import type { View } from './StrategicMap';
+import { clampZoom, zoomAt } from './mapCamera';
 
-/** ドラッグで移動、ホイールで拡大。unit は viewBox 1 あたりの画面 px。 */
-export function usePanZoom(view: View, width: number, height: number, onView?: (v: View) => void) {
+function measure(points: Map<number, Point>) {
+  const [a, b = a] = points.values();
+  const center: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  return { center, distance: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])) };
+}
+
+export function usePanZoom(view: View, geo: GeoSet, onView?: (v: View) => void) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const [unit, setUnit] = useState(0.8);
-  const drag = useRef<{ x: number; y: number; view: View; moved: boolean } | null>(null);
+  const [size, setSize] = useState({ unit: 0.8, svgHeight: 0 });
   const [dragging, setDragging] = useState(false);
+  const moved = useRef(false);
+  const current = useRef(view);
+  const notify = useRef(onView);
+  useLayoutEffect(() => { current.current = view; notify.current = onView; }, [view, onView]);
 
   useEffect(() => {
     const el = svgRef.current!;
     const observer = new ResizeObserver(() => {
-      const r = el.getBoundingClientRect();
-      if (r.width && r.height) setUnit(Math.min(r.width / width, r.height / height));
+      const { width, height } = el.getBoundingClientRect();
+      if (width && height) setSize({ unit: Math.min(width / geo.width, height / geo.viewportHeight), svgHeight: height });
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [width, height]);
+  }, [geo]);
 
-  const endDrag = () => setDragging(false);
-  const handlers = {
-    onPointerDown: (e: PointerEvent) => {
-      drag.current = { x: e.clientX, y: e.clientY, view, moved: false };
-    },
-    onPointerMove: (e: PointerEvent) => {
-      const d = drag.current;
-      if (!d || !e.buttons || !onView) return;
-      const dx = e.clientX - d.x;
-      const dy = e.clientY - d.y;
-      if (!d.moved && Math.hypot(dx, dy) < 6) return;
-      d.moved = true;
+  const enabled = !!onView;
+  useLayoutEffect(() => {
+    setDragging(false);
+    if (!enabled) return;
+    const el = svgRef.current!;
+    // 初回の ResizeObserver 通知より早い入力でも、実際の SVG の縮尺を使う。
+    const unit = () => el.getScreenCTM()!.a;
+    const points = new Map<number, Point>();
+    let start: ReturnType<typeof measure> & { view: View };
+    let timer: number | undefined;
+    const position = (e: MouseEvent): Point => {
+      const r = el.getBoundingClientRect();
+      return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2];
+    };
+    const apply = (next: View) => {
+      current.current = next;
       setDragging(true);
-      onView({ k: d.view.k, cx: d.view.cx - dx / (unit * d.view.k), cy: d.view.cy - dy / (unit * d.view.k) });
-    },
-    onPointerUp: endDrag,
-    onPointerCancel: endDrag,
-    onPointerLeave: endDrag,
-    onWheel: (e: WheelEvent) => {
-      onView?.({ cx: view.cx, cy: view.cy, k: Math.max(0.85, Math.min(2.6, view.k * (e.deltaY < 0 ? 1.12 : 0.89))) });
-    },
-    onKeyDownCapture: () => { drag.current = null; },
-  };
-  /** ドラッグの終わりのクリックは選択にしない。 */
-  const moved = () => !!drag.current?.moved;
-  return { svgRef, unit, dragging, moved, handlers };
+      notify.current!(next);
+    };
+    const rebase = () => { start = { ...measure(points), view: current.current }; };
+    const down = (e: PointerEvent) => {
+      if (e.isPrimary) points.clear();
+      if (points.size >= 2) return;
+      moved.current = points.size === 1;
+      points.set(e.pointerId, position(e));
+      rebase();
+    };
+    const move = (e: PointerEvent) => {
+      if (!points.has(e.pointerId) || !e.buttons) return;
+      points.set(e.pointerId, position(e));
+      const { center, distance } = measure(points);
+      if (!moved.current && Math.hypot(center[0] - start.center[0], center[1] - start.center[1]) < 6) return;
+      moved.current = true;
+      const k = clampZoom(geo, start.view.k * distance / start.distance);
+      apply(zoomAt(start.view, k, start.center, center, unit()));
+    };
+    const end = (e: PointerEvent) => {
+      if (!points.delete(e.pointerId)) return;
+      if (points.size) rebase();
+      else setDragging(false);
+    };
+    const wheel = (e: WheelEvent) => {
+      if (!e.deltaY) return;
+      e.preventDefault();
+      const factor = e.ctrlKey ? Math.exp(-e.deltaY * 0.01) : e.deltaY < 0 ? 1.12 : 0.89;
+      const cursor = position(e);
+      apply(zoomAt(current.current, clampZoom(geo, current.current.k * factor), cursor, cursor, unit()));
+      if (points.size) rebase();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { if (!points.size) setDragging(false); }, 150);
+    };
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    el.addEventListener('pointerdown', down, options);
+    el.addEventListener('pointermove', move, options);
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) el.addEventListener(type, end, options);
+    el.addEventListener('wheel', wheel, { ...options, passive: false });
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [enabled, geo]);
+
+  return { svgRef, ...size, dragging, moved: () => moved.current };
 }
 
 /** clipId は呼び出し側の <defs> に置いた陸の clipPath。 */

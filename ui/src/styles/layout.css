@@ -82,6 +82,11 @@
 
 .cutin { position: absolute; inset: auto 0 0 0; z-index: 4; display: flex; justify-content: center; padding: 14px; cursor: pointer; }
 .cutin.rank-S { inset: 0; align-items: center; background: #0006; }
+.cutin.rank-S[data-focused] {
+  align-items: flex-end;
+  background: linear-gradient(transparent 35%, #0008);
+}
+.cutin.rank-S[data-focused] .cutin-panel { max-height: 60%; }
 .cutin-panel { background: var(--paper); color: var(--ink); border: 3px double var(--brass); padding: 8px 22px; text-align: center; max-width: 92%;
   & h2 { margin: 2px 0; font-size: 21px; } & button { color: var(--text); margin-top: 4px; } }
 .rank-S .cutin-panel h2 { font-size: 30px; }

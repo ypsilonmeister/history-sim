@@ -7,13 +7,13 @@ import { PortraitFrame } from '../PortraitFrame';
 const DURATION = { exact: 2400, partial: 3200, unnamed: 1200 };
 
 /** 命名された大事件は全面、無名の大事件は下帯。地図の上にだけ重ねる。 */
-export function IncidentCutIn({ card, state, onDone }: { card: CutInCard; state: State; onDone: () => void }) {
+export function IncidentCutIn({ card, state, onDone, focused }: { focused: boolean; card: CutInCard; state: State; onDone: () => void }) {
   useEffect(() => {
-    const timer = setTimeout(onDone, DURATION[card.type]);
+    const timer = setTimeout(onDone, focused ? 3000 : DURATION[card.type]);
     return () => clearTimeout(timer);
-  }, [card, onDone]);
+  }, [card, onDone, focused]);
   return (
-    <div className={`cutin iv-cutin ${card.type === 'unnamed' ? 'rank-B' : 'rank-S'}`} data-type={card.type}
+    <div className={`cutin iv-cutin ${card.type === 'unnamed' ? 'rank-B' : 'rank-S'}`} data-type={card.type} data-focused={focused || undefined}
       role="status" onClick={onDone}>
       <div className="cutin-panel">
         <small>{monthLabel(card.month)}{card.type !== 'unnamed' && card.region && `・${regionLabel(card.region)}`}</small>

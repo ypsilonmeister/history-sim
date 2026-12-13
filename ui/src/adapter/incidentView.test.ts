@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE_LABELS } from '../data/metadata.ts';
-import { FACTION_ANCHOR, SITES } from '../data/geography.ts';
+import { NATIONAL_GEO } from '../data/geography.national';
+import { OKEHAZAMA_GEO, FACTION_ANCHOR, SITES } from '../data/geography.ts';
 import type { Incident, State } from '../engine/incident/index.ts';
 import { diffChronicles } from '../engine/integration/compare.ts';
 import { WORLD } from '../engine/integration/world.ts';
 import type { NamingReport, PatternMatch } from '../engine/naming/index.ts';
 import {
-  controlHistory, cutInsFor, diffUntil, factionAnchor, HEIR_LABELS, TERRAIN_LABELS,
+  controlHistory, cutInPoint, cutInsFor, diffUntil, factionAnchor, HEIR_LABELS, TERRAIN_LABELS,
 } from './incidentView.ts';
 
 const incident = (id: string, month: number, kind: string, roles: Incident['roles'] = {}): Incident => ({
@@ -72,4 +73,16 @@ describe('表示モデル', () => {
     const diff = diffChronicles({ chronicle: [], namingReport: null }, { chronicle, namingReport: null });
     expect(diffUntil(diff, 10).added.map((i) => i.incident_id)).toStrictEqual(['a']);
   });
+});
+
+it('完全一致は地点の印、次に地域の拠点を使う', () => {
+  const [exact, unnamed] = cutInsFor(source(chronicle, [match({ pattern_id: 'pat-1560-okehazama' })]), 11);
+  if (exact.type !== 'exact') throw new Error('完全一致の fixture が必要');
+  expect(cutInPoint(exact, NATIONAL_GEO)).toEqual(NATIONAL_GEO.sites.okehazama.marker);
+  expect(cutInPoint(exact, OKEHAZAMA_GEO)).toEqual(SITES.okehazama.display);
+  const moribe = { ...exact, patternId: 'pat-1561-moribe', region: 'mino' };
+  expect(cutInPoint(moribe, NATIONAL_GEO)).toEqual(NATIONAL_GEO.sites.mino.marker);
+  expect(cutInPoint({ ...moribe, region: null }, NATIONAL_GEO)).toBeNull();
+  expect(cutInPoint({ ...exact, type: 'partial' }, NATIONAL_GEO)).toBeNull();
+  expect(cutInPoint(unnamed, NATIONAL_GEO)).toBeNull();
 });
