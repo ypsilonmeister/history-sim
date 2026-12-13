@@ -1,0 +1,38 @@
+[
+  {
+    "a": "tamba",
+    "b": "settsu_akutagawa",
+    "reason": "既存の settsu_akutagawa は隣接なしの局地拠点として置かれている（Issue #88、畿内。national.data.test.ts が neighbors: [] を assert）。国としては接するが、既存地域の形を変えない",
+    "measured_in": "P2 の試験（辺を入れると national.data.test.ts の畿内の初期投入が落ちる）"
+  },
+  {
+    "a": "harima",
+    "b": "settsu_akutagawa",
+    "reason": "同上",
+    "measured_in": "同上"
+  },
+  {
+    "a": "kai",
+    "b": "musashi",
+    "reason": "辺を入れると、無支配の新地域へ実勢力が広がり、既存の振幅0が変わる（最初にずれた出来事: 武田（takeda-harunobu）が武蔵へ侵攻する）。受け入れ線（既存18地域の不変）を守るために外した。§8 分岐 (a)。辺を戻すかはオーナーの裁定事項",
+    "measured_in": "P3 の辺ごとの計測（ui/scripts/measure-stubs127-edges.ts、振幅0・シード0..1。辺を1本だけ足した世界で既存18地域の月末状態・年代記が基準とずれるか）。最初のずれ: 1560-06（month_index 18726）"
+  },
+  {
+    "a": "shinano_south",
+    "b": "hida",
+    "reason": "辺を入れると、無支配の新地域へ実勢力が広がり、既存の振幅0が変わる（最初にずれた出来事: 武田（takeda-harunobu）が飛騨へ侵攻する）。受け入れ線（既存18地域の不変）を守るために外した。§8 分岐 (a)。辺を戻すかはオーナーの裁定事項",
+    "measured_in": "P3 の辺ごとの計測（ui/scripts/measure-stubs127-edges.ts、振幅0・シード0..1。辺を1本だけ足した世界で既存18地域の月末状態・年代記が基準とずれるか）。最初のずれ: 1560-06（month_index 18726）"
+  },
+  {
+    "a": "shinano_south",
+    "b": "musashi",
+    "reason": "辺を入れると、無支配の新地域へ実勢力が広がり、既存の振幅0が変わる（最初にずれた出来事: 武田（takeda-harunobu）が武蔵へ侵攻する）。受け入れ線（既存18地域の不変）を守るために外した。§8 分岐 (a)。辺を戻すかはオーナーの裁定事項",
+    "measured_in": "P3 の辺ごとの計測（ui/scripts/measure-stubs127-edges.ts、振幅0・シード0..1。辺を1本だけ足した世界で既存18地域の月末状態・年代記が基準とずれるか）。最初のずれ: 1560-06（month_index 18726）"
+  },
+  {
+    "a": "echizen",
+    "b": "kaga",
+    "reason": "辺を入れると、無支配の新地域へ実勢力が広がり、既存の振幅0が変わる（最初にずれた出来事: 朝倉（asakura-yoshikage）が若狭ではなく加賀へ侵攻する）。受け入れ線（既存18地域の不変）を守るために外した。§8 分岐 (a)。辺を戻すかはオーナーの裁定事項",
+    "measured_in": "P3 の辺ごとの計測（ui/scripts/measure-stubs127-edges.ts、振幅0・シード0..1。辺を1本だけ足した世界で既存18地域の月末状態・年代記が基準とずれるか）。最初のずれ: 1560-06（month_index 18726）"
+  }
+]

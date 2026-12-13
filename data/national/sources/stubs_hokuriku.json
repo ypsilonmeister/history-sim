@@ -1,0 +1,872 @@
+{
+  "meta": {
+    "issue": 127,
+    "unit": "W-169/W-179",
+    "provisional": true,
+    "basis": "model",
+    "note": "仮置き。地域・勢力・値は圏ごとの本統合で置き換える（§11-18）。史実の推定値ではない調整値（basis=model）。地域間・勢力間の差を付けないことで、推定値に見えることを避けた。既存の仮勢力の地域（echigo・kozuke・sagami）と既存の仮勢力（uesugi・hojo）と同じ値。",
+    "template": {
+      "region": {
+        "terrain": "plain",
+        "population": 10000,
+        "kokudaka": 3000,
+        "devastation": 0,
+        "garrison": 500,
+        "mobilizable_troops": 200,
+        "supply_stock": 200
+      },
+      "faction": {
+        "treasury_supply": 200,
+        "maintainable_troops": 0,
+        "exhaustion": 0
+      }
+    },
+    "inputs": {
+      "W-169": {
+        "file": "W-169_draft.md",
+        "sha256": "448562424c360e55282142c48b2933d4d1f852e5e6209466b60358d67a479617"
+      },
+      "W-179": {
+        "file": "W-179_report.txt",
+        "sha256": "f55fa5717ad887bd3dfef801cd75c2f88a1ad484d946d4e0931794e7939a8797"
+      },
+      "location": "リポジトリ外（調査入力）。再現は HS_INPUTS で場所を指す"
+    },
+    "adjacency": {
+      "file": "scripts/map/national/province_adjacency.json",
+      "source": "CODH 旧国・旧郡境界データセット（幕末の国境。人間文化研究機構「幕末明治地勢地図境界データ」を加工、doi:10.20676/00000454、CC BY-NC 4.0）",
+      "basis": "inference",
+      "min_shared_km": 8.0
+    },
+    "map_sites_note": "新しい地域の座標は CODH 国ポリゴンの代表点（小数3桁）。同データの派生値",
+    "excluded_edges": [
+      {
+        "a": "shinano_south",
+        "b": "hida",
+        "reason": "辺を入れると、無支配の新地域へ実勢力が広がり、既存の振幅0が変わる（最初にずれた出来事: 武田（takeda-harunobu）が飛騨へ侵攻する）。受け入れ線（既存18地域の不変）を守るために外した。§8 分岐 (a)。辺を戻すかはオーナーの裁定事項",
+        "measured_in": "P3 の辺ごとの計測（ui/scripts/measure-stubs127-edges.ts、振幅0・シード0..1。辺を1本だけ足した世界で既存18地域の月末状態・年代記が基準とずれるか）。最初のずれ: 1560-06（month_index 18726）"
+      },
+      {
+        "a": "echizen",
+        "b": "kaga",
+        "reason": "辺を入れると、無支配の新地域へ実勢力が広がり、既存の振幅0が変わる（最初にずれた出来事: 朝倉（asakura-yoshikage）が若狭ではなく加賀へ侵攻する）。受け入れ線（既存18地域の不変）を守るために外した。§8 分岐 (a)。辺を戻すかはオーナーの裁定事項",
+        "measured_in": "P3 の辺ごとの計測（ui/scripts/measure-stubs127-edges.ts、振幅0・シード0..1。辺を1本だけ足した世界で既存18地域の月末状態・年代記が基準とずれるか）。最初のずれ: 1560-06（month_index 18726）"
+      }
+    ],
+    "rules": "G1 令制国1地域 / G2 採用系の地点がある国だけ / G3 既存地域の国は足さない / G4 国の地点が単一勢力かつ採用系のときだけ controller / G5 地域を持つ勢力だけ仮勢力 / G6 境界にまたがる地点は数えない（DESIGN §2）"
+  },
+  "regions": {
+    "etchu": {
+      "controller": null,
+      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
+      "neighbors": [
+        "echigo",
+        "hida",
+        "kaga",
+        "noto",
+        "shinano_north"
+      ],
+      "adopted_places": {
+        "hokuriku": 9
+      },
+      "total_places": {
+        "hokuriku": 11
+      }
+    },
+    "noto": {
+      "controller": null,
+      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
+      "neighbors": [
+        "etchu",
+        "kaga"
+      ],
+      "adopted_places": {
+        "hokuriku": 4
+      },
+      "total_places": {
+        "hokuriku": 8
+      }
+    },
+    "kaga": {
+      "controller": null,
+      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
+      "neighbors": [
+        "etchu",
+        "hida",
+        "noto"
+      ],
+      "adopted_places": {
+        "hokuriku": 10
+      },
+      "total_places": {
+        "hokuriku": 11
+      }
+    },
+    "hida": {
+      "controller": null,
+      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
+      "neighbors": [
+        "etchu",
+        "kaga",
+        "mino"
+      ],
+      "adopted_places": {
+        "hokuriku": 19
+      },
+      "total_places": {
+        "hokuriku": 20
+      }
+    }
+  },
+  "places": [
+    {
+      "id": "toyama",
+      "name": "富山城",
+      "province": "越中",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "富山市S01で存在・1560春退去を確認。W-161とID一致。5月実効支配未確定(null)妥当。",
+      "placed_in": "etchu"
+    },
+    {
+      "id": "masuyama",
+      "name": "増山城",
+      "province": "越中",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "砺波市S02で神保退去先・三郡境の山城を確認。W-161とID一致。",
+      "placed_in": "etchu"
+    },
+    {
+      "id": "matsukura",
+      "name": "松倉城",
+      "province": "越中",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "富山市（戦国時代編1）で椎名氏拠点を確認。W-161とID一致。",
+      "placed_in": "etchu"
+    },
+    {
+      "id": "hojozu",
+      "name": "放生津",
+      "province": "越中",
+      "kind": "port",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "富山市（中世富山城の時代）で神保氏旧本拠・放生津を確認。港権益と軍事支配分離は妥当。",
+      "placed_in": "etchu"
+    },
+    {
+      "id": "imizu",
+      "name": "射水郡",
+      "province": "越中",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "S01・S02で射水郡を確認。郡一括所有不可の留保妥当。",
+      "placed_in": "etchu"
+    },
+    {
+      "id": "nei",
+      "name": "婦負郡",
+      "province": "越中",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "S01・S02で婦負郡を確認。郡一括所有不可の留保妥当。",
+      "placed_in": "etchu"
+    },
+    {
+      "id": "niikawa",
+      "name": "新川郡",
+      "province": "越中",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "S01で新川郡（神保・椎名係争地）を確認。",
+      "placed_in": "etchu"
+    },
+    {
+      "id": "tonami",
+      "name": "砺波郡",
+      "province": "越中",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "S02で砺波郡を確認。",
+      "placed_in": "etchu"
+    },
+    {
+      "id": "jinzu",
+      "name": "神通川",
+      "province": "越中",
+      "kind": "route",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "S01で神保・椎名境界としての神通川を確認。現行engine辺未設定の注記妥当。",
+      "placed_in": "etchu"
+    },
+    {
+      "id": "zuisenji-inami",
+      "name": "井波瑞泉寺",
+      "province": "越中",
+      "kind": "temple",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "保留",
+      "evidence_type": "secondary_web",
+      "confidence": "uncertain",
+      "note": "S21検索抜粋・P03未照合のため保留（寺院と門徒圏の分離方針は妥当）。",
+      "placed_in": "etchu"
+    },
+    {
+      "id": "shokoji-etchu",
+      "name": "勝興寺（戦国期）",
+      "province": "越中",
+      "kind": "temple",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "保留",
+      "evidence_type": "secondary_web",
+      "confidence": "uncertain",
+      "note": "S21検索抜粋・P03未照合のため保留（後年の伏木移転を初期配置と混同しない方針は妥当）。",
+      "placed_in": "etchu"
+    },
+    {
+      "id": "nanao",
+      "name": "七尾城",
+      "province": "能登",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "七尾市広報・S11で能登守護畠山氏の拠点七尾城を確認。",
+      "placed_in": "noto"
+    },
+    {
+      "id": "nanao-port",
+      "name": "七尾湾・港",
+      "province": "能登",
+      "kind": "port",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "注記つき採用",
+      "evidence_type": "official_summary",
+      "confidence": "probable",
+      "note": "S13・S23抜粋等で七尾湾・港の重要性を確認。港権益と軍事支配の分離は妥当。",
+      "placed_in": "noto"
+    },
+    {
+      "id": "kashima-noto",
+      "name": "鹿島郡",
+      "province": "能登",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "S08・S13で鹿島郡（七尾所在）を確認。",
+      "placed_in": "noto"
+    },
+    {
+      "id": "hakui",
+      "name": "羽咋郡",
+      "province": "能登",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "保留",
+      "evidence_type": "unverified",
+      "confidence": "uncertain",
+      "note": "P02がcited_onlyであり越中・加賀接続の当月支配未照合のため保留。",
+      "placed_in": "noto"
+    },
+    {
+      "id": "fugeshi",
+      "name": "鳳至郡",
+      "province": "能登",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "保留",
+      "evidence_type": "official_summary",
+      "confidence": "uncertain",
+      "note": "S08目録・P02未照合で当月確認不足のため保留。",
+      "placed_in": "noto"
+    },
+    {
+      "id": "suzu",
+      "name": "珠洲郡",
+      "province": "能登",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "保留",
+      "evidence_type": "unverified",
+      "confidence": "uncertain",
+      "note": "P02がcited_onlyであり海路候補の一次確認未達のため保留。",
+      "placed_in": "noto"
+    },
+    {
+      "id": "isekiyama",
+      "name": "石動山",
+      "province": "能登",
+      "kind": "temple",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "注記つき採用",
+      "evidence_type": "official_summary",
+      "confidence": "probable",
+      "note": "S08目録で石動山関係文書を確認。寺社権威と後年戦役（1582）の分離は妥当。",
+      "placed_in": "noto"
+    },
+    {
+      "id": "agan-honseiji",
+      "name": "阿岸本誓寺",
+      "province": "能登",
+      "kind": "temple",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "保留",
+      "evidence_type": "secondary_web",
+      "confidence": "uncertain",
+      "note": "S14抜粋・P02未照合、当月住持未確認のため保留。",
+      "placed_in": "noto"
+    },
+    {
+      "id": "oyama-gobo",
+      "name": "尾山御坊（金沢御堂）",
+      "province": "加賀",
+      "kind": "temple",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "S06・S07で1546年成立の尾山御坊（金沢御堂）を確認。",
+      "placed_in": "kaga"
+    },
+    {
+      "id": "kahoku-kaga",
+      "name": "河北郡",
+      "province": "加賀",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "S06・S10で河北郡および郡組重層を確認。",
+      "placed_in": "kaga"
+    },
+    {
+      "id": "ishikawa-kaga",
+      "name": "石川郡",
+      "province": "加賀",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "S06・S08・S10で石川郡・荘園郡組重層を確認。",
+      "placed_in": "kaga"
+    },
+    {
+      "id": "nomi",
+      "name": "能美郡",
+      "province": "加賀",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "注記つき採用",
+      "evidence_type": "official_summary",
+      "confidence": "probable",
+      "note": "S10（OCR本文）・S15で能美郡を確認。地理粒度審査が必要とする留保は妥当。",
+      "placed_in": "kaga"
+    },
+    {
+      "id": "enuma",
+      "name": "江沼郡",
+      "province": "加賀",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "注記つき採用",
+      "evidence_type": "official_summary",
+      "confidence": "probable",
+      "note": "S15検索抜粋で江沼郡を確認。",
+      "placed_in": "kaga"
+    },
+    {
+      "id": "wakamatsu-honsenji",
+      "name": "若松本泉寺",
+      "province": "加賀",
+      "kind": "temple",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "注記つき採用",
+      "evidence_type": "official_summary",
+      "confidence": "probable",
+      "note": "S15（NDLレファレンス）で賀州三か寺・若松本泉寺を確認（1531以前との区別妥当）。",
+      "placed_in": "kaga"
+    },
+    {
+      "id": "hasadani-shokoji",
+      "name": "波佐谷松岡寺",
+      "province": "加賀",
+      "kind": "temple",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "注記つき採用",
+      "evidence_type": "official_summary",
+      "confidence": "probable",
+      "note": "S15で波佐谷松岡寺を確認（越中勝興寺と別ID扱い妥当）。",
+      "placed_in": "kaga"
+    },
+    {
+      "id": "yamada-kokyoji",
+      "name": "山田光教寺",
+      "province": "加賀",
+      "kind": "temple",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "注記つき採用",
+      "evidence_type": "official_summary",
+      "confidence": "probable",
+      "note": "S15で山田光教寺を確認。",
+      "placed_in": "kaga"
+    },
+    {
+      "id": "choshoji-kaga",
+      "name": "超勝寺（加賀移住系）",
+      "province": "加賀",
+      "kind": "temple",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "注記つき採用",
+      "evidence_type": "official_summary",
+      "confidence": "probable",
+      "note": "S15・S16で越前系超勝寺の加賀亡命を確認（所在地・当月住持要確認）。",
+      "placed_in": "kaga"
+    },
+    {
+      "id": "hongakuji-kaga",
+      "name": "本覚寺（加賀移住系）",
+      "province": "加賀",
+      "kind": "temple",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "注記つき採用",
+      "evidence_type": "official_summary",
+      "confidence": "probable",
+      "note": "S15・S16で越前系本覚寺の加賀亡命を確認。",
+      "placed_in": "kaga"
+    },
+    {
+      "id": "hakusan-hongu",
+      "name": "白山本宮",
+      "province": "加賀",
+      "kind": "temple",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "保留",
+      "evidence_type": "unverified",
+      "confidence": "uncertain",
+      "note": "P03がcited_onlyであり1560年時点の門徒組織との関係未照合のため保留。",
+      "placed_in": "kaga"
+    },
+    {
+      "id": "sakurado",
+      "name": "桜洞城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "S12（下呂市桜洞城跡発掘調査報告書）で三木氏基盤の桜洞城を確認。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "furukawa-hida",
+      "name": "古川盆地",
+      "province": "飛騨",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "S03・S04で古川盆地を確認。名跡継承と支配範囲の分離は妥当。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "kojima-hida-castle",
+      "name": "小島城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "飛騨市（S03）で姉小路小島家の小島城を確認。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "mukaikojima",
+      "name": "向小島城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "飛騨市（S03）で向小島城を確認（当月所有不明の留保妥当）。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "koga-hida",
+      "name": "古川城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "飛騨市（S03）で古川城を確認（古川家名跡と城の同一視回避妥当）。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "takahara",
+      "name": "高原郷",
+      "province": "飛騨",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05）・岐阜県観光公式で高原郷を確認。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "takahara-suwa",
+      "name": "高原諏訪城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05）・飛騨高山デジタルアーカイブで江馬氏本城・高原諏訪城を確認。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "ema-shimoyakata",
+      "name": "江馬氏下館",
+      "province": "飛騨",
+      "kind": "residence",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05）・飛騨高山デジタルアーカイブで江馬氏下館を確認（居館と山城の区別妥当）。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "tsuchi",
+      "name": "土城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05『江馬氏城館跡』）で土城跡を確認。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "terabayashi",
+      "name": "寺林城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05）で寺林城跡を確認。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "masamoto",
+      "name": "政元城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05）で政元城跡を確認。なおW-160/W-164の「masamoto」は人名・別文脈であり地理ID衝突なし。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "gama",
+      "name": "洞城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05）で洞城跡を確認。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "ishigami",
+      "name": "石神城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05）で石神城跡を確認。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "shirakawa-hida",
+      "name": "白川郷",
+      "province": "飛騨",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "高山市（S04）・白川村（S19）で白川郷を確認。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "kaerikumo",
+      "name": "帰雲城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "白川村（S19）で帰雲城を確認（1560年城主未確定の留保妥当）。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "makido",
+      "name": "牧戸城",
+      "province": "飛騨",
+      "kind": "castle",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "保留",
+      "evidence_type": "official_summary",
+      "confidence": "uncertain",
+      "note": "S19検索抜粋のみで1560年当月の牧戸城使用状況が未確認のため保留。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "hirosegou",
+      "name": "広瀬郷",
+      "province": "飛騨",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "高山市（S04）で在地広瀬氏・広瀬郷を確認。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "nabeyama",
+      "name": "鍋山方面",
+      "province": "飛騨",
+      "kind": "district",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "注記つき採用",
+      "evidence_type": "official_summary",
+      "confidence": "probable",
+      "note": "高山市（S04）で鍋山氏系を確認（当月家督不明）。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "kamihara-pass",
+      "name": "神原峠",
+      "province": "飛騨",
+      "kind": "route",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05）で神原峠を確認。",
+      "placed_in": "hida"
+    },
+    {
+      "id": "sugo-pass",
+      "name": "数河峠",
+      "province": "飛騨",
+      "kind": "route",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05）で数河峠を確認。",
+      "placed_in": "hida"
+    }
+  ],
+  "boundary_or_existing_places": [
+    {
+      "id": "etchu-east-road",
+      "name": "越中東街道",
+      "province": "飛騨・越中",
+      "kind": "route",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05）で越中東街道の交通連絡を確認（engine隣接未裁定妥当）。",
+      "placed_in": null,
+      "reason": "境界にまたがる地点。どの地域の根拠にも数えない（G6）"
+    },
+    {
+      "id": "odawa-pass",
+      "name": "大多和峠・有峰方面",
+      "province": "飛騨・越中",
+      "kind": "route",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "文化庁（S05）で大多和峠・有峰方面の連絡を確認。",
+      "placed_in": null,
+      "reason": "境界にまたがる地点。どの地域の根拠にも数えない（G6）"
+    },
+    {
+      "id": "ishiyama",
+      "name": "石山本願寺",
+      "province": "摂津",
+      "kind": "external",
+      "candidates": {
+        "controller_candidate": null
+      },
+      "verdict": "採用",
+      "evidence_type": "official_summary",
+      "confidence": "confirmed",
+      "note": "W-159とID一致（石山本願寺）。加賀の直接領有と分離した外部権威拠点として妥当。",
+      "placed_in": null,
+      "existing_region": "settsu_akutagawa",
+      "reason": "既存地域が表す国（G3）。既存地域の値は変えない"
+    }
+  ],
+  "kaga_note": "一揆の支配。通常勢力として扱うかは未裁定（W-169・W-179 とも勢力にしていない）。controller は null"
+}

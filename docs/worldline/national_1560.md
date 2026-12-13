@@ -9,7 +9,7 @@
 - RULE_VERSION: e4-0.17
 - registry_version: s0-patterns-0.2+sha256:c4573bfaa9f08e9d
 - 入力指紋（sha256 先頭12桁）:
-  - data/national/world_1560.json: dc7b6266cb94
+  - data/national/world_1560.json: 1e85a89d00f3
   - data/national/reference.json: 77ca8626b2f0
   - data/national/trace_targets.json: fe9d64233bb4
   - data/national/patterns.json: b659ff910bea
@@ -39,6 +39,44 @@
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) | 若狭武田 (wakasa-takeda) |
 | 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) | 三好 (miyoshi) |
 | 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) | 三好 (miyoshi) |
+| tamba | 空白 | 空白 |
+| harima | 空白 | 空白 |
+| bizen | 空白 | 空白 |
+| aki | 毛利（仮） (mori) | 毛利（仮） (mori) |
+| suo | 毛利（仮） (mori) | 毛利（仮） (mori) |
+| nagato | 毛利（仮） (mori) | 毛利（仮） (mori) |
+| izumo | 尼子（仮） (amago) | 尼子（仮） (amago) |
+| bingo | 空白 | 空白 |
+| iwami | 空白 | 空白 |
+| hoki | 空白 | 空白 |
+| inaba | 空白 | 空白 |
+| bitchu | 空白 | 空白 |
+| tosa | 空白 | 空白 |
+| iyo | 空白 | 空白 |
+| awa | 空白 | 空白 |
+| sanuki | 空白 | 空白 |
+| awaji | 空白 | 空白 |
+| satsuma | 空白 | 空白 |
+| oosumi | 空白 | 空白 |
+| hyuga | 空白 | 空白 |
+| buzen | 空白 | 空白 |
+| bungo | 空白 | 空白 |
+| chikuzen | 空白 | 空白 |
+| chikugo | 空白 | 空白 |
+| hizen | 空白 | 空白 |
+| higo | 空白 | 空白 |
+| mutsu | 空白 | 空白 |
+| dewa | 空白 | 空白 |
+| etchu | 空白 | 空白 |
+| noto | 空白 | 空白 |
+| kaga | 空白 | 空白 |
+| hida | 空白 | 空白 |
+| hitachi | 空白 | 空白 |
+| shimotsuke | 空白 | 空白 |
+| shimousa | 空白 | 空白 |
+| kazusa | 空白 | 空白 |
+| awa_boso | 空白 | 空白 |
+| musashi | 空白 | 空白 |
 
 | 勢力 | 期末当主 | 状態 |
 |---|---|---|
@@ -56,6 +94,8 @@
 | 六角 (rokkaku) | 六角義治 (rokkaku-yoshiharu) | 存続 |
 | 若狭武田 (wakasa-takeda) | 不在 | 存続（regency） |
 | 三好 (miyoshi) | 三好長慶 (miyoshi-nagayoshi) | 存続 |
+| 毛利（仮） (mori) | 不在 | 存続 |
+| 尼子（仮） (amago) | 不在 | 存続 |
 
 ## 支配の推移（シード0、区間）
 
@@ -77,6 +117,44 @@
 - 若狭 (wakasa): 1560-05〜1573-12 若狭武田 (wakasa-takeda)
 - 芥川周辺 (settsu_akutagawa): 1560-05〜1573-12 三好 (miyoshi)
 - 信貴山周辺 (yamato_shigisan): 1560-05〜1573-12 三好 (miyoshi)
+- tamba: 1560-05〜1573-12 空白
+- harima: 1560-05〜1573-12 空白
+- bizen: 1560-05〜1573-12 空白
+- aki: 1560-05〜1573-12 毛利（仮） (mori)
+- suo: 1560-05〜1573-12 毛利（仮） (mori)
+- nagato: 1560-05〜1573-12 毛利（仮） (mori)
+- izumo: 1560-05〜1573-12 尼子（仮） (amago)
+- bingo: 1560-05〜1573-12 空白
+- iwami: 1560-05〜1573-12 空白
+- hoki: 1560-05〜1573-12 空白
+- inaba: 1560-05〜1573-12 空白
+- bitchu: 1560-05〜1573-12 空白
+- tosa: 1560-05〜1573-12 空白
+- iyo: 1560-05〜1573-12 空白
+- awa: 1560-05〜1573-12 空白
+- sanuki: 1560-05〜1573-12 空白
+- awaji: 1560-05〜1573-12 空白
+- satsuma: 1560-05〜1573-12 空白
+- oosumi: 1560-05〜1573-12 空白
+- hyuga: 1560-05〜1573-12 空白
+- buzen: 1560-05〜1573-12 空白
+- bungo: 1560-05〜1573-12 空白
+- chikuzen: 1560-05〜1573-12 空白
+- chikugo: 1560-05〜1573-12 空白
+- hizen: 1560-05〜1573-12 空白
+- higo: 1560-05〜1573-12 空白
+- mutsu: 1560-05〜1573-12 空白
+- dewa: 1560-05〜1573-12 空白
+- etchu: 1560-05〜1573-12 空白
+- noto: 1560-05〜1573-12 空白
+- kaga: 1560-05〜1573-12 空白
+- hida: 1560-05〜1573-12 空白
+- hitachi: 1560-05〜1573-12 空白
+- shimotsuke: 1560-05〜1573-12 空白
+- shimousa: 1560-05〜1573-12 空白
+- kazusa: 1560-05〜1573-12 空白
+- awa_boso: 1560-05〜1573-12 空白
+- musashi: 1560-05〜1573-12 空白
 
 ## 当主の推移（シード0、区間）
 
@@ -94,6 +172,8 @@
 - 六角 (rokkaku): 1560-05〜1573-12 六角義治 (rokkaku-yoshiharu)
 - 若狭武田 (wakasa-takeda): 1560-05〜1561-03 武田義統 (wakasa-takeda-yoshimune) → 1561-04〜1573-12 不在
 - 三好 (miyoshi): 1560-05〜1573-12 三好長慶 (miyoshi-nagayoshi)
+- 毛利（仮） (mori): 1560-05〜1573-12 不在
+- 尼子（仮） (amago): 1560-05〜1573-12 不在
 
 ## トレース目標（シード0）
 
@@ -266,6 +346,44 @@
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) 20/20 |
 | 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) 20/20 |
 | 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) 20/20 |
+| tamba | 空白 20/20 |
+| harima | 空白 20/20 |
+| bizen | 空白 20/20 |
+| aki | 毛利（仮） (mori) 20/20 |
+| suo | 毛利（仮） (mori) 20/20 |
+| nagato | 毛利（仮） (mori) 20/20 |
+| izumo | 尼子（仮） (amago) 20/20 |
+| bingo | 空白 20/20 |
+| iwami | 空白 20/20 |
+| hoki | 空白 20/20 |
+| inaba | 空白 20/20 |
+| bitchu | 空白 20/20 |
+| tosa | 空白 20/20 |
+| iyo | 空白 20/20 |
+| awa | 空白 20/20 |
+| sanuki | 空白 20/20 |
+| awaji | 空白 20/20 |
+| satsuma | 空白 20/20 |
+| oosumi | 空白 20/20 |
+| hyuga | 空白 20/20 |
+| buzen | 空白 20/20 |
+| bungo | 空白 20/20 |
+| chikuzen | 空白 20/20 |
+| chikugo | 空白 20/20 |
+| hizen | 空白 20/20 |
+| higo | 空白 20/20 |
+| mutsu | 空白 20/20 |
+| dewa | 空白 20/20 |
+| etchu | 空白 20/20 |
+| noto | 空白 20/20 |
+| kaga | 空白 20/20 |
+| hida | 空白 20/20 |
+| hitachi | 空白 20/20 |
+| shimotsuke | 空白 20/20 |
+| shimousa | 空白 20/20 |
+| kazusa | 空白 20/20 |
+| awa_boso | 空白 20/20 |
+| musashi | 空白 20/20 |
 
 | 目標 | 成立 |
 |---|---|
