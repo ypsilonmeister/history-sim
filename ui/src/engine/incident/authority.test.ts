@@ -1,3 +1,4 @@
+import { killPerson } from './processes.ts';
 import { describe, expect, it } from 'vitest';
 import world from '@data/owari/world_1552.json';
 import sources from '@data/owari/sources/owari.json';
@@ -6,14 +7,139 @@ import { getWorld } from '../../data/worlds.ts';
 import { Namer } from '../naming/index.ts';
 import { causal } from '../integration/projection.ts';
 import { IncidentEngine, IncidentConfig, validateInvariants, type State, type ConfigValues } from './index.ts';
-import { nominal, power, share, internalShare, rebellionBase } from './authority.ts';
-import { evaluateIntents, resolveRebellions } from './repertoire.ts';
+import {
+  resolveNominalAuthority,
+  factionPower,
+  protectionGain,
+  nominal,
+  power,
+  share,
+  internalShare,
+  rebellionBase,
+} from './authority.ts';
+import { infiltrationAuthority, resolveInfiltrations, evaluateIntents, resolveRebellions } from './repertoire.ts';
 
 const start = 18628;
 const create = (options: Partial<ConfigValues> = {}) =>
   new IncidentEngine(world as unknown as State, { config: new IncidentConfig({ NOMINAL_LEAN_LIMIT: 1, ...options }) });
 const rebel = 'oda-nobuyuki';
 describe('§11-39', () => {
+  it.each(['death', 'defection'])('私領を当主へ戻す %s', (reason) => {
+    const e = create();
+    e.ctx.month_index = start;
+    if (reason === 'death') killPerson(e.ctx, rebel, null, 'illness');
+    else e.ctx.set([], 'persons', rebel, 'faction', 'mizuno');
+    expect(e.state.regions.suemori.resource_holder).toEqual({ kind: 'head' });
+  });
+
+  it.each([0, -1])('主殺しの閾値との差 %i', (delta) => {
+    const e = create();
+    e.ctx.month_index = start;
+    const s = e.state;
+    const stats = s.persons.nobutomo.stats;
+    const ratio = share(factionPower(s, 'oda'), factionPower(s, 'oda_yamato'))!;
+    stats.ambition =
+      stats.politics -
+      ratio +
+      50 -
+      Math.floor(s.factions.oda_yamato.exhaustion / 4) +
+      e.config.LORD_KILL_MARGIN +
+      delta;
+    resolveNominalAuthority(e.ctx);
+    expect(e.chronicle[0]).toMatchObject({
+      kind: delta ? 'nominal_restrained' : 'lord_killed',
+      outcome: { margin: e.config.LORD_KILL_MARGIN + delta },
+    });
+  });
+
+  it('寄寓先がなければ名分も戦争も生じない', () => {
+    const e = create();
+    const s = e.state;
+    const relations = structuredClone(s.relations);
+    for (const f of Object.values(s.factions)) f.nominal_superior = null;
+    s.factions.shiba.nominal_house = {
+      host: null,
+      lean: 0,
+      lean_to: null,
+      pending_refuge: { against: 'oda_yamato', incident_id: 'death' },
+    };
+    resolveNominalAuthority(e.ctx);
+    expect(s.factions.shiba.nominal_house.pending_refuge).toBeNull();
+    expect(e.chronicle).toHaveLength(0);
+    expect(Object.values(s.factions).some((f) => f.nominal_cause)).toBe(false);
+    expect(s.relations).toEqual(relations);
+  });
+
+  it.each([true, false])('清洲の支配交代と家の処分、寄寓 %s', (refuge) => {
+    const e = create({ INFILTRATION_BASE_PROGRESS: 100, INFILTRATION_EXPOSE_THRESHOLD: 100 });
+    const s = e.state;
+    e.ctx.month_index = start;
+    if (refuge) resolveNominalAuthority(e.ctx);
+    const treasury = s.factions.oda.treasury_supply + s.factions.oda_yamato.treasury_supply;
+    const superior = s.factions.oda.nominal_superior;
+    const active = { phase: 'active', start_month: start, months_active: 1 };
+    s.infiltrations = {
+      take: {
+        ...active,
+        actor: 'oda',
+        agent: 'hayashi',
+        target_region: 'kiyosu',
+        target_faction: 'oda_yamato',
+        progress: 99,
+      },
+    };
+    if (refuge) {
+      s.infiltrations.spy = {
+        ...active,
+        actor: 'oda_yamato',
+        agent: 'sakai',
+        target_region: 'nagoya',
+        target_faction: 'oda',
+        progress: 0,
+      };
+      s.campaigns.c = {
+        attacker: 'oda_yamato',
+        commander: 'nobutomo',
+        origin: 'kiyosu',
+        target: 'shobata',
+        troops_active: 200,
+        supply_carried: 30,
+        supply_line_ok: true,
+        phase: 'occupying',
+        contested: false,
+        objective_outcome: null,
+        launch_month: start,
+      };
+      s.persons.nobutomo.active_campaign_id = 'c';
+      Object.assign(s.regions.shobata, { occupier: 'oda_yamato', occupying_campaign_id: 'c', occupation_months: 1 });
+    }
+    e.ctx.month_index++;
+    resolveInfiltrations(e.ctx, []);
+    const change = e.chronicle.find((i) => i.kind === 'control_changed' && i.region_id === 'kiyosu')!;
+    expect(change).toBeDefined();
+    expect(s.regions.kiyosu.resource_holder).toEqual({ kind: 'head' });
+    expect(e.chronicle.find((i) => i.kind === (refuge ? 'house_absorbed' : 'house_usurped'))?.causal_links).toEqual([
+      change.incident_id,
+    ]);
+    if (!refuge) {
+      expect(s.persons.sakai.faction).toBe('oda_yamato');
+      expect(s.factions.oda_yamato.head).toBe('nobutomo');
+      expect(s.factions.oda.nominal_superior).toBe(superior);
+      expect(s.factions.shiba.nominal_house?.host).toBe('oda_yamato');
+      return;
+    }
+    expect(s.infiltrations.spy.phase).toBe('aborted');
+    expect(s.campaigns.c).toMatchObject({ phase: 'aborted', supply_carried: 0, troops_active: 0 });
+    expect(s.persons.nobutomo.active_campaign_id).toBeNull();
+    expect(s.regions.shobata.occupier).toBeNull();
+    expect(s.factions.oda.treasury_supply).toBe(treasury);
+    expect(s.factions.oda_yamato.treasury_supply).toBe(0);
+    expect(e.chronicle.flatMap((i) => i.state_diffs)).toContainEqual({
+      path: 'campaigns.c.dispersed_supply',
+      before: 0,
+      after: 30,
+    });
+  });
   it('八圏の資源と対称な隣接', () => {
     const s = create().state;
     const areas = Object.entries(s.regions).filter(([k]) => !['mino', 'mikawa'].includes(k));
@@ -41,6 +167,18 @@ describe('§11-39', () => {
     expect(power(100, { ...p, minor: true })).toBe(50);
     expect(power(100, p)).toBeGreaterThan(50);
     expect(share(0, 0)).toBeNull();
+  });
+  it('私領の兵と独立した基盤が寄寓と浸透に及ぼす影響', () => {
+    const e = create();
+    const s = e.state;
+    expect(protectionGain(s, 'oda', 100)).toBeLessThan(100);
+    e.stepMonth(start);
+    const score = (target: string) => infiltrationAuthority(s, e.config, start, 'oda', target);
+    expect(score('oda_yamato')).toBeGreaterThan(e.config.NOMINAL_CAUSE_BONUS);
+    expect(score('oda_ise')).toBe(0);
+    for (const r of Object.values(s.regions)) if (r.controller === 'oda') r.resource_holder = { kind: 'head' };
+    expect(protectionGain(s, 'oda', 100)).toBe(100);
+    expect(score('oda_ise')).toBeGreaterThan(0);
   });
   it('名分は向きと期限を持ち、寄寓先は同じ木に罰を受けない', () => {
     const e = create(),
@@ -132,7 +270,7 @@ describe('§11-39', () => {
     [24, 30],
     [0, 0],
   ])('基盤の下限 %i 上限 %i', (lo, hi) => {
-    const e = create(),
+    const e = create({ REBELLION_BASE_PERCENT: 25 }),
       s = e.state;
     const p = s.persons[rebel];
     p.stats = { ...p.stats, leadership: 70, politics: 75, intellect: 54, loyalty: 35 };
@@ -234,10 +372,10 @@ describe('基盤と謀反の境界', () => {
     const intents = evaluateIntents(s, e.config, e.ctx.rng, 0, start).filter((i) => i.kind === 'rebellion');
     expect(intents[0].base_lower).toBe(30);
     resolveRebellions(e.ctx, intents);
-    expect(e.chronicle[0]).toMatchObject({ kind, outcome: { margin } });
+    expect(e.chronicle[0]).toMatchObject({ kind, outcome: { margin }, region_id: 'suemori' });
     if (margin === 10) {
       expect(s.factions.oda.head).toBe(rebel);
-      expect(s.regions.suemori.resource_holder).toEqual({ kind: 'person', person: rebel });
+      expect(s.regions.suemori.resource_holder).toEqual({ kind: 'head' });
     }
     validateInvariants(s);
   });
@@ -261,14 +399,16 @@ describe('基盤と謀反の境界', () => {
 
   it('期限月に完了した浸透は開始時の名分を吸収に使えない', () => {
     const e = create({
-      NOMINAL_CAUSE_MONTHS: 2, NOMINAL_CAUSE_BONUS: 500,
-      INFILTRATION_BASE_PROGRESS: 100, INVASION_THRESHOLD: 1000,
+      NOMINAL_CAUSE_MONTHS: 2,
+      NOMINAL_CAUSE_BONUS: 500,
+      INFILTRATION_BASE_PROGRESS: 100,
+      INVASION_THRESHOLD: 1000,
     });
     e.run(null, start + 2);
-    const change = e.chronicle.find(i => i.kind === 'control_changed' && i.region_id === 'kiyosu');
+    const change = e.chronicle.find((i) => i.kind === 'control_changed' && i.region_id === 'kiyosu');
     expect(change?.month_index).toBe(start + 2);
     expect(causal(e.chronicle, change)).toBe(true);
     expect(e.state.factions.oda_yamato.exists).toBe(true);
-    expect(e.chronicle.some(i => i.kind.startsWith('house_'))).toBe(false);
+    expect(e.chronicle.some((i) => i.kind.startsWith('house_'))).toBe(false);
   });
 });

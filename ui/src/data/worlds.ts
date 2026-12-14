@@ -52,10 +52,10 @@ export const worlds = (): Record<string, WorldDef> => (cache ??= (() => {
       geo: OKEHAZAMA_GEO, defaultFocus: 'oda', factLabels: { ...BASE_FACT_LABELS, ujizane_succeeded_imagawa: '義元の戦死に続く今川氏真の継承が起きなかった' },
     },
     owari_1552: {
-      id:'owari_1552', label:'尾張掌握（1552–1560）', world:owariWorld as unknown as State,
-      reference:validateReference(owariReference as unknown as Reference), traceTargets:parseTraceTargets(owariTargets),
-      registry:owariRegistry, registryVersion:owariRegistry.registry_version,geo:OWARI_GEO,defaultFocus:'oda',
-      factLabels:{kiyosu:'清洲攻略が評価期間に起きなかった',iwakura:'岩倉攻略が評価期間に起きなかった'},
+      id: 'owari_1552', label: '尾張掌握（1552–1560）', world: owariWorld as unknown as State,
+      reference: validateReference(owariReference as unknown as Reference), traceTargets: parseTraceTargets(owariTargets),
+      registry: owariRegistry, registryVersion: owariRegistry.registry_version, geo: OWARI_GEO, defaultFocus: 'oda',
+      factLabels: {kiyosu: '清洲攻略が評価期間に起きなかった', iwakura: '岩倉攻略が評価期間に起きなかった'},
     },
     national_1560: {
       id: 'national_1560', label: '全国版（1560–1573）', world: nationalWorld as unknown as State,

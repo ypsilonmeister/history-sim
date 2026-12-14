@@ -65,6 +65,9 @@ function simulate(options: Partial<ConfigValues>, amplitude = 0, worldSeed = 0, 
   ).length;
   return {
     ...result,
+    absorbedYamato: e.chronicle.some(
+      (i) => i.kind === 'house_absorbed' && i.roles.attacker === 'oda' && i.roles.defender === 'oda_yamato',
+    ),
     missing,
     alliances,
     outcomes,
@@ -74,6 +77,31 @@ function simulate(options: Partial<ConfigValues>, amplitude = 0, worldSeed = 0, 
 }
 
 export function main(args: string[]) {
+  if (args.includes('--calibrate')) {
+    for (const NOMINAL_LEAN_LIMIT of [150, 300, 600]) {
+      for (const REBELLION_BASE_PERCENT of [20, 25, 33]) {
+        const options = { NOMINAL_LEAN_LIMIT, REBELLION_BASE_PERCENT };
+        const zero = simulate(options);
+        if (zero.outcomes < 1) {
+          write({ options, checks: zero.checks, outcomes: zero.outcomes });
+          continue;
+        }
+        const rows = [10, 20, 40].flatMap((amp) =>
+          Array.from({ length: 10 }, (_, seed) => simulate(options, amp, seed)),
+        );
+        const mean = (k: 'outcomes' | 'series' | 'survivalRate') => rows.reduce((a, r) => a + r[k], 0) / rows.length;
+        write({
+          options,
+          checks: zero.checks,
+          outcomes: zero.outcomes,
+          mean: mean('outcomes'),
+          series: mean('series'),
+          survival: mean('survivalRate'),
+        });
+      }
+    }
+    return;
+  }
   if (args.includes('--sweep')) {
     const ranked = Array.from(grid(), (options) => ({ options, ...simulate(options) }));
     ranked.sort((a, b) => b.outcomes - a.outcomes || b.series - a.series || b.survivalRate - a.survivalRate);
@@ -98,10 +126,15 @@ export function main(args: string[]) {
           baseline,
           control,
           delay,
-          C1: baseline.kiyosu != null && (delay === 'absent' || (typeof delay === 'number' && delay > 0)),
+          C1:
+            baseline.kiyosu == null && control.kiyosu == null
+              ? null
+              : delay === 'absent' || (typeof delay === 'number' && delay > 0),
         });
       }
-    write({ exchange: simulate({}, 0, 0, false, exchangeResources(initial)) });
+    const baseline = simulate({});
+    const exchange = simulate({}, 0, 0, false, exchangeResources(initial));
+    write({ baseline, exchange, C2: baseline.absorbedYamato && !exchange.absorbedYamato });
     return;
   }
   const result = simulate({}, 0, 0, true);

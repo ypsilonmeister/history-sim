@@ -1,4 +1,4 @@
-import { nominal, afterConquest, rebellionBase } from './authority.ts';
+import { nominal, afterConquest, rebellionBase, factionPower, share } from './authority.ts';
 /**
  * E4 の行動レパートリー: 調略・離反・同盟打診・浸透（engine/incident/repertoire.py の移植）。
  *
@@ -338,6 +338,17 @@ function intrigueRegionOk(state: State, actor: string, rid: string): boolean {
     && activeInfiltrations(state).some(([, i]) => i.actor === actor && i.target_region === rid);
 }
 
+/** 名分の相手には寄寓した家が、それ以外では家中をまとめた寄寓先が保護を約束する。 */
+export function infiltrationAuthority(state: State, cfg: ConfigValues, month: number, actor: string, target: string | null) {
+  const term = nominal(state, cfg, month, actor, target);
+  if (!target || term.kind !== 'house_absorbed') return term.score;
+  if (!term.cause && Object.keys(state.persons).some((pid) =>
+    state.persons[pid].faction === actor && isHeirCandidate(state, actor, pid)
+    && rebellionBase(state, cfg, actor, pid) !== null)) return term.score;
+  const ratio = share(factionPower(state, actor), factionPower(state, target));
+  return term.score + Math.max(0, (ratio ?? 0) - 50);
+}
+
 function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string, month:number):
   InfiltrationIntent | null {
   const faction = state.factions[actor];
@@ -362,7 +373,7 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
   for (const rid of sortedKeys(state.regions)) {
     if (infiltrationTargetProblem(state, actor, rid)) continue;
     const r = state.regions[rid];
-    const score = safeInt(base + nominal(state,cfg,month,actor,r.controller).score - floorDiv(headStat(cfg, state, r.controller, 'intellect'), 2)
+    const score = safeInt(base + infiltrationAuthority(state, cfg, month, actor, r.controller) - floorDiv(headStat(cfg, state, r.controller, 'intellect'), 2)
       - floorDiv(r.garrison, 10) + floorDiv(r.devastation, 2)
       + rngDelta(rng, amplitude, 'infiltration_decision', `${actor}:${rid}`, 5000));
     candidates.push([safeInt(-score), rid]);
@@ -674,7 +685,7 @@ export function resolveRebellions(ctx: Context, intents: RebellionIntent[]): voi
     const margin = safeInt(floorDiv(req(p.stats, 'leadership') + req(p.stats, 'intellect'), 2)
       + (cfg.REBELLION_MAX_LOYALTY - loyalty)
       - floorDiv(req(lord.stats, 'politics') + req(lord.stats, 'leadership'), 2)
-      + floorDiv(state.factions[fid].exhaustion, 4)
+      + floorDiv(state.factions[fid].exhaustion * (intent.base_lower ?? 100), 400)
       + (born !== null && ctx.month_index - born >= 720 ? cfg.REBELLION_ELDERLY_HEAD_BONUS : 0)
       + Math.floor((intent.base_lower ?? 0)/2)
       + rngDelta(ctx.rng, ctx.amplitude, 'rebellion', `${pid}:${ctx.month_index}`, 2500, traces));
@@ -689,8 +700,12 @@ export function resolveRebellions(ctx: Context, intents: RebellionIntent[]): voi
       outcome.fate = success ? (killed ? 'killed' : 'exiled') : (destination === null ? 'killed' : 'fled');
       if (destination !== null) outcome.destination = destination;
     }
+    const regionId = sortedKeys(state.regions).find((id) => {
+      const r = state.regions[id];
+      return r.controller === fid && r.resource_holder?.kind === 'person' && r.resource_holder.person === pid;
+    });
     const record = ctx.emit(success ? 'rebellion_succeeded' : failure ? 'rebellion_failed' : 'rebellion_reconciled',
-      { roles, outcome });
+      { roles, outcome, regionId });
     record.rng_traces.push(...traces);
     const diffs = record.state_diffs;
 

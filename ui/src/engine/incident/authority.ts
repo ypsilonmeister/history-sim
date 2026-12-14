@@ -129,6 +129,24 @@ export function afterConquest(ctx: Context, change: Incident) {
   distributeFaction(ctx, h, record, a, change.incident_id, []);
 }
 
+/** 私領の兵は家の総兵力には入るが、当主の直轄軍として寄寓を保証できない。 */
+export function protectionGain(s: State, fid: string, excess: number) {
+  const total = factionTotalTroops(s, fid);
+  if (!total) return 0;
+  const privateLand = (id: string) => {
+    const r = s.regions[id];
+    return r.controller === fid && r.resource_holder?.kind === 'person' && r.resource_holder.person !== s.factions[fid].head;
+  };
+  let privateTroops = 0;
+  for (const [id, r] of Object.entries(s.regions)) {
+    if (privateLand(id)) privateTroops += r.garrison + r.mobilizable_troops;
+  }
+  for (const [, campaign] of activeCampaigns(s)) {
+    if (campaign.attacker === fid && privateLand(campaign.origin)) privateTroops += campaign.troops_active;
+  }
+  return Math.floor(excess * (total - privateTroops) / total);
+}
+
 function strongest(s: State, id: string, except?: string) {
   return Object.keys(s.factions)
     .sort()
@@ -172,7 +190,7 @@ export function resolveNominalAuthority(ctx: Context) {
     const ratio = rival ? share(factionPower(s, rival), factionPower(s, h)) : null;
     const lean = Math.max(
       0,
-      (rival === n.lean_to ? n.lean : 0) + (ratio && ratio > 50 ? ratio - 50 : -c.NOMINAL_LEAN_DECAY),
+      (rival === n.lean_to ? n.lean : 0) + (ratio && ratio > 50 ? protectionGain(s, rival, ratio - 50) : -c.NOMINAL_LEAN_DECAY),
     );
     ctx.set(null, 'factions', id, 'nominal_house', { ...n, lean, lean_to: rival ?? null });
     if (!c.LORD_KILL_ENABLED || lean < c.NOMINAL_LEAN_LIMIT || ratio === null) continue;

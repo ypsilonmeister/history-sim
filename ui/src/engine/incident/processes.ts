@@ -149,11 +149,18 @@ export class Context {
     const before = Object.hasOwn(target, field) ? target[field] : null;
     if (deepEqual(before, value)) return;
     target[field] = value;
-    if (section === 'regions' && field === 'controller') this.set(diffs,'regions',key,'resource_holder',null);
-    if (section === 'persons' && (field === 'faction' || (field === 'alive' && !value))) {
-      for (const [id,r] of Object.entries(this.state.regions))
-        if (r.resource_holder?.kind === 'person' && r.resource_holder.person === key)
-          this.set(diffs,'regions',id,'resource_holder',null);
+    if (section === 'regions' && field === 'controller'
+      && Object.values(this.state.regions).some((r) => Object.hasOwn(r, 'resource_holder'))) {
+      this.set(diffs, 'regions', key, 'resource_holder', value === null ? null : { kind: 'head' });
+    }
+    const relinquished = section === 'persons' && (field === 'faction' || (field === 'alive' && !value))
+      ? key : section === 'factions' && field === 'head' ? value : null;
+    if (relinquished) {
+      for (const [id, r] of Object.entries(this.state.regions)) {
+        if (r.resource_holder?.kind === 'person' && r.resource_holder.person === relinquished) {
+          this.set(diffs, 'regions', id, 'resource_holder', { kind: 'head' });
+        }
+      }
     }
     if (section === 'regions' && (field === 'controller' || field === 'occupier')
       && this.state.defense_observations) {
@@ -542,7 +549,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     const head = invasionDecisionMaker(snapshot, fid);
     let reason: string | null = null;
     if (!f.exists) reason = 'extinct';
-    else if (isNominalHouse(snapshot,fid)) reason = 'nominal_house';
+    else if (isNominalHouse(snapshot, fid)) reason = 'nominal_house';
     else if (isStub(snapshot, fid)) {
       // 仮勢力は野望を評価せず乱数も引かない。当月の予定をそのまま渡す
       reason = 'stub';
@@ -617,7 +624,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
         const motives = invasionMotives(snapshot, month, fid, holder, targetId);
         const terms = {
-          nominal: nominal(snapshot,cfg,month,fid,holder).score,
+          nominal: nominal(snapshot, cfg, month, fid, holder).score,
           strength: estimate.strength, leader: leaderScore, ...motives,
           rear: rearTerm(snapshot, cfg, fid, originId, targetId, troops),
           pretext: pretextTerm(snapshot, cfg, month, fid, holder),
@@ -653,9 +660,9 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         Object.assign(entry, { reason: 'below_threshold', score });
       } else {
         const target = regions[targetId];
-        const {cause} = nominal(snapshot,cfg,month,fid,target.occupier ?? target.controller);
+        const { cause } = nominal(snapshot, cfg, month, fid, target.occupier ?? target.controller);
         intents.push({
-          ...(cause ? {nominal_cause:cause} : {}),
+          ...(cause ? {nominal_cause: cause} : {}),
           attacker_id: fid, deciding_head_id: head!, commander_id: commander, origin_region: originId,
           target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: score,
         });
@@ -1398,7 +1405,7 @@ function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMon
 
     const record = ctx.emit('faction_extinct', { roles, causalLinks: links });
     extinctRecords.set(fid, record);
-    clearNominal(ctx,record.state_diffs,fid);
+    clearNominal(ctx, record.state_diffs, fid);
     retireFaction(ctx, fid, record, causeId);
   }
 
@@ -1544,7 +1551,7 @@ function transferControl(ctx: Context, cid: string, cause: string | null | undef
   ctx.set(diffs, 'regions', rid, 'garrison', c.troops_active);
   ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
   closeCampaign(ctx, diffs, cid, 'completed');
-  if (reconcile) afterConquest(ctx,record);
+  if (reconcile) afterConquest(ctx, record);
   if (reconcile) repertoire.reconcileInfiltrations(ctx, record.incident_id);
 }
 

@@ -11,8 +11,8 @@ import {
 import world from '@data/owari/world_1552.json';
 
 const initial = world as unknown as State;
-function run(s = initial, worldSeed = 0, enabled = 1) {
-  const e = new IncidentEngine(s, { worldSeed, config: new IncidentConfig({ LORD_KILL_ENABLED: enabled }) });
+function run(s = initial, worldSeed = 0, enabled = 1, amplitude = 0) {
+  const e = new IncidentEngine(s, { worldSeed, amplitude, config: new IncidentConfig({ LORD_KILL_ENABLED: enabled }) });
   return { state: e.run(), events: e.chronicle };
 }
 describe('尾張掌握 S-1', () => {
@@ -31,12 +31,36 @@ describe('尾張掌握 S-1', () => {
     expect(result.kiyosu).toBeDefined();
     expect(later ?? Infinity).toBeGreaterThan(result.kiyosu!);
   });
-  it('C2', () =>
-    expect(
-      run(exchangeResources(initial)).events.some(
+  it.each([0, 10, 20, 40])(
+    'C1 振幅 %i の対照分布',
+    (amplitude) => {
+      let comparable = 0;
+      for (let seed = 0; seed < 20; seed++) {
+        const baseline = run(initial, seed, 1, amplitude);
+        const control = run(initial, seed, 0, amplitude);
+        const first = evaluate(baseline.state, baseline.events).kiyosu;
+        const later = evaluate(control.state, control.events).kiyosu;
+        if (first == null) expect(later).toBeUndefined();
+        else {
+          comparable++;
+          expect(later ?? Infinity).toBeGreaterThan(first);
+        }
+      }
+      expect(comparable).toBe(amplitude === 40 ? 19 : 20);
+    },
+    120000,
+  );
+  it('C2', () => {
+    const absorbed = ({ events }: typeof base) =>
+      events.some(
         (i) => i.kind === 'house_absorbed' && i.roles.attacker === 'oda' && i.roles.defender === 'oda_yamato',
-      ),
-    ).toBe(false));
+      );
+    const swapped = run(exchangeResources(initial));
+    expect(absorbed(base)).toBe(true);
+    expect(absorbed(swapped)).toBe(false);
+    expect(result.projected.controller).toBe('oda');
+    expect(evaluate(swapped.state, swapped.events).projected.controller).toBe('oda_yamato');
+  });
   it('C3', () => {
     const anon = anonymizedWorld(initial);
     const restored = restoreIds(run(anon.world), anon.maps);

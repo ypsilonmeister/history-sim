@@ -84,12 +84,12 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(f, 'houses', 'house');
     if (f.abdication_progress) fields(f.abdication_progress, 'persons', 'head', 'successor');
     if (f.retainer_pressure_progress) fields(f.retainer_pressure_progress, 'persons', 'head', 'successor');
-    fields(f,'factions','nominal_superior');
-    if(f.nominal_house) {
-      fields(f.nominal_house,'factions','host','lean_to');
-      if(f.nominal_house.pending_refuge) fields(f.nominal_house.pending_refuge,'factions','against');
+    fields(f, 'factions', 'nominal_superior');
+    if (f.nominal_house) {
+      fields(f.nominal_house, 'factions', 'host', 'lean_to');
+      if (f.nominal_house.pending_refuge) fields(f.nominal_house.pending_refuge, 'factions', 'against');
     }
-    if(f.nominal_cause) fields(f.nominal_cause,'factions','against');
+    if (f.nominal_cause) fields(f.nominal_cause, 'factions', 'against');
     if ('heirs' in f) f.heirs = f.heirs.map((v: string) => sub('persons', v));
     if ('absorbers' in f) f.absorbers = f.absorbers.map((v: string) => sub('factions', v));
     fields(f, 'factions', 'overlord');
@@ -114,7 +114,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     }
   }
   for (const r of Object.values<Rec>(out.regions)) {
-    if(r.resource_holder) fields(r.resource_holder,'persons','person');
+    if (r.resource_holder) fields(r.resource_holder, 'persons', 'person');
     r.neighbors = r.neighbors.map((n: string) => sub('regions', n));
     if (r.crossings) r.crossings = rekey('regions', r.crossings);
     fields(r, 'factions', 'controller', 'occupier');
