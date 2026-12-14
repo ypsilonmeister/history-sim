@@ -77,8 +77,10 @@ describe('全国版のデータ整合', () => {
     }
     const added: Record<string, string[]> = { suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south', ...STUB_NEIGHBORS.mino] };
     for (const [id, r] of Object.entries<any>(base.regions)) {
-      const { crossings: _c, ...own } = world.regions[id];
+      const { crossings: _c, resource_bases: _rb, ...own } = world.regions[id];
       expect(own, id).toEqual({ ...r, neighbors: [...r.neighbors, ...(added[id] ?? [])] });
+      if (id === 'mino') expect(world.regions[id].resource_bases).toEqual(['ando-morinari', 'inaba-yoshimichi']);
+      else expect(world.regions[id]).not.toHaveProperty('resource_bases');
     }
     expect(world.relations.slice(0, base.relations.length)).toEqual(base.relations);
     expect(world.period.start).toEqual(base.period.start);
@@ -367,6 +369,25 @@ describe('斎藤（美濃）の本データ化（Issue #59、DESIGN.md §11-22�
     check('membership', ['membership'], { adopted_with_note: 5 });
     check('relation', ['relation'], { adopted_with_note: 4, held: 7 });
     check('region_and_castle', ['region', 'castle'], { adopted: 2, adopted_with_note: 5, held: 16, not_applicable: 1 });
+    check('resource_base', ['resource_base'], { adopted_with_note: 2, held: 1 });
+  });
+
+  it('美濃の resource_bases はサイドカーの resource_base 記録と整合し、氏家は欠測のまま残す（Issue #63）', () => {
+    const baseRecords = records.filter((r) => r.kind === 'resource_base');
+    expect(baseRecords).toHaveLength(3);
+    const adopted = baseRecords.filter((r) => r.verdict === 'adopted_with_note');
+    expect(adopted.map((r) => r.person)).toEqual(world.regions.mino.resource_bases);
+    for (const r of adopted) {
+      expect(r.in_world).toBe(true);
+      expect(r.basis).toBe('inference');
+      expect(r.share_basis).toBe('model');
+      expect(r.note).toContain('1560年当月の在城は未照合');
+    }
+    const ujiie = baseRecords.find((r) => r.person === 'ujiie-naomoto');
+    expect(ujiie).toMatchObject({
+      verdict: 'held', in_world: false, claim_id: 'W158-R09', basis: 'inference', share_basis: 'model', confidence: null,
+    });
+    expect(world.regions.mino.resource_bases).not.toContain('ujiie-naomoto');
   });
 
   it('世界に入れた人物は判定が採用・注記つき採用だけ。保留・故人・関係のみは名簿に無い', () => {

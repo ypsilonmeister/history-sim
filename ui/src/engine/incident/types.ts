@@ -102,6 +102,8 @@ export type Crossing = 'none' | 'river' | 'pass';
 export interface Region {
   /** 未記載と null は帰属不明。 */
   resource_holder?: { kind: 'head' } | { kind: 'person'; person: string } | null;
+  /** この地域に自前の拠点を持つと確認できた家臣（§11-41）。resource_holder とは併用しない。 */
+  resource_bases?: string[];
   controller: string | null;
   occupier: string | null;
   occupying_campaign_id: string | null;
@@ -378,6 +380,8 @@ export interface DecisionEntry {
   score?: number;
   origin?: string;
   target?: string;
+  authority?: { lower: number; upper: number };
+  authority_undetermined?: boolean;
   rng_traces?: RngTrace[];
 }
 
@@ -396,6 +400,10 @@ export interface ConfigValues {
   LOYALTY_BASE_DECAY: number;
   REBELLION_BASE_PERCENT: number;
   LORD_KILL_ENABLED: number;
+  /** 0/1。1 なら当主の実権の上端から侵攻評価の同意の項を引く（§11-41）。 */
+  HOUSE_CONSENT_ENABLED: number;
+  /** 確認できた1拠点が握る、その地域の兵の割合（0〜100の整数。§11-41）。 */
+  ATTESTED_BASE_PERCENT: number;
   REGION_SUPPLY_SHARE_PERCENT: number;
   MOBILIZATION_RATE_PERMILLE: number;
   TROOPS_PER_SUPPLY: number;

@@ -1,4 +1,4 @@
-import { killPerson } from './processes.ts';
+import { killPerson, evaluateDecisions, type InvasionEvaluation } from './processes.ts';
 import { describe, expect, it } from 'vitest';
 import world from '@data/owari/world_1552.json';
 import sources from '@data/owari/sources/owari.json';
@@ -6,7 +6,11 @@ import cases from '@data/owari/naming_eval_cases.json';
 import { getWorld } from '../../data/worlds.ts';
 import { Namer } from '../naming/index.ts';
 import { causal } from '../integration/projection.ts';
-import { IncidentEngine, IncidentConfig, validateInvariants, type State, type ConfigValues } from './index.ts';
+import { anonymizedWorld, restoreIds, restoreMonths, stripDisplay, timeShiftedWorld } from '../integration/transforms.ts';
+import {
+  IncidentEngine, IncidentConfig, IncidentValueError, InvariantViolationError, PurposeRNG,
+  canonicalStateHash, validateInvariants, type State, type ConfigValues,
+} from './index.ts';
 import {
   resolveNominalAuthority,
   factionPower,
@@ -16,6 +20,7 @@ import {
   share,
   internalShare,
   rebellionBase,
+  houseAuthority,
 } from './authority.ts';
 import { infiltrationAuthority, resolveInfiltrations, evaluateIntents, resolveRebellions } from './repertoire.ts';
 
@@ -410,5 +415,309 @@ describe('基盤と謀反の境界', () => {
     expect(causal(e.chronicle, change)).toBe(true);
     expect(e.state.factions.oda_yamato.exists).toBe(true);
     expect(e.chronicle.some((i) => i.kind.startsWith('house_'))).toBe(false);
+  });
+});
+
+function consentFixture(): State {
+  const mkStats = (ambition: number, leadership: number, politics: number, valor = 60, intellect = 60, loyalty = 80) =>
+    ({ ambition, leadership, valor, intellect, politics, loyalty });
+  return {
+    period: { start: [1560, 5], end: [1561, 5] },
+    factions: {
+      alpha: {
+        exists: true, status: 'active', head: 'a-head', heir_status: 'known', heirs: ['a-v1'],
+        treasury_supply: 500, maintainable_troops: 2000, exhaustion: 0,
+      },
+      beta: {
+        exists: true, status: 'active', head: 'b-head', heir_status: 'known', heirs: [],
+        treasury_supply: 500, maintainable_troops: 2000, exhaustion: 0,
+      },
+    },
+    persons: {
+      'a-head': { alive: true, faction: 'alpha', role: 'head', active_campaign_id: null, stats: mkStats(90, 80, 60) },
+      'a-v1': { alive: true, faction: 'alpha', role: 'lord', active_campaign_id: null, stats: mkStats(50, 80, 80) },
+      'a-v2': { alive: true, faction: 'alpha', role: 'lord', active_campaign_id: null, stats: mkStats(50, 40, 40) },
+      'a-v3': { alive: true, faction: 'alpha', role: 'lord', active_campaign_id: null, stats: mkStats(50, 60, 60) },
+      'b-head': { alive: true, faction: 'beta', role: 'head', active_campaign_id: null, stats: mkStats(50, 50, 50) },
+    },
+    regions: {
+      r1: {
+        controller: 'alpha', occupier: null, occupying_campaign_id: null, occupation_months: 0,
+        neighbors: ['r2'], terrain: 'plain', population: 10000, kokudaka: 3000, devastation: 0,
+        garrison: 400, mobilizable_troops: 600, supply_stock: 300,
+      },
+      r2: {
+        controller: 'beta', occupier: null, occupying_campaign_id: null, occupation_months: 0,
+        neighbors: ['r1'], terrain: 'plain', population: 10000, kokudaka: 3000, devastation: 0,
+        garrison: 200, mobilizable_troops: 200, supply_stock: 300,
+      },
+    },
+    relations: [{ between: ['alpha', 'beta'], kind: 'war' }],
+    campaigns: {},
+  };
+}
+
+describe('§11-41 家中の実権と同意の項（Issue #63）', () => {
+  const m0 = 1560 * 12 + 5;
+
+  it('U1: 帰属の記録が無い家は [0, 100] となり、同意の項は 0', () => {
+    const s = consentFixture();
+    const cfg = new IncidentConfig({ HOUSE_CONSENT_ENABLED: 1, ATTESTED_BASE_PERCENT: 15 });
+    expect(houseAuthority(s, cfg, 'alpha')).toEqual({ lower: 0, upper: 100 });
+    const evals: InvasionEvaluation[] = [];
+    const [, trace] = evaluateDecisions(s, cfg, new PurposeRNG(0), 0, m0, undefined, (ev) => evals.push(ev));
+    expect(evals.length).toBeGreaterThan(0);
+    expect(evals.every((e) => e.terms.consent === 0)).toBe(true);
+    const alphaEntry = trace.find((t) => t.faction === 'alpha')!;
+    expect(alphaEntry.authority).toEqual({ lower: 0, upper: 100 });
+    // strength=150 単独で閾値120を超えるので下端でも採否は変わらない
+    expect(alphaEntry.authority_undetermined).toBeUndefined();
+
+    // 守備を上げて strength=90 にすると、上端168>=120・下端90<120 で authority_undetermined が立つ
+    const sUndet = consentFixture();
+    sUndet.regions.r2.garrison = 400;
+    const [, traceUndet] = evaluateDecisions(sUndet, cfg, new PurposeRNG(0), 0, m0);
+    const alphaUndet = traceUndet.find((t) => t.faction === 'alpha')!;
+    expect(alphaUndet.authority).toEqual({ lower: 0, upper: 100 });
+    expect(alphaUndet.authority_undetermined).toBe(true);
+
+    // 無効時は判断ログに authority / authority_undetermined を出さない
+    const [, traceOff] = evaluateDecisions(sUndet, new IncidentConfig({ HOUSE_CONSENT_ENABLED: 0 }), new PurposeRNG(0), 0, m0);
+    const alphaOff = traceOff.find((t) => t.faction === 'alpha')!;
+    expect(alphaOff).not.toHaveProperty('authority');
+    expect(alphaOff).not.toHaveProperty('authority_undetermined');
+  });
+
+  it('U2: 手計算の例で両端が一致し、出兵中の兵も出発地の割合で数える', () => {
+    const s = consentFixture();
+    // a-head grip = floor((80+60)/2) = 70 -> factor 170
+    // a-v1 grip = floor((80+80)/2) = 80 -> factor 180 (max vassal)
+    // a-v2 grip = floor((40+40)/2) = 40 -> factor 140
+    // r1 has 400 + 600 = 1000 troops, plus active campaign from r1 with 200 troops -> total 1200
+    // P = 20 -> v1 gets 1200*20=24000, v2 gets 24000, unknown gets 1200*60=72000
+    // vassalPower = 24000*180 + 24000*140 = 4320000 + 3360000 = 7680000
+    // upper = floor(100 * (72000*170) / (72000*170 + 7680000)) = floor(1224000000 / 19920000) = 61
+    // lower = floor(100 * 0 / (7680000 + 72000*180)) = 0
+    s.regions.r1.resource_bases = ['a-v1', 'a-v2'];
+    s.campaigns.c1 = {
+      attacker: 'alpha', commander: 'a-head', origin: 'r1', target: 'r2',
+      troops_active: 200, supply_carried: 50, supply_line_ok: true, phase: 'marching',
+      contested: false, objective_outcome: null, launch_month: m0,
+    };
+    s.persons['a-head'].active_campaign_id = 'c1';
+    const cfg = new IncidentConfig({ HOUSE_CONSENT_ENABLED: 1, ATTESTED_BASE_PERCENT: 20 });
+    expect(houseAuthority(s, cfg, 'alpha')).toEqual({ lower: 0, upper: 61 });
+
+    // resource_holder との組合せ（全量既知: 別の自領 r3 を head 直轄 600、r1 を v1 200、r4 を v2 200）
+    const s2 = consentFixture();
+    s2.persons['a-head'].stats = { ambition: 90, leadership: 95, valor: 90, intellect: 90, politics: 80, loyalty: 80 };
+    s2.persons['a-v1'].stats = { ambition: 50, leadership: 100, valor: 50, intellect: 50, politics: 100, loyalty: 80 };
+    s2.persons['a-v2'].stats = { ambition: 50, leadership: 100, valor: 50, intellect: 50, politics: 100, loyalty: 80 };
+    s2.regions.r1.garrison = 600;
+    s2.regions.r1.mobilizable_troops = 0;
+    s2.regions.r1.resource_holder = { kind: 'head' };
+    s2.regions.r3 = { ...structuredClone(s2.regions.r1), neighbors: [], garrison: 100, mobilizable_troops: 0, resource_holder: { kind: 'person', person: 'a-v1' } };
+    s2.regions.r4 = { ...structuredClone(s2.regions.r1), neighbors: [], garrison: 200, mobilizable_troops: 0, resource_holder: { kind: 'person', person: 'a-v2' } };
+    // r3 から 100 兵出兵中 -> a-v1 計 200 兵、a-v2 計 200 兵、head 計 600 兵
+    s2.campaigns.c2 = {
+      attacker: 'alpha', commander: 'a-v3', origin: 'r3', target: 'r2',
+      troops_active: 100, supply_carried: 30, supply_line_ok: true, phase: 'marching',
+      contested: false, objective_outcome: null, launch_month: m0,
+    };
+    s2.persons['a-v3'].active_campaign_id = 'c2';
+    // self: 600*187=112200, vassals: 400*200=80000 -> floor(100*112200/192200) = 58
+    expect(houseAuthority(s2, cfg, 'alpha')).toEqual({ lower: 58, upper: 58 });
+  });
+
+  it('U3: 未成年・実権者あり・当主不在・兵0', () => {
+    const cfg = new IncidentConfig({ HOUSE_CONSENT_ENABLED: 1, ATTESTED_BASE_PERCENT: 20 });
+
+    // 未成年: houseAuthority は grip=0 で算出、evaluateDecisions は minor_head で先に外れる
+    const minorState = consentFixture();
+    minorState.regions.r1.resource_bases = ['a-v1'];
+    minorState.persons['a-head'].minor = true;
+    // unknown=80% * 100 = 8000, v1=20% * 180 = 3600 -> upper = floor(800000/11600) = 68
+    expect(houseAuthority(minorState, cfg, 'alpha')).toEqual({ lower: 0, upper: 68 });
+    const [, minorTrace] = evaluateDecisions(minorState, cfg, new PurposeRNG(0), 0, m0);
+    expect(minorTrace.find((t) => t.faction === 'alpha')).toEqual({ faction: 'alpha', reason: 'minor_head' });
+
+    // 実権者あり: 実権者が拠点を持てば本人に数える
+    const deFactoState = consentFixture();
+    deFactoState.factions.alpha.de_facto_leader = 'a-v1';
+    deFactoState.persons['a-v1'].role = 'de_facto_leader';
+    deFactoState.regions.r1.resource_bases = ['a-v1', 'a-v2'];
+    // principal = a-v1 (grip 80 -> 180). self = 20%, v2 = 20% (140), unknown = 60%
+    // max other adult = a-head (grip 70 -> 170)
+    // upper = floor(100 * 80 * 180 / (80 * 180 + 20 * 140)) = floor(1440000 / 17200) = 83
+    // lower = floor(100 * 20 * 180 / (20 * 180 + 20 * 140 + 60 * 170)) = floor(360000 / 16600) = 21
+    expect(houseAuthority(deFactoState, cfg, 'alpha')).toEqual({ lower: 21, upper: 83 });
+
+    // 当主不在
+    const noHead = consentFixture();
+    noHead.factions.alpha.head = null;
+    expect(houseAuthority(noHead, cfg, 'alpha')).toBeNull();
+
+    // 兵0
+    const noTroops = consentFixture();
+    noTroops.regions.r1.garrison = 0;
+    noTroops.regions.r1.mobilizable_troops = 0;
+    expect(houseAuthority(noTroops, cfg, 'alpha')).toBeNull();
+  });
+
+  it('U4: 拠点の追加で上端は増えず、本人の掌握上昇で上端は減らない', () => {
+    const cfg = new IncidentConfig({ HOUSE_CONSENT_ENABLED: 1, ATTESTED_BASE_PERCENT: 20 });
+    const s = consentFixture();
+    s.regions.r1.resource_bases = ['a-v1'];
+    const before = houseAuthority(s, cfg, 'alpha')!;
+    s.regions.r1.resource_bases = ['a-v1', 'a-v2'];
+    const afterAdd = houseAuthority(s, cfg, 'alpha')!;
+    expect(afterAdd.upper).toBeLessThanOrEqual(before.upper);
+
+    s.persons['a-head'].stats.leadership = 100;
+    s.persons['a-head'].stats.politics = 100;
+    const afterGrip = houseAuthority(s, cfg, 'alpha')!;
+    expect(afterGrip.upper).toBeGreaterThanOrEqual(afterAdd.upper);
+  });
+
+  it('U5: 死亡・転出・当主就任・支配交代で一覧が更新され、外れた分は帰属不明へ移る', () => {
+    const cfg = new IncidentConfig({ HOUSE_CONSENT_ENABLED: 1, ATTESTED_BASE_PERCENT: 20 });
+    const makeEngine = () => {
+      const s = consentFixture();
+      s.regions.r1.resource_bases = ['a-v1', 'a-v2'];
+      const e = new IncidentEngine(s, { config: cfg });
+      e.ctx.month_index = m0;
+      return e;
+    };
+
+    // 1. 死亡: a-v1 が外れ、a-v2 の割合(20%)はそのまま、外れた 20% は帰属不明へ
+    const eDead = makeEngine();
+    killPerson(eDead.ctx, 'a-v1', null, 'illness');
+    expect(eDead.state.regions.r1.resource_bases).toEqual(['a-v2']);
+    // only a-v2 (20% * 140 = 2800) vs head (80% * 170 = 13600) -> upper = floor(1360000/16400) = 82
+    expect(houseAuthority(eDead.state, cfg, 'alpha')?.upper).toBe(82);
+    validateInvariants(eDead.state);
+
+    // 2. 転出
+    const eDefect = makeEngine();
+    eDefect.ctx.set([], 'persons', 'a-v1', 'faction', 'beta');
+    expect(eDefect.state.regions.r1.resource_bases).toEqual(['a-v2']);
+    expect(houseAuthority(eDefect.state, cfg, 'alpha')?.upper).toBe(82);
+    validateInvariants(eDefect.state);
+
+    // 3. 当主就任
+    const eSucc = makeEngine();
+    eSucc.ctx.set([], 'persons', 'a-head', 'role', 'retainer');
+    eSucc.ctx.set([], 'persons', 'a-v1', 'role', 'head');
+    eSucc.ctx.set([], 'factions', 'alpha', 'head', 'a-v1');
+    expect(eSucc.state.regions.r1.resource_bases).toEqual(['a-v2']);
+    validateInvariants(eSucc.state);
+
+    // 4. 支配交代
+    const eCtrl = makeEngine();
+    eCtrl.ctx.set([], 'regions', 'r1', 'controller', 'beta');
+    expect(eCtrl.state.regions.r1.resource_bases).toEqual([]);
+    validateInvariants(eCtrl.state);
+  });
+
+  it('U6: 人数×P の上限境界・不正設定・不変条件・並び順不変・奇数兵数の保存', () => {
+    // 2 * 50 = 100 は通る
+    const okState = consentFixture();
+    okState.regions.r1.resource_bases = ['a-v1', 'a-v2'];
+    expect(() => new IncidentEngine(okState, { config: new IncidentConfig({ ATTESTED_BASE_PERCENT: 50 }) })).not.toThrow();
+
+    // 2 * 51 = 102 は拒否
+    expect(() => new IncidentEngine(okState, { config: new IncidentConfig({ ATTESTED_BASE_PERCENT: 51 }) }))
+      .toThrow(IncidentValueError);
+
+    // 不正な設定値は拒否
+    expect(() => new IncidentConfig({ HOUSE_CONSENT_ENABLED: 2 })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({ HOUSE_CONSENT_ENABLED: -1 })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({ ATTESTED_BASE_PERCENT: -1 })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({ ATTESTED_BASE_PERCENT: 101 })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({ ATTESTED_BASE_PERCENT: 15.5 })).toThrow(IncidentValueError);
+
+    // 不変条件: 重複・当主・他家・死亡・併用を拒否
+    const badDup = consentFixture();
+    badDup.regions.r1.resource_bases = ['a-v1', 'a-v1'];
+    expect(() => validateInvariants(badDup)).toThrow(InvariantViolationError);
+
+    const badHead = consentFixture();
+    badHead.regions.r1.resource_bases = ['a-head'];
+    expect(() => validateInvariants(badHead)).toThrow(InvariantViolationError);
+
+    const badOther = consentFixture();
+    badOther.regions.r1.resource_bases = ['b-head'];
+    expect(() => validateInvariants(badOther)).toThrow(InvariantViolationError);
+
+    const badDead = consentFixture();
+    badDead.persons['a-v1'].alive = false;
+    badDead.regions.r1.resource_bases = ['a-v1'];
+    expect(() => validateInvariants(badDead)).toThrow(InvariantViolationError);
+
+    const badCoexist = consentFixture();
+    badCoexist.regions.r1.resource_holder = { kind: 'head' };
+    badCoexist.regions.r1.resource_bases = ['a-v1'];
+    expect(() => validateInvariants(badCoexist)).toThrow(InvariantViolationError);
+
+    // 並び順不変と奇数兵数の保存（t=99, P=15, n=2 -> 1485 + 1485 + 6930 = 9900）
+    const cfg = new IncidentConfig({ HOUSE_CONSENT_ENABLED: 1, ATTESTED_BASE_PERCENT: 15 });
+    const sA = consentFixture();
+    sA.regions.r1.garrison = 50;
+    sA.regions.r1.mobilizable_troops = 49;
+    sA.regions.r1.resource_bases = ['a-v1', 'a-v2'];
+    const sB = structuredClone(sA);
+    sB.regions.r1.resource_bases = ['a-v2', 'a-v1'];
+    expect(houseAuthority(sA, cfg, 'alpha')).toEqual(houseAuthority(sB, cfg, 'alpha'));
+    expect(canonicalStateHash(sA)).toBe(canonicalStateHash(sB));
+    // 手計算: self+unknown = 99*70*170 = 1178100, vassals = 99*15*(180+140) = 475200
+    // upper = floor(100 * 1178100 / (1178100 + 475200)) = floor(117810000 / 1653300) = 71
+    expect(houseAuthority(sA, cfg, 'alpha')).toEqual({ lower: 0, upper: 71 });
+  });
+
+  it('U7: internalShare の出力が切り出しの前後で同じ（他家臣の私領を除外し、作戦兵を出発地で数える）', () => {
+    const s = consentFixture();
+    // r1 は head 400、r3 は a-v1 300、r4 は a-v2 500（第三者なので a-v1 対 head には入れない）、r5 は帰属不明 200
+    s.regions.r1.garrison = 400;
+    s.regions.r1.mobilizable_troops = 0;
+    s.regions.r1.resource_holder = { kind: 'head' };
+    s.regions.r3 = { ...structuredClone(s.regions.r1), neighbors: [], garrison: 200, mobilizable_troops: 0, resource_holder: { kind: 'person', person: 'a-v1' } };
+    s.regions.r4 = { ...structuredClone(s.regions.r1), neighbors: [], garrison: 500, mobilizable_troops: 0, resource_holder: { kind: 'person', person: 'a-v2' } };
+    s.regions.r5 = { ...structuredClone(s.regions.r1), neighbors: [], garrison: 200, mobilizable_troops: 0 };
+    delete s.regions.r5.resource_holder;
+    s.campaigns.c1 = {
+      attacker: 'alpha', commander: 'a-v3', origin: 'r3', target: 'r2',
+      troops_active: 100, supply_carried: 30, supply_line_ok: true, phase: 'marching',
+      contested: false, objective_outcome: null, launch_month: m0,
+    };
+    s.persons['a-v3'].active_campaign_id = 'c1';
+    // a-v1 = 300 (grip 80 -> power 270), head = 400 (grip 70 -> power 340), unknown = 200
+    const expectedLo = share(power(300, s.persons['a-v1']), power(600, s.persons['a-head']));
+    const expectedHi = share(power(500, s.persons['a-v1']), power(400, s.persons['a-head']));
+    expect(internalShare(s, 'alpha', 'a-v1')).toEqual([expectedLo, expectedHi]);
+  });
+
+  it('U8: 匿名化と100年移動で resource_bases と同意の項の結果が復元する', () => {
+    const base = consentFixture();
+    base.regions.r1.resource_bases = ['a-v1', 'a-v2'];
+    const cfg = new IncidentConfig({ HOUSE_CONSENT_ENABLED: 1, ATTESTED_BASE_PERCENT: 15 });
+    const run = (w: State) => {
+      const e = new IncidentEngine(w, { amplitude: 0, worldSeed: 0, config: cfg });
+      return { state: e.run(), events: e.chronicle, log: e.decisionLog };
+    };
+    const orig = run(base);
+
+    const anon = anonymizedWorld(base);
+    expect(anon.world.regions[anon.maps.regions.r1].resource_bases)
+      .toEqual([anon.maps.persons['a-v1'], anon.maps.persons['a-v2']]);
+    const restoredAnon = restoreIds(run(anon.world), anon.maps);
+    expect(stripDisplay(restoredAnon.events)).toStrictEqual(stripDisplay(orig.events));
+    expect(restoredAnon.log).toStrictEqual(orig.log);
+    const { meta: _a, ...actualState } = stripDisplay(restoredAnon.state);
+    const { meta: _b, ...expectedState } = stripDisplay(orig.state);
+    expect(actualState).toStrictEqual(expectedState);
+
+    const shifted = timeShiftedWorld(base, 100);
+    const restoredTime = restoreMonths(run(shifted.world), 100);
+    expect(restoredTime).toStrictEqual(orig);
   });
 });

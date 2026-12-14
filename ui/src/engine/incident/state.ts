@@ -167,6 +167,7 @@ export function canonicalStateHash(state: object): string {
   );
   for (const region of Object.values(data.regions ?? {})) {
     region.neighbors = [...req(region, 'neighbors')].sort(compareStr);
+    if (region.resource_bases) region.resource_bases = [...region.resource_bases].sort(compareStr);
   }
   // 予定の記述順は意味を持たない
   for (const f of Object.values(data.factions ?? {})) {
@@ -261,6 +262,18 @@ export function validateInvariants(state: State): void {
     const holder=r.resource_holder;
     if (holder) require(!!r.controller && (holder.kind==='head' || (holder.kind==='person'
       && persons[holder.person]?.alive && persons[holder.person].faction===r.controller)), 'invalid resource holder '+rid);
+    if (r.resource_bases !== undefined) {
+      require(Array.isArray(r.resource_bases), 'invalid resource_bases ' + rid);
+      require(!holder, 'conflicting resource_holder and resource_bases ' + rid);
+      const seen = new Set<string>();
+      for (const pid of r.resource_bases) {
+        require(typeof pid === 'string' && Object.hasOwn(persons, pid), `unknown resource_base ${rid}:${pid}`);
+        require(!seen.has(pid), `duplicate resource_base ${rid}:${pid}`);
+        seen.add(pid);
+        require(!!r.controller && persons[pid].alive && persons[pid].faction === r.controller
+          && !isFactionHead(state, pid), `invalid resource_base ${rid}:${pid}`);
+      }
+    }
     for (const field of ['population', 'kokudaka', 'devastation', 'garrison',
       'mobilizable_troops', 'supply_stock', 'occupation_months'] as const) {
       require(req(r, field) >= 0, `negative regions.${rid}.${field}`);
