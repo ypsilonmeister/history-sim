@@ -1,5 +1,10 @@
 /** Issue #127: 全国の仮置き（令制国1つ＝地域1つ）のデータ整合（V1）。 */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import takeda from '@data/national/sources/takeda.json';
+import tanba from '@data/national/sources/tanba.json';
 import worldData from '@data/national/world_1560.json';
 import adjacency from '../../../scripts/map/national/province_adjacency.json';
 import { STUB_FACTIONS, STUB_NEIGHBORS, STUB_REGIONS, STUB_SIDECARS } from './stubs127.fixture';
@@ -33,7 +38,8 @@ describe('全国の仮置き（Issue #127）', () => {
     }
   });
 
-  it('新しい勢力は mori と amago だけで、人物も予定も持たない。人物は102人のまま', () => {
+  it('新しい勢力は mori と amago だけで、人物も予定も持たない。人物は仮置き102人＋丹波統合1人（naito-sokatsu）の103人', () => {
+    const TANBA_ADDED_PERSONS = ['naito-sokatsu'];
     expect(Object.keys(world.factions)).toHaveLength(16);
     for (const id of STUB_FACTIONS) {
       expect(world.factions[id], id).toMatchObject({
@@ -42,7 +48,11 @@ describe('全国の仮置き（Issue #127）', () => {
       });
       expect(Object.values<any>(world.persons).filter((p) => p.faction === id), id).toEqual([]);
     }
-    expect(Object.keys(world.persons)).toHaveLength(102);
+    for (const id of TANBA_ADDED_PERSONS) {
+      expect(world.persons, id).toHaveProperty(id);
+      expect(STUB_FACTIONS, id).not.toContain(world.persons[id].faction);
+    }
+    expect(Object.keys(world.persons)).toHaveLength(102 + TANBA_ADDED_PERSONS.length);
     expect(world.relations.filter((r: any) => r.between.some((f: string) => STUB_FACTIONS.includes(f)))).toEqual([]);
   });
 
@@ -91,5 +101,127 @@ describe('全国の仮置き（Issue #127）', () => {
       'settsu_akutagawa~tamba',
     ]);
 
+  });
+});
+
+/** 同一地点の圏間再利用として重複を許す地点 ID と理由（V3）。衝突改名で解消すべき別地点は入れない。 */
+const ALLOWED_PLACE_ID_OVERLAPS: Record<string, { files: string[]; reason: string }> = {
+  kaizu: { files: ['takeda.json', 'uesugi.json'], reason: '同一の城（信濃・海津城）の武田・上杉双方からの参照' },
+  kozuki: { files: ['stubs_chugoku.json', 'stubs_tanba.json', 'tanba.json'], reason: '同一の城（播磨・上月城）の W-164 既存 ID 再利用（中国側注記に明記、tanba.json は正本台帳）' },
+  kurushima: { files: ['stubs_chugoku.json', 'stubs_shikoku.json'], reason: '同一の地点（伊予・来島）の中国・四国双方からの参照' },
+  masuyama: { files: ['stubs_hokuriku.json', 'uesugi.json'], reason: '同一の城（越中・増山城）の北陸・上杉双方からの参照' },
+  matsukura: { files: ['stubs_hokuriku.json', 'uesugi.json'], reason: '同一の城（越中・松倉城）の北陸・上杉双方からの参照' },
+  mayabashi: { files: ['stubs_kanto.json', 'uesugi.json'], reason: '同一の城（上野・厩橋城）の関東・上杉双方からの参照' },
+  moji: { files: ['stubs_chugoku.json', 'stubs_kyushu.json'], reason: '同一の城（豊前・門司城）の中国・九州双方からの参照' },
+  noshima: { files: ['stubs_chugoku.json', 'stubs_shikoku.json'], reason: '同一の地点（伊予・能島）の中国・四国双方からの参照' },
+  toyama: { files: ['stubs_hokuriku.json', 'uesugi.json'], reason: '同一の城（越中・富山城）の北陸・上杉双方からの参照' },
+};
+
+const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const OLD_ID_TOKEN = /(?<![a-z0-9_-])(funai|toishi)(?![a-z0-9_-])/gi;
+
+describe('丹波・播磨・備前の地点 ID 改名と衝突検査（Issue #78・#89、V3）', () => {
+  it('改名先と残す側の ID・地名・地域が設計どおり対応し、丹波側で旧 ID が残るのは draft_id だけ', () => {
+    const tanbaStubPlaces = [...STUB_SIDECARS.tanba.places, ...STUB_SIDECARS.tanba.boundary_or_existing_places];
+    const funaiStub = tanbaStubPlaces.find((p: any) => p.id === 'funai-tamba');
+    const toishiStub = tanbaStubPlaces.find((p: any) => p.id === 'toishi-bizen');
+    expect(funaiStub).toMatchObject({ id: 'funai-tamba', draft_id: 'funai', name: '船井郡', province: '丹波', placed_in: 'tamba' });
+    expect(toishiStub).toMatchObject({ id: 'toishi-bizen', draft_id: 'toishi', name: '砥石城', province: '備前', placed_in: 'bizen' });
+    expect(tanbaStubPlaces.some((p: any) => p.id === 'funai' || p.id === 'toishi')).toBe(false);
+
+    // 正本台帳 tanba.json も新 ID を使い、旧 ID は draft_id だけに残す
+    const tanbaCastles = (tanba as any).castles as any[];
+    expect(tanbaCastles.find((c) => c.id === 'funai-tamba')).toMatchObject({
+      id: 'funai-tamba', draft_id: 'funai', name: '船井郡', province: '丹波', parent_region: 'tamba',
+    });
+    expect(tanbaCastles.find((c) => c.id === 'toishi-bizen')).toMatchObject({
+      id: 'toishi-bizen', draft_id: 'toishi', name: '砥石城', province: '備前', parent_region: 'bizen',
+    });
+    expect(tanbaCastles.some((c) => c.id === 'funai' || c.id === 'toishi')).toBe(false);
+
+    // 残す側（九州の府内・武田の戸石城）は維持する
+    expect(STUB_SIDECARS.kyushu.places.find((p: any) => p.id === 'funai')).toMatchObject({
+      id: 'funai', name: '府内', province: '豊後', placed_in: 'bungo',
+    });
+    expect((takeda.castles as any[]).find((c) => c.id === 'toishi')).toMatchObject({
+      id: 'toishi', name: '戸石城', parent_region: 'shinano_south',
+    });
+
+    // stubs_tanba.json と tanba.json のうち旧 ID が残ってよいのは原本照合用の draft_id だけ
+    const strippedStub = structuredClone(STUB_SIDECARS.tanba);
+    for (const p of [...strippedStub.places, ...strippedStub.boundary_or_existing_places]) {
+      if (p.id === 'funai-tamba' || p.id === 'toishi-bizen') delete p.draft_id;
+    }
+    expect(JSON.stringify(strippedStub).match(OLD_ID_TOKEN)).toBeNull();
+
+    const strippedLedger = structuredClone(tanba as any);
+    for (const c of strippedLedger.castles) {
+      if (c.id === 'funai-tamba' || c.id === 'toishi-bizen') delete c.draft_id;
+    }
+    for (const r of strippedLedger.meta.id_renames) delete r.draft_id;
+    expect(JSON.stringify(strippedLedger).match(OLD_ID_TOKEN)).toBeNull();
+  });
+
+  it('stubs_tanba.json と正本台帳 tanba.json の地点35件が1対1対応し、種別変更の差が明示どおり', () => {
+    const stubPlaces = [...STUB_SIDECARS.tanba.places, ...STUB_SIDECARS.tanba.boundary_or_existing_places];
+    const ledgerPlaces = (tanba as any).castles as any[];
+    expect(stubPlaces.map((p: any) => p.id).sort()).toEqual(ledgerPlaces.map((p) => p.id).sort());
+    const verdictMap: Record<string, string> = { 採用: 'adopted', 注記つき採用: 'adopted_with_note', 保留: 'held', 格下げ: 'downgraded' };
+    const etMap: Record<string, string> = { official_summary: 'official_secondary', secondary_wiki: 'compiled', unverified: 'unverified' };
+    const etDiffs: Record<string, [string, string]> = {};
+    for (const sp of stubPlaces) {
+      const lp = ledgerPlaces.find((p) => p.id === sp.id);
+      expect(lp.verdict, sp.id).toBe(verdictMap[sp.verdict]);
+      const expectedEt = etMap[sp.evidence_type];
+      if (lp.evidence_type !== expectedEt) etDiffs[sp.id] = [expectedEt, lp.evidence_type];
+    }
+    expect(etDiffs).toEqual({
+      'toishi-bizen': ['compiled', 'unverified'],
+      'takayama-settsu': ['official_secondary', 'compiled'],
+    });
+  });
+
+  it('世界データ・地図・辞書・トレース目標・世界線レコードに旧 ID の誤参照が無い', () => {
+    const checked = [
+      'data/national/world_1560.json',
+      'data/national/trace_targets.json',
+      'data/national/patterns.json',
+      'data/national/map_sites.json',
+      'data/national/reference.json',
+      'docs/worldline/national_1560.md',
+    ];
+    for (const rel of checked) {
+      const text = readFileSync(join(REPO_ROOT, rel), 'utf-8');
+      expect(text.match(OLD_ID_TOKEN), rel).toBeNull();
+    }
+  });
+
+  it('出典台帳全体の地点・城郭 ID の圏間重複は、理由つきの許可表と一致する', () => {
+    const sourcesDir = join(REPO_ROOT, 'data/national/sources');
+    const seen = new Map<string, string[]>();
+    for (const file of readdirSync(sourcesDir).filter((f) => f.endsWith('.json')).sort()) {
+      const doc = JSON.parse(readFileSync(join(sourcesDir, file), 'utf-8'));
+      for (const key of ['places', 'boundary_or_existing_places', 'castles'] as const) {
+        for (const item of doc[key] ?? []) {
+          if (typeof item?.id !== 'string') continue;
+          const files = seen.get(item.id) ?? [];
+          files.push(file);
+          seen.set(item.id, files);
+        }
+      }
+    }
+    // 同一バッチの仮置き（stubs_tanba.json）と正本（tanba.json）の並存だけを除いた圏間重複を検査する
+    const overlaps = Object.fromEntries(
+      [...seen.entries()]
+        .filter(([, files]) => files.length > 1 && !(files.length === 2 && files.includes('stubs_tanba.json') && files.includes('tanba.json')))
+        .map(([id, files]) => [id, files.sort()]),
+    );
+    const expected = Object.fromEntries(
+      Object.entries(ALLOWED_PLACE_ID_OVERLAPS).map(([id, entry]) => {
+        expect(entry.reason.length, id).toBeGreaterThan(0);
+        return [id, [...entry.files].sort()];
+      }),
+    );
+    expect(overlaps).toEqual(expected);
   });
 });

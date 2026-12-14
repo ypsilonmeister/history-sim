@@ -240,6 +240,11 @@
         "persons.matsunaga-hisahide.faction",
         "persons.matsunaga-hisahide.role"
       ],
+      "cross_batch_ref": {
+        "file": "data/national/sources/tanba.json",
+        "target_id": "W164-R05",
+        "note": "内藤宗勝（松永長頼、naito-sokatsu）との兄弟比定（W-164/W-174 STR-04・最終チェック §5.4）"
+      },
       "kind": "person",
       "id": "matsunaga-hisahide"
     },
