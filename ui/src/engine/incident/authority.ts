@@ -1,4 +1,5 @@
 import type { ConfigValues, Incident, Person, State, StateDiff } from './types.ts';
+import { IncidentValueError, safeInt } from './pycompat.ts';
 import {
   activeCampaigns,
   effectiveAuthority,
@@ -9,10 +10,14 @@ import {
 import { type Context, distributeFaction, killPerson, resolveDeathsAndSuccession, retireFaction } from './processes.ts';
 import { setPairRelation } from './repertoire.ts';
 
+const grip = (leader?: Person) =>
+  !leader || leader.minor ? 0 : Math.floor((leader.stats.leadership + leader.stats.politics) / 2);
+
+const rawPower = (troops: number, leader?: Person) => safeInt(troops * (100 + grip(leader)));
+
 /** 家の内外で同じ式を使い、割合を求めるまで丸めない。 */
 export function power(troops: number, leader?: Person) {
-  const grip = !leader || leader.minor ? 0 : Math.floor((leader.stats.leadership + leader.stats.politics) / 2);
-  return (troops * (100 + grip)) / 200;
+  return rawPower(troops, leader) / 200;
 }
 export function share(a: number, b: number) {
   return a + b ? Math.floor((100 * a) / (a + b)) : null;
@@ -22,27 +27,95 @@ export function factionPower(s: State, id: string) {
   return power(factionTotalTroops(s, id), leader ? s.persons[leader] : undefined);
 }
 
+/** 勢力の兵（支配地域と出兵中の作戦）を100倍した整数で「本人」「家臣ごと」「帰属不明」へ振り分ける。 */
+function allocateFactionTroops(
+  s: State,
+  fid: string,
+  principal: string,
+  basePercent: number,
+): { self: number; vassals: Record<string, number>; unknown: number } {
+  let self = 0;
+  let unknown = 0;
+  const vassals: Record<string, number> = {};
+  const add = (rid: string, troops: number) => {
+    if (troops === 0) return;
+    const r = s.regions[rid];
+    if (r.controller !== fid) {
+      unknown = safeInt(unknown + safeInt(troops * 100));
+      return;
+    }
+    const holder = r.resource_holder;
+    if (holder) {
+      const scaled = safeInt(troops * 100);
+      if (holder.kind === 'head' || holder.person === principal) self = safeInt(self + scaled);
+      else vassals[holder.person] = safeInt((vassals[holder.person] ?? 0) + scaled);
+      return;
+    }
+    const bases = basePercent > 0 ? r.resource_bases : undefined;
+    if (bases && bases.length > 0) {
+      const totalPercent = safeInt(bases.length * basePercent);
+      if (totalPercent > 100) throw new IncidentValueError(`regions.${rid}.resource_bases exceeds 100%`);
+      const each = safeInt(troops * basePercent);
+      for (const pid of bases) {
+        if (pid === principal) self = safeInt(self + each);
+        else vassals[pid] = safeInt((vassals[pid] ?? 0) + each);
+      }
+      unknown = safeInt(unknown + safeInt(troops * safeInt(100 - totalPercent)));
+      return;
+    }
+    unknown = safeInt(unknown + safeInt(troops * 100));
+  };
+  for (const [rid, r] of Object.entries(s.regions)) {
+    if (r.controller === fid) add(rid, safeInt(r.garrison + r.mobilizable_troops));
+  }
+  for (const [, c] of activeCampaigns(s)) {
+    if (c.attacker === fid) add(c.origin, c.troops_active);
+  }
+  return { self, vassals, unknown };
+}
+
 /** 未帰属の兵を相手側、自分側に全て寄せた両端を返す。 */
 export function internalShare(s: State, fid: string, pid: string): [number, number] | null {
   const head = s.factions[fid].head;
   if (!head || head === pid) return null;
-  let a = 0,
-    b = 0,
-    unknown = 0;
-  function add(rid: string, troops: number) {
-    const r = s.regions[rid];
-    const holder = r.controller === fid ? r.resource_holder : null;
-    if (!holder) unknown += troops;
-    else if (holder.kind === 'head' || holder.person === head) b += troops;
-    else if (holder.person === pid) a += troops;
-  }
-  for (const [rid, r] of Object.entries(s.regions)) {
-    if (r.controller === fid) add(rid, r.garrison + r.mobilizable_troops);
-  }
-  for (const [, c] of activeCampaigns(s)) if (c.attacker === fid) add(c.origin, c.troops_active);
+  const { self, vassals, unknown: unknown100 } = allocateFactionTroops(s, fid, head, 0);
+  const a = (vassals[pid] ?? 0) / 100;
+  const b = self / 100;
+  const unknown = unknown100 / 100;
   if (!a && !b && !unknown) return null;
   const fraction = (x: number, y: number) => share(power(x, s.persons[pid]), power(y, s.persons[head]))!;
   return [fraction(a, b + unknown), fraction(a + unknown, b)];
+}
+
+/** 侵攻判断者の実権の両端（§11-41）。upper は帰属不明を本人へ、lower は掌握最大の成人家臣へ寄せる。 */
+export function houseAuthority(
+  s: State,
+  cfg: ConfigValues,
+  fid: string,
+): { lower: number; upper: number } | null {
+  const maker = invasionDecisionMaker(s, fid);
+  if (!maker) return null;
+  const { self, vassals, unknown } = allocateFactionTroops(s, fid, maker, cfg.ATTESTED_BASE_PERCENT);
+  let vassalPower = 0;
+  for (const [pid, troops100] of Object.entries(vassals)) {
+    vassalPower = safeInt(vassalPower + rawPower(troops100, s.persons[pid]));
+  }
+  const me = s.persons[maker];
+  let best: Person | undefined;
+  let bestGrip = -1;
+  for (const [pid, p] of Object.entries(s.persons)) {
+    if (pid !== maker && p.alive && p.faction === fid && !p.minor) {
+      const g = grip(p);
+      if (g > bestGrip) {
+        bestGrip = g;
+        best = p;
+      }
+    }
+  }
+  const lower = share(rawPower(self, me), safeInt(vassalPower + rawPower(unknown, best)));
+  const upper = share(rawPower(safeInt(self + unknown), me), vassalPower);
+  if (lower === null || upper === null) return null;
+  return { lower, upper };
 }
 
 export function rebellionBase(s: State, cfg: ConfigValues, fid: string, pid: string) {

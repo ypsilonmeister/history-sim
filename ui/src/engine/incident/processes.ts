@@ -1,4 +1,4 @@
-import { clearNominal, afterConquest, nominal } from './authority.ts';
+import { clearNominal, afterConquest, houseAuthority, nominal } from './authority.ts';
 /** 月次の閉ループを構成する過程（§11-1）。各関数の doc コメントが read/write の契約。 */
 import { abortCampaign, clearOccupation, closeCampaign, disperse, returnCampaignForces } from './forces.ts';
 import * as lineage from './lineage.ts';
@@ -85,7 +85,7 @@ export interface CapacityProbeEvent {
 
 export interface InvasionEvaluation extends InvasionCandidate {
   estimate: ReturnType<typeof estimateInvasion>;
-  terms: Record<'strength' | 'leader' | 'request' | 'justification' | 'rear' | 'pretext' | 'noise' | 'burden' | 'adjustment', number>;
+  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'noise' | 'burden' | 'adjustment', number>;
   threshold: number;
   reason: 'below_threshold' | 'lower_priority' | 'selected';
   mainMotive: string;
@@ -150,6 +150,10 @@ export class Context {
     if (deepEqual(before, value)) return;
     target[field] = value;
     if (section === 'regions' && field === 'controller'
+      && Array.isArray(target.resource_bases) && target.resource_bases.length > 0) {
+      this.set(diffs, 'regions', key, 'resource_bases', []);
+    }
+    if (section === 'regions' && field === 'controller' && !Object.hasOwn(target, 'resource_bases')
       && Object.values(this.state.regions).some((r) => Object.hasOwn(r, 'resource_holder'))) {
       this.set(diffs, 'regions', key, 'resource_holder', value === null ? null : { kind: 'head' });
     }
@@ -159,6 +163,9 @@ export class Context {
       for (const [id, r] of Object.entries(this.state.regions)) {
         if (r.resource_holder?.kind === 'person' && r.resource_holder.person === relinquished) {
           this.set(diffs, 'regions', id, 'resource_holder', { kind: 'head' });
+        }
+        if (r.resource_bases?.includes(relinquished as string)) {
+          this.set(diffs, 'regions', id, 'resource_bases', r.resource_bases.filter((p) => p !== relinquished));
         }
       }
     }
@@ -589,6 +596,10 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     );
     const over = factionTotalTroops(snapshot, fid) > f.maintainable_troops;
     const penalty = safeInt(f.exhaustion + (over ? cfg.OVER_CAPACITY_SCORE_PENALTY : 0));
+    const authority = cfg.HOUSE_CONSENT_ENABLED === 1 ? houseAuthority(snapshot, cfg, fid) : null;
+    const consentFor = (sharePercent: number) =>
+      safeInt(0 - floorDiv(safeInt(leaderScore * safeInt(100 - sharePercent)), 100));
+    const consentScore = authority ? consentFor(authority.upper) : 0;
 
     // [-score, target, origin, troops, supply]
     const candidates: [number, string, string, number, number][] = [];
@@ -625,7 +636,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const motives = invasionMotives(snapshot, month, fid, holder, targetId);
         const terms = {
           nominal: nominal(snapshot, cfg, month, fid, holder).score,
-          strength: estimate.strength, leader: leaderScore, ...motives,
+          strength: estimate.strength, leader: leaderScore, consent: consentScore, ...motives,
           rear: rearTerm(snapshot, cfg, fid, originId, targetId, troops),
           pretext: pretextTerm(snapshot, cfg, month, fid, holder),
           noise: noiseByTarget.get(targetId)!, burden: -penalty, adjustment: 0,
@@ -650,12 +661,19 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     }
 
     const entry: DecisionEntry = { faction: fid, rng_traces: rngTraces };
+    if (authority) entry.authority = authority;
     const best = candidates.length ? [...candidates].sort(compareTuple)[0] : null;
     if (best === null) {
       entry.reason = 'no_candidate';
     } else {
       const [negScore, targetId, originId, troops, supply] = best;
       const score = safeInt(-negScore);
+      if (authority) {
+        const lowerScore = safeInt(safeInt(score - consentScore) + consentFor(authority.lower));
+        if ((score >= cfg.INVASION_THRESHOLD) !== (lowerScore >= cfg.INVASION_THRESHOLD)) {
+          entry.authority_undetermined = true;
+        }
+      }
       if (score < cfg.INVASION_THRESHOLD) {
         Object.assign(entry, { reason: 'below_threshold', score });
       } else {

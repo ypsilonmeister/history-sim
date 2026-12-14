@@ -28,6 +28,11 @@
         "held": 16,
         "not_applicable": 1,
         "total": 24
+      },
+      "resource_base": {
+        "adopted_with_note": 2,
+        "held": 1,
+        "total": 3
       }
     }
   },
@@ -1199,6 +1204,60 @@
       "verdict": "adopted",
       "quantities": {},
       "note": "後世の軍記の兵数、城郭規模、1567年以降の国高を初期値にしない"
+    },
+    {
+      "id": "mino:ando-morinari",
+      "kind": "resource_base",
+      "region": "mino",
+      "person": "ando-morinari",
+      "castle_id": "kitagata-mino",
+      "claim_id": "W158-R04",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "S04"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "note": "北方城は安藤氏の拠点（W158-R04、basis=inference）。1560年当月の在城は未照合。1拠点あたりの兵数割合は全員共通の一般パラメータ ATTESTED_BASE_PERCENT（basis=model）であり、人物別の根拠値ではない。"
+    },
+    {
+      "id": "mino:inaba-yoshimichi",
+      "kind": "resource_base",
+      "region": "mino",
+      "person": "inaba-yoshimichi",
+      "castle_id": "sone-mino",
+      "claim_id": "W158-R05",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "S05"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "note": "曽根城は稲葉氏の拠点（W158-R05、basis=inference）。1560年当月の在城は未照合。1拠点あたりの兵数割合は全員共通の一般パラメータ ATTESTED_BASE_PERCENT（basis=model）であり、人物別の根拠値ではない。"
+    },
+    {
+      "id": "mino:ujiie-naomoto",
+      "kind": "resource_base",
+      "region": "mino",
+      "person": "ujiie-naomoto",
+      "castle_id": "ogaki",
+      "claim_id": "W158-R09",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "S01"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "note": "大垣城の城主就任年月が未確認（W158-R09 保留）のため欠測とし、world_1560.json の resource_bases には置かない。1拠点あたりの兵数割合は共通のモデル値（basis=model）。"
     }
   ],
   "castles": [

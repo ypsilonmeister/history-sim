@@ -1893,6 +1893,10 @@
     },
     "mino": {
       "controller": "saito",
+      "resource_bases": [
+        "ando-morinari",
+        "inaba-yoshimichi"
+      ],
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,

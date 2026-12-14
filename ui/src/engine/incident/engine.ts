@@ -123,6 +123,9 @@ export class IncidentConfig {
       LOYALTY_BASE_DECAY: 1,
       REBELLION_BASE_PERCENT: 20,
       LORD_KILL_ENABLED: 1,
+      // 家中の実権と侵攻の同意（§11-41）。既定は無効。
+      HOUSE_CONSENT_ENABLED: 0,
+      ATTESTED_BASE_PERCENT: 15,
       REBELLION_MAX_LOYALTY: 35,
       REBELLION_MIN_AMBITION: 50,
       REBELLION_SUCCESS_MARGIN: 10,
@@ -200,6 +203,12 @@ export class IncidentConfig {
     if (!Number.isSafeInteger(this.FORAGE_DEVASTATION) || this.FORAGE_DEVASTATION < 0) {
       throw new IncidentValueError('FORAGE_DEVASTATION must be a non-negative safe integer');
     }
+    if (this.HOUSE_CONSENT_ENABLED !== 0 && this.HOUSE_CONSENT_ENABLED !== 1) {
+      throw new IncidentValueError('HOUSE_CONSENT_ENABLED must be 0 or 1');
+    }
+    if (!Number.isInteger(this.ATTESTED_BASE_PERCENT) || this.ATTESTED_BASE_PERCENT < 0 || this.ATTESTED_BASE_PERCENT > 100) {
+      throw new IncidentValueError('ATTESTED_BASE_PERCENT must be an integer in 0..100');
+    }
   }
 }
 
@@ -246,6 +255,11 @@ export class IncidentEngine {
     const refMonth = minorRefMonth ?? toIndex(req(req(this.state, 'period'), 'start'));
     lineage.syncMinors(this.state, refMonth, this.config.ADULT_AGE);
     validateInvariants(this.state);
+    for (const [rid, r] of Object.entries(this.state.regions)) {
+      if (r.resource_bases && r.resource_bases.length * this.config.ATTESTED_BASE_PERCENT > 100) {
+        throw new IncidentValueError(`regions.${rid}.resource_bases exceeds 100%`);
+      }
+    }
     processes.validateAbdicationProgress(this.state, refMonth);
     processes.validateRetainerPressure(this.state, minorRefMonth);
     this.worldSeed = worldSeed;
