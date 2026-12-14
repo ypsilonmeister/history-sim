@@ -7,7 +7,8 @@
     "period_note": "期間延長（Issue #101）: 期末を1573年12月まで伸ばした。1568-01〜1573-12は観測値で受け入れ線は置かない。期末の参照事実（reference.json の final_state）は month で1567-12の状態を採点する。",
     "imagawa_note": "裁定2（2026-12-09）により氏真を当主、義元を実権者とする。氏真＝駿河・遠江の統治、義元＝三河・軍事の分担はモデル上の解釈で、同時代文書で直接確認されていない。家督譲渡の年と「調」印の発給者は確定しない。",
     "kinai_note": "畿内（Issue #88）の初期状態と項目別の採否は sources/kinai.json を参照。",
-    "stubs_127_note": "全国シートと残り全圏の仮置き（Issue #127）: 令制国1つ＝地域1つで 38 地域（支配者あり 4、無支配 34）と仮勢力 2（mori・amago）を足した。人物は置かない。資源・兵力は全地域で同じテンプレート値（人口10000・石高3000・守備500・動員200・補給200・地形plain）で、史実の推定値ではない（basis=model）。支配は下書きが国の項目に単一の勢力を書き検証が採用したものだけで、それ以外は無支配。出典と判定は sources/stubs_*.json、設計は DESIGN_11.md §11-36。"
+    "stubs_127_note": "全国シートと残り全圏の仮置き（Issue #127）: 令制国1つ＝地域1つで 38 地域（支配者あり 4、無支配 34）と仮勢力 2（mori・amago）を足した。人物は置かない。資源・兵力は全地域で同じテンプレート値（人口10000・石高3000・守備500・動員200・補給200・地形plain）で、史実の推定値ではない（basis=model）。支配は下書きが国の項目に単一の勢力を書き検証が採用したものだけで、それ以外は無支配。出典と判定は sources/stubs_*.json、設計は DESIGN_11.md §11-36。",
+    "mori_note": "中国・毛利および尼子の統合（Issue #90、W-165 / W-175 / 最終チェック判定 148件）: 両勢力は仮勢力（stub、schedule空）のまま当主・後継・一門8名（毛利6名・尼子2名）と系譜（5家・10所属・5父子）を配置した。毛利の二重構造は分岐A'（隆元head、元就retainer、de_facto_leaderはR-1裁定待ち、mori-houseのprior_split_authorityのみ記録）とした。生年は最終判定採用かつ非Wikipedia出典の本文閲覧で確認した4名（隆元1523・輝元1553・晴久1514・隆景1533）のみ配置し、月不明は1月仮置き。尼子↔毛利の外交関係（W165-R20）はR-4裁定待ちのため未配置。全148件の判定と配置一覧は sources/mori.json。"
   },
   "period": {
     "start": [
@@ -231,9 +232,12 @@
     "mori": {
       "exists": true,
       "status": "active",
-      "head": null,
-      "heir_status": "unknown",
-      "heirs": [],
+      "head": "mori-takamoto",
+      "heir_status": "partial",
+      "heirs": [
+        "mori-terumoto"
+      ],
+      "house": "mori-house",
       "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
@@ -246,9 +250,12 @@
     "amago": {
       "exists": true,
       "status": "active",
-      "head": null,
-      "heir_status": "unknown",
-      "heirs": [],
+      "head": "amago-haruhisa",
+      "heir_status": "partial",
+      "heirs": [
+        "amago-yoshihisa"
+      ],
+      "house": "amago-house",
       "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
@@ -1832,6 +1839,130 @@
         "ambition": 65
       },
       "active_campaign_id": null
+    },
+    "mori-takamoto": {
+      "name": "毛利隆元",
+      "alive": true,
+      "faction": "mori",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 78,
+        "valor": 66,
+        "intellect": 78,
+        "politics": 85,
+        "loyalty": 85,
+        "ambition": 61
+      },
+      "birth_month": 18277
+    },
+    "mori-motonari": {
+      "name": "毛利元就",
+      "alive": true,
+      "faction": "mori",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 92,
+        "valor": 76,
+        "intellect": 93,
+        "politics": 91,
+        "loyalty": 82,
+        "ambition": 78
+      }
+    },
+    "mori-terumoto": {
+      "name": "毛利輝元（幸鶴丸）",
+      "alive": true,
+      "faction": "mori",
+      "role": "heir",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 38,
+        "valor": 32,
+        "intellect": 45,
+        "politics": 43,
+        "loyalty": 79,
+        "ambition": 42
+      },
+      "birth_month": 18637
+    },
+    "kikkawa-motoharu": {
+      "name": "吉川元春",
+      "alive": true,
+      "faction": "mori",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 83,
+        "valor": 84,
+        "intellect": 70,
+        "politics": 66,
+        "loyalty": 82,
+        "ambition": 63
+      }
+    },
+    "kobayakawa-takakage": {
+      "name": "小早川隆景",
+      "alive": true,
+      "faction": "mori",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 81,
+        "valor": 70,
+        "intellect": 86,
+        "politics": 87,
+        "loyalty": 84,
+        "ambition": 59
+      },
+      "birth_month": 18397
+    },
+    "shishido-takaie": {
+      "name": "宍戸隆家",
+      "alive": true,
+      "faction": "mori",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 74,
+        "valor": 72,
+        "intellect": 64,
+        "politics": 67,
+        "loyalty": 78,
+        "ambition": 52
+      }
+    },
+    "amago-haruhisa": {
+      "name": "尼子晴久",
+      "alive": true,
+      "faction": "amago",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 84,
+        "valor": 76,
+        "intellect": 75,
+        "politics": 77,
+        "loyalty": 74,
+        "ambition": 78
+      },
+      "birth_month": 18169
+    },
+    "amago-yoshihisa": {
+      "name": "尼子義久",
+      "alive": true,
+      "faction": "amago",
+      "role": "heir",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 61,
+        "intellect": 67,
+        "politics": 68,
+        "loyalty": 78,
+        "ambition": 57
+      }
     }
   },
   "regions": {
@@ -2950,7 +3081,19 @@
       "henmi-house": {},
       "nagao-fuchu-house": {},
       "nagao-ueda-house": {},
-      "miyoshi-house": {}
+      "miyoshi-house": {},
+      "mori-house": {
+        "prior_split_authority": {
+          "basis": "inference",
+          "evidence_type": "official_secondary",
+          "confidence": "possible",
+          "source": "https://bunkazai-niimi.jp/niiminosho/people/"
+        }
+      },
+      "amago-house": {},
+      "kikkawa-house": {},
+      "kobayakawa-house": {},
+      "shishido-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -3031,6 +3174,26 @@
       },
       "miyoshi-yoshioki": {
         "father": "miyoshi-nagayoshi",
+        "mother": null
+      },
+      "mori-takamoto": {
+        "father": "mori-motonari",
+        "mother": null
+      },
+      "kikkawa-motoharu": {
+        "father": "mori-motonari",
+        "mother": null
+      },
+      "kobayakawa-takakage": {
+        "father": "mori-motonari",
+        "mother": null
+      },
+      "mori-terumoto": {
+        "father": "mori-takamoto",
+        "mother": null
+      },
+      "amago-yoshihisa": {
+        "father": "amago-haruhisa",
         "mother": null
       }
     },
@@ -3612,6 +3775,76 @@
       {
         "person": "miyoshi-yoshioki",
         "house": "miyoshi-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "mori-takamoto",
+        "house": "mori-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "mori-motonari",
+        "house": "mori-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "mori-terumoto",
+        "house": "mori-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kikkawa-motoharu",
+        "house": "mori-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kikkawa-motoharu",
+        "house": "kikkawa-house",
+        "kind": "adoption",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kobayakawa-takakage",
+        "house": "mori-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kobayakawa-takakage",
+        "house": "kobayakawa-house",
+        "kind": "adoption",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "shishido-takaie",
+        "house": "shishido-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "amago-haruhisa",
+        "house": "amago-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "amago-yoshihisa",
+        "house": "amago-house",
         "kind": "birth",
         "from": null,
         "to": null

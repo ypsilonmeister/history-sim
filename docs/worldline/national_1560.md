@@ -9,7 +9,7 @@
 - RULE_VERSION: e4-0.20
 - registry_version: s0-patterns-0.2+sha256:c4573bfaa9f08e9d
 - 入力指紋（sha256 先頭12桁）:
-  - data/national/world_1560.json: 18bde422efe4
+  - data/national/world_1560.json: 9edd61a83dc2
   - data/national/reference.json: 77ca8626b2f0
   - data/national/trace_targets.json: fe9d64233bb4
   - data/national/patterns.json: b659ff910bea
@@ -94,8 +94,8 @@
 | 六角 (rokkaku) | 六角義治 (rokkaku-yoshiharu) | 存続 |
 | 若狭武田 (wakasa-takeda) | 武田義統 (wakasa-takeda-yoshimune) | 存続 |
 | 三好 (miyoshi) | 三好長慶 (miyoshi-nagayoshi) | 存続 |
-| 毛利（仮） (mori) | 不在 | 存続 |
-| 尼子（仮） (amago) | 不在 | 存続 |
+| 毛利（仮） (mori) | 毛利隆元 (mori-takamoto) | 存続 |
+| 尼子（仮） (amago) | 尼子晴久 (amago-haruhisa) | 存続 |
 
 ## 支配の推移（シード0、区間）
 
@@ -172,8 +172,8 @@
 - 六角 (rokkaku): 1560-05〜1573-12 六角義治 (rokkaku-yoshiharu)
 - 若狭武田 (wakasa-takeda): 1560-05〜1573-12 武田義統 (wakasa-takeda-yoshimune)
 - 三好 (miyoshi): 1560-05〜1573-12 三好長慶 (miyoshi-nagayoshi)
-- 毛利（仮） (mori): 1560-05〜1573-12 不在
-- 尼子（仮） (amago): 1560-05〜1573-12 不在
+- 毛利（仮） (mori): 1560-05〜1573-12 毛利隆元 (mori-takamoto)
+- 尼子（仮） (amago): 1560-05〜1573-12 尼子晴久 (amago-haruhisa)
 
 ## トレース目標（シード0）
 
