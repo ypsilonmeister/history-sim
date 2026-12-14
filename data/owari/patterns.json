@@ -1,0 +1,151 @@
+{
+  "version": "owari-0.1",
+  "dictionaries": {
+    "aliases": {},
+    "geography_hierarchy": {}
+  },
+  "patterns": [
+    {
+      "pattern_id": "pat-kiyosu",
+      "version": "0.1",
+      "display_name": "清洲攻略",
+      "partial_display_template": "清洲攻略に相当する出来事",
+      "primary_kind": "control_changed",
+      "unique_per_world": true,
+      "source_confidence": {
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "claims_ref": [
+          "owari"
+        ],
+        "source_note": "岩倉市資料。月幅はS-1の評価窓"
+      },
+      "predicates": [
+        {
+          "id": "p0",
+          "category": "incident_kind",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "kind": "control_changed"
+          }
+        },
+        {
+          "id": "p1",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "attacker",
+            "equals": "oda",
+            "entity": "factions"
+          }
+        },
+        {
+          "id": "p2",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "defender",
+            "equals": "oda_yamato",
+            "entity": "factions"
+          }
+        },
+        {
+          "id": "p3",
+          "category": "location",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "exact_regions": [
+              "kiyosu"
+            ],
+            "allow_neighbor_hops": 0
+          }
+        },
+        {
+          "id": "p4",
+          "category": "time_window",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "start_month_index": 18652,
+            "end_month_index": 18676
+          }
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat-iwakura",
+      "version": "0.1",
+      "display_name": "岩倉攻略",
+      "partial_display_template": "岩倉攻略に相当する出来事",
+      "primary_kind": "control_changed",
+      "unique_per_world": true,
+      "source_confidence": {
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "claims_ref": [
+          "owari"
+        ],
+        "source_note": "岩倉市資料。月幅はS-1の評価窓"
+      },
+      "predicates": [
+        {
+          "id": "p0",
+          "category": "incident_kind",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "kind": "control_changed"
+          }
+        },
+        {
+          "id": "p1",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "attacker",
+            "equals": "oda",
+            "entity": "factions"
+          }
+        },
+        {
+          "id": "p2",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "defender",
+            "equals": "oda_ise",
+            "entity": "factions"
+          }
+        },
+        {
+          "id": "p3",
+          "category": "location",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "exact_regions": [
+              "iwakura"
+            ],
+            "allow_neighbor_hops": 0
+          }
+        },
+        {
+          "id": "p4",
+          "category": "time_window",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "start_month_index": 18703,
+            "end_month_index": 18720
+          }
+        }
+      ]
+    }
+  ]
+}

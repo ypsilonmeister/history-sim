@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "unverified_items": [
+      "落城月・信行の没年は保留"
+    ]
+  },
+  "reference_facts": [
+    {
+      "id": "kiyosu",
+      "check_type": "control_changed",
+      "params": {
+        "region": "kiyosu",
+        "attacker": "oda",
+        "defender": "oda_yamato",
+        "window": [
+          18652,
+          18676
+        ]
+      }
+    },
+    {
+      "id": "iwakura",
+      "check_type": "control_changed",
+      "params": {
+        "region": "iwakura",
+        "attacker": "oda",
+        "defender": "oda_ise",
+        "window": [
+          18703,
+          18720
+        ]
+      }
+    }
+  ],
+  "historical_series": [
+    {
+      "id": "kiyosu",
+      "window": [
+        18676,
+        18724
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "kiyosu",
+        "controller": "oda"
+      },
+      "verified": true,
+      "scored_in_fitting": true,
+      "source_note": "岩倉市資料。採点開始は評価窓の末月"
+    },
+    {
+      "id": "iwakura",
+      "window": [
+        18720,
+        18724
+      ],
+      "check_type": "region_controller",
+      "params": {
+        "region": "iwakura",
+        "controller": "oda"
+      },
+      "verified": true,
+      "scored_in_fitting": true,
+      "source_note": "岩倉市資料。採点開始は評価窓の末月"
+    }
+  ],
+  "final_state": {
+    "month": [
+      1560,
+      4
+    ],
+    "region_controllers": {
+      "kiyosu": "oda",
+      "iwakura": "oda",
+      "nagoya": "oda",
+      "suemori": "oda",
+      "shobata": "oda",
+      "inuyama": "oda"
+    },
+    "faction_heads": {
+      "oda": "oda-nobunaga"
+    },
+    "persons_alive": {
+      "oda-nobunaga": true,
+      "oda-nobutada": true
+    }
+  },
+  "counterfactual_check": {
+    "seed": 0,
+    "amplitude": 0,
+    "immediate_month": 18652,
+    "secondary_month": 18724,
+    "interventions": []
+  }
+}

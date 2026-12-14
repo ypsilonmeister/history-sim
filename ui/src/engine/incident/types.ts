@@ -6,6 +6,7 @@ export interface RetainerPressurePair {
 }
 
 export interface Person {
+  pardoned_month?: number | null;
   retainer_pressure_profile?: {
     faction: string;
     independent_authority: boolean;
@@ -46,7 +47,21 @@ export interface FactionStub {
   schedule: ScheduleEntry[];
 }
 
+export interface NominalCause {
+  against: string;
+  expires_month: number;
+  incident_id: string;
+}
+
 export interface Faction {
+  nominal_cause?: NominalCause | null;
+  nominal_superior?: string | null;
+  nominal_house?: {
+    host: string | null;
+    lean_to: string | null;
+    lean: number;
+    pending_refuge?: Omit<NominalCause, 'expires_month'> | null;
+  };
   exists: boolean;
   status: string;
   head: string | null;
@@ -85,6 +100,8 @@ export interface Faction {
 export type Crossing = 'none' | 'river' | 'pass';
 
 export interface Region {
+  /** 未記載と null は帰属不明。 */
+  resource_holder?: { kind: 'head' } | { kind: 'person'; person: string } | null;
   controller: string | null;
   occupier: string | null;
   occupying_campaign_id: string | null;
@@ -274,6 +291,7 @@ export interface Intervention {
 }
 
 export interface InvasionIntent {
+  nominal_cause?: NominalCause | null;
   /** 種別の判別用（内部のみ。省略は侵攻）。 */
   readonly kind?: 'invasion';
   attacker_id: string;
@@ -317,6 +335,7 @@ export interface IntrigueIntent {
 }
 
 export interface InfiltrationIntent {
+  nominal_cause?: NominalCause | null;
   readonly kind: 'infiltration';
   actor_id: string;
   deciding_head_id: string;
@@ -334,6 +353,7 @@ export interface VassalIndependenceIntent {
 }
 
 export interface RebellionIntent {
+  base_lower?: number;
   readonly kind: 'rebellion';
   person_id: string;
   faction_id: string;
@@ -367,6 +387,15 @@ export interface DecisionLogEntry {
 }
 
 export interface ConfigValues {
+  NOMINAL_DEFIANCE_PENALTY: number;
+  NOMINAL_CAUSE_BONUS: number;
+  NOMINAL_CAUSE_MONTHS: number;
+  NOMINAL_LEAN_LIMIT: number;
+  NOMINAL_LEAN_DECAY: number;
+  LORD_KILL_MARGIN: number;
+  LOYALTY_BASE_DECAY: number;
+  REBELLION_BASE_PERCENT: number;
+  LORD_KILL_ENABLED: number;
   REGION_SUPPLY_SHARE_PERCENT: number;
   MOBILIZATION_RATE_PERMILLE: number;
   TROOPS_PER_SUPPLY: number;

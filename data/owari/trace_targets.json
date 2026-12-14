@@ -1,0 +1,53 @@
+{
+  "targets": [
+    {
+      "event_id": "evt-kiyosu",
+      "order": 0,
+      "tier": "exact",
+      "pattern_id": "pat-kiyosu",
+      "in_digest": true
+    },
+    {
+      "event_id": "evt-iwakura",
+      "order": 1,
+      "tier": "exact",
+      "pattern_id": "pat-iwakura",
+      "in_digest": true
+    },
+    {
+      "event_id": "kayatsu",
+      "order": 2,
+      "tier": "excluded",
+      "in_digest": false,
+      "reason": "圏域内の個別合戦は観測のみ"
+    },
+    {
+      "event_id": "akatsuka",
+      "order": 3,
+      "tier": "excluded",
+      "in_digest": false,
+      "reason": "圏域内の個別合戦は観測のみ"
+    },
+    {
+      "event_id": "ajiki",
+      "order": 4,
+      "tier": "excluded",
+      "in_digest": false,
+      "reason": "圏域内の個別合戦は観測のみ"
+    },
+    {
+      "event_id": "ukino",
+      "order": 5,
+      "tier": "excluded",
+      "in_digest": false,
+      "reason": "圏域内の個別合戦は観測のみ"
+    },
+    {
+      "event_id": "muraki",
+      "order": 6,
+      "tier": "excluded",
+      "in_digest": false,
+      "reason": "圏域内の個別合戦は観測のみ"
+    }
+  ]
+}

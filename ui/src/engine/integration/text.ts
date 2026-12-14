@@ -3,6 +3,7 @@ import type { Incident, Intervention, State, StateDiff } from '../incident/index
 import { WORLD } from './world.ts';
 
 const REGIONS: Record<string, string> = {
+  kiyosu:'清洲',iwakura:'岩倉',nagoya:'那古野',suemori:'末森',shobata:'勝幡',inuyama:'犬山',narumi:'鳴海',ogawa:'緒川',
   suruga: '駿河', mikawa: '三河', owari: '尾張', mino: '美濃',
   kai: '甲斐', shinano_south: '南信濃', shinano_north: '北信濃', echigo: '越後', kozuke: '上野', sagami: '相模',
   settsu_akutagawa: '芥川周辺', yamato_shigisan: '信貴山周辺',
@@ -10,6 +11,7 @@ const REGIONS: Record<string, string> = {
   omi_north: '北近江', omi_south: '南近江', echizen: '越前', wakasa: '若狭',
 };
 const FACTION_NAMES: Record<string, string> = {
+  oda_yamato:'清洲織田',oda_ise:'岩倉織田',shiba:'斯波',mizuno:'水野',
   oda: '織田', imagawa: '今川', saito: '斎藤', matsudaira: '松平', takeda: '武田',
   kitabatake: '北畠', kuki: '九鬼', miyoshi: '三好',
   azai: '浅井', asakura: '朝倉', rokkaku: '六角', 'wakasa-takeda': '若狭武田',
@@ -90,6 +92,7 @@ export const personLabel = (state: Named, id: string | null | undefined) =>
 export const monthLabel = (index: number) => `${Math.floor((index - 1) / 12)}-${String(((index - 1) % 12) + 1).padStart(2, '0')}`;
 
 export const KIND_LABELS: Record<string, string> = {
+  lord_killed:'主殺し',nominal_restrained:'自制',nominal_refuge:'寄寓',house_absorbed:'吸収',house_usurped:'簒奪',
   battle: '合戦', person_died: '死亡', faction_extinct: '勢力断絶', control_changed: '支配変化',
   invasion_launched: '出陣', retreat: '撤退', succession: '継承', abdication: '生前譲渡', authority_transferred: '実権移行', supply_exhausted: '兵站切れ', foraging: '現地調達',
   intervention: '手入れ', intent_rejected: '出陣見送り', conflict_resolved: '作戦競合の解消',
@@ -184,6 +187,11 @@ export function incidentTitle(incident: Incident, named: Named): string {
       return `${person('person')}の${REASON_LABELS[String(outcome.reason)] ?? '死亡'}`;
     case 'faction_extinct':
       return `${factionFullLabel(role('faction'), state)}の断絶`;
+    case 'lord_killed': return `${faction('host')}の主殺し（${person('head')}）`;
+    case 'nominal_restrained': return `${faction('host')}が主殺しを思いとどまる`;
+    case 'nominal_refuge': return `${faction('faction')}が${faction('host')}に寄寓`;
+    case 'house_absorbed': return `${faction('attacker')}が${faction('defender')}を吸収`;
+    case 'house_usurped': return `${faction('attacker')}が${faction('defender')}の領地を簒奪`;
     case 'control_changed':
       return `${region}の支配変化${incident.state_diffs.filter((d) => d.path.endsWith('.controller'))
         .map((d) => `（${factionLabel(d.before as string | null, state)}→${factionLabel(d.after as string | null, state)}）`).join('')}`;

@@ -1,4 +1,9 @@
 /** ビューアが選べる世界。エンジン側（engine/・data/）は読むだけで、ここは表示層の組み立て。 */
+import owariPatterns from '@data/owari/patterns.json';
+import owariReference from '@data/owari/reference.json';
+import owariTargets from '@data/owari/trace_targets.json';
+import owariWorld from '@data/owari/world_1552.json';
+import { OWARI_GEO } from './geography.owari.ts';
 import nationalPatterns from '@data/national/patterns.json';
 import nationalReference from '@data/national/reference.json';
 import nationalTargets from '@data/national/trace_targets.json';
@@ -38,12 +43,19 @@ let cache: Record<string, WorldDef> | null = null;
 
 /** 初回に1度だけ組み立てる（レジストリ構築を import 時に走らせない）。 */
 export const worlds = (): Record<string, WorldDef> => (cache ??= (() => {
+  const owariRegistry = buildRegistry(mergePatternData(patternBase, owariPatterns));
   const nationalRegistry = buildRegistry(mergePatternData(patternBase, nationalPatterns));
   return {
     [WORLD_ID]: {
       id: WORLD_ID, label: '桶狭間（縦切り）', world: WORLD, reference: REFERENCE,
       registry: defaultRegistry(), traceTargets: defaultTraceTargets(), registryVersion: defaultRegistry().registry_version,
       geo: OKEHAZAMA_GEO, defaultFocus: 'oda', factLabels: { ...BASE_FACT_LABELS, ujizane_succeeded_imagawa: '義元の戦死に続く今川氏真の継承が起きなかった' },
+    },
+    owari_1552: {
+      id: 'owari_1552', label: '尾張掌握（1552–1560）', world: owariWorld as unknown as State,
+      reference: validateReference(owariReference as unknown as Reference), traceTargets: parseTraceTargets(owariTargets),
+      registry: owariRegistry, registryVersion: owariRegistry.registry_version, geo: OWARI_GEO, defaultFocus: 'oda',
+      factLabels: {kiyosu: '清洲攻略が評価期間に起きなかった', iwakura: '岩倉攻略が評価期間に起きなかった'},
     },
     national_1560: {
       id: 'national_1560', label: '全国版（1560–1573）', world: nationalWorld as unknown as State,

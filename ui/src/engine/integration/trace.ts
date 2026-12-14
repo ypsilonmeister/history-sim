@@ -120,7 +120,7 @@ function dependsOnSchedule(ids: string[], byId: Map<string, Incident>): boolean 
   return false;
 }
 
-const FACTION_ROLES = ['attacker', 'defender', 'faction', 'factions', 'overlord', 'actor', 'target_faction'] as const;
+const FACTION_ROLES = ['attacker', 'defender', 'faction', 'factions', 'overlord', 'actor', 'target_faction','host','against'] as const;
 
 /** 出来事の時点の値。以後の最初の変更の変更前、変更が無ければ最終状態の値。 */
 function valueAt(run: IntegrationResult, path: string, incident: Incident, last: unknown): unknown {

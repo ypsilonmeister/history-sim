@@ -27,6 +27,9 @@ export class InvariantViolationError extends Error {
 export const isStub = (state: { factions: Record<string, { stub?: unknown }> }, fid: string | null | undefined): boolean =>
   fid != null && state.factions[fid]?.stub != null;
 
+export const isNominalHouse = (state: State, fid: string | null | undefined): boolean =>
+  fid != null && !!state.factions[fid]?.nominal_house;
+
 /** [campaign_id, campaign] を ID 順で返す（呼び出し時点の一覧。要素は生きた参照）。 */
 export function activeCampaigns(state: State): [string, Campaign][] {
   return sortedKeys(state.campaigns)
@@ -236,7 +239,28 @@ export function validateInvariants(state: State): void {
   };
   const exists = (fid: string) => Object.hasOwn(factions, fid) && req(factions[fid], 'exists');
 
+  for (const [id, f] of Object.entries(factions)) {
+    if (f.nominal_superior) {
+      const seen = new Set([id]);
+      for (let k: string|null|undefined=f.nominal_superior;k;k=factions[k].nominal_superior) {
+        require(exists(k) && !seen.has(k), 'invalid nominal chain '+id);
+        seen.add(k);
+      }
+    }
+    const n=f.nominal_house;
+    if (n) {
+      require(!f.stub && !f.nominal_superior && Number.isSafeInteger(n.lean) && n.lean>=0, 'invalid nominal house '+id);
+      for (const k of [n.host, n.lean_to]) if (k!==null) require(exists(k) && !factions[k].stub && !factions[k].nominal_house, 'invalid host '+k);
+      if (n.pending_refuge) require(f.exists && f.status==='regency' && !f.head && !n.host && !n.lean_to && !n.lean
+        && !!factions[n.pending_refuge.against] && !!n.pending_refuge.incident_id, 'invalid pending refuge');
+    }
+    if (f.nominal_cause) require(exists(f.nominal_cause.against) && Number.isSafeInteger(f.nominal_cause.expires_month), 'invalid cause');
+  }
   for (const [rid, r] of Object.entries(regions)) {
+    if (r.controller) require(!isNominalHouse(state, r.controller), 'nominal domain '+rid);
+    const holder=r.resource_holder;
+    if (holder) require(!!r.controller && (holder.kind==='head' || (holder.kind==='person'
+      && persons[holder.person]?.alive && persons[holder.person].faction===r.controller)), 'invalid resource holder '+rid);
     for (const field of ['population', 'kokudaka', 'devastation', 'garrison',
       'mobilizable_troops', 'supply_stock', 'occupation_months'] as const) {
       require(req(r, field) >= 0, `negative regions.${rid}.${field}`);
@@ -305,6 +329,7 @@ export function validateInvariants(state: State): void {
     if (ACTIVE_PHASES.includes(req(c, 'phase'))) {
       const commander = req(persons, req(c, 'commander'));
       require(c.troops_active > 0, `active campaign ${cid} has no troops`);
+      require(!isNominalHouse(state, c.attacker), 'nominal campaign');
       require(exists(req(c, 'attacker')), `active campaign ${cid} of a non-existing faction`);
       require(req(commander, 'alive'), `active campaign ${cid} has a dead commander`);
       require(!commander.minor, `active campaign ${cid} has a minor commander`);
@@ -366,6 +391,7 @@ export function validateInvariants(state: State): void {
     require(progress >= 0 && progress <= 100 && req(i, 'months_active') >= 0, `infiltration ${iid} out of range`);
     if (i.phase !== 'active') continue;
     const actor = req(i, 'actor');
+    require(!isNominalHouse(state, actor) && !isNominalHouse(state, i.target_faction), 'nominal infiltration');
     require(!isStub(state, actor) && !isStub(state, i.target_faction), `infiltration ${iid} involves a stub faction`);
     const agent = req(i, 'agent');
     require(exists(actor), `infiltration ${iid} of a non-existing faction`);

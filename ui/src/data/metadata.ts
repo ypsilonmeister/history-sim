@@ -2,6 +2,10 @@
 export interface FactionMeta { name: string; short: string; main: string; accent: string }
 
 export const FACTIONS: Record<string, FactionMeta> = {
+  oda_yamato: { name:'清洲織田',short:'清',main:'#874025',accent:'#ffd898' },
+  oda_ise: { name:'岩倉織田',short:'岩',main:'#535182',accent:'#efe4ff' },
+  shiba: { name:'斯波',short:'斯',main:'#63325b',accent:'#ffefe6' },
+  mizuno: { name:'水野',short:'水',main:'#14685f',accent:'#defff4' },
   miyoshi: { name: '三好', short: '三', main: '#704a31', accent: '#fcdf9f' },
   oda: { name: '織田', short: '織', main: '#1d1e24', accent: '#d8b24c' },
   imagawa: { name: '今川', short: '今', main: '#9e242c', accent: '#f5efe2' },
