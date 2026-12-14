@@ -1,0 +1,5667 @@
+{
+  "meta": {
+    "issue": 90,
+    "batch": "W-165",
+    "as_of": "1560-05",
+    "checked_on": "2026-12-14",
+    "branch": "A'",
+    "branch_reason": "最終判定のS-165-01・W165-R01・mori-motonariにより隆元当主・元就後見の史実構造は採用済みだが、裁定リストR-1が単一head制での指揮権表現そのものを要裁定としているため、分岐A'（de_facto_leaderは置かず元就role=retainer、mori-house先例のみrecorded）を採用した。",
+    "inputs": {
+      "W-165": {
+        "file": "W-165_draft.md",
+        "sha256": "fc112603be4767cd04c2dac28c6c45dfb1b73c99c0a63d9bb148349968632466"
+      },
+      "W-175": {
+        "file": "W-175_report.txt",
+        "sha256": "5349b598db59c06706f27bb6a0e0f76e66441810b988b88f141f621796006619"
+      },
+      "final_check": {
+        "file": "mori.md",
+        "sha256": "9c86acefd0337b22e7159ad0ade64b2f421818985ad0a90ddfdb341443d44d85"
+      }
+    },
+    "counts": {
+      "total": 148,
+      "adopted": 83,
+      "adopted_with_note": 33,
+      "downgraded": 4,
+      "held": 28,
+      "adjudications": 5,
+      "stats_policy": 1
+    },
+    "diff_vs_w175": {
+      "w175_total": 139,
+      "final_check_total": 148,
+      "core_verdict_changes": [],
+      "added_items": [
+        {
+          "id": "birth-mori-takamoto",
+          "kind": "birth_year",
+          "verdict": "adopted"
+        },
+        {
+          "id": "birth-mori-terumoto",
+          "kind": "birth_year",
+          "verdict": "adopted"
+        },
+        {
+          "id": "birth-amago-haruhisa",
+          "kind": "birth_year",
+          "verdict": "adopted"
+        },
+        {
+          "id": "birth-kobayakawa-takakage",
+          "kind": "birth_year",
+          "verdict": "adopted"
+        },
+        {
+          "id": "birth-kikkawa-motoharu",
+          "kind": "birth_year",
+          "verdict": "downgraded"
+        },
+        {
+          "id": "birth-shimizu-muneharu",
+          "kind": "birth_year",
+          "verdict": "downgraded"
+        },
+        {
+          "id": "birth-amago-katsuhisa",
+          "kind": "birth_year",
+          "verdict": "downgraded"
+        },
+        {
+          "id": "birth-shishido-takaie",
+          "kind": "birth_year",
+          "verdict": "downgraded"
+        },
+        {
+          "id": "birth-amago-yoshihisa",
+          "kind": "birth_year",
+          "verdict": "held"
+        }
+      ],
+      "note": "W-175の本体139件は全件追認（判定変更0件）。最終チェックで生年サブ項目9件を分離追加し、小早川隆景生年1533を§11-19基準で採用確定（要裁定から除外）、吉川元春生年1530を本文未照合で格下げとした。"
+    },
+    "adjudications": [
+      {
+        "id": "R-1",
+        "judgment_id": "S-165-01",
+        "status": "unplaced",
+        "summary": "単一head制での毛利元就（後見・実権者）の外交・軍事指揮権表現"
+      },
+      {
+        "id": "R-2",
+        "judgment_id": "S-165-03",
+        "status": "unplaced",
+        "summary": "別家lord（吉川・小早川・宍戸）の方面協同表現（#32）"
+      },
+      {
+        "id": "R-3",
+        "judgment_id": "S-165-04",
+        "status": "unplaced",
+        "summary": "三島村上・関門海峡の海上接続とW-166/W-167境界"
+      },
+      {
+        "id": "R-4",
+        "judgment_id": "W165-R20",
+        "status": "unplaced",
+        "summary": "1560-05時点の尼子↔毛利関係をwarとするかhostile留保とするか"
+      },
+      {
+        "id": "R-5",
+        "judgment_id": "ishikawa-hisasuke/ishikawa-hisataka",
+        "status": "unplaced",
+        "summary": "（参考）石川久孝と久式の同定"
+      }
+    ],
+    "shared_events_handoff": "evt-1561-moji（W-167/W167-E16）、evt-1566-mimura-death（W-164/W164-E11・死去部分のみ）、evt-1567-myozenji（W-164/W164-E12）は2026-12-14時点で未登録だったため、mori.jsonに正本各1件を作成した。後続バッチは正本IDを参照し、重複イベントを作らず出典と判定IDを追記する（#78）。"
+  },
+  "sources": [
+    {
+      "id": "W165-S01",
+      "title": "安芸高田市 毛利氏関係史跡",
+      "url": "https://www.akitakata.jp/ja/hakubutsukan/assets/mouri/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "郡山城、隆元当主、元就との関係"
+    },
+    {
+      "id": "W165-S02",
+      "title": "日本人名大辞典 毛利隆元",
+      "url": "https://kotobank.jp/word/%E6%AF%9B%E5%88%A9%E9%9A%86%E5%85%83-16896",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1546家督、1523–1563。併載防府市解説は1540と異なるため年差留保、1560当主は共通"
+    },
+    {
+      "id": "W165-S03",
+      "title": "ブリタニカ等 尼子晴久",
+      "url": "https://kotobank.jp/word/%E5%B0%BC%E5%AD%90%E6%99%B4%E4%B9%85-27147",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "永禄3年12月24日没。新暦1561表記との違いは暦"
+    },
+    {
+      "id": "W165-S04",
+      "title": "高梁市 備中松山城の沿革",
+      "url": "https://www.city.takahashi.lg.jp/site/bichu-matsuyama/enkaku.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "三村家親1561入城、尼子加番吉田、1566暗殺、1567明禅寺、1571回復"
+    },
+    {
+      "id": "W165-S05",
+      "title": "日本大百科全書 清水宗治",
+      "url": "https://kotobank.jp/word/%E6%B8%85%E6%B0%B4%E5%AE%97%E6%B2%BB-75220",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "石川氏被官から高松城主、小早川方へ。1537–1582。初期年次は不明"
+    },
+    {
+      "id": "W165-S06",
+      "title": "山口県 大内氏年表",
+      "url": "https://bunkazai.pref.yamaguchi.lg.jp/support/theme/oouti/onen.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1555厳島、1557義長没・防長支配、1569輝弘の乱"
+    },
+    {
+      "id": "W165-S07",
+      "title": "安来市観光協会 月山富田城",
+      "url": "https://yasugi-kankou.com/spot/gassan-toda-castle-ruins/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1554新宮党、1566開城、1569再興、1570布部山、1578上月"
+    },
+    {
+      "id": "W165-S08",
+      "title": "戦国尼子フェスティバル 月山富田城",
+      "url": "https://gassan-amago.jp/todajo",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "晴久永禄3年12月没、1562本城降伏、1564包囲、1566降伏、在番変遷"
+    },
+    {
+      "id": "W165-S09",
+      "title": "ひろしまWEB博物館 毛利輝元肖像",
+      "url": "https://www.mogurin.or.jp/museum/hwm/details/tenzi05/1/t05_1_g2_p01.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "隆元嫡男、1553吉田郡山城出生"
+    },
+    {
+      "id": "W165-S10",
+      "title": "世界大百科事典 吉川元春",
+      "url": "https://kotobank.jp/word/%E5%90%89%E5%B7%9D%E5%85%83%E6%98%A5-16189",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1530–1586、吉川相続、山陰経略"
+    },
+    {
+      "id": "W165-S11",
+      "title": "今治市 村上海賊ミュージアム",
+      "url": "https://www.city.imabari.ehime.jp/museum/suigun/about/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "三家は連携と離反、能島独立性、来島河野・因島毛利との関係"
+    },
+    {
+      "id": "W165-S12",
+      "title": "日本国語大辞典等 村上水軍",
+      "url": "https://kotobank.jp/word/%E6%9D%91%E4%B8%8A%E6%B0%B4%E8%BB%8D-642380",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "武吉・通康・吉充、三家の区別"
+    },
+    {
+      "id": "W165-S13",
+      "title": "北九州市 善行寺文書",
+      "url": "https://www.city.kitakyushu.lg.jp/contents/02100188.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1561年知行充行、毛利大友の門司方面対峙。原文本文未照合"
+    },
+    {
+      "id": "W165-S14",
+      "title": "文化遺産データベース 小早川家文書",
+      "url": "https://online.bunka.go.jp/db/heritages/detail/197556",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1569信長書状、1580義昭御内書等の文書概要。原文未照合"
+    },
+    {
+      "id": "W165-S15",
+      "title": "三原市 新高山城跡",
+      "url": "https://www.city.mihara.hiroshima.jp/soshiki/50/139862.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1552隆景本拠移動"
+    },
+    {
+      "id": "W165-S16",
+      "title": "安芸高田市 宍戸隆家夫妻墓",
+      "url": "https://www.akitakata.jp/ja/shisei/section/kyouiku/shisekibunkazai/cultural_asset/shiseki_shi/sisidotakaiehusai/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "元就女五龍局との婚姻、一門、1592没"
+    },
+    {
+      "id": "W165-S17",
+      "title": "安芸高田市 五龍城跡",
+      "url": "https://www.akitakata.jp/ja/shisei/section/kyouiku/shisekibunkazai/cultural_asset/siseki_ken/goryujyouato/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "宍戸本拠、毛利との同盟"
+    },
+    {
+      "id": "W165-S18",
+      "title": "鳥取県史だより 鳥取城をめぐる武田山名の戦い",
+      "url": "https://www.pref.tottori.lg.jp/item/847227.htm",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1563–64武田高信・山名豊数、因幡の自立性"
+    },
+    {
+      "id": "W165-S19",
+      "title": "国会図書館サーチ 毛利元就・隆元書状",
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000094-I247042",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-14",
+      "note": "福原家文書の目録。差出・宛先・年月日・翻刻未照合"
+    },
+    {
+      "id": "W165-S20",
+      "title": "岡山市 清水宗治公自刃の地",
+      "url": "https://www.city.okayama.jp/shisei/0000027717.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1582高松城水攻め、宗治城主・講和。数値・逸話不採用"
+    },
+    {
+      "id": "W165-S21",
+      "title": "総社市 幸山城跡",
+      "url": "https://www.city.soja.okayama.jp/soshiki/26/2936.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "石川氏、三村との関係・備中兵乱"
+    },
+    {
+      "id": "W165-S22",
+      "title": "ブリタニカ 尼子勝久",
+      "url": "https://kotobank.jp/word/%E5%B0%BC%E5%AD%90%E5%8B%9D%E4%B9%85-27144",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1553説、僧侶、1568擁立、1569出雲進攻、1578上月"
+    },
+    {
+      "id": "W165-S23",
+      "title": "戦国大名毛利氏の喧嘩処理に関する一考察（J-STAGE）",
+      "url": "https://www.jstage.jst.go.jp/article/jalha1951/2000/50/2000_50_87/_pdf",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-14",
+      "note": "抽出テキストp.96：五人奉行。画像取得失敗、誌面未照合。年寄四人の制度は1572の記述"
+    },
+    {
+      "id": "W165-S24",
+      "title": "國學院大学 小早川隆景書状",
+      "url": "https://jmapps.ne.jp/kokugakuin/det.html?data_id=144419",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-14",
+      "note": "検索結果の1533–1597、別途ページ確認・文書翻刻要"
+    },
+    {
+      "id": "W165-S25",
+      "title": "Web NDL Authorities 山中鹿之助",
+      "url": "https://id.ndl.go.jp/auth/ndlna/00623605",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-14",
+      "note": "検索結果の異名・1545–1578。本文確認・年齢史料照合要"
+    },
+    {
+      "id": "W165-S26",
+      "title": "国立公文書館 毛利家古文書",
+      "url": "https://www.digital.archives.go.jp/file/1243216.html",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-14",
+      "note": "検索結果で吉川・小早川・福原・口羽連判の所在。原文未確認"
+    },
+    {
+      "id": "W165-S27",
+      "title": "東京大学史料編纂所 大日本古文書 毛利家文書・吉川家文書",
+      "url": "https://www.hi.u-tokyo.ac.jp/",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-14",
+      "note": "史料探索入口。個別文書・翻刻未確認"
+    },
+    {
+      "id": "W165-S28",
+      "title": "W-164 丹波播磨備前摂津1560初稿",
+      "url": "https://drive.google.com/file/d/17iljssv4BbkGCl3KShWWSoImlWVsZAPR/view",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-14",
+      "note": "下書きのID・重複のみ照合、史実の裏付けには使用しない"
+    },
+    {
+      "id": "W165-S29",
+      "title": "全国版 DESIGN・world",
+      "url": "https://github.com/ypsilonmeister/history-sim/blob/main/DESIGN.md",
+      "evidence_type": "model",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "スキーマ、モデル制約。world SHA 460863c9cbef4b12046fd49b0f45aed9e14f2d40"
+    },
+    {
+      "id": "W165-S30",
+      "title": "山口県文書館 所蔵文書検索",
+      "url": "https://archives.pref.yamaguchi.lg.jp/msearch/detail_doc/6335",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-14",
+      "note": "閥閲録関連目録入口。人物の個別記録要調査"
+    },
+    {
+      "id": "W165-V01",
+      "title": "三原市教育委員会「郷土三原ゆかりの人たち 小早川隆景」",
+      "url": "https://www.city.mihara.hiroshima.jp/site/kyouiku/yukari02.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1533（天文2）年〜1597（慶長2）年、元就三男、竹原・沼田小早川家相続、新高山城、1567年三原城築城を本文閲覧で確認。"
+    },
+    {
+      "id": "W165-V02",
+      "title": "にいみデジタル博物館「新見荘人物一覧」",
+      "url": "https://bunkazai-niimi.jp/niiminosho/people/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "毛利元就（天文15年に長男隆元へ家督譲渡後も政治の実権を手放さず）、毛利隆元（大永3年・1523生、永禄6年8月4日・1563没）、毛利輝元（天文22年・1553生）、小早川隆景（天文2年・1533生）、尼子詮久・晴久（永正11年・1514生、永禄3年12月24日・1560没）、尼子義久（1560父晴久の死により継承）を本文閲覧で確認。"
+    },
+    {
+      "id": "W164-S10",
+      "title": "岡山県「宇喜多直家と城」（W-164共有出典）",
+      "url": "https://www.pref.okayama.lg.jp/site/kodai/622717.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "W-164（丹波・播磨・備前）側からの共有出典。丹波統合（#89）で本文を確認。三村家親の討死と明禅寺合戦の記載がある（両件の年の記載はない）。"
+    },
+    {
+      "id": "W164-S20",
+      "title": "宇喜多直家公の足跡「宇喜多直家を知る」（W-164共有出典）",
+      "url": "https://ukita.e-setouchi.info/naoie.html",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-14",
+      "note": "W-164側からの共有出典。本実装では本文未閲覧のため unverified のまま記録。"
+    },
+    {
+      "id": "W164-P04",
+      "title": "『岡山県史』中世史料・『岡山市史』史料編等（W-164共有出典・目録）",
+      "url": "",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-14",
+      "note": "W-164側の目録出典。本実装では本文未閲覧のため unverified のまま記録。"
+    },
+    {
+      "id": "W167-S42",
+      "title": "北九州市「善行寺文書」（W-167共有出典）",
+      "url": "https://www.city.kitakyushu.lg.jp/contents/02100188.html",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-14",
+      "note": "W-167（九州）側の共有出典ID。同一URLの本文確認は W165-S13 側で行い、W167-S42 自体は共有参照として unverified のまま記録。"
+    }
+  ],
+  "placements": [
+    {
+      "judgment_id": "mori-takamoto",
+      "target": "persons.mori-takamoto",
+      "allowed": true,
+      "value": {
+        "faction": "mori",
+        "role": "head"
+      },
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "basis": "安芸高田市公式・にいみデジタル博物館・コトバンクで1560-05時点の毛利家正式当主を確認",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "mori-motonari",
+      "target": "persons.mori-motonari",
+      "allowed": true,
+      "value": {
+        "faction": "mori",
+        "role": "retainer"
+      },
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-S06",
+        "W165-V02"
+      ],
+      "basis": "安芸高田市公式・にいみデジタル博物館で隠居後の後見・実権保持を確認。分岐A'によりroleはretainerとしde_facto_leaderはR-1裁定待ち",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "mori-terumoto",
+      "target": "persons.mori-terumoto",
+      "allowed": true,
+      "value": {
+        "faction": "mori",
+        "role": "heir"
+      },
+      "source_ids": [
+        "W165-S09",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "basis": "ひろしまWEB博物館・にいみデジタル博物館で隆元嫡男・1553生を確認。1560-05時点は幼少の後継候補",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kikkawa-motoharu",
+      "target": "persons.kikkawa-motoharu",
+      "allowed": true,
+      "value": {
+        "faction": "mori",
+        "role": "lord"
+      },
+      "source_ids": [
+        "W165-S01",
+        "W165-S10",
+        "W165-V02"
+      ],
+      "basis": "安芸高田市公式・にいみデジタル博物館・コトバンクで元就次男・吉川家当主を確認。§11-22に従いlord",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kobayakawa-takakage",
+      "target": "persons.kobayakawa-takakage",
+      "allowed": true,
+      "value": {
+        "faction": "mori",
+        "role": "lord"
+      },
+      "source_ids": [
+        "W165-S14",
+        "W165-S15",
+        "W165-V01",
+        "W165-V02"
+      ],
+      "basis": "三原市公式・にいみデジタル博物館で元就三男・小早川家当主・1552新高山城を確認。§11-22に従いlord",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "shishido-takaie",
+      "target": "persons.shishido-takaie",
+      "allowed": true,
+      "value": {
+        "faction": "mori",
+        "role": "lord"
+      },
+      "source_ids": [
+        "W165-S16",
+        "W165-S17"
+      ],
+      "basis": "安芸高田市『宍戸隆家夫妻の墓』『五龍城跡』で五龍城主・毛利同盟一門を確認。§11-22に従いlord",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "amago-haruhisa",
+      "target": "persons.amago-haruhisa",
+      "allowed": true,
+      "value": {
+        "faction": "amago",
+        "role": "head"
+      },
+      "source_ids": [
+        "W165-S03",
+        "W165-S07",
+        "W165-S08",
+        "W165-V02"
+      ],
+      "basis": "にいみデジタル博物館・コトバンク・戦国尼子フェスティバルで永禄3年12月24日没を確認、1560-05時点は存命当主",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "amago-yoshihisa",
+      "target": "persons.amago-yoshihisa",
+      "allowed": true,
+      "value": {
+        "faction": "amago",
+        "role": "heir"
+      },
+      "source_ids": [
+        "W165-S03",
+        "W165-S07",
+        "W165-S08",
+        "W165-V02"
+      ],
+      "basis": "にいみデジタル博物館・安来市観光協会で晴久の後継を確認。1560-05時点は晴久存命のためheir",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "birth-mori-takamoto",
+      "target": "persons.mori-takamoto.birth_month",
+      "allowed": true,
+      "value": 18277,
+      "source_ids": [
+        "W165-V02",
+        "W165-S02"
+      ],
+      "basis": "最終判定adopted。にいみデジタル博物館（大永3年・1523）およびコトバンク日本人名大辞典（1523-1563）を直接閲覧確認。月仮置き（month_assumed）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "birth-mori-terumoto",
+      "target": "persons.mori-terumoto.birth_month",
+      "allowed": true,
+      "value": 18637,
+      "source_ids": [
+        "W165-S09",
+        "W165-V02"
+      ],
+      "basis": "最終判定adopted。ひろしまWEB博物館（天文22年・1553）およびにいみデジタル博物館（天文22年・1553）を直接閲覧確認。1月仮置き（month_assumed）、minorはエンジンが導出",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "birth-amago-haruhisa",
+      "target": "persons.amago-haruhisa.birth_month",
+      "allowed": true,
+      "value": 18169,
+      "source_ids": [
+        "W165-V02",
+        "W165-S03"
+      ],
+      "basis": "最終判定adopted。にいみデジタル博物館（永正11年・1514）およびコトバンク世界大百科事典（1514）を直接閲覧確認。月仮置き（month_assumed）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "birth-kobayakawa-takakage",
+      "target": "persons.kobayakawa-takakage.birth_month",
+      "allowed": true,
+      "value": 18397,
+      "source_ids": [
+        "W165-V01",
+        "W165-V02"
+      ],
+      "basis": "最終判定adopted（§11-19昇格）。三原市教育委員会『郷土三原ゆかりの人たち 小早川隆景』（1533（天文2）年）およびにいみデジタル博物館（1533）を直接閲覧確認。月仮置き（month_assumed）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "birth-kikkawa-motoharu",
+      "target": "persons.kikkawa-motoharu.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S10"
+      ],
+      "basis": "最終判定downgraded（W-175時点で本文直接照合未完）。非Wikipedia出典があっても最終判定で配置不可のため置かない",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "birth-shishido-takaie",
+      "target": "persons.shishido-takaie.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S16"
+      ],
+      "basis": "最終判定downgraded（1592年76歳没からの逆算値）。生年としては置かない",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "birth-amago-yoshihisa",
+      "target": "persons.amago-yoshihisa.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S03",
+        "W165-S07",
+        "W165-S08"
+      ],
+      "basis": "最終判定held（1540年説未確認）。置かない",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "birth-shimizu-muneharu",
+      "target": "persons.shimizu-muneharu.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S05"
+      ],
+      "basis": "最終判定downgraded（Wikipedia・二次記事のみ）。人物自体も未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "birth-amago-katsuhisa",
+      "target": "persons.amago-katsuhisa.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S22"
+      ],
+      "basis": "最終判定downgraded（note・Wikipediaのみ）。人物自体も未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "mori-motonari",
+      "target": "persons.mori-motonari.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S01",
+        "W165-S02"
+      ],
+      "basis": "下書き・最終判定とも生年未配置（null維持）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "S-165-01",
+      "target": "factions.mori.head",
+      "allowed": true,
+      "value": "mori-takamoto",
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "basis": "1560-05時点の毛利家正式当主は隆元（元就をheadにする便法を採らない）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R04",
+      "target": "factions.mori.heirs",
+      "allowed": true,
+      "value": [
+        "mori-terumoto"
+      ],
+      "source_ids": [
+        "W165-S09",
+        "W165-V02"
+      ],
+      "basis": "隆元嫡男・輝元（幼少）を後継候補に配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "S-165-01",
+      "target": "factions.mori.de_facto_leader",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-V02",
+        "W165-S29"
+      ],
+      "basis": "分岐A'：元就の後見・実権保持の史実は確定だが、裁定リストR-1が単一head制での指揮権表現自体を要裁定としているため de_facto_leader は置かない",
+      "adjudication": "R-1"
+    },
+    {
+      "judgment_id": "S-165-02",
+      "target": "factions.amago.head",
+      "allowed": true,
+      "value": "amago-haruhisa",
+      "source_ids": [
+        "W165-S03",
+        "W165-S07",
+        "W165-S08",
+        "W165-V02"
+      ],
+      "basis": "晴久は永禄3年12月24日没のため1560-05時点の当主は晴久",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R16",
+      "target": "factions.amago.heirs",
+      "allowed": true,
+      "value": [
+        "amago-yoshihisa"
+      ],
+      "source_ids": [
+        "W165-S03",
+        "W165-S08",
+        "W165-V02"
+      ],
+      "basis": "晴久嫡子・義久を後継候補に配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R01",
+      "target": "lineage.houses.mori-house.prior_split_authority",
+      "allowed": true,
+      "value": {
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source": "https://bunkazai-niimi.jp/niiminosho/people/"
+      },
+      "source_ids": [
+        "W165-V02",
+        "W165-S02"
+      ],
+      "basis": "分岐A'：家督譲渡（天文15年・1546）と元就の実権保持の史実は最終判定の採用範囲（W165-R01/W165-E01/mori-motonari）にあり、にいみデジタル博物館・コトバンクの本文閲覧で確認したため先例を付与",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "S-165-02",
+      "target": "lineage.houses.amago-house.prior_split_authority",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-V02",
+        "W165-S03"
+      ],
+      "basis": "abdication.jsonでinsufficient。存命の前当主に実権が残った譲渡の確認基準に未達",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "mori-takamoto",
+      "target": "lineage.memberships.mori-takamoto:mori-house",
+      "allowed": true,
+      "value": {
+        "person": "mori-takamoto",
+        "house": "mori-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "basis": "元就長男・毛利宗家出生",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "mori-motonari",
+      "target": "lineage.memberships.mori-motonari:mori-house",
+      "allowed": true,
+      "value": {
+        "person": "mori-motonari",
+        "house": "mori-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "source_ids": [
+        "W165-S01",
+        "W165-V02"
+      ],
+      "basis": "毛利宗家出生",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "mori-terumoto",
+      "target": "lineage.memberships.mori-terumoto:mori-house",
+      "allowed": true,
+      "value": {
+        "person": "mori-terumoto",
+        "house": "mori-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "source_ids": [
+        "W165-S09",
+        "W165-V02"
+      ],
+      "basis": "隆元嫡男・毛利宗家出生",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R02",
+      "target": "lineage.memberships.kikkawa-motoharu:mori-house",
+      "allowed": true,
+      "value": {
+        "person": "kikkawa-motoharu",
+        "house": "mori-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "source_ids": [
+        "W165-S10",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "basis": "元就次男・毛利宗家出生",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R02",
+      "target": "lineage.memberships.kikkawa-motoharu:kikkawa-house",
+      "allowed": true,
+      "value": {
+        "person": "kikkawa-motoharu",
+        "house": "kikkawa-house",
+        "kind": "adoption",
+        "from": null,
+        "to": null
+      },
+      "source_ids": [
+        "W165-S10",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "basis": "吉川家養子相続",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R03",
+      "target": "lineage.memberships.kobayakawa-takakage:mori-house",
+      "allowed": true,
+      "value": {
+        "person": "kobayakawa-takakage",
+        "house": "mori-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "source_ids": [
+        "W165-S02",
+        "W165-S14",
+        "W165-V01",
+        "W165-V02"
+      ],
+      "basis": "元就三男・毛利宗家出生",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R03",
+      "target": "lineage.memberships.kobayakawa-takakage:kobayakawa-house",
+      "allowed": true,
+      "value": {
+        "person": "kobayakawa-takakage",
+        "house": "kobayakawa-house",
+        "kind": "adoption",
+        "from": null,
+        "to": null
+      },
+      "source_ids": [
+        "W165-S02",
+        "W165-S14",
+        "W165-V01",
+        "W165-V02"
+      ],
+      "basis": "小早川家養子相続",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "shishido-takaie",
+      "target": "lineage.memberships.shishido-takaie:shishido-house",
+      "allowed": true,
+      "value": {
+        "person": "shishido-takaie",
+        "house": "shishido-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "source_ids": [
+        "W165-S16",
+        "W165-S17"
+      ],
+      "basis": "宍戸家出生・五龍城主",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "amago-haruhisa",
+      "target": "lineage.memberships.amago-haruhisa:amago-house",
+      "allowed": true,
+      "value": {
+        "person": "amago-haruhisa",
+        "house": "amago-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "source_ids": [
+        "W165-S03",
+        "W165-V02"
+      ],
+      "basis": "尼子宗家出生",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R16",
+      "target": "lineage.memberships.amago-yoshihisa:amago-house",
+      "allowed": true,
+      "value": {
+        "person": "amago-yoshihisa",
+        "house": "amago-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "source_ids": [
+        "W165-S03",
+        "W165-S08",
+        "W165-V02"
+      ],
+      "basis": "晴久嫡子・尼子宗家出生",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R01",
+      "target": "lineage.parentage.mori-takamoto",
+      "allowed": true,
+      "value": {
+        "father": "mori-motonari",
+        "mother": null
+      },
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "basis": "元就長男・隆元",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R02",
+      "target": "lineage.parentage.kikkawa-motoharu",
+      "allowed": true,
+      "value": {
+        "father": "mori-motonari",
+        "mother": null
+      },
+      "source_ids": [
+        "W165-S10",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "basis": "元就次男・元春",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R03",
+      "target": "lineage.parentage.kobayakawa-takakage",
+      "allowed": true,
+      "value": {
+        "father": "mori-motonari",
+        "mother": null
+      },
+      "source_ids": [
+        "W165-S02",
+        "W165-S14",
+        "W165-V01",
+        "W165-V02"
+      ],
+      "basis": "元就三男・隆景",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R04",
+      "target": "lineage.parentage.mori-terumoto",
+      "allowed": true,
+      "value": {
+        "father": "mori-takamoto",
+        "mother": null
+      },
+      "source_ids": [
+        "W165-S09",
+        "W165-V02"
+      ],
+      "basis": "隆元嫡男・輝元",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R16",
+      "target": "lineage.parentage.amago-yoshihisa",
+      "allowed": true,
+      "value": {
+        "father": "amago-haruhisa",
+        "mother": null
+      },
+      "source_ids": [
+        "W165-S03",
+        "W165-S08",
+        "W165-V02"
+      ],
+      "basis": "晴久嫡子・義久",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R05",
+      "target": "lineage.unions.shishido-takaie~goryu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S16"
+      ],
+      "basis": "五龍局が人物台帳に無いため参照先が存在せず、サイドカー記録のみ",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R20",
+      "target": "relations.amago~mori",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S03",
+        "W165-S08"
+      ],
+      "basis": "敵対関係自体は採用だが、1560-05開始時点をwarとするかhostile留保とするかが裁定リストR-4で未裁定のためworld.relationsには置かない",
+      "adjudication": "R-4"
+    },
+    {
+      "judgment_id": "S-165-03",
+      "target": "structure.regional_cooperation",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S10",
+        "W165-S15",
+        "W165-S16",
+        "W165-S17",
+        "W165-S29"
+      ],
+      "basis": "吉川・小早川・宍戸はrole=lordで配置するが、方面協同のエンジン機構は裁定リストR-2（#32）未裁定のため未実装",
+      "adjudication": "R-2"
+    },
+    {
+      "judgment_id": "S-165-04",
+      "target": "structure.maritime_connection",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S11",
+        "W165-S12",
+        "W165-S13",
+        "W165-S29"
+      ],
+      "basis": "三島村上・関門海峡の海上接続表現は裁定リストR-3未裁定のため未実装",
+      "adjudication": "R-3"
+    },
+    {
+      "judgment_id": "fukuhara-sadatoshi",
+      "target": "persons.fukuhara-sadatoshi",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S19",
+        "W165-S23",
+        "W165-S26",
+        "W165-S27"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kodama-naritada",
+      "target": "persons.kodama-naritada",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kunishi-motosuke",
+      "target": "persons.kunishi-motosuke",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S23",
+        "W165-S27",
+        "W165-S30"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "akagawa-motoyasu",
+      "target": "persons.akagawa-motoyasu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "awaya-motochika",
+      "target": "persons.awaya-motochika",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "katsura-mototada",
+      "target": "persons.katsura-mototada",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kuchiba-michiyoshi",
+      "target": "persons.kuchiba-michiyoshi",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S23",
+        "W165-S26",
+        "W165-S27"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "katsura-motozumi",
+      "target": "persons.katsura-motozumi",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S27",
+        "W165-S30"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kumagai-nobunao",
+      "target": "persons.kumagai-nobunao",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S26",
+        "W165-S27"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "amano-takashige",
+      "target": "persons.amano-takashige",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S07",
+        "W165-S08",
+        "W165-S14"
+      ],
+      "basis": "最終判定の注記で1560-05初期hold妥当のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "mori-motokiyo",
+      "target": "persons.mori-motokiyo",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S27"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "mori-motoaki",
+      "target": "persons.mori-motoaki",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S07",
+        "W165-S08"
+      ],
+      "basis": "最終判定の注記で1560-05初期hold妥当のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "mimura-iechika",
+      "target": "persons.mimura-iechika",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S04"
+      ],
+      "basis": "該当勢力が現行worldに未設置のため未配置（サイドカー記録のみ）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "mimura-motochika",
+      "target": "persons.mimura-motochika",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S04",
+        "W165-S21"
+      ],
+      "basis": "最終判定の注記で1560-05初期hold妥当のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "shimizu-muneharu",
+      "target": "persons.shimizu-muneharu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S05",
+        "W165-S20",
+        "W165-S21"
+      ],
+      "basis": "該当勢力が現行worldに未設置のため未配置（サイドカー記録のみ）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "ishikawa-hisasuke",
+      "target": "persons.ishikawa-hisasuke",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S21",
+        "W165-S05"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": "R-5"
+    },
+    {
+      "judgment_id": "ishikawa-hisataka",
+      "target": "persons.ishikawa-hisataka",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S05",
+        "W165-S21"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": "R-5"
+    },
+    {
+      "judgment_id": "murakami-takeyoshi",
+      "target": "persons.murakami-takeyoshi",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S11",
+        "W165-S12"
+      ],
+      "basis": "該当勢力が現行worldに未設置のため未配置（サイドカー記録のみ）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "murakami-yoshimitsu",
+      "target": "persons.murakami-yoshimitsu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S11",
+        "W165-S12"
+      ],
+      "basis": "最終判定の注記で1560-05初期hold妥当のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kurushima-michiyasu",
+      "target": "persons.kurushima-michiyasu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S11",
+        "W165-S12"
+      ],
+      "basis": "最終判定の注記で1560-05初期hold妥当のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "amago-tomohisa",
+      "target": "persons.amago-tomohisa",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S08"
+      ],
+      "basis": "最終判定の注記で1560-05初期hold妥当のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "amago-hidehisa",
+      "target": "persons.amago-hidehisa",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S08"
+      ],
+      "basis": "最終判定の注記で1560-05初期hold妥当のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "amago-katsuhisa",
+      "target": "persons.amago-katsuhisa",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S07",
+        "W165-S22"
+      ],
+      "basis": "最終判定の注記で1560-05初期hold妥当のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "yamanaka-yukimori",
+      "target": "persons.yamanaka-yukimori",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S07",
+        "W165-S22",
+        "W165-S25"
+      ],
+      "basis": "最終判定の注記で1560-05初期hold妥当のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "honjo-tsunemitsu",
+      "target": "persons.honjo-tsunemitsu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S08"
+      ],
+      "basis": "最終判定の注記で1560-05初期hold妥当のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "ukita-naoie",
+      "target": "persons.ukita-naoie",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S04",
+        "W165-S28"
+      ],
+      "basis": "W-164（#89）担当の再利用IDであり二重登録回避のため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "nomi-munekatsu",
+      "target": "persons.nomi-munekatsu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W165-S14",
+        "W165-S27"
+      ],
+      "basis": "最終判定で保留（held）のため未配置",
+      "adjudication": null
+    }
+  ],
+  "records": [
+    {
+      "id": "mori-takamoto",
+      "kind": "person",
+      "judgment_id": "mori-takamoto",
+      "name": "毛利隆元",
+      "faction_candidate": "mori",
+      "role_candidate": "head",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1523,
+        "death_year": 1563
+      },
+      "note": "安芸高田市公式（1523–1563、郡山城）および同市公開講座資料・にいみデジタル博物館で、1560-05時点の毛利家正式当主かつ父元就の後見下にあったことを確認。生年1523は非Wikipedia公的資料で確認済のため§11-19基準で世界配置可（ただしJSON上は現在null）。",
+      "alternatives": [
+        "家督年1546（人名辞典）/1540（併載防府市解説）/1547頃（別資料探索候補）"
+      ],
+      "birth_year_in_world": 1523,
+      "month_assumed": true
+    },
+    {
+      "id": "mori-takamoto",
+      "kind": "stats",
+      "claim_id": "stats-mori-takamoto",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 78,
+        "valor": 66,
+        "intellect": 78,
+        "politics": 85,
+        "loyalty": 85,
+        "ambition": 61
+      },
+      "note": "外交・家政の役割を政治と知略へ。元就との差を残す。軍事統率は中高、武勇の個人比較は不確実。"
+    },
+    {
+      "id": "mori-motonari",
+      "kind": "person",
+      "judgment_id": "mori-motonari",
+      "name": "毛利元就",
+      "faction_candidate": "mori",
+      "role_candidate": "retainer",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-S06",
+        "W165-V02"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "安芸高田市公開講座資料・にいみデジタル博物館で、天文15年（1546）に隆元へ家督を譲った後も実権・後見を保持していたことを確認。現行単一head制で隆元をhead、元就をretainer（de_facto_guardian）とする下書き設計は妥当。【実装分岐A'】後見・実権者である史実は採用済みだが、裁定リストR-1（S-165-01）が単一head制での指揮権表現自体を未裁定としているため、worldでは role=retainer のままとし de_facto_leader は置かない。"
+    },
+    {
+      "id": "mori-motonari",
+      "kind": "stats",
+      "claim_id": "stats-mori-motonari",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 92,
+        "valor": 76,
+        "intellect": 93,
+        "politics": 91,
+        "loyalty": 82,
+        "ambition": 78
+      },
+      "note": "家中統合・広域交渉の経歴を統率知略政治の高め仮値に。高忠誠は宗家維持のモデル表現。出生年は別途確認。"
+    },
+    {
+      "id": "kikkawa-motoharu",
+      "kind": "person",
+      "judgment_id": "kikkawa-motoharu",
+      "name": "吉川元春",
+      "faction_candidate": "mori",
+      "role_candidate": "lord",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S01",
+        "W165-S10",
+        "W165-S15",
+        "W165-V01",
+        "W165-V02"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1530,
+        "death_year": 1586
+      },
+      "note": "安芸高田市資料（吉川家文書・毛利隆元加冠状）および三原市公式パンフで元就次男・吉川家相続・山陰方面担当を確認。ただし生年1530・没年1586のS10（kotobank）本文直接照合が未完了のため注記つき採用。"
+    },
+    {
+      "id": "kikkawa-motoharu",
+      "kind": "stats",
+      "claim_id": "stats-kikkawa-motoharu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 83,
+        "valor": 84,
+        "intellect": 70,
+        "politics": 66,
+        "loyalty": 82,
+        "ambition": 63
+      },
+      "note": "山陰経略を統率武勇に、外交政治を中高。忠誠は家の利害調整を含み固定の従属としない。"
+    },
+    {
+      "id": "kobayakawa-takakage",
+      "kind": "person",
+      "judgment_id": "kobayakawa-takakage",
+      "name": "小早川隆景",
+      "faction_candidate": "mori",
+      "role_candidate": "lord",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S14",
+        "W165-S15",
+        "W165-V01",
+        "W165-V02"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "三原市公式『郷土三原ゆかりの人たち 小早川隆景』で1533（天文2）年〜1597（慶長2）年・竹原/沼田小早川統合・1552新高山城・1567三原城移転を確認。下書きは生年不明(null)扱いだが三原市公式により1533年確定可能と注記。",
+      "alternatives": [
+        "1533–1597：検索結果のみ、原資料未照合"
+      ],
+      "birth_year_in_world": 1533,
+      "month_assumed": true
+    },
+    {
+      "id": "kobayakawa-takakage",
+      "kind": "stats",
+      "claim_id": "stats-kobayakawa-takakage",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 81,
+        "valor": 70,
+        "intellect": 86,
+        "politics": 87,
+        "loyalty": 84,
+        "ambition": 59
+      },
+      "note": "拠点移転・外交交渉から政治知略を高め。出生年1533・没年1597は候補のみ。"
+    },
+    {
+      "id": "mori-terumoto",
+      "kind": "person",
+      "judgment_id": "mori-terumoto",
+      "name": "毛利輝元（幸鶴丸）",
+      "faction_candidate": "mori",
+      "role_candidate": "heir",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S09",
+        "W165-S02",
+        "W165-S01",
+        "W165-V02"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1553,
+        "death_year": null
+      },
+      "note": "ひろしまWEB博物館『毛利輝元肖像』で天文22年（1553）吉田郡山城出生・隆元嫡男を確認。1560-05時点は幼少（幸鶴丸）のためheir・非軍事指揮対象とする下書き設計は妥当。",
+      "birth_year_in_world": 1553,
+      "month_assumed": true
+    },
+    {
+      "id": "mori-terumoto",
+      "kind": "stats",
+      "claim_id": "stats-mori-terumoto",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 38,
+        "valor": 32,
+        "intellect": 45,
+        "politics": 43,
+        "loyalty": 79,
+        "ambition": 42
+      },
+      "note": "幼年として戦闘・行政能力を低く、潜在能力値は別検討。初期の軍事指揮対象外。"
+    },
+    {
+      "id": "fukuhara-sadatoshi",
+      "kind": "person",
+      "judgment_id": "fukuhara-sadatoshi",
+      "name": "福原貞俊",
+      "faction_candidate": "mori",
+      "role_candidate": "retainer",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S19",
+        "W165-S23",
+        "W165-S26",
+        "W165-S27"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "S19（NDL目録）・S23（J-STAGE誌面未照合）・S26/S27（目録入口）に未到達のため、1560-05時点の具体的役職・在勤は保留（下書きhold妥当）。"
+    },
+    {
+      "id": "fukuhara-sadatoshi",
+      "kind": "stats",
+      "claim_id": "stats-fukuhara-sadatoshi",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 73,
+        "valor": 63,
+        "intellect": 76,
+        "politics": 78,
+        "loyalty": 79,
+        "ambition": 52
+      },
+      "note": "行政・調整に関する後年記録から暫定政治寄り。現時点で世界には入れない。"
+    },
+    {
+      "id": "kodama-naritada",
+      "kind": "person",
+      "judgment_id": "kodama-naritada",
+      "name": "児玉就忠",
+      "faction_candidate": "mori",
+      "role_candidate": "retainer",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "五人奉行候補だがS23（J-STAGE誌面未照合）・S27（入口のみ）未到達のため、1560-05時点の職制・読みは保留（下書きhold妥当）。"
+    },
+    {
+      "id": "kodama-naritada",
+      "kind": "stats",
+      "claim_id": "stats-kodama-naritada",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 58,
+        "valor": 47,
+        "intellect": 74,
+        "politics": 80,
+        "loyalty": 78,
+        "ambition": 45
+      },
+      "note": "行政中心仮値。兵の指揮能力を根拠なく高くしない。"
+    },
+    {
+      "id": "kunishi-motosuke",
+      "kind": "person",
+      "judgment_id": "kunishi-motosuke",
+      "name": "国司元相",
+      "faction_candidate": "mori",
+      "role_candidate": "retainer",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S27",
+        "W165-S30"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "五人奉行候補だがS23/S27/S30未照合のため、読み（もとすけ等）・改名時期・1560役職は保留（下書きhold妥当）。"
+    },
+    {
+      "id": "kunishi-motosuke",
+      "kind": "stats",
+      "claim_id": "stats-kunishi-motosuke",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 64,
+        "valor": 57,
+        "intellect": 72,
+        "politics": 77,
+        "loyalty": 76,
+        "ambition": 49
+      },
+      "note": "行政組織の役割仮説。諱・年次未照合なので低精度。"
+    },
+    {
+      "id": "shishido-takaie",
+      "kind": "person",
+      "judgment_id": "shishido-takaie",
+      "name": "宍戸隆家",
+      "faction_candidate": "mori",
+      "role_candidate": "lord",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S16",
+        "W165-S17"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1592
+      },
+      "note": "安芸高田市『宍戸隆家夫妻の墓』『五龍城跡』で五龍城主・元就長女（五龍局）との婚姻・文禄元年（1592）76歳没（逆算1517/1518生）を確認。毛利一門・別家自治(lord)とする下書き設計は妥当。"
+    },
+    {
+      "id": "shishido-takaie",
+      "kind": "stats",
+      "claim_id": "stats-shishido-takaie",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 74,
+        "valor": 72,
+        "intellect": 64,
+        "politics": 67,
+        "loyalty": 78,
+        "ambition": 52
+      },
+      "note": "城の保持・婚姻同盟を統率政治忠誠に反映。家中の別家自治を残す。"
+    },
+    {
+      "id": "akagawa-motoyasu",
+      "kind": "person",
+      "judgment_id": "akagawa-motoyasu",
+      "name": "赤川元保",
+      "faction_candidate": "mori",
+      "role_candidate": "retainer",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "五人奉行候補だがS23/S27一次史料未照合のため1560-05時点の役職は保留（下書きhold妥当）。"
+    },
+    {
+      "id": "akagawa-motoyasu",
+      "kind": "stats",
+      "claim_id": "stats-akagawa-motoyasu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 62,
+        "valor": 55,
+        "intellect": 73,
+        "politics": 77,
+        "loyalty": 66,
+        "ambition": 49
+      },
+      "note": "奉行職を政治寄り。後年の処分を理由に初期忠誠を低く固定しない。"
+    },
+    {
+      "id": "awaya-motochika",
+      "kind": "person",
+      "judgment_id": "awaya-motochika",
+      "name": "粟屋元親",
+      "faction_candidate": "mori",
+      "role_candidate": "retainer",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "五人奉行候補だがS23/S27未照合のため異名・1560役職は保留（下書きhold妥当）。"
+    },
+    {
+      "id": "awaya-motochika",
+      "kind": "stats",
+      "claim_id": "stats-awaya-motochika",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 58,
+        "valor": 54,
+        "intellect": 71,
+        "politics": 76,
+        "loyalty": 75,
+        "ambition": 48
+      },
+      "note": "行政能力を中高とする仮説。軍事の個別根拠不足。"
+    },
+    {
+      "id": "katsura-mototada",
+      "kind": "person",
+      "judgment_id": "katsura-mototada",
+      "name": "桂元忠",
+      "faction_candidate": "mori",
+      "role_candidate": "retainer",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "五人奉行候補（桂元澄と別人物）だがS23/S27未照合のため保留（下書きhold妥当）。"
+    },
+    {
+      "id": "katsura-mototada",
+      "kind": "stats",
+      "claim_id": "stats-katsura-mototada",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 60,
+        "valor": 52,
+        "intellect": 70,
+        "politics": 76,
+        "loyalty": 75,
+        "ambition": 48
+      },
+      "note": "奉行職中心に暫定評価。家系照合後に比較。"
+    },
+    {
+      "id": "kuchiba-michiyoshi",
+      "kind": "person",
+      "judgment_id": "kuchiba-michiyoshi",
+      "name": "口羽通良",
+      "faction_candidate": "mori",
+      "role_candidate": "retainer",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S26",
+        "W165-S27"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "1572年寄連判候補だがS23/S26/S27未照合のため1560-05時点の具体的任務は保留（下書きhold妥当）。"
+    },
+    {
+      "id": "kuchiba-michiyoshi",
+      "kind": "stats",
+      "claim_id": "stats-kuchiba-michiyoshi",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 69,
+        "valor": 61,
+        "intellect": 77,
+        "politics": 78,
+        "loyalty": 79,
+        "ambition": 51
+      },
+      "note": "後年の方面補佐と行政候補から中高、時点は遡及しない。"
+    },
+    {
+      "id": "katsura-motozumi",
+      "kind": "person",
+      "judgment_id": "katsura-motozumi",
+      "name": "桂元澄",
+      "faction_candidate": "mori",
+      "role_candidate": "retainer",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S27",
+        "W165-S30"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "毛利譜代重臣候補（奉行の桂元忠と区別）だがS27/S30の個別文書未照合のため保留（下書きhold妥当）。"
+    },
+    {
+      "id": "katsura-motozumi",
+      "kind": "stats",
+      "claim_id": "stats-katsura-motozumi",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 66,
+        "politics": 66,
+        "loyalty": 74,
+        "ambition": 50
+      },
+      "note": "軍事参加候補として統率中高、根拠は弱い。"
+    },
+    {
+      "id": "kumagai-nobunao",
+      "kind": "person",
+      "judgment_id": "kumagai-nobunao",
+      "name": "熊谷信直",
+      "faction_candidate": "mori",
+      "role_candidate": "lord",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S26",
+        "W165-S27"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "安芸国衆候補だがS26/S27の個別文書未照合のため1560-05時点の軍事関係は保留（下書きhold妥当）。"
+    },
+    {
+      "id": "kumagai-nobunao",
+      "kind": "stats",
+      "claim_id": "stats-kumagai-nobunao",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 73,
+        "valor": 73,
+        "intellect": 62,
+        "politics": 60,
+        "loyalty": 72,
+        "ambition": 53
+      },
+      "note": "地域軍事基盤候補、軍事能力の比較は保留。"
+    },
+    {
+      "id": "amano-takashige",
+      "kind": "person",
+      "judgment_id": "amano-takashige",
+      "name": "天野隆重",
+      "faction_candidate": "mori",
+      "role_candidate": "lord",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S07",
+        "W165-S08",
+        "W165-S14"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "戦国尼子フェスティバル（1567富田城在番）および文化遺産オンライン（1569小早川隆景書状宛先）で毛利方武将としての活動を確認。ただし1560-05時点の所属・本拠はS26未照合のため初期hold妥当。",
+      "exclusion_reason": "initial_hold_1560_05"
+    },
+    {
+      "id": "amano-takashige",
+      "kind": "stats",
+      "claim_id": "stats-amano-takashige",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 75,
+        "valor": 70,
+        "intellect": 66,
+        "politics": 62,
+        "loyalty": 76,
+        "ambition": 52
+      },
+      "note": "後年の守備実績を調整候補とするが初期役割未確定。"
+    },
+    {
+      "id": "mori-motokiyo",
+      "kind": "person",
+      "judgment_id": "mori-motokiyo",
+      "name": "毛利元清",
+      "faction_candidate": "mori",
+      "role_candidate": "retainer",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S27"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "元就庶子候補だがS27個別文書未照合のため1560-05時点の元服・在勤は保留（下書きhold妥当）。"
+    },
+    {
+      "id": "mori-motokiyo",
+      "kind": "stats",
+      "claim_id": "stats-mori-motokiyo",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 52,
+        "valor": 54,
+        "intellect": 54,
+        "politics": 50,
+        "loyalty": 77,
+        "ambition": 48
+      },
+      "note": "若年の可能性を考え控えめ。年齢確認なしに軍事指揮対象にしない。"
+    },
+    {
+      "id": "mori-motoaki",
+      "kind": "person",
+      "judgment_id": "mori-motoaki",
+      "name": "毛利元秋",
+      "faction_candidate": "mori",
+      "role_candidate": "retainer",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S07",
+        "W165-S08"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "安来市観光ガイド・戦国尼子フェスティバルで1568/1570富田城在番・1585病死を確認。ただし1560-05時点の年齢・名乗りは未確認のため初期hold妥当。",
+      "exclusion_reason": "initial_hold_1560_05"
+    },
+    {
+      "id": "mori-motoaki",
+      "kind": "stats",
+      "claim_id": "stats-mori-motoaki",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 49,
+        "valor": 48,
+        "intellect": 52,
+        "politics": 47,
+        "loyalty": 77,
+        "ambition": 43
+      },
+      "note": "若年と推測するが年齢確定前。後年の城主を遡及させない。"
+    },
+    {
+      "id": "mimura-iechika",
+      "kind": "person",
+      "judgment_id": "mimura-iechika",
+      "name": "三村家親",
+      "faction_candidate": "mimura",
+      "role_candidate": "head",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1566
+      },
+      "note": "高梁市公式『備中松山城の沿革』『略史』で1560当時の成羽鶴首城主・1561小早川隆景の加勢による備中松山城攻略・1566興禅寺での暗殺を確認。",
+      "exclusion_reason": "no_faction_in_world"
+    },
+    {
+      "id": "mimura-iechika",
+      "kind": "stats",
+      "claim_id": "stats-mimura-iechika",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 74,
+        "valor": 71,
+        "intellect": 69,
+        "politics": 66,
+        "loyalty": 65,
+        "ambition": 71
+      },
+      "note": "領域争い・外部連携から統率・野望を高め。臣従を完全固定しない。"
+    },
+    {
+      "id": "mimura-motochika",
+      "kind": "person",
+      "judgment_id": "mimura-motochika",
+      "name": "三村元親",
+      "faction_candidate": "mimura",
+      "role_candidate": "heir",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04",
+        "W165-S21"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "高梁市公式『備中松山城略史』『地名をあるく』で家親の子・1566後継・1571松山城奪回・1575備中兵乱自害を確認。1560-05時点の初期役割は未確認のためhold妥当。",
+      "exclusion_reason": "initial_hold_1560_05"
+    },
+    {
+      "id": "mimura-motochika",
+      "kind": "stats",
+      "claim_id": "stats-mimura-motochika",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 66,
+        "valor": 69,
+        "intellect": 63,
+        "politics": 62,
+        "loyalty": 65,
+        "ambition": 64
+      },
+      "note": "家督候補として中高。後年の離反を初期忠誠と混同しない。"
+    },
+    {
+      "id": "shimizu-muneharu",
+      "kind": "person",
+      "judgment_id": "shimizu-muneharu",
+      "name": "清水宗治",
+      "faction_candidate": "ishikawa-bitchu",
+      "role_candidate": "retainer",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S05",
+        "W165-S20",
+        "W165-S21"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": 1537,
+        "death_year": 1582
+      },
+      "note": "岡山市『清水宗治公自刃の地』・総社市PDFで1575備中兵乱後の幸山城入城・1582高松城主自刃を確認。1560時点を高松城主・毛利直属としない設計は妥当。ただし生年1537は非Wikipedia公的資料で未確認のため§11-19上はnull維持。",
+      "exclusion_reason": "no_faction_in_world"
+    },
+    {
+      "id": "shimizu-muneharu",
+      "kind": "stats",
+      "claim_id": "stats-shimizu-muneharu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 68,
+        "valor": 70,
+        "intellect": 63,
+        "politics": 59,
+        "loyalty": 71,
+        "ambition": 55
+      },
+      "note": "後年の防衛・交渉能力を控えめな参考に、忠誠固定・高松防衛保証にしない。"
+    },
+    {
+      "id": "ishikawa-hisasuke",
+      "kind": "person",
+      "judgment_id": "ishikawa-hisasuke",
+      "name": "石川久式",
+      "faction_candidate": "ishikawa-bitchu",
+      "role_candidate": "lord",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S21",
+        "W165-S05"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "総社市PDFで幸山城主石川氏の1575備中兵乱滅亡は確認できるが、1560-05時点の当主名（久式と久孝の異同）が一次史料未照合のため保留（下書きhold妥当）。",
+      "alternatives": [
+        "久式の読み・別名要照合"
+      ]
+    },
+    {
+      "id": "ishikawa-hisasuke",
+      "kind": "stats",
+      "claim_id": "stats-ishikawa-hisasuke",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 67,
+        "valor": 65,
+        "intellect": 63,
+        "politics": 62,
+        "loyalty": 67,
+        "ambition": 57
+      },
+      "note": "地域領主の一般仮値。備中兵乱を初期同盟へ投影しない。"
+    },
+    {
+      "id": "ishikawa-hisataka",
+      "kind": "person",
+      "judgment_id": "ishikawa-hisataka",
+      "name": "石川久孝",
+      "faction_candidate": "ishikawa-bitchu",
+      "role_candidate": "lord",
+      "verdict": "held",
+      "source_strength": "low_wiki_only",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S05",
+        "W165-S21"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "清水宗治の主・高松城関連として事典・Wikipediaに記載あるが、久式との同定や1560時点の在城・家督が公的資料で未確定のため保留（下書きhold妥当）。"
+    },
+    {
+      "id": "ishikawa-hisataka",
+      "kind": "stats",
+      "claim_id": "stats-ishikawa-hisataka",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 65,
+        "valor": 60,
+        "intellect": 62,
+        "politics": 65,
+        "loyalty": 67,
+        "ambition": 56
+      },
+      "note": "地域領主の役割仮値。初期頭領を決めない。"
+    },
+    {
+      "id": "murakami-takeyoshi",
+      "kind": "person",
+      "judgment_id": "murakami-takeyoshi",
+      "name": "村上武吉",
+      "faction_candidate": "murakami-noshima",
+      "role_candidate": "head",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11",
+        "W165-S12"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "今治市『村上海賊ミュージアム』公式で能島村上氏の当主・瀬戸内海で最も独立性が高く毛利・大友・三好・河野と独自交渉した海上領主と確認。",
+      "exclusion_reason": "no_faction_in_world"
+    },
+    {
+      "id": "murakami-takeyoshi",
+      "kind": "stats",
+      "claim_id": "stats-murakami-takeyoshi",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 79,
+        "valor": 77,
+        "intellect": 79,
+        "politics": 70,
+        "loyalty": 65,
+        "ambition": 70
+      },
+      "note": "海上警固と折衝を統率・知略に仮反映。陸戦値の流用と絶対従属は禁止。"
+    },
+    {
+      "id": "murakami-yoshimitsu",
+      "kind": "person",
+      "judgment_id": "murakami-yoshimitsu",
+      "name": "村上吉充",
+      "faction_candidate": "murakami-innoshima",
+      "role_candidate": "head",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11",
+        "W165-S12"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "今治市公式で因島村上氏（旧大内→毛利方）の活動を確認。ただし個人名『吉充』の1560-05時点当主確定はS12詳細・一次文書未照合のため初期hold妥当。",
+      "exclusion_reason": "initial_hold_1560_05"
+    },
+    {
+      "id": "murakami-yoshimitsu",
+      "kind": "stats",
+      "claim_id": "stats-murakami-yoshimitsu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 72,
+        "valor": 72,
+        "intellect": 65,
+        "politics": 64,
+        "loyalty": 73,
+        "ambition": 54
+      },
+      "note": "海上行動の一般仮値。船数や同盟強度は未入力。"
+    },
+    {
+      "id": "kurushima-michiyasu",
+      "kind": "person",
+      "judgment_id": "kurushima-michiyasu",
+      "name": "来島通康",
+      "faction_candidate": "murakami-kurushima",
+      "role_candidate": "head",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11",
+        "W165-S12"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "今治市公式で来島村上氏（伊予守護河野氏重臣）を確認。個人名『通康』および1560時点の具体動向はW-166との照合待ちのため初期hold妥当。",
+      "exclusion_reason": "initial_hold_1560_05"
+    },
+    {
+      "id": "kurushima-michiyasu",
+      "kind": "stats",
+      "claim_id": "stats-kurushima-michiyasu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 74,
+        "valor": 72,
+        "intellect": 68,
+        "politics": 68,
+        "loyalty": 72,
+        "ambition": 57
+      },
+      "note": "海上領主の統率と外交仮値。1560毛利直属としない。"
+    },
+    {
+      "id": "amago-haruhisa",
+      "kind": "person",
+      "judgment_id": "amago-haruhisa",
+      "name": "尼子晴久",
+      "faction_candidate": "amago",
+      "role_candidate": "head",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S03",
+        "W165-S07",
+        "W165-S08",
+        "W165-V02"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1514,
+        "death_year": 1560
+      },
+      "note": "にいみデジタル博物館・WEB歴史街道・戦国尼子フェスティバルで永正11年（1514）生・永禄3年（1560）12月24日没を確認。よって1560-05開始時は存命・尼子当主とする重点論点の判断は完全に正確。",
+      "alternatives": [
+        "新暦1561没表記は旧暦1560年12月の換算差"
+      ],
+      "birth_year_in_world": 1514,
+      "month_assumed": true
+    },
+    {
+      "id": "amago-haruhisa",
+      "kind": "stats",
+      "claim_id": "stats-amago-haruhisa",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 84,
+        "valor": 76,
+        "intellect": 75,
+        "politics": 77,
+        "loyalty": 74,
+        "ambition": 78
+      },
+      "note": "広域守護権と軍事経歴に統率政治を高め、国衆の自立性も考慮。死の月を能力で合わせない。"
+    },
+    {
+      "id": "amago-yoshihisa",
+      "kind": "person",
+      "judgment_id": "amago-yoshihisa",
+      "name": "尼子義久",
+      "faction_candidate": "amago",
+      "role_candidate": "heir",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S03",
+        "W165-S07",
+        "W165-S08",
+        "W165-V02"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "安来市観光協会・戦国尼子フェスティバルで晴久の後継・1566月山富田城開城降伏を確認。1560-05時点は晴久存命のためheir扱いとする下書き設計は妥当。",
+      "alternatives": [
+        "1540説は事典探索候補。本文未確認"
+      ]
+    },
+    {
+      "id": "amago-yoshihisa",
+      "kind": "stats",
+      "claim_id": "stats-amago-yoshihisa",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 65,
+        "valor": 61,
+        "intellect": 67,
+        "politics": 68,
+        "loyalty": 78,
+        "ambition": 57
+      },
+      "note": "後継者の初期値、後年の敗北だけで過小評価しない。"
+    },
+    {
+      "id": "amago-tomohisa",
+      "kind": "person",
+      "judgment_id": "amago-tomohisa",
+      "name": "尼子倫久",
+      "faction_candidate": "amago",
+      "role_candidate": "retainer",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S08"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "戦国尼子フェスティバルで義久の弟・1566降伏後安芸護送を確認。1560-05時点の個別任務未照合のため初期hold妥当。",
+      "exclusion_reason": "initial_hold_1560_05"
+    },
+    {
+      "id": "amago-tomohisa",
+      "kind": "stats",
+      "claim_id": "stats-amago-tomohisa",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 62,
+        "valor": 61,
+        "intellect": 62,
+        "politics": 58,
+        "loyalty": 76,
+        "ambition": 47
+      },
+      "note": "一門として中間値、役割が判明したら修正。"
+    },
+    {
+      "id": "amago-hidehisa",
+      "kind": "person",
+      "judgment_id": "amago-hidehisa",
+      "name": "尼子秀久",
+      "faction_candidate": "amago",
+      "role_candidate": "retainer",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S08"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "戦国尼子フェスティバルで義久の弟・1566降伏後安芸護送を確認。1560-05時点の個別任務未照合のため初期hold妥当。",
+      "exclusion_reason": "initial_hold_1560_05"
+    },
+    {
+      "id": "amago-hidehisa",
+      "kind": "stats",
+      "claim_id": "stats-amago-hidehisa",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 61,
+        "valor": 60,
+        "intellect": 60,
+        "politics": 57,
+        "loyalty": 74,
+        "ambition": 47
+      },
+      "note": "一門の一般仮値、軍事参加を断定しない。"
+    },
+    {
+      "id": "amago-katsuhisa",
+      "kind": "person",
+      "judgment_id": "amago-katsuhisa",
+      "name": "尼子勝久",
+      "faction_candidate": "amago-remnant",
+      "role_candidate": "heir",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S07",
+        "W165-S22"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1578
+      },
+      "note": "安来市観光協会『尼子盛衰記』・戦国尼子フェスティバルで新宮党遺児・東福寺出家・1569出雲侵攻・1578上月城自害を確認。1560時点は僧侶・幼少で再興勢力を立てない方針妥当。生年1553はnote/Wikipediaのみで非Wikipedia公的未確認のためnull維持。",
+      "alternatives": [
+        "1553説（事典）、出生時期の原典照合待ち"
+      ],
+      "exclusion_reason": "initial_hold_1560_05"
+    },
+    {
+      "id": "amago-katsuhisa",
+      "kind": "stats",
+      "claim_id": "stats-amago-katsuhisa",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 33,
+        "valor": 30,
+        "intellect": 43,
+        "politics": 38,
+        "loyalty": 68,
+        "ambition": 42
+      },
+      "note": "幼少・非戦闘候補として低値。後年の再興を自動発火させない。"
+    },
+    {
+      "id": "yamanaka-yukimori",
+      "kind": "person",
+      "judgment_id": "yamanaka-yukimori",
+      "name": "山中幸盛（鹿介）",
+      "faction_candidate": "amago",
+      "role_candidate": "retainer",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S07",
+        "W165-S22",
+        "W165-S25"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1578
+      },
+      "note": "安来市観光協会で1566開城時の主従決別・1569勝久擁立・1578上月城敗死後の備中暗殺を確認。1560-05時点の年齢・任務未確定（S25本体未照合）のため初期hold妥当。",
+      "alternatives": [
+        "1545説：NDL典拠の検索結果、本文照合待ち"
+      ],
+      "exclusion_reason": "initial_hold_1560_05"
+    },
+    {
+      "id": "yamanaka-yukimori",
+      "kind": "stats",
+      "claim_id": "stats-yamanaka-yukimori",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 60,
+        "valor": 67,
+        "intellect": 59,
+        "politics": 51,
+        "loyalty": 78,
+        "ambition": 50
+      },
+      "note": "若年・後年軍事経歴を考慮した低め候補。忠義の伝承を数値に直結しない。"
+    },
+    {
+      "id": "honjo-tsunemitsu",
+      "kind": "person",
+      "judgment_id": "honjo-tsunemitsu",
+      "name": "本城常光",
+      "faction_candidate": "amago",
+      "role_candidate": "lord",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S08"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "戦国尼子フェスティバルで1562山吹城降伏・石見銀山帰属変化を確認。1560-05時点の具体的城番・鉱山権益はS27未照合のため初期hold妥当。",
+      "exclusion_reason": "initial_hold_1560_05"
+    },
+    {
+      "id": "honjo-tsunemitsu",
+      "kind": "stats",
+      "claim_id": "stats-honjo-tsunemitsu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 70,
+        "valor": 67,
+        "intellect": 67,
+        "politics": 62,
+        "loyalty": 55,
+        "ambition": 66
+      },
+      "note": "地域防衛・外交の中高仮値、転属の予知を忠誠へ埋め込まない。"
+    },
+    {
+      "id": "ukita-naoie",
+      "kind": "person",
+      "judgment_id": "ukita-naoie",
+      "name": "宇喜多直家",
+      "faction_candidate": "uragami",
+      "role_candidate": "lord",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04",
+        "W165-S28"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "W-164検証済みID（reuse）。高梁市公式で1566三村家親暗殺・1567明禅寺合戦への関与を確認。二重登録なし。",
+      "exclusion_reason": "reuse_w164_no_faction_in_world"
+    },
+    {
+      "id": "ukita-naoie",
+      "kind": "stats",
+      "claim_id": "stats-ukita-naoie",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 73,
+        "valor": 64,
+        "intellect": 77,
+        "politics": 75,
+        "loyalty": 65,
+        "ambition": 68
+      },
+      "note": "W-164の提案値再利用、二重登録・別名ID追加をしない。"
+    },
+    {
+      "id": "nomi-munekatsu",
+      "kind": "person",
+      "judgment_id": "nomi-munekatsu",
+      "name": "乃美宗勝",
+      "faction_candidate": "kobayakawa",
+      "role_candidate": "retainer",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S14",
+        "W165-S27"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "小早川家文書・大日本古文書での個別文書（1560-05時点の所在・浦宗勝との名寄せ）未照合のため保留（下書きhold妥当）。",
+      "alternatives": [
+        "別称：浦宗勝（うらむねかつ）。異名同定は要照合"
+      ]
+    },
+    {
+      "id": "nomi-munekatsu",
+      "kind": "stats",
+      "claim_id": "stats-nomi-munekatsu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W165-S29"
+      ],
+      "stats": {
+        "leadership": 71,
+        "valor": 72,
+        "intellect": 70,
+        "politics": 57,
+        "loyalty": 74,
+        "ambition": 53
+      },
+      "note": "海上行動の仮説。海軍能力を陸戦能力と同一にしない。"
+    },
+    {
+      "id": "birth-mori-takamoto",
+      "kind": "birth_year",
+      "judgment_id": "birth-mori-takamoto",
+      "person": "mori-takamoto",
+      "year": 1523,
+      "birth_month": 18277,
+      "month_assumed": true,
+      "in_world": true,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "note": "生年1523。安芸高田市公式・日本人名大辞典（非Wikipedia、開いて確認済み）。birth_month=1523*12+1、month_assumed"
+    },
+    {
+      "id": "birth-mori-terumoto",
+      "kind": "birth_year",
+      "judgment_id": "birth-mori-terumoto",
+      "person": "mori-terumoto",
+      "year": 1553,
+      "birth_month": 18637,
+      "month_assumed": true,
+      "in_world": true,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S09",
+        "W165-V02"
+      ],
+      "note": "生年1553。ひろしまWEB博物館で吉田郡山城出生を確認。birth_month=1553*12+1、month_assumed"
+    },
+    {
+      "id": "birth-amago-haruhisa",
+      "kind": "birth_year",
+      "judgment_id": "birth-amago-haruhisa",
+      "person": "amago-haruhisa",
+      "year": 1514,
+      "birth_month": 18169,
+      "month_assumed": true,
+      "in_world": true,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S03",
+        "W165-V02"
+      ],
+      "note": "生年1514。にいみデジタル博物館ほか非Wikipedia資料で確認。birth_month=1514*12+1、month_assumed"
+    },
+    {
+      "id": "birth-kobayakawa-takakage",
+      "kind": "birth_year",
+      "judgment_id": "birth-kobayakawa-takakage",
+      "person": "kobayakawa-takakage",
+      "year": 1533,
+      "birth_month": 18397,
+      "month_assumed": true,
+      "in_world": true,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-V01",
+        "W165-S24",
+        "W165-V02"
+      ],
+      "note": "生年1533。三原市公式で確認。下書きのnullから昇格。§11-19の要件を満たすため最終チェックで採用に確定。birth_month=1533*12+1、month_assumed"
+    },
+    {
+      "id": "birth-kikkawa-motoharu",
+      "kind": "birth_year",
+      "judgment_id": "birth-kikkawa-motoharu",
+      "person": "kikkawa-motoharu",
+      "year": 1530,
+      "birth_month": null,
+      "month_assumed": false,
+      "in_world": false,
+      "verdict": "downgraded",
+      "source_strength": "medium",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S10"
+      ],
+      "note": "生年1530はコトバンク（世界大百科事典、非Wikipedia）だが項目本文の直接照合が未完了。§11-19の「実際に開いて確認した出典」の要件を満たさないため世界には置かず候補として保持"
+    },
+    {
+      "id": "birth-shimizu-muneharu",
+      "kind": "birth_year",
+      "judgment_id": "birth-shimizu-muneharu",
+      "person": "shimizu-muneharu",
+      "year": 1537,
+      "birth_month": null,
+      "month_assumed": false,
+      "in_world": false,
+      "verdict": "downgraded",
+      "source_strength": "low_wiki_only",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S05"
+      ],
+      "note": "生年1537は検証の検索範囲ではWikipedia・二次記事のみ。Wikipediaのみの根拠のため格下げとし、null維持を明記"
+    },
+    {
+      "id": "birth-amago-katsuhisa",
+      "kind": "birth_year",
+      "judgment_id": "birth-amago-katsuhisa",
+      "person": "amago-katsuhisa",
+      "year": 1553,
+      "birth_month": null,
+      "month_assumed": false,
+      "in_world": false,
+      "verdict": "downgraded",
+      "source_strength": "low_wiki_only",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S22"
+      ],
+      "note": "生年1553説はnote・Wikipediaのみで非Wikipediaの公的確認なし。Wikipediaのみの根拠のため格下げとし、null維持を明記"
+    },
+    {
+      "id": "birth-shishido-takaie",
+      "kind": "birth_year",
+      "judgment_id": "birth-shishido-takaie",
+      "person": "shishido-takaie",
+      "year": null,
+      "birth_month": null,
+      "month_assumed": false,
+      "in_world": false,
+      "verdict": "downgraded",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S16"
+      ],
+      "note": "1517/1518頃は安芸高田市資料の「1592年・76歳没」からの逆算値で、生年を明示した出典がない。生年としては置かない"
+    },
+    {
+      "id": "birth-amago-yoshihisa",
+      "kind": "birth_year",
+      "judgment_id": "birth-amago-yoshihisa",
+      "person": "amago-yoshihisa",
+      "year": null,
+      "birth_month": null,
+      "month_assumed": false,
+      "in_world": false,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S03",
+        "W165-S07",
+        "W165-S08"
+      ],
+      "note": "生年1540年説は未確認のため保留。null維持"
+    },
+    {
+      "id": "W165-R01",
+      "kind": "relation",
+      "judgment_id": "W165-R01",
+      "between": [
+        "mori-motonari",
+        "mori-takamoto"
+      ],
+      "relation_type": "father_guardian",
+      "temporal_phase": "initial_candidate",
+      "in_world": true,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "note": "隆元が正式当主、元就が後見・実権者である二重構造を確認。"
+    },
+    {
+      "id": "W165-R02",
+      "kind": "relation",
+      "judgment_id": "W165-R02",
+      "between": [
+        "mori-motonari",
+        "kikkawa-motoharu"
+      ],
+      "relation_type": "father_adopted_out",
+      "temporal_phase": "initial_candidate",
+      "in_world": true,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S10",
+        "W165-S02",
+        "W165-S15",
+        "W165-V01",
+        "W165-V02"
+      ],
+      "note": "元就次男・吉川家養子入りを確認。"
+    },
+    {
+      "id": "W165-R03",
+      "kind": "relation",
+      "judgment_id": "W165-R03",
+      "between": [
+        "mori-motonari",
+        "kobayakawa-takakage"
+      ],
+      "relation_type": "father_adopted_out",
+      "temporal_phase": "initial_candidate",
+      "in_world": true,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S02",
+        "W165-S14",
+        "W165-V01",
+        "W165-V02"
+      ],
+      "note": "元就三男・小早川家養子入りを確認。"
+    },
+    {
+      "id": "W165-R04",
+      "kind": "relation",
+      "judgment_id": "W165-R04",
+      "between": [
+        "mori-takamoto",
+        "mori-terumoto"
+      ],
+      "relation_type": "father_heir",
+      "temporal_phase": "initial_candidate",
+      "in_world": true,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S09",
+        "W165-S01",
+        "W165-V02"
+      ],
+      "note": "隆元嫡男・輝元（1553生）を確認。"
+    },
+    {
+      "id": "W165-R05",
+      "kind": "relation",
+      "judgment_id": "W165-R05",
+      "between": [
+        "mori-motonari",
+        "shishido-takaie"
+      ],
+      "relation_type": "affinal",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S16"
+      ],
+      "note": "安芸高田市『宍戸隆家夫妻の墓』で元就長女五龍局との婚姻を確認。"
+    },
+    {
+      "id": "W165-R06",
+      "kind": "relation",
+      "judgment_id": "W165-R06",
+      "between": [
+        "mori",
+        "shishido-takaie"
+      ],
+      "relation_type": "allied_house",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S17"
+      ],
+      "note": "安芸高田市『五龍城跡』で宍戸氏と毛利氏の同盟・一門関係を確認。"
+    },
+    {
+      "id": "W165-R07",
+      "kind": "relation",
+      "judgment_id": "W165-R07",
+      "between": [
+        "mori",
+        "kikkawa-motoharu"
+      ],
+      "relation_type": "cooperative_house",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S10",
+        "W165-S15",
+        "W165-V01"
+      ],
+      "note": "三原市公式パンフで吉川元春の山陰方面協力を確認。"
+    },
+    {
+      "id": "W165-R08",
+      "kind": "relation",
+      "judgment_id": "W165-R08",
+      "between": [
+        "mori",
+        "kobayakawa-takakage"
+      ],
+      "relation_type": "cooperative_house",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S14",
+        "W165-S15",
+        "W165-V01"
+      ],
+      "note": "三原市公式パンフで小早川隆景の山陽・瀬戸内方面協力を確認。"
+    },
+    {
+      "id": "W165-R09",
+      "kind": "relation",
+      "judgment_id": "W165-R09",
+      "between": [
+        "mori",
+        "akagawa-motoyasu"
+      ],
+      "relation_type": "administrative_service_candidate",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "note": "S23（J-STAGE誌面未照合）・S27未到達のため1560-05時点の奉行職は保留。"
+    },
+    {
+      "id": "W165-R10",
+      "kind": "relation",
+      "judgment_id": "W165-R10",
+      "between": [
+        "mori",
+        "awaya-motochika"
+      ],
+      "relation_type": "administrative_service_candidate",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "note": "S23/S27未到達のため1560-05時点の奉行職は保留。"
+    },
+    {
+      "id": "W165-R11",
+      "kind": "relation",
+      "judgment_id": "W165-R11",
+      "between": [
+        "mori",
+        "kunishi-motosuke"
+      ],
+      "relation_type": "administrative_service_candidate",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "note": "S23/S27未到達のため1560-05時点の奉行職は保留。"
+    },
+    {
+      "id": "W165-R12",
+      "kind": "relation",
+      "judgment_id": "W165-R12",
+      "between": [
+        "mori",
+        "katsura-mototada"
+      ],
+      "relation_type": "administrative_service_candidate",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "note": "S23/S27未到達のため1560-05時点の奉行職は保留。"
+    },
+    {
+      "id": "W165-R13",
+      "kind": "relation",
+      "judgment_id": "W165-R13",
+      "between": [
+        "mori",
+        "kodama-naritada"
+      ],
+      "relation_type": "administrative_service_candidate",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S27"
+      ],
+      "note": "S23/S27未到達のため1560-05時点の奉行職は保留。"
+    },
+    {
+      "id": "W165-R14",
+      "kind": "relation",
+      "judgment_id": "W165-R14",
+      "between": [
+        "mori",
+        "fukuhara-sadatoshi"
+      ],
+      "relation_type": "service_candidate",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S19",
+        "W165-S23"
+      ],
+      "note": "S19目録のみ・S23未照合のため1560-05時点の役職は保留。"
+    },
+    {
+      "id": "W165-R15",
+      "kind": "relation",
+      "judgment_id": "W165-R15",
+      "between": [
+        "mori",
+        "kuchiba-michiyoshi"
+      ],
+      "relation_type": "service_candidate",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S23",
+        "W165-S26"
+      ],
+      "note": "S23/S26未照合のため1560-05時点の役職は保留。"
+    },
+    {
+      "id": "W165-R16",
+      "kind": "relation",
+      "judgment_id": "W165-R16",
+      "between": [
+        "amago-haruhisa",
+        "amago-yoshihisa"
+      ],
+      "relation_type": "father_heir",
+      "temporal_phase": "initial_candidate",
+      "in_world": true,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S03",
+        "W165-S08",
+        "W165-V02"
+      ],
+      "note": "晴久から義久への父子継承を確認。"
+    },
+    {
+      "id": "W165-R17",
+      "kind": "relation",
+      "judgment_id": "W165-R17",
+      "between": [
+        "amago-yoshihisa",
+        "amago-tomohisa"
+      ],
+      "relation_type": "siblings",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S08"
+      ],
+      "note": "戦国尼子フェスティバルで義久・倫久の兄弟関係を確認。"
+    },
+    {
+      "id": "W165-R18",
+      "kind": "relation",
+      "judgment_id": "W165-R18",
+      "between": [
+        "amago-yoshihisa",
+        "amago-hidehisa"
+      ],
+      "relation_type": "siblings",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S08"
+      ],
+      "note": "戦国尼子フェスティバルで義久・秀久の兄弟関係を確認。"
+    },
+    {
+      "id": "W165-R19",
+      "kind": "relation",
+      "judgment_id": "W165-R19",
+      "between": [
+        "amago-katsuhisa",
+        "yamanaka-yukimori"
+      ],
+      "relation_type": "restoration",
+      "temporal_phase": "later_observation",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S07"
+      ],
+      "note": "安来市観光協会で1568–69以降の勝久擁立・幸盛主導の再興関係を確認（後発観測妥当）。"
+    },
+    {
+      "id": "W165-R20",
+      "kind": "relation",
+      "judgment_id": "W165-R20",
+      "between": [
+        "amago",
+        "mori"
+      ],
+      "relation_type": "hostile",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S03",
+        "W165-S08"
+      ],
+      "note": "石見銀山等を巡る尼子・毛利の敵対関係を確認（初期war翻訳可否は要裁定注記）。",
+      "adjudication": "R-4"
+    },
+    {
+      "id": "W165-R21",
+      "kind": "relation",
+      "judgment_id": "W165-R21",
+      "between": [
+        "mori",
+        "otomo"
+      ],
+      "relation_type": "hostile_candidate",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S06",
+        "W165-S13"
+      ],
+      "note": "北九州市『善行寺文書』で1561年の毛利・大友対峙を確認。1560-05時点の対立強度はW-167と照合要。"
+    },
+    {
+      "id": "W165-R22",
+      "kind": "relation",
+      "judgment_id": "W165-R22",
+      "between": [
+        "mori",
+        "oda"
+      ],
+      "relation_type": "diplomacy_later",
+      "temporal_phase": "later_observation",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S14"
+      ],
+      "note": "文化遺産オンライン『小早川家文書』で1569年2月13日付織田信長書状を確認（後発観測妥当）。"
+    },
+    {
+      "id": "W165-R23",
+      "kind": "relation",
+      "judgment_id": "W165-R23",
+      "between": [
+        "mori",
+        "mimura-iechika"
+      ],
+      "relation_type": "support",
+      "temporal_phase": "later_observation",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04"
+      ],
+      "note": "高梁市公式で1561年備中松山城攻略への小早川隆景加勢を確認（後発観測妥当）。"
+    },
+    {
+      "id": "W165-R24",
+      "kind": "relation",
+      "judgment_id": "W165-R24",
+      "between": [
+        "mimura-iechika",
+        "mimura-motochika"
+      ],
+      "relation_type": "father_heir",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04"
+      ],
+      "note": "高梁市公式で三村家親から元親への継承を確認。"
+    },
+    {
+      "id": "W165-R25",
+      "kind": "relation",
+      "judgment_id": "W165-R25",
+      "between": [
+        "mimura",
+        "ishikawa-bitchu"
+      ],
+      "relation_type": "kinship_candidate",
+      "temporal_phase": "later_observation",
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S21"
+      ],
+      "note": "1575年備中兵乱時の対立関係は総社市公式で確認。初期の姻戚同盟固定不可とする設計妥当。"
+    },
+    {
+      "id": "W165-R26",
+      "kind": "relation",
+      "judgment_id": "W165-R26",
+      "between": [
+        "ishikawa-hisataka",
+        "shimizu-muneharu"
+      ],
+      "relation_type": "service_candidate",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "held",
+      "source_strength": "low_wiki_only",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S05"
+      ],
+      "note": "石川久孝被官説は事典・Wikipediaのみで1560時点の一次史料未照合のため保留。"
+    },
+    {
+      "id": "W165-R27",
+      "kind": "relation",
+      "judgment_id": "W165-R27",
+      "between": [
+        "shimizu-muneharu",
+        "kobayakawa-takakage"
+      ],
+      "relation_type": "subordinate_later",
+      "temporal_phase": "later_observation",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S05",
+        "W165-S20",
+        "W165-S21"
+      ],
+      "note": "総社市・岡山市公式で後の小早川・毛利方としての活動を確認（後発観測妥当）。"
+    },
+    {
+      "id": "W165-R28",
+      "kind": "relation",
+      "judgment_id": "W165-R28",
+      "between": [
+        "murakami-noshima",
+        "murakami-innoshima"
+      ],
+      "relation_type": "kinship_cooperation",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11"
+      ],
+      "note": "今治市『村上海賊ミュージアム』で能島・因島の同族意識と連携・離反を確認。"
+    },
+    {
+      "id": "W165-R29",
+      "kind": "relation",
+      "judgment_id": "W165-R29",
+      "between": [
+        "murakami-noshima",
+        "murakami-kurushima"
+      ],
+      "relation_type": "kinship_cooperation",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11"
+      ],
+      "note": "今治市『村上海賊ミュージアム』で能島・来島の同族意識と独立性を確認。"
+    },
+    {
+      "id": "W165-R30",
+      "kind": "relation",
+      "judgment_id": "W165-R30",
+      "between": [
+        "murakami-kurushima",
+        "kono"
+      ],
+      "relation_type": "service_candidate",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11",
+        "W165-S12"
+      ],
+      "note": "今治市『村上海賊ミュージアム』で来島村上氏が河野氏重臣であったことを確認。"
+    },
+    {
+      "id": "W165-R31",
+      "kind": "relation",
+      "judgment_id": "W165-R31",
+      "between": [
+        "murakami-innoshima",
+        "mori"
+      ],
+      "relation_type": "cooperation_candidate",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11"
+      ],
+      "note": "今治市『村上海賊ミュージアム』で因島村上氏が旧大内→毛利方となったことを確認（1560形式は保留）。"
+    },
+    {
+      "id": "W165-R32",
+      "kind": "relation",
+      "judgment_id": "W165-R32",
+      "between": [
+        "murakami-noshima",
+        "mori"
+      ],
+      "relation_type": "fluid_diplomacy",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11"
+      ],
+      "note": "今治市公式で能島村上氏の毛利氏に対する可変的関係を確認。"
+    },
+    {
+      "id": "W165-R33",
+      "kind": "relation",
+      "judgment_id": "W165-R33",
+      "between": [
+        "murakami-noshima",
+        "otomo"
+      ],
+      "relation_type": "fluid_diplomacy",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11"
+      ],
+      "note": "今治市公式で能島村上氏の大友氏に対する可変的関係を確認。"
+    },
+    {
+      "id": "W165-R34",
+      "kind": "relation",
+      "judgment_id": "W165-R34",
+      "between": [
+        "murakami-noshima",
+        "miyoshi"
+      ],
+      "relation_type": "fluid_diplomacy",
+      "temporal_phase": "initial_candidate",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11"
+      ],
+      "note": "今治市公式で能島村上氏の三好氏に対する海上交渉を確認（W-159接続）。"
+    },
+    {
+      "id": "W165-R35",
+      "kind": "relation",
+      "judgment_id": "W165-R35",
+      "between": [
+        "honjo-tsunemitsu",
+        "mori"
+      ],
+      "relation_type": "defection_later",
+      "temporal_phase": "later_observation",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S08"
+      ],
+      "note": "戦国尼子フェスティバルで1562年本城常光の毛利降伏を確認（後発観測妥当）。"
+    },
+    {
+      "id": "W165-R36",
+      "kind": "relation",
+      "judgment_id": "W165-R36",
+      "between": [
+        "ukita-naoie",
+        "mimura-iechika"
+      ],
+      "relation_type": "conflict_later",
+      "temporal_phase": "later_observation",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04",
+        "W165-S28"
+      ],
+      "note": "高梁市公式で1566年宇喜多直家による三村家親暗殺・1567明禅寺合戦を確認（W-164接続）。"
+    },
+    {
+      "id": "W165-R37",
+      "kind": "relation",
+      "judgment_id": "W165-R37",
+      "between": [
+        "ukita-naoie",
+        "amago-katsuhisa"
+      ],
+      "relation_type": "cooperation_later",
+      "temporal_phase": "later_observation",
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04",
+        "W165-S28"
+      ],
+      "note": "上月城を巡る宇喜多・尼子勝久の交錯（1578）は確認済。一時的連携の年次はW-164側と整合確認。"
+    },
+    {
+      "id": "W165-R38",
+      "kind": "relation",
+      "judgment_id": "W165-R38",
+      "between": [
+        "yamana-toyokazu",
+        "takeda-takanobu"
+      ],
+      "relation_type": "conflict_later",
+      "temporal_phase": "later_observation",
+      "in_world": false,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S18"
+      ],
+      "note": "鳥取県史だよりで1563年山名豊数・武田高信の対立を確認（甲斐武田と別ID妥当）。"
+    },
+    {
+      "id": "pre-1546-mori-head",
+      "kind": "event",
+      "judgment_id": "W165-E01",
+      "year": 1546,
+      "month": null,
+      "label": "隆元家督相続",
+      "entities": [
+        "mori-takamoto",
+        "mori-motonari"
+      ],
+      "tier": "initial_fact",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "in_world": false,
+      "note": "にいみデジタル博物館等で天文15年（1546）家督譲渡を確認。ただし防府市解説の1540説との年差注記・1560当主確定の前提として妥当。"
+    },
+    {
+      "id": "pre-1552-niitakayama",
+      "kind": "event",
+      "judgment_id": "W165-E02",
+      "year": 1552,
+      "month": null,
+      "label": "隆景の新高山城移転",
+      "entities": [
+        "kobayakawa-takakage",
+        "niitakayama"
+      ],
+      "tier": "initial_fact",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S15"
+      ],
+      "in_world": false,
+      "note": "三原市公式で1552年小早川隆景の新高山城移転を確認。"
+    },
+    {
+      "id": "pre-1554-shinguto",
+      "kind": "event",
+      "judgment_id": "W165-E03",
+      "year": 1554,
+      "month": null,
+      "label": "尼子新宮党事件",
+      "entities": [
+        "amago-haruhisa",
+        "amago-katsuhisa"
+      ],
+      "tier": "initial_fact",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S07",
+        "W165-S08"
+      ],
+      "in_world": false,
+      "note": "戦国尼子フェスティバルで1554年新宮党滅亡を確認。"
+    },
+    {
+      "id": "pre-1555-itsukushima",
+      "kind": "event",
+      "judgment_id": "W165-E04",
+      "year": 1555,
+      "month": null,
+      "label": "厳島合戦",
+      "entities": [
+        "mori",
+        "itsukushima"
+      ],
+      "tier": "initial_fact",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S06"
+      ],
+      "in_world": false,
+      "note": "1555年厳島合戦を前史として確認。"
+    },
+    {
+      "id": "pre-1557-ouchi",
+      "kind": "event",
+      "judgment_id": "W165-E05",
+      "year": 1557,
+      "month": null,
+      "label": "大内義長死去・防長支配",
+      "entities": [
+        "mori",
+        "suo",
+        "nagato"
+      ],
+      "tier": "initial_fact",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S06"
+      ],
+      "in_world": false,
+      "note": "山口市・山口県文書館資料で1557年大内義長自害・防長支配を確認。"
+    },
+    {
+      "id": "evt-1560-amago-haruhisa-death",
+      "kind": "event",
+      "judgment_id": "W165-E06",
+      "year": 1560,
+      "month": 12,
+      "label": "晴久死去・家督継承の契機",
+      "entities": [
+        "amago-haruhisa",
+        "amago-yoshihisa"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S03",
+        "W165-S07"
+      ],
+      "in_world": false,
+      "note": "永禄3年（1560）旧暦12月24日（新暦1561年1月9日）晴久没を確認。死亡強制なし妥当。"
+    },
+    {
+      "id": "evt-1561-bitchu-matsuyama",
+      "kind": "event",
+      "judgment_id": "W165-E07",
+      "year": 1561,
+      "month": null,
+      "label": "三村家親の備中松山城攻略",
+      "entities": [
+        "mimura-iechika",
+        "mori",
+        "bitchu-matsuyama"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04"
+      ],
+      "in_world": false,
+      "note": "高梁市公式で1561年三村家親の備中松山城攻略を確認（excluded妥当）。"
+    },
+    {
+      "id": "evt-1561-moji",
+      "kind": "event",
+      "judgment_id": "W165-E08",
+      "year": 1561,
+      "month": null,
+      "label": "毛利・大友の門司方面交戦",
+      "entities": [
+        "mori",
+        "otomo",
+        "moji"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S13",
+        "W167-S42"
+      ],
+      "in_world": false,
+      "note": "北九州市『善行寺文書』で1561年毛利・大友の門司方面対峙を確認。",
+      "canonical": true,
+      "aliases": [
+        "W167-E16"
+      ],
+      "partner_batch": "W-167（九州統合）",
+      "handoff_note": "正本1件（#78）。九州統合（W-167）はこの正本IDを参照し、新規イベントを作らず出典・判定IDを追記する。"
+    },
+    {
+      "id": "evt-1562-ginzan",
+      "kind": "event",
+      "judgment_id": "W165-E09",
+      "year": 1562,
+      "month": null,
+      "label": "山吹城・石見銀山の帰属変化",
+      "entities": [
+        "honjo-tsunemitsu",
+        "iwami-ginzan",
+        "yamabuki",
+        "mori"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S08"
+      ],
+      "in_world": false,
+      "note": "戦国尼子フェスティバルで1562年本城常光降伏・石見銀山の毛利支配化を確認。"
+    },
+    {
+      "id": "evt-1562-izumo",
+      "kind": "event",
+      "judgment_id": "W165-E10",
+      "year": 1562,
+      "month": null,
+      "label": "毛利の出雲進攻",
+      "entities": [
+        "mori",
+        "amago",
+        "izumo"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S08"
+      ],
+      "in_world": false,
+      "note": "戦国尼子フェスティバルで1562年毛利元就の出雲侵攻を確認。"
+    },
+    {
+      "id": "evt-1563-mori-takamoto-death",
+      "kind": "event",
+      "judgment_id": "W165-E11",
+      "year": 1563,
+      "month": 8,
+      "label": "隆元死去・輝元継承の契機",
+      "entities": [
+        "mori-takamoto",
+        "mori-terumoto",
+        "mori-motonari"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S02",
+        "W165-S09",
+        "W165-S01",
+        "W165-V02"
+      ],
+      "in_world": false,
+      "note": "安芸高田市『郡山城とその歴史』等で永禄6年（1563）毛利隆元急死を確認。"
+    },
+    {
+      "id": "evt-1563-inaba",
+      "kind": "event",
+      "judgment_id": "W165-E12",
+      "year": 1563,
+      "month": null,
+      "label": "武田高信と山名豊数の対立",
+      "entities": [
+        "yamana-toyokazu",
+        "takeda-takanobu",
+        "tottori"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S18"
+      ],
+      "in_world": false,
+      "note": "鳥取県史だよりで1563年武田高信・山名豊数の対立を確認。"
+    },
+    {
+      "id": "evt-1564-kano",
+      "kind": "event",
+      "judgment_id": "W165-E13",
+      "year": 1564,
+      "month": 7,
+      "label": "毛利・伯耆国衆が鹿野城を攻撃",
+      "entities": [
+        "mori",
+        "hoki",
+        "inaba"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S18"
+      ],
+      "in_world": false,
+      "note": "鳥取県史だよりで永禄7年（1564）7月の毛利・伯耆国衆による鹿野城攻撃を確認。"
+    },
+    {
+      "id": "evt-1566-gassan-toda",
+      "kind": "event",
+      "judgment_id": "W165-E14",
+      "year": 1566,
+      "month": null,
+      "label": "月山富田城開城",
+      "entities": [
+        "amago-yoshihisa",
+        "mori",
+        "gassan-toda"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S07",
+        "W165-S08"
+      ],
+      "in_world": false,
+      "note": "安来市観光協会等で1566年11月21日月山富田城開城・義久降伏を確認。"
+    },
+    {
+      "id": "evt-1566-mimura-death",
+      "kind": "event",
+      "judgment_id": "W165-E15",
+      "year": 1566,
+      "month": null,
+      "label": "三村家親死去",
+      "entities": [
+        "mimura-iechika",
+        "ukita-naoie"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04",
+        "W164-S10",
+        "W164-S20",
+        "W164-P04"
+      ],
+      "in_world": false,
+      "note": "高梁市公式で1566年三村家親の美作興禅寺での暗殺死去を確認。",
+      "canonical": true,
+      "aliases": [
+        "W164-E11"
+      ],
+      "partner_batch": "W-164（#89 丹波・播磨・備前）",
+      "handoff_note": "正本1件（#78）。W-164-E11は宇喜多台頭の記述も含むが、対応するのは三村家親死去の部分のみ。丹波統合（#89）は tanba.json の W164-E11 からこの正本IDを参照し、W164-S10 の本文を確認した。"
+    },
+    {
+      "id": "evt-1567-myozenji",
+      "kind": "event",
+      "judgment_id": "W165-E16",
+      "year": 1567,
+      "month": null,
+      "label": "明禅寺合戦",
+      "entities": [
+        "mimura-motochika",
+        "ukita-naoie"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04",
+        "W165-S28",
+        "W164-S10",
+        "W164-P04"
+      ],
+      "in_world": false,
+      "note": "高梁市公式等で1567年明禅寺合戦を確認。W-164と重複禁止妥当。",
+      "canonical": true,
+      "aliases": [
+        "W164-E12"
+      ],
+      "partner_batch": "W-164（#89 丹波・播磨・備前）",
+      "handoff_note": "正本1件（#78）。丹波統合（#89）は tanba.json の W164-E12 からこの正本IDを参照し、W164-S10 の本文を確認した。"
+    },
+    {
+      "id": "evt-1568-amago-restoration",
+      "kind": "event",
+      "judgment_id": "W165-E17",
+      "year": 1568,
+      "month": 10,
+      "label": "尼子勝久擁立",
+      "entities": [
+        "amago-katsuhisa",
+        "yamanaka-yukimori"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S22",
+        "W165-S07"
+      ],
+      "in_world": false,
+      "note": "安来市観光協会で勝久擁立を確認。ただし1568-10の月次はS22（事典）依存のため注記つき採用。"
+    },
+    {
+      "id": "evt-1569-amago-izumo",
+      "kind": "event",
+      "judgment_id": "W165-E18",
+      "year": 1569,
+      "month": null,
+      "label": "尼子再興軍出雲進攻",
+      "entities": [
+        "amago-katsuhisa",
+        "yamanaka-yukimori",
+        "izumo"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S07",
+        "W165-S22"
+      ],
+      "in_world": false,
+      "note": "安来市観光協会で永禄12年（1569）6月の尼子再興軍出雲上陸を確認。"
+    },
+    {
+      "id": "evt-1569-ouchi-teruhiro",
+      "kind": "event",
+      "judgment_id": "W165-E19",
+      "year": 1569,
+      "month": null,
+      "label": "大内輝弘の山口進攻",
+      "entities": [
+        "mori",
+        "otomo",
+        "yamaguchi-suo"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S06",
+        "W165-S14"
+      ],
+      "in_world": false,
+      "note": "文化遺産オンライン（1569年小早川隆景書状）で大友支援による大内輝弘の山口挙兵を確認。"
+    },
+    {
+      "id": "evt-1569-oda-mori",
+      "kind": "event",
+      "judgment_id": "W165-E20",
+      "year": 1569,
+      "month": 2,
+      "label": "信長の元就関係仲介依頼",
+      "entities": [
+        "oda",
+        "mori",
+        "kobayakawa-takakage"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S14"
+      ],
+      "in_world": false,
+      "note": "文化遺産オンライン『小早川家文書』で永禄12年（1569）2月13日織田信長書状を確認。"
+    },
+    {
+      "id": "evt-1570-fubeyama",
+      "kind": "event",
+      "judgment_id": "W165-E21",
+      "year": 1570,
+      "month": null,
+      "label": "布部山合戦",
+      "entities": [
+        "mori",
+        "amago-katsuhisa",
+        "izumo"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S07",
+        "W165-S08"
+      ],
+      "in_world": false,
+      "note": "安来市観光ガイド・戦国尼子フェスティバルで1570年布部山合戦を確認。"
+    },
+    {
+      "id": "evt-1571-bitchu-matsuyama",
+      "kind": "event",
+      "judgment_id": "W165-E22",
+      "year": 1571,
+      "month": null,
+      "label": "三村元親松山城回復",
+      "entities": [
+        "mimura-motochika",
+        "mori",
+        "bitchu-matsuyama"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04"
+      ],
+      "in_world": false,
+      "note": "高梁市公式で元亀2年（1571）三村元親の備中松山城奪回を確認。"
+    },
+    {
+      "id": "S-165-01",
+      "kind": "structure",
+      "judgment_id": "S-165-01",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-V02",
+        "W165-S29"
+      ],
+      "adjudication": "R-1",
+      "note": "【要裁定】1560-05時点の毛利家は隆元が正式当主（head）、父元就が隠居後の後見・実権者（de_facto_guardian）である点は公的資料で確認済。元就をheadにする便法を採らない下書き方針は妥当だが、単一head制の現行エンジンで後見・軍事指揮権をどうモデル表現するかは要裁定。",
+      "branch_taken": "A'"
+    },
+    {
+      "id": "S-165-02",
+      "kind": "structure",
+      "judgment_id": "S-165-02",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S03",
+        "W165-S07",
+        "W165-S08",
+        "W165-V02"
+      ],
+      "adjudication": null,
+      "note": "1560-05時点の尼子当主は晴久（永禄3年旧暦12月24日／新暦1561年1月9日没）、義久は後継候補（heir）とする下書きの時機訂正は完全に正確。死亡日のエンジン強制入力禁止も§11-6に適合。"
+    },
+    {
+      "id": "S-165-03",
+      "kind": "structure",
+      "judgment_id": "S-165-03",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S10",
+        "W165-S15",
+        "W165-S16",
+        "W165-S17",
+        "W165-S29"
+      ],
+      "adjudication": "R-2",
+      "note": "【要裁定】吉川元春・小早川隆景・宍戸隆家を単なるretainerに落とさず別家当主（lord）として自律性を記録する設計は§11-22に整合。ただし§11-22仕様上lordが通常の守将・代将選定から除外されるため、毛利宗家の方面軍連携をエンジン上でどう扱うかは設計裁定が必要。"
+    },
+    {
+      "id": "S-165-04",
+      "kind": "structure",
+      "judgment_id": "S-165-04",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11",
+        "W165-S12",
+        "W165-S13",
+        "W165-S29"
+      ],
+      "adjudication": "R-3",
+      "note": "【要裁定】能島・来島・因島の三島村上氏を別個の海上領主として分離し、関門海峡を通常陸上隣接と同一視しない設計は今治市公式の記述と一致して妥当。ただし海上移動・船数未入力時の海域表現とW-166（河野）・W-167（大友）接続は要裁定。"
+    },
+    {
+      "id": "stats-all-persons",
+      "kind": "stats_policy",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [
+        "W165-S29"
+      ],
+      "note": "全35名・210項目の能力値（統率／武勇／知略／政治／忠誠／野望）は調整値であり史実判定の対象外。evidence_type=model、confidence=nullの宣言は適切"
+    }
+  ],
+  "castles": [
+    {
+      "id": "aki",
+      "kind": "region",
+      "judgment_id": "aki",
+      "name": "安芸",
+      "province": "安芸",
+      "controller_candidate": "mori",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S01",
+        "W165-S17"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "安芸高田市・三原市公式で毛利宗家・吉川・小早川・宍戸の本拠国と確認。単一支配としない注記も妥当。"
+    },
+    {
+      "id": "koriyama-aki",
+      "kind": "castle",
+      "judgment_id": "koriyama-aki",
+      "name": "吉田郡山城",
+      "province": "安芸",
+      "controller_candidate": "mori",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S01",
+        "W165-S02",
+        "W165-V02"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "安芸高田市『郡山城とその歴史』で毛利宗家本拠を確認。"
+    },
+    {
+      "id": "sarukake-aki",
+      "kind": "castle",
+      "judgment_id": "sarukake-aki",
+      "name": "多治比猿掛城",
+      "province": "安芸",
+      "controller_candidate": null,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S01",
+        "W165-S02"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "1560-05時点の城主特定が未照合のため保留。"
+    },
+    {
+      "id": "goryu",
+      "kind": "castle",
+      "judgment_id": "goryu",
+      "name": "五龍城",
+      "province": "安芸",
+      "controller_candidate": "shishido-takaie",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S16",
+        "W165-S17"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "安芸高田市『五龍城跡』で宍戸隆家の居城を確認。"
+    },
+    {
+      "id": "hinoyama-aki",
+      "kind": "castle",
+      "judgment_id": "hinoyama-aki",
+      "name": "日山城",
+      "province": "安芸",
+      "controller_candidate": "kikkawa-motoharu",
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S10",
+        "W165-S27"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "吉川氏の日山城移転年月の一次照合が未完了のため保留。"
+    },
+    {
+      "id": "niitakayama",
+      "kind": "castle",
+      "judgment_id": "niitakayama",
+      "name": "新高山城",
+      "province": "安芸",
+      "controller_candidate": "kobayakawa-takakage",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S15"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "三原市公式で1552年の小早川隆景入城（高山城からの移転）を確認。"
+    },
+    {
+      "id": "takayama-aki",
+      "kind": "castle",
+      "judgment_id": "takayama-aki",
+      "name": "高山城",
+      "province": "安芸",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S15"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "三原市公式で1552年移転前の旧本拠であることは確認。1560時点の占有は未確定で保留妥当。"
+    },
+    {
+      "id": "mihara",
+      "kind": "castle",
+      "judgment_id": "mihara",
+      "name": "三原",
+      "province": "備後",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S15",
+        "W165-V01"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "三原市公式で三原城築城は1567年と確認。1560時点に後世の三原城を置かない設計は妥当。"
+    },
+    {
+      "id": "takehara",
+      "kind": "castle",
+      "judgment_id": "takehara",
+      "name": "竹原",
+      "province": "安芸",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S14",
+        "W165-V01"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "三原市公式で竹原小早川家の拠点であることは確認。1560時点の個別領有権は保留。"
+    },
+    {
+      "id": "itsukushima",
+      "kind": "castle",
+      "judgment_id": "itsukushima",
+      "name": "厳島",
+      "province": "安芸",
+      "controller_candidate": "mori",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S06"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "1555年厳島合戦後の毛利支配圏として確認（寺社権益分離注記妥当）。"
+    },
+    {
+      "id": "bingo",
+      "kind": "region",
+      "judgment_id": "bingo",
+      "name": "備後",
+      "province": "備後",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S03",
+        "W165-S01"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "毛利・尼子・備後国人の多層帰属として国単位固定支配を保留する設計は妥当。"
+    },
+    {
+      "id": "innoshima",
+      "kind": "castle",
+      "judgment_id": "innoshima",
+      "name": "因島",
+      "province": "備後",
+      "controller_candidate": "murakami-innoshima",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "今治市『村上海賊ミュージアム』で因島村上氏の本拠を確認。"
+    },
+    {
+      "id": "noshima",
+      "kind": "castle",
+      "judgment_id": "noshima",
+      "name": "能島",
+      "province": "伊予",
+      "controller_candidate": "murakami-noshima",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "今治市『村上海賊ミュージアム』で能島村上氏の本拠を確認。W-166接続待ち。",
+      "shared_id_note": "W-166 と共有ID（伊予能島）"
+    },
+    {
+      "id": "kurushima",
+      "kind": "castle",
+      "judgment_id": "kurushima",
+      "name": "来島",
+      "province": "伊予",
+      "controller_candidate": "murakami-kurushima",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S11"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "今治市『村上海賊ミュージアム』で来島村上氏の本拠・河野氏重臣を確認。W-166接続待ち。",
+      "shared_id_note": "W-166 と共有ID（伊予来島）"
+    },
+    {
+      "id": "suo",
+      "kind": "region",
+      "judgment_id": "suo",
+      "name": "周防",
+      "province": "周防",
+      "controller_candidate": "mori",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S06"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "山口市・山口県文書館資料で1557年大内義長滅亡後の毛利支配を確認。"
+    },
+    {
+      "id": "yamaguchi-suo",
+      "kind": "castle",
+      "judgment_id": "yamaguchi-suo",
+      "name": "山口",
+      "province": "周防",
+      "controller_candidate": "mori",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S06"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "山口市『史跡大内氏遺跡保存活用計画』で旧大内本拠・毛利支配拠点化を確認。"
+    },
+    {
+      "id": "hofu",
+      "kind": "castle",
+      "judgment_id": "hofu",
+      "name": "防府",
+      "province": "周防",
+      "controller_candidate": null,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S06",
+        "W165-S27"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "1560-05時点の具体的占有・港湾権益はS27未照合のため保留。"
+    },
+    {
+      "id": "nagato",
+      "kind": "region",
+      "judgment_id": "nagato",
+      "name": "長門",
+      "province": "長門",
+      "controller_candidate": "mori",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S06"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "1557年大内氏滅亡後の毛利領国化を山口県文書館資料で確認。"
+    },
+    {
+      "id": "shimonoseki",
+      "kind": "castle",
+      "judgment_id": "shimonoseki",
+      "name": "赤間関・下関",
+      "province": "長門",
+      "controller_candidate": null,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S06",
+        "W165-S13"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "関門海峡の結節点だが1560-05時点の軍事占有・船数未確定のため保留。"
+    },
+    {
+      "id": "moji",
+      "kind": "castle",
+      "judgment_id": "moji",
+      "name": "門司城",
+      "province": "豊前",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S13"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "北九州市『善行寺文書』で1561年の毛利・大友対峙を確認。1560-05時点の城主は保留妥当・W-167接続待ち。",
+      "shared_id_note": "W-167 と共有ID（豊前門司城）"
+    },
+    {
+      "id": "iwami",
+      "kind": "region",
+      "judgment_id": "iwami",
+      "name": "石見",
+      "province": "石見",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S03",
+        "W165-S08"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "戦国尼子フェスティバル等で毛利・尼子・国衆の係争地と確認。全域統一しない方針妥当。"
+    },
+    {
+      "id": "iwami-ginzan",
+      "kind": "castle",
+      "judgment_id": "iwami-ginzan",
+      "name": "石見銀山・大森",
+      "province": "石見",
+      "controller_candidate": "amago",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S08"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "戦国尼子フェスティバルで1556晴久奪取・1562毛利支配化を確認（1560-05時点は尼子方候補）。"
+    },
+    {
+      "id": "yamabuki",
+      "kind": "castle",
+      "judgment_id": "yamabuki",
+      "name": "山吹城",
+      "province": "石見",
+      "controller_candidate": "honjo-tsunemitsu",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S08"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "戦国尼子フェスティバルで1562年本城常光降伏を確認。1560-05時点の城番は保留妥当。"
+    },
+    {
+      "id": "izumo",
+      "kind": "region",
+      "judgment_id": "izumo",
+      "name": "出雲",
+      "province": "出雲",
+      "controller_candidate": "amago",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S03",
+        "W165-S07"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "安来市観光協会で尼子氏の本拠国を確認。"
+    },
+    {
+      "id": "gassan-toda",
+      "kind": "castle",
+      "judgment_id": "gassan-toda",
+      "name": "月山富田城",
+      "province": "出雲",
+      "controller_candidate": "amago-haruhisa",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S03",
+        "W165-S07",
+        "W165-S08"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "安来市観光ガイド・戦国尼子フェスティバルで尼子晴久（1560-05時点）の本城を確認。"
+    },
+    {
+      "id": "miho-seki",
+      "kind": "castle",
+      "judgment_id": "miho-seki",
+      "name": "美保関",
+      "province": "出雲",
+      "controller_candidate": null,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S27",
+        "W165-S07"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "港湾権益の一次史料未照合のため保留。"
+    },
+    {
+      "id": "hoki",
+      "kind": "region",
+      "judgment_id": "hoki",
+      "name": "伯耆",
+      "province": "伯耆",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S18"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "鳥取県PDF年表で1562年以降の毛利進出・尼子/山名/国衆の競合を確認。1560支配は保留妥当。"
+    },
+    {
+      "id": "inaba",
+      "kind": "region",
+      "judgment_id": "inaba",
+      "name": "因幡",
+      "province": "因幡",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S18"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "鳥取県史だよりで1563–64の山名豊数・武田高信対立を確認。1560時点の毛利帰属不可とする設計は妥当。"
+    },
+    {
+      "id": "tottori",
+      "kind": "castle",
+      "judgment_id": "tottori",
+      "name": "鳥取城",
+      "province": "因幡",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S18"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "鳥取県史だよりで1563年の武田高信反乱時の拠点と確認。1560城主は保留妥当。"
+    },
+    {
+      "id": "fuse-tenjin",
+      "kind": "castle",
+      "judgment_id": "fuse-tenjin",
+      "name": "布施天神山城",
+      "province": "因幡",
+      "controller_candidate": "yamana-toyokazu",
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "uncertain",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "W165-S18"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "鳥取県史だよりで1563年の山名豊数本拠・陥落を確認。1560時点の在城は保留妥当。"
+    },
+    {
+      "id": "bitchu",
+      "kind": "region",
+      "judgment_id": "bitchu",
+      "name": "備中",
+      "province": "備中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04",
+        "W165-S21"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "高梁市・総社市公式で三村・庄・石川・尼子の競合地と確認。"
+    },
+    {
+      "id": "tsurukubi",
+      "kind": "castle",
+      "judgment_id": "tsurukubi",
+      "name": "成羽鶴首城",
+      "province": "備中",
+      "controller_candidate": "mimura-iechika",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "高梁市公式『備中松山城略史』で永禄2〜4年期の三村家親本拠（鶴首城）を確認。"
+    },
+    {
+      "id": "bitchu-matsuyama",
+      "kind": "castle",
+      "judgment_id": "bitchu-matsuyama",
+      "name": "備中松山城",
+      "province": "備中",
+      "controller_candidate": "amago",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S04"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "高梁市公式で1561年三村家親攻略以前は城主庄高資・尼子加番吉田左京亮と確認。1560-05の正確開始時点保留は慎重で妥当。"
+    },
+    {
+      "id": "bitchu-takamatsu",
+      "kind": "castle",
+      "judgment_id": "bitchu-takamatsu",
+      "name": "備中高松城",
+      "province": "備中",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S05",
+        "W165-S20"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "岡山市公式で1582年清水宗治籠城・水攻めを確認。1560時点の城郭成立・城主未確定として保留する設計は妥当。"
+    },
+    {
+      "id": "kozan",
+      "kind": "castle",
+      "judgment_id": "kozan",
+      "name": "幸山城",
+      "province": "備中",
+      "controller_candidate": "ishikawa-bitchu",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S21"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "総社市公式PDFで備中守護代石川氏の居城・1575備中兵乱での滅亡を確認。"
+    },
+    {
+      "id": "kasaoka",
+      "kind": "castle",
+      "judgment_id": "kasaoka",
+      "name": "笠岡",
+      "province": "備中",
+      "controller_candidate": null,
+      "verdict": "held",
+      "source_strength": "low",
+      "content_confidence": "uncertain",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S11",
+        "W165-S27"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "瀬戸内海上交通要衝だが1560時点の権益主体未照合のため保留。"
+    },
+    {
+      "id": "kozuki",
+      "kind": "castle",
+      "judgment_id": "kozuki",
+      "name": "上月城",
+      "province": "播磨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S07",
+        "W165-S22",
+        "W165-S28"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "W-164既存ID再利用（播磨上月城）。1578年尼子再興軍終末点として安来市観光ガイド等と整合。",
+      "shared_id_note": "W-164 既存IDを再利用（播磨上月城）"
+    }
+  ],
+  "observations": [
+    {
+      "id": "evt-1575-bitchu-war",
+      "kind": "observation",
+      "judgment_id": "W165-E23",
+      "year": 1575,
+      "month": null,
+      "label": "備中兵乱・三村と毛利の対立",
+      "entities": [
+        "mimura-motochika",
+        "mori",
+        "ishikawa-hisasuke",
+        "kozan"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S21",
+        "W165-S04"
+      ],
+      "in_world": false,
+      "note": "総社市公式・高梁市公式で1575年備中兵乱を確認。",
+      "out_of_period": true,
+      "period_end": "1573-12"
+    },
+    {
+      "id": "evt-1578-kozuki",
+      "kind": "observation",
+      "judgment_id": "W165-E24",
+      "year": 1578,
+      "month": null,
+      "label": "上月城落城・勝久再興軍終末",
+      "entities": [
+        "amago-katsuhisa",
+        "yamanaka-yukimori",
+        "mori",
+        "kozuki"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S07",
+        "W165-S22",
+        "W165-S28"
+      ],
+      "in_world": false,
+      "note": "安来市観光ガイドで1578年上月城落城・勝久自害・幸盛暗殺を確認。W-164と共有妥当。",
+      "out_of_period": true,
+      "period_end": "1573-12"
+    },
+    {
+      "id": "evt-1582-bitchu-takamatsu",
+      "kind": "observation",
+      "judgment_id": "W165-E25",
+      "year": 1582,
+      "month": 6,
+      "label": "備中高松城の講和・宗治自決",
+      "entities": [
+        "shimizu-muneharu",
+        "mori",
+        "oda",
+        "bitchu-takamatsu"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted",
+      "source_strength": "high",
+      "content_confidence": "probable",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W165-S05",
+        "W165-S20"
+      ],
+      "in_world": false,
+      "note": "岡山市『清水宗治公自刃の地』で天正10年（1582）水攻め・宗治自刃を確認（excluded妥当）。",
+      "out_of_period": true,
+      "period_end": "1573-12",
+      "prerequisites": [
+        "Issue #32（指揮の委任と方面軍・当主の所在）",
+        "全国版の実行期間延長（現行 1573-12 -> 1582年以降）",
+        "包囲・水攻め・講和の機構（死亡・勝敗の強制なし）"
+      ]
+    }
+  ]
+}

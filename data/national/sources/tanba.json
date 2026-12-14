@@ -119,7 +119,7 @@
       "access": "viewed",
       "evidence_type": "official_secondary",
       "checked_on": "2026-12-10",
-      "note": "丹波国衆・八上退去時期・1565宗勝敗死・1575以後の織田軍。朱印状の原文全照合は未実施"
+      "note": "W-174追加出典4/4。W-164のS12（ADEAC『邑久郡史』目次）とは別資料。2026-12-15に本文を再確認。宇喜多直家の項目（1529生・1581没・浦上宗景への出仕・1573岡山築城・1577宗景撃破。生年は伝承との断りなし）と、浦上政宗の項目（室津城へ移る・永禄7年（1564）没）がある。1563年の宗景との和平は政宗の項目に記載がなく、W164-S10が支える"
     },
     {
       "id": "W164-S02",
@@ -272,7 +272,7 @@
       "access": "viewed",
       "evidence_type": "official_secondary",
       "checked_on": "2026-12-14",
-      "note": "2026-12-14に本文を開いて確認。永禄7年（1564年）12歳で沢城受洗、天正元年（1573年）21歳頃に高槻城主を確認。生年1552は受洗年齢からの逆算であり直接表記ではない"
+      "note": "2026-12-15に本文を再確認。永禄7年（1564年）12歳で沢城受洗、天正元年（1573年）21歳頃に高槻城主。ゆかりの地の項に「1552年、摂津の国高山（豊能町）で生まれる。」と生年の直接表記がある"
     },
     {
       "id": "W164-S19",
@@ -1289,7 +1289,7 @@
         "W164-S10",
         "W174-NIIMI"
       ],
-      "note": "岡山県『宇喜多直家と城』・新見デジタル博物館で宗景の兄・室津城等の拠点・1564年没を確認（1560時点の勢力範囲は要調整）。",
+      "note": "室津城への移転と1564年没は新見市DB（W174-NIIMI）、宗景の兄であることと1563年の和平は岡山県『宇喜多直家と城』（W164-S10）による（新見市DBも兄弟と記す）。1560時点の勢力範囲は要調整",
       "affiliation_candidate": "uragami-masamune",
       "role_candidate": "head",
       "life_history": {
@@ -2925,7 +2925,7 @@
         "W164-S18",
         "W164-WIKI-07"
       ],
-      "note": "1564年12歳受洗からの逆算で直接表記でない。1553説と alternatives に併記し世界には入れない",
+      "note": "最終チェックの判定（格下げ）を写す。格下げ理由のうち「直接表記なし」の部分はW164-S18の本文（1552年生まれと直接記載）と合わないため、再判定が必要。実装側では格上げしない。1553説と alternatives に併記し世界には入れない",
       "placement": {
         "in_world": false,
         "depends_on": [
@@ -2954,7 +2954,7 @@
         "W164-S11",
         "W174-NIIMI"
       ],
-      "note": "後世軍記由来の伝承。岡山市の解説も伝承と明記【台帳整合】参照出典が未閲覧（cited_only）のため evidence_type を unverified へ引き下げ",
+      "note": "後世軍記由来の伝承のため保留（最終チェックの表記は compiled・tradition）。compiled に当たる閲覧済み出典が台帳に無いため evidence_type は unverified とする（参照する W164-S11・W174-NIIMI はいずれも閲覧済みの official_secondary）。岡山市の解説（W164-S11）は伝承と明記する一方、新見市DB（W174-NIIMI）は断りなく1529年生と記載する",
       "placement": {
         "in_world": false,
         "depends_on": [
@@ -4146,7 +4146,7 @@
       "source_ids": [
         "W164-S10"
       ],
-      "note": "[trace_event: 1566 三村家親死去・宇喜多の台頭] 1566年三村家親の暗殺・宇喜多台頭は岡山県『宇喜多直家と城』で確認。",
+      "note": "[trace_event] 正本は mori.json の evt-1566-mimura-death（三村家親の死去の部分のみ対応し、宇喜多の台頭は含めない）。岡山県『宇喜多直家と城』の本文で興禅寺で三村家親を討ったことを確認（年の記載はなく、年は mori.json の高梁市公式 W165-S04 による）。",
       "scored_in_fitting": false,
       "engine_input": false,
       "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
@@ -4157,7 +4157,7 @@
         ],
         "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
       },
-      "canonical_id_note": "毛利側（W-165 / Issue #90）と重複する出来事。tanba.json の ID を正本とし、#90 統合時は本 ID を参照する"
+      "canonical_id_note": "正本は data/national/sources/mori.json の evt-1566-mimura-death。本記録は139件の判定記録として残し、別の出来事として数えない（#78）"
     },
     {
       "id": "W164-E12",
@@ -4173,7 +4173,7 @@
       "source_ids": [
         "W164-S10"
       ],
-      "note": "[trace_event: 1567 明禅寺合戦候補] 1567年明禅寺合戦は岡山県『宇喜多直家と城』で確認（W-165連携）。",
+      "note": "[trace_event] 正本は mori.json の evt-1567-myozenji（明禅寺合戦）。岡山県『宇喜多直家と城』の本文で明禅寺合戦で三村元親の備中勢を破ったことを確認（年の記載はなく、年は mori.json の高梁市公式 W165-S04 による）。",
       "scored_in_fitting": false,
       "engine_input": false,
       "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
@@ -4184,7 +4184,7 @@
         ],
         "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
       },
-      "canonical_id_note": "毛利側（W-165 / Issue #90）と重複する出来事。tanba.json の ID を正本とし、#90 統合時は本 ID を参照する"
+      "canonical_id_note": "正本は data/national/sources/mori.json の evt-1567-myozenji。本記録は139件の判定記録として残し、別の出来事として数えない（#78）"
     },
     {
       "id": "W164-E13",

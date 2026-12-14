@@ -1,5 +1,7 @@
 /** 全国版の第1単位（Issue #46、DESIGN.md §11-19）のデータ整合と、4軸ゲート・予定・西進の確認。 */
 import { describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import baseReference from '@data/integration/okehazama_reference.json';
 import baseWorld from '@data/integration/okehazama_world.json';
 import baseTargets from '@data/integration/trace_targets.json';
@@ -9,6 +11,7 @@ import referenceData from '@data/national/reference.json';
 import imagawa from '@data/national/sources/imagawa.json';
 import kinai from '@data/national/sources/kinai.json';
 import ise from '@data/national/sources/ise.json';
+import mori from '@data/national/sources/mori.json';
 import omi from '@data/national/sources/omi.json';
 import abdication from '@data/national/sources/abdication.json';
 import hojo from '@data/national/sources/hojo.json';
@@ -23,7 +26,9 @@ import { compareTraceRuns, type GateRunRow } from '../../scripts/compare-trace-r
 import targetData from '@data/national/trace_targets.json';
 import worldData from '@data/national/world_1560.json';
 import patternBase from '@data/patterns/s0_patterns.json';
-import { validateInvariants, type State } from '../engine/incident/index';
+import { IncidentEngine, monthIndex, validateInvariants, type State } from '../engine/incident/index';
+import { evaluateHeirs } from '../engine/incident/lineage';
+import { freeCommanders } from '../engine/incident/state';
 import { buildRegistry, mergePatternData } from '../engine/naming/index';
 import { mergeEvalCases } from '../engine/integration/gates';
 import { } from '../engine/integration/referenceFacts';
@@ -31,9 +36,9 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, tanba] as any[];
+const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, tanba, mori] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const NEW_FACTIONS = ['takeda', 'uesugi', 'hojo'];
@@ -825,5 +830,290 @@ describe('丹波・播磨・備前の統合（Issue #89、V1・V2・V4）', () =
     const res40 = compareTraceRuns(baseRows, amp40Mut, { seeds: [0, 1] });
     expect(res40.regressions).toEqual([]);
     expect(res40.trace_diffs).toHaveLength(1);
+  });
+});
+
+describe('中国・毛利および尼子の統合（Issue #90）', () => {
+  const CHUGOKU_FACTIONS = ['mori', 'amago'] as const;
+  const CHUGOKU_HOUSES = ['mori-house', 'amago-house', 'kikkawa-house', 'kobayakawa-house', 'shishido-house'] as const;
+  const MORI_DATA = mori as any;
+  const allJudged = [...MORI_DATA.records, ...MORI_DATA.castles, ...MORI_DATA.observations]
+    .filter((r: any) => typeof r.judgment_id === 'string');
+
+  /** V2/V5 用の照合器。配置一覧（placements）に対して world と abdication の整合を検査する。 */
+  function verifyMoriPlacements(
+    w: any,
+    abd: any,
+    placements: any[],
+    sources: any[],
+  ): string[] {
+    const errors: string[] = [];
+    const byTarget = new Map<string, any>(placements.map((p) => [p.target, p]));
+    const sourceMap = new Map<string, any>(sources.map((s) => [s.id, s]));
+
+    // 1. 人物集合の完全一致
+    const allowedPersons = placements
+      .filter((p) => /^persons\.[^.]+$/.test(p.target) && p.allowed)
+      .map((p) => p.target.slice('persons.'.length))
+      .sort();
+    const actualPersons = Object.keys(w.persons)
+      .filter((id) => CHUGOKU_FACTIONS.includes(w.persons[id].faction))
+      .sort();
+    if (JSON.stringify(actualPersons) !== JSON.stringify(allowedPersons)) {
+      errors.push(`persons mismatch: actual=${actualPersons.join(',')} expected=${allowedPersons.join(',')}`);
+    }
+    // 未配置（allowed: false）の人物が他勢力にも入っていないこと
+    for (const p of placements.filter((x) => /^persons\.[^.]+$/.test(x.target) && !x.allowed)) {
+      const pid = p.target.slice('persons.'.length);
+      if (w.persons[pid]) errors.push(`disallowed person present: ${pid}`);
+    }
+
+    // 2. 人物属性（role と birth_month）
+    for (const pid of actualPersons) {
+      const person = w.persons[pid];
+      const pEntry = byTarget.get(`persons.${pid}`);
+      if (!pEntry || !pEntry.allowed) {
+        errors.push(`person not allowed: ${pid}`);
+        continue;
+      }
+      if (person.role !== pEntry.value.role) {
+        errors.push(`role mismatch for ${pid}: ${person.role} != ${pEntry.value.role}`);
+      }
+      const bEntry = byTarget.get(`persons.${pid}.birth_month`);
+      const hasBirth = person.birth_month !== undefined && person.birth_month !== null;
+      if (hasBirth) {
+        if (!bEntry || !bEntry.allowed) {
+          errors.push(`birth_month not allowed for ${pid}`);
+        } else {
+          if (person.birth_month !== bEntry.value) {
+            errors.push(`birth_month value mismatch for ${pid}: ${person.birth_month} != ${bEntry.value}`);
+          }
+          const verifiedNonWiki = (bEntry.source_ids as string[])
+            .map((sid) => sourceMap.get(sid))
+            .filter((s) => s && s.access === 'viewed' && typeof s.url === 'string' && !s.url.includes('wikipedia.org'));
+          if (verifiedNonWiki.length === 0) {
+            errors.push(`birth_month lacks viewed non-Wikipedia source for ${pid}`);
+          }
+        }
+      } else if (bEntry?.allowed) {
+        errors.push(`expected birth_month missing for ${pid}`);
+      }
+    }
+
+    // 3. 勢力（head / heirs / de_facto_leader）
+    for (const fid of CHUGOKU_FACTIONS) {
+      const f = w.factions[fid];
+      const headP = byTarget.get(`factions.${fid}.head`);
+      if (headP?.allowed && f.head !== headP.value) errors.push(`${fid}.head mismatch`);
+      const heirsP = byTarget.get(`factions.${fid}.heirs`);
+      if (heirsP?.allowed && JSON.stringify(f.heirs) !== JSON.stringify(heirsP.value)) errors.push(`${fid}.heirs mismatch`);
+      const dfP = byTarget.get(`factions.${fid}.de_facto_leader`);
+      const hasDf = f.de_facto_leader !== undefined && f.de_facto_leader !== null;
+      if (hasDf && (!dfP || !dfP.allowed || f.de_facto_leader !== dfP.value)) {
+        errors.push(`${fid}.de_facto_leader not allowed or mismatch`);
+      }
+      if (!hasDf && dfP?.allowed) errors.push(`${fid}.de_facto_leader missing`);
+    }
+
+    // 4. 先例（prior_split_authority と abdication.json の一致）
+    for (const hid of ['mori-house', 'amago-house'] as const) {
+      const pEntry = byTarget.get(`lineage.houses.${hid}.prior_split_authority`);
+      const hasPrior = Boolean(w.lineage.houses[hid]?.prior_split_authority);
+      const abdRecorded = abd.houses[hid]?.verdict === 'recorded';
+      if (pEntry?.allowed) {
+        if (!hasPrior) errors.push(`missing prior_split_authority on ${hid}`);
+        if (!abdRecorded) errors.push(`abdication verdict not recorded for ${hid}`);
+      } else {
+        if (hasPrior) errors.push(`disallowed prior_split_authority on ${hid}`);
+        if (abdRecorded) errors.push(`abdication verdict unexpectedly recorded for ${hid}`);
+      }
+    }
+
+    // 5. 外交関係（R-4 が未裁定なら空、許可があれば一致）
+    const relP = byTarget.get('relations.amago~mori');
+    const chugokuRels = w.relations.filter((r: any) =>
+      r.between.some((fid: string) => CHUGOKU_FACTIONS.includes(fid as any)));
+    if (!relP?.allowed && chugokuRels.length > 0) {
+      errors.push(`disallowed relations present: ${JSON.stringify(chugokuRels)}`);
+    }
+
+    return errors;
+  }
+
+  it('V1/V3: 148件の判定が欠落・重複なくサイドカーにあり、注記・確度・能力値・共有イベント（#78）が整合する', () => {
+    expect(MORI_DATA.meta.counts).toEqual({
+      total: 148, adopted: 83, adopted_with_note: 33, downgraded: 4, held: 28, adjudications: 5, stats_policy: 1,
+    });
+    expect(MORI_DATA.meta.adjudications).toHaveLength(5);
+    expect(MORI_DATA.meta.diff_vs_w175.w175_total).toBe(139);
+    expect(MORI_DATA.meta.diff_vs_w175.added_items).toHaveLength(9);
+    expect(MORI_DATA.meta.diff_vs_w175.core_verdict_changes).toEqual([]);
+
+    // 148件の重複なし・内訳一致
+    expect(allJudged).toHaveLength(148);
+    expect(new Set(allJudged.map((r: any) => r.judgment_id)).size).toBe(148);
+    const counts = allJudged.reduce<Record<string, number>>((acc, r) => {
+      acc[r.verdict] = (acc[r.verdict] ?? 0) + 1;
+      return acc;
+    }, {});
+    expect(counts).toEqual({ adopted: 83, adopted_with_note: 33, downgraded: 4, held: 28 });
+
+    // 注記つき採用33件すべてに note、格下げ・保留は確度 null/tradition
+    for (const r of allJudged) {
+      if (r.verdict === 'adopted_with_note') expect(String(r.note ?? '').trim().length, r.judgment_id).toBeGreaterThan(0);
+      if (r.verdict === 'downgraded' || r.verdict === 'held') {
+        expect([null, 'tradition'], r.judgment_id).toContain(r.confidence);
+      }
+    }
+    // observations の出典参照もすべて mori.sources に存在し、閲覧済み種別と整合する
+    const sourceMap = new Map<string, any>(MORI_DATA.sources.map((s: any) => [s.id, s]));
+    for (const obs of MORI_DATA.observations) {
+      expect(obs.out_of_period).toBe(true);
+      for (const sid of obs.source_ids) expect(sourceMap.has(sid), `${obs.id}:${sid}`).toBe(true);
+      if (obs.evidence_type === 'official_secondary' || obs.evidence_type === 'compiled') {
+        expect(obs.source_ids.some((sid: string) => {
+          const s = sourceMap.get(sid);
+          return s.access === 'viewed' && s.evidence_type === obs.evidence_type;
+        }), obs.id).toBe(true);
+      }
+    }
+    // 1582年高松は期間外の観測として前提を明記し、trace_targets には入れない
+    const takamatsu = MORI_DATA.observations.find((o: any) => o.id === 'evt-1582-bitchu-takamatsu');
+    expect(takamatsu.prerequisites.length).toBeGreaterThanOrEqual(3);
+    expect(targetData.targets.some((t: any) => t.event_id === 'evt-1582-bitchu-takamatsu')).toBe(false);
+
+    // 能力値35件はすべて model / confidence: null
+    const statsRecs = MORI_DATA.records.filter((r: any) => r.kind === 'stats');
+    expect(statsRecs).toHaveLength(35);
+    for (const sr of statsRecs) {
+      expect(sr).toMatchObject({ verdict: 'not_applicable', basis: 'model', evidence_type: 'model', confidence: null });
+    }
+
+    // V3(b): data/national/sources/ 全体で共有イベント3件の正本が各1件で、相手側の判定ID・出典を追える
+    const sourcesDir = resolve(__dirname, '../../../data/national/sources');
+    const sharedIds = [
+      { id: 'evt-1561-moji', alias: 'W167-E16', partnerSources: ['W167-S42'] },
+      { id: 'evt-1566-mimura-death', alias: 'W164-E11', partnerSources: ['W164-S10', 'W164-S20', 'W164-P04'] },
+      { id: 'evt-1567-myozenji', alias: 'W164-E12', partnerSources: ['W164-S10', 'W164-P04'] },
+    ];
+    const allSidecarFiles = readdirSync(sourcesDir).filter((f) => f.endsWith('.json'));
+    const allEventEntries: { file: string; entry: any }[] = [];
+    for (const file of allSidecarFiles) {
+      const doc = JSON.parse(readFileSync(resolve(sourcesDir, file), 'utf-8'));
+      for (const bucket of ['records', 'observations']) {
+        for (const entry of (doc[bucket] ?? [])) {
+          if (entry && typeof entry.id === 'string' && sharedIds.some((s) => s.id === entry.id)) {
+            allEventEntries.push({ file, entry });
+          }
+        }
+      }
+    }
+    for (const spec of sharedIds) {
+      const matches = allEventEntries.filter((x) => x.entry.id === spec.id);
+      expect(matches, spec.id).toHaveLength(1);
+      expect(matches[0].file, spec.id).toBe('mori.json');
+      expect(matches[0].entry.canonical).toBe(true);
+      expect(matches[0].entry.aliases).toContain(spec.alias);
+      for (const ps of spec.partnerSources) {
+        expect(matches[0].entry.source_ids, `${spec.id}:${ps}`).toContain(ps);
+        // W164-S10 は丹波統合（Issue #89）で本文を確認した
+        expect(sourceMap.get(ps), ps).toMatchObject(ps === 'W164-S10'
+          ? { access: 'viewed', evidence_type: 'official_secondary' }
+          : { access: 'cited_only', evidence_type: 'unverified' });
+      }
+    }
+  });
+
+  it('V2/V5: 配置一覧と世界・先例台帳・生年規則が完全一致し、反例がすべて失敗する', () => {
+    expect(verifyMoriPlacements(world, abdication, MORI_DATA.placements, MORI_DATA.sources)).toEqual([]);
+
+    // 反例1: 非Wikipedia出典はあるが生年が配置不可の人物（吉川元春）に生年を入れると失敗する（V5 / V2）
+    const badBirthWorld = structuredClone(world);
+    badBirthWorld.persons['kikkawa-motoharu'].birth_month = 1530 * 12 + 1;
+    expect(verifyMoriPlacements(badBirthWorld, abdication, MORI_DATA.placements, MORI_DATA.sources))
+      .toContainEqual(expect.stringContaining('birth_month not allowed for kikkawa-motoharu'));
+
+    // 反例1b: 生年だけ裁定対象にした場合、人物自体は残り生年だけを入れると失敗する
+    const adjBirthPlacements = structuredClone(MORI_DATA.placements).map((p: any) =>
+      p.target === 'persons.kobayakawa-takakage.birth_month'
+        ? { ...p, allowed: false, value: null, adjudication: 'SIM-BIRTH' } : p);
+    expect(verifyMoriPlacements(world, abdication, adjBirthPlacements, MORI_DATA.sources))
+      .toContainEqual(expect.stringContaining('birth_month not allowed for kobayakawa-takakage'));
+    const noTakakageBirthWorld = structuredClone(world);
+    delete noTakakageBirthWorld.persons['kobayakawa-takakage'].birth_month;
+    expect(verifyMoriPlacements(noTakakageBirthWorld, abdication, adjBirthPlacements, MORI_DATA.sources)).toEqual([]);
+
+    // 反例2: 分岐A'で未裁定の de_facto_leader を world に入れると失敗する
+    const badDeFactoWorld = structuredClone(world);
+    badDeFactoWorld.factions.mori.de_facto_leader = 'mori-motonari';
+    expect(verifyMoriPlacements(badDeFactoWorld, abdication, MORI_DATA.placements, MORI_DATA.sources))
+      .toContainEqual(expect.stringContaining('mori.de_facto_leader not allowed'));
+
+    // 反例3: 分岐B（実権の事実自体が未裁定で prior_split_authority が allowed: false）なら先例を入れると失敗する
+    const branchBPlacements = structuredClone(MORI_DATA.placements).map((p: any) =>
+      p.target === 'lineage.houses.mori-house.prior_split_authority'
+        ? { ...p, allowed: false, value: null, adjudication: 'SIM-B' } : p);
+    expect(verifyMoriPlacements(world, abdication, branchBPlacements, MORI_DATA.sources))
+      .toContainEqual(expect.stringContaining('disallowed prior_split_authority on mori-house'));
+
+    // 反例4: 裁定対象 R-4 の尼子↔毛利関係を world.relations に入れると失敗する
+    const badRelWorld = structuredClone(world);
+    badRelWorld.relations.push({ between: ['amago', 'mori'], kind: 'hostile' });
+    expect(verifyMoriPlacements(badRelWorld, abdication, MORI_DATA.placements, MORI_DATA.sources))
+      .toContainEqual(expect.stringContaining('disallowed relations present'));
+  });
+
+  it('V4: 重点の構造（隆元・元就・晴久・義久・系譜・没年除外）と輝元の幼少・指揮官除外（生年あり/なし両方）', () => {
+    expect(world.factions.mori).toMatchObject({
+      head: 'mori-takamoto', heirs: ['mori-terumoto'], heir_status: 'partial', house: 'mori-house',
+      stub: { replace_with: 'mori', schedule: [] },
+    });
+    expect(world.factions.mori.de_facto_leader).toBeUndefined();
+    expect(world.persons['mori-motonari'].role).toBe('retainer');
+    expect(world.factions.amago).toMatchObject({
+      head: 'amago-haruhisa', heirs: ['amago-yoshihisa'], heir_status: 'partial', house: 'amago-house',
+      stub: { replace_with: 'amago', schedule: [] },
+    });
+    for (const hid of CHUGOKU_HOUSES) expect(world.lineage.houses, hid).toHaveProperty(hid);
+    expect(world.lineage.houses['mori-house'].prior_split_authority).toBeDefined();
+    expect(world.lineage.houses['amago-house'].prior_split_authority).toBeUndefined();
+    expect(world.lineage.memberships).toEqual(expect.arrayContaining([
+      { person: 'kikkawa-motoharu', house: 'mori-house', kind: 'birth', from: null, to: null },
+      { person: 'kikkawa-motoharu', house: 'kikkawa-house', kind: 'adoption', from: null, to: null },
+      { person: 'kobayakawa-takakage', house: 'mori-house', kind: 'birth', from: null, to: null },
+      { person: 'kobayakawa-takakage', house: 'kobayakawa-house', kind: 'adoption', from: null, to: null },
+      { person: 'shishido-takaie', house: 'shishido-house', kind: 'birth', from: null, to: null },
+    ]));
+    expect(world.lineage.parentage).toMatchObject({
+      'mori-takamoto': { father: 'mori-motonari', mother: null },
+      'kikkawa-motoharu': { father: 'mori-motonari', mother: null },
+      'kobayakawa-takakage': { father: 'mori-motonari', mother: null },
+      'mori-terumoto': { father: 'mori-takamoto', mother: null },
+      'amago-yoshihisa': { father: 'amago-haruhisa', mother: null },
+    });
+
+    // 生年あり（実データ）: エンジン初期化後に輝元は適格後継候補で minor=true、freeCommanders に入らない
+    const startMonth = monthIndex(world.period.start[0], world.period.start[1]);
+    const engineWithBirth = new IncidentEngine(structuredClone(world) as State, { worldSeed: 0, amplitude: 0 });
+    expect(engineWithBirth.state.persons['mori-terumoto'].minor).toBe(true);
+    expect(evaluateHeirs(engineWithBirth.state, 'mori', startMonth)[0]).toBe('mori-terumoto');
+    expect(freeCommanders(engineWithBirth.state, 'mori')).not.toContain('mori-terumoto');
+    expect(evaluateHeirs(engineWithBirth.state, 'amago', startMonth)[0]).toBe('amago-yoshihisa');
+
+    // 生年なし + minor: true の場合でも、後継候補で minor=true かつ freeCommanders に入らない
+    const noBirthMinorWorld = structuredClone(world);
+    delete noBirthMinorWorld.persons['mori-terumoto'].birth_month;
+    noBirthMinorWorld.persons['mori-terumoto'].minor = true;
+    const engineMinorFlag = new IncidentEngine(noBirthMinorWorld as State, { worldSeed: 0, amplitude: 0 });
+    expect(engineMinorFlag.state.persons['mori-terumoto'].minor).toBe(true);
+    expect(evaluateHeirs(engineMinorFlag.state, 'mori', startMonth)[0]).toBe('mori-terumoto');
+    expect(freeCommanders(engineMinorFlag.state, 'mori')).not.toContain('mori-terumoto');
+
+    // 反例: 生年も minor も無いと freeCommanders に入ってしまうこと（§3.3 の根拠確認）
+    const neitherWorld = structuredClone(world);
+    delete neitherWorld.persons['mori-terumoto'].birth_month;
+    delete neitherWorld.persons['mori-terumoto'].minor;
+    const engineNeither = new IncidentEngine(neitherWorld as State, { worldSeed: 0, amplitude: 0 });
+    expect(freeCommanders(engineNeither.state, 'mori')).toContain('mori-terumoto');
   });
 });

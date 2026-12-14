@@ -123,12 +123,10 @@ def build():
     points = adj["representative_points"]
     excluded = json.load(open(EXCLUDED, encoding="utf-8")) if os.path.exists(EXCLUDED) else []
     world = json.load(open(os.path.join(DATA, "world_1560.json"), encoding="utf-8"))
-    # 取り込み済みの世界から出発しても同じ結果になるよう、この取り込みが足したものを先に外す
+    # 取り込み済みの世界から出発しても同じ結果になるよう、この取り込みが足した地域を外す
+    # 仮勢力（mori・amago）は本統合後に当主・後継・家を持つため、既に world にあれば保持する（Issue #90）
     for rid in NEW.values():
         world["regions"].pop(rid, None)
-    for fid in FACTIONS:
-        world["factions"].pop(fid, None)
-    world["meta"].pop("stubs_127_note", None)
     for r in world["regions"].values():
         r["neighbors"] = [n for n in r["neighbors"] if n not in NEW.values()]
 
@@ -258,10 +256,11 @@ def build():
             if n not in world["regions"][rid]["neighbors"]:
                 world["regions"][rid]["neighbors"].append(n)
     for fid, f in FACTIONS.items():
-        world["factions"][fid] = {
-            "exists": True, "status": "active", "head": None, "heir_status": "unknown", "heirs": [],
-            **TEMPLATE["faction"], "name": f["name"], "stub": {"replace_with": fid, "schedule": []},
-        }
+        if fid not in world["factions"]:
+            world["factions"][fid] = {
+                "exists": True, "status": "active", "head": None, "heir_status": "unknown", "heirs": [],
+                **TEMPLATE["faction"], "name": f["name"], "stub": {"replace_with": fid, "schedule": []},
+            }
     world["meta"]["stubs_127_note"] = (
         f"全国シートと残り全圏の仮置き（Issue #127）: 令制国1つ＝地域1つで {len(order)} 地域（支配者あり {len(CONTROLLERS)}、"
         f"無支配 {len(order) - len(CONTROLLERS)}）と仮勢力 {len(FACTIONS)}（{'・'.join(FACTIONS)}）を足した。"
