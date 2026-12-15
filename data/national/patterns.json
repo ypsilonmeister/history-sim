@@ -17,7 +17,9 @@
       "hino-nakano": "omi_south",
       "takahama-wakasa": "wakasa",
       "akutagawa": "settsu_akutagawa",
-      "shigisan": "yamato_shigisan"
+      "shigisan": "yamato_shigisan",
+      "nanao": "noto_nanao",
+      "matsukura": "etchu_matsukura"
     }
   },
   "patterns": [
