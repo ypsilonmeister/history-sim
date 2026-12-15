@@ -288,6 +288,9 @@ export function validateInvariants(state: State): void {
     if (r.provisional !== undefined && r.provisional !== true) {
       throw new IncidentValueError(`regions.${rid}.provisional must be true when set`);
     }
+    if (r.appraised_kokudaka !== undefined && (!Number.isSafeInteger(r.appraised_kokudaka) || r.appraised_kokudaka <= 0)) {
+      throw new IncidentValueError(`regions.${rid}.appraised_kokudaka must be a positive safe integer`);
+    }
     for (const [nid, raw] of Object.entries(r.crossings ?? {})) {
       const fwd = normalizeCrossingValue(raw, `regions.${rid}.crossings.${nid}`);
       if (!req(r, 'neighbors').includes(nid)) throw new IncidentValueError(`regions.${rid}.crossings.${nid} is not a neighbor`);

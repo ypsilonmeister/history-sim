@@ -10,6 +10,7 @@ import * as repertoire from './repertoire.ts';
 import { IncidentValueError, req } from './pycompat.ts';
 import { PurposeRNG, RULE_VERSION } from './rng.ts';
 import { validateInvariants } from './state.ts';
+import { refAppraisedKokudaka } from './targetValue.ts';
 import type {
   ConfigValues, DecisionLogEntry, Incident, Intervention, Snapshot, State, When,
 } from './types.ts';
@@ -169,6 +170,10 @@ export class IncidentConfig {
       ROUTE_TROOP_CAP: { highway: null, mountain_road: 600, trail: 250, no_route: 0, unknown: null },
       ROUTE_SUPPLY_PERCENT: { highway: 100, mountain_road: 140, trail: 200, unknown: 115 },
       ROUTE_HOLD_PERCENT: { highway: 100, mountain_road: 100, trail: 100, unknown: 100 },
+      TARGET_RESOURCE_WEIGHT: 0,
+      TARGET_POSITION_WEIGHT: 0,
+      TARGET_COST_WEIGHT: 0,
+      TARGET_VALUE_IN_THRESHOLD: 1,
     };
     for (const key of Object.keys(overrides)) {
       if (!Object.hasOwn(values, key)) throw new IncidentValueError(`unknown config key: ${key}`);
@@ -222,6 +227,15 @@ export class IncidentConfig {
       throw new IncidentValueError('ROUTE_PASSAGE_ENABLED must be 0 or 1');
     }
     validateRouteTables(this);
+    for (const key of ['TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT'] as const) {
+      const v = this[key];
+      if (!Number.isSafeInteger(v) || v < 0) {
+        throw new IncidentValueError(`${key} must be a non-negative safe integer`);
+      }
+    }
+    if (this.TARGET_VALUE_IN_THRESHOLD !== 0 && this.TARGET_VALUE_IN_THRESHOLD !== 1) {
+      throw new IncidentValueError('TARGET_VALUE_IN_THRESHOLD must be 0 or 1');
+    }
   }
 }
 
@@ -328,7 +342,7 @@ export class IncidentEngine {
     this.worldSeed = worldSeed;
     this.amplitude = amplitude;
     this.interventions = structuredClone(interventions ?? []);
-    this.ctx = new processes.Context(this.state, this.config, rng, amplitude, []);
+    this.ctx = new processes.Context(this.state, this.config, rng, amplitude, [], 1, refAppraisedKokudaka(this.state.regions));
   }
 
   get chronicle(): Incident[] {
@@ -358,7 +372,7 @@ export class IncidentEngine {
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
     const [intents, trace] = processes.evaluateDecisions(
       structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore,
-      ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe);
+      ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe, ctx.appraisedRef);
     ctx.rng.counters = scratch.counters;
     this.decisionLog.push({ month_index: idx, factions: trace });
 

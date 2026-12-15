@@ -112,6 +112,8 @@ export interface Region {
   resource_bases?: string[];
   /** 本統合まで仮置き（#127・§11-48）。史実で無主だったという主張ではない。 */
   provisional?: true;
+  /** 侵攻評価の相対的な豊かさの参照値（慶長3年国別石高など、正の整数。生産・徴募には使わない。§11-48）。 */
+  appraised_kokudaka?: number;
   controller: string | null;
   occupier: string | null;
   occupying_campaign_id: string | null;
@@ -392,6 +394,8 @@ export interface DecisionEntry {
   authority_undetermined?: boolean;
   /** 層A 有効時、選ばれた出兵の辺の格が欠測（unknown）なら true（§11-48）。 */
   route_unknown?: true;
+  /** 層B の資源重みが正のとき、選ばれた目標に appraised_kokudaka が無ければ true（§11-48）。 */
+  resource_unknown?: true;
   rng_traces?: RngTrace[];
 }
 
@@ -545,6 +549,12 @@ export interface ConfigValues {
   ROUTE_TROOP_CAP: Record<ResolvedRouteGrade, number | null>;
   ROUTE_SUPPLY_PERCENT: Record<Exclude<ResolvedRouteGrade, 'no_route'>, number>;
   ROUTE_HOLD_PERCENT: Record<Exclude<ResolvedRouteGrade, 'no_route'>, number>;
+  /** 層B: 目標価値（資源・位置）と追加費用の重み（既定 0）。 */
+  TARGET_RESOURCE_WEIGHT: number;
+  TARGET_POSITION_WEIGHT: number;
+  TARGET_COST_WEIGHT: number;
+  /** 0/1。1 は value・cost を順位と閾値の両方に効かせ、0 は順位だけに効かせる（既定 1）。 */
+  TARGET_VALUE_IN_THRESHOLD: number;
 }
 
 export interface Snapshot {

@@ -28,6 +28,10 @@ export const ADDED_CONFIG_DEFAULTS: Record<string, unknown> = {
   ROUTE_TROOP_CAP: { highway: null, mountain_road: 600, trail: 250, no_route: 0, unknown: null },
   ROUTE_SUPPLY_PERCENT: { highway: 100, mountain_road: 140, trail: 200, unknown: 115 },
   ROUTE_HOLD_PERCENT: { highway: 100, mountain_road: 100, trail: 100, unknown: 100 },
+  TARGET_RESOURCE_WEIGHT: 0,
+  TARGET_POSITION_WEIGHT: 0,
+  TARGET_COST_WEIGHT: 0,
+  TARGET_VALUE_IN_THRESHOLD: 1,
 };
 
 const PARITY_WORLDS = [

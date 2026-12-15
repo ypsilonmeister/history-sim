@@ -19,6 +19,7 @@ import omi from '@data/national/sources/omi.json';
 import stubsKyushu from '@data/national/sources/stubs_kyushu.json';
 import stubsTanba from '@data/national/sources/stubs_tanba.json';
 import abdication from '@data/national/sources/abdication.json';
+import appraisal from '@data/national/sources/appraisal.json';
 import hojo from '@data/national/sources/hojo.json';
 import saito from '@data/national/sources/saito.json';
 import shikoku from '@data/national/sources/shikoku.json';
@@ -97,7 +98,7 @@ describe('全国版のデータ整合', () => {
     }
     const added: Record<string, string[]> = { suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south', ...STUB_NEIGHBORS.mino] };
     for (const [id, r] of Object.entries<any>(base.regions)) {
-      const { crossings: _c, resource_bases: _rb, ...own } = world.regions[id];
+      const { crossings: _c, resource_bases: _rb, appraised_kokudaka: _ak, ...own } = world.regions[id];
       expect(own, id).toEqual({ ...r, neighbors: [...r.neighbors, ...(added[id] ?? [])] });
       if (id === 'mino') expect(world.regions[id].resource_bases).toEqual(['ando-morinari', 'inaba-yoshimichi']);
       else expect(world.regions[id]).not.toHaveProperty('resource_bases');
@@ -113,7 +114,7 @@ describe('全国版のデータ整合', () => {
 
   it('新規10地域の資源は同じ1組', () => {
     for (const id of [...NEW_REGIONS, ...OMI_REGIONS]) {
-      const { controller: _c, neighbors: _n, terrain: _t, crossings: _x, ...resources } = world.regions[id];
+      const { controller: _c, neighbors: _n, terrain: _t, crossings: _x, appraised_kokudaka: _ak, ...resources } = world.regions[id];
       expect(resources, id).toEqual({
         occupier: null, occupying_campaign_id: null, occupation_months: 0, population: 10000, kokudaka: 3000,
         devastation: 0, garrison: 500, mobilizable_troops: 200, supply_stock: 200,
@@ -405,6 +406,29 @@ describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json�
       }
     }
     expect([...worldRoutes].sort()).toEqual([...inWorldIds].sort());
+  });
+
+  it('参照石高（sources/appraisal.json）は世界の appraised_kokudaka と過不足なく一致し、局地拠点には書かない（Issue #136）', () => {
+    expect((appraisal.meta as any).credit).toContain('shiryobeya.com/shokuho/keicho3kokudaka.html');
+    const recMap = new Map<string, any>();
+    for (const rec of appraisal.records as any[]) {
+      expect(recMap.has(rec.id), rec.id).toBe(false);
+      recMap.set(rec.id, rec);
+      expect(Number.isSafeInteger(rec.appraised_kokudaka) && rec.appraised_kokudaka > 0, rec.id).toBe(true);
+      expect(rec.evidence_type, rec.id).toBe('unverified');
+      expect(['inference', 'model'], rec.id).toContain(rec.basis);
+      expect(rec.source_ids, rec.id).toContain('RS-1');
+      expect(world.regions[rec.id].appraised_kokudaka, rec.id).toBe(rec.appraised_kokudaka);
+    }
+    const excluded = new Set<string>((appraisal.meta as any).excluded_local_regions);
+    for (const [rid, r] of Object.entries<any>(world.regions)) {
+      if (excluded.has(rid)) {
+        expect(r, rid).not.toHaveProperty('appraised_kokudaka');
+        expect(r.kokudaka, rid).toBe(0);
+      } else {
+        expect(recMap.has(rid), rid).toBe(true);
+      }
+    }
   });
 });
 

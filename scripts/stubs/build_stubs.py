@@ -122,12 +122,8 @@ def build():
     world = json.load(open(os.path.join(DATA, "world_1560.json"), encoding="utf-8"))
     # 取り込み済みの世界から出発しても同じ結果になるよう、この取り込みが足した地域を外す
     # 仮勢力（mori・amago）は本統合後に当主・後継・家を持つため、既に world にあれば保持する（Issue #90）
-    # 地域の並びと、別段で付く appraised_kokudaka は保持する（Issue #136）
+    # 地域の並びは保持し、crossings・appraised_kokudaka は正本サイドカーから導く（Issue #136）
     original_order = list(world["regions"])
-    preserved_extras = {
-        rid: {k: world["regions"][rid][k] for k in ("appraised_kokudaka",) if k in world["regions"][rid]}
-        for rid in NEW.values() if rid in world["regions"]
-    }
     terrain_path = os.path.join(DATA, "sources", "terrain.json")
     stub_passages = {}
     if os.path.exists(terrain_path):
@@ -137,6 +133,12 @@ def build():
                 for x, y in ((a, b), (b, a)):
                     if x in NEW.values():
                         stub_passages.setdefault(x, {})[y] = {"obstacle": "none", "route": rec["value"]}
+    appraisal_path = os.path.join(DATA, "sources", "appraisal.json")
+    stub_appraisals = {}
+    if os.path.exists(appraisal_path):
+        for rec in json.load(open(appraisal_path, encoding="utf-8")).get("records", []):
+            if rec["id"] in NEW.values():
+                stub_appraisals[rec["id"]] = rec["appraised_kokudaka"]
     for rid in NEW.values():
         world["regions"].pop(rid, None)
     for r in world["regions"].values():
@@ -266,7 +268,8 @@ def build():
         crossings = {n: v for n, v in sorted(stub_passages.get(rid, {}).items()) if n in nb[rid]}
         if crossings:
             reg["crossings"] = crossings
-        reg.update(preserved_extras.get(rid, {}))
+        if rid in stub_appraisals:
+            reg["appraised_kokudaka"] = stub_appraisals[rid]
         world["regions"][rid] = reg
     if all(rid in original_order for rid in world["regions"]):
         world["regions"] = {rid: world["regions"][rid] for rid in original_order}

@@ -9,6 +9,7 @@ import {
 import {
   battlefieldDefense, crossingSupplyPercent, isClosedVacancy, routeClosed, routeHoldPercent, routeOf, routeTroops,
 } from './terrain.ts';
+import { refAppraisedKokudaka, targetCostTerm, targetValueTerm } from './targetValue.ts';
 import * as repertoire from './repertoire.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
@@ -87,10 +88,11 @@ export interface CapacityProbeEvent {
 
 export interface InvasionEvaluation extends InvasionCandidate {
   estimate: ReturnType<typeof estimateInvasion>;
-  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'noise' | 'burden' | 'adjustment', number>;
+  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment', number>;
   threshold: number;
   reason: 'below_threshold' | 'lower_priority' | 'selected';
   mainMotive: string;
+  resource_unknown?: true;
 }
 
 export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births' | 'infiltrations';
@@ -103,6 +105,7 @@ export class Context {
   amplitude: number;
   chronicle: Incident[];
   next_incident_seq: number;
+  appraisedRef: number | null;
   month_index = null as unknown as number;
   invasionProbe?: (event: ProbeEvent, state: State) => void;
   invasionScore?: (candidate: InvasionCandidate) => number;
@@ -116,13 +119,14 @@ export class Context {
   pending_deaths: [string, string, Incident][] = [];
 
   constructor(state: State, config: ConfigValues, rng: Rng, amplitude: number, chronicle: Incident[],
-    nextIncidentSeq = 1) {
+    nextIncidentSeq = 1, appraisedRef?: number | null) {
     this.state = state;
     this.config = config;
     this.rng = rng;
     this.amplitude = amplitude;
     this.chronicle = chronicle;
     this.next_incident_seq = nextIncidentSeq;
+    this.appraisedRef = appraisedRef !== undefined ? appraisedRef : refAppraisedKokudaka(state.regions);
   }
 
   emit(kind: string, args: EmitArgs = {}): Incident {
@@ -554,8 +558,9 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
  */
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe'],
-  stubFrontRejectionProbe?: Context['stubFrontRejectionProbe']): [AnyIntent[], DecisionEntry[]] {
+  stubFrontRejectionProbe?: Context['stubFrontRejectionProbe'], appraisedRef?: number | null): [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
+  const ref = appraisedRef !== undefined ? appraisedRef : refAppraisedKokudaka(regions);
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
   const trace: DecisionEntry[] = [];
 
@@ -609,8 +614,8 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       safeInt(0 - floorDiv(safeInt(leaderScore * safeInt(100 - sharePercent)), 100));
     const consentScore = authority ? consentFor(authority.upper) : 0;
 
-    // [-score, target, origin, troops, supply]
-    const candidates: [number, string, string, number, number][] = [];
+    // [passRank (0=passes, 1=fails), -rankScore, target, origin, troops, supply, thresholdScore, totalScore, resourceUnknown]
+    const candidates: [number, number, string, string, number, number, number, number, boolean][] = [];
     const evaluations: InvasionEvaluation[] = [];
     const noiseByTarget = new Map<string, number>();
     const rngTraces: RngTrace[] = [];
@@ -646,11 +651,15 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         }
         const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
         const motives = invasionMotives(snapshot, month, fid, holder, targetId);
+        const val = targetValueTerm(snapshot, cfg, fid, targetId, ref);
+        const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
         const terms = {
           nominal: nominal(snapshot, cfg, month, fid, holder).score,
           strength: estimate.strength, leader: leaderScore, consent: consentScore, ...motives,
           rear: rearTerm(snapshot, cfg, fid, originId, targetId, troops),
           pretext: pretextTerm(snapshot, cfg, month, fid, holder),
+          value: val.value,
+          cost: cost.cost,
           noise: noiseByTarget.get(targetId)!, burden: -penalty, adjustment: 0,
         };
         const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
@@ -660,13 +669,19 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         };
         terms.adjustment = invasionScore?.(candidate) ?? 0;
         const total = safeInt(score + terms.adjustment);
-        candidates.push([safeInt(-total), targetId, originId, troops, supply]);
+        const thresholdScore = cfg.TARGET_VALUE_IN_THRESHOLD === 1
+          ? total
+          : safeInt(safeInt(total - val.value) - cost.cost);
+        const passes = thresholdScore >= cfg.INVASION_THRESHOLD;
+        const rankScore = cfg.TARGET_VALUE_IN_THRESHOLD === 1 ? total : (passes ? total : thresholdScore);
+        candidates.push([passes ? 0 : 1, safeInt(-rankScore), targetId, originId, troops, supply, thresholdScore, total, val.resourceUnknown]);
         if (probe) {
-          const mainMotive = (['strength', 'leader', 'request', 'justification'] as const)
+          const mainMotive = (['strength', 'leader', 'request', 'justification', 'value'] as const)
             .reduce((best, term) => terms[term] > terms[best] ? term : best);
           evaluations.push({
             ...candidate, score: total, estimate, terms, mainMotive, threshold: cfg.INVASION_THRESHOLD,
-            reason: total < cfg.INVASION_THRESHOLD ? 'below_threshold' : 'lower_priority',
+            reason: !passes ? 'below_threshold' : 'lower_priority',
+            ...(val.resourceUnknown ? { resource_unknown: true as const } : {}),
           });
         }
       }
@@ -674,32 +689,34 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
 
     const entry: DecisionEntry = { faction: fid, rng_traces: rngTraces };
     if (authority) entry.authority = authority;
-    const best = candidates.length ? [...candidates].sort(compareTuple)[0] : null;
+    const best = candidates.length
+      ? [...candidates].sort((a, b) => compareTuple([a[0], a[1], a[2], a[3]], [b[0], b[1], b[2], b[3]]))[0]
+      : null;
     if (best === null) {
       entry.reason = 'no_candidate';
     } else {
-      const [negScore, targetId, originId, troops, supply] = best;
-      const score = safeInt(-negScore);
+      const [, , targetId, originId, troops, supply, thresholdScore, total, resourceUnknown] = best;
       if (authority) {
-        const lowerScore = safeInt(safeInt(score - consentScore) + consentFor(authority.lower));
-        if ((score >= cfg.INVASION_THRESHOLD) !== (lowerScore >= cfg.INVASION_THRESHOLD)) {
+        const lowerScore = safeInt(safeInt(thresholdScore - consentScore) + consentFor(authority.lower));
+        if ((thresholdScore >= cfg.INVASION_THRESHOLD) !== (lowerScore >= cfg.INVASION_THRESHOLD)) {
           entry.authority_undetermined = true;
         }
       }
-      if (score < cfg.INVASION_THRESHOLD) {
-        Object.assign(entry, { reason: 'below_threshold', score });
+      if (thresholdScore < cfg.INVASION_THRESHOLD) {
+        Object.assign(entry, { reason: 'below_threshold', score: thresholdScore });
       } else {
         const target = regions[targetId];
         const { cause } = nominal(snapshot, cfg, month, fid, target.occupier ?? target.controller);
         intents.push({
           ...(cause ? {nominal_cause: cause} : {}),
           attacker_id: fid, deciding_head_id: head!, commander_id: commander, origin_region: originId,
-          target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: score,
+          target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: total,
         });
         const routeUnknown = cfg.ROUTE_PASSAGE_ENABLED === 1 && routeOf(regions, originId, targetId) === 'unknown';
         Object.assign(entry, {
-          reason: 'invade', score, origin: originId, target: targetId,
+          reason: 'invade', score: total, origin: originId, target: targetId,
           ...(routeUnknown ? { route_unknown: true as const } : {}),
+          ...(resourceUnknown ? { resource_unknown: true as const } : {}),
         });
       }
     }
