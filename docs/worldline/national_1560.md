@@ -9,13 +9,13 @@
 - RULE_VERSION: e4-0.20
 - registry_version: s0-patterns-0.2+sha256:c4573bfaa9f08e9d
 - 入力指紋（sha256 先頭12桁）:
-  - data/national/world_1560.json: 9edd61a83dc2
+  - data/national/world_1560.json: 06529df3ba5d
   - data/national/reference.json: 77ca8626b2f0
   - data/national/trace_targets.json: fe9d64233bb4
   - data/national/patterns.json: b659ff910bea
   - data/patterns/s0_patterns.json: 91f7b5e901a3
   - ui/src/data/worlds.ts: 5a0f148d6821
-  - ui/src/engine/**/*.ts（*.test.ts を除く）: 3964c4dbb879
+  - ui/src/engine/**/*.ts（*.test.ts を除く）: 8897f01dcc20
 
 ## 期末の要約（シード0）
 
@@ -39,6 +39,16 @@
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) | 若狭武田 (wakasa-takeda) |
 | 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) | 三好 (miyoshi) |
 | 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) | 三好 (miyoshi) |
+| 岡豊周辺 (tosa_okou) | 長宗我部（仮） (chosokabe) | 長宗我部（仮） (chosokabe) |
+| 本山周辺 (tosa_motoyama) | 本山（仮） (motoyama) | 本山（仮） (motoyama) |
+| 安芸城周辺 (tosa_aki) | 安芸（仮） (aki-tosa) | 安芸（仮） (aki-tosa) |
+| 中村周辺 (tosa_nakamura) | 土佐一条（仮） (tosa-ichijo) | 土佐一条（仮） (tosa-ichijo) |
+| 湯築周辺 (iyo_yuzuki) | 河野（仮） (kono) | 河野（仮） (kono) |
+| 黒瀬周辺 (iyo_kurose) | 西園寺（仮） (saionji-iyo) | 西園寺（仮） (saionji-iyo) |
+| 地蔵嶽周辺 (iyo_jizogatake) | 伊予宇都宮（仮） (utsunomiya-iyo) | 伊予宇都宮（仮） (utsunomiya-iyo) |
+| 天霧周辺 (sanuki_amagiri) | 香川（仮） (kagawa-sanuki) | 香川（仮） (kagawa-sanuki) |
+| 十河周辺 (sanuki_sogo) | 三好 (miyoshi) | 三好 (miyoshi) |
+| 勝瑞周辺 (awa_shozui) | 三好 (miyoshi) | 三好 (miyoshi) |
 | tamba | 空白 | 空白 |
 | harima | 空白 | 空白 |
 | bizen | 空白 | 空白 |
@@ -94,6 +104,14 @@
 | 六角 (rokkaku) | 六角義治 (rokkaku-yoshiharu) | 存続 |
 | 若狭武田 (wakasa-takeda) | 武田義統 (wakasa-takeda-yoshimune) | 存続 |
 | 三好 (miyoshi) | 三好長慶 (miyoshi-nagayoshi) | 存続 |
+| 長宗我部（仮） (chosokabe) | 長宗我部元親 (chosokabe-motochika) | 存続 |
+| 本山（仮） (motoyama) | 本山茂辰 (motoyama-shigetoki) | 存続 |
+| 安芸（仮） (aki-tosa) | 安芸国虎 (aki-kunitora) | 存続 |
+| 土佐一条（仮） (tosa-ichijo) | 一条兼定 (ichijo-kanesada) | 存続 |
+| 河野（仮） (kono) | 河野通宣 (kono-michinobu-sakyo) | 存続 |
+| 西園寺（仮） (saionji-iyo) | 西園寺実清 (saionji-sanekiyo) | 存続 |
+| 伊予宇都宮（仮） (utsunomiya-iyo) | 宇都宮豊綱 (utsunomiya-toyotsuna) | 存続 |
+| 香川（仮） (kagawa-sanuki) | 香川之景 (kagawa-yukikage) | 存続 |
 | 毛利（仮） (mori) | 毛利隆元 (mori-takamoto) | 存続 |
 | 尼子（仮） (amago) | 尼子晴久 (amago-haruhisa) | 存続 |
 
@@ -117,6 +135,16 @@
 - 若狭 (wakasa): 1560-05〜1573-12 若狭武田 (wakasa-takeda)
 - 芥川周辺 (settsu_akutagawa): 1560-05〜1573-12 三好 (miyoshi)
 - 信貴山周辺 (yamato_shigisan): 1560-05〜1573-12 三好 (miyoshi)
+- 岡豊周辺 (tosa_okou): 1560-05〜1573-12 長宗我部（仮） (chosokabe)
+- 本山周辺 (tosa_motoyama): 1560-05〜1573-12 本山（仮） (motoyama)
+- 安芸城周辺 (tosa_aki): 1560-05〜1573-12 安芸（仮） (aki-tosa)
+- 中村周辺 (tosa_nakamura): 1560-05〜1573-12 土佐一条（仮） (tosa-ichijo)
+- 湯築周辺 (iyo_yuzuki): 1560-05〜1573-12 河野（仮） (kono)
+- 黒瀬周辺 (iyo_kurose): 1560-05〜1573-12 西園寺（仮） (saionji-iyo)
+- 地蔵嶽周辺 (iyo_jizogatake): 1560-05〜1573-12 伊予宇都宮（仮） (utsunomiya-iyo)
+- 天霧周辺 (sanuki_amagiri): 1560-05〜1573-12 香川（仮） (kagawa-sanuki)
+- 十河周辺 (sanuki_sogo): 1560-05〜1573-12 三好 (miyoshi)
+- 勝瑞周辺 (awa_shozui): 1560-05〜1573-12 三好 (miyoshi)
 - tamba: 1560-05〜1573-12 空白
 - harima: 1560-05〜1573-12 空白
 - bizen: 1560-05〜1573-12 空白
@@ -172,6 +200,14 @@
 - 六角 (rokkaku): 1560-05〜1573-12 六角義治 (rokkaku-yoshiharu)
 - 若狭武田 (wakasa-takeda): 1560-05〜1573-12 武田義統 (wakasa-takeda-yoshimune)
 - 三好 (miyoshi): 1560-05〜1573-12 三好長慶 (miyoshi-nagayoshi)
+- 長宗我部（仮） (chosokabe): 1560-05〜1562-03 長宗我部国親 (chosokabe-kunichika) → 1562-04〜1573-12 長宗我部元親 (chosokabe-motochika)
+- 本山（仮） (motoyama): 1560-05〜1573-12 本山茂辰 (motoyama-shigetoki)
+- 安芸（仮） (aki-tosa): 1560-05〜1573-12 安芸国虎 (aki-kunitora)
+- 土佐一条（仮） (tosa-ichijo): 1560-05〜1573-12 一条兼定 (ichijo-kanesada)
+- 河野（仮） (kono): 1560-05〜1573-12 河野通宣 (kono-michinobu-sakyo)
+- 西園寺（仮） (saionji-iyo): 1560-05〜1573-12 西園寺実清 (saionji-sanekiyo)
+- 伊予宇都宮（仮） (utsunomiya-iyo): 1560-05〜1573-12 宇都宮豊綱 (utsunomiya-toyotsuna)
+- 香川（仮） (kagawa-sanuki): 1560-05〜1573-12 香川之景 (kagawa-yukikage)
 - 毛利（仮） (mori): 1560-05〜1573-12 毛利隆元 (mori-takamoto)
 - 尼子（仮） (amago): 1560-05〜1573-12 尼子晴久 (amago-haruhisa)
 
@@ -204,6 +240,7 @@
 ## 終了時ダイジェスト（シード0: 史実から最もずれた点）
 
 - 北畠家の当主が北畠具房でない期間 5か月 — 最初の逸脱: 1562-01
+- 史実にない大事件: 長宗我部国親の病死 — 1562-04
 - 史実にない大事件: 小畠虎盛の病死 — 1568-08
 - 史実にない大事件: 山本菅助の病死 — 1568-08
 - 史実にない大事件: 北近江の支配変化（浅井→朝倉） — 1561-12
@@ -365,6 +402,16 @@
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) 20/20 |
 | 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) 20/20 |
 | 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) 20/20 |
+| 岡豊周辺 (tosa_okou) | 長宗我部（仮） (chosokabe) 20/20 |
+| 本山周辺 (tosa_motoyama) | 本山（仮） (motoyama) 20/20 |
+| 安芸城周辺 (tosa_aki) | 安芸（仮） (aki-tosa) 20/20 |
+| 中村周辺 (tosa_nakamura) | 土佐一条（仮） (tosa-ichijo) 20/20 |
+| 湯築周辺 (iyo_yuzuki) | 河野（仮） (kono) 20/20 |
+| 黒瀬周辺 (iyo_kurose) | 西園寺（仮） (saionji-iyo) 20/20 |
+| 地蔵嶽周辺 (iyo_jizogatake) | 伊予宇都宮（仮） (utsunomiya-iyo) 20/20 |
+| 天霧周辺 (sanuki_amagiri) | 香川（仮） (kagawa-sanuki) 20/20 |
+| 十河周辺 (sanuki_sogo) | 三好 (miyoshi) 20/20 |
+| 勝瑞周辺 (awa_shozui) | 三好 (miyoshi) 20/20 |
 | tamba | 空白 20/20 |
 | harima | 空白 20/20 |
 | bizen | 空白 20/20 |

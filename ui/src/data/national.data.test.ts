@@ -16,9 +16,10 @@ import omi from '@data/national/sources/omi.json';
 import abdication from '@data/national/sources/abdication.json';
 import hojo from '@data/national/sources/hojo.json';
 import saito from '@data/national/sources/saito.json';
+import shikoku from '@data/national/sources/shikoku.json';
 import takeda from '@data/national/sources/takeda.json';
 import terrain from '@data/national/sources/terrain.json';
-import { CHUBU_GEO } from './geography.national';
+import { CHUBU_GEO, NATIONAL_GEO } from './geography.national';
 import uesugi from '@data/national/sources/uesugi.json';
 import { STUB_NEIGHBORS, STUB_REGIONS } from './stubs127.fixture';
 import targetData from '@data/national/trace_targets.json';
@@ -34,11 +35,19 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, mori] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, mori, shikoku] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, mori] as any[];
+const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, mori, shikoku] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
+const SHIKOKU_LOCAL_REGIONS = [
+  'tosa_okou', 'tosa_motoyama', 'tosa_aki', 'tosa_nakamura',
+  'iyo_yuzuki', 'iyo_kurose', 'iyo_jizogatake',
+  'sanuki_amagiri', 'sanuki_sogo', 'awa_shozui',
+];
+const SHIKOKU_STUB_FACTIONS = [
+  'chosokabe', 'motoyama', 'aki-tosa', 'tosa-ichijo', 'kono', 'saionji-iyo', 'utsunomiya-iyo', 'kagawa-sanuki',
+];
 const NEW_FACTIONS = ['takeda', 'uesugi', 'hojo'];
 const STATS = ['ambition', 'intellect', 'leadership', 'loyalty', 'politics', 'valor'];
 /** 斎藤の既存2名は縦切りと同じ人物だが、判定の記録は saito.json にある */
@@ -113,8 +122,8 @@ describe('全国版のデータ整合', () => {
     for (const id of Object.keys(world.persons)) {
       if (!(id in base.persons) || (id in saitoRoster)) expect(has('person', id), id).toBe(true);
     }
-    for (const id of [...NEW_REGIONS, 'settsu_akutagawa', 'yamato_shigisan']) expect(has('region', id), id).toBe(true);
-    for (const id of [...NEW_FACTIONS, 'miyoshi']) expect(has('faction', id), id).toBe(true);
+    for (const id of [...NEW_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', ...SHIKOKU_LOCAL_REGIONS]) expect(has('region', id), id).toBe(true);
+    for (const id of [...NEW_FACTIONS, 'miyoshi', ...SHIKOKU_STUB_FACTIONS]) expect(has('faction', id), id).toBe(true);
     for (const entry of SCHEDULE) expect(has('schedule', entry.id), entry.id).toBe(true);
     for (const sidecar of SIDECARS) {
       for (const r of [...sidecar.records, ...(sidecar.castles ?? [])]) {
@@ -277,7 +286,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', ...STUB_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', ...SHIKOKU_LOCAL_REGIONS, ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -591,7 +600,12 @@ describe('畿内の初期投入（Issue #88）', () => {
         kokudaka: 0, supply_stock: 0, garrison: 0, mobilizable_troops: 0 });
       expect(Object.keys(world.regions[id].crossings ?? {})).toEqual([]);
     }
-    for (const id of ['miyoshi-yoshitsugu', 'ikeda-katsumasa', 'itami-chikaoki', 'tsutsui-junkei',
+    // 三好義継は W166-R26 採用により十河側（sogo-house 出生・父十河一存）へ配置し、三好本宗家の heirs には含めない（#78 裁定4）
+    expect(world.factions.miyoshi.heirs).not.toContain('miyoshi-yoshitsugu');
+    expect(world.persons['miyoshi-yoshitsugu']).toMatchObject({ faction: 'miyoshi', role: 'retainer', minor: true });
+    expect(world.lineage.parentage['miyoshi-yoshitsugu']).toEqual({ father: 'sogo-kazumasa', mother: null });
+    expect(world.lineage.memberships).toContainEqual({ person: 'miyoshi-yoshitsugu', house: 'sogo-house', kind: 'birth', from: null, to: null });
+    for (const id of ['ikeda-katsumasa', 'itami-chikaoki', 'tsutsui-junkei',
       'hosokawa-fujitaka', 'hosokawa-harumoto', 'ashikaga-yoshiteru', 'ashikaga-yoshiaki']) {
       expect(world.persons).not.toHaveProperty(id);
       expect(world.lineage.parentage).not.toHaveProperty(id);
@@ -895,5 +909,306 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
     delete neitherWorld.persons['mori-terumoto'].minor;
     const engineNeither = new IncidentEngine(neitherWorld as State, { worldSeed: 0, amplitude: 0 });
     expect(freeCommanders(engineNeither.state, 'mori')).toContain('mori-terumoto');
+  });
+});
+
+describe('四国・長宗我部データの統合（Issue #92）', () => {
+  const SHIKOKU_DATA = shikoku as any;
+  const SHIKOKU_ADDED_PERSONS = [
+    'chosokabe-kunichika', 'chosokabe-motochika', 'motoyama-shigetoki', 'aki-kunitora', 'ichijo-kanesada',
+    'kono-michinobu-sakyo', 'saionji-sanekiyo', 'utsunomiya-toyotsuna', 'kagawa-yukikage',
+    'miyoshi-jikkyu', 'sogo-kazumasa', 'atagi-fuyuyasu', 'miyoshi-yoshitsugu',
+  ] as const;
+  const SHIKOKU_UNPLACED_PERSONS = [
+    'kira-chikasada', 'kosokabe-chikayasu', 'kosokabe-chikahide', 'tsuno-sadakatsu', 'hisatake-chikanobu',
+    'fukutome-chikamasa', 'tani-tadazumi', 'kono-michinao-danjo', 'kono-michinao-ushifuku', 'kono-michiyoshi',
+    'saionji-kinhiro', 'doi-kiyoyoshi', 'hiraoka-fusazane', 'miyoshi-nagaharu', 'sogo-masayasu',
+    'hosokawa-saneyuki', 'shinohara-nagafusa', 'shinohara-jiton', 'kozai-yoshikiyo',
+    'kurushima-michiyasu', 'murakami-takeyoshi',
+  ] as const;
+  const SHIKOKU_HOUSES = [
+    'chosokabe-house', 'motoyama-house', 'aki-tosa-house', 'tosa-ichijo-house',
+    'kono-house', 'saionji-iyo-house', 'utsunomiya-iyo-house', 'kagawa-sanuki-house', 'sogo-house',
+  ] as const;
+  const SHIKOKU_PROVINCE_REGIONS = ['tosa', 'iyo', 'awa', 'sanuki', 'awaji'] as const;
+  const allJudged = [...SHIKOKU_DATA.records, ...SHIKOKU_DATA.castles]
+    .filter((r: any) => typeof r.judgment_id === 'string');
+
+  /** V2/V2a 用の照合器。追加13名の属性・系譜・関係・未配置除外を完全一致で検査する。 */
+  function verifyShikokuWorld(w: any): string[] {
+    const errors: string[] = [];
+    const addedSet = new Set<string>(SHIKOKU_ADDED_PERSONS);
+    const factionSet = new Set<string>(SHIKOKU_STUB_FACTIONS);
+
+    // 1. 勢力・地域・人物の配置集合
+    for (const fid of SHIKOKU_STUB_FACTIONS) {
+      if (!w.factions[fid]) errors.push(`missing faction: ${fid}`);
+    }
+    for (const rid of SHIKOKU_LOCAL_REGIONS) {
+      if (!w.regions[rid]) errors.push(`missing region: ${rid}`);
+    }
+    const shikokuFactionPersons = Object.keys(w.persons)
+      .filter((id) => factionSet.has(w.persons[id].faction))
+      .sort();
+    const expectedShikokuFactionPersons = SHIKOKU_ADDED_PERSONS
+      .filter((id) => !['miyoshi-jikkyu', 'sogo-kazumasa', 'atagi-fuyuyasu', 'miyoshi-yoshitsugu'].includes(id))
+      .sort();
+    if (JSON.stringify(shikokuFactionPersons) !== JSON.stringify(expectedShikokuFactionPersons)) {
+      errors.push(`shikoku faction persons mismatch: ${shikokuFactionPersons.join(',')}`);
+    }
+    for (const pid of SHIKOKU_ADDED_PERSONS) {
+      if (!w.persons[pid]) errors.push(`missing added person: ${pid}`);
+    }
+    for (const pid of SHIKOKU_UNPLACED_PERSONS) {
+      if (w.persons[pid]) errors.push(`unplaced person present in persons: ${pid}`);
+      if (w.lineage.parentage[pid]) errors.push(`unplaced person present in parentage: ${pid}`);
+      if (w.lineage.memberships.some((m: any) => m.person === pid)) errors.push(`unplaced person present in memberships: ${pid}`);
+      if (w.lineage.unions.some((u: any) => u.a === pid || u.b === pid)) errors.push(`unplaced person present in unions: ${pid}`);
+    }
+
+    // 2. V2a: 追加13名の属性マップ（キーの有無を含む完全一致）
+    const expectedBirth: Record<string, number | undefined> = Object.fromEntries(
+      SHIKOKU_ADDED_PERSONS.map((id) => [id, id === 'kagawa-yukikage' ? 18325 : undefined]),
+    );
+    const expectedHealth: Record<string, string | undefined> = Object.fromEntries(
+      SHIKOKU_ADDED_PERSONS.map((id) => [id, id === 'chosokabe-kunichika' ? 'frail' : undefined]),
+    );
+    const expectedMinor: Record<string, boolean | undefined> = Object.fromEntries(
+      SHIKOKU_ADDED_PERSONS.map((id) => [id, id === 'miyoshi-yoshitsugu' ? true : undefined]),
+    );
+    const expectedRole: Record<string, string> = {
+      'chosokabe-kunichika': 'head',
+      'chosokabe-motochika': 'heir',
+      'motoyama-shigetoki': 'head',
+      'aki-kunitora': 'head',
+      'ichijo-kanesada': 'head',
+      'kono-michinobu-sakyo': 'head',
+      'saionji-sanekiyo': 'head',
+      'utsunomiya-toyotsuna': 'head',
+      'kagawa-yukikage': 'head',
+      'miyoshi-jikkyu': 'lord',
+      'sogo-kazumasa': 'lord',
+      'atagi-fuyuyasu': 'lord',
+      'miyoshi-yoshitsugu': 'retainer',
+    };
+    const expectedFaction: Record<string, string> = {
+      'chosokabe-kunichika': 'chosokabe',
+      'chosokabe-motochika': 'chosokabe',
+      'motoyama-shigetoki': 'motoyama',
+      'aki-kunitora': 'aki-tosa',
+      'ichijo-kanesada': 'tosa-ichijo',
+      'kono-michinobu-sakyo': 'kono',
+      'saionji-sanekiyo': 'saionji-iyo',
+      'utsunomiya-toyotsuna': 'utsunomiya-iyo',
+      'kagawa-yukikage': 'kagawa-sanuki',
+      'miyoshi-jikkyu': 'miyoshi',
+      'sogo-kazumasa': 'miyoshi',
+      'atagi-fuyuyasu': 'miyoshi',
+      'miyoshi-yoshitsugu': 'miyoshi',
+    };
+
+    for (const pid of SHIKOKU_ADDED_PERSONS) {
+      const p = w.persons[pid];
+      if (!p) continue;
+      if (p.faction !== expectedFaction[pid]) errors.push(`faction mismatch for ${pid}: ${p.faction}`);
+      if (p.role !== expectedRole[pid]) errors.push(`role mismatch for ${pid}: ${p.role}`);
+      const hasBirthKey = Object.prototype.hasOwnProperty.call(p, 'birth_month');
+      if (expectedBirth[pid] === undefined) {
+        if (hasBirthKey) errors.push(`unexpected birth_month on ${pid}: ${p.birth_month}`);
+      } else if (!hasBirthKey || p.birth_month !== expectedBirth[pid]) {
+        errors.push(`birth_month mismatch on ${pid}: ${p.birth_month}`);
+      }
+      const hasHealthKey = Object.prototype.hasOwnProperty.call(p, 'health');
+      if (expectedHealth[pid] === undefined) {
+        if (hasHealthKey) errors.push(`unexpected health on ${pid}: ${p.health}`);
+      } else if (!hasHealthKey || p.health !== expectedHealth[pid]) {
+        errors.push(`health mismatch on ${pid}: ${p.health}`);
+      }
+      const hasMinorKey = Object.prototype.hasOwnProperty.call(p, 'minor');
+      if (expectedMinor[pid] === undefined) {
+        if (hasMinorKey) errors.push(`unexpected minor on ${pid}: ${p.minor}`);
+      } else if (!hasMinorKey || p.minor !== expectedMinor[pid]) {
+        errors.push(`minor mismatch on ${pid}: ${p.minor}`);
+      }
+      if (Object.keys(p).some((k) => /died|death/.test(k))) {
+        errors.push(`death field present on ${pid}`);
+      }
+    }
+
+    // 3. 父子・所属（養子なし）
+    const addedParentage = Object.fromEntries(
+      Object.entries<any>(w.lineage.parentage).filter(([child]) => addedSet.has(child)),
+    );
+    const expectedParentage = {
+      'chosokabe-motochika': { father: 'chosokabe-kunichika', mother: null },
+      'miyoshi-yoshitsugu': { father: 'sogo-kazumasa', mother: null },
+    };
+    if (JSON.stringify(addedParentage) !== JSON.stringify(expectedParentage)) {
+      errors.push(`parentage mismatch: ${JSON.stringify(addedParentage)}`);
+    }
+    const addedMemberships = w.lineage.memberships.filter((m: any) => addedSet.has(m.person));
+    for (const m of addedMemberships) {
+      if (m.kind === 'adoption') errors.push(`disallowed adoption membership: ${m.person}->${m.house}`);
+    }
+    const expectedMemberships = [
+      { person: 'chosokabe-kunichika', house: 'chosokabe-house', kind: 'birth', from: null, to: null },
+      { person: 'chosokabe-motochika', house: 'chosokabe-house', kind: 'birth', from: null, to: null },
+      { person: 'motoyama-shigetoki', house: 'motoyama-house', kind: 'birth', from: null, to: null },
+      { person: 'aki-kunitora', house: 'aki-tosa-house', kind: 'birth', from: null, to: null },
+      { person: 'ichijo-kanesada', house: 'tosa-ichijo-house', kind: 'birth', from: null, to: null },
+      { person: 'kono-michinobu-sakyo', house: 'kono-house', kind: 'birth', from: null, to: null },
+      { person: 'saionji-sanekiyo', house: 'saionji-iyo-house', kind: 'birth', from: null, to: null },
+      { person: 'utsunomiya-toyotsuna', house: 'utsunomiya-iyo-house', kind: 'birth', from: null, to: null },
+      { person: 'kagawa-yukikage', house: 'kagawa-sanuki-house', kind: 'birth', from: null, to: null },
+      { person: 'miyoshi-jikkyu', house: 'miyoshi-house', kind: 'birth', from: null, to: null },
+      { person: 'sogo-kazumasa', house: 'miyoshi-house', kind: 'birth', from: null, to: null },
+      { person: 'atagi-fuyuyasu', house: 'miyoshi-house', kind: 'birth', from: null, to: null },
+      { person: 'miyoshi-yoshitsugu', house: 'sogo-house', kind: 'birth', from: null, to: null },
+    ];
+    if (JSON.stringify(addedMemberships) !== JSON.stringify(expectedMemberships)) {
+      errors.push(`memberships mismatch: ${JSON.stringify(addedMemberships)}`);
+    }
+
+    // 4. 外交関係（C-1 等を含め四国の8勢力は relations に入らない）
+    const shikokuRels = w.relations.filter((r: any) => r.between.some((fid: string) => factionSet.has(fid)));
+    if (shikokuRels.length > 0) {
+      errors.push(`disallowed shikoku relations present: ${JSON.stringify(shikokuRels)}`);
+    }
+
+    return errors;
+  }
+
+  it('V1/V3: 133件の判定が欠落・重複なくサイドカーにあり、注記・確度・能力値・観測・audit が整合する', () => {
+    expect(SHIKOKU_DATA.meta.inputs.final_check.sha256).toBe('228a92698a12ec04bb2423371ccb26aa4fdfa4b4ef6179e457c620d759ad873c');
+    expect(SHIKOKU_DATA.meta.branch).toBe('A');
+    expect(SHIKOKU_DATA.meta.counts).toEqual({
+      total: 133, adopted: 76, adopted_with_note: 31, downgraded_attributes: 1, held: 26, adjudications: 4,
+    });
+    expect(SHIKOKU_DATA.meta.adjudications.map((a: any) => a.id)).toEqual(['C-1', 'C-2', 'C-3', 'C-4']);
+    expect(SHIKOKU_DATA.audit).toContainEqual(expect.objectContaining({
+      kind: 'verdict_change_vs_w176', id: 'saionji-kinhiro', from: 'adopted', to: 'adopted_with_note',
+    }));
+    expect(SHIKOKU_DATA.audit).toContainEqual(expect.objectContaining({
+      kind: 'attribute_downgrade', id: 'ichijo-kanesada.birth_month', verdict: 'downgraded',
+    }));
+
+    expect(allJudged).toHaveLength(133);
+    expect(new Set(allJudged.map((r: any) => r.judgment_id)).size).toBe(133);
+    const counts = allJudged.reduce<Record<string, number>>((acc, r) => {
+      acc[r.verdict] = (acc[r.verdict] ?? 0) + 1;
+      return acc;
+    }, {});
+    expect(counts).toEqual({ adopted: 76, adopted_with_note: 31, held: 26 });
+
+    for (const r of allJudged) {
+      expect(r.evidence_type, r.judgment_id).not.toBe('official_summary');
+      if (r.verdict === 'adopted_with_note') expect(String(r.note ?? '').trim().length, r.judgment_id).toBeGreaterThan(0);
+      if (r.verdict === 'held' || r.verdict === 'downgraded') {
+        expect([null, 'tradition'], r.judgment_id).toContain(r.confidence);
+      }
+    }
+
+    // 能力値35件はすべて model / confidence: null
+    const statsRecs = SHIKOKU_DATA.records.filter((r: any) => r.kind === 'stats');
+    expect(statsRecs).toHaveLength(35);
+    for (const sr of statsRecs) {
+      expect(sr).toMatchObject({ verdict: 'not_applicable', evidence_type: 'model', confidence: null });
+    }
+
+    // 1582年四国方面軍の発進地は住吉・大坂・岸和田（堺ではない）。trace_targets には入れない
+    const expObs = SHIKOKU_DATA.observations.find((o: any) => o.id === 'obs-1582-shikoku-expedition');
+    expect(expObs).toBeDefined();
+    expect(expObs.out_of_period).toBe(true);
+    expect(expObs.staging_grounds).toEqual(['住吉', '大坂', '岸和田']);
+    expect(expObs.staging_grounds).not.toContain('堺');
+    expect(expObs.prerequisites.length).toBeGreaterThanOrEqual(3);
+    expect(targetData.targets.some((t: any) => /shikoku|nakatomigawa/i.test(t.event_id))).toBe(false);
+    // kinai.json の W159-YOSHITSUGU-PARENT は判定を held のまま保ち、W166-R26 への参照注記を持つ
+    const yoshitsuguParent = (kinai.records as any[]).find((r) => r.claim_id === 'W159-YOSHITSUGU-PARENT');
+    expect(yoshitsuguParent.verdict).toBe('held');
+    expect(yoshitsuguParent.note).toContain('W166-R26');
+  });
+
+  it('V2/V2a: 配置一覧・許可属性（birth_month・health・minor・role・系譜・関係）が完全一致し、反例がすべて失敗する', () => {
+    expect(verifyShikokuWorld(world)).toEqual([]);
+    // 裁定・格下げ対象の birth_month 不在を明示確認
+    for (const id of ['chosokabe-kunichika', 'chosokabe-motochika', 'ichijo-kanesada']) {
+      expect(world.persons[id], id).not.toHaveProperty('birth_month');
+    }
+    expect(world.persons['kagawa-yukikage'].birth_month).toBe(1527 * 12 + 1);
+    expect(world.persons['chosokabe-kunichika'].health).toBe('frail');
+    expect(world.persons['miyoshi-yoshitsugu'].minor).toBe(true);
+
+    // 反例1: 裁定C-3の国親に生年18049を足すと失敗する
+    const badKunichikaBirth = structuredClone(world);
+    badKunichikaBirth.persons['chosokabe-kunichika'].birth_month = 18049;
+    expect(verifyShikokuWorld(badKunichikaBirth)).toContainEqual(expect.stringContaining('unexpected birth_month on chosokabe-kunichika'));
+
+    // 反例2: 裁定C-2の元親・格下げの兼定に生年を足すと失敗する
+    const badMotochikaBirth = structuredClone(world);
+    badMotochikaBirth.persons['chosokabe-motochika'].birth_month = 1539 * 12 + 1;
+    expect(verifyShikokuWorld(badMotochikaBirth)).toContainEqual(expect.stringContaining('unexpected birth_month on chosokabe-motochika'));
+    const badKanesadaBirth = structuredClone(world);
+    badKanesadaBirth.persons['ichijo-kanesada'].birth_month = 1543 * 12 + 1;
+    expect(verifyShikokuWorld(badKanesadaBirth)).toContainEqual(expect.stringContaining('unexpected birth_month on ichijo-kanesada'));
+
+    // 反例3: 一存の十河家養子を足すと失敗する
+    const badAdoption = structuredClone(world);
+    badAdoption.lineage.memberships.push({ person: 'sogo-kazumasa', house: 'sogo-house', kind: 'adoption', from: null, to: null });
+    expect(verifyShikokuWorld(badAdoption)).toContainEqual(expect.stringContaining('disallowed adoption membership: sogo-kazumasa->sogo-house'));
+
+    // 反例4: 裁定C-1の長宗我部–本山交戦を足すと失敗する
+    const badRel = structuredClone(world);
+    badRel.relations.push({ between: ['chosokabe', 'motoyama'], kind: 'war' });
+    expect(verifyShikokuWorld(badRel)).toContainEqual(expect.stringContaining('disallowed shikoku relations present'));
+
+    // 反例5: 義継の minor を外すと失敗する
+    const badMinor = structuredClone(world);
+    delete badMinor.persons['miyoshi-yoshitsugu'].minor;
+    expect(verifyShikokuWorld(badMinor)).toContainEqual(expect.stringContaining('minor mismatch on miyoshi-yoshitsugu'));
+  });
+
+  it('V4/V5: 重点の構造（国親当主・元親唯一後継・義継幼少除外・5国無支配・局地10拠点・重複共有IDなし・地図配置）', () => {
+    expect(world.factions.chosokabe).toMatchObject({
+      head: 'chosokabe-kunichika', heirs: ['chosokabe-motochika'], heir_status: 'partial',
+      house: 'chosokabe-house', home_region: 'tosa_okou', stub: { replace_with: 'chosokabe', schedule: [] },
+    });
+    for (const fid of SHIKOKU_STUB_FACTIONS) {
+      expect(world.factions[fid].stub, fid).toEqual({ replace_with: fid, schedule: [] });
+      expect(world.factions[fid].treasury_supply, fid).toBe(0);
+    }
+    for (const hid of SHIKOKU_HOUSES) expect(world.lineage.houses, hid).toHaveProperty(hid);
+    for (const rid of SHIKOKU_PROVINCE_REGIONS) {
+      expect(world.regions[rid].controller, rid).toBeNull();
+    }
+    for (const rid of SHIKOKU_LOCAL_REGIONS) {
+      expect(world.regions[rid], rid).toMatchObject({
+        occupier: null, occupying_campaign_id: null, occupation_months: 0,
+        neighbors: [], population: 0, kokudaka: 0, devastation: 0, garrison: 0, mobilizable_troops: 0, supply_stock: 0,
+      });
+      expect(Object.keys(world.regions[rid].crossings ?? {}), rid).toEqual([]);
+      // V9: 中部シートには出ず、全国シートに拠点と面がある
+      expect(CHUBU_GEO.sites, rid).not.toHaveProperty(rid);
+      expect(NATIONAL_GEO.sites, rid).toHaveProperty(rid);
+      expect(NATIONAL_GEO.shapes, rid).toHaveProperty(rid);
+    }
+    // 河野通宣の1560-10任官（左京大夫）を表示名に遡及しない
+    expect(world.persons['kono-michinobu-sakyo'].name).toBe('河野通宣');
+    expect(world.persons['kono-michinobu-sakyo'].name).not.toContain('左京大夫');
+
+    // 義継は minor: true により freeCommanders から除外される
+    const engine = new IncidentEngine(structuredClone(world) as State, { worldSeed: 0, amplitude: 0 });
+    expect(engine.state.persons['miyoshi-yoshitsugu'].minor).toBe(true);
+    expect(freeCommanders(engine.state, 'miyoshi')).not.toContain('miyoshi-yoshitsugu');
+    expect(evaluateHeirs(engine.state, 'chosokabe', monthIndex(1560, 5))[0]).toBe('chosokabe-motochika');
+
+    // V5: 重複ID・三好5名および来島・村上の別IDが存在しない
+    const allPersonIds = Object.keys(world.persons);
+    expect(new Set(allPersonIds).size).toBe(allPersonIds.length);
+    const miyoshiIds = allPersonIds.filter((id) => /miyoshi|sogo|atagi/.test(id)).sort();
+    expect(miyoshiIds).toEqual([
+      'atagi-fuyuyasu', 'miyoshi-jikkyu', 'miyoshi-nagayoshi', 'miyoshi-yoshioki', 'miyoshi-yoshitsugu', 'sogo-kazumasa',
+    ]);
+    expect(allPersonIds.filter((id) => /kurushima|murakami-takeyoshi|noshima/.test(id))).toEqual([]);
   });
 });
