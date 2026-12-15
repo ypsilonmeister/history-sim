@@ -57,6 +57,14 @@ const SHIKOKU_ADDED_PERSONS = [
 
 const TANBA_ADDED_PERSONS = ['naito-sokatsu'];
 
+/** 奥羽の仮勢力8家と人物13名（Issue #94）。件数ではなく ID 一覧の完全一致で検査する。 */
+const OU_FACTIONS = ['date', 'mogami', 'ashina', 'tamura', 'soma', 'nanbu', 'ando-hiyama', 'onodera'] as const;
+const OU_PERSONS = [
+  'date-harumune', 'date-terumune', 'date-tanemune', 'nakano-munetoki', 'endo-motonobu',
+  'mogami-yoshimori', 'mogami-yoshiaki', 'ashina-moriuji', 'tamura-takaaki', 'soma-moritane',
+  'nanbu-harumasa', 'ando-chikasue', 'onodera-terumichi',
+] as const;
+
 const KYUSHU_FACTIONS = [
   'shimazu', 'shimazu-hoshu', 'hongo', 'kimotsuki', 'sagara',
   'otomo', 'munakata', 'ryuzoji', 'omura', 'matsura',
@@ -92,9 +100,9 @@ describe('全国の仮置き（Issue #127）', () => {
     }
   });
 
-  it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・丹波追加分の完全一致で欠落が無く、mori・amago の仮勢力契約を維持する', () => {
-    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS].sort());
-    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS].sort());
+  it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・丹波・奥羽追加分の完全一致で欠落が無く、mori・amago の仮勢力契約を維持する', () => {
+    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS].sort());
+    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS].sort());
     for (const id of STUB_FACTIONS) {
       expect(world.factions[id], id).toMatchObject({
         exists: true, status: 'active', treasury_supply: 200, maintainable_troops: 0,
@@ -262,7 +270,7 @@ describe('丹波・播磨・備前の地点 ID 改名と衝突検査（Issue #78
       }
     }
     // 同一バッチの仮置き（stubs_*.json）と正本の台帳の並存だけを除いた圏間重複を検査する
-    const STUB_AND_LEDGER = [['stubs_tanba.json', 'tanba.json'], ['stubs_chugoku.json', 'mori.json'], ['stubs_hokuriku.json', 'hokuriku.json'], ['stubs_shikoku.json', 'shikoku.json'], ['stubs_kyushu.json', 'kyushu.json']];
+    const STUB_AND_LEDGER = [['stubs_tanba.json', 'tanba.json'], ['stubs_chugoku.json', 'mori.json'], ['stubs_hokuriku.json', 'hokuriku.json'], ['stubs_shikoku.json', 'shikoku.json'], ['stubs_kyushu.json', 'kyushu.json'], ['stubs_ou.json', 'ou.json']];
     const overlaps = Object.fromEntries(
       [...seen.entries()]
         .filter(([, files]) => files.length > 1 && !(files.length === 2 && STUB_AND_LEDGER.some((pair) => pair.every((f) => files.includes(f)))))
