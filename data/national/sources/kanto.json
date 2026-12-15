@@ -1291,6 +1291,13 @@
         "relation": "war"
       },
       "basis": "確定裁定D-02（#78、2026-12-10文殊方式・ゆうや承認）により、初期関係をhostile、1560-08越山でwarへ移す。"
+    },
+    {
+      "judgment_id": "kozuke",
+      "target": "regions.kozuke.controller",
+      "allowed": true,
+      "value": null,
+      "basis": "確定裁定D-01（#78、2026-12-10文殊方式・ゆうや承認）により、北条一元支配（controller=hojo）を撤回しnullとする（地域分割R-07は未実施）。"
     }
   ],
   "records": [

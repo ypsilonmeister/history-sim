@@ -1919,6 +1919,10 @@ describe('関東残部データの統合（Issue #96）', () => {
           const ok = w.lineage.memberships.some((m: any) => JSON.stringify(m) === JSON.stringify(p.value));
           if (!ok) errors.push(`missing membership: ${p.target}`);
         }
+      } else if (p.target === 'regions.kozuke.controller') {
+        if (p.allowed && w.regions.kozuke.controller !== p.value) {
+          errors.push(`kozuke controller mismatch: ${w.regions.kozuke.controller}`);
+        }
       }
     }
     for (const fid of KANTO_FACTIONS) {

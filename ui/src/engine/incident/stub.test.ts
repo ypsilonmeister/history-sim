@@ -849,8 +849,8 @@ describe('S14: hasMarchedOn の前線隣接一般化（§11-20・Issue #96 V11�
     }
     state.campaigns.c1 = {
       attacker: 's', origin: 's1', target, commander: 'head_s',
-      troops_initial: 500, troops_active: 0, supply_carried: 0,
-      phase: 'retreated', launch_month: START, months_elapsed: 1,
+      troops_active: 0, supply_carried: 0, supply_line_ok: true,
+      phase: 'retreated', contested: false, objective_outcome: null, launch_month: START,
     };
     return state;
   };
