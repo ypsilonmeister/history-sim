@@ -2,7 +2,7 @@
 
 - 実施日: 2026-12-15
 - 基点: `origin/main` = `c67ad04`（PR #147 マージ後。ルール版 `e4-0.20`）。設計時の基点 `abdc24d` から進んでいたため、基準取り直しと §3.8「#90 先行」分岐を適用した。エンジン（`ui/src/engine/`）・`RULE_VERSION`・golden・`data/integration/`・`data/national/reference.json`・`data/national/trace_targets.json`・九州9国の支配/資源/隣接・`relations` は変更なし
-- 設計根拠: `DESIGN_11.md` §11-12・§11-18・§11-19・§11-26・§11-36・§11-43、Issue #78、Issue #93 [配置規則コメント](https://github.com/ypsilonmeister/history-sim/issues/93#issuecomment-7692830986)・[設計レビュー3巡目裁定コメント](https://github.com/ypsilonmeister/history-sim/issues/93#issuecomment-7707122603)
+- 設計根拠: `DESIGN_11.md` §11-12・§11-18・§11-19・§11-26・§11-36・§11-47、Issue #78、Issue #93 [配置規則コメント](https://github.com/ypsilonmeister/history-sim/issues/93#issuecomment-7692830986)・[設計レビュー3巡目裁定コメント](https://github.com/ypsilonmeister/history-sim/issues/93#issuecomment-7707122603)
 
 ## 1. 入力の検証と実効判定
 

@@ -213,6 +213,21 @@
         "kyushu.json#W167-S30"
       ],
       "note": "松浦家の期間前における生前譲渡と実権残存の根拠資料は未確認。"
+    },
+    "hatakeyama-noto-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "hokuriku.json#W169-R11",
+        "hokuriku.json#hatakeyama-yoshitsugu"
+      ],
+      "note": "W169-R11 は義続と義綱の父子・後見関係の確認までで、1560年5月時点の隠居・実権範囲は留保、義続も最終判定 §4 で hold 維持。期間前の家督譲渡と前当主の実権残存を先例として付与する根拠は不足（Issue #95）。"
+    },
+    "shiina-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "hokuriku.json#shiina-yasutane"
+      ],
+      "note": "開始前の家督移動と存命の前当主の実権残存を示す判定が無い。先例は付与しない（Issue #95）。"
     }
   }
 }

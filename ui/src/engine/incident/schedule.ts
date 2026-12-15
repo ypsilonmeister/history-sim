@@ -7,7 +7,7 @@ import { crossingSupplyPercent } from './terrain.ts';
 import type { Context } from './processes.ts';
 import { compareStr, compareTuple, floorDiv, req } from './pycompat.ts';
 import { abortCampaignsBetween, canAct, reconcileInfiltrations, relationKind, setPairRelation } from './repertoire.ts';
-import { activeCampaigns, isFriendly, isStub } from './state.ts';
+import { activeCampaigns, isCollapsed, isFriendly, isStub } from './state.ts';
 import type {
   AllianceProposalIntent, ConfigValues, InvasionIntent, ScheduledIntent, ScheduleEntry,
 } from './types.ts';
@@ -84,6 +84,9 @@ function changeRelation(ctx: Context, fid: string, entry: Entry<'relation'>): vo
   const { with: other, relation } = entry;
   if (!req(ctx.state.factions, other).exists) return rejectEntry(ctx, fid, entry, 'target_extinct');
   if (relationKind(ctx.state, fid, other) === relation) return rejectEntry(ctx, fid, entry, 'no_change');
+  if (relation === 'alliance' && (isCollapsed(ctx.state, fid) || isCollapsed(ctx.state, other))) {
+    return rejectEntry(ctx, fid, entry, 'collapsed');
+  }
   const record = ctx.emit('relation_changed', {
     roles: { faction: fid, factions: pairOf(fid, other) }, outcome: { relation, scheduled: entry.id },
   });

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE_LABELS } from '../data/metadata.ts';
-import { NATIONAL_GEO } from '../data/geography.national';
+import { CHUBU_GEO, NATIONAL_GEO } from '../data/geography.national';
+import { OWARI_GEO } from '../data/geography.owari';
 import { OKEHAZAMA_GEO, FACTION_ANCHOR, SITES } from '../data/geography.ts';
+import { getWorld } from '../data/worlds.ts';
 import type { Incident, State } from '../engine/incident/index.ts';
 import { diffChronicles } from '../engine/integration/compare.ts';
 import { WORLD } from '../engine/integration/world.ts';
@@ -50,10 +52,99 @@ describe('cutInsFor', () => {
 
 describe('表示モデル', () => {
   it('独立勢力の代表点は支配地域で、支配地がなければ描かない', () => {
-    const state = { regions: { mikawa: { controller: 'fac_ind_x' } } } as unknown as State;
-    expect(factionAnchor(state, 'oda')).toBe(FACTION_ANCHOR.oda);
+    const state = {
+      regions: { owari: { controller: 'oda' }, mikawa: { controller: 'fac_ind_x' } },
+      factions: {},
+    } as unknown as State;
+    expect(factionAnchor(state, 'oda')).toBe(FACTION_ANCHOR.oda.at);
     expect(factionAnchor(state, 'fac_ind_x')).toBe(SITES.mikawa.display);
     expect(factionAnchor(state, 'fac_ind_y')).toBeNull();
+  });
+
+  it('無領・庇護者なしは固定アンカーがあっても null、別領地があればその位置', () => {
+    const landless = {
+      regions: { owari: { controller: 'saito' }, mikawa: { controller: 'saito' } },
+      factions: { oda: { exists: true } },
+    } as unknown as State;
+    expect(factionAnchor(landless, 'oda')).toBeNull();
+
+    const moved = {
+      regions: { owari: { controller: 'saito' }, mino: { controller: 'oda' } },
+      factions: { oda: { exists: true } },
+    } as unknown as State;
+    expect(factionAnchor(moved, 'oda')).toBe(SITES.mino.display);
+  });
+
+  it('従属する無領勢力は宗主が本拠を持つ間は固定位置、失えば宗主の位置、宗主も無領なら null', () => {
+    const base = {
+      factions: {
+        imagawa: { exists: true },
+        matsudaira: { exists: true, overlord: 'imagawa', home_region: 'mikawa' },
+      },
+    };
+    const withHome = {
+      ...base,
+      regions: { suruga: { controller: 'imagawa' }, mikawa: { controller: 'imagawa' } },
+    } as unknown as State;
+    expect(factionAnchor(withHome, 'matsudaira', CHUBU_GEO)).toBe(CHUBU_GEO.anchors.matsudaira.at);
+    expect(factionAnchor(withHome, 'matsudaira', NATIONAL_GEO)).toBe(NATIONAL_GEO.anchors.matsudaira.at);
+
+    const lostHome = {
+      ...base,
+      regions: { suruga: { controller: 'imagawa' }, mikawa: { controller: 'oda' } },
+    } as unknown as State;
+    expect(factionAnchor(lostHome, 'matsudaira', CHUBU_GEO)).toBe(CHUBU_GEO.anchors.imagawa.at);
+
+    const bothLandless = {
+      ...base,
+      regions: { suruga: { controller: 'oda' }, mikawa: { controller: 'oda' } },
+    } as unknown as State;
+    expect(factionAnchor(bothLandless, 'matsudaira', CHUBU_GEO)).toBeNull();
+  });
+
+  it('名義の家は寄寓先の支配と変更に追随する', () => {
+    const atKiyosu = {
+      regions: { kiyosu: { controller: 'oda_yamato' }, nagoya: { controller: 'oda' } },
+      factions: {
+        oda: { exists: true },
+        oda_yamato: { exists: true },
+        shiba: { exists: true, nominal_house: { host: 'oda_yamato', lean_to: null, lean: 0 } },
+      },
+    } as unknown as State;
+    expect(factionAnchor(atKiyosu, 'shiba', OWARI_GEO)).toBe(OWARI_GEO.anchors.shiba.at);
+
+    const hostedByOda = {
+      ...atKiyosu,
+      factions: {
+        ...atKiyosu.factions,
+        shiba: { exists: true, nominal_house: { host: 'oda', lean_to: null, lean: 0 } },
+      },
+    } as unknown as State;
+    expect(factionAnchor(hostedByOda, 'shiba', OWARI_GEO)).toBe(OWARI_GEO.anchors.oda.at);
+
+    const noHost = {
+      ...atKiyosu,
+      factions: {
+        ...atKiyosu.factions,
+        shiba: { exists: true, nominal_house: { host: null, lean_to: null, lean: 0 } },
+      },
+    } as unknown as State;
+    expect(factionAnchor(noHost, 'shiba', OWARI_GEO)).toBeNull();
+  });
+
+  it('全 GeoSet で固定アンカーの地域が対応世界の地域と地図拠点の両方にある', () => {
+    const checks = [
+      { name: 'okehazama', geo: OKEHAZAMA_GEO, world: getWorld('okehazama_world')!.world },
+      { name: 'owari', geo: OWARI_GEO, world: getWorld('owari_1552')!.world },
+      { name: 'chubu', geo: CHUBU_GEO, world: getWorld('national_1560')!.world },
+      { name: 'national', geo: NATIONAL_GEO, world: getWorld('national_1560')!.world },
+    ];
+    for (const { name, geo, world } of checks) {
+      for (const [fid, anchor] of Object.entries(geo.anchors)) {
+        expect(world.regions[anchor.region], `${name}:${fid} region in world`).toBeDefined();
+        expect(geo.sites[anchor.region], `${name}:${fid} region in geo.sites`).toBeDefined();
+      }
+    }
   });
 
   it('世界データとエンジンが設定する値に日本語ラベルがある', () => {

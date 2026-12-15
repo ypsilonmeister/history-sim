@@ -8,6 +8,47 @@ const world = worldData as any;
 const ADOPTED = ['採用', '注記つき採用'];
 /** 支配者を持つ新しい地域。国の地点の支配候補が単一の勢力で、検証が採用したものだけ（設計 G4）。 */
 const CONTROLLERS: Record<string, string> = { aki: 'mori', suo: 'mori', nagato: 'mori', izumo: 'amago' };
+/** 基準ツリー（origin/main = c67ad04）の全勢力 ID（16件）と全人物 ID（110件）。 */
+const BASELINE_FACTIONS = [
+  'amago', 'asakura', 'azai', 'hojo', 'imagawa', 'kitabatake', 'kuki', 'matsudaira',
+  'miyoshi', 'mori', 'oda', 'rokkaku', 'saito', 'takeda', 'uesugi', 'wakasa-takeda',
+];
+const SHIKOKU_FACTIONS = [
+  'chosokabe', 'motoyama', 'aki-tosa', 'tosa-ichijo', 'kono', 'saionji-iyo', 'utsunomiya-iyo', 'kagawa-sanuki',
+];
+const BASELINE_PERSONS = [
+  'akiyama-torashige', 'amago-haruhisa', 'amago-yoshihisa', 'amano-fujihide', 'amano-kageyasu', 'anayama-nobutada',
+  'ando-morinari', 'asahina-chikanori', 'asahina-nobuoki', 'asahina-yasutomo', 'asakura-kageakira', 'asakura-kagenori',
+  'asakura-yoshikage', 'azai-hisamasa', 'azai-nagamasa', 'baba-nobufusa', 'gamo-katahide', 'gamo-sadahide',
+  'goto-katatoyo', 'hara-masatane', 'hara-toratane', 'hayakawa-dono', 'henmi-masatsune', 'hibino-kiyozane',
+  'hineno-hironari', 'hojo-ujimasa', 'hojo-ujiyasu', 'honjo-shigenaga', 'ichijo-nobutatsu', 'ii-naochika',
+  'ii-naohira', 'ii-naomori', 'ii-naotora', 'imagawa-ujizane', 'imagawa-yoshimoto', 'inaba-yoshimichi',
+  'irobe-katsunaga', 'jukeini', 'kanbe-tomomori', 'kasuga-toratsuna', 'katsurayama-ujimoto', 'kawada-nagachika',
+  'kikkawa-motoharu', 'kitabatake-harutomo', 'kitabatake-tomofusa', 'kitabatake-tomonori', 'kitajo-takahiro',
+  'kobayakawa-takakage', 'kozukuri-tomomasa', 'kuki-joryu', 'kuki-yoshitaka', 'matsudaira-motoyasu',
+  'matsunaga-hisahide', 'miura-masatoshi', 'miyoshi-nagayoshi', 'miyoshi-yoshioki', 'mori-motonari', 'mori-takamoto',
+  'mori-terumoto', 'murakami-yoshikiyo', 'nagai-michiyasu', 'nagano-tomofuji', 'nagao-masakage', 'naito-masahide',
+  'nakajo-fujisuke', 'naoe-kagetsuna', 'niino-chikanori', 'obata-masamori', 'obata-toramori', 'obu-masakage',
+  'obu-toramasa', 'oda-nobunaga', 'oda-nobutada', 'okabe-motonobu', 'oyamada-nobushige', 'rokkaku-yoshiharu',
+  'rokkaku-yoshikata', 'saigusa-masasada', 'saito-tatsuoki', 'saito-yoshitatsu', 'sanada-nobutsuna',
+  'sanada-yukitsuna', 'sanjo-fujin', 'seki-morinobu', 'sekiguchi-ujizumi', 'shindo-katamori', 'shishido-takaie',
+  'tada-mitsuyori', 'takanashi-masayori', 'takeda-harunobu', 'takeda-katsuyori', 'takeda-nobukado',
+  'takeda-nobushige', 'takeda-nobutoyo', 'takeda-yoshinobu', 'takenaka-shigeharu', 'tsuchiya-masatsugu',
+  'udono-nagateru', 'udono-ujinaga', 'udono-ujitsugu', 'uesugi-kakizaki-kageie', 'uesugi-kenshin', 'ujiie-naomoto',
+  'wakasa-takeda-nobutoyo', 'wakasa-takeda-yoshimune', 'wakebe-mitsutaka', 'wakebe-mitsuyoshi', 'yamamoto-kansuke',
+  'yuchinni', 'yui-mitsutsuna',
+];
+const HOKURIKU_FACTIONS = [
+  'hatakeyama-noto', 'shiina',
+];
+const HOKURIKU_ADDED_PERSONS = [
+  'hatakeyama-yoshitsuna', 'cho-tsugutsura', 'yusa-tsugumitsu', 'shiina-yasutane',
+];
+const SHIKOKU_ADDED_PERSONS = [
+  'chosokabe-kunichika', 'chosokabe-motochika', 'motoyama-shigetoki', 'aki-kunitora', 'ichijo-kanesada',
+  'kono-michinobu-sakyo', 'saionji-sanekiyo', 'utsunomiya-toyotsuna', 'kagawa-yukikage',
+  'miyoshi-jikkyu', 'sogo-kazumasa', 'atagi-fuyuyasu', 'miyoshi-yoshitsugu',
+];
 
 const KYUSHU_FACTIONS = [
   'shimazu', 'shimazu-hoshu', 'hongo', 'kimotsuki', 'sagara',
@@ -18,10 +59,6 @@ const KYUSHU_PERSONS = [
   'shimazu-tadachika', 'hongo-tokihisa', 'kimotsuki-kanetsugu', 'sagara-yoshihi', 'otomo-yoshishige',
   'bekki-akitsura', 'munakata-ujisada', 'ryuzoji-takanobu', 'nabeshima-naoshige', 'omura-sumitada',
   'matsura-takanobu',
-] as const;
-const CHUGOKU_PERSONS = [
-  'mori-takamoto', 'mori-motonari', 'mori-terumoto', 'kikkawa-motoharu', 'kobayakawa-takakage',
-  'shishido-takaie', 'amago-haruhisa', 'amago-yoshihisa',
 ] as const;
 
 describe('全国の仮置き（Issue #127）', () => {
@@ -48,22 +85,15 @@ describe('全国の仮置き（Issue #127）', () => {
     }
   });
 
-  it('仮置き16勢力＋九州10勢力＝26勢力、既存102名＋毛利・尼子8名＋九州16名＝126名で、mori・amago の仮勢力契約を維持する', () => {
-    expect(Object.keys(world.factions)).toHaveLength(16 + KYUSHU_FACTIONS.length);
+  it('勢力・人物は基準の全 ID 集合と四国・北陸・九州追加分の完全一致で欠落が無く、mori・amago の仮勢力契約を維持する', () => {
+    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS].sort());
+    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS].sort());
     for (const id of STUB_FACTIONS) {
       expect(world.factions[id], id).toMatchObject({
         exists: true, status: 'active', treasury_supply: 200, maintainable_troops: 0,
         exhaustion: 0, stub: { replace_with: id, schedule: [] },
       });
     }
-    const kyushuSet = new Set<string>(KYUSHU_FACTIONS);
-    const chugokuPersons = Object.keys(world.persons).filter((id) => STUB_FACTIONS.includes(world.persons[id].faction));
-    const kyushuPersons = Object.keys(world.persons).filter((id) => kyushuSet.has(world.persons[id].faction));
-    const basePersons = Object.keys(world.persons).filter((id) => !STUB_FACTIONS.includes(world.persons[id].faction) && !kyushuSet.has(world.persons[id].faction));
-    expect(basePersons).toHaveLength(102);
-    expect(chugokuPersons.sort()).toEqual([...CHUGOKU_PERSONS].sort());
-    expect(kyushuPersons.sort()).toEqual([...KYUSHU_PERSONS].sort());
-    expect(Object.keys(world.persons)).toHaveLength(102 + CHUGOKU_PERSONS.length + KYUSHU_PERSONS.length);
     expect(world.relations.filter((r: any) => r.between.some((f: string) => STUB_FACTIONS.includes(f)))).toEqual([]);
   });
 

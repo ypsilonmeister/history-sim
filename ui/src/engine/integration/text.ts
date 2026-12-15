@@ -7,14 +7,19 @@ const REGIONS: Record<string, string> = {
   suruga: '駿河', mikawa: '三河', owari: '尾張', mino: '美濃',
   kai: '甲斐', shinano_south: '南信濃', shinano_north: '北信濃', echigo: '越後', kozuke: '上野', sagami: '相模',
   settsu_akutagawa: '芥川周辺', yamato_shigisan: '信貴山周辺',
+  noto_nanao: '七尾周辺', etchu_matsukura: '松倉周辺',
   ise_south: '多気谷', shima_tashiro: '田城周辺',
   omi_north: '北近江', omi_south: '南近江', echizen: '越前', wakasa: '若狭',
+  tosa_okou: '岡豊周辺', tosa_motoyama: '本山周辺', tosa_aki: '安芸城周辺', tosa_nakamura: '中村周辺',
+  iyo_yuzuki: '湯築周辺', iyo_kurose: '黒瀬周辺', iyo_jizogatake: '地蔵嶽周辺',
+  sanuki_amagiri: '天霧周辺', sanuki_sogo: '十河周辺', awa_shozui: '勝瑞周辺',
 };
 const FACTION_NAMES: Record<string, string> = {
   oda_yamato:'清洲織田',oda_ise:'岩倉織田',shiba:'斯波',mizuno:'水野',
   oda: '織田', imagawa: '今川', saito: '斎藤', matsudaira: '松平', takeda: '武田',
   kitabatake: '北畠', kuki: '九鬼', miyoshi: '三好',
   azai: '浅井', asakura: '朝倉', rokkaku: '六角', 'wakasa-takeda': '若狭武田',
+  'hatakeyama-noto': '能登畠山', shiina: '椎名',
 };
 
 export const regionLabel = (id: string | null | undefined) => (id ? REGIONS[id] ?? id : '所在不明');
