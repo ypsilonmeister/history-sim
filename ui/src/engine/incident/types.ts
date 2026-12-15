@@ -98,20 +98,30 @@ export interface Faction {
 
 /** 隣接辺の障害（§11-21）。 */
 export type Crossing = 'none' | 'river' | 'pass';
+/** 隣接辺の経路の格（§11-50）。データには欠測（unknown）を書けない。 */
+export type RouteGrade = 'highway' | 'mountain_road' | 'trail' | 'no_route';
+/** 読み出し時の経路の格。未記載・文字列形式は unknown。 */
+export type ResolvedRouteGrade = RouteGrade | 'unknown';
+/** crossings の値。文字列は障害のみ（格は欠測）。 */
+export type CrossingValue = Crossing | { obstacle: Crossing; route: RouteGrade };
 
 export interface Region {
   /** 未記載と null は帰属不明。 */
   resource_holder?: { kind: 'head' } | { kind: 'person'; person: string } | null;
   /** この地域に自前の拠点を持つと確認できた家臣（§11-41）。resource_holder とは併用しない。 */
   resource_bases?: string[];
+  /** 本統合まで仮置き（#127・§11-50）。史実で無主だったという主張ではない。 */
+  provisional?: true;
+  /** 侵攻評価の相対的な豊かさの参照値（慶長3年国別石高など、正の整数。生産・徴募には使わない。§11-50）。 */
+  appraised_kokudaka?: number;
   controller: string | null;
   occupier: string | null;
   occupying_campaign_id: string | null;
   occupation_months: number;
   neighbors: string[];
   terrain: string;
-  /** 隣接先ごとの経路の障害。省略・未記載は none。A→B と B→A は同じ値。 */
-  crossings?: Record<string, Crossing>;
+  /** 隣接先ごとの経路の障害・格。省略・未記載は障害 none・格 unknown。A→B と B→A は正規化後に一致。 */
+  crossings?: Record<string, CrossingValue>;
   population: number;
   kokudaka: number;
   devastation: number;
@@ -382,6 +392,10 @@ export interface DecisionEntry {
   target?: string;
   authority?: { lower: number; upper: number };
   authority_undetermined?: boolean;
+  /** 層A 有効時、選ばれた出兵の辺の格が欠測（unknown）なら true（§11-50）。 */
+  route_unknown?: true;
+  /** 層B の資源重みが正のとき、選ばれた目標に appraised_kokudaka が無ければ true（§11-50）。 */
+  resource_unknown?: true;
   rng_traces?: RngTrace[];
 }
 
@@ -528,6 +542,19 @@ export interface ConfigValues {
   FORAGE_ENABLED: number;
   FORAGE_LOSS_PERCENT: number;
   FORAGE_DEVASTATION: number;
+  /** 0/1。1 なら provisional: true の無支配・非占領地域を軍の侵攻・浸透の目標にしない（§11-50）。 */
+  PROVISIONAL_VACANCY_CLOSED: number;
+  /** 0/1。1 なら経路の格（route）による兵の上限・兵糧・維持・閉鎖を適用する（§11-50）。 */
+  ROUTE_PASSAGE_ENABLED: number;
+  ROUTE_TROOP_CAP: Record<ResolvedRouteGrade, number | null>;
+  ROUTE_SUPPLY_PERCENT: Record<Exclude<ResolvedRouteGrade, 'no_route'>, number>;
+  ROUTE_HOLD_PERCENT: Record<Exclude<ResolvedRouteGrade, 'no_route'>, number>;
+  /** 層B: 目標価値（資源・位置）と追加費用の重み（既定 0）。 */
+  TARGET_RESOURCE_WEIGHT: number;
+  TARGET_POSITION_WEIGHT: number;
+  TARGET_COST_WEIGHT: number;
+  /** 0/1。1 は value・cost を順位と閾値の両方に効かせ、0 は順位だけに効かせる（既定 1）。 */
+  TARGET_VALUE_IN_THRESHOLD: number;
 }
 
 export interface Snapshot {

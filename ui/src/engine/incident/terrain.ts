@@ -1,5 +1,37 @@
-import type { ConfigValues, Crossing, Region } from './types.ts';
-import { req } from './pycompat.ts';
+import type { ConfigValues, Crossing, Region, ResolvedRouteGrade, RouteGrade } from './types.ts';
+import { floorDiv, IncidentValueError, req } from './pycompat.ts';
+
+export const CROSSING_KINDS: readonly Crossing[] = ['none', 'river', 'pass'];
+export const ROUTE_GRADES: readonly RouteGrade[] = ['highway', 'mountain_road', 'trail', 'no_route'];
+
+/** crossings の1項目を { obstacle, route } に正規化して検証する。未知の格・余分なキーは IncidentValueError。 */
+export function normalizeCrossingValue(
+  value: unknown,
+  where = 'crossings',
+): { obstacle: Crossing; route: ResolvedRouteGrade } {
+  if (typeof value === 'string') {
+    if (!(CROSSING_KINDS as readonly string[]).includes(value)) {
+      throw new IncidentValueError(`unknown crossing ${JSON.stringify(value)} at ${where}`);
+    }
+    return { obstacle: value as Crossing, route: 'unknown' };
+  }
+  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+    const obj = value as Record<string, unknown>;
+    const keys = Object.keys(obj);
+    if (keys.length !== 2 || !Object.hasOwn(obj, 'obstacle') || !Object.hasOwn(obj, 'route')) {
+      throw new IncidentValueError(`invalid crossing object keys ${JSON.stringify(keys)} at ${where}`);
+    }
+    const { obstacle, route } = obj;
+    if (typeof obstacle !== 'string' || !(CROSSING_KINDS as readonly string[]).includes(obstacle)) {
+      throw new IncidentValueError(`unknown crossing obstacle ${JSON.stringify(obstacle)} at ${where}`);
+    }
+    if (typeof route !== 'string' || !(ROUTE_GRADES as readonly string[]).includes(route)) {
+      throw new IncidentValueError(`unknown route grade ${JSON.stringify(route)} at ${where}`);
+    }
+    return { obstacle: obstacle as Crossing, route: route as RouteGrade };
+  }
+  throw new IncidentValueError(`invalid crossing value ${JSON.stringify(value)} at ${where}`);
+}
 
 /** origin→target の辺の障害。crossings が無い・origin が無い・辺に書いていなければ none。 */
 export function crossingOf(
@@ -10,7 +42,21 @@ export function crossingOf(
   if (originId === null) return 'none';
   const origin = regions[originId];
   const value = origin?.crossings?.[targetId];
-  return value ?? 'none';
+  if (value === undefined) return 'none';
+  return typeof value === 'string' ? value : value.obstacle;
+}
+
+/** origin→target の辺の経路の格。未記載・文字列形式・origin が null なら unknown。 */
+export function routeOf(
+  regions: Record<string, Region>,
+  originId: string | null,
+  targetId: string,
+): ResolvedRouteGrade {
+  if (originId === null) return 'unknown';
+  const origin = regions[originId];
+  const value = origin?.crossings?.[targetId];
+  if (value === undefined || typeof value === 'string') return 'unknown';
+  return value.route;
 }
 
 /**
@@ -28,14 +74,68 @@ export function battlefieldDefense(
   return terrain + crossing;
 }
 
-/** 辺を越える遠征の兵糧の倍率（%）。 */
+/** 辺が軍にとって閉鎖しているか（§11-50 層A）。閉鎖の判定はここに一元化する。 */
+export function routeClosed(
+  cfg: ConfigValues,
+  regions: Record<string, Region>,
+  a: string,
+  b: string,
+): boolean {
+  if (cfg.ROUTE_PASSAGE_ENABLED !== 1) return false;
+  const cap = cfg.ROUTE_TROOP_CAP[routeOf(regions, a, b)];
+  return cap !== null && (cap === 0 || cap < cfg.MIN_INVASION_TROOPS);
+}
+
+/** 経路の格の兵数上限を適用した投入兵数（§11-50 層A）。閉鎖時は 0。 */
+export function routeTroops(
+  cfg: ConfigValues,
+  regions: Record<string, Region>,
+  originId: string,
+  targetId: string,
+  troops: number,
+): number {
+  if (cfg.ROUTE_PASSAGE_ENABLED !== 1) return troops;
+  const cap = cfg.ROUTE_TROOP_CAP[routeOf(regions, originId, targetId)];
+  if (cap === null) return troops;
+  if (cap === 0 || cap < cfg.MIN_INVASION_TROOPS) return 0;
+  return Math.min(troops, cap);
+}
+
+/** 辺を越える遠征の兵糧の倍率（%）。層A 有効時は障害と格の大きい方を取る（二重計上しない）。 */
 export function crossingSupplyPercent(
   cfg: ConfigValues,
   regions: Record<string, Region>,
   originId: string | null,
   targetId: string,
 ): number {
-  return req(cfg.CROSSING_SUPPLY_PERCENT, crossingOf(regions, originId, targetId));
+  const obsPercent = req(cfg.CROSSING_SUPPLY_PERCENT, crossingOf(regions, originId, targetId));
+  if (cfg.ROUTE_PASSAGE_ENABLED !== 1) return obsPercent;
+  const grade = routeOf(regions, originId, targetId);
+  const routePercent = grade === 'no_route' ? 100 : cfg.ROUTE_SUPPLY_PERCENT[grade];
+  return Math.max(obsPercent, routePercent);
 }
 
-export const CROSSING_KINDS: readonly Crossing[] = ['none', 'river', 'pass'];
+/** 占領維持の倍率（%）。層A 無効時と no_route は 100。 */
+export function routeHoldPercent(
+  cfg: ConfigValues,
+  regions: Record<string, Region>,
+  originId: string | null,
+  targetId: string,
+): number {
+  if (cfg.ROUTE_PASSAGE_ENABLED !== 1) return 100;
+  const grade = routeOf(regions, originId, targetId);
+  return grade === 'no_route' ? 100 : cfg.ROUTE_HOLD_PERCENT[grade];
+}
+
+/** 仮置きの無支配・非占領地域（§11-50 層C）。有効時は侵攻・浸透の目標から外す。 */
+export function isClosedVacancy(cfg: ConfigValues, r: Region): boolean {
+  return cfg.PROVISIONAL_VACANCY_CLOSED === 1
+    && r.provisional === true
+    && r.controller === null
+    && r.occupier === null;
+}
+
+/** 行軍の初月の兵糧消費量（crossPercent は障害と格の大きい方、%）。処理と目標評価の費用で同じ式を使う。 */
+export function marchSupplyNeed(cfg: ConfigValues, troops: number, crossPercent: number): number {
+  return Math.max(1, floorDiv(floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS, 100) * crossPercent, 100));
+}

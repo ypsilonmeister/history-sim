@@ -95,13 +95,24 @@ describe('全国の仮置き（Issue #127）', () => {
     expect(STUB_REGIONS.length - owned.length).toBe(34);
   });
 
-  it('資源・地形は全地域で同じテンプレート値（basis=model）で、峠・川の障害は置かない', () => {
+  it('資源・地形は全地域で同じテンプレート値（basis=model）で、全38地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
     for (const id of STUB_REGIONS) {
-      const { controller: _c, neighbors: _n, ...rest } = world.regions[id];
+      const { controller: _c, neighbors: _n, crossings, appraised_kokudaka: ak, ...rest } = world.regions[id];
       expect(rest, id).toEqual({
         occupier: null, occupying_campaign_id: null, occupation_months: 0, terrain: 'plain', population: 10000,
-        kokudaka: 3000, devastation: 0, garrison: 500, mobilizable_troops: 200, supply_stock: 200,
+        kokudaka: 3000, devastation: 0, garrison: 500, mobilizable_troops: 200, supply_stock: 200, provisional: true,
       });
+      expect(Number.isSafeInteger(ak) && ak > 0, id).toBe(true);
+      if (crossings !== undefined) {
+        for (const [nid, val] of Object.entries<any>(crossings)) {
+          const obs = typeof val === 'object' && val !== null ? val.obstacle : val;
+          expect(obs, `${id}~${nid}`).toBe('none');
+        }
+      }
+    }
+    const stubSet = new Set(STUB_REGIONS);
+    for (const [id, r] of Object.entries<any>(world.regions)) {
+      if (!stubSet.has(id)) expect(r, id).not.toHaveProperty('provisional');
     }
     for (const sc of Object.values(STUB_SIDECARS)) {
       expect(sc.meta).toMatchObject({ issue: 127, provisional: true, basis: 'model' });

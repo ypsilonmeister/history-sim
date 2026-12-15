@@ -3570,7 +3570,8 @@
       "devastation": 0,
       "garrison": 450,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "appraised_kokudaka": 405160
     },
     "mikawa": {
       "controller": "imagawa",
@@ -3588,7 +3589,8 @@
       "devastation": 0,
       "garrison": 750,
       "mobilizable_troops": 1600,
-      "supply_stock": 300
+      "supply_stock": 300,
+      "appraised_kokudaka": 290750
     },
     "owari": {
       "controller": "oda",
@@ -3605,7 +3607,8 @@
       "devastation": 0,
       "garrison": 700,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "appraised_kokudaka": 571737
     },
     "mino": {
       "controller": "saito",
@@ -3623,14 +3626,19 @@
       ],
       "terrain": "hill",
       "crossings": {
-        "shinano_south": "pass"
+        "shinano_south": "pass",
+        "hida": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
       },
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
       "garrison": 800,
       "mobilizable_troops": 100,
-      "supply_stock": 100
+      "supply_stock": 100,
+      "appraised_kokudaka": 540000
     },
     "kai": {
       "controller": "takeda",
@@ -3645,14 +3653,19 @@
       "terrain": "mountain",
       "crossings": {
         "sagami": "pass",
-        "suruga": "river"
+        "suruga": "river",
+        "shinano_south": {
+          "obstacle": "none",
+          "route": "highway"
+        }
       },
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "appraised_kokudaka": 227616
     },
     "shinano_south": {
       "controller": "takeda",
@@ -3668,15 +3681,23 @@
       ],
       "terrain": "mountain",
       "crossings": {
-        "kozuke": "pass",
-        "mino": "pass"
+        "kozuke": {
+          "obstacle": "pass",
+          "route": "mountain_road"
+        },
+        "mino": "pass",
+        "kai": {
+          "obstacle": "none",
+          "route": "highway"
+        }
       },
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "appraised_kokudaka": 204179
     },
     "shinano_north": {
       "controller": "takeda",
@@ -3694,7 +3715,14 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "crossings": {
+        "echigo": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      },
+      "appraised_kokudaka": 204179
     },
     "echigo": {
       "controller": "uesugi",
@@ -3714,7 +3742,14 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "crossings": {
+        "shinano_north": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      },
+      "appraised_kokudaka": 390770
     },
     "kozuke": {
       "controller": null,
@@ -3731,14 +3766,18 @@
       ],
       "terrain": "hill",
       "crossings": {
-        "shinano_south": "pass"
+        "shinano_south": {
+          "obstacle": "pass",
+          "route": "mountain_road"
+        }
       },
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "appraised_kokudaka": 496377
     },
     "sagami": {
       "controller": "hojo",
@@ -3760,7 +3799,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "appraised_kokudaka": 194204
     },
     "ise_south": {
       "controller": "kitabatake",
@@ -3808,7 +3848,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "appraised_kokudaka": 387689
     },
     "omi_south": {
       "controller": "rokkaku",
@@ -3825,7 +3866,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "appraised_kokudaka": 387689
     },
     "echizen": {
       "controller": "asakura",
@@ -3846,7 +3888,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "appraised_kokudaka": 499411
     },
     "wakasa": {
       "controller": "wakasa-takeda",
@@ -3866,7 +3909,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "appraised_kokudaka": 85000
     },
     "settsu_akutagawa": {
       "controller": "miyoshi",
@@ -3911,7 +3955,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 263887
     },
     "harima": {
       "controller": null,
@@ -3929,7 +3975,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 358534
     },
     "bizen": {
       "controller": null,
@@ -3946,7 +3994,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 203388
     },
     "aki": {
       "controller": "mori",
@@ -3964,7 +4014,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 194150
     },
     "suo": {
       "controller": "mori",
@@ -3982,7 +4034,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 167820
     },
     "nagato": {
       "controller": "mori",
@@ -3999,7 +4053,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 130660
     },
     "izumo": {
       "controller": "amago",
@@ -4017,7 +4073,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 186650
     },
     "bingo": {
       "controller": null,
@@ -4037,7 +4095,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 186100
     },
     "iwami": {
       "controller": null,
@@ -4057,7 +4117,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 111770
     },
     "hoki": {
       "controller": null,
@@ -4076,7 +4138,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 100947
     },
     "inaba": {
       "controller": null,
@@ -4093,7 +4157,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 88500
     },
     "bitchu": {
       "controller": null,
@@ -4111,7 +4177,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 176929
     },
     "tosa": {
       "controller": null,
@@ -4128,7 +4196,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 98200
     },
     "iyo": {
       "controller": null,
@@ -4146,7 +4216,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 336200
     },
     "awa": {
       "controller": null,
@@ -4164,7 +4236,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 183500
     },
     "sanuki": {
       "controller": null,
@@ -4181,7 +4255,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 126200
     },
     "awaji": {
       "controller": null,
@@ -4195,7 +4271,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 62104
     },
     "satsuma": {
       "controller": null,
@@ -4212,7 +4290,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 283483
     },
     "oosumi": {
       "controller": null,
@@ -4229,7 +4309,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 175057
     },
     "hyuga": {
       "controller": null,
@@ -4247,7 +4329,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 120088
     },
     "buzen": {
       "controller": null,
@@ -4264,7 +4348,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 140000
     },
     "bungo": {
       "controller": null,
@@ -4284,7 +4370,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 418313
     },
     "chikuzen": {
       "controller": null,
@@ -4303,7 +4391,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 325695
     },
     "chikugo": {
       "controller": null,
@@ -4322,7 +4412,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 265998
     },
     "hizen": {
       "controller": null,
@@ -4339,7 +4431,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 309935
     },
     "higo": {
       "controller": null,
@@ -4358,7 +4452,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 341220
     },
     "mutsu": {
       "controller": null,
@@ -4378,7 +4474,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 1672358
     },
     "dewa": {
       "controller": null,
@@ -4395,7 +4493,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 318095
     },
     "etchu": {
       "controller": null,
@@ -4415,7 +4515,15 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "crossings": {
+        "kaga": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      },
+      "appraised_kokudaka": 380298
     },
     "noto": {
       "controller": null,
@@ -4432,7 +4540,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 210000
     },
     "kaga": {
       "controller": null,
@@ -4450,7 +4560,15 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "crossings": {
+        "etchu": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      },
+      "appraised_kokudaka": 355570
     },
     "hida": {
       "controller": null,
@@ -4468,7 +4586,15 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "crossings": {
+        "mino": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      },
+      "appraised_kokudaka": 38000
     },
     "hitachi": {
       "controller": null,
@@ -4486,7 +4612,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 530008
     },
     "shimotsuke": {
       "controller": null,
@@ -4505,7 +4633,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 374083
     },
     "shimousa": {
       "controller": null,
@@ -4524,7 +4654,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 393255
     },
     "kazusa": {
       "controller": null,
@@ -4541,7 +4673,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 378892
     },
     "awa_boso": {
       "controller": null,
@@ -4557,7 +4691,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 45045
     },
     "musashi": {
       "controller": null,
@@ -4575,7 +4711,9 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true,
+      "appraised_kokudaka": 667126
     },
     "tosa_okou": {
       "controller": "chosokabe",

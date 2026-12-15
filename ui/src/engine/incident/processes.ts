@@ -6,7 +6,11 @@ import { applyBattleLoyalty, membersOf } from './loyalty.ts';
 import {
   compareStr, compareTuple, deepEqual, floorDiv, IncidentValueError, pyJson, req, safeInt, sortedKeys,
 } from './pycompat.ts';
-import { battlefieldDefense, crossingSupplyPercent } from './terrain.ts';
+import {
+  battlefieldDefense, crossingSupplyPercent, isClosedVacancy, routeClosed, routeHoldPercent, routeOf, routeTroops,
+  marchSupplyNeed,
+} from './terrain.ts';
+import { refAppraisedKokudaka, targetCostTerm, targetValueTerm } from './targetValue.ts';
 import * as repertoire from './repertoire.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
@@ -85,10 +89,11 @@ export interface CapacityProbeEvent {
 
 export interface InvasionEvaluation extends InvasionCandidate {
   estimate: ReturnType<typeof estimateInvasion>;
-  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'noise' | 'burden' | 'adjustment', number>;
+  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment', number>;
   threshold: number;
   reason: 'below_threshold' | 'lower_priority' | 'selected';
   mainMotive: string;
+  resource_unknown?: true;
 }
 
 export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births' | 'infiltrations';
@@ -101,6 +106,7 @@ export class Context {
   amplitude: number;
   chronicle: Incident[];
   next_incident_seq: number;
+  appraisedRef: number | null;
   month_index = null as unknown as number;
   invasionProbe?: (event: ProbeEvent, state: State) => void;
   invasionScore?: (candidate: InvasionCandidate) => number;
@@ -114,13 +120,14 @@ export class Context {
   pending_deaths: [string, string, Incident][] = [];
 
   constructor(state: State, config: ConfigValues, rng: Rng, amplitude: number, chronicle: Incident[],
-    nextIncidentSeq = 1) {
+    nextIncidentSeq = 1, appraisedRef?: number | null) {
     this.state = state;
     this.config = config;
     this.rng = rng;
     this.amplitude = amplitude;
     this.chronicle = chronicle;
     this.next_incident_seq = nextIncidentSeq;
+    this.appraisedRef = appraisedRef !== undefined ? appraisedRef : refAppraisedKokudaka(state.regions);
   }
 
   emit(kind: string, args: EmitArgs = {}): Incident {
@@ -211,12 +218,15 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
  * 脅威床（reserveFloor）と背後の脅威（rearTerm）が共有する。
  * read: regions, relations
  */
-function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string): number {
+function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string, targetId: string): number {
   const other = req(state.regions, n);
   if (other.controller === null || other.occupier !== null) return 0;
   const hostile = state.relations.some((rel) =>
     (rel.kind === 'war' || rel.kind === 'hostile') && rel.between.includes(fid) && rel.between.includes(other.controller!));
-  return hostile ? floorDiv(other.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100) : 0;
+  if (!hostile) return 0;
+  const raw = floorDiv(other.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100);
+  if (routeClosed(cfg, state.regions, n, targetId)) return 0;
+  return routeTroops(cfg, state.regions, n, targetId, raw);
 }
 
 /**
@@ -231,7 +241,7 @@ export function rearTerm(state: State, cfg: ConfigValues, fid: string, originId:
   let threat = 0;
   for (const n of req(origin, 'neighbors')) {
     if (n === targetId) continue;
-    threat = Math.max(threat, enemyLaunch(state, cfg, fid, n));
+    threat = Math.max(threat, enemyLaunch(state, cfg, fid, n, originId));
   }
   const pressure = floorDiv(Math.max(0, threat - home) * 100, home + 100);
   return 0 - floorDiv(pressure * cfg.REAR_THREAT_PERCENT, 100);
@@ -261,10 +271,11 @@ function reserveFloor(state: State, cfg: ConfigValues, rid: string): { populatio
   let threatFloor = 0;
   if (fid !== null) {
     for (const n of req(r, 'neighbors')) {
-      let launch = enemyLaunch(state, cfg, fid, n);
+      let launch = enemyLaunch(state, cfg, fid, n, rid);
       if (launch === 0) continue;
       if (cfg.RESERVE_THREAT_SHARED === 1) {
-        const own = req(regions[n], 'neighbors').filter((m) => regions[m].controller === fid && regions[m].occupier === null).length;
+        const own = req(regions[n], 'neighbors')
+          .filter((m) => regions[m].controller === fid && regions[m].occupier === null && !routeClosed(cfg, regions, n, m)).length;
         launch = floorDiv(launch, Math.max(1, own));
       }
       threatFloor = Math.max(threatFloor, floorDiv(launch * cfg.RESERVE_THREAT_FLOOR_PERCENT, 100));
@@ -458,7 +469,9 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
   const origin = req(regions, originId);
   const target = req(regions, req(c, 'target'));
   const faction = req(factions, c.attacker);
-  const need = Math.max(1, floorDiv(c.troops_active * cfg.SUPPLY_PER_100_TROOPS, 100));
+  const baseNeed = Math.max(1, floorDiv(c.troops_active * cfg.SUPPLY_PER_100_TROOPS, 100));
+  const holdPct = routeHoldPercent(cfg, regions, originId, c.target);
+  const need = holdPct === 100 ? baseNeed : floorDiv(baseNeed * holdPct, 100);
   let remaining = need;
   let foraged = 0;
   let lost = 0;
@@ -546,8 +559,9 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
  */
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe'],
-  stubFrontRejectionProbe?: Context['stubFrontRejectionProbe']): [AnyIntent[], DecisionEntry[]] {
+  stubFrontRejectionProbe?: Context['stubFrontRejectionProbe'], appraisedRef?: number | null): [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
+  const ref = appraisedRef !== undefined ? appraisedRef : refAppraisedKokudaka(regions);
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
   const trace: DecisionEntry[] = [];
 
@@ -601,25 +615,29 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       safeInt(0 - floorDiv(safeInt(leaderScore * safeInt(100 - sharePercent)), 100));
     const consentScore = authority ? consentFor(authority.upper) : 0;
 
-    // [-score, target, origin, troops, supply]
-    const candidates: [number, string, string, number, number][] = [];
+    // [passRank (0=passes, 1=fails), -rankScore, target, origin, troops, supply, thresholdScore, totalScore, resourceUnknown]
+    const candidates: [number, number, string, string, number, number, number, number, boolean][] = [];
     const evaluations: InvasionEvaluation[] = [];
     const noiseByTarget = new Map<string, number>();
     const rngTraces: RngTrace[] = [];
     for (const originId of sortedKeys(regions)) {
       const origin = regions[originId];
       if (origin.controller !== fid || origin.occupier !== null) continue;
-      const troops = floorDiv(origin.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100);
-      if (troops < cfg.MIN_INVASION_TROOPS || origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY) continue;
+      const baseTroops = floorDiv(origin.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100);
+      if (baseTroops < cfg.MIN_INVASION_TROOPS || origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY) continue;
       for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
         const target = req(regions, targetId);
         const holder = target.occupier !== null ? target.occupier : target.controller;
         if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
+        if (isClosedVacancy(cfg, target)) continue;
+        if (routeClosed(cfg, regions, originId, targetId)) continue;
         if (heldByStubFront(snapshot, fid, holder)) {
           stubFrontRejectionProbe?.(month, fid, originId, targetId);
           continue;
         }
         if (Object.hasOwn(snapshot.campaigns, `cmp-${month}-${fid}-${targetId}`)) continue;
+        const troops = routeTroops(cfg, regions, originId, targetId, baseTroops);
+        if (troops < cfg.MIN_INVASION_TROOPS) continue;
         const crossing = crossingSupplyPercent(cfg, regions, originId, targetId);
         const supply = launchSupply(cfg, origin.supply_stock, troops, crossing);
         if (supply < cfg.MIN_LAUNCH_SUPPLY) continue;
@@ -634,11 +652,15 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         }
         const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
         const motives = invasionMotives(snapshot, month, fid, holder, targetId);
+        const val = targetValueTerm(snapshot, cfg, fid, targetId, ref);
+        const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
         const terms = {
           nominal: nominal(snapshot, cfg, month, fid, holder).score,
           strength: estimate.strength, leader: leaderScore, consent: consentScore, ...motives,
           rear: rearTerm(snapshot, cfg, fid, originId, targetId, troops),
           pretext: pretextTerm(snapshot, cfg, month, fid, holder),
+          value: val.value,
+          cost: cost.cost,
           noise: noiseByTarget.get(targetId)!, burden: -penalty, adjustment: 0,
         };
         const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
@@ -648,13 +670,19 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         };
         terms.adjustment = invasionScore?.(candidate) ?? 0;
         const total = safeInt(score + terms.adjustment);
-        candidates.push([safeInt(-total), targetId, originId, troops, supply]);
+        const thresholdScore = cfg.TARGET_VALUE_IN_THRESHOLD === 1
+          ? total
+          : safeInt(safeInt(total - val.value) - cost.cost);
+        const passes = thresholdScore >= cfg.INVASION_THRESHOLD;
+        const rankScore = cfg.TARGET_VALUE_IN_THRESHOLD === 1 ? total : (passes ? total : thresholdScore);
+        candidates.push([passes ? 0 : 1, safeInt(-rankScore), targetId, originId, troops, supply, thresholdScore, total, val.resourceUnknown]);
         if (probe) {
-          const mainMotive = (['strength', 'leader', 'request', 'justification'] as const)
+          const mainMotive = (['strength', 'leader', 'request', 'justification', 'value'] as const)
             .reduce((best, term) => terms[term] > terms[best] ? term : best);
           evaluations.push({
             ...candidate, score: total, estimate, terms, mainMotive, threshold: cfg.INVASION_THRESHOLD,
-            reason: total < cfg.INVASION_THRESHOLD ? 'below_threshold' : 'lower_priority',
+            reason: !passes ? 'below_threshold' : 'lower_priority',
+            ...(val.resourceUnknown ? { resource_unknown: true as const } : {}),
           });
         }
       }
@@ -662,29 +690,35 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
 
     const entry: DecisionEntry = { faction: fid, rng_traces: rngTraces };
     if (authority) entry.authority = authority;
-    const best = candidates.length ? [...candidates].sort(compareTuple)[0] : null;
+    const best = candidates.length
+      ? [...candidates].sort((a, b) => compareTuple([a[0], a[1], a[2], a[3]], [b[0], b[1], b[2], b[3]]))[0]
+      : null;
     if (best === null) {
       entry.reason = 'no_candidate';
     } else {
-      const [negScore, targetId, originId, troops, supply] = best;
-      const score = safeInt(-negScore);
+      const [, , targetId, originId, troops, supply, thresholdScore, total, resourceUnknown] = best;
       if (authority) {
-        const lowerScore = safeInt(safeInt(score - consentScore) + consentFor(authority.lower));
-        if ((score >= cfg.INVASION_THRESHOLD) !== (lowerScore >= cfg.INVASION_THRESHOLD)) {
+        const lowerScore = safeInt(safeInt(thresholdScore - consentScore) + consentFor(authority.lower));
+        if ((thresholdScore >= cfg.INVASION_THRESHOLD) !== (lowerScore >= cfg.INVASION_THRESHOLD)) {
           entry.authority_undetermined = true;
         }
       }
-      if (score < cfg.INVASION_THRESHOLD) {
-        Object.assign(entry, { reason: 'below_threshold', score });
+      if (thresholdScore < cfg.INVASION_THRESHOLD) {
+        Object.assign(entry, { reason: 'below_threshold', score: thresholdScore });
       } else {
         const target = regions[targetId];
         const { cause } = nominal(snapshot, cfg, month, fid, target.occupier ?? target.controller);
         intents.push({
           ...(cause ? {nominal_cause: cause} : {}),
           attacker_id: fid, deciding_head_id: head!, commander_id: commander, origin_region: originId,
-          target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: score,
+          target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: total,
         });
-        Object.assign(entry, { reason: 'invade', score, origin: originId, target: targetId });
+        const routeUnknown = cfg.ROUTE_PASSAGE_ENABLED === 1 && routeOf(regions, originId, targetId) === 'unknown';
+        Object.assign(entry, {
+          reason: 'invade', score: total, origin: originId, target: targetId,
+          ...(routeUnknown ? { route_unknown: true as const } : {}),
+          ...(resourceUnknown ? { resource_unknown: true as const } : {}),
+        });
       }
     }
     for (const evaluation of evaluations) {
@@ -834,10 +868,6 @@ export function expectedLevy(cfg: ConfigValues, target: Region): number {
 function expectedDefender(state: State, cfg: ConfigValues, faction: string | null, troops: number): string | null {
   if (faction === null || troops <= 0 || troops < cfg.MIN_NAMED_DEFENDER_TROOPS) return null;
   return freeCommanders(state, faction)[0] ?? null;
-}
-
-function marchSupplyNeed(cfg: ConfigValues, troops: number, crossPercent: number): number {
-  return Math.max(1, floorDiv(floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS, 100) * crossPercent, 100));
 }
 
 // ---------------------------------------------------------------- Stage 3
@@ -1676,6 +1706,10 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       reject(intent, 'target_already_friendly_or_owned');
       continue;
     }
+    if (isClosedVacancy(cfg, target)) {
+      reject(intent, 'provisional_vacancy');
+      continue;
+    }
 
     const authority = effectiveAuthority(state, fid);
     let commanderId = authority !== null && persons[authority].active_campaign_id === null
@@ -1704,7 +1738,14 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       reject(intent, 'origin_unavailable');
       continue;
     }
-    const troops = Math.min(safeInt(intent.troops_requested), origin.mobilizable_troops);
+    if (routeClosed(cfg, state.regions, intent.origin_region, intent.target_region)) {
+      reject(intent, 'no_passable_route');
+      continue;
+    }
+    const troops = routeTroops(
+      cfg, state.regions, intent.origin_region, intent.target_region,
+      Math.min(safeInt(intent.troops_requested), origin.mobilizable_troops),
+    );
     const supply = Math.min(safeInt(intent.supply_requested), origin.supply_stock);
     ctx.resourceProbe?.({ kind: 'launch_resources', rid: intent.origin_region, target: intent.target_region,
       schedule: intent.scheduled, troops, supply, minTroops: cfg.MIN_INVASION_TROOPS, minSupply: cfg.MIN_LAUNCH_SUPPLY }, state);
@@ -1863,7 +1904,7 @@ export function commanderDeathRisk(
   }
   const hasRoute = ownFaction !== null && req(target, 'neighbors').some((n) => {
     const neighbor = req(regions, n);
-    return neighbor.controller === ownFaction && neighbor.occupier === null;
+    return neighbor.controller === ownFaction && neighbor.occupier === null && !routeClosed(cfg, regions, regionId, n);
   });
   if (!hasRoute) {
     risk = floorDiv(safeInt(risk * cfg.NO_ROUTE_RISK_PERCENT), 100);

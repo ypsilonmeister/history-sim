@@ -3,7 +3,7 @@
  * 実行できない予定は理由を記録して見送り、再試行しない。
  */
 import { abortCampaign } from './forces.ts';
-import { crossingSupplyPercent } from './terrain.ts';
+import { crossingSupplyPercent, routeClosed, routeTroops } from './terrain.ts';
 import type { Context } from './processes.ts';
 import { compareStr, compareTuple, floorDiv, req } from './pycompat.ts';
 import { abortCampaignsBetween, canAct, reconcileInfiltrations, relationKind, setPairRelation } from './repertoire.ts';
@@ -51,7 +51,8 @@ export type ScheduledInvasion = Omit<InvasionIntent, 'troops_requested' | 'suppl
 /** 列の先頭に来た出兵に、その時点の出撃元から兵力と兵糧を割り当てる。 */
 export function sizeInvasion(ctx: Context, { commit_percent, ...intent }: ScheduledInvasion): InvasionIntent {
   const origin = req(ctx.state.regions, intent.origin_region);
-  const troops = floorDiv(origin.mobilizable_troops * commit_percent, 100);
+  const rawTroops = floorDiv(origin.mobilizable_troops * commit_percent, 100);
+  const troops = routeTroops(ctx.config, ctx.state.regions, intent.origin_region, intent.target_region, rawTroops);
   return { ...intent, troops_requested: troops, supply_requested: launchSupply(
       ctx.config, origin.supply_stock, troops,
       crossingSupplyPercent(ctx.config, ctx.state.regions, intent.origin_region, intent.target_region),
@@ -112,6 +113,7 @@ function invasion(ctx: Context, fid: string, entry: Entry<'invade'>): ScheduledI
   const { state, config: cfg } = ctx;
   const origin = req(state.regions, entry.origin);
   if (!req(origin, 'neighbors').includes(entry.target)) return 'not_adjacent';
+  if (routeClosed(cfg, state.regions, entry.origin, entry.target)) return 'no_passable_route';
   const head = state.factions[fid].head!;
   // 指定の指揮官が未出生・死亡・離籍・幼少なら当主が率いる
   const named = entry.commander !== undefined && Object.hasOwn(state.persons, entry.commander)

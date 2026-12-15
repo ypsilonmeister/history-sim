@@ -22,6 +22,7 @@ import stubsKyushu from '@data/national/sources/stubs_kyushu.json';
 import stubsOu from '@data/national/sources/stubs_ou.json';
 import stubsTanba from '@data/national/sources/stubs_tanba.json';
 import abdication from '@data/national/sources/abdication.json';
+import appraisal from '@data/national/sources/appraisal.json';
 import hojo from '@data/national/sources/hojo.json';
 import saito from '@data/national/sources/saito.json';
 import shikoku from '@data/national/sources/shikoku.json';
@@ -42,6 +43,7 @@ import patternBase from '@data/patterns/s0_patterns.json';
 import { IncidentEngine, monthIndex, validateInvariants, type State } from '../engine/incident/index';
 import { evaluateHeirs } from '../engine/incident/lineage';
 import { freeCommanders } from '../engine/incident/state';
+import { routeOf } from '../engine/incident/terrain';
 import { buildRegistry, mergePatternData } from '../engine/naming/index';
 import { mergeEvalCases } from '../engine/integration/gates';
 import { } from '../engine/integration/referenceFacts';
@@ -105,7 +107,7 @@ describe('全国版のデータ整合', () => {
     }
     const added: Record<string, string[]> = { suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south', ...STUB_NEIGHBORS.mino] };
     for (const [id, r] of Object.entries<any>(base.regions)) {
-      const { crossings: _c, resource_bases: _rb, ...own } = world.regions[id];
+      const { crossings: _c, resource_bases: _rb, appraised_kokudaka: _ak, ...own } = world.regions[id];
       expect(own, id).toEqual({ ...r, neighbors: [...r.neighbors, ...(added[id] ?? [])] });
       if (id === 'mino') expect(world.regions[id].resource_bases).toEqual(['ando-morinari', 'inaba-yoshimichi']);
       else expect(world.regions[id]).not.toHaveProperty('resource_bases');
@@ -121,7 +123,7 @@ describe('全国版のデータ整合', () => {
 
   it('新規10地域の資源は同じ1組', () => {
     for (const id of [...NEW_REGIONS, ...OMI_REGIONS]) {
-      const { controller: _c, neighbors: _n, terrain: _t, crossings: _x, ...resources } = world.regions[id];
+      const { controller: _c, neighbors: _n, terrain: _t, crossings: _x, appraised_kokudaka: _ak, ...resources } = world.regions[id];
       expect(resources, id).toEqual({
         occupier: null, occupying_campaign_id: null, occupation_months: 0, population: 10000, kokudaka: 3000,
         devastation: 0, garrison: 500, mobilizable_troops: 200, supply_stock: 200,
@@ -317,8 +319,10 @@ describe('伊勢・志摩（Issue #79）', () => {
 describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json）', () => {
   const records = terrain.records as any[];
   const edgeId = (a: string, b: string) => [a, b].sort().join('~');
-  const edges = Object.entries<any>(world.regions).flatMap(([a, r]) => Object.entries<string>(r.crossings ?? {})
-    .filter(([b]) => a < b).map(([b, kind]) => [edgeId(a, b), kind] as const));
+  const obstacleOf = (v: any): string => (typeof v === 'object' && v !== null ? v.obstacle : v);
+  const edges = Object.entries<any>(world.regions).flatMap(([a, r]) => Object.entries<any>(r.crossings ?? {})
+    .filter(([b, v]) => a < b && obstacleOf(v) !== 'none')
+    .map(([b, v]) => [edgeId(a, b), obstacleOf(v)] as const));
 
   it('世界の terrain・crossings がサイドカーのレコードと過不足なく一致する', () => {
     const terrains = Object.fromEntries(records.filter((r) => r.kind === 'terrain').map((r) => [r.id, r.value]));
@@ -375,6 +379,64 @@ describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json�
     for (const r of records.filter((x) => x.kind === 'crossing')) {
       expect(r, r.id).toHaveProperty('map_feature');
       if (r.map_feature !== null) expect(r.value === 'river' ? rivers : mountains, r.id).toContain(r.map_feature);
+    }
+  });
+
+  it('経路の格（passage）は出典・辞書順 ID・in_world と世界の crossings が整合する（Issue #136）', () => {
+    const passages = records.filter((x) => x.kind === 'passage');
+    expect(passages.length).toBeGreaterThan(0);
+    const inWorldIds = new Set<string>();
+    for (const p of passages) {
+      const [a, b] = p.id.split('~');
+      expect([a, b].sort().join('~'), p.id).toBe(p.id);
+      expect(['highway', 'mountain_road', 'trail', 'no_route'], p.id).toContain(p.value);
+      expect(Array.isArray(p.routes) && p.routes.length > 0, p.id).toBe(true);
+      expect(typeof p.season_note, p.id).toBe('string');
+      expect(typeof p.in_world, p.id).toBe('boolean');
+      expect(p.source_ids.length, p.id).toBeGreaterThan(0);
+      expect(['confirmed', 'probable', 'possible', 'tradition', null], p.id).toContain(p.confidence);
+      if (p.evidence_type === 'compiled') expect(p.confidence, p.id).not.toBe('confirmed');
+      if (p.in_world) {
+        inWorldIds.add(p.id);
+        expect(world.regions[a].neighbors, p.id).toContain(b);
+        expect(world.regions[b].neighbors, p.id).toContain(a);
+        expect(routeOf(world.regions, a, b), p.id).toBe(p.value);
+        expect(routeOf(world.regions, b, a), p.id).toBe(p.value);
+      } else {
+        expect(world.regions[a].neighbors, p.id).not.toContain(b);
+        expect(world.regions[b].neighbors, p.id).not.toContain(a);
+      }
+    }
+    // 世界に格の付いた辺はすべて in_world: true の passage レコードを持つ
+    const worldRoutes = new Set<string>();
+    for (const [a, r] of Object.entries<any>(world.regions)) {
+      for (const [b, v] of Object.entries<any>(r.crossings ?? {})) {
+        if (typeof v === 'object' && v !== null) worldRoutes.add([a, b].sort().join('~'));
+      }
+    }
+    expect([...worldRoutes].sort()).toEqual([...inWorldIds].sort());
+  });
+
+  it('参照石高（sources/appraisal.json）は世界の appraised_kokudaka と過不足なく一致し、局地拠点には書かない（Issue #136）', () => {
+    expect((appraisal.meta as any).credit).toContain('shiryobeya.com/shokuho/keicho3kokudaka.html');
+    const recMap = new Map<string, any>();
+    for (const rec of appraisal.records as any[]) {
+      expect(recMap.has(rec.id), rec.id).toBe(false);
+      recMap.set(rec.id, rec);
+      expect(Number.isSafeInteger(rec.appraised_kokudaka) && rec.appraised_kokudaka > 0, rec.id).toBe(true);
+      expect(rec.evidence_type, rec.id).toBe('unverified');
+      expect(['inference', 'model'], rec.id).toContain(rec.basis);
+      expect(rec.source_ids, rec.id).toContain('RS-1');
+      expect(world.regions[rec.id].appraised_kokudaka, rec.id).toBe(rec.appraised_kokudaka);
+    }
+    const excluded = new Set<string>((appraisal.meta as any).excluded_local_regions);
+    for (const [rid, r] of Object.entries<any>(world.regions)) {
+      if (excluded.has(rid)) {
+        expect(r, rid).not.toHaveProperty('appraised_kokudaka');
+        expect(r.kokudaka, rid).toBe(0);
+      } else {
+        expect(recMap.has(rid), rid).toBe(true);
+      }
     }
   });
 });

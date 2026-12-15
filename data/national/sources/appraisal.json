@@ -1,0 +1,1029 @@
+{
+  "meta": {
+    "issue": 136,
+    "comment": "全国版の侵攻評価（層B、§11-50）で土地の相対的な豊かさを表す参照石高（appraised_kokudaka）。1598年（慶長3年）太閤検地高で1560年の相対的な豊かさを代用する固定の地理量であり、年次推移は入れない（§11-6）。生産・徴募・扶養の kokudaka は変えない。局地拠点（kokudaka=0 の16地域）および尾張八圏・桶狭間の世界には書かない。",
+    "credit": "出典: 史料部屋（Gohshi 氏運営）『慶長三年国別石高』 https://shiryobeya.com/shokuho/keicho3kokudaka.html （典拠記載: 国立公文書館デジタルアーカイブ『日本国総目録【日本國六拾余州御検地御蔵納金銀納高目録】』）。同サイトの出典明記の求めに従い記す。",
+    "excluded_local_regions": [
+      "ise_south",
+      "shima_tashiro",
+      "settsu_akutagawa",
+      "yamato_shigisan",
+      "tosa_okou",
+      "tosa_motoyama",
+      "tosa_aki",
+      "tosa_nakamura",
+      "iyo_yuzuki",
+      "iyo_kurose",
+      "iyo_jizogatake",
+      "sanuki_amagiri",
+      "sanuki_sogo",
+      "awa_shozui",
+      "noto_nanao",
+      "etchu_matsukura"
+    ]
+  },
+  "sources": [
+    {
+      "id": "RS-1",
+      "title": "慶長三年国別石高（Web サイト「史料部屋」織豊期ページ）",
+      "publisher": "Gohshi（Web サイト「史料部屋」運営者）",
+      "url": "https://shiryobeya.com/shokuho/keicho3kokudaka.html",
+      "locator": "慶長三年国別石高一覧表（全66国、各レコードの rs1_no に対応）",
+      "access": "viewed",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-15"
+    }
+  ],
+  "records": [
+    {
+      "id": "suruga",
+      "provinces": [
+        "駿河国",
+        "遠江国"
+      ],
+      "rs1_no": [
+        21,
+        22
+      ],
+      "raw_kokudaka": 405160,
+      "divisor": 1,
+      "appraised_kokudaka": 405160,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "suruga は遠江を含む扱い（imagawa_note）のため駿河＋遠江の合算値。"
+    },
+    {
+      "id": "mikawa",
+      "provinces": [
+        "三河国"
+      ],
+      "rs1_no": [
+        23
+      ],
+      "raw_kokudaka": 290750,
+      "divisor": 1,
+      "appraised_kokudaka": 290750,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "慶長3年国別石高（RS-1）を1560年の土地の相対的な豊かさの代用とする。"
+    },
+    {
+      "id": "owari",
+      "provinces": [
+        "尾張国"
+      ],
+      "rs1_no": [
+        24
+      ],
+      "raw_kokudaka": 571737,
+      "divisor": 1,
+      "appraised_kokudaka": 571737,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "mino",
+      "provinces": [
+        "美濃国"
+      ],
+      "rs1_no": [
+        25
+      ],
+      "raw_kokudaka": 540000,
+      "divisor": 1,
+      "appraised_kokudaka": 540000,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "kai",
+      "provinces": [
+        "甲斐国"
+      ],
+      "rs1_no": [
+        11
+      ],
+      "raw_kokudaka": 227616,
+      "divisor": 1,
+      "appraised_kokudaka": 227616,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "shinano_south",
+      "provinces": [
+        "信濃国"
+      ],
+      "rs1_no": [
+        12
+      ],
+      "raw_kokudaka": 408358,
+      "divisor": 2,
+      "appraised_kokudaka": 204179,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "note": "信濃一国の慶長3年石高を南北で折半（floor(408358 / 2) = 204179）。"
+    },
+    {
+      "id": "shinano_north",
+      "provinces": [
+        "信濃国"
+      ],
+      "rs1_no": [
+        12
+      ],
+      "raw_kokudaka": 408358,
+      "divisor": 2,
+      "appraised_kokudaka": 204179,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "note": "信濃一国の慶長3年石高を南北で折半（floor(408358 / 2) = 204179）。"
+    },
+    {
+      "id": "echigo",
+      "provinces": [
+        "越後国"
+      ],
+      "rs1_no": [
+        13
+      ],
+      "raw_kokudaka": 390770,
+      "divisor": 1,
+      "appraised_kokudaka": 390770,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "慶長3年国別石高（RS-1）を1560年の土地の相対的な豊かさの代用とする。"
+    },
+    {
+      "id": "kozuke",
+      "provinces": [
+        "上野国"
+      ],
+      "rs1_no": [
+        3
+      ],
+      "raw_kokudaka": 496377,
+      "divisor": 1,
+      "appraised_kokudaka": 496377,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "sagami",
+      "provinces": [
+        "相模国"
+      ],
+      "rs1_no": [
+        10
+      ],
+      "raw_kokudaka": 194204,
+      "divisor": 1,
+      "appraised_kokudaka": 194204,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "omi_north",
+      "provinces": [
+        "近江国"
+      ],
+      "rs1_no": [
+        30
+      ],
+      "raw_kokudaka": 775379,
+      "divisor": 2,
+      "appraised_kokudaka": 387689,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "note": "近江一国の慶長3年石高を南北で折半（floor(775379 / 2) = 387689）。"
+    },
+    {
+      "id": "omi_south",
+      "provinces": [
+        "近江国"
+      ],
+      "rs1_no": [
+        30
+      ],
+      "raw_kokudaka": 775379,
+      "divisor": 2,
+      "appraised_kokudaka": 387689,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "note": "近江一国の慶長3年石高を南北で折半（floor(775379 / 2) = 387689）。"
+    },
+    {
+      "id": "echizen",
+      "provinces": [
+        "越前国"
+      ],
+      "rs1_no": [
+        18
+      ],
+      "raw_kokudaka": 499411,
+      "divisor": 1,
+      "appraised_kokudaka": 499411,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "慶長3年国別石高（RS-1）を1560年の土地の相対的な豊かさの代用とする。"
+    },
+    {
+      "id": "wakasa",
+      "provinces": [
+        "若狭国"
+      ],
+      "rs1_no": [
+        19
+      ],
+      "raw_kokudaka": 85000,
+      "divisor": 1,
+      "appraised_kokudaka": 85000,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "tamba",
+      "provinces": [
+        "丹波国"
+      ],
+      "rs1_no": [
+        40
+      ],
+      "raw_kokudaka": 263887,
+      "divisor": 1,
+      "appraised_kokudaka": 263887,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "harima",
+      "provinces": [
+        "播磨国"
+      ],
+      "rs1_no": [
+        39
+      ],
+      "raw_kokudaka": 358534,
+      "divisor": 1,
+      "appraised_kokudaka": 358534,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "bizen",
+      "provinces": [
+        "備前国"
+      ],
+      "rs1_no": [
+        47
+      ],
+      "raw_kokudaka": 203388,
+      "divisor": 1,
+      "appraised_kokudaka": 203388,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "aki",
+      "provinces": [
+        "安芸国"
+      ],
+      "rs1_no": [
+        51
+      ],
+      "raw_kokudaka": 194150,
+      "divisor": 1,
+      "appraised_kokudaka": 194150,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "suo",
+      "provinces": [
+        "周防国"
+      ],
+      "rs1_no": [
+        52
+      ],
+      "raw_kokudaka": 167820,
+      "divisor": 1,
+      "appraised_kokudaka": 167820,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "nagato",
+      "provinces": [
+        "長門国"
+      ],
+      "rs1_no": [
+        53
+      ],
+      "raw_kokudaka": 130660,
+      "divisor": 1,
+      "appraised_kokudaka": 130660,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "izumo",
+      "provinces": [
+        "出雲国"
+      ],
+      "rs1_no": [
+        44
+      ],
+      "raw_kokudaka": 186650,
+      "divisor": 1,
+      "appraised_kokudaka": 186650,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "bingo",
+      "provinces": [
+        "備後国"
+      ],
+      "rs1_no": [
+        50
+      ],
+      "raw_kokudaka": 186100,
+      "divisor": 1,
+      "appraised_kokudaka": 186100,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "iwami",
+      "provinces": [
+        "石見国"
+      ],
+      "rs1_no": [
+        45
+      ],
+      "raw_kokudaka": 111770,
+      "divisor": 1,
+      "appraised_kokudaka": 111770,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "hoki",
+      "provinces": [
+        "伯耆国"
+      ],
+      "rs1_no": [
+        43
+      ],
+      "raw_kokudaka": 100947,
+      "divisor": 1,
+      "appraised_kokudaka": 100947,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "inaba",
+      "provinces": [
+        "因幡国"
+      ],
+      "rs1_no": [
+        42
+      ],
+      "raw_kokudaka": 88500,
+      "divisor": 1,
+      "appraised_kokudaka": 88500,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "bitchu",
+      "provinces": [
+        "備中国"
+      ],
+      "rs1_no": [
+        48
+      ],
+      "raw_kokudaka": 176929,
+      "divisor": 1,
+      "appraised_kokudaka": 176929,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "tosa",
+      "provinces": [
+        "土佐国"
+      ],
+      "rs1_no": [
+        57
+      ],
+      "raw_kokudaka": 98200,
+      "divisor": 1,
+      "appraised_kokudaka": 98200,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "iyo",
+      "provinces": [
+        "伊予国"
+      ],
+      "rs1_no": [
+        56
+      ],
+      "raw_kokudaka": 336200,
+      "divisor": 1,
+      "appraised_kokudaka": 336200,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "awa",
+      "provinces": [
+        "阿波国"
+      ],
+      "rs1_no": [
+        54
+      ],
+      "raw_kokudaka": 183500,
+      "divisor": 1,
+      "appraised_kokudaka": 183500,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "sanuki",
+      "provinces": [
+        "讃岐国"
+      ],
+      "rs1_no": [
+        55
+      ],
+      "raw_kokudaka": 126200,
+      "divisor": 1,
+      "appraised_kokudaka": 126200,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "awaji",
+      "provinces": [
+        "淡路国"
+      ],
+      "rs1_no": [
+        38
+      ],
+      "raw_kokudaka": 62104,
+      "divisor": 1,
+      "appraised_kokudaka": 62104,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "satsuma",
+      "provinces": [
+        "薩摩国"
+      ],
+      "rs1_no": [
+        65
+      ],
+      "raw_kokudaka": 283483,
+      "divisor": 1,
+      "appraised_kokudaka": 283483,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "oosumi",
+      "provinces": [
+        "大隅国"
+      ],
+      "rs1_no": [
+        66
+      ],
+      "raw_kokudaka": 175057,
+      "divisor": 1,
+      "appraised_kokudaka": 175057,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "hyuga",
+      "provinces": [
+        "日向国"
+      ],
+      "rs1_no": [
+        64
+      ],
+      "raw_kokudaka": 120088,
+      "divisor": 1,
+      "appraised_kokudaka": 120088,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "buzen",
+      "provinces": [
+        "豊前国"
+      ],
+      "rs1_no": [
+        60
+      ],
+      "raw_kokudaka": 140000,
+      "divisor": 1,
+      "appraised_kokudaka": 140000,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "bungo",
+      "provinces": [
+        "豊後国"
+      ],
+      "rs1_no": [
+        61
+      ],
+      "raw_kokudaka": 418313,
+      "divisor": 1,
+      "appraised_kokudaka": 418313,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "chikuzen",
+      "provinces": [
+        "筑前国"
+      ],
+      "rs1_no": [
+        58
+      ],
+      "raw_kokudaka": 325695,
+      "divisor": 1,
+      "appraised_kokudaka": 325695,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "chikugo",
+      "provinces": [
+        "筑後国"
+      ],
+      "rs1_no": [
+        59
+      ],
+      "raw_kokudaka": 265998,
+      "divisor": 1,
+      "appraised_kokudaka": 265998,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "hizen",
+      "provinces": [
+        "肥前国"
+      ],
+      "rs1_no": [
+        62
+      ],
+      "raw_kokudaka": 309935,
+      "divisor": 1,
+      "appraised_kokudaka": 309935,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "higo",
+      "provinces": [
+        "肥後国"
+      ],
+      "rs1_no": [
+        63
+      ],
+      "raw_kokudaka": 341220,
+      "divisor": 1,
+      "appraised_kokudaka": 341220,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "mutsu",
+      "provinces": [
+        "陸奥国"
+      ],
+      "rs1_no": [
+        1
+      ],
+      "raw_kokudaka": 1672358,
+      "divisor": 1,
+      "appraised_kokudaka": 1672358,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "dewa",
+      "provinces": [
+        "出羽国"
+      ],
+      "rs1_no": [
+        2
+      ],
+      "raw_kokudaka": 318095,
+      "divisor": 1,
+      "appraised_kokudaka": 318095,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "etchu",
+      "provinces": [
+        "越中国"
+      ],
+      "rs1_no": [
+        15
+      ],
+      "raw_kokudaka": 380298,
+      "divisor": 1,
+      "appraised_kokudaka": 380298,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "noto",
+      "provinces": [
+        "能登国"
+      ],
+      "rs1_no": [
+        17
+      ],
+      "raw_kokudaka": 210000,
+      "divisor": 1,
+      "appraised_kokudaka": 210000,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "kaga",
+      "provinces": [
+        "加賀国"
+      ],
+      "rs1_no": [
+        16
+      ],
+      "raw_kokudaka": 355570,
+      "divisor": 1,
+      "appraised_kokudaka": 355570,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "hida",
+      "provinces": [
+        "飛騨国"
+      ],
+      "rs1_no": [
+        26
+      ],
+      "raw_kokudaka": 38000,
+      "divisor": 1,
+      "appraised_kokudaka": 38000,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "hitachi",
+      "provinces": [
+        "常陸国"
+      ],
+      "rs1_no": [
+        5
+      ],
+      "raw_kokudaka": 530008,
+      "divisor": 1,
+      "appraised_kokudaka": 530008,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "shimotsuke",
+      "provinces": [
+        "下野国"
+      ],
+      "rs1_no": [
+        4
+      ],
+      "raw_kokudaka": 374083,
+      "divisor": 1,
+      "appraised_kokudaka": 374083,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "shimousa",
+      "provinces": [
+        "下総国"
+      ],
+      "rs1_no": [
+        7
+      ],
+      "raw_kokudaka": 393255,
+      "divisor": 1,
+      "appraised_kokudaka": 393255,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "kazusa",
+      "provinces": [
+        "上総国"
+      ],
+      "rs1_no": [
+        6
+      ],
+      "raw_kokudaka": 378892,
+      "divisor": 1,
+      "appraised_kokudaka": 378892,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "awa_boso",
+      "provinces": [
+        "安房国"
+      ],
+      "rs1_no": [
+        8
+      ],
+      "raw_kokudaka": 45045,
+      "divisor": 1,
+      "appraised_kokudaka": 45045,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    },
+    {
+      "id": "musashi",
+      "provinces": [
+        "武蔵国"
+      ],
+      "rs1_no": [
+        9
+      ],
+      "raw_kokudaka": 667126,
+      "divisor": 1,
+      "appraised_kokudaka": 667126,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "同上。"
+    }
+  ]
+}

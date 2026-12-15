@@ -38,6 +38,87 @@
       "locator": "p.88、美濃街道・油坂峠六字名号塔",
       "access": "viewed",
       "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P136-YAMANASHI-BOMICHI",
+      "title": "棒道 | やまなし歴史の道ツーリズム",
+      "publisher": "やまなし歴史の道ツーリズム推進協議会（山梨県）",
+      "url": "https://rekishinomichi-yamanashi.jp/ja/michi/4.html",
+      "locator": "04 / 棒道 本文（八ヶ岳南麓〜西麓・若神子〜諏訪・大門峠の道筋と武田信玄の軍用路伝承）",
+      "access": "viewed",
+      "evidence_type": "compiled"
+    },
+    {
+      "id": "P136-JOETSU-SEKITA",
+      "title": "紙本淡彩関田嶺修路図",
+      "publisher": "上越市",
+      "url": "https://www.city.joetsu.niigata.jp/site/cultural-property/cultural-property-city240.html",
+      "locator": "市指定文化財解説（上関田〜飯山市温井の関田峠が上杉謙信の軍用路として整備された険阻な峠道である旨）",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P136-MINOKAMO-HIDA",
+      "title": "起点 飛騨街道展",
+      "publisher": "みのかも文化の森・美濃加茂市民ミュージアム",
+      "url": "https://www.forest.minokamo.gifu.jp/tenrankai/28/2016_07.html",
+      "locator": "展示概要（美濃太田・関から金山を経て飛騨高山へ至る飛騨街道の経路）",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P136-YAMANASHI-KARISAKA",
+      "title": "美しい日本の歩きたくなる道500選「甲斐の道・秩父往還」",
+      "publisher": "山梨市",
+      "url": "https://www.city.yamanashi.yamanashi.jp/soshiki/5/7220.html",
+      "locator": "本文（武蔵と甲斐を結ぶ甲斐九筋の一つ・秩父往還と難所雁坂峠の記述）",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P136-HACHIOJI-CASTLE",
+      "title": "日本遺産「霊気満山 高尾山」ストーリーの構成文化財",
+      "publisher": "八王子市",
+      "url": "https://www.city.hachioji.tokyo.jp/kankobunka/003/takaosann/p026874.html",
+      "locator": "（1）八王子城跡（甲斐・武蔵境の防衛拠点と古道の記述）",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P136-MATSUMOTO-NOMUGI",
+      "title": "旧野麦街道",
+      "publisher": "松本市",
+      "url": "https://www.city.matsumoto.nagano.jp/soshiki/134/3748.html",
+      "locator": "長野県史跡解説（松本〜野麦峠〜飛騨高山を結ぶ山岳路・信府統記の記述）",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P136-FUKUI-C15",
+      "title": "図説福井県史 近世15 街道と川舟（1）",
+      "publisher": "福井県文書館",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/zusetsu/C15/C151.htm",
+      "locator": "本文（北陸道・北国街道が五街道に次ぐ脇往還として細呂木宿を経て加賀へ通じる旨）",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P136-NAGANO-SHINANOSHIRYO",
+      "title": "信濃史料 永禄四年条（武田信玄の兵、碓氷峠を越へて上野松井田に陣を進め…）",
+      "publisher": "長野県立歴史館（ADEAC 公開）",
+      "url": "https://adeac.jp/npmh/text-list/d100010/ht122270",
+      "locator": "永禄4年綱文（武田軍が碓氷峠を越えて上野松井田へ進出した記事）",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P136-KANAZAWA-OHARAGOE",
+      "title": "加越国境城跡群及び道",
+      "publisher": "金沢市",
+      "url": "https://www4.city.kanazawa.lg.jp/soshikikarasagasu/bunkazaihogoka/gyomuannai/3/1/4/9186.html",
+      "locator": "1. 概要（天正12年頃の加賀・越中国境の切山城・松根城と脇街道・小原越の国史跡解説）",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
     }
   ],
   "records": [
@@ -480,6 +561,146 @@
       "evidence_type": "model",
       "confidence": "model",
       "source_ids": []
+    },
+    {
+      "id": "kai~shinano_south",
+      "kind": "passage",
+      "value": "highway",
+      "routes": ["棒道", "諏訪口"],
+      "season_note": "八ヶ岳山麓は冬季積雪があるが、甲斐・諏訪間の主要軍用路として繰り返し大軍が通過。",
+      "source_ids": ["P136-YAMANASHI-BOMICHI"],
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "verdict": "adopted_with_note",
+      "basis": "八ヶ岳南麓・西麓を若神子から諏訪・大門峠方面へ結ぶ棒道（武田信玄の北信濃攻略の軍用路伝承を含む主要連絡路）。信濃の南北区画への割り当ては model（Issue #136）。",
+      "in_world": true
+    },
+    {
+      "id": "echigo~shinano_north",
+      "kind": "passage",
+      "value": "mountain_road",
+      "routes": ["野尻口", "関田峠"],
+      "season_note": "豪雪地帯のため冬季は通行困難（季節閉鎖は本実装の範囲外）。",
+      "source_ids": ["P136-JOETSU-SEKITA"],
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "verdict": "adopted_with_note",
+      "basis": "上越市の文化財解説に、上杉謙信が軍用路として整備した越後上関田〜信濃飯山間の険阻な関田峠の記録がある。信濃の南北区画への割り当ては model（Issue #136）。",
+      "in_world": true
+    },
+    {
+      "id": "hida~mino",
+      "kind": "passage",
+      "value": "mountain_road",
+      "routes": ["飛騨街道（益田街道）"],
+      "season_note": "山間渓谷沿いのため冬季積雪の影響を受ける（季節閉鎖は範囲外）。",
+      "source_ids": ["P136-MINOKAMO-HIDA"],
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "verdict": "adopted_with_note",
+      "basis": "美濃加茂市民ミュージアムの展示概要により、美濃太田・関から金山を経て飛騨高山へ至る飛騨街道が人・物の主要山間連絡路であったことを確認（Issue #136）。",
+      "in_world": true
+    },
+    {
+      "id": "kai~musashi",
+      "kind": "passage",
+      "value": "mountain_road",
+      "routes": ["雁坂峠（秩父往還）", "小仏峠"],
+      "season_note": "雁坂峠は標高2,000m超で冬季積雪により閉鎖（季節閉鎖は範囲外）。",
+      "source_ids": ["P136-YAMANASHI-KARISAKA", "P136-HACHIOJI-CASTLE"],
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "verdict": "adopted_with_note",
+      "basis": "山梨市の解説で甲斐九筋の一つ秩父往還（雁坂峠）が甲斐・武蔵を結ぶ難所の古道であること、八王子市の解説で甲武境の軍事拠点を確認。辺は #127 で除外中のため in_world: false（計測時に使用）。",
+      "in_world": false
+    },
+    {
+      "id": "hida~shinano_south",
+      "kind": "passage",
+      "value": "trail",
+      "routes": ["安房峠", "野麦峠"],
+      "season_note": "北アルプス越えの高山峠で冬季は長期間通行不能（季節閉鎖は範囲外）。",
+      "source_ids": ["P136-MATSUMOTO-NOMUGI"],
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "verdict": "adopted_with_note",
+      "basis": "松本市の史跡解説で飛騨高山〜野麦峠〜松本を結ぶ険しい山岳路を確認。飛騨への武田の出兵は #127 注記と W-289・W-291 で見方が分かれ、一次史料未確認のため no_route ではなく trail とする。信濃の南北割り当ては model。辺は #127 で除外中のため in_world: false。",
+      "in_world": false
+    },
+    {
+      "id": "echizen~kaga",
+      "kind": "passage",
+      "value": "highway",
+      "routes": ["北国街道（北陸道）"],
+      "season_note": "日本海側の積雪はあるが、越前・加賀間の主要幹線。",
+      "source_ids": ["P101-FUKUI", "P136-FUKUI-C15"],
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "verdict": "adopted_with_note",
+      "basis": "図説福井県史（中世11・近世15）により、北陸道（北国街道）が越前の主要街道として細呂木宿を経て加賀へ通じ、朝倉氏も街道修復を重視したことを確認。辺は #127 で除外中のため in_world: false。",
+      "in_world": false
+    },
+    {
+      "id": "kozuke~shinano_south",
+      "kind": "passage",
+      "value": "mountain_road",
+      "routes": ["碓氷峠"],
+      "season_note": "峠道のため冬季積雪の影響あり（季節閉鎖は範囲外）。",
+      "source_ids": ["P136-NAGANO-SHINANOSHIRYO"],
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "verdict": "adopted_with_note",
+      "basis": "信濃史料（長野県立歴史館公開）永禄4年条に、武田信玄の兵が碓氷峠を越えて上野松井田へ進出した記事がある。信濃の南北区画への割り当ては model（Issue #136）。",
+      "in_world": true
+    },
+    {
+      "id": "etchu~kaga",
+      "kind": "passage",
+      "value": "mountain_road",
+      "routes": ["小原越", "倶利伽羅峠"],
+      "season_note": "加越国境の丘陵・山道は冬季積雪の影響あり（季節閉鎖は範囲外）。",
+      "source_ids": ["P136-KANAZAWA-OHARAGOE"],
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "verdict": "adopted_with_note",
+      "basis": "金沢市の国史跡「加越国境城跡群及び道」解説により、戦国期の加賀・越中国境の山城群を結ぶ脇街道・小原越の存在を確認（Issue #136）。",
+      "in_world": true
+    },
+    {
+      "id": "ROUTE_PASSAGE_ENABLED",
+      "kind": "coefficient",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "経路の格による通行制限・兵糧・維持の有効化スイッチ（既定0、§11-50）。モデルの仮値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "ROUTE_TROOP_CAP",
+      "kind": "coefficient",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "経路の格ごとの投入兵数上限（highway:null, mountain_road:600, trail:250, no_route:0, unknown:null、§11-50）。モデルの仮値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "ROUTE_SUPPLY_PERCENT",
+      "kind": "coefficient",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "経路の格ごとの遠征兵糧倍率（highway:100, mountain_road:140, trail:200, unknown:115、§11-50）。モデルの仮値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "ROUTE_HOLD_PERCENT",
+      "kind": "coefficient",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "経路の格ごとの占領維持倍率（既定すべて100、§11-50）。モデルの仮値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
     }
   ]
 }
