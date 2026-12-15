@@ -1,5 +1,6 @@
 /** 全国版の第1単位（Issue #46、DESIGN.md §11-19）のデータ整合と、4軸ゲート・予定・西進の確認。 */
 import { describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import baseReference from '@data/integration/okehazama_reference.json';
@@ -9,6 +10,7 @@ import evalExtra from '@data/national/naming_eval_cases.json';
 import patternExtra from '@data/national/patterns.json';
 import referenceData from '@data/national/reference.json';
 import imagawa from '@data/national/sources/imagawa.json';
+import hokuriku from '@data/national/sources/hokuriku.json';
 import kinai from '@data/national/sources/kinai.json';
 import ise from '@data/national/sources/ise.json';
 import mori from '@data/national/sources/mori.json';
@@ -36,9 +38,9 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, hokuriku] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, tanba, mori] as any[];
+const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, tanba, mori, hokuriku] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const NEW_FACTIONS = ['takeda', 'uesugi', 'hojo'];
@@ -115,8 +117,8 @@ describe('全国版のデータ整合', () => {
     for (const id of Object.keys(world.persons)) {
       if (!(id in base.persons) || (id in saitoRoster)) expect(has('person', id), id).toBe(true);
     }
-    for (const id of [...NEW_REGIONS, 'settsu_akutagawa', 'yamato_shigisan']) expect(has('region', id), id).toBe(true);
-    for (const id of [...NEW_FACTIONS, 'miyoshi']) expect(has('faction', id), id).toBe(true);
+    for (const id of [...NEW_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'noto_nanao', 'etchu_matsukura']) expect(has('region', id), id).toBe(true);
+    for (const id of [...NEW_FACTIONS, 'miyoshi', 'hatakeyama-noto', 'shiina']) expect(has('faction', id), id).toBe(true);
     for (const entry of SCHEDULE) expect(has('schedule', entry.id), entry.id).toBe(true);
     for (const sidecar of SIDECARS) {
       for (const r of [...sidecar.records, ...(sidecar.castles ?? [])]) {
@@ -279,7 +281,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', ...STUB_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'noto_nanao', 'etchu_matsukura', ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -1120,5 +1122,200 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
     delete neitherWorld.persons['mori-terumoto'].minor;
     const engineNeither = new IncidentEngine(neitherWorld as State, { worldSeed: 0, amplitude: 0 });
     expect(freeCommanders(engineNeither.state, 'mori')).toContain('mori-terumoto');
+  });
+});
+
+describe('北陸・飛騨データの統合（Issue #95）', () => {
+  const HOKURIKU_DATA = hokuriku as any;
+  const HOKURIKU_FACTIONS = ['hatakeyama-noto', 'shiina'] as const;
+  const HOKURIKU_HOUSES = ['hatakeyama-noto-house', 'shiina-house'] as const;
+  const HOKURIKU_PERSONS = ['hatakeyama-yoshitsuna', 'cho-tsugutsura', 'yusa-tsugumitsu', 'shiina-yasutane'] as const;
+  const allJudged = [...HOKURIKU_DATA.records, ...HOKURIKU_DATA.castles, ...HOKURIKU_DATA.observations]
+    .filter((r: any) => typeof r.judgment_id === 'string');
+  const judgedById = new Map<string, any>(allJudged.map((r: any) => [r.judgment_id, r]));
+  const sourceMap = new Map<string, any>(HOKURIKU_DATA.sources.map((s: any) => [s.id, s]));
+
+  it('V1: 162件の判定を過不足なく保持し、world 追加分が §2-2 許可表と完全一致・見送り/保留/裁定対象が0件', () => {
+    expect(allJudged).toHaveLength(162);
+    expect(new Set(allJudged.map((r: any) => r.judgment_id)).size).toBe(162);
+    const verdictCounts = allJudged.reduce<Record<string, number>>((acc, r) => {
+      acc[r.verdict] = (acc[r.verdict] ?? 0) + 1;
+      return acc;
+    }, {});
+    expect(verdictCounts).toEqual({ adopted: 79, adopted_with_note: 45, held: 38 });
+    expect(HOKURIKU_DATA.meta.counts).toMatchObject({
+      total: 162, adopted: 79, adopted_with_note: 45, downgraded: 0, held: 38,
+    });
+
+    // 勢力・家・人物・拠点の許可表と完全一致
+    expect(world.factions['hatakeyama-noto']).toEqual({
+      exists: true, status: 'active', head: 'hatakeyama-yoshitsuna', heir_status: 'unknown', heirs: [],
+      house: 'hatakeyama-noto-house', home_region: 'noto_nanao',
+      treasury_supply: 0, maintainable_troops: 0, exhaustion: 0,
+    });
+    expect(world.factions.shiina).toEqual({
+      exists: true, status: 'active', head: 'shiina-yasutane', heir_status: 'unknown', heirs: [],
+      house: 'shiina-house', home_region: 'etchu_matsukura',
+      treasury_supply: 0, maintainable_troops: 0, exhaustion: 0,
+    });
+    const actualHokurikuPersons = Object.keys(world.persons)
+      .filter((id) => HOKURIKU_FACTIONS.includes(world.persons[id].faction))
+      .sort();
+    expect(actualHokurikuPersons).toEqual([...HOKURIKU_PERSONS].sort());
+    expect(world.persons['hatakeyama-yoshitsuna']).toMatchObject({ faction: 'hatakeyama-noto', role: 'head' });
+    expect(world.persons['cho-tsugutsura']).toMatchObject({ faction: 'hatakeyama-noto', role: 'retainer' });
+    expect(world.persons['yusa-tsugumitsu']).toMatchObject({ faction: 'hatakeyama-noto', role: 'retainer' });
+    expect(world.persons['shiina-yasutane']).toMatchObject({ faction: 'shiina', role: 'head' });
+
+    for (const [rid, controller] of [['noto_nanao', 'hatakeyama-noto'], ['etchu_matsukura', 'shiina']] as const) {
+      expect(world.regions[rid]).toEqual({
+        controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
+        neighbors: [], terrain: 'mountain', population: 0, kokudaka: 0, devastation: 0,
+        garrison: 0, mobilizable_troops: 0, supply_stock: 0,
+      });
+    }
+    expect(patternExtra.dictionaries.geography_hierarchy).toMatchObject({
+      nanao: 'noto_nanao', matsukura: 'etchu_matsukura',
+    });
+
+    // 各 controller に帰属の判定 ID と適用範囲があり、採用系かつ base / base_candidate。R04 は根拠にしない
+    const controllerPlacements = HOKURIKU_DATA.placements.filter((p: any) => p.target.endsWith('.controller') && p.allowed);
+    expect(controllerPlacements.map((p: any) => p.target).sort()).toEqual([
+      'regions.etchu_matsukura.controller', 'regions.noto_nanao.controller',
+    ]);
+    for (const cp of controllerPlacements) {
+      expect(typeof cp.attribution_judgment_id).toBe('string');
+      expect(cp.attribution_judgment_id).not.toBe('W169-R04');
+      expect(String(cp.scope ?? '').trim().length, cp.target).toBeGreaterThan(0);
+      const attr = judgedById.get(cp.attribution_judgment_id);
+      expect(attr, cp.target).toBeDefined();
+      expect(['adopted', 'adopted_with_note'], cp.target).toContain(attr.verdict);
+      expect(['base', 'base_candidate'], cp.target).toContain(attr.relation_type);
+      expect(['base', 'base_candidate'], cp.target).toContain(cp.relation_type);
+      const place = judgedById.get(cp.place_judgment_id);
+      expect(['adopted', 'adopted_with_note'], cp.target).toContain(place.verdict);
+    }
+
+    // 三木・桜洞・神保・増山は見送り、4か国は無支配のまま
+    for (const pid of ['miki-yoshiyori', 'miki-yoritsuna', 'jinbo-nagamoto']) {
+      expect(world.persons, pid).not.toHaveProperty(pid);
+    }
+    for (const fid of ['miki', 'jinbo']) {
+      expect(world.factions, fid).not.toHaveProperty(fid);
+    }
+    for (const rid of ['hida_sakurabora', 'sakurado', 'etchu_masuyama', 'masuyama', 'toyama']) {
+      expect(world.regions, rid).not.toHaveProperty(rid);
+    }
+    for (const prov of ['etchu', 'noto', 'kaga', 'hida']) {
+      expect(world.regions[prov].controller, prov).toBeNull();
+    }
+    // 保留・格下げ・未配置人物（hold 10名・保留17名・見送り3名・顕如）が world に0件
+    for (const r of allJudged.filter((x: any) => x.kind === 'person' && !x.in_world)) {
+      expect(world.persons, r.id).not.toHaveProperty(r.id);
+    }
+    for (const r of allJudged.filter((x: any) => x.verdict === 'held' || x.verdict === 'downgraded')) {
+      expect(world.persons, r.id).not.toHaveProperty(r.id);
+      expect(world.factions, r.id).not.toHaveProperty(r.id);
+      expect(world.regions, r.id).not.toHaveProperty(r.id);
+    }
+    // relations に北陸の新設勢力は追加しない
+    expect(world.relations.filter((r: any) => r.between.some((f: string) => HOKURIKU_FACTIONS.includes(f as any)))).toEqual([]);
+    // uesugi.json の重複整合と E-D27 の向き修正
+    const uShiina = (uesugi.records as any[]).find((r) => r.id === 'shiina-yasutane');
+    const uJinbo = (uesugi.records as any[]).find((r) => r.id === 'jinbo-nagamoto');
+    const uED27 = (uesugi.records as any[]).find((r) => r.id === 'E-D27');
+    expect(uShiina.in_world).toBe(true);
+    expect(uJinbo.in_world).toBe(false);
+    expect(uED27.between).toEqual(['person:uesugi-kenshin', 'person:shiina-yasutane']);
+  });
+
+  it('V2: 加賀一向一揆は通常勢力にせず、design_inputs（engine_input: false）に全参照解決で記録する', () => {
+    const kagaForbidden = [
+      'kennyo', 'honganji', 'kaga-ikki', 'kaga-kunchu', 'kaga-kumichu', 'oyama-gobo',
+      'sugiura-gennin', 'shichiri-raishu', 'shimotsuma-rairen', 'shimotsuma-raiso', 'shimotsuma-raisho',
+    ];
+    for (const id of kagaForbidden) {
+      expect(world.persons, id).not.toHaveProperty(id);
+      expect(world.factions, id).not.toHaveProperty(id);
+      expect(world.regions, id).not.toHaveProperty(id);
+      expect(world.lineage.houses, id).not.toHaveProperty(id);
+    }
+    expect(world.relations.filter((r: any) => r.between.some((x: string) => kagaForbidden.includes(x)))).toEqual([]);
+    expect(world.regions.kaga.controller).toBeNull();
+    expect(HOKURIKU_DATA.design_inputs.engine_input).toBe(false);
+    const layers = Object.values<any>(HOKURIKU_DATA.design_inputs.kaga_ikko);
+    expect(layers).toHaveLength(5);
+    for (const layer of layers) {
+      expect(layer.judgment_ids.length).toBeGreaterThan(0);
+      for (const jid of layer.judgment_ids) expect(judgedById.has(jid), jid).toBe(true);
+    }
+  });
+
+  it('V3: 注記つき採用45件のハッシュ・本文一致、出典照合、生年なし、家督譲渡先例（abdication.json）整合', () => {
+    const noted = allJudged
+      .filter((r: any) => r.verdict === 'adopted_with_note')
+      .sort((a: any, b: any) => (a.judgment_id < b.judgment_id ? -1 : a.judgment_id > b.judgment_id ? 1 : 0));
+    expect(noted).toHaveLength(45);
+    for (const r of noted) {
+      expect(r.note, r.judgment_id).toBe(r.final_check.summary);
+    }
+    const payload = JSON.stringify(noted.map((r: any) => [r.judgment_id, r.final_check.verdict, r.final_check.summary]));
+    const sha = createHash('sha256').update(payload, 'utf8').digest('hex');
+    expect(sha).toBe('125374eee7c83a8dd5e2a298ab43f30040278e1aee7f1b2895cb97d95ad9e99e');
+
+    // observations の出典参照・採点除外・閲覧整合
+    expect(HOKURIKU_DATA.observations).toHaveLength(26);
+    for (const obs of HOKURIKU_DATA.observations) {
+      expect(obs.scored_in_fitting, obs.id).toBe(false);
+      expect(obs.in_world, obs.id).toBe(false);
+      expect(targetData.targets.some((t: any) => t.event_id === obs.id), obs.id).toBe(false);
+      for (const sid of obs.source_ids) expect(sourceMap.has(sid), `${obs.id}:${sid}`).toBe(true);
+      if (obs.evidence_type === 'official_secondary' || obs.evidence_type === 'compiled') {
+        expect(obs.source_ids.some((sid: string) => {
+          const s = sourceMap.get(sid);
+          return s.access === 'viewed' && s.evidence_type === obs.evidence_type;
+        }), obs.id).toBe(true);
+      }
+      if (obs.verdict === 'held') expect(obs.confidence, obs.id).toBeNull();
+    }
+    // 能力値35件は model / confidence: null
+    const statsRecs = HOKURIKU_DATA.records.filter((r: any) => r.kind === 'stats');
+    expect(statsRecs).toHaveLength(35);
+    for (const sr of statsRecs) {
+      expect(sr).toMatchObject({ verdict: 'not_applicable', basis: 'model', evidence_type: 'model', confidence: null });
+    }
+    // 4名とも birth_month が無い
+    for (const pid of HOKURIKU_PERSONS) {
+      expect(world.persons[pid], pid).not.toHaveProperty('birth_month');
+    }
+    // 新設2家の先例判定と world の prior_split_authority が一致
+    for (const hid of HOKURIKU_HOUSES) {
+      expect(world.lineage.houses, hid).toHaveProperty(hid);
+      const precedent = (abdication.houses as any)[hid];
+      expect(precedent, hid).toBeDefined();
+      expect(precedent.verdict, hid).toBe('insufficient');
+      expect(precedent.sources.length, hid).toBeGreaterThan(0);
+      expect(Boolean(world.lineage.houses[hid]?.prior_split_authority), hid).toBe(precedent.verdict === 'recorded');
+    }
+    // 桜洞城の ID 維持と読み注記
+    const sakurado = judgedById.get('sakurado');
+    expect(sakurado.in_world).toBe(false);
+    expect(sakurado.reading_note).toContain('さくらぼら');
+  });
+
+  it('V4: 時代の逆流（没年・義綱追放・1564以降の帰属・1570以降の戦争）が world に無い', () => {
+    for (const pid of HOKURIKU_PERSONS) {
+      const p = world.persons[pid];
+      expect(p.alive, pid).toBe(true);
+      expect(Object.keys(p).filter((k) => /died|death|exile|life_history/.test(k)), pid).toEqual([]);
+    }
+    expect(world.factions['hatakeyama-noto'].head).toBe('hatakeyama-yoshitsuna');
+    expect(world.persons['hatakeyama-yoshitsuna'].role).toBe('head');
+    expect(world.persons).not.toHaveProperty('hatakeyama-yoshinori');
+    expect(world.persons).not.toHaveProperty('ema-terumori');
+    expect(world.persons).not.toHaveProperty('ema-tokimori');
+    expect(world.relations.filter((r: any) =>
+      r.between.includes('honganji') || r.between.includes('ema') || r.between.includes('hatakeyama-noto') || r.between.includes('shiina'),
+    )).toEqual([]);
   });
 });

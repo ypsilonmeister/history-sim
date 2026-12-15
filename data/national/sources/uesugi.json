@@ -1367,7 +1367,10 @@
       "review": "W-173",
       "note": "W-173: 1560年3月に神保長職に攻められ景虎に支援を要請した新川郡国衆。富山市公式ページに未到達のため注記つき採用（W-169でも本ID shiina-yasutane を継承しておりID・記述ともに整合）。",
       "name": "椎名康胤",
-      "in_world": false,
+      "in_world": true,
+      "see_also": [
+        "hokuriku.json#shiina-yasutane"
+      ],
       "life_history": {
         "birth_year": null,
         "death_year": null
@@ -1390,6 +1393,9 @@
       "note": "W-173: 1560年3月の景虎越中出兵で富山城を放棄し増山城へ退いた越中西部守護代系。富山市公式ページ未到達のため注記つき採用（W-169でも本ID jinbo-nagamoto を継承しておりID・記述ともに整合）。",
       "name": "神保長職",
       "in_world": false,
+      "see_also": [
+        "hokuriku.json#jinbo-nagamoto"
+      ],
       "life_history": {
         "birth_year": null,
         "death_year": null
@@ -2069,11 +2075,14 @@
       "review": "W-173",
       "note": "W-173: 1560年3月の椎名康胤への景虎軍事支援。富山市公式未到達のため注記つき採用（W-169と整合）。",
       "between": [
-        "person:shiina-yasutane",
-        "person:uesugi-kenshin"
+        "person:uesugi-kenshin",
+        "person:shiina-yasutane"
       ],
       "relation": "military_support",
-      "time": "1560-03"
+      "time": "1560-03",
+      "see_also": [
+        "hokuriku.json#W169-R02"
+      ]
     },
     {
       "id": "E-D28",
@@ -2394,7 +2403,10 @@
       "review": "W-173",
       "note": "W-173: 1560年3月越中出兵（椎名支援・富山城退去）。富山市公式未到達のため注記つき採用。",
       "time": "1560-03",
-      "name": "椎名支援、神保長職を富山城から退かせる"
+      "name": "椎名支援、神保長職を富山城から退かせる",
+      "see_also": [
+        "hokuriku.json#W169-T11"
+      ]
     },
     {
       "id": "E-T07",
@@ -3427,7 +3439,10 @@
       "note": "W-173: 松倉城（越中）（外部）。W-169とID一致、椎名氏拠点候補。富山市未到達のため注記つき採用。",
       "name": "松倉城（越中）",
       "parent_region": null,
-      "quantities": {}
+      "quantities": {},
+      "see_also": [
+        "hokuriku.json#matsukura"
+      ]
     },
     {
       "id": "toyama",
@@ -3445,7 +3460,10 @@
       "note": "W-173: 富山城（外部）。W-169とID一致。1560年3月神保長職退去後の恒久支配は未確定。",
       "name": "富山城",
       "parent_region": null,
-      "quantities": {}
+      "quantities": {},
+      "see_also": [
+        "hokuriku.json#toyama"
+      ]
     },
     {
       "id": "masuyama",
@@ -3462,7 +3480,10 @@
       "note": "W-173: 増山城（外部）。W-169とID一致、神保長職の退去先。",
       "name": "増山城",
       "parent_region": null,
-      "quantities": {}
+      "quantities": {},
+      "see_also": [
+        "hokuriku.json#masuyama"
+      ]
     }
   ]
 }

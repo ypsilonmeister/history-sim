@@ -1,7 +1,7 @@
 # 丹波・播磨・備前・摂津北部の統合記録（Issue #89、単位5、2026-12-14）
 
 - 対象 Issue: https://github.com/ypsilonmeister/history-sim/issues/89
-- 基準コミット: `c67ad049b38638ea455633223182e6eab68ff373`（#147 毛利統合後。2026-12-15 に追随して測り直した。ルール版 `e4-0.20`、エンジン・golden 変更なし）
+- 基準コミット: `cd040c0`（#149 北陸統合後。2026-12-15 に追随して測り直した。ルール版 `e4-0.20`、エンジン・golden 変更なし）
 - 入力データ（SHA-256）:
   - `W-164_draft.md`: `93d57443630ea6aba99f6366fa43b6633cfdb30faad7ac2f00b182541b2d0b4e`
   - `W-174_report.txt`: `5c397edd896c5de82d6d7afcf5bf35e5b6b06a45e33689ea46799b88acf63551`
@@ -53,11 +53,11 @@
 | V0 | `final-checks/tanba.md` の機械読取 | 139件（採用55／注記つき採用51／格下げ1／保留32）、重複0件 |
 | V1 | 判定遵守と2分岐（`national.data.test.ts`） | 139件全登録、荒木2分岐・浦上2分岐を固定データで検査、実配置は `naito-sokatsu` 1名のみ、保留・格下げ・裁定対象は world に0件 |
 | V2 | 出典・種別・注記（`national.data.test.ts`） | 追加出典4件と S10・S18 を本文確認（`viewed`・`official_secondary`）、全 `official_secondary`/`compiled` が同種の閲覧済み出典を保持、注記・解決・`observations` 24件すべて合格 |
-| V3 | 改名と参照先（`build_stubs.py --check`・`stubs127.data.test.ts`） | `build_stubs.py --check` 一致（終了0）。world・地図・辞書・目標・世界線レコードに旧 ID 参照0件。圏間重複は、仮置きと同一バッチの正本台帳の組を除き、理由つき許可表のみ |
+| V3 | 改名と参照先（`build_stubs.py --check`・`stubs127.data.test.ts`） | `build_stubs.py --check` 一致（終了0）。world・地図・辞書・目標・世界線レコードに旧 ID 参照0件。圏間重複は、仮置きと同一バッチの正本台帳の組を除き、理由つき許可表のみ（北陸の `hokuriku.json` と `stubs_hokuriku.json` も同一バッチの組） |
 | V4 | 時代の逆流（`national.data.test.ts`） | 没年・1565以降の結果・直家独立・荒木離反・受洗のいずれも world に0件 |
-| V5・V6 | `compare-worlds.ts --stubs127`（振幅0/10/20/40 × seed 0..19） | 基準（110名、SHA-256 `9edd61a83dc2`）と候補（111名、SHA-256 `f9e238b6394e`）で **80/80 run 一致（`mismatches: 0`、中断0件）** |
-| V6（run 照合） | `compare-trace-runs.ts`（80 run × 9目標・4参照事実） | `errors: []`、`regressions: []`、`trace_diffs: []`、`fact_diffs: []`。複製で `(amplitude=20, seed=0, evt-1560-okehazama)` を書き換えた検出試験で終了コード1・回帰1件を検出 |
-| V7 | `npm run gates --check`（振幅0/10/20/40 × seed 0..19） | 基準・候補とも終了コード0、`determinism`・`classification`・`generation` が完全一致、ゲート出力の JSON が全項目一致 |
-| V8 | 回帰テスト一式 | `typecheck` 0エラー、`npm test` 29/29ファイル（1009/1009テスト）、`test:ui` 11/11ファイル（100/100テスト）、`test:integration` は既定の上限で 117/119（`national.integration.test.ts` の2件が120秒・60秒の時間切れ。上限を緩めた複製では2件とも合格し、候補 148秒・76秒、基準 `c67ad04` 128秒・60秒）、`data:py` 15/15・17/17全合格、golden 差分なし |
-| V9 | 世界線レコード（`npm run worldline`・`--check`） | 差分は `world_1560.json` の入力指紋のみ（`9edd61a83dc2` → `f9e238b6394e`）。支配・当主・トレース・参照事実は不変 |
+| V5・V6 | `compare-worlds.ts --stubs127`（振幅0/10/20/40 × seed 0..19） | 基準（114名、SHA-256 `36815bc5b86f`）と候補（115名、SHA-256 `7b8bf8a85769`）で **80/80 run 一致（`mismatches: 0`、中断0件）** |
+| V6（run 照合） | `compare-trace-runs.ts`（80 run × 10目標・6参照事実） | `errors: []`、`regressions: []`、`trace_diffs: []`、`fact_diffs: []`。複製で `(amplitude=20, seed=0, evt-1560-okehazama)` を書き換えた検出試験で終了コード1・回帰1件を検出 |
+| V7 | `npm run gates --check`（振幅0/10/20/40 × seed 0..19） | 基準・候補とも終了コード0、ゲート出力の JSON の差は `world`・`inputs_sha256` のみ |
+| V8 | 回帰テスト一式 | `typecheck` 0エラー、`npm test` 29/29ファイル（1013/1013テスト）、`test:ui` 11/11ファイル（100/100テスト）、`test:integration` は既定の上限で 117/119（`national.integration.test.ts` の2件が120秒・60秒の時間切れ。上限を緩めた複製では2件とも合格し、候補では振幅0のゲート検査が約141秒。基準側の統合テストの所要時間は `cd040c0` では測っていない）、`data:py` 15/15・17/17全合格、golden 差分なし |
+| V9 | 世界線レコード（`npm run worldline`・`--check`） | 差分は `world_1560.json` の入力指紋のみ（`36815bc5b86f` → `7b8bf8a85769`）。支配・当主・トレース・参照事実は不変 |
 | V10 | 表示（地図・シート） | 分岐 B 未実施のため拠点・勢力色の追加なし。全国シート・中部シートとも変化なし（`worlds.test.ts` 8/8・`test:ui` 11/11合格） |

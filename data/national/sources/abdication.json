@@ -139,6 +139,21 @@
         "https://kotobank.jp/word/%E5%B0%BC%E5%AD%90%E6%99%B4%E4%B9%85-27147"
       ],
       "note": "晴久から義久への継承は永禄3年12月24日（1560）の晴久没後であり対象外。前代の経久から晴久への交代は天文6年（1537）隠退説（にいみデジタル博物館）と天文10年（1541）経久没後継承説（世界大百科事典・マイペディア・ブリタニカ）があり、存命中の前当主に実権が残った譲渡の根拠は不足。"
+    },
+    "hatakeyama-noto-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "hokuriku.json#W169-R11",
+        "hokuriku.json#hatakeyama-yoshitsugu"
+      ],
+      "note": "W169-R11 は義続と義綱の父子・後見関係の確認までで、1560年5月時点の隠居・実権範囲は留保、義続も最終判定 §4 で hold 維持。期間前の家督譲渡と前当主の実権残存を先例として付与する根拠は不足（Issue #95）。"
+    },
+    "shiina-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "hokuriku.json#shiina-yasutane"
+      ],
+      "note": "開始前の家督移動と存命の前当主の実権残存を示す判定が無い。先例は付与しない（Issue #95）。"
     }
   }
 }
