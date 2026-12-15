@@ -21,6 +21,8 @@ const area = (vertices: Point[]) => path(vertices.map(([lat, lon]) => at(lat, lo
 const CASTLES = [
   { ...site('settsu_akutagawa', '芥川山城', 'honjo', 'settsu_akutagawa', 'right', [75, 622]), showCastleName: true },
   { ...site('yamato_shigisan', '信貴山城', 'shijo', 'yamato_shigisan', 'right', [75, 700]), showCastleName: true },
+  { ...site('noto_nanao', '七尾城', 'honjo', 'noto_nanao', 'left'), showCastleName: true },
+  { ...site('etchu_matsukura', '松倉城', 'honjo', 'etchu_matsukura', 'right'), showCastleName: true },
   site('omi_north', '小谷城', 'honjo', 'omi_north', 'right'),
   site('omi_south', '観音寺城', 'honjo', 'omi_south', 'right'),
   site('echizen', '一乗谷', 'honjo', 'echizen', 'right'),
@@ -109,18 +111,30 @@ export const CHUBU_GEO: GeoSet = {
     ...map.shapes,
     settsu_akutagawa: area([[34.92, 135.60], [34.91, 135.73], [34.85, 135.75], [34.83, 135.60]]),
     yamato_shigisan: area([[34.67, 135.62], [34.66, 135.74], [34.58, 135.75], [34.56, 135.63]]),
+    noto_nanao: area([[37.06, 136.91], [37.06, 137.04], [36.98, 137.04], [36.98, 136.91]]),
+    etchu_matsukura: area([[36.80, 137.37], [36.80, 137.50], [36.72, 137.50], [36.72, 137.37]]),
     omi_north: area([[35.66, 136.12], [35.62, 136.37], [35.37, 136.44], [35.33, 136.19], [35.47, 136.16]]),
     omi_south: area([[35.33, 136.19], [35.37, 136.44], [35.02, 136.32], [34.91, 136.08], [35.05, 135.96]]),
     echizen: area([[36.18, 136.18], [36.13, 136.54], [35.79, 136.53], [35.62, 136.37], [35.66, 136.12], [35.85, 136.04]]),
     wakasa: area([[35.48, 135.62], [35.55, 135.75], [35.62, 135.94], [35.66, 136.12], [35.51, 136.04], [35.40, 135.81], [35.42, 135.62]]),
   },
   anchors: {
-    miyoshi: [112, 581],
-    oda: [226, 520], saito: [222, 446], matsudaira: [346, 604], imagawa: [552, 640],
-    takeda: [606, 424], uesugi: [530, 56], hojo: [672, 520],
-    kitabatake: at(34.72, 136.28), kuki: at(34.62, 136.93),
-    azai: at(35.51, 136.30), rokkaku: at(35.20, 136.18),
-    asakura: at(36.05, 136.30), 'wakasa-takeda': at(35.54, 135.84),
+    miyoshi: { at: [112, 581], region: 'settsu_akutagawa' },
+    oda: { at: [226, 520], region: 'owari' },
+    saito: { at: [222, 446], region: 'mino' },
+    matsudaira: { at: [346, 604], region: 'mikawa' },
+    imagawa: { at: [552, 640], region: 'suruga' },
+    takeda: { at: [606, 424], region: 'kai' },
+    uesugi: { at: [530, 56], region: 'echigo' },
+    hojo: { at: [672, 520], region: 'sagami' },
+    kitabatake: { at: at(34.72, 136.28), region: 'ise_south' },
+    kuki: { at: at(34.62, 136.93), region: 'shima_tashiro' },
+    azai: { at: at(35.51, 136.30), region: 'omi_north' },
+    rokkaku: { at: at(35.20, 136.18), region: 'omi_south' },
+    asakura: { at: at(36.05, 136.30), region: 'echizen' },
+    'wakasa-takeda': { at: at(35.54, 135.84), region: 'wakasa' },
+    'hatakeyama-noto': { at: at(37.08, 136.98), region: 'noto_nanao' },
+    shiina: { at: at(36.82, 137.43), region: 'etchu_matsukura' },
   },
   edgeNotes: [],
   offmapBox: null,
@@ -163,9 +177,10 @@ const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SIT
   return [site.id, site];
 }));
 
-const overviewAnchors = Object.fromEntries(Object.keys(world.factions).map((id) => {
+const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([id, faction]) => {
   const held = Object.entries(world.regions).find(([, region]) => region.controller === id);
-  return [id, held ? overviewSites[held[0]].marker! : fromChubu(CHUBU_GEO.anchors[id])];
+  const region = held ? held[0] : (faction as { home_region?: string }).home_region!;
+  return [id, { at: held ? overviewSites[held[0]].marker! : fromChubu(CHUBU_GEO.anchors[id].at), region }];
 }));
 
 // 中部の既存面は全国シートへ再投影する。

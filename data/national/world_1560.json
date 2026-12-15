@@ -9,7 +9,8 @@
     "kinai_note": "畿内（Issue #88）の初期状態と項目別の採否は sources/kinai.json を参照。",
     "stubs_127_note": "全国シートと残り全圏の仮置き（Issue #127）: 令制国1つ＝地域1つで 38 地域（支配者あり 4、無支配 34）と仮勢力 2（mori・amago）を足した。人物は置かない。資源・兵力は全地域で同じテンプレート値（人口10000・石高3000・守備500・動員200・補給200・地形plain）で、史実の推定値ではない（basis=model）。支配は下書きが国の項目に単一の勢力を書き検証が採用したものだけで、それ以外は無支配。出典と判定は sources/stubs_*.json、設計は DESIGN_11.md §11-36。",
     "mori_note": "中国・毛利および尼子の統合（Issue #90、W-165 / W-175 / 最終チェック判定 148件）: 両勢力は仮勢力（stub、schedule空）のまま当主・後継・一門8名（毛利6名・尼子2名）と系譜（5家・10所属・5父子）を配置した。毛利の二重構造は分岐A'（隆元head、元就retainer、de_facto_leaderはR-1裁定待ち、mori-houseのprior_split_authorityのみ記録）とした。生年は最終判定採用かつ非Wikipedia出典の本文閲覧で確認した4名（隆元1523・輝元1553・晴久1514・隆景1533）のみ配置し、月不明は1月仮置き。尼子↔毛利の外交関係（W165-R20）はR-4裁定待ちのため未配置。全148件の判定と配置一覧は sources/mori.json。",
-    "shikoku_note": "四国・長宗我部データの統合（Issue #92、W-166/W-176/2026-12-14最終チェック判定）: 長宗我部・本山・安芸・土佐一条・河野・西園寺・伊予宇都宮・香川の8家を仮勢力（stub、予定空）として置き、各家本拠および三好側の十河城・勝瑞の計10拠点を資源0・隣接なしの局地拠点として配置した（土佐・伊予・阿波・讃岐・淡路の5国は無支配のまま維持）。人物は新規9名と三好再利用4名（実休・一存・冬康・義継）の計13名。国親はS01の直接閲覧に基づき分岐A（health: frail）とし、生年は非Wikipedia公的資料で確認した香川之景（1527年1月仮置き）のみ配置。裁定C-1〜C-4および格下げ（一条兼定生年）・保留26件は未配置。全133件の判定・出典・観測（1582年四国方面軍の発進地＝住吉・大坂・岸和田を含む）は sources/shikoku.json を参照。"
+    "shikoku_note": "四国・長宗我部データの統合（Issue #92、W-166/W-176/2026-12-14最終チェック判定）: 長宗我部・本山・安芸・土佐一条・河野・西園寺・伊予宇都宮・香川の8家を仮勢力（stub、予定空）として置き、各家本拠および三好側の十河城・勝瑞の計10拠点を資源0・隣接なしの局地拠点として配置した（土佐・伊予・阿波・讃岐・淡路の5国は無支配のまま維持）。人物は新規9名と三好再利用4名（実休・一存・冬康・義継）の計13名。国親はS01の直接閲覧に基づき分岐A（health: frail）とし、生年は非Wikipedia公的資料で確認した香川之景（1527年1月仮置き）のみ配置。裁定C-1〜C-4および格下げ（一条兼定生年）・保留26件は未配置。全133件の判定・出典・観測（1582年四国方面軍の発進地＝住吉・大坂・岸和田を含む）は sources/shikoku.json を参照。",
+    "hokuriku_note": "北陸・飛騨データの統合（Issue #95、W-169 / W-179 / 最終チェック判定 162件）: 能登畠山（畠山義綱・長続連・遊佐続光、局地拠点 noto_nanao）と椎名（椎名康胤、局地拠点 etchu_matsukura）の2勢力・4名・2局地拠点を配置した。4名とも生年は未配置、拠点は資源・兵0・隣接なし（#88 同型）。三木（良頼・光頼）と神保長職は局地支配を裏付ける採用判定が無いため見送り。加賀一向一揆は通常勢力にせず sources/hokuriku.json の design_inputs（#102）にのみ記録し、越中・能登・加賀・飛騨の4国は無支配を維持。全162件の判定と配置一覧は sources/hokuriku.json。"
   },
   "period": {
     "start": [
@@ -230,6 +231,42 @@
       "maintainable_troops": 0,
       "exhaustion": 0
     },
+    "mori": {
+      "exists": true,
+      "status": "active",
+      "head": "mori-takamoto",
+      "heir_status": "partial",
+      "heirs": [
+        "mori-terumoto"
+      ],
+      "house": "mori-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "毛利",
+      "stub": {
+        "replace_with": "mori",
+        "schedule": []
+      }
+    },
+    "amago": {
+      "exists": true,
+      "status": "active",
+      "head": "amago-haruhisa",
+      "heir_status": "partial",
+      "heirs": [
+        "amago-yoshihisa"
+      ],
+      "house": "amago-house",
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "尼子",
+      "stub": {
+        "replace_with": "amago",
+        "schedule": []
+      }
+    },
     "chosokabe": {
       "exists": true,
       "status": "active",
@@ -368,41 +405,29 @@
         "schedule": []
       }
     },
-    "mori": {
+    "hatakeyama-noto": {
       "exists": true,
       "status": "active",
-      "head": "mori-takamoto",
-      "heir_status": "partial",
-      "heirs": [
-        "mori-terumoto"
-      ],
-      "house": "mori-house",
-      "treasury_supply": 200,
+      "head": "hatakeyama-yoshitsuna",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "hatakeyama-noto-house",
+      "home_region": "noto_nanao",
+      "treasury_supply": 0,
       "maintainable_troops": 0,
-      "exhaustion": 0,
-      "name": "毛利",
-      "stub": {
-        "replace_with": "mori",
-        "schedule": []
-      }
+      "exhaustion": 0
     },
-    "amago": {
+    "shiina": {
       "exists": true,
       "status": "active",
-      "head": "amago-haruhisa",
-      "heir_status": "partial",
-      "heirs": [
-        "amago-yoshihisa"
-      ],
-      "house": "amago-house",
-      "treasury_supply": 200,
+      "head": "shiina-yasutane",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "shiina-house",
+      "home_region": "etchu_matsukura",
+      "treasury_supply": 0,
       "maintainable_troops": 0,
-      "exhaustion": 0,
-      "name": "尼子",
-      "stub": {
-        "replace_with": "amago",
-        "schedule": []
-      }
+      "exhaustion": 0
     }
   },
   "persons": {
@@ -2300,6 +2325,66 @@
         "ambition": 45
       },
       "minor": true
+    },
+    "hatakeyama-yoshitsuna": {
+      "name": "畠山義綱",
+      "alive": true,
+      "faction": "hatakeyama-noto",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 72,
+        "valor": 60,
+        "intellect": 70,
+        "politics": 76,
+        "loyalty": 65,
+        "ambition": 62
+      }
+    },
+    "cho-tsugutsura": {
+      "name": "長続連",
+      "alive": true,
+      "faction": "hatakeyama-noto",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 69,
+        "valor": 65,
+        "intellect": 64,
+        "politics": 70,
+        "loyalty": 64,
+        "ambition": 48
+      }
+    },
+    "yusa-tsugumitsu": {
+      "name": "遊佐続光",
+      "alive": true,
+      "faction": "hatakeyama-noto",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 66,
+        "valor": 61,
+        "intellect": 72,
+        "politics": 74,
+        "loyalty": 57,
+        "ambition": 54
+      }
+    },
+    "shiina-yasutane": {
+      "name": "椎名康胤",
+      "alive": true,
+      "faction": "shiina",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 61,
+        "valor": 58,
+        "intellect": 59,
+        "politics": 63,
+        "loyalty": 55,
+        "ambition": 52
+      }
     }
   },
   "regions": {
@@ -2641,146 +2726,6 @@
       "occupation_months": 0,
       "neighbors": [],
       "terrain": "mountain",
-      "population": 0,
-      "kokudaka": 0,
-      "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
-    },
-    "tosa_okou": {
-      "controller": "chosokabe",
-      "occupier": null,
-      "occupying_campaign_id": null,
-      "occupation_months": 0,
-      "neighbors": [],
-      "terrain": "hill",
-      "population": 0,
-      "kokudaka": 0,
-      "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
-    },
-    "tosa_motoyama": {
-      "controller": "motoyama",
-      "occupier": null,
-      "occupying_campaign_id": null,
-      "occupation_months": 0,
-      "neighbors": [],
-      "terrain": "mountain",
-      "population": 0,
-      "kokudaka": 0,
-      "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
-    },
-    "tosa_aki": {
-      "controller": "aki-tosa",
-      "occupier": null,
-      "occupying_campaign_id": null,
-      "occupation_months": 0,
-      "neighbors": [],
-      "terrain": "hill",
-      "population": 0,
-      "kokudaka": 0,
-      "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
-    },
-    "tosa_nakamura": {
-      "controller": "tosa-ichijo",
-      "occupier": null,
-      "occupying_campaign_id": null,
-      "occupation_months": 0,
-      "neighbors": [],
-      "terrain": "plain",
-      "population": 0,
-      "kokudaka": 0,
-      "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
-    },
-    "iyo_yuzuki": {
-      "controller": "kono",
-      "occupier": null,
-      "occupying_campaign_id": null,
-      "occupation_months": 0,
-      "neighbors": [],
-      "terrain": "hill",
-      "population": 0,
-      "kokudaka": 0,
-      "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
-    },
-    "iyo_kurose": {
-      "controller": "saionji-iyo",
-      "occupier": null,
-      "occupying_campaign_id": null,
-      "occupation_months": 0,
-      "neighbors": [],
-      "terrain": "mountain",
-      "population": 0,
-      "kokudaka": 0,
-      "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
-    },
-    "iyo_jizogatake": {
-      "controller": "utsunomiya-iyo",
-      "occupier": null,
-      "occupying_campaign_id": null,
-      "occupation_months": 0,
-      "neighbors": [],
-      "terrain": "hill",
-      "population": 0,
-      "kokudaka": 0,
-      "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
-    },
-    "sanuki_amagiri": {
-      "controller": "kagawa-sanuki",
-      "occupier": null,
-      "occupying_campaign_id": null,
-      "occupation_months": 0,
-      "neighbors": [],
-      "terrain": "mountain",
-      "population": 0,
-      "kokudaka": 0,
-      "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
-    },
-    "sanuki_sogo": {
-      "controller": "miyoshi",
-      "occupier": null,
-      "occupying_campaign_id": null,
-      "occupation_months": 0,
-      "neighbors": [],
-      "terrain": "hill",
-      "population": 0,
-      "kokudaka": 0,
-      "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
-    },
-    "awa_shozui": {
-      "controller": "miyoshi",
-      "occupier": null,
-      "occupying_campaign_id": null,
-      "occupation_months": 0,
-      "neighbors": [],
-      "terrain": "plain",
       "population": 0,
       "kokudaka": 0,
       "devastation": 0,
@@ -3468,6 +3413,174 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200
+    },
+    "tosa_okou": {
+      "controller": "chosokabe",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "hill",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "tosa_motoyama": {
+      "controller": "motoyama",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "mountain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "tosa_aki": {
+      "controller": "aki-tosa",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "hill",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "tosa_nakamura": {
+      "controller": "tosa-ichijo",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "plain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "iyo_yuzuki": {
+      "controller": "kono",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "hill",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "iyo_kurose": {
+      "controller": "saionji-iyo",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "mountain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "iyo_jizogatake": {
+      "controller": "utsunomiya-iyo",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "hill",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "sanuki_amagiri": {
+      "controller": "kagawa-sanuki",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "mountain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "sanuki_sogo": {
+      "controller": "miyoshi",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "hill",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "awa_shozui": {
+      "controller": "miyoshi",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "plain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "noto_nanao": {
+      "controller": "hatakeyama-noto",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "mountain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "etchu_matsukura": {
+      "controller": "shiina",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "mountain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
     }
   },
   "relations": [
@@ -3579,7 +3692,9 @@
       "saionji-iyo-house": {},
       "utsunomiya-iyo-house": {},
       "kagawa-sanuki-house": {},
-      "sogo-house": {}
+      "sogo-house": {},
+      "hatakeyama-noto-house": {},
+      "shiina-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -4430,6 +4545,20 @@
       {
         "person": "miyoshi-yoshitsugu",
         "house": "sogo-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "hatakeyama-yoshitsuna",
+        "house": "hatakeyama-noto-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "shiina-yasutane",
+        "house": "shiina-house",
         "kind": "birth",
         "from": null,
         "to": null

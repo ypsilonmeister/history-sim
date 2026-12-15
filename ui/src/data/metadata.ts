@@ -20,6 +20,8 @@ export const FACTIONS: Record<string, FactionMeta> = {
   asakura: { name: '朝倉', short: '朝', main: '#743954', accent: '#ffe8f1' },
   rokkaku: { name: '六角', short: '六', main: '#90691e', accent: '#fff3c5' },
   'wakasa-takeda': { name: '若狭武田', short: '若', main: '#4a5b62', accent: '#e8f2f4' },
+  'hatakeyama-noto': { name: '能登畠山', short: '能', main: '#3f5f4e', accent: '#e6f0ea' },
+  shiina: { name: '椎名', short: '椎', main: '#7d4d63', accent: '#f5e8ef' },
   // 全国の仮置き（Issue #127）の仮勢力。仮の色（本統合で紋と色を決める）
   mori: { name: '毛利', short: '毛', main: '#2d7a4a', accent: '#eef3e2' },
   amago: { name: '尼子', short: '尼', main: '#a35f2b', accent: '#f6ead8' },

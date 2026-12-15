@@ -312,7 +312,7 @@ def build():
                               for fid, f in FACTIONS.items()}
             sc["relations_not_placed"] = "新しい仮勢力は人物も予定も無く、関係（relations）を置かない。採用された関係の判定は圏ごとの本統合で置く"
         if batch == "hokuriku":
-            sc["kaga_note"] = "一揆の支配。通常勢力として扱うかは未裁定（W-169・W-179 とも勢力にしていない）。controller は null"
+            sc["kaga_note"] = "加賀一向一揆の指導部は通常勢力にはしない（#95）。正統性・宗教層の仕組みは #102。controller は null"
         out[os.path.join(DATA, "sources", f"stubs_{batch}.json")] = json.dumps(sc, ensure_ascii=False, indent=2) + "\n"
 
     out[os.path.join(DATA, "world_1560.json")] = json.dumps(world, ensure_ascii=False, indent=2)

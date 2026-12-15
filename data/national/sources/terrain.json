@@ -460,6 +460,26 @@
       "evidence_type": "model",
       "confidence": "model",
       "source_ids": []
+    },
+    {
+      "id": "noto_nanao",
+      "kind": "terrain",
+      "value": "mountain",
+      "feature": "七尾城周辺",
+      "basis": "山城周辺の局地モデル。城跡の所在と出典は sources/hokuriku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "etchu_matsukura",
+      "kind": "terrain",
+      "value": "mountain",
+      "feature": "松倉城周辺",
+      "basis": "山城周辺の局地モデル。城跡の所在と出典は sources/hokuriku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
     }
   ]
 }

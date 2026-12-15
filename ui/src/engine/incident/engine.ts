@@ -316,6 +316,7 @@ export class IncidentEngine {
     processes.validateAbdicationProgress(this.state, idx);
 
     processes.resolveCampaignsAndBattles(ctx);
+    repertoire.dissolveCollapsedAlliances(ctx);
     processes.mobilizeReserves(ctx);
     processes.reconcileRetainerPressure(ctx);
     validateInvariants(this.state);

@@ -10,7 +10,7 @@ import { battlefieldDefense, crossingSupplyPercent } from './terrain.ts';
 import * as repertoire from './repertoire.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
-  abdicationHead, activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isFriendly,
+  abdicationHead, activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isCollapsed, isFriendly,
   effectiveAuthority, heldByStubFront, invasionDecisionMaker,
   InvariantViolationError, isNominalHouse, isStub, VALID_RELATION_KINDS,
 } from './state.ts';
@@ -944,6 +944,16 @@ function applySetRelation(ctx: Context, iv: Intervention): void {
   if (stub !== undefined) {
     rejectStubIntervention(ctx, 'set_relation', { faction: stub, factions: pair });
     return;
+  }
+  if (relation === 'alliance') {
+    const collapsed = pair.find((fid) => isCollapsed(ctx.state, fid));
+    if (collapsed !== undefined) {
+      ctx.emit('intent_rejected', {
+        roles: { faction: collapsed, factions: pair },
+        outcome: { kind: 'intervention', reason: 'collapsed', intervention: 'set_relation' },
+      });
+      return;
+    }
   }
   const record = ctx.emit('intervention', { roles: { factions: pair } });
   if (relation === 'war' && repertoire.relationKind(ctx.state, a, b) !== 'war') {

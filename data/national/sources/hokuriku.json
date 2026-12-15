@@ -1,0 +1,6079 @@
+{
+  "meta": {
+    "issue": 95,
+    "batch": "W-169",
+    "as_of": "1560-05",
+    "checked_on": "2026-12-15",
+    "inputs": {
+      "W-169": {
+        "file": "W-169_draft.md",
+        "sha256": "448562424c360e55282142c48b2933d4d1f852e5e6209466b60358d67a479617"
+      },
+      "W-179": {
+        "file": "W-179_report.txt",
+        "sha256": "f55fa5717ad887bd3dfef801cd75c2f88a1ad484d946d4e0931794e7939a8797"
+      },
+      "final_check": {
+        "file": "hokuriku.md",
+        "sha256": "65d9b6015bb43729243431f765bf17ff5cd59a61017872ca76d0a1f79d0ecf4f"
+      }
+    },
+    "counts": {
+      "total": 162,
+      "adopted": 79,
+      "adopted_with_note": 45,
+      "downgraded": 0,
+      "held": 38,
+      "by_kind": {
+        "person": {
+          "total": 35,
+          "adopted": 7,
+          "adopted_with_note": 11,
+          "downgraded": 0,
+          "held": 17
+        },
+        "claim": {
+          "total": 70,
+          "adopted": 34,
+          "adopted_with_note": 23,
+          "downgraded": 0,
+          "held": 13
+        },
+        "region": {
+          "total": 53,
+          "adopted": 35,
+          "adopted_with_note": 10,
+          "downgraded": 0,
+          "held": 8
+        },
+        "structure": {
+          "total": 4,
+          "adopted": 3,
+          "adopted_with_note": 1,
+          "downgraded": 0,
+          "held": 0
+        }
+      }
+    },
+    "adjudications": [
+      {
+        "id": "A-1",
+        "judgment_ids": [
+          "W169-R39",
+          "W169-T13"
+        ],
+        "status": "unplaced",
+        "summary": "文化庁 S05 の年号・西暦不整合（「永禄7年（1563）」は年号どおりなら1564年）"
+      },
+      {
+        "id": "A-2",
+        "judgment_ids": [
+          "kennyo",
+          "W169-S04"
+        ],
+        "status": "unplaced",
+        "summary": "顕如の生年（1543、西本願寺公式で確認済み）の配置（A-3に従属）"
+      },
+      {
+        "id": "A-3",
+        "judgment_ids": [
+          "W169-S03",
+          "kennyo",
+          "oyama-gobo"
+        ],
+        "status": "unplaced",
+        "summary": "加賀一向一揆の機構モデル（通常勢力にせず #102 の正統性・宗教層で扱う）"
+      },
+      {
+        "id": "A-4",
+        "judgment_ids": [
+          "W169-S01",
+          "jinzu",
+          "etchu-east-road"
+        ],
+        "status": "unplaced",
+        "summary": "越中・越後の境界エッジ接続（#136 通行可能性と合わせて裁定）"
+      },
+      {
+        "id": "A-5",
+        "judgment_ids": [],
+        "status": "unplaced",
+        "summary": "出典語彙の変換と抜粋出典（S10〜S23）の扱い（開いた出典に基づき §11-19 正本語彙を適用し、未閲覧のみ依存項目は unverified＋確度一段下げ）"
+      }
+    ],
+    "note": "全162件の最終判定を欠落なく記録。final_check に最終チェック判定の原文を無改変で保存し、evidence_type/confidence は実際に開いて確認した出典（§11-19）に基づいて決定した。W-169 能力値35件は model（調整値）として別レコードに置く。"
+  },
+  "sources": [
+    {
+      "id": "W169-S01",
+      "title": "富山市 富山城戦国時代編2",
+      "url": "https://www.city.toyama.toyama.jp/etc/maibun/toyamajyo/history/sengoku2.htm",
+      "access": "viewed",
+      "note": "神保・椎名抗争、1560富山城退去、1578神保長住",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10"
+    },
+    {
+      "id": "W169-S02",
+      "title": "砺波市 増山城跡",
+      "url": "https://www.city.tonami.lg.jp/photop/9602p/",
+      "access": "viewed",
+      "note": "三郡境、1560退去、1576落城",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10"
+    },
+    {
+      "id": "W169-S03",
+      "title": "飛騨市 姉小路氏城跡",
+      "url": "https://hida-bunka.jp/asset/anegakojishi/",
+      "access": "viewed",
+      "note": "1560二月の古川家名跡・飛騨守、1582八日町",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-14"
+    },
+    {
+      "id": "W169-S04",
+      "title": "高山市 高山の歴史",
+      "url": "https://www.city.takayama.lg.jp/kurashi/1000021/1000119/1000846.html",
+      "access": "viewed",
+      "note": "在地諸家、1558三木・広瀬、1582飛騨制圧",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-14"
+    },
+    {
+      "id": "W169-S05",
+      "title": "文化庁 江馬氏城館跡",
+      "url": "https://kunishitei.bunka.go.jp/heritage/detail/401/1289",
+      "access": "viewed",
+      "note": "高原郷城館・道、輝盛の後年の帰属。永禄7年と1563の不整合あり、年号なら1564",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10"
+    },
+    {
+      "id": "W169-S06",
+      "title": "山川日本史小辞典 加賀の一向一揆",
+      "url": "https://kotobank.jp/word/%E5%8A%A0%E8%B3%80%E3%81%AE%E4%B8%80%E5%90%91%E4%B8%80%E6%8F%86-459363",
+      "access": "viewed",
+      "note": "郡中・組中、寄合、安堵・外交",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-10"
+    },
+    {
+      "id": "W169-S07",
+      "title": "本願寺金沢別院 沿革",
+      "url": "https://nishibetsuin.com/knowledge/",
+      "access": "viewed",
+      "note": "1546御坊成立、1580陥落",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-10"
+    },
+    {
+      "id": "W169-S08",
+      "title": "金沢市図書館 加能古文書目録",
+      "url": "https://www2.lib.kanazawa.ishikawa.jp/reference/komonjo.htm",
+      "access": "viewed",
+      "note": "七里、鏑木、奥、顕如、神保氏張、勝興寺の後年の文書目録",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10"
+    },
+    {
+      "id": "W169-S09",
+      "title": "福井県史 通史編3 本願寺政権",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T3/T3-0a1a2-02-01-02-04.htm",
+      "access": "viewed",
+      "note": "1574越前の杉浦・七里・下間の配置",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10"
+    },
+    {
+      "id": "W169-S10",
+      "title": "金沢大学リポジトリ 本願寺の上使七里頼周",
+      "url": "https://kanazawa-u.repo.nii.ac.jp/record/2000447/files/AN00227659-70-23-49-a.pdf",
+      "access": "text_only",
+      "note": "抽出本文pp.29–34、玄任の加賀下向は1567年3月以前、1572越中派遣、1573七里再派遣。OCR誤字あり。画像取得失敗",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S11",
+      "title": "七尾城跡 発掘調査報告書",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/41/41502/90987_1_%E4%B8%83%E5%B0%BE%E5%B8%82%E4%B8%83%E5%B0%BE%E5%9F%8E%E8%B7%A1.pdf",
+      "access": "text_only",
+      "note": "1550七頭の乱、1561義綱長邸訪問。画像取得失敗",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S12",
+      "title": "下呂市 桜洞城跡発掘調査報告書",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/30/30073/21791_1_%E6%A1%9C%E6%B4%9E%E5%9F%8E%E8%B7%A1%E7%99%BA%E6%8E%98%E8%AA%BF%E6%9F%BB%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf",
+      "access": "viewed",
+      "note": "三木良頼・光頼叙任、江馬時盛・輝盛の動向。画像取得失敗（2026-12-14 再閲覧: 第2章・第5章結び・抄録を確認。読みは「さくらぼらじょうあと」、良頼の本拠が桜洞城だったか示す史料は無い旨を確認）",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-14"
+    },
+    {
+      "id": "W169-S13",
+      "title": "能登国 日本歴史地名大系等",
+      "url": "https://kotobank.jp/word/%E8%83%BD%E7%99%BB%E5%9B%BD-112304",
+      "access": "search_excerpt",
+      "note": "畠山七人衆、守護権力",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S14",
+      "title": "能登国 地名辞典解説",
+      "url": "https://jlogos.com/docomosp/word.html?SUID=free&id=7088792",
+      "access": "search_excerpt",
+      "note": "温井・三宅と一揆の進攻、1560頃撃退、1577内応",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S15",
+      "title": "国会図書館レファレンス 賀州三か寺",
+      "url": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000246546&page=ref_view",
+      "access": "search_excerpt",
+      "note": "1531大小一揆、三か寺と超勝寺・本覚寺",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S16",
+      "title": "福井県史 越前一向一揆",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/zusetsu/B22/B221.htm",
+      "access": "search_excerpt",
+      "note": "越前系寺院が加賀へ亡命",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S17",
+      "title": "本山興正寺 門跡",
+      "url": "https://www.koshoji.or.jp/shiwa_122.html",
+      "access": "search_excerpt",
+      "note": "1559十二月十五日顕如門跡、坊官・院家",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S18",
+      "title": "本願寺津村別院 北御堂とは",
+      "url": "https://www.kitamido.or.jp/kitamido/kitamido-towa/",
+      "access": "search_excerpt",
+      "note": "1554証如没、1559門跡",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S19",
+      "title": "白川村 幻の帰雲城",
+      "url": "https://www.vill.shirakawa.lg.jp/1228.htm",
+      "access": "search_excerpt",
+      "note": "内ヶ島為氏、1585氏理と帰雲城",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S20",
+      "title": "岐阜新聞 内ケ島四代説",
+      "url": "https://www.gifu-np.co.jp/articles/-/228459",
+      "access": "search_excerpt",
+      "note": "新編白川村史が氏利を氏理の父とする説",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S21",
+      "title": "井波 地名辞典",
+      "url": "https://jlogos.com/ausp/word.html?id=7317317&openid=free",
+      "access": "search_excerpt",
+      "note": "瑞泉寺顕秀、勝興寺顕栄、後年の抗争",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S22",
+      "title": "岐阜新聞 良頼・光頼叙任",
+      "url": "https://www.gifu-np.co.jp/articles/-/60736",
+      "access": "search_excerpt",
+      "note": "1560二月十八日御内書写、光頼名乗り",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S23",
+      "title": "七尾市 七尾城計画",
+      "url": "https://www.city.nanao.lg.jp/sportsbunka/documents/nanaojyou-plan-10_s.pdf",
+      "access": "search_excerpt",
+      "note": "義綱・義続の権力回復、後年の内応（本文未確認）",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-S24",
+      "title": "W-161 越後長尾上杉初稿",
+      "url": "https://drive.google.com/file/d/1zKK0bfD2olPUVERbl7D0dvSIt_VnNOcD/view",
+      "access": "viewed",
+      "note": "既存候補ID・調整値・関係の再利用。独立した史料ではない（他バッチ下書きのため史料の根拠に数えない）",
+      "evidence_type": "unverified",
+      "not_historical_source": true
+    },
+    {
+      "id": "W169-S25",
+      "title": "W-160 近江越前若狭初稿",
+      "url": "https://drive.google.com/file/d/1n6W9TBpSxjRDCevAvRi-ZYj_n20dLDso/view",
+      "access": "viewed",
+      "note": "朝倉義景ID、隣接接続（他バッチ下書きのため史料の根拠に数えない）",
+      "evidence_type": "unverified",
+      "not_historical_source": true
+    },
+    {
+      "id": "W169-S26",
+      "title": "W-159 畿内初稿",
+      "url": "https://docs.google.com/document/d/1CbDHha4NE6_t4Uw2byOi1NGfpQN_JaDibWIa4TRPkB8/edit",
+      "access": "viewed",
+      "note": "ishiyama IDの接続（他バッチ下書きのため史料の根拠に数えない）",
+      "evidence_type": "unverified",
+      "not_historical_source": true
+    },
+    {
+      "id": "W169-P01",
+      "title": "富山県史 史料編 中世・越中関係文書",
+      "url": "",
+      "access": "cited_only",
+      "note": "神保氏の家督、椎名・石黒・寺島の署名、守護代の範囲",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-P02",
+      "title": "石川県史・七尾市史 中世・長家家譜・阿岸本誓寺文書",
+      "url": "",
+      "access": "cited_only",
+      "note": "温井・三宅・長・遊佐の年次と知行、1560当月",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-P03",
+      "title": "天文日記・本願寺文書・加能古文書",
+      "url": "",
+      "access": "cited_only",
+      "note": "寺院代表・上使派遣の年月、組・郡の連署",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W169-P04",
+      "title": "飛騨国中世文書・新編白川村史・飛騨下呂史料",
+      "url": "",
+      "access": "cited_only",
+      "note": "名跡・官位・家督、江馬父子と内ヶ島の世代",
+      "evidence_type": "unverified"
+    },
+    {
+      "id": "W179-TOYAMA1",
+      "title": "富山市『富山城の歴史 戦国時代編1』",
+      "url": "https://www.city.toyama.toyama.jp/etc/maibun/toyamajyo/history/sengoku1.htm",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-15",
+      "note": "W-179追加。神保長職の富山城築城（1543年説）および新川郡の椎名氏が魚津・松倉城を拠点とし神通川を境にした記述を確認。"
+    },
+    {
+      "id": "W179-TOYAMAMUSEUM",
+      "title": "富山市郷土博物館『富山城址の変遷-02』・年表",
+      "url": "https://www.city.toyama.toyama.jp/etc/muse/kyodo/",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-15",
+      "note": "W-179追加。1543年頃の富山城縄張りへの水越勝重関与伝承を確認。"
+    },
+    {
+      "id": "W179-NANAO",
+      "title": "七尾市『広報ななお』令和3年（2021）6月号",
+      "url": "https://www.city.nanao.lg.jp/",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-14",
+      "note": "W-179追加・2026-12-14再閲覧。永禄4年（1561）当時の七尾城主・能登守護畠山義綱（第9代）が重臣・長続連の自邸に招かれた饗応記事を確認。"
+    },
+    {
+      "id": "W179-NISHIHONGANJI",
+      "title": "浄土真宗本願寺派（西本願寺）公式『本願寺の歴史』",
+      "url": "https://www.hongwanji.or.jp/",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-15",
+      "note": "W-179追加。第11代宗主顕如（1543–1592）、1554年12歳で継職、石山合戦の公式沿革を確認。"
+    },
+    {
+      "id": "W179-KOSHA",
+      "title": "本願寺講社公式（顕如・門跡解説）",
+      "url": "https://www.hongwanji.or.jp/",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "W-179追加。顕如の生没年（1543–1592）および1559年12月の門跡叙任を確認。"
+    },
+    {
+      "id": "W179-GIFU",
+      "title": "岐阜県公式観光サイト（江馬氏館跡・飛騨高原郷）",
+      "url": "https://www.kankou-gifu.jp/",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "W-179追加。高原郷の江馬輝盛および1582年八日町での戦死を確認。"
+    },
+    {
+      "id": "W179-HIDATAKAYAMA",
+      "title": "飛騨高山デジタルアーカイブ",
+      "url": "https://www.city.takayama.lg.jp/",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "W-179追加。飛騨の諸城館・戦国期解説を確認。"
+    },
+    {
+      "id": "W169-COORD-NANAO",
+      "title": "奈良文化財研究所 全国文化財総覧『七尾市 七尾城跡』抄録",
+      "url": "https://sitereports.nabunken.go.jp/ja/90987",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-14",
+      "note": "DOI: 10.24484/sitereports.90987。世界測地系 北緯37°01′21″（37.0225）、東経136°58′34″（136.976111）。"
+    },
+    {
+      "id": "W169-COORD-MATSUKURA",
+      "title": "奈良文化財研究所 全国文化財総覧 魚津市教育委員会『松倉城塁群発掘調査報告Ⅱ』抄録",
+      "url": "https://sitereports.nabunken.go.jp/ja/13661",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-15",
+      "note": "DOI: 10.24484/sitereports.13661。鹿熊ホーエン遺跡（松倉城塁群・富山県魚津市鹿熊）世界測地系 北緯36°45′37.7″（36.760472）、東経137°25′53.2″（137.431444）。参考: 立山黒部ジオパーク公式の松倉城跡座標は 36.755238, 137.437616。"
+    }
+  ],
+  "placements": [
+    {
+      "target": "persons.hatakeyama-yoshitsuna",
+      "allowed": true,
+      "judgment_id": "hatakeyama-yoshitsuna",
+      "value": {
+        "faction": "hatakeyama-noto",
+        "role": "head"
+      },
+      "source_ids": [
+        "W179-NANAO",
+        "W169-S11",
+        "W169-S13",
+        "W169-S14",
+        "W169-S23"
+      ],
+      "basis": "source",
+      "note": "最終判定採用・§4配置対象。生年なし。"
+    },
+    {
+      "target": "persons.cho-tsugutsura",
+      "allowed": true,
+      "judgment_id": "cho-tsugutsura",
+      "attribution_judgment_id": "W169-R14",
+      "value": {
+        "faction": "hatakeyama-noto",
+        "role": "retainer"
+      },
+      "source_ids": [
+        "W179-NANAO",
+        "W169-S11",
+        "W169-S13",
+        "W169-S23"
+      ],
+      "basis": "source",
+      "note": "最終判定採用・R14採用・§4配置対象。生年なし。"
+    },
+    {
+      "target": "persons.yusa-tsugumitsu",
+      "allowed": true,
+      "judgment_id": "yusa-tsugumitsu",
+      "attribution_judgment_id": "W169-R13",
+      "value": {
+        "faction": "hatakeyama-noto",
+        "role": "retainer"
+      },
+      "source_ids": [
+        "W169-S11",
+        "W169-S13",
+        "W169-S14"
+      ],
+      "basis": "inference",
+      "note": "最終判定注記つき採用・R13注記つき採用・§4配置対象。1560-05の復帰月は未確定。生年なし。"
+    },
+    {
+      "target": "persons.shiina-yasutane",
+      "allowed": true,
+      "judgment_id": "shiina-yasutane",
+      "value": {
+        "faction": "shiina",
+        "role": "head"
+      },
+      "source_ids": [
+        "W169-S01",
+        "W179-TOYAMA1"
+      ],
+      "basis": "source",
+      "note": "最終判定採用・§4配置対象。生年なし。"
+    },
+    {
+      "target": "regions.noto_nanao.controller",
+      "allowed": true,
+      "place_judgment_id": "nanao",
+      "attribution_judgment_id": "W169-R19",
+      "relation_type": "base",
+      "value": "hatakeyama-noto",
+      "scope": "1560〜1561頃の義綱の城の拠点。国の支配や家臣団の権限は含まない。",
+      "source_ids": [
+        "W179-NANAO",
+        "W169-S11",
+        "W169-S14",
+        "W169-COORD-NANAO"
+      ],
+      "basis": "source",
+      "note": "nanao（採用）＋ W169-R19（base・採用）。"
+    },
+    {
+      "target": "regions.etchu_matsukura.controller",
+      "allowed": true,
+      "place_judgment_id": "matsukura",
+      "attribution_judgment_id": "W169-R06",
+      "relation_type": "base_candidate",
+      "value": "shiina",
+      "scope": "椎名氏の拠点（魚津・松倉城）。1560年5月の当月占有は未確定。",
+      "source_ids": [
+        "W179-TOYAMA1",
+        "W169-COORD-MATSUKURA"
+      ],
+      "basis": "inference",
+      "note": "matsukura（採用）＋ W169-R06（base_candidate・注記つき採用）。当月未確定のため basis: inference。"
+    },
+    {
+      "target": "persons.jinbo-nagamoto",
+      "allowed": false,
+      "judgment_id": "jinbo-nagamoto",
+      "value": null,
+      "source_ids": [
+        "W169-S01",
+        "W169-S02"
+      ],
+      "basis": "inference",
+      "note": "増山城と結ぶ判定が R04（retreat_destination）のみで局地支配の根拠が無いため見送り（設計 §2-3）。"
+    },
+    {
+      "target": "regions.etchu_masuyama.controller",
+      "allowed": false,
+      "place_judgment_id": "masuyama",
+      "attribution_judgment_id": null,
+      "relation_type": null,
+      "value": null,
+      "source_ids": [
+        "W169-S01",
+        "W169-S02"
+      ],
+      "basis": "inference",
+      "note": "R04（retreat_destination）は退去先であり controller の根拠にしない（設計 §2-3）。"
+    },
+    {
+      "target": "persons.miki-yoshiyori",
+      "allowed": false,
+      "judgment_id": "miki-yoshiyori",
+      "value": null,
+      "source_ids": [
+        "W169-S03",
+        "W169-S12"
+      ],
+      "basis": "inference",
+      "note": "三木と桜洞（または別城）を結ぶ採用判定が無く1560年本拠も確定できないため見送り（設計 §1-1・§2-3）。"
+    },
+    {
+      "target": "persons.miki-yoritsuna",
+      "allowed": false,
+      "judgment_id": "miki-yoritsuna",
+      "value": null,
+      "source_ids": [
+        "W169-S03",
+        "W169-S04",
+        "W169-S12"
+      ],
+      "basis": "inference",
+      "note": "三木勢力・代表拠点を新設できないため見送り（設計 §2-3）。"
+    },
+    {
+      "target": "regions.hida_sakurabora.controller",
+      "allowed": false,
+      "place_judgment_id": "sakurado",
+      "attribution_judgment_id": null,
+      "relation_type": null,
+      "value": null,
+      "source_ids": [
+        "W169-S12",
+        "W169-S04"
+      ],
+      "basis": "inference",
+      "note": "sakurado（読み: さくらぼら）は地点採用のみ。勢力と結ぶ base/base_candidate 判定が無く本拠未確定のため見送り（設計 §1-1・§2-3）。"
+    }
+  ],
+  "records": [
+    {
+      "id": "jinbo-nagamoto",
+      "kind": "person",
+      "judgment_id": "jinbo-nagamoto",
+      "name": "神保長職",
+      "affiliation_candidate": "jinbo",
+      "role_candidate": "head",
+      "draft_status": "reuse_review",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W169-S02",
+        "W169-S24",
+        "W169-P01",
+        "W179-TOYAMA1"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "富山市（S01）『富山城戦国時代編2』・砺波市（S02）『増山城跡』で1560年春に長尾景虎の越中出兵により富山城から増山城へ退去した事実を確認。W-161既存ID再利用・5月時点の占有未確定とする扱いは妥当。生没年未確定。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "富山市（S01）『富山城戦国時代編2』・砺波市（S02）『増山城跡』で1560年春に長尾景虎の越中出兵により富山城から増山城へ退去した事実を確認。W-161既存ID再利用・5月時点の占有未確定とする扱いは妥当。生没年未確定。"
+      },
+      "not_in_world_reason": "人物・増山城は採用だが両者を結ぶ採用判定が R04（退去先）のみで、局地支配の根拠（base/base_candidate）が無いため見送り（設計 §2-3）。",
+      "canonical": true,
+      "see_also": [
+        "uesugi.json#jinbo-nagamoto"
+      ]
+    },
+    {
+      "id": "shiina-yasutane",
+      "kind": "person",
+      "judgment_id": "shiina-yasutane",
+      "name": "椎名康胤",
+      "affiliation_candidate": "shiina",
+      "role_candidate": "head",
+      "draft_status": "reuse_review",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W169-S24",
+        "W169-P01",
+        "W179-TOYAMA1"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "富山市（S01）で新川郡（魚津・松倉城）を拠点に神保長職と対立し景虎の支援を受けた事実を確認。W-161（E-D27）と接続し、後年の離反を初期固定しない設計は妥当。生没年未確定。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "富山市（S01）で新川郡（魚津・松倉城）を拠点に神保長職と対立し景虎の支援を受けた事実を確認。W-161（E-D27）と接続し、後年の離反を初期固定しない設計は妥当。生没年未確定。"
+      },
+      "canonical": true,
+      "see_also": [
+        "uesugi.json#shiina-yasutane"
+      ]
+    },
+    {
+      "id": "jinbo-nagazumi",
+      "kind": "person",
+      "judgment_id": "jinbo-nagazumi",
+      "name": "神保長住",
+      "affiliation_candidate": "jinbo",
+      "role_candidate": "heir",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S01",
+        "W169-P01",
+        "W179-TOYAMA1"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "富山市（S01・中世富山城の時代）で1578〜1579年頃の織田支援による富山城入城を確認。1560-05時点の年齢・実職は未確認のためhold（保留扱い）は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "富山市（S01・中世富山城の時代）で1578〜1579年頃の織田支援による富山城入城を確認。1560-05時点の年齢・実職は未確認のためhold（保留扱い）は妥当。"
+      },
+      "not_in_world_reason": "最終判定 §4 の「hold のまま」対象（10名）のため未配置。"
+    },
+    {
+      "id": "jinbo-ujiharu",
+      "kind": "person",
+      "judgment_id": "jinbo-ujiharu",
+      "name": "神保氏張",
+      "affiliation_candidate": "jinbo-ujiharu",
+      "role_candidate": "lord",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "W169-S08",
+        "W169-P01"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "金沢市図書館（S08）加能古文書目録で1577年協力文書目録は確認できるが、1560年時点の支配・家系が未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "official_summary",
+        "confidence": "uncertain",
+        "summary": "金沢市図書館（S08）加能古文書目録で1577年協力文書目録は確認できるが、1560年時点の支配・家系が未確認のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "mizukoshi-katsushige",
+      "kind": "person",
+      "judgment_id": "mizukoshi-katsushige",
+      "name": "水越勝重",
+      "affiliation_candidate": "jinbo",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-P01",
+        "W179-TOYAMAMUSEUM"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "富山市郷土博物館（『富山城址の変遷-02』・年表）で1543年頃の富山城縄張り関与伝承を確認。ただし同時代文書未確認・1560年在勤不明のためhold維持・注記つき採用。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "富山市郷土博物館（『富山城址の変遷-02』・年表）で1543年頃の富山城縄張り関与伝承を確認。ただし同時代文書未確認・1560年在勤不明のためhold維持・注記つき採用。"
+      },
+      "not_in_world_reason": "最終判定 §4 の「hold のまま」対象（10名）のため未配置。"
+    },
+    {
+      "id": "terashima-motosada",
+      "kind": "person",
+      "judgment_id": "terashima-motosada",
+      "name": "寺島職定",
+      "affiliation_candidate": "jinbo",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-P01"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "P01（富山県史等）がcited_onlyであり、読み・名乗り・1560年在勤とも未照合のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "unverified",
+        "confidence": "uncertain",
+        "summary": "P01（富山県史等）がcited_onlyであり、読み・名乗り・1560年在勤とも未照合のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "ishiguro-naritsuna",
+      "kind": "person",
+      "judgment_id": "ishiguro-naritsuna",
+      "name": "石黒成綱",
+      "affiliation_candidate": "ishiguro",
+      "role_candidate": "lord",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-P01"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "P01がcited_onlyであり、木舟城の後年関係から遡及しない方針は妥当だが1560年時点の一次確認未達のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "unverified",
+        "confidence": "uncertain",
+        "summary": "P01がcited_onlyであり、木舟城の後年関係から遡及しない方針は妥当だが1560年時点の一次確認未達のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "saito-toshimoto",
+      "kind": "person",
+      "judgment_id": "saito-toshimoto",
+      "name": "斎藤利基",
+      "affiliation_candidate": "etchu-saito",
+      "role_candidate": "lord",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-P01"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "美濃斎藤氏と別IDとした分離は妥当だが、城主同定・活動時期・一次根拠が未照合のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "unverified",
+        "confidence": "uncertain",
+        "summary": "美濃斎藤氏と別IDとした分離は妥当だが、城主同定・活動時期・一次根拠が未照合のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "hatakeyama-yoshitsuna",
+      "kind": "person",
+      "judgment_id": "hatakeyama-yoshitsuna",
+      "name": "畠山義綱",
+      "affiliation_candidate": "hatakeyama-noto",
+      "role_candidate": "head",
+      "draft_status": "candidate",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S11",
+        "W169-S13",
+        "W169-S14",
+        "W169-S23",
+        "W169-P02",
+        "W179-NANAO"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "七尾市広報（令和3年6月号）で永禄4年（1561）当時の七尾城主・能登守護畠山義綱（第9代）を確認。S11（七尾城跡報告書）・S13等と整合し1560年当主候補として妥当。生没年（1593没説等）は民間サイトのみで非Wikipedia公的出典未確定のためnull。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "七尾市広報（令和3年6月号）で永禄4年（1561）当時の七尾城主・能登守護畠山義綱（第9代）を確認。S11（七尾城跡報告書）・S13等と整合し1560年当主候補として妥当。生没年（1593没説等）は民間サイトのみで非Wikipedia公的出典未確定のためnull。"
+      },
+      "alternatives": [
+        "没年（1593年没説等）は民間サイト・Wikipediaのみで非Wikipedia公的出典未確定のため null。"
+      ]
+    },
+    {
+      "id": "hatakeyama-yoshitsugu",
+      "kind": "person",
+      "judgment_id": "hatakeyama-yoshitsugu",
+      "name": "畠山義続",
+      "affiliation_candidate": "hatakeyama-noto",
+      "role_candidate": "elder",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S11",
+        "W169-S13",
+        "W169-S23",
+        "W169-P02"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "義綱の父・前当主としてS11・S23で後見関係を確認。1560年5月時点の隠居・実権範囲は未確定、河内畠山と別系統とする設計は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "義綱の父・前当主としてS11・S23で後見関係を確認。1560年5月時点の隠居・実権範囲は未確定、河内畠山と別系統とする設計は妥当。"
+      },
+      "not_in_world_reason": "最終判定 §4 の「hold のまま」対象（10名）のため未配置。"
+    },
+    {
+      "id": "hatakeyama-yoshinori",
+      "kind": "person",
+      "judgment_id": "hatakeyama-yoshinori",
+      "name": "畠山義慶",
+      "affiliation_candidate": "hatakeyama-noto",
+      "role_candidate": "heir",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14",
+        "W169-P02"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "1566年政変による後年擁立はS14検索抜粋のみ。1560年時点の出生・年齢未照合のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "1566年政変による後年擁立はS14検索抜粋のみ。1560年時点の出生・年齢未照合のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "hatakeyama-yoshitaka",
+      "kind": "person",
+      "judgment_id": "hatakeyama-yoshitaka",
+      "name": "畠山義隆",
+      "affiliation_candidate": "hatakeyama-noto",
+      "role_candidate": "kin",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14",
+        "W169-P02"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "1577年以前の後年当主。S14検索抜粋のみで1560年時点の年齢未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "1577年以前の後年当主。S14検索抜粋のみで1560年時点の年齢未確認のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "yusa-tsugumitsu",
+      "kind": "person",
+      "judgment_id": "yusa-tsugumitsu",
+      "name": "遊佐続光",
+      "affiliation_candidate": "hatakeyama-noto",
+      "role_candidate": "retainer",
+      "draft_status": "candidate",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S11",
+        "W169-S13",
+        "W169-S14",
+        "W169-P02"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "S11・S13で畠山七人衆・重臣としての関与を確認。1560年5月時点の復帰月が未確定のためcandidate留保扱いは妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "S11・S13で畠山七人衆・重臣としての関与を確認。1560年5月時点の復帰月が未確定のためcandidate留保扱いは妥当。"
+      },
+      "review_note": "最終判定 §4 の配置対象として能登畠山の家臣に配置。1560年5月時点の復帰月未確定の留保を保存する。"
+    },
+    {
+      "id": "cho-tsugutsura",
+      "kind": "person",
+      "judgment_id": "cho-tsugutsura",
+      "name": "長続連",
+      "affiliation_candidate": "hatakeyama-noto",
+      "role_candidate": "retainer",
+      "draft_status": "candidate",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S11",
+        "W169-S13",
+        "W169-S23",
+        "W169-P02",
+        "W179-NANAO"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "七尾市広報で永禄4年（1561）に七尾城下の自邸へ義綱を招いた重臣・長続連を確認。後年の織田支持固定なしの方針は妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "七尾市広報で永禄4年（1561）に七尾城下の自邸へ義綱を招いた重臣・長続連を確認。後年の織田支持固定なしの方針は妥当。"
+      }
+    },
+    {
+      "id": "cho-tsunatsura",
+      "kind": "person",
+      "judgment_id": "cho-tsunatsura",
+      "name": "長綱連",
+      "affiliation_candidate": "hatakeyama-noto",
+      "role_candidate": "kin",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-P02"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "P02がcited_onlyであり、父子関係・1560年在勤とも未照合のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "unverified",
+        "confidence": "uncertain",
+        "summary": "P02がcited_onlyであり、父子関係・1560年在勤とも未照合のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "nukui-kagetaka",
+      "kind": "person",
+      "judgment_id": "nukui-kagetaka",
+      "name": "温井景隆",
+      "affiliation_candidate": "nukui",
+      "role_candidate": "lord",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14",
+        "W169-S23",
+        "W169-P02"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "温井総貞と別人とし1557〜1560頃の抗争を記述するが、S14検索抜粋・S23抜粋のみで退去・復帰月が未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "温井総貞と別人とし1557〜1560頃の抗争を記述するが、S14検索抜粋・S23抜粋のみで退去・復帰月が未確認のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "miyake-nagamori",
+      "kind": "person",
+      "judgment_id": "miyake-nagamori",
+      "name": "三宅長盛",
+      "affiliation_candidate": "miyake-noto",
+      "role_candidate": "lord",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14",
+        "W169-S23",
+        "W169-P02"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "温井一派との連携候補だがS14・S23抜粋のみで1560年当月動向が未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "温井一派との連携候補だがS14・S23抜粋のみで1560年当月動向が未確認のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "hiranokami-takachika",
+      "kind": "person",
+      "judgment_id": "hiranokami-takachika",
+      "name": "平喬知",
+      "affiliation_candidate": "hatakeyama-noto",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14",
+        "W169-P02"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "後年の名が確認できるのみで1560年初期名乗り・在勤・読みIDとも仮設定のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "後年の名が確認できるのみで1560年初期名乗り・在勤・読みIDとも仮設定のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "kennyo",
+      "kind": "person",
+      "judgment_id": "kennyo",
+      "name": "顕如",
+      "affiliation_candidate": "honganji",
+      "role_candidate": "religious_head",
+      "draft_status": "authority_only",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S17",
+        "W169-S18",
+        "W169-S06",
+        "W169-P03",
+        "W179-NISHIHONGANJI"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": 1543,
+        "death_year": 1592
+      },
+      "note": "西本願寺公式『本願寺の歴史』・講社公式サイトで顕如（1543〜1592、第11代宗主、12歳で継職、門跡）を確認。通常の大名headにせずreligious_head/authority_onlyとする設計は極めて妥当。なお非Wikipedia公的出典により生年1543・没年1592を補完可能（要裁定）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "西本願寺公式『本願寺の歴史』・講社公式サイトで顕如（1543〜1592、第11代宗主、12歳で継職、門跡）を確認。通常の大名headにせずreligious_head/authority_onlyとする設計は極めて妥当。なお非Wikipedia公的出典により生年1543・没年1592を補完可能（要裁定）。"
+      },
+      "not_in_world_reason": "authority_only（外部権威）。加賀一向一揆の機構モデル（裁定3・#102）と生年配置（裁定2）の裁定待ちのため design_inputs にのみ配置。",
+      "adjudication": [
+        "A-2",
+        "A-3"
+      ]
+    },
+    {
+      "id": "sugiura-gennin",
+      "kind": "person",
+      "judgment_id": "sugiura-gennin",
+      "name": "杉浦玄任",
+      "affiliation_candidate": "honganji",
+      "role_candidate": "delegate",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S10",
+        "W169-S09",
+        "W169-P03"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "金沢大学リポジトリ（S10）で1567年3月以前の加賀下向・1572越中派遣、福井県史（S09）で1574越前配置を確認。1560年時点の下向・役職は不明のためhold扱いは妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "summary": "金沢大学リポジトリ（S10）で1567年3月以前の加賀下向・1572越中派遣、福井県史（S09）で1574越前配置を確認。1560年時点の下向・役職は不明のためhold扱いは妥当。"
+      },
+      "not_in_world_reason": "最終判定 §4 の「hold のまま」対象（10名）のため未配置。"
+    },
+    {
+      "id": "shichiri-raishu",
+      "kind": "person",
+      "judgment_id": "shichiri-raishu",
+      "name": "七里頼周",
+      "affiliation_candidate": "honganji",
+      "role_candidate": "delegate",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S10",
+        "W169-S08",
+        "W169-S09",
+        "W169-P03"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "S10で1573年11月の上使再派遣、S08・S09で後年活動を確認。1560年時点の初期役職未確定のためhold扱いは妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "summary": "S10で1573年11月の上使再派遣、S08・S09で後年活動を確認。1560年時点の初期役職未確定のためhold扱いは妥当。"
+      },
+      "not_in_world_reason": "最終判定 §4 の「hold のまま」対象（10名）のため未配置。"
+    },
+    {
+      "id": "shimotsuma-rairen",
+      "kind": "person",
+      "judgment_id": "shimotsuma-rairen",
+      "name": "下間頼廉",
+      "affiliation_candidate": "honganji",
+      "role_candidate": "delegate",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S08",
+        "W169-S17",
+        "W169-P03"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "S08（加能古文書目録）で1573年弾劾文書宛先を確認。1560年時点の職名不明のためhold維持は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "S08（加能古文書目録）で1573年弾劾文書宛先を確認。1560年時点の職名不明のためhold維持は妥当。"
+      },
+      "not_in_world_reason": "最終判定 §4 の「hold のまま」対象（10名）のため未配置。"
+    },
+    {
+      "id": "shimotsuma-raiso",
+      "kind": "person",
+      "judgment_id": "shimotsuma-raiso",
+      "name": "下間頼総",
+      "affiliation_candidate": "honganji",
+      "role_candidate": "delegate",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S10",
+        "W169-P03"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "S10（OCR本文）で後年の側近・上使を確認できるが、1560年時点の職・所在が未確定のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "scholarly_paper",
+        "confidence": "uncertain",
+        "summary": "S10（OCR本文）で後年の側近・上使を確認できるが、1560年時点の職・所在が未確定のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "shimotsuma-raisho",
+      "kind": "person",
+      "judgment_id": "shimotsuma-raisho",
+      "name": "下間頼照",
+      "affiliation_candidate": "honganji",
+      "role_candidate": "delegate",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S10",
+        "W169-S09",
+        "W169-P03"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "福井県史（S09）・S10で1574年越前派遣を確認。1560年初期拠点不明のためhold維持は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "福井県史（S09）・S10で1574年越前派遣を確認。1560年初期拠点不明のためhold維持は妥当。"
+      },
+      "not_in_world_reason": "最終判定 §4 の「hold のまま」対象（10名）のため未配置。"
+    },
+    {
+      "id": "kaburaki-yorinobu",
+      "kind": "person",
+      "judgment_id": "kaburaki-yorinobu",
+      "name": "鏑木頼信",
+      "affiliation_candidate": "kaga-local",
+      "role_candidate": "local_elder",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "W169-S08",
+        "W169-P03"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "S08（目録）で1576年赦免関連文書は確認できるが、1560年時点の代表職が未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "official_summary",
+        "confidence": "uncertain",
+        "summary": "S08（目録）で1576年赦免関連文書は確認できるが、1560年時点の代表職が未確認のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "oku-masataka",
+      "kind": "person",
+      "judgment_id": "oku-masataka",
+      "name": "奥政尭",
+      "affiliation_candidate": "kaga-local",
+      "role_candidate": "local_elder",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "W169-S08",
+        "W169-P03"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "S08目録のみで読み・1560年当月活動とも未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "official_summary",
+        "confidence": "uncertain",
+        "summary": "S08目録のみで読み・1560年当月活動とも未確認のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "zuisenji-kenshu",
+      "kind": "person",
+      "judgment_id": "zuisenji-kenshu",
+      "name": "瑞泉寺顕秀",
+      "affiliation_candidate": "zuisenji",
+      "role_candidate": "temple_head_candidate",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S21",
+        "W169-P03"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "S21検索抜粋のみで1560年時点の寺務継承が未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "S21検索抜粋のみで1560年時点の寺務継承が未確認のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "shokoji-kenei",
+      "kind": "person",
+      "judgment_id": "shokoji-kenei",
+      "name": "勝興寺顕栄",
+      "affiliation_candidate": "shokoji",
+      "role_candidate": "temple_head_candidate",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S21",
+        "W169-P03"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "S21検索抜粋のみで1560年時点の寺務継承が未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "S21検索抜粋のみで1560年時点の寺務継承が未確認のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "miki-yoshiyori",
+      "kind": "person",
+      "judgment_id": "miki-yoshiyori",
+      "name": "三木良頼（姉小路良頼）",
+      "affiliation_candidate": "miki",
+      "role_candidate": "head",
+      "draft_status": "candidate",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S03",
+        "W169-S12",
+        "W169-S22",
+        "W169-P04"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "飛騨市（S03）・下呂市報告書（S12）・岐阜新聞（S22）で永禄3年（1560）2月の飛騨守叙任・古川家名跡継承を確認。官位・名跡と実効支配を分離する設計は妥当。生没年未確定。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "飛騨市（S03）・下呂市報告書（S12）・岐阜新聞（S22）で永禄3年（1560）2月の飛騨守叙任・古川家名跡継承を確認。官位・名跡と実効支配を分離する設計は妥当。生没年未確定。"
+      },
+      "not_in_world_reason": "三木と桜洞（または別城）を結ぶ採用判定（base/base_candidate）が無く、1560年の本拠も確定できないため見送り（設計 §1-1・§2-3）。",
+      "alternatives": [
+        "飛騨守叙任・古川家名跡: 飛騨市（W169-S03）は永禄3年（1560）2月・従四位下、下呂市報告書（W169-S12）年表は永禄元年1月・従五位下。",
+        "1560年時点の本拠: 下呂市報告書第2章は桜洞城、同第5章結びは示す史料無し（1554年から約25年は別所の可能性）、飛騨市は古川城とする。"
+      ]
+    },
+    {
+      "id": "miki-yoritsuna",
+      "kind": "person",
+      "judgment_id": "miki-yoritsuna",
+      "name": "三木光頼（後の自綱）",
+      "affiliation_candidate": "miki",
+      "role_candidate": "heir",
+      "draft_status": "candidate",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S03",
+        "W169-S04",
+        "W169-S12",
+        "W169-S22",
+        "W169-P04"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "S03・S04・S12・S22で良頼の嫡男・1560年時点の「光頼」（のち自綱・頼綱）を確認。1582年の飛騨制圧を遡及させない設計は妥当。生没年（1540-1587説）は民間/Wikipedia系のみのためnull維持。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S03・S04・S12・S22で良頼の嫡男・1560年時点の「光頼」（のち自綱・頼綱）を確認。1582年の飛騨制圧を遡及させない設計は妥当。生没年（1540-1587説）は民間/Wikipedia系のみのためnull維持。"
+      },
+      "not_in_world_reason": "三木と桜洞（または別城）を結ぶ採用判定（base/base_candidate）が無く、1560年の本拠も確定できないため見送り（設計 §1-1・§2-3）。",
+      "alternatives": [
+        "生没年（1540–1587説）は民間サイト・Wikipediaのみで非Wikipedia公的出典未確定のため null。"
+      ]
+    },
+    {
+      "id": "ema-tokimori",
+      "kind": "person",
+      "judgment_id": "ema-tokimori",
+      "name": "江馬時盛",
+      "affiliation_candidate": "ema",
+      "role_candidate": "head_candidate",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S12",
+        "W169-P04"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "下呂市報告書（S12）で江馬時盛・輝盛の動向は確認できるが、1560年5月時点の父子家督交替月が未確定のためhead_candidate留保は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "summary": "下呂市報告書（S12）で江馬時盛・輝盛の動向は確認できるが、1560年5月時点の父子家督交替月が未確定のためhead_candidate留保は妥当。"
+      },
+      "not_in_world_reason": "最終判定 §4 の「hold のまま」対象（10名）のため未配置。"
+    },
+    {
+      "id": "ema-terumori",
+      "kind": "person",
+      "judgment_id": "ema-terumori",
+      "name": "江馬輝盛",
+      "affiliation_candidate": "ema",
+      "role_candidate": "heir_candidate",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S05",
+        "W169-S12",
+        "W169-P04",
+        "W179-GIFU"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "文化庁（S05）・岐阜県観光公式サイトで高原郷の江馬輝盛および1582年八日町での戦死を確認。1560年当主と断定せず後年武田・上杉帰属を初期入力しない設計は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "文化庁（S05）・岐阜県観光公式サイトで高原郷の江馬輝盛および1582年八日町での戦死を確認。1560年当主と断定せず後年武田・上杉帰属を初期入力しない設計は妥当。"
+      },
+      "not_in_world_reason": "最終判定 §4 の「hold のまま」対象（10名）のため未配置。"
+    },
+    {
+      "id": "uchigashima-ujitoshi",
+      "kind": "person",
+      "judgment_id": "uchigashima-ujitoshi",
+      "name": "内ヶ島氏利",
+      "affiliation_candidate": "uchigashima",
+      "role_candidate": "head_candidate",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S19",
+        "W169-S20",
+        "W169-P04"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "新編白川村史（S20検索抜粋）による氏利＝氏理父説はあるが一次照合未達、家督交替月不明のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "新編白川村史（S20検索抜粋）による氏利＝氏理父説はあるが一次照合未達、家督交替月不明のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "uchigashima-ujiyoshi",
+      "kind": "person",
+      "judgment_id": "uchigashima-ujiyoshi",
+      "name": "内ヶ島氏理",
+      "affiliation_candidate": "uchigashima",
+      "role_candidate": "heir_candidate",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S19",
+        "W169-S20",
+        "W169-P04"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "白川村（S19）で1585年帰雲城主を確認。1560年時点の年齢・家督未確認のためheir_candidate/holdは妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "白川村（S19）で1585年帰雲城主を確認。1560年時点の年齢・家督未確認のためheir_candidate/holdは妥当。"
+      },
+      "not_in_world_reason": "最終判定 §4 の「hold のまま」対象（10名）のため未配置。"
+    },
+    {
+      "id": "kojima-tokimitsu",
+      "kind": "person",
+      "judgment_id": "kojima-tokimitsu",
+      "name": "小島時光",
+      "affiliation_candidate": "kojima-hida",
+      "role_candidate": "lord",
+      "draft_status": "hold",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "W169-S03",
+        "W169-P04"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "note": "S03で1582年三木方参戦は確認できるが、1560年時点の家督・居城が不明のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "official_summary",
+        "confidence": "uncertain",
+        "summary": "S03で1582年三木方参戦は確認できるが、1560年時点の家督・居城が不明のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "W169-R01",
+      "kind": "relation",
+      "judgment_id": "W169-R01",
+      "between": [
+        "jinbo-nagamoto",
+        "shiina-yasutane"
+      ],
+      "relation_type": "conflict_context",
+      "when": "1560春",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W169-S24",
+        "W179-TOYAMA1"
+      ],
+      "note": "[jinbo-nagamoto -> shiina-yasutane (1560春)] 1560春の神保・椎名抗争を確認（5月継続戦役は未確定とする留保も妥当）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[jinbo-nagamoto -> shiina-yasutane (1560春)] 1560春の神保・椎名抗争を確認（5月継続戦役は未確定とする留保も妥当）。"
+      },
+      "see_also": [
+        "uesugi.json#E-D28"
+      ]
+    },
+    {
+      "id": "W169-R02",
+      "kind": "relation",
+      "judgment_id": "W169-R02",
+      "between": [
+        "uesugi-kenshin",
+        "shiina-yasutane"
+      ],
+      "relation_type": "military_support",
+      "when": "1560春",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S24",
+        "W169-S01",
+        "W179-TOYAMA1"
+      ],
+      "note": "[uesugi-kenshin -> shiina-yasutane (1560春)] W-161 E-D27と一致する景虎の椎名支援。恒久同盟にしない留保も妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[uesugi-kenshin -> shiina-yasutane (1560春)] W-161 E-D27と一致する景虎の椎名支援。恒久同盟にしない留保も妥当。"
+      },
+      "see_also": [
+        "uesugi.json#E-D27"
+      ]
+    },
+    {
+      "id": "W169-R03",
+      "kind": "relation",
+      "judgment_id": "W169-R03",
+      "between": [
+        "uesugi-kenshin",
+        "jinbo-nagamoto"
+      ],
+      "relation_type": "military_conflict",
+      "when": "1560春",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W169-S02",
+        "W169-S24",
+        "W179-TOYAMA1"
+      ],
+      "note": "[uesugi-kenshin -> jinbo-nagamoto (1560春)] W-161 E-D29と一致する景虎の神保攻撃。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[uesugi-kenshin -> jinbo-nagamoto (1560春)] W-161 E-D29と一致する景虎の神保攻撃。"
+      },
+      "see_also": [
+        "uesugi.json#E-D29"
+      ]
+    },
+    {
+      "id": "W169-R04",
+      "kind": "relation",
+      "judgment_id": "W169-R04",
+      "between": [
+        "jinbo-nagamoto",
+        "masuyama"
+      ],
+      "relation_type": "retreat_destination",
+      "when": "1560春",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W169-S02"
+      ],
+      "note": "[jinbo-nagamoto -> masuyama (1560春)] S01・S02で神保長職の富山城から増山城への退去を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[jinbo-nagamoto -> masuyama (1560春)] S01・S02で神保長職の富山城から増山城への退去を確認。"
+      },
+      "review_note": "1560年春の富山城からの退去先であり、1560年5月の局地支配（controller）の根拠には使用しない（設計 §2-3）。"
+    },
+    {
+      "id": "W169-R05",
+      "kind": "relation",
+      "judgment_id": "W169-R05",
+      "between": [
+        "jinbo-nagamoto",
+        "toyama"
+      ],
+      "relation_type": "former_control",
+      "when": "1560春",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W179-TOYAMA1"
+      ],
+      "note": "[jinbo-nagamoto -> toyama (1560春)] S01で1560春に富山城を退去した事実を確認（5月支配者不明の留保妥当）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[jinbo-nagamoto -> toyama (1560春)] S01で1560春に富山城を退去した事実を確認（5月支配者不明の留保妥当）。"
+      }
+    },
+    {
+      "id": "W169-R06",
+      "kind": "relation",
+      "judgment_id": "W169-R06",
+      "between": [
+        "shiina-yasutane",
+        "matsukura"
+      ],
+      "relation_type": "base_candidate",
+      "when": "1560",
+      "engine_input": false,
+      "in_world": true,
+      "verdict": "adopted_with_note",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S24",
+        "W169-P01",
+        "W179-TOYAMA1"
+      ],
+      "note": "[shiina-yasutane -> matsukura (1560)] 富山市S01（戦国時代編1）で椎名氏が魚津・松倉城を拠点とした記述を確認。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[shiina-yasutane -> matsukura (1560)] 富山市S01（戦国時代編1）で椎名氏が魚津・松倉城を拠点とした記述を確認。"
+      },
+      "scope": "椎名氏の拠点候補（魚津・松倉城）。1560年5月の当月占有は未確定であり、局地拠点 etchu_matsukura の配置は basis: inference。",
+      "review_note": "富山市『富山城の歴史 戦国時代編1』（W179-TOYAMA1）で椎名氏が魚津・松倉城を拠点とした記述を確認。当月占有は未確定。"
+    },
+    {
+      "id": "W169-R07",
+      "kind": "relation",
+      "judgment_id": "W169-R07",
+      "between": [
+        "jinbo-nagamoto",
+        "hatakeyama-etchu"
+      ],
+      "relation_type": "shugodai_authority",
+      "when": "戦国期",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S01",
+        "W169-S02"
+      ],
+      "note": "[jinbo-nagamoto -> hatakeyama-etchu (戦国期)] 越中守護代系としての制度的位置づけと国衆自治の分離は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[jinbo-nagamoto -> hatakeyama-etchu (戦国期)] 越中守護代系としての制度的位置づけと国衆自治の分離は妥当。"
+      }
+    },
+    {
+      "id": "W169-R08",
+      "kind": "relation",
+      "judgment_id": "W169-R08",
+      "between": [
+        "jinbo-nagamoto",
+        "jinbo-nagazumi"
+      ],
+      "relation_type": "kin_candidate",
+      "when": "不明",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-P01"
+      ],
+      "note": "[jinbo-nagamoto -> jinbo-nagazumi (不明)] P01未確認のため長職と長住の系譜・継承詳細は保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "unverified",
+        "confidence": "uncertain",
+        "summary": "[jinbo-nagamoto -> jinbo-nagazumi (不明)] P01未確認のため長職と長住の系譜・継承詳細は保留。"
+      }
+    },
+    {
+      "id": "W169-R09",
+      "kind": "relation",
+      "judgment_id": "W169-R09",
+      "between": [
+        "jinbo-ujiharu",
+        "uesugi"
+      ],
+      "relation_type": "later_cooperation",
+      "when": "1577",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S08"
+      ],
+      "note": "[jinbo-ujiharu -> uesugi (1577)] S08（金沢市図書館目録）で1577年文書目録は確認できるが初期関係から除外。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[jinbo-ujiharu -> uesugi (1577)] S08（金沢市図書館目録）で1577年文書目録は確認できるが初期関係から除外。"
+      }
+    },
+    {
+      "id": "W169-R10",
+      "kind": "relation",
+      "judgment_id": "W169-R10",
+      "between": [
+        "jinbo-nagazumi",
+        "oda"
+      ],
+      "relation_type": "later_service",
+      "when": "1578",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S01"
+      ],
+      "note": "[jinbo-nagazumi -> oda (1578)] S01で1578年の織田側入城を確認。初期関係から除外。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[jinbo-nagazumi -> oda (1578)] S01で1578年の織田側入城を確認。初期関係から除外。"
+      }
+    },
+    {
+      "id": "W169-R11",
+      "kind": "relation",
+      "judgment_id": "W169-R11",
+      "between": [
+        "hatakeyama-yoshitsuna",
+        "hatakeyama-yoshitsugu"
+      ],
+      "relation_type": "parent_candidate",
+      "when": "1560",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S11",
+        "W169-S23",
+        "W169-P02"
+      ],
+      "note": "[hatakeyama-yoshitsuna -> hatakeyama-yoshitsugu (1560)] S11・S23で義続と義綱の父子・後見関係を確認（実権範囲は留保）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[hatakeyama-yoshitsuna -> hatakeyama-yoshitsugu (1560)] S11・S23で義続と義綱の父子・後見関係を確認（実権範囲は留保）。"
+      }
+    },
+    {
+      "id": "W169-R12",
+      "kind": "relation",
+      "judgment_id": "W169-R12",
+      "between": [
+        "hatakeyama-yoshitsuna",
+        "hatakeyama-yoshinori"
+      ],
+      "relation_type": "heir_candidate",
+      "when": "1560",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14",
+        "W169-P02"
+      ],
+      "note": "[hatakeyama-yoshitsuna -> hatakeyama-yoshinori (1560)] S14検索抜粋のみで1560年時点の義慶継承位置は未照合のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "[hatakeyama-yoshitsuna -> hatakeyama-yoshinori (1560)] S14検索抜粋のみで1560年時点の義慶継承位置は未照合のため保留。"
+      }
+    },
+    {
+      "id": "W169-R13",
+      "kind": "relation",
+      "judgment_id": "W169-R13",
+      "between": [
+        "hatakeyama-yoshitsuna",
+        "yusa-tsugumitsu"
+      ],
+      "relation_type": "council_service_candidate",
+      "when": "1560",
+      "engine_input": false,
+      "in_world": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S11",
+        "W169-S13",
+        "W169-S14"
+      ],
+      "note": "[hatakeyama-yoshitsuna -> yusa-tsugumitsu (1560)] 七人衆・重臣としての復帰候補。1560年5月復帰月は未確定。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[hatakeyama-yoshitsuna -> yusa-tsugumitsu (1560)] 七人衆・重臣としての復帰候補。1560年5月復帰月は未確定。"
+      }
+    },
+    {
+      "id": "W169-R14",
+      "kind": "relation",
+      "judgment_id": "W169-R14",
+      "between": [
+        "hatakeyama-yoshitsuna",
+        "cho-tsugutsura"
+      ],
+      "relation_type": "council_service_candidate",
+      "when": "1560",
+      "engine_input": false,
+      "in_world": true,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S11",
+        "W169-S13",
+        "W179-NANAO"
+      ],
+      "note": "[hatakeyama-yoshitsuna -> cho-tsugutsura (1560)] S11および七尾市広報（1561年饗応）で義綱と長続連の主従・重臣関係を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[hatakeyama-yoshitsuna -> cho-tsugutsura (1560)] S11および七尾市広報（1561年饗応）で義綱と長続連の主従・重臣関係を確認。"
+      }
+    },
+    {
+      "id": "W169-R15",
+      "kind": "relation",
+      "judgment_id": "W169-R15",
+      "between": [
+        "hatakeyama-yoshitsuna",
+        "nukui-kagetaka"
+      ],
+      "relation_type": "conflict_candidate",
+      "when": "1557〜1560頃",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14",
+        "W169-P02"
+      ],
+      "note": "[hatakeyama-yoshitsuna -> nukui-kagetaka (1557〜1560頃)] 温井一派との抗争はS14抜粋のみで1560年5月時点の撃退月不明のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "[hatakeyama-yoshitsuna -> nukui-kagetaka (1557〜1560頃)] 温井一派との抗争はS14抜粋のみで1560年5月時点の撃退月不明のため保留。"
+      }
+    },
+    {
+      "id": "W169-R16",
+      "kind": "relation",
+      "judgment_id": "W169-R16",
+      "between": [
+        "nukui-kagetaka",
+        "miyake-nagamori"
+      ],
+      "relation_type": "coalition_candidate",
+      "when": "1560頃",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14",
+        "W169-S23",
+        "W169-P02"
+      ],
+      "note": "[nukui-kagetaka -> miyake-nagamori (1560頃)] 温井・三宅連携は抜粋のみで当月未照合のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "[nukui-kagetaka -> miyake-nagamori (1560頃)] 温井・三宅連携は抜粋のみで当月未照合のため保留。"
+      }
+    },
+    {
+      "id": "W169-R17",
+      "kind": "relation",
+      "judgment_id": "W169-R17",
+      "between": [
+        "nukui",
+        "kaga-ikki"
+      ],
+      "relation_type": "cross_border_cooperation_candidate",
+      "when": "1557〜1560頃",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14"
+      ],
+      "note": "[nukui -> kaga-ikki (1557〜1560頃)] 温井と加賀一揆の能登侵攻協力はS14抜粋のみで原典未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "[nukui -> kaga-ikki (1557〜1560頃)] 温井と加賀一揆の能登侵攻協力はS14抜粋のみで原典未確認のため保留。"
+      }
+    },
+    {
+      "id": "W169-R18",
+      "kind": "relation",
+      "judgment_id": "W169-R18",
+      "between": [
+        "cho-tsugutsura",
+        "cho-tsunatsura"
+      ],
+      "relation_type": "parent_candidate",
+      "when": "不明",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-P02"
+      ],
+      "note": "[cho-tsugutsura -> cho-tsunatsura (不明)] 長続連と綱連の父子関係はP02原文照合待ちのため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "unverified",
+        "confidence": "uncertain",
+        "summary": "[cho-tsugutsura -> cho-tsunatsura (不明)] 長続連と綱連の父子関係はP02原文照合待ちのため保留。"
+      }
+    },
+    {
+      "id": "W169-R19",
+      "kind": "relation",
+      "judgment_id": "W169-R19",
+      "between": [
+        "hatakeyama-yoshitsuna",
+        "nanao"
+      ],
+      "relation_type": "base",
+      "when": "1560",
+      "engine_input": false,
+      "in_world": true,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S11",
+        "W169-S14",
+        "W179-NANAO"
+      ],
+      "note": "[hatakeyama-yoshitsuna -> nanao (1560)] 七尾市広報・S11で1560〜1561頃の義綱の七尾城拠点を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[hatakeyama-yoshitsuna -> nanao (1560)] 七尾市広報・S11で1560〜1561頃の義綱の七尾城拠点を確認。"
+      },
+      "scope": "1560〜1561頃の義綱の七尾城拠点。能登一国の支配や家臣団の権限は含まない。"
+    },
+    {
+      "id": "W169-R20",
+      "kind": "relation",
+      "judgment_id": "W169-R20",
+      "between": [
+        "kennyo",
+        "honganji"
+      ],
+      "relation_type": "religious_authority",
+      "when": "1554以降",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S17",
+        "W169-S18",
+        "W179-NISHIHONGANJI"
+      ],
+      "note": "[kennyo -> honganji (1554以降)] 西本願寺公式で顕如の宗主継職（1554〜）を確認。世襲軍事headと分離する設計は妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[kennyo -> honganji (1554以降)] 西本願寺公式で顕如の宗主継職（1554〜）を確認。世襲軍事headと分離する設計は妥当。"
+      }
+    },
+    {
+      "id": "W169-R21",
+      "kind": "relation",
+      "judgment_id": "W169-R21",
+      "between": [
+        "kennyo",
+        "court"
+      ],
+      "relation_type": "monzeki",
+      "when": "1559-12",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S17",
+        "W179-KOSHA"
+      ],
+      "note": "[kennyo -> court (1559-12)] 西本願寺講社公式・S17で1559年12月の顕如門跡叙任を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[kennyo -> court (1559-12)] 西本願寺講社公式・S17で1559年12月の顕如門跡叙任を確認。"
+      }
+    },
+    {
+      "id": "W169-R22",
+      "kind": "relation",
+      "judgment_id": "W169-R22",
+      "between": [
+        "honganji",
+        "oyama-gobo"
+      ],
+      "relation_type": "institutional_center",
+      "when": "1546以降",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S06",
+        "W169-S07"
+      ],
+      "note": "[honganji -> oyama-gobo (1546以降)] S06・S07で1546年成立の尾山御坊（金沢御堂）の宗教・行政拠点機能を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[honganji -> oyama-gobo (1546以降)] S06・S07で1546年成立の尾山御坊（金沢御堂）の宗教・行政拠点機能を確認。"
+      }
+    },
+    {
+      "id": "W169-R23",
+      "kind": "relation",
+      "judgment_id": "W169-R23",
+      "between": [
+        "honganji",
+        "kaga-ikki"
+      ],
+      "relation_type": "religious_political_direction",
+      "when": "1560頃",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S06",
+        "W169-S10"
+      ],
+      "note": "[honganji -> kaga-ikki (1560頃)] S06（山川日本史小辞典）・S10で本願寺と加賀一向一揆（寄合・郡組・荘園権益の分離）を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[honganji -> kaga-ikki (1560頃)] S06（山川日本史小辞典）・S10で本願寺と加賀一向一揆（寄合・郡組・荘園権益の分離）を確認。"
+      }
+    },
+    {
+      "id": "W169-R24",
+      "kind": "relation",
+      "judgment_id": "W169-R24",
+      "between": [
+        "kaga-kunchu",
+        "kaga-kumichu"
+      ],
+      "relation_type": "layered_organization",
+      "when": "1560頃",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S06",
+        "W169-S10"
+      ],
+      "note": "[kaga-kunchu -> kaga-kumichu (1560頃)] S06で郡中・組中の重層組織を確認。同一主体にしない設計は妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[kaga-kunchu -> kaga-kumichu (1560頃)] S06で郡中・組中の重層組織を確認。同一主体にしない設計は妥当。"
+      }
+    },
+    {
+      "id": "W169-R25",
+      "kind": "relation",
+      "judgment_id": "W169-R25",
+      "between": [
+        "kaga-ikki",
+        "kaga-kunchu"
+      ],
+      "relation_type": "coalition",
+      "when": "1560頃",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S06"
+      ],
+      "note": "[kaga-ikki -> kaga-kunchu (1560頃)] S06で一向一揆の寄合・郡中連合を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[kaga-ikki -> kaga-kunchu (1560頃)] S06で一向一揆の寄合・郡中連合を確認。"
+      }
+    },
+    {
+      "id": "W169-R26",
+      "kind": "relation",
+      "judgment_id": "W169-R26",
+      "between": [
+        "honganji",
+        "sugiura-gennin"
+      ],
+      "relation_type": "later_delegate",
+      "when": "1567以前",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S10"
+      ],
+      "note": "[honganji -> sugiura-gennin (1567以前)] S10で1567年3月以前の玄任下向を確認（1560任命未確認として初期除外）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "summary": "[honganji -> sugiura-gennin (1567以前)] S10で1567年3月以前の玄任下向を確認（1560任命未確認として初期除外）。"
+      }
+    },
+    {
+      "id": "W169-R27",
+      "kind": "relation",
+      "judgment_id": "W169-R27",
+      "between": [
+        "honganji",
+        "shichiri-raishu"
+      ],
+      "relation_type": "later_delegate",
+      "when": "1573-11",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S10"
+      ],
+      "note": "[honganji -> shichiri-raishu (1573-11)] S10で1573年11月の七里再派遣を確認（初期職除外）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "summary": "[honganji -> shichiri-raishu (1573-11)] S10で1573年11月の七里再派遣を確認（初期職除外）。"
+      }
+    },
+    {
+      "id": "W169-R28",
+      "kind": "relation",
+      "judgment_id": "W169-R28",
+      "between": [
+        "sugiura-gennin",
+        "etchu-ikki"
+      ],
+      "relation_type": "later_command",
+      "when": "1572",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S10"
+      ],
+      "note": "[sugiura-gennin -> etchu-ikki (1572)] S10で1572年越中派遣を確認（初期指揮職付与不可）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "summary": "[sugiura-gennin -> etchu-ikki (1572)] S10で1572年越中派遣を確認（初期指揮職付与不可）。"
+      }
+    },
+    {
+      "id": "W169-R29",
+      "kind": "relation",
+      "judgment_id": "W169-R29",
+      "between": [
+        "shichiri-raishu",
+        "kaburaki-yorinobu"
+      ],
+      "relation_type": "later_dispute",
+      "when": "1576",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "W169-S08"
+      ],
+      "note": "[shichiri-raishu -> kaburaki-yorinobu (1576)] S08目録で1576年文書存在は確認できるが原文未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "official_summary",
+        "confidence": "uncertain",
+        "summary": "[shichiri-raishu -> kaburaki-yorinobu (1576)] S08目録で1576年文書存在は確認できるが原文未確認のため保留。"
+      }
+    },
+    {
+      "id": "W169-R30",
+      "kind": "relation",
+      "judgment_id": "W169-R30",
+      "between": [
+        "honganji",
+        "oda"
+      ],
+      "relation_type": "later_war",
+      "when": "1570以降",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S07",
+        "W169-S10",
+        "W179-KOSHA"
+      ],
+      "note": "[honganji -> oda (1570以降)] 西本願寺講社公式等で1570年以降の石山合戦を確認（1560初期戦争に設定しない設計は妥当）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[honganji -> oda (1570以降)] 西本願寺講社公式等で1570年以降の石山合戦を確認（1560初期戦争に設定しない設計は妥当）。"
+      }
+    },
+    {
+      "id": "W169-R31",
+      "kind": "relation",
+      "judgment_id": "W169-R31",
+      "between": [
+        "honganji",
+        "takeda"
+      ],
+      "relation_type": "later_cooperation",
+      "when": "1572",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S10"
+      ],
+      "note": "[honganji -> takeda (1572)] S10で1572年の武田との連携を確認（1560初期同盟から除外）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "summary": "[honganji -> takeda (1572)] S10で1572年の武田との連携を確認（1560初期同盟から除外）。"
+      }
+    },
+    {
+      "id": "W169-R32",
+      "kind": "relation",
+      "judgment_id": "W169-R32",
+      "between": [
+        "kaga-ikki",
+        "asakura"
+      ],
+      "relation_type": "diplomatic_context",
+      "when": "1560",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S16",
+        "W169-P03"
+      ],
+      "note": "[kaga-ikki -> asakura (1560)] S16（福井県史）で加賀・越前間の歴史的抗争文脈は確認できるが1560年5月状態不明。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[kaga-ikki -> asakura (1560)] S16（福井県史）で加賀・越前間の歴史的抗争文脈は確認できるが1560年5月状態不明。"
+      }
+    },
+    {
+      "id": "W169-R33",
+      "kind": "relation",
+      "judgment_id": "W169-R33",
+      "between": [
+        "zuisenji-kenshu",
+        "zuisenji"
+      ],
+      "relation_type": "late_temple_role",
+      "when": "後年",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S21"
+      ],
+      "note": "[zuisenji-kenshu -> zuisenji (後年)] S21検索抜粋のみで1560年時点の瑞泉寺顕秀の寺務不明のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "[zuisenji-kenshu -> zuisenji (後年)] S21検索抜粋のみで1560年時点の瑞泉寺顕秀の寺務不明のため保留。"
+      }
+    },
+    {
+      "id": "W169-R34",
+      "kind": "relation",
+      "judgment_id": "W169-R34",
+      "between": [
+        "shokoji-kenei",
+        "shokoji"
+      ],
+      "relation_type": "late_temple_role",
+      "when": "後年",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S21"
+      ],
+      "note": "[shokoji-kenei -> shokoji (後年)] S21検索抜粋のみで1560年時点の勝興寺顕栄の寺務不明のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "[shokoji-kenei -> shokoji (後年)] S21検索抜粋のみで1560年時点の勝興寺顕栄の寺務不明のため保留。"
+      }
+    },
+    {
+      "id": "W169-R35",
+      "kind": "relation",
+      "judgment_id": "W169-R35",
+      "between": [
+        "miki-yoshiyori",
+        "court"
+      ],
+      "relation_type": "appointment",
+      "when": "1560-02",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S03",
+        "W169-S22"
+      ],
+      "note": "[miki-yoshiyori -> court (1560-02)] S03・S22で1560年2月の三木良頼の飛騨守叙任・古川家名跡継承を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[miki-yoshiyori -> court (1560-02)] S03・S22で1560年2月の三木良頼の飛騨守叙任・古川家名跡継承を確認。"
+      },
+      "alternatives": [
+        "飛騨市（W169-S03）は1560年2月・従四位下飛騨守、下呂市報告書（W169-S12）年表は永禄元年1月・従五位下。"
+      ]
+    },
+    {
+      "id": "W169-R36",
+      "kind": "relation",
+      "judgment_id": "W169-R36",
+      "between": [
+        "miki-yoshiyori",
+        "miki-yoritsuna"
+      ],
+      "relation_type": "parent_heir_candidate",
+      "when": "1560",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S12",
+        "W169-S22"
+      ],
+      "note": "[miki-yoshiyori -> miki-yoritsuna (1560)] S12・S22で良頼と光頼（のち自綱）の父子・名乗りを確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[miki-yoshiyori -> miki-yoritsuna (1560)] S12・S22で良頼と光頼（のち自綱）の父子・名乗りを確認。"
+      }
+    },
+    {
+      "id": "W169-R37",
+      "kind": "relation",
+      "judgment_id": "W169-R37",
+      "between": [
+        "miki",
+        "hirose"
+      ],
+      "relation_type": "cooperation_context",
+      "when": "1558",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S04"
+      ],
+      "note": "[miki -> hirose (1558)] 高山市（S04）で1558年頃の三木・広瀬氏等の動きを確認（詳細は再照合）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[miki -> hirose (1558)] 高山市（S04）で1558年頃の三木・広瀬氏等の動きを確認（詳細は再照合）。"
+      }
+    },
+    {
+      "id": "W169-R38",
+      "kind": "relation",
+      "judgment_id": "W169-R38",
+      "between": [
+        "ema-tokimori",
+        "ema-terumori"
+      ],
+      "relation_type": "parent_heir_candidate",
+      "when": "1560",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S12",
+        "W169-P04"
+      ],
+      "note": "[ema-tokimori -> ema-terumori (1560)] S12で時盛・輝盛の継承関係は確認できるが家督時点未確定のため留保妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "summary": "[ema-tokimori -> ema-terumori (1560)] S12で時盛・輝盛の継承関係は確認できるが家督時点未確定のため留保妥当。"
+      }
+    },
+    {
+      "id": "W169-R39",
+      "kind": "relation",
+      "judgment_id": "W169-R39",
+      "between": [
+        "ema-terumori",
+        "takeda"
+      ],
+      "relation_type": "later_service",
+      "when": "永禄7年候補",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "note": "[ema-terumori -> takeda (永禄7年候補)] 文化庁（S05）で「永禄7年（1563）」の武田帰属記載を確認。和暦・西暦矛盾あり、初期設定禁止は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[ema-terumori -> takeda (永禄7年候補)] 文化庁（S05）で「永禄7年（1563）」の武田帰属記載を確認。和暦・西暦矛盾あり、初期設定禁止は妥当。"
+      },
+      "adjudication": "A-1",
+      "alternatives": [
+        "文化庁DB（W169-S05）本文は「永禄7年（1563）」と記載。和暦の永禄7年は1564年であり年号・西暦不整合（裁定1）。"
+      ]
+    },
+    {
+      "id": "W169-R40",
+      "kind": "relation",
+      "judgment_id": "W169-R40",
+      "between": [
+        "ema-terumori",
+        "uesugi"
+      ],
+      "relation_type": "later_service",
+      "when": "1576以降",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "note": "[ema-terumori -> uesugi (1576以降)] 文化庁（S05）で天正4年（1576）以降の上杉謙信帰属を確認。初期設定禁止は妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[ema-terumori -> uesugi (1576以降)] 文化庁（S05）で天正4年（1576）以降の上杉謙信帰属を確認。初期設定禁止は妥当。"
+      }
+    },
+    {
+      "id": "W169-R41",
+      "kind": "relation",
+      "judgment_id": "W169-R41",
+      "between": [
+        "ema",
+        "takahara"
+      ],
+      "relation_type": "base",
+      "when": "1560",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05",
+        "W179-HIDATAKAYAMA"
+      ],
+      "note": "[ema -> takahara (1560)] 文化庁（S05）・飛騨高山デジタルアーカイブで江馬氏の高原郷基盤を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[ema -> takahara (1560)] 文化庁（S05）・飛騨高山デジタルアーカイブで江馬氏の高原郷基盤を確認。"
+      }
+    },
+    {
+      "id": "W169-R42",
+      "kind": "relation",
+      "judgment_id": "W169-R42",
+      "between": [
+        "miki",
+        "ema"
+      ],
+      "relation_type": "later_conflict",
+      "when": "1582",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S03",
+        "W169-S05",
+        "W179-GIFU"
+      ],
+      "note": "[miki -> ema (1582)] S03・S05・岐阜県観光公式で1582年八日町合戦を確認（後年観測）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[miki -> ema (1582)] S03・S05・岐阜県観光公式で1582年八日町合戦を確認（後年観測）。"
+      }
+    },
+    {
+      "id": "W169-R43",
+      "kind": "relation",
+      "judgment_id": "W169-R43",
+      "between": [
+        "uchigashima-ujitoshi",
+        "uchigashima-ujiyoshi"
+      ],
+      "relation_type": "parent_candidate",
+      "when": "不明",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S20",
+        "W169-P04"
+      ],
+      "note": "[uchigashima-ujitoshi -> uchigashima-ujiyoshi (不明)] S20検索抜粋の異説のみで一次照合未達のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "[uchigashima-ujitoshi -> uchigashima-ujiyoshi (不明)] S20検索抜粋の異説のみで一次照合未達のため保留。"
+      }
+    },
+    {
+      "id": "W169-R44",
+      "kind": "relation",
+      "judgment_id": "W169-R44",
+      "between": [
+        "uchigashima",
+        "shirakawa-hida"
+      ],
+      "relation_type": "base_candidate",
+      "when": "1560",
+      "engine_input": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S04",
+        "W169-S19"
+      ],
+      "note": "[uchigashima -> shirakawa-hida (1560)] S04・S19で内ヶ島氏の白川郷基盤は確認できるが1560年支配境界未確認。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[uchigashima -> shirakawa-hida (1560)] S04・S19で内ヶ島氏の白川郷基盤は確認できるが1560年支配境界未確認。"
+      }
+    },
+    {
+      "id": "W169-S01",
+      "kind": "structure",
+      "judgment_id": "W169-S01",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W169-S02",
+        "W179-TOYAMA1"
+      ],
+      "in_world": false,
+      "note": "越中の1560年春の動きをW-161（jinbo-nagamoto, shiina-yasutane, toyama, masuyama, matsukura, E-D27/E-D29）と整合接続。W-161の「1560-03」をW-169で「1560-03候補」とし、5月時点の富山城恒久領有を未確定(null)、echigoとの辺を未設定とする慎重設計は妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "越中の1560年春の動きをW-161（jinbo-nagamoto, shiina-yasutane, toyama, masuyama, matsukura, E-D27/E-D29）と整合接続。W-161の「1560-03」をW-169で「1560-03候補」とし、5月時点の富山城恒久領有を未確定(null)、echigoとの辺を未設定とする慎重設計は妥当。"
+      },
+      "adjudication": "A-4"
+    },
+    {
+      "id": "W169-S02",
+      "kind": "structure",
+      "judgment_id": "W169-S02",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W179-NANAO",
+        "W169-S11",
+        "W169-S13"
+      ],
+      "in_world": false,
+      "note": "能登畠山氏を河内畠山と別ID（hatakeyama-noto）とし、義綱の守護権威・父義続の後見・長/遊佐/温井ら家臣団権力を分離。1566追放・1577落城を初期値から逆算しない構造は妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "能登畠山氏を河内畠山と別ID（hatakeyama-noto）とし、義綱の守護権威・父義続の後見・長/遊佐/温井ら家臣団権力を分離。1566追放・1577落城を初期値から逆算しない構造は妥当。"
+      }
+    },
+    {
+      "id": "W169-S03",
+      "kind": "structure",
+      "judgment_id": "W169-S03",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S06",
+        "W169-S07",
+        "W179-NISHIHONGANJI",
+        "W179-KOSHA"
+      ],
+      "in_world": false,
+      "note": "加賀一向一揆に通常の大名headを立てず、宗主顕如をreligious_head/authority_only（外部権威層）とし、金沢御堂・郡中・組中・寄合・寺社荘園権益・上使（杉浦・七里・下間は1560初期職保留）を別レイヤに分離した点は重点確認事項に完全適合。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "加賀一向一揆に通常の大名headを立てず、宗主顕如をreligious_head/authority_only（外部権威層）とし、金沢御堂・郡中・組中・寄合・寺社荘園権益・上使（杉浦・七里・下間は1560初期職保留）を別レイヤに分離した点は重点確認事項に完全適合。"
+      },
+      "adjudication": "A-3"
+    },
+    {
+      "id": "W169-S04",
+      "kind": "structure",
+      "judgment_id": "W169-S04",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S03",
+        "W169-S04",
+        "W169-S05",
+        "W169-S12"
+      ],
+      "in_world": false,
+      "note": "飛騨三木氏の官位・名跡と実効支配分離、S05文化庁「永禄7年（1563）」不整合への留保、能力値全件へのmodelタグ付与は妥当。なお生没年について下書きは全件nullだが、顕如（1543-1592）は西本願寺公式（非Wikipedia）で確認済みのため補完候補として要裁定へ計上。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "飛騨三木氏の官位・名跡と実効支配分離、S05文化庁「永禄7年（1563）」不整合への留保、能力値全件へのmodelタグ付与は妥当。なお生没年について下書きは全件nullだが、顕如（1543-1592）は西本願寺公式（非Wikipedia）で確認済みのため補完候補として要裁定へ計上。"
+      },
+      "adjudication": [
+        "A-1",
+        "A-2"
+      ]
+    },
+    {
+      "id": "jinbo-nagamoto",
+      "kind": "stats",
+      "claim_id": "stats-jinbo-nagamoto",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 62,
+        "valor": 58,
+        "intellect": 59,
+        "politics": 63,
+        "loyalty": 55,
+        "ambition": 53
+      },
+      "note": "model: 西部守護代系惣領。1560春に富山から増山へ。W-161既存候補値維持、現時点の占有は未確定。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "shiina-yasutane",
+      "kind": "stats",
+      "claim_id": "stats-shiina-yasutane",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 61,
+        "valor": 58,
+        "intellect": 59,
+        "politics": 63,
+        "loyalty": 55,
+        "ambition": 52
+      },
+      "note": "model: 新川側国衆。景虎の軍事支援を受けるが後年の離反を初期に固定しない。W-161値維持。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "jinbo-nagazumi",
+      "kind": "stats",
+      "claim_id": "stats-jinbo-nagazumi",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 48,
+        "valor": 45,
+        "intellect": 52,
+        "politics": 54,
+        "loyalty": 60,
+        "ambition": 47
+      },
+      "note": "model: 1578年の織田側入城は確認、1560の年齢・実職未確認。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "jinbo-ujiharu",
+      "kind": "stats",
+      "claim_id": "stats-jinbo-ujiharu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 57,
+        "valor": 56,
+        "intellect": 54,
+        "politics": 57,
+        "loyalty": 58,
+        "ambition": 49
+      },
+      "note": "model: 1577協力文書目録あり、1560支配と家系要確認。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "mizukoshi-katsushige",
+      "kind": "stats",
+      "claim_id": "stats-mizukoshi-katsushige",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 56,
+        "valor": 55,
+        "intellect": 49,
+        "politics": 48,
+        "loyalty": 65,
+        "ambition": 42
+      },
+      "note": "model: 富山築城への関与候補、同時代文書未確認。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "terashima-motosada",
+      "kind": "stats",
+      "claim_id": "stats-terashima-motosada",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 55,
+        "valor": 54,
+        "intellect": 50,
+        "politics": 52,
+        "loyalty": 60,
+        "ambition": 44
+      },
+      "note": "model: 読み・名乗り・1560在勤未確認。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "ishiguro-naritsuna",
+      "kind": "stats",
+      "claim_id": "stats-ishiguro-naritsuna",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 50,
+        "politics": 53,
+        "loyalty": 55,
+        "ambition": 47
+      },
+      "note": "model: 木舟城の後年の関係から遡及しない。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "saito-toshimoto",
+      "kind": "stats",
+      "claim_id": "stats-saito-toshimoto",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 54,
+        "valor": 53,
+        "intellect": 51,
+        "politics": 55,
+        "loyalty": 55,
+        "ambition": 45
+      },
+      "note": "model: 越中斎藤氏、城主同定と活動時期不明。美濃斎藤と別ID。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "hatakeyama-yoshitsuna",
+      "kind": "stats",
+      "claim_id": "stats-hatakeyama-yoshitsuna",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 72,
+        "valor": 60,
+        "intellect": 70,
+        "politics": 76,
+        "loyalty": 65,
+        "ambition": 62
+      },
+      "note": "model: 能登守護、内乱後の主導権回復。反乱勝敗や後年の追放で能力を逆算しない。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "hatakeyama-yoshitsugu",
+      "kind": "stats",
+      "claim_id": "stats-hatakeyama-yoshitsugu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 64,
+        "valor": 50,
+        "intellect": 68,
+        "politics": 73,
+        "loyalty": 68,
+        "ambition": 45
+      },
+      "note": "model: 義綱父、後見・隠居の実権範囲未確定。河内畠山と別。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "hatakeyama-yoshinori",
+      "kind": "stats",
+      "claim_id": "stats-hatakeyama-yoshinori",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 32,
+        "valor": 28,
+        "intellect": 42,
+        "politics": 39,
+        "loyalty": 66,
+        "ambition": 32
+      },
+      "note": "model: 後年の擁立を初期家督にしない。幼少・出生未照合。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "hatakeyama-yoshitaka",
+      "kind": "stats",
+      "claim_id": "stats-hatakeyama-yoshitaka",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 35,
+        "valor": 32,
+        "intellect": 44,
+        "politics": 42,
+        "loyalty": 65,
+        "ambition": 34
+      },
+      "note": "model: 1577以前の後年当主、初期年齢不明。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "yusa-tsugumitsu",
+      "kind": "stats",
+      "claim_id": "stats-yusa-tsugumitsu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 66,
+        "valor": 61,
+        "intellect": 72,
+        "politics": 74,
+        "loyalty": 57,
+        "ambition": 54
+      },
+      "note": "model: 七人衆、交渉と家中政治の調整候補。1560当月の復帰は保留。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "cho-tsugutsura",
+      "kind": "stats",
+      "claim_id": "stats-cho-tsugutsura",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 69,
+        "valor": 65,
+        "intellect": 64,
+        "politics": 70,
+        "loyalty": 64,
+        "ambition": 48
+      },
+      "note": "model: 家中重臣、1561邸訪問を根拠。後年の織田支持固定なし。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "cho-tsunatsura",
+      "kind": "stats",
+      "claim_id": "stats-cho-tsunatsura",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 55,
+        "valor": 55,
+        "intellect": 52,
+        "politics": 55,
+        "loyalty": 65,
+        "ambition": 45
+      },
+      "note": "model: 父子関係・1560在勤要照合。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "nukui-kagetaka",
+      "kind": "stats",
+      "claim_id": "stats-nukui-kagetaka",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 63,
+        "valor": 61,
+        "intellect": 61,
+        "politics": 65,
+        "loyalty": 54,
+        "ambition": 52
+      },
+      "note": "model: 温井一派、総貞と別人。退去・復帰月未確認。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "miyake-nagamori",
+      "kind": "stats",
+      "claim_id": "stats-miyake-nagamori",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 60,
+        "valor": 58,
+        "intellect": 58,
+        "politics": 62,
+        "loyalty": 55,
+        "ambition": 50
+      },
+      "note": "model: 温井一派と連携の可能性、1560当月不明。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "hiranokami-takachika",
+      "kind": "stats",
+      "claim_id": "stats-hiranokami-takachika",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 50,
+        "valor": 49,
+        "intellect": 53,
+        "politics": 55,
+        "loyalty": 58,
+        "ambition": 43
+      },
+      "note": "model: 後年の名が確認できるが初期名乗り・在勤不明。読みID仮。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "kennyo",
+      "kind": "stats",
+      "claim_id": "stats-kennyo",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 48,
+        "valor": 35,
+        "intellect": 76,
+        "politics": 83,
+        "loyalty": 65,
+        "ambition": 59
+      },
+      "note": "model: 1554継職、1559門跡。武将headに変換しない。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "sugiura-gennin",
+      "kind": "stats",
+      "claim_id": "stats-sugiura-gennin",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 65,
+        "valor": 57,
+        "intellect": 67,
+        "politics": 70,
+        "loyalty": 63,
+        "ambition": 50
+      },
+      "note": "model: 1567年3月以前下向、1572指揮の根拠。1560下向・役職は不明。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "shichiri-raishu",
+      "kind": "stats",
+      "claim_id": "stats-shichiri-raishu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 64,
+        "valor": 55,
+        "intellect": 67,
+        "politics": 71,
+        "loyalty": 62,
+        "ambition": 54
+      },
+      "note": "model: 1573上使再派遣、後年指揮。初期役職未確定。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "shimotsuma-rairen",
+      "kind": "stats",
+      "claim_id": "stats-shimotsuma-rairen",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 57,
+        "valor": 53,
+        "intellect": 70,
+        "politics": 72,
+        "loyalty": 67,
+        "ambition": 48
+      },
+      "note": "model: 1573弾劾文書の宛先。1560職名不明。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "shimotsuma-raiso",
+      "kind": "stats",
+      "claim_id": "stats-shimotsuma-raiso",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 59,
+        "valor": 54,
+        "intellect": 68,
+        "politics": 70,
+        "loyalty": 63,
+        "ambition": 50
+      },
+      "note": "model: 後年顕如側近・上使、1560職不明。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "shimotsuma-raisho",
+      "kind": "stats",
+      "claim_id": "stats-shimotsuma-raisho",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 61,
+        "valor": 56,
+        "intellect": 62,
+        "politics": 66,
+        "loyalty": 63,
+        "ambition": 50
+      },
+      "note": "model: 1574越前派遣。1560初期拠点不明。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "kaburaki-yorinobu",
+      "kind": "stats",
+      "claim_id": "stats-kaburaki-yorinobu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 55,
+        "valor": 53,
+        "intellect": 60,
+        "politics": 62,
+        "loyalty": 55,
+        "ambition": 49
+      },
+      "note": "model: 1576赦免関連目録のみ。1560の代表職不明。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "oku-masataka",
+      "kind": "stats",
+      "claim_id": "stats-oku-masataka",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 54,
+        "valor": 52,
+        "intellect": 58,
+        "politics": 62,
+        "loyalty": 55,
+        "ambition": 48
+      },
+      "note": "model: 鏑木と同じ後年目録。読み・当月活動要確認。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "zuisenji-kenshu",
+      "kind": "stats",
+      "claim_id": "stats-zuisenji-kenshu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 55,
+        "valor": 45,
+        "intellect": 62,
+        "politics": 65,
+        "loyalty": 64,
+        "ambition": 43
+      },
+      "note": "model: 後年の越中一揆。1560寺務継承未確認。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "shokoji-kenei",
+      "kind": "stats",
+      "claim_id": "stats-shokoji-kenei",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 55,
+        "valor": 45,
+        "intellect": 62,
+        "politics": 65,
+        "loyalty": 64,
+        "ambition": 43
+      },
+      "note": "model: 後年の越中一揆。1560寺務継承未確認。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "miki-yoshiyori",
+      "kind": "stats",
+      "claim_id": "stats-miki-yoshiyori",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 65,
+        "valor": 57,
+        "intellect": 73,
+        "politics": 79,
+        "loyalty": 65,
+        "ambition": 58
+      },
+      "note": "model: 1560二月古川家名跡・飛騨守。官位取得と実効支配は別。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "miki-yoritsuna",
+      "kind": "stats",
+      "claim_id": "stats-miki-yoritsuna",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 58,
+        "valor": 57,
+        "intellect": 65,
+        "politics": 62,
+        "loyalty": 65,
+        "ambition": 55
+      },
+      "note": "model: 後継候補、当月名乗りは光頼候補。1582支配を遡及しない。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "ema-tokimori",
+      "kind": "stats",
+      "claim_id": "stats-ema-tokimori",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 59,
+        "valor": 55,
+        "intellect": 59,
+        "politics": 61,
+        "loyalty": 58,
+        "ambition": 50
+      },
+      "note": "model: 父世代と輝盛の家督交替月を保留。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "ema-terumori",
+      "kind": "stats",
+      "claim_id": "stats-ema-terumori",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 60,
+        "valor": 60,
+        "intellect": 58,
+        "politics": 57,
+        "loyalty": 59,
+        "ambition": 52
+      },
+      "note": "model: 1560当主とは断定しない。武田・上杉帰属は後年。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "uchigashima-ujitoshi",
+      "kind": "stats",
+      "claim_id": "stats-uchigashima-ujitoshi",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 56,
+        "valor": 51,
+        "intellect": 58,
+        "politics": 62,
+        "loyalty": 60,
+        "ambition": 46
+      },
+      "note": "model: 父世代説。氏理との交替月は不明。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "uchigashima-ujiyoshi",
+      "kind": "stats",
+      "claim_id": "stats-uchigashima-ujiyoshi",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 48,
+        "valor": 45,
+        "intellect": 53,
+        "politics": 54,
+        "loyalty": 60,
+        "ambition": 42
+      },
+      "note": "model: 1585城主。1560年齢・家督未確認。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "kojima-tokimitsu",
+      "kind": "stats",
+      "claim_id": "stats-kojima-tokimitsu",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "stats": {
+        "leadership": 56,
+        "valor": 54,
+        "intellect": 57,
+        "politics": 58,
+        "loyalty": 60,
+        "ambition": 44
+      },
+      "note": "model: 1582三木方。1560家督・居城不明。当月役割からの暫定値（史実の測定値ではない）。保留人物は中庸・若年候補は低め、忠誠は中立寄り。能力値で史実の勝敗を強制しない。"
+    },
+    {
+      "id": "noto_nanao",
+      "kind": "region",
+      "claim_id": "world-region-noto_nanao",
+      "place_judgment_id": "nanao",
+      "attribution_judgment_id": "W169-R19",
+      "relation_type": "base",
+      "controller": "hatakeyama-noto",
+      "scope": "1560〜1561頃の義綱の七尾城拠点。能登一国の支配や家臣団の権限は含まない。",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W179-NANAO",
+        "W169-COORD-NANAO"
+      ],
+      "in_world": true,
+      "note": "七尾城跡（nanao・採用）と R19（base・採用）に基づく局地拠点。資源・兵0、隣接なし（#88 同型）。"
+    },
+    {
+      "id": "etchu_matsukura",
+      "kind": "region",
+      "claim_id": "world-region-etchu_matsukura",
+      "place_judgment_id": "matsukura",
+      "attribution_judgment_id": "W169-R06",
+      "relation_type": "base_candidate",
+      "controller": "shiina",
+      "scope": "椎名氏の拠点（魚津・松倉城）。1560年5月の当月占有は未確定（basis: inference）。越中一国の支配は含まない。",
+      "verdict": "adopted_with_note",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W179-TOYAMA1",
+        "W169-COORD-MATSUKURA"
+      ],
+      "in_world": true,
+      "note": "松倉城（matsukura・採用）と R06（base_candidate・注記つき採用）に基づく局地拠点。当月占有未確定のため basis: inference。資源・兵0、隣接なし（#88 同型）。"
+    },
+    {
+      "id": "hatakeyama-noto",
+      "kind": "faction",
+      "claim_id": "world-faction-hatakeyama-noto",
+      "head_judgment_id": "hatakeyama-yoshitsuna",
+      "base_judgment_id": "W169-R19",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W179-NANAO"
+      ],
+      "in_world": true,
+      "note": "能登畠山氏（河内畠山氏と別系統）。当主は畠山義綱、家臣は長続連・遊佐続光、代表拠点は noto_nanao。"
+    },
+    {
+      "id": "shiina",
+      "kind": "faction",
+      "claim_id": "world-faction-shiina",
+      "head_judgment_id": "shiina-yasutane",
+      "base_judgment_id": "W169-R06",
+      "verdict": "adopted_with_note",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S01",
+        "W179-TOYAMA1"
+      ],
+      "in_world": true,
+      "note": "椎名氏。当主は椎名康胤、代表拠点は etchu_matsukura（R06 に基づく推定、当月占有未確定）。"
+    }
+  ],
+  "castles": [
+    {
+      "id": "toyama",
+      "kind": "castle",
+      "judgment_id": "toyama",
+      "name": "富山城",
+      "province": "越中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W169-S24",
+        "W179-TOYAMA1"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "富山市S01で存在・1560春退去を確認。W-161とID一致。5月実効支配未確定(null)妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "富山市S01で存在・1560春退去を確認。W-161とID一致。5月実効支配未確定(null)妥当。"
+      },
+      "not_in_world_reason": "R05 は春の退去の事実であり5月の支配者不明のため未配置。",
+      "canonical": true,
+      "see_also": [
+        "uesugi.json#toyama"
+      ]
+    },
+    {
+      "id": "masuyama",
+      "kind": "castle",
+      "judgment_id": "masuyama",
+      "name": "増山城",
+      "province": "越中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S02",
+        "W169-S24"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "砺波市S02で神保退去先・三郡境の山城を確認。W-161とID一致。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "砺波市S02で神保退去先・三郡境の山城を確認。W-161とID一致。"
+      },
+      "not_in_world_reason": "地点は採用だが神保長職と結ぶ判定が R04（春の退去先）のみで、5月の局地支配の根拠が無いため見送り（設計 §2-3）。",
+      "canonical": true,
+      "see_also": [
+        "uesugi.json#masuyama"
+      ]
+    },
+    {
+      "id": "matsukura",
+      "kind": "castle",
+      "judgment_id": "matsukura",
+      "name": "松倉城",
+      "province": "越中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S24",
+        "W169-P01",
+        "W179-TOYAMA1",
+        "W169-COORD-MATSUKURA"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "富山市（戦国時代編1）で椎名氏拠点を確認。W-161とID一致。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "富山市（戦国時代編1）で椎名氏拠点を確認。W-161とID一致。"
+      },
+      "world_region_id": "etchu_matsukura",
+      "canonical": true,
+      "see_also": [
+        "uesugi.json#matsukura"
+      ],
+      "coordinates": [
+        36.760472,
+        137.431444
+      ],
+      "coordinates_source": "W169-COORD-MATSUKURA",
+      "review_note": "座標は全国文化財総覧 魚津市教育委員会『松倉城塁群発掘調査報告Ⅱ』（13661、世界測地系）より取得。立山黒部ジオパーク公式の松倉城跡座標は 36.755238, 137.437616。"
+    },
+    {
+      "id": "hojozu",
+      "kind": "port",
+      "judgment_id": "hojozu",
+      "name": "放生津",
+      "province": "越中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W179-TOYAMA1"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "富山市（中世富山城の時代）で神保氏旧本拠・放生津を確認。港権益と軍事支配分離は妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "富山市（中世富山城の時代）で神保氏旧本拠・放生津を確認。港権益と軍事支配分離は妥当。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "imizu",
+      "kind": "district",
+      "judgment_id": "imizu",
+      "name": "射水郡",
+      "province": "越中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W169-S02",
+        "W179-TOYAMA1"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S01・S02で射水郡を確認。郡一括所有不可の留保妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S01・S02で射水郡を確認。郡一括所有不可の留保妥当。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "nei",
+      "kind": "district",
+      "judgment_id": "nei",
+      "name": "婦負郡",
+      "province": "越中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W169-S02",
+        "W179-TOYAMA1"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S01・S02で婦負郡を確認。郡一括所有不可の留保妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S01・S02で婦負郡を確認。郡一括所有不可の留保妥当。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "niikawa",
+      "kind": "district",
+      "judgment_id": "niikawa",
+      "name": "新川郡",
+      "province": "越中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W179-TOYAMA1"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S01で新川郡（神保・椎名係争地）を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S01で新川郡（神保・椎名係争地）を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "tonami",
+      "kind": "district",
+      "judgment_id": "tonami",
+      "name": "砺波郡",
+      "province": "越中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S02"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S02で砺波郡を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S02で砺波郡を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "jinzu",
+      "kind": "route",
+      "judgment_id": "jinzu",
+      "name": "神通川",
+      "province": "越中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W169-S10",
+        "W179-TOYAMA1"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S01で神保・椎名境界としての神通川を確認。現行engine辺未設定の注記妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S01で神保・椎名境界としての神通川を確認。現行engine辺未設定の注記妥当。"
+      },
+      "not_in_world_reason": "越中・越後の境界エッジ接続（裁定4・#136）の対象のため未配置。",
+      "adjudication": "A-4"
+    },
+    {
+      "id": "zuisenji-inami",
+      "kind": "temple",
+      "judgment_id": "zuisenji-inami",
+      "name": "井波瑞泉寺",
+      "province": "越中",
+      "controller_candidate": null,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S21",
+        "W169-P03"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S21検索抜粋・P03未照合のため保留（寺院と門徒圏の分離方針は妥当）。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "S21検索抜粋・P03未照合のため保留（寺院と門徒圏の分離方針は妥当）。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "shokoji-etchu",
+      "kind": "temple",
+      "judgment_id": "shokoji-etchu",
+      "name": "勝興寺（戦国期）",
+      "province": "越中",
+      "controller_candidate": null,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S21",
+        "W169-P03"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S21検索抜粋・P03未照合のため保留（後年の伏木移転を初期配置と混同しない方針は妥当）。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "S21検索抜粋・P03未照合のため保留（後年の伏木移転を初期配置と混同しない方針は妥当）。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "nanao",
+      "kind": "castle",
+      "judgment_id": "nanao",
+      "name": "七尾城",
+      "province": "能登",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S11",
+        "W169-S13",
+        "W169-S23",
+        "W179-NANAO",
+        "W169-COORD-NANAO"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "七尾市広報・S11で能登守護畠山氏の拠点七尾城を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "七尾市広報・S11で能登守護畠山氏の拠点七尾城を確認。"
+      },
+      "world_region_id": "noto_nanao",
+      "coordinates": [
+        37.0225,
+        136.976111
+      ],
+      "coordinates_source": "W169-COORD-NANAO"
+    },
+    {
+      "id": "nanao-port",
+      "kind": "port",
+      "judgment_id": "nanao-port",
+      "name": "七尾湾・港",
+      "province": "能登",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S13",
+        "W169-S23"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S13・S23抜粋等で七尾湾・港の重要性を確認。港権益と軍事支配の分離は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "S13・S23抜粋等で七尾湾・港の重要性を確認。港権益と軍事支配の分離は妥当。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "kashima-noto",
+      "kind": "district",
+      "judgment_id": "kashima-noto",
+      "name": "鹿島郡",
+      "province": "能登",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S08",
+        "W169-S13"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S08・S13で鹿島郡（七尾所在）を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S08・S13で鹿島郡（七尾所在）を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "hakui",
+      "kind": "district",
+      "judgment_id": "hakui",
+      "name": "羽咋郡",
+      "province": "能登",
+      "controller_candidate": null,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-P02"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "P02がcited_onlyであり越中・加賀接続の当月支配未照合のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "unverified",
+        "confidence": "uncertain",
+        "summary": "P02がcited_onlyであり越中・加賀接続の当月支配未照合のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "fugeshi",
+      "kind": "district",
+      "judgment_id": "fugeshi",
+      "name": "鳳至郡",
+      "province": "能登",
+      "controller_candidate": null,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "W169-S08",
+        "W169-P02"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S08目録・P02未照合で当月確認不足のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "official_summary",
+        "confidence": "uncertain",
+        "summary": "S08目録・P02未照合で当月確認不足のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "suzu",
+      "kind": "district",
+      "judgment_id": "suzu",
+      "name": "珠洲郡",
+      "province": "能登",
+      "controller_candidate": null,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-P02"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "P02がcited_onlyであり海路候補の一次確認未達のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "unverified",
+        "confidence": "uncertain",
+        "summary": "P02がcited_onlyであり海路候補の一次確認未達のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "isekiyama",
+      "kind": "temple",
+      "judgment_id": "isekiyama",
+      "name": "石動山",
+      "province": "能登",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S08",
+        "W169-S23"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S08目録で石動山関係文書を確認。寺社権威と後年戦役（1582）の分離は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "S08目録で石動山関係文書を確認。寺社権威と後年戦役（1582）の分離は妥当。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "agan-honseiji",
+      "kind": "temple",
+      "judgment_id": "agan-honseiji",
+      "name": "阿岸本誓寺",
+      "province": "能登",
+      "controller_candidate": null,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14",
+        "W169-P02"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S14抜粋・P02未照合、当月住持未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "S14抜粋・P02未照合、当月住持未確認のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "oyama-gobo",
+      "kind": "temple",
+      "judgment_id": "oyama-gobo",
+      "name": "尾山御坊（金沢御堂）",
+      "province": "加賀",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S06",
+        "W169-S07"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S06・S07で1546年成立の尾山御坊（金沢御堂）を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S06・S07で1546年成立の尾山御坊（金沢御堂）を確認。"
+      },
+      "not_in_world_reason": "加賀一向一揆の制度の中心として design_inputs にのみ配置（裁定3・#102）。",
+      "adjudication": "A-3"
+    },
+    {
+      "id": "kahoku-kaga",
+      "kind": "district",
+      "judgment_id": "kahoku-kaga",
+      "name": "河北郡",
+      "province": "加賀",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S06",
+        "W169-S10"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S06・S10で河北郡および郡組重層を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S06・S10で河北郡および郡組重層を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "ishikawa-kaga",
+      "kind": "district",
+      "judgment_id": "ishikawa-kaga",
+      "name": "石川郡",
+      "province": "加賀",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S06",
+        "W169-S08",
+        "W169-S10"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S06・S08・S10で石川郡・荘園郡組重層を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S06・S08・S10で石川郡・荘園郡組重層を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "nomi",
+      "kind": "district",
+      "judgment_id": "nomi",
+      "name": "能美郡",
+      "province": "加賀",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S10",
+        "W169-S15"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S10（OCR本文）・S15で能美郡を確認。地理粒度審査が必要とする留保は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "S10（OCR本文）・S15で能美郡を確認。地理粒度審査が必要とする留保は妥当。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "enuma",
+      "kind": "district",
+      "judgment_id": "enuma",
+      "name": "江沼郡",
+      "province": "加賀",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S15"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S15検索抜粋で江沼郡を確認。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "S15検索抜粋で江沼郡を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "wakamatsu-honsenji",
+      "kind": "temple",
+      "judgment_id": "wakamatsu-honsenji",
+      "name": "若松本泉寺",
+      "province": "加賀",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S15"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S15（NDLレファレンス）で賀州三か寺・若松本泉寺を確認（1531以前との区別妥当）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "S15（NDLレファレンス）で賀州三か寺・若松本泉寺を確認（1531以前との区別妥当）。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "hasadani-shokoji",
+      "kind": "temple",
+      "judgment_id": "hasadani-shokoji",
+      "name": "波佐谷松岡寺",
+      "province": "加賀",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S15"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S15で波佐谷松岡寺を確認（越中勝興寺と別ID扱い妥当）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "S15で波佐谷松岡寺を確認（越中勝興寺と別ID扱い妥当）。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "yamada-kokyoji",
+      "kind": "temple",
+      "judgment_id": "yamada-kokyoji",
+      "name": "山田光教寺",
+      "province": "加賀",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S15"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S15で山田光教寺を確認。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "S15で山田光教寺を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "choshoji-kaga",
+      "kind": "temple",
+      "judgment_id": "choshoji-kaga",
+      "name": "超勝寺（加賀移住系）",
+      "province": "加賀",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S15",
+        "W169-S16"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S15・S16で越前系超勝寺の加賀亡命を確認（所在地・当月住持要確認）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "S15・S16で越前系超勝寺の加賀亡命を確認（所在地・当月住持要確認）。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "hongakuji-kaga",
+      "kind": "temple",
+      "judgment_id": "hongakuji-kaga",
+      "name": "本覚寺（加賀移住系）",
+      "province": "加賀",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S15",
+        "W169-S16"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S15・S16で越前系本覚寺の加賀亡命を確認。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "S15・S16で越前系本覚寺の加賀亡命を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "hakusan-hongu",
+      "kind": "temple",
+      "judgment_id": "hakusan-hongu",
+      "name": "白山本宮",
+      "province": "加賀",
+      "controller_candidate": null,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-P03"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "P03がcited_onlyであり1560年時点の門徒組織との関係未照合のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "unverified",
+        "confidence": "uncertain",
+        "summary": "P03がcited_onlyであり1560年時点の門徒組織との関係未照合のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "sakurado",
+      "kind": "castle",
+      "judgment_id": "sakurado",
+      "name": "桜洞城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S12",
+        "W169-S04"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S12（下呂市桜洞城跡発掘調査報告書）で三木氏基盤の桜洞城を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S12（下呂市桜洞城跡発掘調査報告書）で三木氏基盤の桜洞城を確認。"
+      },
+      "not_in_world_reason": "地点は採用だが三木氏と桜洞を結ぶ採用判定（base/base_candidate）が無く、1560年本拠も確定できないため見送り（設計 §1-1・§2-3）。",
+      "reading_note": "下呂市『桜洞城跡発掘調査報告書』抄録の読みは「さくらぼらじょうあと」。下書きの ID sakurado は誤読のため台帳 ID は sakurado を保ち、将来配置する場合は hida_sakurabora とする。",
+      "alternatives": [
+        "下呂市報告書（W169-S12）第2章: 良頼の代まで桜洞城が本拠。",
+        "下呂市報告書（W169-S12）第5章の結び: 良頼の本拠が桜洞城だったか示す史料は無い。1554年から約25年は別の場所だった可能性がある。",
+        "飛騨市（W169-S03）: 1530年代の戦いの後、三木氏は古川城を本拠として押さえていたと考えられる。"
+      ]
+    },
+    {
+      "id": "furukawa-hida",
+      "kind": "district",
+      "judgment_id": "furukawa-hida",
+      "name": "古川盆地",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S03",
+        "W169-S04"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S03・S04で古川盆地を確認。名跡継承と支配範囲の分離は妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "S03・S04で古川盆地を確認。名跡継承と支配範囲の分離は妥当。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "kojima-hida-castle",
+      "kind": "castle",
+      "judgment_id": "kojima-hida-castle",
+      "name": "小島城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S03",
+        "W169-S04"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "飛騨市（S03）で姉小路小島家の小島城を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "飛騨市（S03）で姉小路小島家の小島城を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "mukaikojima",
+      "kind": "castle",
+      "judgment_id": "mukaikojima",
+      "name": "向小島城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S03",
+        "W169-S04"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "飛騨市（S03）で向小島城を確認（当月所有不明の留保妥当）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "飛騨市（S03）で向小島城を確認（当月所有不明の留保妥当）。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "koga-hida",
+      "kind": "castle",
+      "judgment_id": "koga-hida",
+      "name": "古川城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S03",
+        "W169-S04"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "飛騨市（S03）で古川城を確認（古川家名跡と城の同一視回避妥当）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "飛騨市（S03）で古川城を確認（古川家名跡と城の同一視回避妥当）。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "takahara",
+      "kind": "district",
+      "judgment_id": "takahara",
+      "name": "高原郷",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05",
+        "W179-GIFU"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05）・岐阜県観光公式で高原郷を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05）・岐阜県観光公式で高原郷を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "takahara-suwa",
+      "kind": "castle",
+      "judgment_id": "takahara-suwa",
+      "name": "高原諏訪城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05",
+        "W179-HIDATAKAYAMA"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05）・飛騨高山デジタルアーカイブで江馬氏本城・高原諏訪城を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05）・飛騨高山デジタルアーカイブで江馬氏本城・高原諏訪城を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "ema-shimoyakata",
+      "kind": "residence",
+      "judgment_id": "ema-shimoyakata",
+      "name": "江馬氏下館",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05",
+        "W179-HIDATAKAYAMA"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05）・飛騨高山デジタルアーカイブで江馬氏下館を確認（居館と山城の区別妥当）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05）・飛騨高山デジタルアーカイブで江馬氏下館を確認（居館と山城の区別妥当）。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "tsuchi",
+      "kind": "castle",
+      "judgment_id": "tsuchi",
+      "name": "土城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05『江馬氏城館跡』）で土城跡を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05『江馬氏城館跡』）で土城跡を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "terabayashi",
+      "kind": "castle",
+      "judgment_id": "terabayashi",
+      "name": "寺林城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05）で寺林城跡を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05）で寺林城跡を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "masamoto",
+      "kind": "castle",
+      "judgment_id": "masamoto",
+      "name": "政元城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05）で政元城跡を確認。なおW-160/W-164の「masamoto」は人名・別文脈であり地理ID衝突なし。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05）で政元城跡を確認。なおW-160/W-164の「masamoto」は人名・別文脈であり地理ID衝突なし。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "gama",
+      "kind": "castle",
+      "judgment_id": "gama",
+      "name": "洞城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05）で洞城跡を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05）で洞城跡を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "ishigami",
+      "kind": "castle",
+      "judgment_id": "ishigami",
+      "name": "石神城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05）で石神城跡を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05）で石神城跡を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "shirakawa-hida",
+      "kind": "district",
+      "judgment_id": "shirakawa-hida",
+      "name": "白川郷",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S04",
+        "W169-S19"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "高山市（S04）・白川村（S19）で白川郷を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "高山市（S04）・白川村（S19）で白川郷を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "kaerikumo",
+      "kind": "castle",
+      "judgment_id": "kaerikumo",
+      "name": "帰雲城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S19"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "白川村（S19）で帰雲城を確認（1560年城主未確定の留保妥当）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "白川村（S19）で帰雲城を確認（1560年城主未確定の留保妥当）。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "makido",
+      "kind": "castle",
+      "judgment_id": "makido",
+      "name": "牧戸城",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S19"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "S19検索抜粋のみで1560年当月の牧戸城使用状況が未確認のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "official_summary",
+        "confidence": "uncertain",
+        "summary": "S19検索抜粋のみで1560年当月の牧戸城使用状況が未確認のため保留。"
+      },
+      "not_in_world_reason": "最終判定が保留のため未配置。"
+    },
+    {
+      "id": "hirosegou",
+      "kind": "district",
+      "judgment_id": "hirosegou",
+      "name": "広瀬郷",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S04"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "高山市（S04）で在地広瀬氏・広瀬郷を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "高山市（S04）で在地広瀬氏・広瀬郷を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "nabeyama",
+      "kind": "district",
+      "judgment_id": "nabeyama",
+      "name": "鍋山方面",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S04"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "高山市（S04）で鍋山氏系を確認（当月家督不明）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "高山市（S04）で鍋山氏系を確認（当月家督不明）。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "etchu-east-road",
+      "kind": "route",
+      "judgment_id": "etchu-east-road",
+      "name": "越中東街道",
+      "province": "飛騨・越中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05）で越中東街道の交通連絡を確認（engine隣接未裁定妥当）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05）で越中東街道の交通連絡を確認（engine隣接未裁定妥当）。"
+      },
+      "not_in_world_reason": "越中・越後の境界エッジ接続（裁定4・#136）の対象のため未配置。",
+      "adjudication": "A-4"
+    },
+    {
+      "id": "odawa-pass",
+      "kind": "route",
+      "judgment_id": "odawa-pass",
+      "name": "大多和峠・有峰方面",
+      "province": "飛騨・越中",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05）で大多和峠・有峰方面の連絡を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05）で大多和峠・有峰方面の連絡を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "kamihara-pass",
+      "kind": "route",
+      "judgment_id": "kamihara-pass",
+      "name": "神原峠",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05）で神原峠を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05）で神原峠を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "sugo-pass",
+      "kind": "route",
+      "judgment_id": "sugo-pass",
+      "name": "数河峠",
+      "province": "飛騨",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "文化庁（S05）で数河峠を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "文化庁（S05）で数河峠を確認。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    },
+    {
+      "id": "ishiyama",
+      "kind": "external",
+      "judgment_id": "ishiyama",
+      "name": "石山本願寺",
+      "province": "摂津",
+      "controller_candidate": null,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S26",
+        "W169-S17",
+        "W179-NISHIHONGANJI"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "W-159とID一致（石山本願寺）。加賀の直接領有と分離した外部権威拠点として妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "W-159とID一致（石山本願寺）。加賀の直接領有と分離した外部権威拠点として妥当。"
+      },
+      "not_in_world_reason": "局地支配を裏付ける勢力側・拠点帰属の採用判定が無いため台帳記録のみ。"
+    }
+  ],
+  "observations": [
+    {
+      "id": "W169-T01",
+      "kind": "observation",
+      "judgment_id": "W169-T01",
+      "date_label": "1531",
+      "area": "加賀",
+      "label": "大小一揆",
+      "entities": [
+        "kaga-ikki",
+        "honganji"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S15",
+        "W169-S16"
+      ],
+      "note": "[1531 加賀: 大小一揆] 1531年大小一揆（NDLレファレンスS15・福井県史S16抜粋）。前史として旧指導者を初期配置しない扱い妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[1531 加賀: 大小一揆] 1531年大小一揆（NDLレファレンスS15・福井県史S16抜粋）。前史として旧指導者を初期配置しない扱い妥当。"
+      }
+    },
+    {
+      "id": "W169-T02",
+      "kind": "observation",
+      "judgment_id": "W169-T02",
+      "date_label": "1543頃",
+      "area": "越中",
+      "label": "神保の新川進出・富山城築城説",
+      "entities": [
+        "jinbo-nagamoto",
+        "shiina-yasutane",
+        "toyama"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W179-TOYAMAMUSEUM"
+      ],
+      "note": "[1543頃 越中: 神保の新川進出・富山城築城説] 富山市（S01・戦国時代編1・郷土博物館）で天文12年（1543）頃の神保長職による富山城築城有力説を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1543頃 越中: 神保の新川進出・富山城築城説] 富山市（S01・戦国時代編1・郷土博物館）で天文12年（1543）頃の神保長職による富山城築城有力説を確認。"
+      }
+    },
+    {
+      "id": "W169-T03",
+      "kind": "observation",
+      "judgment_id": "W169-T03",
+      "date_label": "1546",
+      "area": "加賀",
+      "label": "尾山御坊成立",
+      "entities": [
+        "oyama-gobo",
+        "honganji"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S06",
+        "W169-S07"
+      ],
+      "note": "[1546 加賀: 尾山御坊成立] S06・S07で1546年の尾山御坊成立を確認。初期前提として妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1546 加賀: 尾山御坊成立] S06・S07で1546年の尾山御坊成立を確認。初期前提として妥当。"
+      }
+    },
+    {
+      "id": "W169-T04",
+      "kind": "observation",
+      "judgment_id": "W169-T04",
+      "date_label": "1550",
+      "area": "能登",
+      "label": "七頭の乱",
+      "entities": [
+        "hatakeyama-noto",
+        "yusa-tsugumitsu"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S11",
+        "W169-S13"
+      ],
+      "note": "[1550 能登: 七頭の乱] S11（七尾城跡報告書）で1550年七頭の乱を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1550 能登: 七頭の乱] S11（七尾城跡報告書）で1550年七頭の乱を確認。"
+      }
+    },
+    {
+      "id": "W169-T05",
+      "kind": "observation",
+      "judgment_id": "W169-T05",
+      "date_label": "1554-08",
+      "area": "摂津",
+      "label": "顕如継職",
+      "entities": [
+        "kennyo",
+        "honganji"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S18",
+        "W179-KOSHA"
+      ],
+      "note": "[1554-08 摂津: 顕如継職] 西本願寺講社公式等で1554年（天文23）の顕如継職を確認（旧暦8月の日付は本文照合待ち）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[1554-08 摂津: 顕如継職] 西本願寺講社公式等で1554年（天文23）の顕如継職を確認（旧暦8月の日付は本文照合待ち）。"
+      }
+    },
+    {
+      "id": "W169-T06",
+      "kind": "observation",
+      "judgment_id": "W169-T06",
+      "date_label": "1556-01",
+      "area": "加賀",
+      "label": "金沢御領の位置づけ",
+      "entities": [
+        "honganji",
+        "oyama-gobo"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S10"
+      ],
+      "note": "[1556-01 加賀: 金沢御領の位置づけ] S10抽出OCR本文の主張のみで原典確認待ちのため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "scholarly_paper",
+        "confidence": "uncertain",
+        "summary": "[1556-01 加賀: 金沢御領の位置づけ] S10抽出OCR本文の主張のみで原典確認待ちのため保留。"
+      }
+    },
+    {
+      "id": "W169-T07",
+      "kind": "observation",
+      "judgment_id": "W169-T07",
+      "date_label": "1557〜1560頃",
+      "area": "能登",
+      "label": "温井・三宅一派の侵攻と撃退",
+      "entities": [
+        "nukui",
+        "miyake-noto",
+        "kaga-ikki",
+        "nanao"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14"
+      ],
+      "note": "[1557〜1560頃 能登: 温井・三宅一派の侵攻と撃退] S14検索抜粋のみで1560年5月時点の戦役残存が不明のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "[1557〜1560頃 能登: 温井・三宅一派の侵攻と撃退] S14検索抜粋のみで1560年5月時点の戦役残存が不明のため保留。"
+      }
+    },
+    {
+      "id": "W169-T08",
+      "kind": "observation",
+      "judgment_id": "W169-T08",
+      "date_label": "1558",
+      "area": "飛騨",
+      "label": "三木と広瀬氏の連携",
+      "entities": [
+        "miki",
+        "hirose"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S04"
+      ],
+      "note": "[1558 飛騨: 三木と広瀬氏の連携] 高山市（S04）で1558年頃の三木・広瀬氏の動向を確認（当事者名細部は要照合）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[1558 飛騨: 三木と広瀬氏の連携] 高山市（S04）で1558年頃の三木・広瀬氏の動向を確認（当事者名細部は要照合）。"
+      }
+    },
+    {
+      "id": "W169-T09",
+      "kind": "observation",
+      "judgment_id": "W169-T09",
+      "date_label": "1559-12",
+      "area": "摂津",
+      "label": "顕如門跡",
+      "entities": [
+        "kennyo",
+        "court"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S17",
+        "W179-KOSHA"
+      ],
+      "note": "[1559-12 摂津: 顕如門跡] 西本願寺講社公式・S17で1559年（永禄2）12月の顕如門跡叙任を確認。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[1559-12 摂津: 顕如門跡] 西本願寺講社公式・S17で1559年（永禄2）12月の顕如門跡叙任を確認。"
+      }
+    },
+    {
+      "id": "W169-T10",
+      "kind": "observation",
+      "judgment_id": "W169-T10",
+      "date_label": "1560-02",
+      "area": "飛騨",
+      "label": "良頼の叙任・古川名跡",
+      "entities": [
+        "miki-yoshiyori",
+        "court"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S03",
+        "W169-S22"
+      ],
+      "note": "[1560-02 飛騨: 良頼の叙任・古川名跡] S03・S22で1560年2月の良頼飛騨守叙任・古川名跡継承を確認。5月開始前事象で領域支配と分離する設計は妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1560-02 飛騨: 良頼の叙任・古川名跡] S03・S22で1560年2月の良頼飛騨守叙任・古川名跡継承を確認。5月開始前事象で領域支配と分離する設計は妥当。"
+      },
+      "alternatives": [
+        "飛騨市（W169-S03）は1560年2月・従四位下飛騨守、下呂市報告書（W169-S12）年表は永禄元年1月・従五位下。"
+      ]
+    },
+    {
+      "id": "W169-T11",
+      "kind": "observation",
+      "judgment_id": "W169-T11",
+      "date_label": "1560-03候補",
+      "area": "越中",
+      "label": "景虎の越中出馬・富山退去",
+      "entities": [
+        "uesugi-kenshin",
+        "jinbo-nagamoto",
+        "shiina-yasutane",
+        "toyama",
+        "masuyama"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W169-S02",
+        "W169-S24",
+        "W179-TOYAMA1"
+      ],
+      "note": "[1560-03候補 越中: 景虎の越中出馬・富山退去] S01・S02で1560年春の景虎越中出馬・富山退去を確認。W-161（E-T06:1560-03）と照合し月確定を候補留保する慎重姿勢は妥当。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1560-03候補 越中: 景虎の越中出馬・富山退去] S01・S02で1560年春の景虎越中出馬・富山退去を確認。W-161（E-T06:1560-03）と照合し月確定を候補留保する慎重姿勢は妥当。"
+      },
+      "canonical": false,
+      "canonical_ref": "uesugi.json#E-T06",
+      "see_also": [
+        "uesugi.json#E-T06"
+      ],
+      "review_note": "1560年春の越中出兵は uesugi.json#E-T06 を正本とし、W-169 の出典・判定をここに保持して参照で結ぶ（#78・設計 §4）。"
+    },
+    {
+      "id": "W169-T12",
+      "kind": "observation",
+      "judgment_id": "W169-T12",
+      "date_label": "1561",
+      "area": "能登",
+      "label": "義綱が長続連邸訪問",
+      "entities": [
+        "hatakeyama-yoshitsuna",
+        "cho-tsugutsura"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S11",
+        "W179-NANAO"
+      ],
+      "note": "[1561 能登: 義綱が長続連邸訪問] S11・七尾市広報で永禄4年（1561）の義綱による長続連邸訪問を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1561 能登: 義綱が長続連邸訪問] S11・七尾市広報で永禄4年（1561）の義綱による長続連邸訪問を確認。"
+      }
+    },
+    {
+      "id": "W169-T13",
+      "kind": "observation",
+      "judgment_id": "W169-T13",
+      "date_label": "1564候補",
+      "area": "飛騨",
+      "label": "江馬の武田帰属",
+      "entities": [
+        "ema-terumori",
+        "takeda"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "note": "[1564候補 飛騨: 江馬の武田帰属] 文化庁（S05）に「永禄7年（1563）」と年号・西暦不一致記載があることを直接確認。永禄7年なら1564年であり、1564候補として原典照合必須とする設計は妥当。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[1564候補 飛騨: 江馬の武田帰属] 文化庁（S05）に「永禄7年（1563）」と年号・西暦不一致記載があることを直接確認。永禄7年なら1564年であり、1564候補として原典照合必須とする設計は妥当。"
+      },
+      "adjudication": "A-1",
+      "alternatives": [
+        "文化庁DB（W169-S05）本文は「永禄7年（1563）」と記載。和暦なら1564年（裁定1）。"
+      ]
+    },
+    {
+      "id": "W169-T14",
+      "kind": "observation",
+      "judgment_id": "W169-T14",
+      "date_label": "1566",
+      "area": "能登",
+      "label": "義綱追放・義慶擁立候補",
+      "entities": [
+        "hatakeyama-yoshitsuna",
+        "hatakeyama-yoshinori",
+        "yusa-tsugumitsu",
+        "cho-tsugutsura"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W169-S14",
+        "W169-S23",
+        "W169-P02"
+      ],
+      "note": "[1566 能登: 義綱追放・義慶擁立候補] 1566年義綱追放はS14抜粋・S23抜粋のみで年月原典未照合のため保留。",
+      "final_check": {
+        "verdict": "保留",
+        "evidence_type": "secondary_web",
+        "confidence": "uncertain",
+        "summary": "[1566 能登: 義綱追放・義慶擁立候補] 1566年義綱追放はS14抜粋・S23抜粋のみで年月原典未照合のため保留。"
+      }
+    },
+    {
+      "id": "W169-T15",
+      "kind": "observation",
+      "judgment_id": "W169-T15",
+      "date_label": "1567-03以前",
+      "area": "加賀",
+      "label": "杉浦玄任の下向",
+      "entities": [
+        "sugiura-gennin",
+        "honganji"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S10"
+      ],
+      "note": "[1567-03以前 加賀: 杉浦玄任の下向] S10で1567年3月以前の杉浦玄任下向を確認（1560配置不能）。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "summary": "[1567-03以前 加賀: 杉浦玄任の下向] S10で1567年3月以前の杉浦玄任下向を確認（1560配置不能）。"
+      }
+    },
+    {
+      "id": "W169-T16",
+      "kind": "observation",
+      "judgment_id": "W169-T16",
+      "date_label": "1570以降",
+      "area": "摂津",
+      "label": "石山合戦",
+      "entities": [
+        "honganji",
+        "oda",
+        "ishiyama"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S07",
+        "W169-S10",
+        "W179-KOSHA"
+      ],
+      "note": "[1570以降 摂津: 石山合戦] 1570年以降の石山合戦を確認（初期戦争にしない扱い妥当）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1570以降 摂津: 石山合戦] 1570年以降の石山合戦を確認（初期戦争にしない扱い妥当）。"
+      }
+    },
+    {
+      "id": "W169-T17",
+      "kind": "observation",
+      "judgment_id": "W169-T17",
+      "date_label": "1572",
+      "area": "越中",
+      "label": "杉浦派遣・加越一揆の戦い",
+      "entities": [
+        "sugiura-gennin",
+        "kaga-ikki",
+        "etchu-ikki",
+        "uesugi"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S10"
+      ],
+      "note": "[1572 越中: 杉浦派遣・加越一揆の戦い] S10で1572年の杉浦派遣・加越一揆の戦いを確認。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "summary": "[1572 越中: 杉浦派遣・加越一揆の戦い] S10で1572年の杉浦派遣・加越一揆の戦いを確認。"
+      }
+    },
+    {
+      "id": "W169-T18",
+      "kind": "observation",
+      "judgment_id": "W169-T18",
+      "date_label": "1573-11",
+      "area": "加賀",
+      "label": "七里の上使再派遣",
+      "entities": [
+        "shichiri-raishu",
+        "honganji"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S10"
+      ],
+      "note": "[1573-11 加賀: 七里の上使再派遣] S10で1573年11月の七里頼周再派遣を確認。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "summary": "[1573-11 加賀: 七里の上使再派遣] S10で1573年11月の七里頼周再派遣を確認。"
+      }
+    },
+    {
+      "id": "W169-T19",
+      "kind": "observation",
+      "judgment_id": "W169-T19",
+      "date_label": "1574",
+      "area": "越前",
+      "label": "本願寺政権郡司配置",
+      "entities": [
+        "sugiura-gennin",
+        "shichiri-raishu",
+        "shimotsuma-raisho",
+        "honganji"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S09",
+        "W169-S10"
+      ],
+      "note": "[1574 越前: 本願寺政権郡司配置] 福井県史（S09）で1574年越前本願寺政権の郡司配置を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1574 越前: 本願寺政権郡司配置] 福井県史（S09）で1574年越前本願寺政権の郡司配置を確認。"
+      }
+    },
+    {
+      "id": "W169-T20",
+      "kind": "observation",
+      "judgment_id": "W169-T20",
+      "date_label": "1576",
+      "area": "越中",
+      "label": "増山城落城",
+      "entities": [
+        "masuyama",
+        "uesugi"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S02"
+      ],
+      "note": "[1576 越中: 増山城落城] 砺波市（S02）で1576年増山城落城を確認（後年観測）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1576 越中: 増山城落城] 砺波市（S02）で1576年増山城落城を確認（後年観測）。"
+      }
+    },
+    {
+      "id": "W169-T21",
+      "kind": "observation",
+      "judgment_id": "W169-T21",
+      "date_label": "1576",
+      "area": "飛騨",
+      "label": "江馬の上杉帰属",
+      "entities": [
+        "ema-terumori",
+        "uesugi"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S05"
+      ],
+      "note": "[1576 飛騨: 江馬の上杉帰属] 文化庁（S05）で天正4年（1576）の江馬輝盛の上杉謙信帰属を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1576 飛騨: 江馬の上杉帰属] 文化庁（S05）で天正4年（1576）の江馬輝盛の上杉謙信帰属を確認。"
+      }
+    },
+    {
+      "id": "W169-T22",
+      "kind": "observation",
+      "judgment_id": "W169-T22",
+      "date_label": "1577",
+      "area": "能登",
+      "label": "七尾城落城",
+      "entities": [
+        "nanao",
+        "uesugi",
+        "hatakeyama-noto"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "source_ids": [
+        "W169-S14",
+        "W169-S23"
+      ],
+      "note": "[1577 能登: 七尾城落城] 七尾城落城（1577）は公的確認可だがS14・S23は抜粋のみのため注記つき採用。",
+      "final_check": {
+        "verdict": "注記つき採用",
+        "evidence_type": "official_summary",
+        "confidence": "probable",
+        "summary": "[1577 能登: 七尾城落城] 七尾城落城（1577）は公的確認可だがS14・S23は抜粋のみのため注記つき採用。"
+      }
+    },
+    {
+      "id": "W169-T23",
+      "kind": "observation",
+      "judgment_id": "W169-T23",
+      "date_label": "1578",
+      "area": "越中",
+      "label": "長住の織田支援による富山入城",
+      "entities": [
+        "jinbo-nagazumi",
+        "oda",
+        "toyama"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S01",
+        "W179-TOYAMA1"
+      ],
+      "note": "[1578 越中: 長住の織田支援による富山入城] 富山市（S01）で1578〜1579年頃の神保長住による織田支援下での富山入城を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1578 越中: 長住の織田支援による富山入城] 富山市（S01）で1578〜1579年頃の神保長住による織田支援下での富山入城を確認。"
+      }
+    },
+    {
+      "id": "W169-T24",
+      "kind": "observation",
+      "judgment_id": "W169-T24",
+      "date_label": "1580",
+      "area": "加賀",
+      "label": "尾山御坊陥落",
+      "entities": [
+        "oyama-gobo",
+        "oda",
+        "honganji"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S06",
+        "W169-S07"
+      ],
+      "note": "[1580 加賀: 尾山御坊陥落] S06・S07で1580年の尾山御坊陥落を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1580 加賀: 尾山御坊陥落] S06・S07で1580年の尾山御坊陥落を確認。"
+      }
+    },
+    {
+      "id": "W169-T25",
+      "kind": "observation",
+      "judgment_id": "W169-T25",
+      "date_label": "1582",
+      "area": "飛騨",
+      "label": "八日町合戦",
+      "entities": [
+        "miki-yoritsuna",
+        "ema-terumori"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "source_ids": [
+        "W169-S03",
+        "W169-S05",
+        "W179-GIFU"
+      ],
+      "note": "[1582 飛騨: 八日町合戦] S03・S05・岐阜県観光公式で天正10年（1582）の八日町合戦を確認。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1582 飛騨: 八日町合戦] S03・S05・岐阜県観光公式で天正10年（1582）の八日町合戦を確認。"
+      }
+    },
+    {
+      "id": "W169-T26",
+      "kind": "observation",
+      "judgment_id": "W169-T26",
+      "date_label": "1585",
+      "area": "飛騨",
+      "label": "帰雲城災害",
+      "entities": [
+        "kaerikumo",
+        "uchigashima-ujiyoshi"
+      ],
+      "tier": "observation",
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "in_world": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "source_ids": [
+        "W169-S19"
+      ],
+      "note": "[1585 飛騨: 帰雲城災害] 白川村（S19）等で1585年（天正13）の帰雲城災害を確認（自然災害として扱い人物死を強制しない方針は妥当）。",
+      "final_check": {
+        "verdict": "採用",
+        "evidence_type": "official_summary",
+        "confidence": "confirmed",
+        "summary": "[1585 飛騨: 帰雲城災害] 白川村（S19）等で1585年（天正13）の帰雲城災害を確認（自然災害として扱い人物死を強制しない方針は妥当）。"
+      }
+    }
+  ],
+  "design_inputs": {
+    "engine_input": false,
+    "issue": 102,
+    "note": "加賀一向一揆の設計入力（Issue #95 の方針に従い通常勢力にはせず、正統性・宗教層を設計する Issue #102 が読むための参照表）。層の仕組み・数値・発火条件は裁定3（#102）の範囲であり、ここでは決めない。",
+    "kaga_ikko": {
+      "external_authority": {
+        "description": "外部の権威: 顕如、宗主の継職、門跡（生没年1543–1592は裁定2待ちのため台帳のみ）",
+        "judgment_ids": [
+          "kennyo",
+          "W169-R20",
+          "W169-R21",
+          "W169-T05",
+          "W169-T09"
+        ]
+      },
+      "institutional_center": {
+        "description": "制度の中心: 尾山御坊（金沢御堂、1546年成立）",
+        "judgment_ids": [
+          "oyama-gobo",
+          "W169-R22",
+          "W169-T03"
+        ]
+      },
+      "political_direction": {
+        "description": "政治的な指示: 本願寺から一揆へ",
+        "judgment_ids": [
+          "W169-R23"
+        ]
+      },
+      "regional_organization": {
+        "description": "地域の組織: 郡中・組中・寄合",
+        "judgment_ids": [
+          "W169-R24",
+          "W169-R25"
+        ]
+      },
+      "later_delegates": {
+        "description": "後年の上使: 杉浦・七里・下間（1560年時点の職は不明、初期配置しない）",
+        "judgment_ids": [
+          "W169-R26",
+          "W169-R27",
+          "W169-R28",
+          "W169-T15",
+          "W169-T17",
+          "W169-T18",
+          "W169-T19"
+        ]
+      }
+    }
+  }
+}

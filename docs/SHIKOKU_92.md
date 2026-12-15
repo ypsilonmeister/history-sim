@@ -2,7 +2,7 @@
 
 - 実施日: 2026-12-15
 - 基点: `origin/main` = `c67ad04`（ルール版 `e4-0.20`）。エンジン（`ui/src/engine/incident/`）・`RULE_VERSION`・golden・`data/integration/`・`data/national/trace_targets.json`・四国5国（`tosa`・`iyo`・`awa`・`sanuki`・`awaji`）の無支配/資源/隣接は変更なし
-- 設計根拠: `DESIGN_11.md` §11-6・§11-12・§11-14・§11-18・§11-19・§11-22・§11-36・§11-43、Issue #78・#88、Issue #92 [最終チェック判定コメント](https://github.com/ypsilonmeister/history-sim/issues/92)
+- 設計根拠: `DESIGN_11.md` §11-6・§11-12・§11-14・§11-18・§11-19・§11-22・§11-36・§11-46、Issue #78・#88、Issue #92 [最終チェック判定コメント](https://github.com/ypsilonmeister/history-sim/issues/92)
 
 ## 1. 入力の検証と W-176 との差分
 
