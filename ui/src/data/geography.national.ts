@@ -101,12 +101,20 @@ export const CHUBU_GEO: GeoSet = {
     wakasa: area([[35.48, 135.62], [35.55, 135.75], [35.62, 135.94], [35.66, 136.12], [35.51, 136.04], [35.40, 135.81], [35.42, 135.62]]),
   },
   anchors: {
-    miyoshi: [112, 581],
-    oda: [226, 520], saito: [222, 446], matsudaira: [346, 604], imagawa: [552, 640],
-    takeda: [606, 424], uesugi: [530, 56], hojo: [672, 520],
-    kitabatake: at(34.72, 136.28), kuki: at(34.62, 136.93),
-    azai: at(35.51, 136.30), rokkaku: at(35.20, 136.18),
-    asakura: at(36.05, 136.30), 'wakasa-takeda': at(35.54, 135.84),
+    miyoshi: { at: [112, 581], region: 'settsu_akutagawa' },
+    oda: { at: [226, 520], region: 'owari' },
+    saito: { at: [222, 446], region: 'mino' },
+    matsudaira: { at: [346, 604], region: 'mikawa' },
+    imagawa: { at: [552, 640], region: 'suruga' },
+    takeda: { at: [606, 424], region: 'kai' },
+    uesugi: { at: [530, 56], region: 'echigo' },
+    hojo: { at: [672, 520], region: 'sagami' },
+    kitabatake: { at: at(34.72, 136.28), region: 'ise_south' },
+    kuki: { at: at(34.62, 136.93), region: 'shima_tashiro' },
+    azai: { at: at(35.51, 136.30), region: 'omi_north' },
+    rokkaku: { at: at(35.20, 136.18), region: 'omi_south' },
+    asakura: { at: at(36.05, 136.30), region: 'echizen' },
+    'wakasa-takeda': { at: at(35.54, 135.84), region: 'wakasa' },
   },
   edgeNotes: [],
   offmapBox: null,
@@ -149,9 +157,10 @@ const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SIT
   return [site.id, site];
 }));
 
-const overviewAnchors = Object.fromEntries(Object.keys(world.factions).map((id) => {
+const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([id, faction]) => {
   const held = Object.entries(world.regions).find(([, region]) => region.controller === id);
-  return [id, held ? overviewSites[held[0]].marker! : fromChubu(CHUBU_GEO.anchors[id])];
+  const region = held ? held[0] : (faction as { home_region?: string }).home_region!;
+  return [id, { at: held ? overviewSites[held[0]].marker! : fromChubu(CHUBU_GEO.anchors[id].at), region }];
 }));
 
 // 中部の既存面は全国シートへ再投影する。

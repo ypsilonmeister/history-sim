@@ -142,9 +142,17 @@ export const TERRITORIES: Record<string, string> = {
   kaminogo: 'M545 555 L600 560 L690 550 L760 600 L720 665 L600 675 L520 640 Z',
 };
 
+export interface FactionAnchor {
+  at: Point;
+  region: string;
+}
+
 /** 勢力の代表点（関係線・人物チップの起点） */
-export const FACTION_ANCHOR: Record<string, Point> = {
-  oda: [364, 273], saito: [318, 77], imagawa: [915, 400], matsudaira: [610, 500],
+export const FACTION_ANCHOR: Record<string, FactionAnchor> = {
+  oda: { at: [364, 273], region: 'owari' },
+  saito: { at: [318, 77], region: 'mino' },
+  imagawa: { at: [915, 400], region: 'suruga' },
+  matsudaira: { at: [610, 500], region: 'mikawa' },
 };
 
 /** 地図範囲外の地点は北端に置く */
@@ -169,7 +177,7 @@ export interface GeoSet {
   roads: { name: string; d: string }[];
   /** 地域 id → 勢力圏の輪郭 */
   shapes: Record<string, string>;
-  anchors: Record<string, Point>;
+  anchors: Record<string, FactionAnchor>;
   /** 地図外の注記（北端の矢印印）と、枠で示す地図外の領域 */
   edgeNotes: { at: Point; text: string }[];
   offmapBox: { x: number; y: number; w: number; h: number; title: string; path: string;
