@@ -28,7 +28,7 @@ import { buildFixture } from './build-hojo-fixture.ts';
 const UI_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = resolve(UI_ROOT, '..');
 
-export const BASE_REV_DEFAULT = 'd4cb1f3a5b5c2a2a0912db6da808ee80e15cc960';
+export const BASE_REV_DEFAULT = 'f081d03f9e5812b950bfa74cfaa6c20a0371681e';
 
 /**
  * この PR で追加する設定キーとその既定値。

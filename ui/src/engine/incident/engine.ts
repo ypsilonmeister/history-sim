@@ -164,7 +164,7 @@ export class IncidentConfig {
       RESERVE_THREAT_SHARED: 0,
       WAR_GRIEVANCE_EVENT_POINTS: 0,
       WAR_GRIEVANCE_CAP: 12,
-      // 辺の通行可能性と目標価値対コスト（Issue #136、§11-48）。既定はすべて無効。
+      // 辺の通行可能性と目標価値対コスト（Issue #136、§11-50）。既定はすべて無効。
       PROVISIONAL_VACANCY_CLOSED: 0,
       ROUTE_PASSAGE_ENABLED: 0,
       ROUTE_TROOP_CAP: { highway: null, mountain_road: 600, trail: 250, no_route: 0, unknown: null },

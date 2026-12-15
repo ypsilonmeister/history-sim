@@ -1,5 +1,7 @@
 # 全国の仮置きの観測（Issue #127）
 
+> 注記（Issue #136）: 以下の数値は `RULE_VERSION` `e4-0.17` 時点の観測。以後の規則・データの変更（`e4-0.21`、奥羽・丹波などの統合）は反映していない。層C・A・B による変化は `docs/PASSABILITY_136.md`。
+
 生成: `node scripts/run-ts.mjs scripts/observe-stubs127.ts`（振幅 0・10・20・40 × シード 0..19、命名なし）の出力を集計した。**受け入れ線は置かない観測値**（`docs/PERIOD_101.md` の流儀。Issue 本文の「§10-4 の形」は DESIGN.md・DESIGN_11.md に無いので、これに読み替えた）。
 
 **どの世界の値か**: 既存×新規の辺のうち `kai~musashi`・`shinano_south~musashi`・`shinano_south~hida`・`echizen~kaga`（受け入れ線のため）と `settsu_akutagawa~tamba/harima`（局地拠点の形のため）を外した世界。外した辺は `sources/stubs_*.json` の `meta.excluded_edges`。外した辺を戻すと振幅0でも既存18地域が変わる（DESIGN_11.md §11-36）。

@@ -1,9 +1,9 @@
 /**
- * 侵攻評価の価値と費用（§11-48 層B）。
+ * 侵攻評価の価値と費用（§11-50 層B）。
  * すべて整数演算（floorDiv）で、期待純価値の拡張（§5-4）でも使い回せる独立した純関数として置く。
  */
 import { floorDiv, req, safeInt } from './pycompat.ts';
-import { crossingSupplyPercent, routeClosed, routeHoldPercent } from './terrain.ts';
+import { crossingSupplyPercent, marchSupplyNeed, routeClosed, routeHoldPercent } from './terrain.ts';
 import type { ConfigValues, Region, State } from './types.ts';
 
 const noNegZero = (n: number): number => (n === 0 ? 0 : n);
@@ -127,9 +127,7 @@ export function marchSupplyDelta(
   troops: number,
 ): number {
   const pct = crossingSupplyPercent(cfg, regions, originId, targetId);
-  const needAt = (p: number) =>
-    Math.max(1, floorDiv(floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS, 100) * p, 100));
-  return noNegZero(safeInt(needAt(pct) - needAt(100)));
+  return noNegZero(safeInt(marchSupplyNeed(cfg, troops, pct) - marchSupplyNeed(cfg, troops, 100)));
 }
 
 /** 定着までの占領維持費の増分（徴収回数 = max(1, CONSOLIDATION_MONTHS - 1)）。 */

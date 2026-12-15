@@ -3347,10 +3347,6 @@
         "shinano_north": {
           "obstacle": "none",
           "route": "mountain_road"
-        },
-        "mutsu": {
-          "obstacle": "none",
-          "route": "mountain_road"
         }
       },
       "appraised_kokudaka": 390770
@@ -4080,12 +4076,6 @@
       "mobilizable_troops": 200,
       "supply_stock": 200,
       "provisional": true,
-      "crossings": {
-        "echigo": {
-          "obstacle": "none",
-          "route": "mountain_road"
-        }
-      },
       "appraised_kokudaka": 1672358
     },
     "dewa": {

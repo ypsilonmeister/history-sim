@@ -118,7 +118,7 @@
 - 受動反応: 経済・徴募、防衛・合戦・占領、指揮官の戦死、継承・断絶と吸収は通常どおり。仮勢力は自分から外交・調略・浸透・自立をせず、その人物は謀反・離反せず忠誠も動かない。実勢力の同盟打診・調略・浸透・寝返りの相手にもならない（侵攻は受ける）。
 - 手入れ: 能力値の変更（忠誠を除く）だけ許す。仮勢力の人物の死亡・忠誠、仮勢力の地域（支配者で判定）・勢力・作戦の資源、仮勢力を含む関係の手入れは、状態を変えず `intent_rejected`（`stub_target`）を残す。
 - 計測: 予定で起きた合戦も命名とトレース目標の対象にする。割り当てた出来事かその因果の祖先が予定由来なら `scheduled_dependency` を付ける（守備兵として居ることの影響は含まない）。仮勢力どうしだけで成立する出来事はトレース目標にしない。仮勢力の地域・当主に関する参照項目は `scored_in_fitting: false` とする。
-- 置き換え: 本データのバッチが段階ゲートを通ったら `stub` を削除し、人物・系譜・資源を本データへ差し替える。勢力 ID と地域 ID は変えない。
+- 置き換え: 本データのバッチが段階ゲートを通ったら `stub` を削除し、人物・系譜・資源を本データへ差し替える。勢力 ID と地域 ID は変えない。**本統合で地域を置き換えるときは `regions.<id>.provisional` も外す**（外さないと `PROVISIONAL_VACANCY_CLOSED` 有効時に本データの地域が侵攻・浸透の対象から外れる。§11-50）。
 - 仮勢力の導入は `RULE_VERSION` `e4-0.6`。仮勢力の無い世界の挙動は `e4-0.5` と同じ。前線の抑えは §11-20。
 
 ### 11-19. 全国版のデータの置き場と形式（Issue #46、2026-12-09）
@@ -149,6 +149,7 @@
 - 範囲外（後続の候補）: 天候・季節（雪で峠が閉じる等）、損耗率の地形差、複数月の行軍、地図への峠・渡河の記号。
 - 地図データとの関係: 地形の事実の正は**エンジン側のデータ**（`regions.<id>.terrain/crossings`）。`ui/src/data/geography.ts` の `rivers`/`mountains` は地図を描くためだけの表示用で、エンジンは読まない（§12 の疎結合）。地図はエンジンのデータから導出せず、別々に持つ。両者のずれ（地図に川があるのに `crossings` は `none` など）を検出する test は**ない**。既知の例外として残し、食い違いを見つけたらエンジン側を正として地図を直す。導出・照合は後続の候補。
 - `RULE_VERSION` は `e4-0.8`。`crossings` の無い世界の挙動は `e4-0.7` と同じ（`TERRAIN_EVAL_PERCENT` の既定が 0 のため）。
+- 追記（Issue #136、§11-50）: `crossings` の値は `{obstacle, route}` の形も取れる（`obstacle` は上の `river`／`pass`／`none`、`route` は通せる量を表す格）。文字列は従来どおり「障害だけ、格は欠測」。守備の補正は `obstacle` だけを見る。格による兵数の上限・兵糧・維持は `ROUTE_PASSAGE_ENABLED`（既定0）のときだけ効く。
 
 ### 11-22. 勢力の指揮官選定と自律領主（Issue #61）
 
@@ -298,7 +299,8 @@
 - 残した既存×新規の辺（9本）: `mino~hida`・`shinano_north~etchu`・`echigo~dewa/etchu/mutsu`・`kozuke~musashi/mutsu/shimotsuke`・`sagami~musashi`・`wakasa~tamba`。
 - 振幅0の受け入れ線: 既存18地域の月末の支配・占領・勢力の状態、年代記の全文、命名の結果が、基準（`74a56e3`）と20シードすべてで一致する（`ui/scripts/compare-worlds.ts --stubs127`）。新規の挙動は観察として `docs/STUBS_127.md` に記録した。
 - **未了**: 全国シート（描画）。一般化した生成器と手で引く56面（既存18＋新しい38）は未着手で、全国シートの拠点と面が無い。`worlds.test.ts` の「全地域に拠点がある」は失敗のまま。UI は拠点の無い地域を描かない。
-- **未設計の論点**: 辺を「通行できる辺」と「接しているだけの辺」に分けるか、侵攻先の選択に目標の価値と費用の軸を入れるか。山国（飛騨）が振幅>0で高頻度に侵攻される観測が出発点（`docs/STUBS_127.md`）。ゲームの意味が変わるので、設計とオーナーの裁定が先。
+- **追記（Issue #136）**: 下の論点は §11-50 で設計・実装した（既定無効、`provisional` 印は38地域すべてに付く）。採否はオーナー判断。
+- **未設計の論点**（#136 以前の記述）: 辺を「通行できる辺」と「接しているだけの辺」に分けるか、侵攻先の選択に目標の価値と費用の軸を入れるか。山国（飛騨）が振幅>0で高頻度に侵攻される観測が出発点（`docs/STUBS_127.md`）。ゲームの意味が変わるので、設計とオーナーの裁定が先。
 
 ### 11-37. 戦争コア A×C の採否（Issue #71、2026-12-13）
 
@@ -412,3 +414,17 @@ W-168（下書き）・W-178（検証153件）・2026-12-14最終チェック判
 - **属性ごとの採否**: 人物13名（当主8・輝宗と義光 `heir`・稙宗 `house_authority`・中野宗時と遠藤基信 `retainer`）、本拠の城、親子3組（稙宗→晴宗、晴宗→輝宗、義守→義光）、生年5名（稙宗・晴宗・基信・義光・盛氏）を別々に判定し、人物や地点が採用系でもほかの属性は自動で付けない。**伊達政宗（1567年生）は `persons`・`births`・`lineage`・`heirs` のどこにも置かない**。裁定リスト10件は対象の属性だけを外し、残る属性（晴宗→輝宗の父子と後継、義光の人物・父子・後継・生年）は置く。輝宗1544・愛季1539の生年は裁定5により世界に置かず台帳にだけ残す。没年は世界に置かない。関係は0件、トレース目標・参照事実は足さない（期間内の採用系イベントは台帳の `observations`）。系譜の家8件と所属3件（晴宗・輝宗・義光の出生）は九州と同じ考え方で、中野・遠藤の別の家は作らない。
 - **台帳の値と判定原文を分ける**（§11-19）: 最終チェックの判定・出典の強さ・確度は各レコードの `review` に残し、台帳の `confidence` は下書きを上限（下書きが未設定なら `null`）、`evidence_type` は `access: viewed` の出典があるレコードだけ `official_secondary`／`compiled`、ほかは `unverified`。W-178 と判定が違う5件（`myoujou`・`nakaniida`・`osaki-five`・`oura-shonai`・`W168-R24`、すべて格下げ）は `stubs_ou.json` にも反映し、仮置きの採用件数は陸奥 29→26、出羽 18→17 になった。
 - **回帰確認（2026-12-15）**: 基準 `cd08aa7` との80 run 比較（振幅 0/10/20/40 × シード 0..19、`compare-worlds.ts --omi86`）で既存世界の年代記・命名・判断ログ・地域/勢力の支配が80/80で無差分、トレース・参照事実の反転0。1573-12 終端の全国版4軸ゲート（100試行）は終了コード0で、振幅0の10目標・exact ゲート・対照が成立。世界線レコード（`docs/worldline/national_1560.md`）の差分は入力指紋・奥羽8勢力の行・伊達稙宗の病死（1568-08）のみ。統合層テストの2件（`gates.integration.test.ts` の全国版、`national.integration.test.ts` の上杉予定対照）はこの VM で上限時間を超えたが、アサーションの失敗ではない（詳細は docs/OU_94.md）。
+
+### 11-50. 辺の通行可能性と侵攻の目標価値対コスト（Issue #136、既定無効）
+
+全国版で侵攻先が「豊かさ」でも「通れるか」でもなく、隣接と点数だけで選ばれていた（山国の飛騨が振幅>0で高頻度に侵攻される。`docs/STUBS_127.md`）ことへの対応。三層とも設定キーで有効にしたときだけ効き、**既定はすべて無効**。既定の結果は変わらない（`RULE_VERSION` は `e4-0.21` のまま。基準との一致は `measure-passability.ts --parity`・`--golden-parity`）。計測と数値は `docs/PASSABILITY_136.md`。
+
+- **層C: 仮置き地域の除外**（`PROVISIONAL_VACANCY_CLOSED`、0/1）。`regions.<id>.provisional: true` は「本統合まで仮置き」の印で、史実で無主だったという主張ではない（§11-36 の38地域に付く。生成元は `scripts/stubs/build_stubs.py`）。有効時、`provisional` かつ無支配・非占領の地域（述語は `terrain.ts` の `isClosedVacancy` 一つ）を、侵攻の候補列挙（乱数を引く前）、`launchInvasions`（`provisional_vacancy`）、浸透の目標（`infiltrationTargetProblem`）から外す。
+- **層A: 経路の格**（`ROUTE_PASSAGE_ENABLED`、0/1）。`crossings` の値は従来の文字列（障害だけ）か `{obstacle, route}`。`route` は `highway`／`mountain_road`／`trail`／`no_route`（軍の通れる道が無いと確認できた辺だけ）で、書かない辺は `unknown`（中立＋不確実。兵は止めず、兵糧を幹線と峠道の間に置き、判断記録に `route_unknown` を残す）。格は `routeOf`、障害は `crossingOf` だけで読む。表 `ROUTE_TROOP_CAP`（投入兵数の上限。既定の候補は mountain_road 600／trail 250）・`ROUTE_SUPPLY_PERCENT`・`ROUTE_HOLD_PERCENT` は有効時だけ使い、設定の検証は無効時も行う（キーの過不足、範囲、単調性）。
+  - **閉鎖の述語は `routeClosed` 一つ**（上限が null でなく、`0` か `MIN_INVASION_TROOPS` 未満）。候補、予定の出兵（`no_passable_route`、`not_adjacent` の直後）、脅威（`enemyLaunch`）、退路（`commanderDeathRisk`・`withdrawFrom`）がこれを使う。作戦終了時の帰還は閉鎖を見ない。
+  - 兵数は `routeTroops` を候補の評価・`sizeInvasion`・`launchInvasions` の三か所に通す。兵糧は初月だけ、障害の倍率と格の倍率の**大きい方**（掛けない）。占領の維持は `floor(従来の必要量 × ROUTE_HOLD_PERCENT / 100)`。
+  - 格の出典は `data/national/sources/terrain.json` の `kind: "passage"`（`in_world` が世界の `crossings` と一致することをテストする）。**実装者が出典を開いて軍の通行を確認できた辺だけ**に付ける（§11-19）。`echigo~mutsu` は軍の通行実績を示す出典を開けなかったので欠測に戻した。
+- **層B: 目標の価値と費用**（`TARGET_RESOURCE_WEIGHT`・`TARGET_POSITION_WEIGHT`・`TARGET_COST_WEIGHT`、既定0。`TARGET_VALUE_IN_THRESHOLD` 0/1、既定1）。純関数 `targetValue.ts`。価値は `resource`（目標の `appraised_kokudaka` と世界の中央値 `ref` の差を、攻め手の自領の合計＋`ref` で割る）と `position`（敵対国境の数の減少×10）の整数の和、費用は `march`（初月の兵糧消費の増分）と `hold`（維持の増分×`max(1, CONSOLIDATION_MONTHS−1)`）を出撃元の兵糧と蓄えで割った負担。値を持つ地域が無ければ `resource = 0`、目標に値が無ければ `resource = 0`（計測に `resource_unknown`）。`appraised_kokudaka` は評価にだけ使い、経済の `kokudaka` は変えない。出典は慶長3年国別石高（`data/pilot/resources.json` の `RS-1`、`unverified`、`basis: inference`／折半は `model`）を固定の地理量として使う（§11-6）。
+- **当てはめの線引き（§11-12）**: 人物・出来事に固有のパラメータを持たない。キーと表はすべて一般パラメータで、既定値と最初の候補は `basis: model`。値は調整しない（合格のために動かさない）。
+- **オーナー判断（未決）**: 層Cの採用、層Aの格の表の値、層Bの重み。M1・M6 で見えた層Bの効果は**資源の重みだけ**によるもの（既定の `ROUTE_HOLD_PERCENT` は全格100で `hold = 0`、欠測の `march` は小さく、費用の項はほぼ常に0）。
+- **後続（置き換え）**: 本統合で地域を置き換えるときは §11-18 の手順に `provisional` の除去を含める。

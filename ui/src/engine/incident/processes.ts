@@ -8,6 +8,7 @@ import {
 } from './pycompat.ts';
 import {
   battlefieldDefense, crossingSupplyPercent, isClosedVacancy, routeClosed, routeHoldPercent, routeOf, routeTroops,
+  marchSupplyNeed,
 } from './terrain.ts';
 import { refAppraisedKokudaka, targetCostTerm, targetValueTerm } from './targetValue.ts';
 import * as repertoire from './repertoire.ts';
@@ -867,10 +868,6 @@ export function expectedLevy(cfg: ConfigValues, target: Region): number {
 function expectedDefender(state: State, cfg: ConfigValues, faction: string | null, troops: number): string | null {
   if (faction === null || troops <= 0 || troops < cfg.MIN_NAMED_DEFENDER_TROOPS) return null;
   return freeCommanders(state, faction)[0] ?? null;
-}
-
-function marchSupplyNeed(cfg: ConfigValues, troops: number, crossPercent: number): number {
-  return Math.max(1, floorDiv(floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS, 100) * crossPercent, 100));
 }
 
 // ---------------------------------------------------------------- Stage 3

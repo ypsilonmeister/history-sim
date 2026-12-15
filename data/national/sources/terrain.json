@@ -67,15 +67,6 @@
       "evidence_type": "official_secondary"
     },
     {
-      "id": "P136-AGA-TSUGAWA",
-      "title": "津川城跡",
-      "publisher": "阿賀町",
-      "url": "https://www.town.aga.niigata.jp/agamachi_soshiki/shakai_kyoiku/rekishi_bunkazai/417.html",
-      "locator": "県史跡解説（阿賀野川・常浪川合流点の津川城が会津領西端防備の拠点である旨）",
-      "access": "viewed",
-      "evidence_type": "official_secondary"
-    },
-    {
       "id": "P136-YAMANASHI-KARISAKA",
       "title": "美しい日本の歩きたくなる道500選「甲斐の道・秩父往還」",
       "publisher": "山梨市",
@@ -611,19 +602,6 @@
       "in_world": true
     },
     {
-      "id": "echigo~mutsu",
-      "kind": "passage",
-      "value": "mountain_road",
-      "routes": ["津川経由（越後街道・会津街道）"],
-      "season_note": "阿賀野川渓谷・峠越えは冬季積雪が深い（季節閉鎖は範囲外）。",
-      "source_ids": ["P136-AGA-TSUGAWA"],
-      "evidence_type": "official_secondary",
-      "confidence": "probable",
-      "verdict": "adopted_with_note",
-      "basis": "阿賀町の県史跡「津川城跡」解説により、越後と会津（陸奥）を結ぶ要衝・津川が会津領西端の軍事防備拠点であったことを確認（Issue #136）。",
-      "in_world": true
-    },
-    {
       "id": "kai~musashi",
       "kind": "passage",
       "value": "mountain_road",
@@ -693,7 +671,7 @@
       "kind": "coefficient",
       "evidence_type": "model",
       "confidence": null,
-      "basis": "経路の格による通行制限・兵糧・維持の有効化スイッチ（既定0、§11-48）。モデルの仮値",
+      "basis": "経路の格による通行制限・兵糧・維持の有効化スイッチ（既定0、§11-50）。モデルの仮値",
       "source_ids": [],
       "verdict": "not_reviewed_here"
     },
@@ -702,7 +680,7 @@
       "kind": "coefficient",
       "evidence_type": "model",
       "confidence": null,
-      "basis": "経路の格ごとの投入兵数上限（highway:null, mountain_road:600, trail:250, no_route:0, unknown:null、§11-48）。モデルの仮値",
+      "basis": "経路の格ごとの投入兵数上限（highway:null, mountain_road:600, trail:250, no_route:0, unknown:null、§11-50）。モデルの仮値",
       "source_ids": [],
       "verdict": "not_reviewed_here"
     },
@@ -711,7 +689,7 @@
       "kind": "coefficient",
       "evidence_type": "model",
       "confidence": null,
-      "basis": "経路の格ごとの遠征兵糧倍率（highway:100, mountain_road:140, trail:200, unknown:115、§11-48）。モデルの仮値",
+      "basis": "経路の格ごとの遠征兵糧倍率（highway:100, mountain_road:140, trail:200, unknown:115、§11-50）。モデルの仮値",
       "source_ids": [],
       "verdict": "not_reviewed_here"
     },
@@ -720,7 +698,7 @@
       "kind": "coefficient",
       "evidence_type": "model",
       "confidence": null,
-      "basis": "経路の格ごとの占領維持倍率（既定すべて100、§11-48）。モデルの仮値",
+      "basis": "経路の格ごとの占領維持倍率（既定すべて100、§11-50）。モデルの仮値",
       "source_ids": [],
       "verdict": "not_reviewed_here"
     }

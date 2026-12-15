@@ -1,5 +1,5 @@
 import type { ConfigValues, Crossing, Region, ResolvedRouteGrade, RouteGrade } from './types.ts';
-import { IncidentValueError, req } from './pycompat.ts';
+import { floorDiv, IncidentValueError, req } from './pycompat.ts';
 
 export const CROSSING_KINDS: readonly Crossing[] = ['none', 'river', 'pass'];
 export const ROUTE_GRADES: readonly RouteGrade[] = ['highway', 'mountain_road', 'trail', 'no_route'];
@@ -74,7 +74,7 @@ export function battlefieldDefense(
   return terrain + crossing;
 }
 
-/** 辺が軍にとって閉鎖しているか（§11-48 層A）。閉鎖の判定はここに一元化する。 */
+/** 辺が軍にとって閉鎖しているか（§11-50 層A）。閉鎖の判定はここに一元化する。 */
 export function routeClosed(
   cfg: ConfigValues,
   regions: Record<string, Region>,
@@ -86,7 +86,7 @@ export function routeClosed(
   return cap !== null && (cap === 0 || cap < cfg.MIN_INVASION_TROOPS);
 }
 
-/** 経路の格の兵数上限を適用した投入兵数（§11-48 層A）。閉鎖時は 0。 */
+/** 経路の格の兵数上限を適用した投入兵数（§11-50 層A）。閉鎖時は 0。 */
 export function routeTroops(
   cfg: ConfigValues,
   regions: Record<string, Region>,
@@ -127,10 +127,15 @@ export function routeHoldPercent(
   return grade === 'no_route' ? 100 : cfg.ROUTE_HOLD_PERCENT[grade];
 }
 
-/** 仮置きの無支配・非占領地域（§11-48 層C）。有効時は侵攻・浸透の目標から外す。 */
+/** 仮置きの無支配・非占領地域（§11-50 層C）。有効時は侵攻・浸透の目標から外す。 */
 export function isClosedVacancy(cfg: ConfigValues, r: Region): boolean {
   return cfg.PROVISIONAL_VACANCY_CLOSED === 1
     && r.provisional === true
     && r.controller === null
     && r.occupier === null;
+}
+
+/** 行軍の初月の兵糧消費量（crossPercent は障害と格の大きい方、%）。処理と目標評価の費用で同じ式を使う。 */
+export function marchSupplyNeed(cfg: ConfigValues, troops: number, crossPercent: number): number {
+  return Math.max(1, floorDiv(floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS, 100) * crossPercent, 100));
 }
