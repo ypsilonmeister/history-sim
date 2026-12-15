@@ -200,6 +200,15 @@ const LANDLESS_HQ_SITES: Record<string, keyof typeof coordinates> = {
   numata: 'numata',
   'ota-iwatsuki': 'iwatsuki',
   narita: 'oshi',
+  // 奥羽の仮勢力（Issue #94）。本拠の区画は置かず、城の座標だけを使う。
+  date: 'yonezawa',
+  mogami: 'yamagata',
+  ashina: 'kurokawa-aizu',
+  tamura: 'miharu',
+  soma: 'odaka',
+  nanbu: 'sannohe',
+  'ando-hiyama': 'hiyama',
+  onodera: 'numadate',
 };
 const LANDLESS_ANCHOR_OFFSETS: Partial<Record<string, Point>> = {
   'shimazu-hoshu': [26, 8],
@@ -235,6 +244,15 @@ const LANDLESS_HQ_REGIONS: Partial<Record<string, string>> = {
   numata: 'kozuke',
   'ota-iwatsuki': 'musashi',
   narita: 'musashi',
+  // 奥羽8家の本拠は陸奥・出羽に属する（stubs_ou.json の placed_in）。両国は無支配のままなので、固定アンカーは使われない。
+  date: 'dewa',
+  mogami: 'dewa',
+  ashina: 'mutsu',
+  tamura: 'mutsu',
+  soma: 'mutsu',
+  nanbu: 'mutsu',
+  'ando-hiyama': 'dewa',
+  onodera: 'dewa',
 };
 
 const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([id, faction]) => {

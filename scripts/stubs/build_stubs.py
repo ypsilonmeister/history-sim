@@ -53,7 +53,7 @@ EXPECTED = {
     "satsuma": ("kyushu", 4, 4), "oosumi": ("kyushu", 5, 5), "hyuga": ("kyushu", 6, 6), "buzen": ("kyushu", 3, 3),
     "bungo": ("kyushu", 4, 4), "chikuzen": ("kyushu", 7, 7), "chikugo": ("kyushu", 2, 2), "hizen": ("kyushu", 8, 8),
     "higo": ("kyushu", 5, 5),
-    "mutsu": ("ou", 29, 31), "dewa": ("ou", 18, 18),
+    "mutsu": ("ou", 26, 31), "dewa": ("ou", 17, 18),
     "etchu": ("hokuriku", 9, 11), "noto": ("hokuriku", 4, 8), "kaga": ("hokuriku", 10, 11), "hida": ("hokuriku", 19, 20),
     "hitachi": ("kanto", 6, 8), "shimotsuke": ("kanto", 7, 9), "shimousa": ("kanto", 7, 9), "kazusa": ("kanto", 2, 4),
     "awa_boso": ("kanto", 1, 1), "musashi": ("kanto", 9, 9),
@@ -86,8 +86,12 @@ TANBA_PROVINCE = {
 }
 SHIKOKU_AREA = {"土佐": "土佐", "伊予": "伊予", "瀬戸内": "伊予", "阿波": "阿波", "讃岐": "讃岐", "域外接続": "淡路"}
 SHIKOKU_PROVINCE_POINTS = {"tosa": "土佐", "iyo": "伊予", "awa": "阿波", "sanuki": "讃岐"}
-# ID 衝突の改名（Issue #78・#93）: 入力の下書きは変えず、出力時の地点 ID だけを改名する
-PLACE_RENAMES = {("kyushu", "funai"): "funai-bungo"}
+# ID 衝突の改名（Issue #78・#89・#93）: 入力の下書きは変えず、出力時の地点 ID だけを改名する
+PLACE_RENAMES = {
+    ("kyushu", "funai"): "funai-bungo",
+    ("tanba", "funai"): "funai-tamba",    # 丹波・船井郡
+    ("tanba", "toishi"): "toishi-bizen",  # 備前・砥石城（信濃の戸石城 toishi と区別）
+}
 
 
 def province_of(batch, pid, item):
@@ -130,7 +134,7 @@ def build():
     existing_ids = list(world["regions"])
     sidecars, region_info, order = {}, {}, []
     for batch in I.BATCHES:
-        geo, ver = I.load_geography(batch), I.load_verdicts(batch)
+        geo, ver = I.load_geography(batch), I.apply_final_check(batch, I.load_verdicts(batch))
         if set(geo) != set(ver):
             raise SystemExit(f"{batch}: 下書きと検証の地点が一致しない {set(geo) ^ set(ver)}")
         places, boundary = [], []
@@ -138,15 +142,18 @@ def build():
             v = ver[pid]
             prov, is_boundary = province_of(batch, pid, item)
             out_pid = PLACE_RENAMES.get((batch, pid), pid)
+            former_key = "draft_id" if batch == "tanba" else None
             rec = {
-                "id": out_pid, "name": item["name"], "province": prov, "kind": item.get("kind"),
+                "id": out_pid,
+                **({former_key: pid} if former_key and out_pid != pid else {}),
+                "name": item["name"], "province": prov, "kind": item.get("kind"),
                 "candidates": {k: item[k] for k in ("controller_candidate", "claimant_candidates", "effective_controller",
                                                     "claimed_by", "local_control_candidate", "controller", "authority_or_contest")
                                if k in item},
                 "verdict": v["verdict"], "evidence_type": v.get("evidence_type"), "confidence": v.get("confidence"),
                 "note": v.get("note") or item.get("note"),
             }
-            if out_pid != pid:
+            if out_pid != pid and not former_key:
                 rec["former_id"] = pid
             if is_boundary:
                 rec["province"] = item["province"]
@@ -162,7 +169,7 @@ def build():
                 c[1] += 1
                 if v["verdict"] in ADOPTED:
                     c[0] += 1
-                ri["points"].append((batch, pid, v["verdict"], item))
+                ri["points"].append((batch, out_pid, v["verdict"], item))
             elif prov in EXISTING_PROVINCE:
                 rec["placed_in"] = None
                 rec["existing_region"] = EXISTING_PROVINCE[prov]
@@ -291,6 +298,8 @@ def build():
             "template": TEMPLATE,
             "inputs": {wd: {"file": os.path.basename(dp), "sha256": I.sha256(dp)},
                        wr: {"file": os.path.basename(rp), "sha256": I.sha256(rp)},
+                       **({"final_check": {"file": os.path.basename(I.final_check_path(batch)), "sha256": I.sha256(I.final_check_path(batch))}}
+                          if batch in I.FINAL_CHECK_BATCHES else {}),
                        "location": "リポジトリ外（調査入力）。再現は HS_INPUTS で場所を指す"},
             "adjacency": {"file": "scripts/map/national/province_adjacency.json",
                           "source": "CODH 旧国・旧郡境界データセット（幕末の国境。人間文化研究機構「幕末明治地勢地図境界データ」を加工、doi:10.20676/00000454、CC BY-NC 4.0）",

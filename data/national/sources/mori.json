@@ -409,10 +409,10 @@
       "id": "W164-S10",
       "title": "岡山県「宇喜多直家と城」（W-164共有出典）",
       "url": "https://www.pref.okayama.lg.jp/site/kodai/622717.html",
-      "evidence_type": "unverified",
-      "access": "cited_only",
-      "checked_on": "2026-12-14",
-      "note": "W-164（丹波・播磨・備前）側からの共有出典。本実装では本文未閲覧のため unverified のまま記録。"
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "W-164（丹波・播磨・備前）側からの共有出典。丹波統合（#89）で本文を確認。三村家親の討死と明禅寺合戦の記載がある（両件の年の記載はない）。"
     },
     {
       "id": "W164-S20",
@@ -4523,7 +4523,7 @@
         "W164-E11"
       ],
       "partner_batch": "W-164（#89 丹波・播磨・備前）",
-      "handoff_note": "正本1件（#78）。W-164-E11は宇喜多台頭の記述も含むが、対応するのは三村家親死去の部分のみ。丹波統合（#89）はこの正本IDを参照し、出典・判定IDを追記する。"
+      "handoff_note": "正本1件（#78）。W-164-E11は宇喜多台頭の記述も含むが、対応するのは三村家親死去の部分のみ。丹波統合（#89）は tanba.json の W164-E11 からこの正本IDを参照し、W164-S10 の本文を確認した。"
     },
     {
       "id": "evt-1567-myozenji",
@@ -4556,7 +4556,7 @@
         "W164-E12"
       ],
       "partner_batch": "W-164（#89 丹波・播磨・備前）",
-      "handoff_note": "正本1件（#78）。丹波統合（#89）はこの正本IDを参照し、新規イベントを作らず出典・判定IDを追記する。"
+      "handoff_note": "正本1件（#78）。丹波統合（#89）は tanba.json の W164-E12 からこの正本IDを参照し、W164-S10 の本文を確認した。"
     },
     {
       "id": "evt-1568-amago-restoration",

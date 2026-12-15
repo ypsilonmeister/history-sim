@@ -31,6 +31,15 @@ export const FACTIONS: Record<string, FactionMeta> = {
   ryuzoji: { name: '龍造寺', short: '龍', main: '#3f6a34', accent: '#edf4e6' },
   omura: { name: '大村', short: '村', main: '#1e5c82', accent: '#e6f2fa' },
   matsura: { name: '松浦', short: '浦', main: '#247380', accent: '#e5f5f7' },
+  // 奥羽の仮勢力（Issue #94）。仮の色（本統合で紋と色を決める）
+  date: { name: '伊達', short: '伊', main: '#3b4a6b', accent: '#e9edf5' },
+  mogami: { name: '最上', short: '最', main: '#8a2f3c', accent: '#f8e7ea' },
+  ashina: { name: '蘆名', short: '蘆', main: '#2f5d62', accent: '#e4f0f1' },
+  tamura: { name: '田村', short: '田', main: '#6f7a2d', accent: '#f1f4dc' },
+  soma: { name: '相馬', short: '馬', main: '#a0522d', accent: '#f9e9de' },
+  nanbu: { name: '南部', short: '南', main: '#4b3f72', accent: '#eceaf6' },
+  'ando-hiyama': { name: '檜山安東', short: '檜', main: '#205a8c', accent: '#e3eff9' },
+  onodera: { name: '小野寺', short: '小', main: '#7a5a1e', accent: '#f6efd9' },
   'hatakeyama-noto': { name: '能登畠山', short: '能', main: '#3f5f4e', accent: '#e6f0ea' },
   shiina: { name: '椎名', short: '椎', main: '#7d4d63', accent: '#f5e8ef' },
   // 全国の仮置き（Issue #127）の仮勢力。仮の色（本統合で紋と色を決める）
