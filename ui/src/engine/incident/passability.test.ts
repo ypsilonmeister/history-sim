@@ -16,11 +16,14 @@ import { digest, GROUPS } from '../golden/producers';
 import { anonymizedWorld, restoreIds } from '../integration/transforms';
 import {
   IncidentConfig, IncidentEngine, IncidentValueError, validateInvariants,
-  type InfiltrationIntent, type InvasionIntent, type Region, type ScheduledIntent, type State,
+  type Crossing, type InfiltrationIntent, type InvasionIntent, type Region, type RouteGrade, type ScheduledIntent, type State,
 } from './index';
 import * as processes from './processes';
 import * as repertoire from './repertoire';
-import { crossingOf, isClosedVacancy, normalizeCrossingValue, routeOf } from './terrain';
+import { launchSupply, sizeInvasion } from './schedule';
+import {
+  crossingOf, crossingSupplyPercent, isClosedVacancy, normalizeCrossingValue, routeClosed, routeHoldPercent, routeOf, routeTroops,
+} from './terrain';
 
 function tinyWorld(): State {
   return {
@@ -443,5 +446,391 @@ describe('層A の土台: crossings の拡張と正規化（V6(h)/(i)/(j)）', (
     expect(() => validateInvariants(oneKept)).not.toThrow();
     expect(oneKept.regions.r3.crossings).toEqual({ r1: { obstacle: 'none', route: 'mountain_road' } });
     expect(oneKept.regions.r2.crossings).toEqual({ r1: 'pass' });
+  });
+});
+
+describe('層A の規則: 経路の格（V6(a)〜(h)）', () => {
+  const START = 12;
+  const routeWorld = (
+    route: RouteGrade | null,
+    obstacle: Crossing = 'none',
+    extra: { origin?: Partial<Region>; target?: Partial<Region> } = {},
+  ): State => {
+    const edge = (to: string) => (route === null
+      ? (obstacle === 'none' ? {} : { crossings: { [to]: obstacle } })
+      : { crossings: { [to]: { obstacle, route } } });
+    return {
+      period: { start: [1, 1], end: [2, 12] },
+      factions: {
+        a: {
+          exists: true, status: 'active', head: 'head_a', heir_status: 'none',
+          treasury_supply: 200, maintainable_troops: 10000, exhaustion: 0,
+        },
+        b: {
+          exists: true, status: 'active', head: 'head_b', heir_status: 'none',
+          treasury_supply: 200, maintainable_troops: 10000, exhaustion: 0,
+        },
+      },
+      persons: {
+        head_a: {
+          alive: true, faction: 'a', role: 'head', active_campaign_id: null,
+          stats: { ambition: 90, leadership: 80, valor: 80, intellect: 85, politics: 85, loyalty: 100 },
+        },
+        agent_a: {
+          alive: true, faction: 'a', role: 'retainer', active_campaign_id: null,
+          stats: { ambition: 50, leadership: 50, valor: 50, intellect: 90, politics: 80, loyalty: 90 },
+        },
+        head_b: {
+          alive: true, faction: 'b', role: 'head', active_campaign_id: null,
+          stats: { ambition: 50, leadership: 50, valor: 50, intellect: 50, politics: 50, loyalty: 100 },
+        },
+        ret_b: {
+          alive: true, faction: 'b', role: 'retainer', active_campaign_id: null,
+          stats: { ambition: 40, leadership: 40, valor: 40, intellect: 40, politics: 40, loyalty: 40 },
+        },
+      },
+      regions: {
+        r1: {
+          controller: 'a', occupier: null, occupying_campaign_id: null, occupation_months: 0,
+          neighbors: ['r2'], terrain: 'plain', ...edge('r2'),
+          population: 20000, kokudaka: 3000, devastation: 0, garrison: 200, mobilizable_troops: 1334, supply_stock: 500,
+          ...extra.origin,
+        },
+        r2: {
+          controller: 'b', occupier: null, occupying_campaign_id: null, occupation_months: 0,
+          neighbors: ['r1'], terrain: 'plain', ...edge('r1'),
+          population: 10000, kokudaka: 3000, devastation: 0, garrison: 100, mobilizable_troops: 0, supply_stock: 500,
+          ...extra.target,
+        },
+      },
+      relations: [{ between: ['a', 'b'], kind: 'war' }],
+      campaigns: {},
+    };
+  };
+
+  const marchNeed = (cfg: IncidentConfig, troops: number, pct: number) =>
+    Math.max(1, Math.floor(Math.floor(troops * cfg.SUPPLY_PER_100_TROOPS / 100) * pct / 100));
+
+  it('V6(a1)(a2)(a3): 兵数上限の単調性、固定兵数での兵糧単調性、上限適用後の再計算値', () => {
+    const cfg = new IncidentConfig({ ROUTE_PASSAGE_ENABLED: 1 });
+    const grades: RouteGrade[] = ['highway', 'mountain_road', 'trail'];
+
+    // (a1) 希望1000人・障害なし → 1000, 600, 250
+    const capped = grades.map((g) => routeTroops(cfg, routeWorld(g).regions, 'r1', 'r2', 1000));
+    expect(capped).toEqual([1000, 600, 250]);
+    expect(capped[0]).toBeGreaterThanOrEqual(capped[1]);
+    expect(capped[1]).toBeGreaterThanOrEqual(capped[2]);
+
+    // (a2) 実際に通す兵数を 250 人・在庫 500・障害なしで固定 → 携行 37, 51, 74 / 初月消費 12, 16, 24
+    const carriedFixed = grades.map((g) => launchSupply(cfg, 500, 250, crossingSupplyPercent(cfg, routeWorld(g).regions, 'r1', 'r2')));
+    const marchFixed = grades.map((g) => marchNeed(cfg, 250, crossingSupplyPercent(cfg, routeWorld(g).regions, 'r1', 'r2')));
+    expect(carriedFixed).toEqual([37, 51, 74]);
+    expect(marchFixed).toEqual([12, 16, 24]);
+
+    // (a3) 希望 1000 人で上限が効く場合 → 兵 1000, 600, 250 / 携行 150, 126, 74 / 初月消費 50, 42, 24
+    const carriedCapped = grades.map((g, i) => launchSupply(cfg, 500, capped[i], crossingSupplyPercent(cfg, routeWorld(g).regions, 'r1', 'r2')));
+    const marchCapped = grades.map((g, i) => marchNeed(cfg, capped[i], crossingSupplyPercent(cfg, routeWorld(g).regions, 'r1', 'r2')));
+    expect(carriedCapped).toEqual([150, 126, 74]);
+    expect(marchCapped).toEqual([50, 42, 24]);
+  });
+
+  it('V6(b): 閉鎖判定（no_route・上限0・上限<MIN_INVASION_TROOPS、最低兵数変更含む）が候補・予定・脅威・退路で揃い、作戦終了帰還は対象外', () => {
+    const cases: { cfg: IncidentConfig; route: RouteGrade }[] = [
+      { cfg: new IncidentConfig({ ROUTE_PASSAGE_ENABLED: 1 }), route: 'no_route' },
+      {
+        cfg: new IncidentConfig({
+          ROUTE_PASSAGE_ENABLED: 1,
+          ROUTE_TROOP_CAP: { highway: null, mountain_road: 600, trail: 0, no_route: 0, unknown: null },
+        }),
+        route: 'trail',
+      },
+      {
+        cfg: new IncidentConfig({
+          ROUTE_PASSAGE_ENABLED: 1,
+          MIN_INVASION_TROOPS: 300,
+        }),
+        route: 'trail', // cap 250 < MIN_INVASION_TROOPS 300
+      },
+    ];
+
+    for (const { cfg, route } of cases) {
+      const w = routeWorld(route, 'none', { origin: { mobilizable_troops: 1000 }, target: { mobilizable_troops: 1000 } });
+      expect(routeClosed(cfg, w.regions, 'r1', 'r2')).toBe(true);
+
+      // 1. 候補の列挙から外れる
+      const eEval = new IncidentEngine(structuredClone(w), { config: cfg });
+      const [intents] = processes.evaluateDecisions(eEval.state, cfg, eEval.ctx.rng, 0, START);
+      expect(intents.filter((i) => !('kind' in i) || i.kind === 'invasion')).toHaveLength(0);
+
+      // 2. 予定の出兵は no_passable_route で拒否される
+      const ws = structuredClone(w);
+      ws.factions.a.stub = {
+        replace_with: 'a',
+        schedule: [{ id: 'sch-closed', month_index: START, action: 'invade', origin: 'r1', target: 'r2' }],
+      };
+      const eSched = new IncidentEngine(ws, { config: cfg });
+      eSched.ctx.month_index = START;
+      processes.resolveConflictsAndLaunch(eSched.ctx, [{ kind: 'scheduled', faction_id: 'a', entry: ws.factions.a.stub.schedule[0] }]);
+      expect(eSched.chronicle.some((i) => i.kind === 'intent_rejected' && i.outcome.reason === 'no_passable_route')).toBe(true);
+
+      // 3. 脅威（rearTerm）は閉鎖した辺越しで 0 になる
+      const wr = structuredClone(w);
+      wr.regions.r3 = {
+        controller: 'b', occupier: null, occupying_campaign_id: null, occupation_months: 0,
+        neighbors: ['r1'], terrain: 'plain',
+        population: 10000, kokudaka: 3000, devastation: 0, garrison: 100, mobilizable_troops: 0, supply_stock: 500,
+      };
+      wr.regions.r1.neighbors = ['r2', 'r3'];
+      const rearCfg = new IncidentConfig({
+        ROUTE_PASSAGE_ENABLED: 1,
+        MIN_INVASION_TROOPS: cfg.MIN_INVASION_TROOPS,
+        ROUTE_TROOP_CAP: cfg.ROUTE_TROOP_CAP,
+        REAR_THREAT_PERCENT: 100,
+      });
+      // r2 は閉鎖しているので、r3 を攻めても r2 からの背後脅威は 0
+      expect(processes.rearTerm(wr, rearCfg, 'a', 'r1', 'r3', 800)).toBe(0);
+
+      // 4. 退路: commanderDeathRisk は閉鎖した辺を退路に数えない（NO_ROUTE_RISK_PERCENT が効く）
+      const wRisk = routeWorld(route, 'none', { origin: { controller: 'a' }, target: { controller: 'b' } });
+      const wOpen = routeWorld('highway', 'none', { origin: { controller: 'a' }, target: { controller: 'b' } });
+      const riskClosed = processes.commanderDeathRisk(
+        wRisk, cfg, 'r2', 'a', { leadership: 50, intellect: 50 }, { leadership: 50, valor: 50 }, 200, 100, 'r1',
+      );
+      const riskOpen = processes.commanderDeathRisk(
+        wOpen, cfg, 'r2', 'a', { leadership: 50, intellect: 50 }, { leadership: 50, valor: 50 }, 200, 100, 'r1',
+      );
+      expect(riskClosed).toBeGreaterThan(riskOpen);
+
+      // 5. withdrawFrom は閉鎖した辺を退避先にしない（離散する）
+      const wInd = routeWorld(route, 'none', { origin: { controller: 'a', garrison: 400 }, target: { controller: 'a', garrison: 400 } });
+      wInd.factions.v = {
+        exists: true, status: 'active', head: 'head_v', heir_status: 'none',
+        treasury_supply: 100, maintainable_troops: 5000, exhaustion: 0, overlord: 'a', home_region: 'r2',
+      };
+      wInd.persons.head_v = {
+        alive: true, faction: 'v', role: 'head', active_campaign_id: null,
+        stats: { ambition: 90, leadership: 60, valor: 60, intellect: 60, politics: 60, loyalty: 80 },
+      };
+      wInd.factions.a.head_changed_month = START;
+      wInd.factions.a.leadership_head_changed_month = START;
+      wInd.relations = [{ between: ['a', 'v'], kind: 'subordinate' }];
+      const eInd = new IncidentEngine(wInd, { config: cfg });
+      eInd.ctx.month_index = START;
+      repertoire.resolveVassalIndependence(eInd.ctx, [{
+        kind: 'vassal_independence', faction_id: 'v', overlord_id: 'a', deciding_head_id: 'head_v', priority_score: 90,
+      }]);
+      // r1~r2 が閉鎖しているため r2 の守備隊は r1 へ退避できず r1.garrison は 400 のまま
+      expect(eInd.state.regions.r1.garrison).toBe(400);
+    }
+
+    // 作戦終了時の帰還は閉鎖判定を通さない（出撃元 r1 へ戻る）
+    const cfgNo = new IncidentConfig({ ROUTE_PASSAGE_ENABLED: 1 });
+    const wRet = routeWorld('no_route');
+    wRet.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2',
+      troops_active: 300, supply_carried: 50, supply_line_ok: true, phase: 'retreating',
+      contested: false, objective_outcome: 'repulsed', launch_month: START - 1,
+    };
+    wRet.persons.head_a.active_campaign_id = 'c1';
+    const eRet = new IncidentEngine(wRet, { config: cfgNo });
+    eRet.ctx.month_index = START;
+    const beforeMob = eRet.state.regions.r1.mobilizable_troops;
+    processes.resolveCampaignsAndBattles(eRet.ctx);
+    expect(eRet.state.regions.r1.mobilizable_troops).toBe(beforeMob + 300);
+  });
+
+  it('V6(c): 評価・予定・出陣で同じ兵数（上限600）になる', () => {
+    const cfg = new IncidentConfig({ ROUTE_PASSAGE_ENABLED: 1, INVASION_THRESHOLD: -999 });
+    const w = routeWorld('mountain_road', 'none', { origin: { mobilizable_troops: 1200 } });
+
+    const eEval = new IncidentEngine(structuredClone(w), { config: cfg });
+    const [intents] = processes.evaluateDecisions(eEval.state, cfg, eEval.ctx.rng, 0, START);
+    const inv = intents.find((i) => !('kind' in i) || i.kind === 'invasion') as InvasionIntent;
+    expect(inv.troops_requested).toBe(600);
+
+    const eSize = new IncidentEngine(structuredClone(w), { config: cfg });
+    const sized = sizeInvasion(eSize.ctx, {
+      attacker_id: 'a', deciding_head_id: 'head_a', commander_id: 'head_a',
+      origin_region: 'r1', target_region: 'r2', commit_percent: 75, priority_score: 120,
+    });
+    expect(sized.troops_requested).toBe(600);
+
+    const eLaunch = new IncidentEngine(structuredClone(w), { config: cfg });
+    eLaunch.ctx.month_index = START;
+    processes.resolveConflictsAndLaunch(eLaunch.ctx, [{ ...inv, troops_requested: 900 }]);
+    const launched = eLaunch.chronicle.find((i) => i.kind === 'invasion_launched')!;
+    expect(launched.outcome.troops).toBe(600);
+  });
+
+  it('V6(d)(e): 欠測は兵を減らさず route_unknown が付く。峠障害と峠道格は二重計上せず140%のまま', () => {
+    const cfg = new IncidentConfig({ ROUTE_PASSAGE_ENABLED: 1, INVASION_THRESHOLD: -999 });
+    const wUnk = routeWorld(null, 'none', { origin: { mobilizable_troops: 1200 } });
+    const eUnk = new IncidentEngine(wUnk, { config: cfg });
+    const [intents, trace] = processes.evaluateDecisions(eUnk.state, cfg, eUnk.ctx.rng, 0, START);
+    const inv = intents.find((i) => !('kind' in i) || i.kind === 'invasion') as InvasionIntent;
+    expect(inv.troops_requested).toBe(900); // 1200 * 75% で減らない
+    expect(trace.find((e) => e.faction === 'a')!.route_unknown).toBe(true);
+
+    // 無効時は route_unknown を付けない
+    const cfgOff = new IncidentConfig({ ROUTE_PASSAGE_ENABLED: 0, INVASION_THRESHOLD: -999 });
+    const eOff = new IncidentEngine(routeWorld(null, 'none', { origin: { mobilizable_troops: 1200 } }), { config: cfgOff });
+    const [, traceOff] = processes.evaluateDecisions(eOff.state, cfgOff, eOff.ctx.rng, 0, START);
+    expect(traceOff.find((e) => e.faction === 'a')!).not.toHaveProperty('route_unknown');
+
+    // (e) pass 障害 (140%) + mountain_road 格 (140%) → max(140, 140) = 140%
+    const wBoth = routeWorld('mountain_road', 'pass');
+    expect(crossingSupplyPercent(cfg, wBoth.regions, 'r1', 'r2')).toBe(140);
+    // 占領維持倍率の反映
+    const cfgHold = new IncidentConfig({
+      ROUTE_PASSAGE_ENABLED: 1,
+      ROUTE_HOLD_PERCENT: { highway: 100, mountain_road: 150, trail: 150, unknown: 100 },
+    });
+    expect(routeHoldPercent(cfgHold, wBoth.regions, 'r1', 'r2')).toBe(150);
+    const wOcc = routeWorld('mountain_road', 'none');
+    wOcc.regions.r2.occupier = 'a';
+    wOcc.regions.r2.occupying_campaign_id = 'c1';
+    wOcc.regions.r2.occupation_months = 1;
+    wOcc.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2',
+      troops_active: 600, supply_carried: 100, supply_line_ok: true, phase: 'occupying',
+      contested: false, objective_outcome: 'occupied', launch_month: START - 1,
+    };
+    wOcc.persons.head_a.active_campaign_id = 'c1';
+    const eHold = new IncidentEngine(wOcc, { config: cfgHold });
+    eHold.ctx.month_index = START;
+    processes.settleOccupationUpkeep(eHold.ctx, 'c1');
+    // baseNeed = 600*5/100 = 30, 150% = 45 → 100 - 45 = 55
+    expect(eHold.state.campaigns.c1.supply_carried).toBe(55);
+  });
+
+  it('V6(f): 閉鎖した辺越しでも調略・同盟・浸透は成立する', () => {
+    const cfg = new IncidentConfig({ ROUTE_PASSAGE_ENABLED: 1 });
+    const w = routeWorld('no_route');
+    w.relations = []; // 同盟打診用に中立
+    // 共通の強敵 c を追加して同盟動機を作る
+    w.factions.c = {
+      exists: true, status: 'active', head: 'head_c', heir_status: 'none',
+      treasury_supply: 200, maintainable_troops: 20000, exhaustion: 0,
+    };
+    w.persons.head_c = {
+      alive: true, faction: 'c', role: 'head', active_campaign_id: null,
+      stats: { ambition: 50, leadership: 50, valor: 50, intellect: 50, politics: 50, loyalty: 100 },
+    };
+    w.regions.r3 = {
+      controller: 'c', occupier: null, occupying_campaign_id: null, occupation_months: 0,
+      neighbors: [], terrain: 'plain',
+      population: 30000, kokudaka: 5000, devastation: 0, garrison: 5000, mobilizable_troops: 0, supply_stock: 500,
+    };
+    w.relations = [
+      { between: ['a', 'c'], kind: 'war' },
+      { between: ['b', 'c'], kind: 'war' },
+    ];
+    w.persons.head_b.stats.politics = 90;
+
+    // 1. 浸透
+    const eInf = new IncidentEngine(structuredClone(w), { config: cfg });
+    eInf.ctx.month_index = START;
+    repertoire.resolveInfiltrations(eInf.ctx, [{
+      kind: 'infiltration', actor_id: 'a', deciding_head_id: 'head_a', agent_id: 'agent_a',
+      target_region: 'r2', priority_score: 200,
+    }]);
+    expect(eInf.chronicle.some((i) => i.kind === 'infiltration_started' && i.region_id === 'r2')).toBe(true);
+
+    // 2. 調略
+    const eInt = new IncidentEngine(structuredClone(w), { config: cfg });
+    eInt.ctx.month_index = START;
+    repertoire.resolveIntrigues(eInt.ctx, [{
+      kind: 'intrigue', actor_id: 'a', deciding_head_id: 'head_a', target_kind: 'person',
+      target_id: 'ret_b', priority_score: 200,
+    }]);
+    expect(eInt.chronicle.some((i) => i.kind === 'intrigue_succeeded')).toBe(true);
+
+    // 3. 同盟
+    const eAll = new IncidentEngine(structuredClone(w), { config: cfg });
+    eAll.ctx.month_index = START;
+    repertoire.resolveAlliances(eAll.ctx, [{
+      kind: 'alliance', proposer_id: 'a', deciding_head_id: 'head_a', target_id: 'b', priority_score: 120,
+    }], new Set());
+    expect(eAll.chronicle.some((i) => i.kind === 'alliance_formed')).toBe(true);
+  });
+
+  it('V6(g): 閉鎖辺への予定の出兵と予定の同盟打診を両方の順序で入れても、打診単独と同じく同盟が成立する', () => {
+    const cfg = new IncidentConfig({ ROUTE_PASSAGE_ENABLED: 1 });
+    const buildSchedWorld = (order: 'invade_first' | 'alliance_first') => {
+      const w = routeWorld('no_route');
+      w.factions.c = {
+        exists: true, status: 'active', head: 'head_c', heir_status: 'none',
+        treasury_supply: 200, maintainable_troops: 20000, exhaustion: 0,
+      };
+      w.persons.head_c = {
+        alive: true, faction: 'c', role: 'head', active_campaign_id: null,
+        stats: { ambition: 50, leadership: 50, valor: 50, intellect: 50, politics: 50, loyalty: 100 },
+      };
+      w.regions.r3 = {
+        controller: 'c', occupier: null, occupying_campaign_id: null, occupation_months: 0,
+        neighbors: [], terrain: 'plain',
+        population: 30000, kokudaka: 5000, devastation: 0, garrison: 5000, mobilizable_troops: 0, supply_stock: 500,
+      };
+      w.relations = [{ between: ['a', 'c'], kind: 'war' }, { between: ['b', 'c'], kind: 'war' }];
+      w.persons.head_b.stats.politics = 90;
+      const invId = order === 'invade_first' ? '01-invade' : '02-invade';
+      const relId = order === 'invade_first' ? '02-ally' : '01-ally';
+      w.factions.a.stub = {
+        replace_with: 'a',
+        schedule: [
+          { id: invId, month_index: START, action: 'invade', origin: 'r1', target: 'r2' },
+          { id: relId, month_index: START, action: 'relation', with: 'b', relation: 'alliance' },
+        ],
+      };
+      return w;
+    };
+
+    for (const order of ['invade_first', 'alliance_first'] as const) {
+      const w = buildSchedWorld(order);
+      const engine = new IncidentEngine(w, { config: cfg });
+      engine.ctx.month_index = START;
+      const intents: ScheduledIntent[] = w.factions.a.stub!.schedule.map((entry) => ({
+        kind: 'scheduled', faction_id: 'a', entry,
+      }));
+      processes.resolveConflictsAndLaunch(engine.ctx, intents);
+      expect(engine.chronicle.map((i) => i.kind)).toEqual(
+        order === 'invade_first' ? ['intent_rejected', 'alliance_formed'] : ['alliance_formed', 'intent_rejected'],
+      );
+      expect(engine.chronicle.find((i) => i.kind === 'intent_rejected')!.outcome.reason).toBe('no_passable_route');
+    }
+  });
+
+  it('V6(h): 設定表の違反（unknown!=null, no_route!=0, キー過不足, 単調性違反, <100）は ROUTE_PASSAGE_ENABLED=0 でも拒否する', () => {
+    expect(() => new IncidentConfig({ ROUTE_PASSAGE_ENABLED: 2 })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({
+      ROUTE_TROOP_CAP: { highway: null, mountain_road: 600, trail: 250, no_route: 0, unknown: 0 },
+    })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({
+      ROUTE_TROOP_CAP: { highway: null, mountain_road: 600, trail: 250, no_route: null, unknown: null },
+    })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({
+      ROUTE_TROOP_CAP: { highway: 400, mountain_road: 600, trail: 250, no_route: 0, unknown: null },
+    })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({
+      ROUTE_TROOP_CAP: { highway: null, mountain_road: 200, trail: 300, no_route: 0, unknown: null },
+    })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({
+      ROUTE_TROOP_CAP: { highway: null, mountain_road: 600, trail: 250, no_route: 0 } as any,
+    })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({
+      ROUTE_SUPPLY_PERCENT: { highway: 100, mountain_road: 140, trail: 120, unknown: 115 },
+    })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({
+      ROUTE_SUPPLY_PERCENT: { highway: 100, mountain_road: 140, trail: 200, unknown: 150 },
+    })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({
+      ROUTE_SUPPLY_PERCENT: { highway: 90, mountain_road: 140, trail: 200, unknown: 115 },
+    })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({
+      ROUTE_SUPPLY_PERCENT: { highway: 100, mountain_road: 140, trail: 200, unknown: 115, no_route: 100 } as any,
+    })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({
+      ROUTE_HOLD_PERCENT: { highway: 120, mountain_road: 100, trail: 150, unknown: 100 },
+    })).toThrow(IncidentValueError);
   });
 });

@@ -390,6 +390,8 @@ export interface DecisionEntry {
   target?: string;
   authority?: { lower: number; upper: number };
   authority_undetermined?: boolean;
+  /** 層A 有効時、選ばれた出兵の辺の格が欠測（unknown）なら true（§11-48）。 */
+  route_unknown?: true;
   rng_traces?: RngTrace[];
 }
 
@@ -538,6 +540,11 @@ export interface ConfigValues {
   FORAGE_DEVASTATION: number;
   /** 0/1。1 なら provisional: true の無支配・非占領地域を軍の侵攻・浸透の目標にしない（§11-48）。 */
   PROVISIONAL_VACANCY_CLOSED: number;
+  /** 0/1。1 なら経路の格（route）による兵の上限・兵糧・維持・閉鎖を適用する（§11-48）。 */
+  ROUTE_PASSAGE_ENABLED: number;
+  ROUTE_TROOP_CAP: Record<ResolvedRouteGrade, number | null>;
+  ROUTE_SUPPLY_PERCENT: Record<Exclude<ResolvedRouteGrade, 'no_route'>, number>;
+  ROUTE_HOLD_PERCENT: Record<Exclude<ResolvedRouteGrade, 'no_route'>, number>;
 }
 
 export interface Snapshot {

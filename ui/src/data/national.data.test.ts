@@ -33,6 +33,7 @@ import patternBase from '@data/patterns/s0_patterns.json';
 import { IncidentEngine, monthIndex, validateInvariants, type State } from '../engine/incident/index';
 import { evaluateHeirs } from '../engine/incident/lineage';
 import { freeCommanders } from '../engine/incident/state';
+import { routeOf } from '../engine/incident/terrain';
 import { buildRegistry, mergePatternData } from '../engine/naming/index';
 import { mergeEvalCases } from '../engine/integration/gates';
 import { } from '../engine/integration/referenceFacts';
@@ -369,6 +370,41 @@ describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json�
       expect(r, r.id).toHaveProperty('map_feature');
       if (r.map_feature !== null) expect(r.value === 'river' ? rivers : mountains, r.id).toContain(r.map_feature);
     }
+  });
+
+  it('経路の格（passage）は出典・辞書順 ID・in_world と世界の crossings が整合する（Issue #136）', () => {
+    const passages = records.filter((x) => x.kind === 'passage');
+    expect(passages.length).toBeGreaterThan(0);
+    const inWorldIds = new Set<string>();
+    for (const p of passages) {
+      const [a, b] = p.id.split('~');
+      expect([a, b].sort().join('~'), p.id).toBe(p.id);
+      expect(['highway', 'mountain_road', 'trail', 'no_route'], p.id).toContain(p.value);
+      expect(Array.isArray(p.routes) && p.routes.length > 0, p.id).toBe(true);
+      expect(typeof p.season_note, p.id).toBe('string');
+      expect(typeof p.in_world, p.id).toBe('boolean');
+      expect(p.source_ids.length, p.id).toBeGreaterThan(0);
+      expect(['confirmed', 'probable', 'possible', 'tradition', null], p.id).toContain(p.confidence);
+      if (p.evidence_type === 'compiled') expect(p.confidence, p.id).not.toBe('confirmed');
+      if (p.in_world) {
+        inWorldIds.add(p.id);
+        expect(world.regions[a].neighbors, p.id).toContain(b);
+        expect(world.regions[b].neighbors, p.id).toContain(a);
+        expect(routeOf(world.regions, a, b), p.id).toBe(p.value);
+        expect(routeOf(world.regions, b, a), p.id).toBe(p.value);
+      } else {
+        expect(world.regions[a].neighbors, p.id).not.toContain(b);
+        expect(world.regions[b].neighbors, p.id).not.toContain(a);
+      }
+    }
+    // 世界に格の付いた辺はすべて in_world: true の passage レコードを持つ
+    const worldRoutes = new Set<string>();
+    for (const [a, r] of Object.entries<any>(world.regions)) {
+      for (const [b, v] of Object.entries<any>(r.crossings ?? {})) {
+        if (typeof v === 'object' && v !== null) worldRoutes.add([a, b].sort().join('~'));
+      }
+    }
+    expect([...worldRoutes].sort()).toEqual([...inWorldIds].sort());
   });
 });
 

@@ -122,12 +122,21 @@ def build():
     world = json.load(open(os.path.join(DATA, "world_1560.json"), encoding="utf-8"))
     # 取り込み済みの世界から出発しても同じ結果になるよう、この取り込みが足した地域を外す
     # 仮勢力（mori・amago）は本統合後に当主・後継・家を持つため、既に world にあれば保持する（Issue #90）
-    # 地域の並びと、別段で付く crossings・appraised_kokudaka は保持する（Issue #136）
+    # 地域の並びと、別段で付く appraised_kokudaka は保持する（Issue #136）
     original_order = list(world["regions"])
     preserved_extras = {
-        rid: {k: world["regions"][rid][k] for k in ("crossings", "appraised_kokudaka") if k in world["regions"][rid]}
+        rid: {k: world["regions"][rid][k] for k in ("appraised_kokudaka",) if k in world["regions"][rid]}
         for rid in NEW.values() if rid in world["regions"]
     }
+    terrain_path = os.path.join(DATA, "sources", "terrain.json")
+    stub_passages = {}
+    if os.path.exists(terrain_path):
+        for rec in json.load(open(terrain_path, encoding="utf-8")).get("records", []):
+            if rec.get("kind") == "passage" and rec.get("in_world") is True:
+                a, b = rec["id"].split("~")
+                for x, y in ((a, b), (b, a)):
+                    if x in NEW.values():
+                        stub_passages.setdefault(x, {})[y] = {"obstacle": "none", "route": rec["value"]}
     for rid in NEW.values():
         world["regions"].pop(rid, None)
     for r in world["regions"].values():
@@ -254,6 +263,9 @@ def build():
             "controller": CONTROLLERS.get(rid), "occupier": None, "occupying_campaign_id": None, "occupation_months": 0,
             "neighbors": nb[rid], **TEMPLATE["region"], "provisional": True,
         }
+        crossings = {n: v for n, v in sorted(stub_passages.get(rid, {}).items()) if n in nb[rid]}
+        if crossings:
+            reg["crossings"] = crossings
         reg.update(preserved_extras.get(rid, {}))
         world["regions"][rid] = reg
     if all(rid in original_order for rid in world["regions"]):

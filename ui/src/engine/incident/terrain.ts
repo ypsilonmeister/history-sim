@@ -74,14 +74,57 @@ export function battlefieldDefense(
   return terrain + crossing;
 }
 
-/** 辺を越える遠征の兵糧の倍率（%）。 */
+/** 辺が軍にとって閉鎖しているか（§11-48 層A）。閉鎖の判定はここに一元化する。 */
+export function routeClosed(
+  cfg: ConfigValues,
+  regions: Record<string, Region>,
+  a: string,
+  b: string,
+): boolean {
+  if (cfg.ROUTE_PASSAGE_ENABLED !== 1) return false;
+  const cap = cfg.ROUTE_TROOP_CAP[routeOf(regions, a, b)];
+  return cap !== null && (cap === 0 || cap < cfg.MIN_INVASION_TROOPS);
+}
+
+/** 経路の格の兵数上限を適用した投入兵数（§11-48 層A）。閉鎖時は 0。 */
+export function routeTroops(
+  cfg: ConfigValues,
+  regions: Record<string, Region>,
+  originId: string,
+  targetId: string,
+  troops: number,
+): number {
+  if (cfg.ROUTE_PASSAGE_ENABLED !== 1) return troops;
+  const cap = cfg.ROUTE_TROOP_CAP[routeOf(regions, originId, targetId)];
+  if (cap === null) return troops;
+  if (cap === 0 || cap < cfg.MIN_INVASION_TROOPS) return 0;
+  return Math.min(troops, cap);
+}
+
+/** 辺を越える遠征の兵糧の倍率（%）。層A 有効時は障害と格の大きい方を取る（二重計上しない）。 */
 export function crossingSupplyPercent(
   cfg: ConfigValues,
   regions: Record<string, Region>,
   originId: string | null,
   targetId: string,
 ): number {
-  return req(cfg.CROSSING_SUPPLY_PERCENT, crossingOf(regions, originId, targetId));
+  const obsPercent = req(cfg.CROSSING_SUPPLY_PERCENT, crossingOf(regions, originId, targetId));
+  if (cfg.ROUTE_PASSAGE_ENABLED !== 1) return obsPercent;
+  const grade = routeOf(regions, originId, targetId);
+  const routePercent = grade === 'no_route' ? 100 : cfg.ROUTE_SUPPLY_PERCENT[grade];
+  return Math.max(obsPercent, routePercent);
+}
+
+/** 占領維持の倍率（%）。層A 無効時と no_route は 100。 */
+export function routeHoldPercent(
+  cfg: ConfigValues,
+  regions: Record<string, Region>,
+  originId: string | null,
+  targetId: string,
+): number {
+  if (cfg.ROUTE_PASSAGE_ENABLED !== 1) return 100;
+  const grade = routeOf(regions, originId, targetId);
+  return grade === 'no_route' ? 100 : cfg.ROUTE_HOLD_PERCENT[grade];
 }
 
 /** 仮置きの無支配・非占領地域（§11-48 層C）。有効時は侵攻・浸透の目標から外す。 */

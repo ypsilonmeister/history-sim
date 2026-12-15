@@ -165,6 +165,10 @@ export class IncidentConfig {
       WAR_GRIEVANCE_CAP: 12,
       // 辺の通行可能性と目標価値対コスト（Issue #136、§11-48）。既定はすべて無効。
       PROVISIONAL_VACANCY_CLOSED: 0,
+      ROUTE_PASSAGE_ENABLED: 0,
+      ROUTE_TROOP_CAP: { highway: null, mountain_road: 600, trail: 250, no_route: 0, unknown: null },
+      ROUTE_SUPPLY_PERCENT: { highway: 100, mountain_road: 140, trail: 200, unknown: 115 },
+      ROUTE_HOLD_PERCENT: { highway: 100, mountain_road: 100, trail: 100, unknown: 100 },
     };
     for (const key of Object.keys(overrides)) {
       if (!Object.hasOwn(values, key)) throw new IncidentValueError(`unknown config key: ${key}`);
@@ -213,6 +217,60 @@ export class IncidentConfig {
     }
     if (this.PROVISIONAL_VACANCY_CLOSED !== 0 && this.PROVISIONAL_VACANCY_CLOSED !== 1) {
       throw new IncidentValueError('PROVISIONAL_VACANCY_CLOSED must be 0 or 1');
+    }
+    if (this.ROUTE_PASSAGE_ENABLED !== 0 && this.ROUTE_PASSAGE_ENABLED !== 1) {
+      throw new IncidentValueError('ROUTE_PASSAGE_ENABLED must be 0 or 1');
+    }
+    validateRouteTables(this);
+  }
+}
+
+function assertExactKeys(obj: unknown, expected: readonly string[], name: string): Record<string, unknown> {
+  if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) {
+    throw new IncidentValueError(`${name} must be an object`);
+  }
+  const rec = obj as Record<string, unknown>;
+  const keys = Object.keys(rec);
+  if (keys.length !== expected.length || !expected.every((k) => Object.hasOwn(rec, k))) {
+    throw new IncidentValueError(`${name} must have exact keys: ${expected.join(', ')}`);
+  }
+  return rec;
+}
+
+function validateRouteTables(cfg: ConfigValues): void {
+  const capKeys = ['highway', 'mountain_road', 'trail', 'no_route', 'unknown'] as const;
+  const cap = assertExactKeys(cfg.ROUTE_TROOP_CAP, capKeys, 'ROUTE_TROOP_CAP');
+  for (const k of capKeys) {
+    const v = cap[k];
+    if (v !== null && (!Number.isSafeInteger(v) || (v as number) < 0)) {
+      throw new IncidentValueError(`ROUTE_TROOP_CAP.${k} must be null or a non-negative safe integer`);
+    }
+  }
+  if (cap.unknown !== null) throw new IncidentValueError('ROUTE_TROOP_CAP.unknown must be null');
+  if (cap.no_route !== 0) throw new IncidentValueError('ROUTE_TROOP_CAP.no_route must be 0');
+  const rank = (v: unknown) => (v === null ? Number.POSITIVE_INFINITY : (v as number));
+  if (!(rank(cap.highway) >= rank(cap.mountain_road) && rank(cap.mountain_road) >= rank(cap.trail))) {
+    throw new IncidentValueError('ROUTE_TROOP_CAP must satisfy highway >= mountain_road >= trail');
+  }
+
+  const pctKeys = ['highway', 'mountain_road', 'trail', 'unknown'] as const;
+  for (const [name, table, checkUnknownBetween] of [
+    ['ROUTE_SUPPLY_PERCENT', cfg.ROUTE_SUPPLY_PERCENT, true],
+    ['ROUTE_HOLD_PERCENT', cfg.ROUTE_HOLD_PERCENT, false],
+  ] as const) {
+    const rec = assertExactKeys(table, pctKeys, name);
+    for (const k of pctKeys) {
+      const v = rec[k];
+      if (!Number.isSafeInteger(v) || (v as number) < 100) {
+        throw new IncidentValueError(`${name}.${k} must be a safe integer >= 100`);
+      }
+    }
+    const [h, m, t, u] = [rec.highway as number, rec.mountain_road as number, rec.trail as number, rec.unknown as number];
+    if (!(h <= m && m <= t)) {
+      throw new IncidentValueError(`${name} must satisfy highway <= mountain_road <= trail`);
+    }
+    if (checkUnknownBetween && !(h <= u && u <= m)) {
+      throw new IncidentValueError(`${name} must satisfy highway <= unknown <= mountain_road`);
     }
   }
 }

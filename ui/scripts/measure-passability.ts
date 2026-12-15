@@ -24,6 +24,10 @@ export const BASE_REV_DEFAULT = 'd4cb1f3a5b5c2a2a0912db6da808ee80e15cc960';
  */
 export const ADDED_CONFIG_DEFAULTS: Record<string, unknown> = {
   PROVISIONAL_VACANCY_CLOSED: 0,
+  ROUTE_PASSAGE_ENABLED: 0,
+  ROUTE_TROOP_CAP: { highway: null, mountain_road: 600, trail: 250, no_route: 0, unknown: null },
+  ROUTE_SUPPLY_PERCENT: { highway: 100, mountain_road: 140, trail: 200, unknown: 115 },
+  ROUTE_HOLD_PERCENT: { highway: 100, mountain_road: 100, trail: 100, unknown: 100 },
 };
 
 const PARITY_WORLDS = [

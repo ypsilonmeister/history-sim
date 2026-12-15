@@ -2874,7 +2874,11 @@
       ],
       "terrain": "hill",
       "crossings": {
-        "shinano_south": "pass"
+        "shinano_south": "pass",
+        "hida": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
       },
       "population": 10000,
       "kokudaka": 3000,
@@ -2896,7 +2900,11 @@
       "terrain": "mountain",
       "crossings": {
         "sagami": "pass",
-        "suruga": "river"
+        "suruga": "river",
+        "shinano_south": {
+          "obstacle": "none",
+          "route": "highway"
+        }
       },
       "population": 10000,
       "kokudaka": 3000,
@@ -2919,8 +2927,15 @@
       ],
       "terrain": "mountain",
       "crossings": {
-        "kozuke": "pass",
-        "mino": "pass"
+        "kozuke": {
+          "obstacle": "pass",
+          "route": "mountain_road"
+        },
+        "mino": "pass",
+        "kai": {
+          "obstacle": "none",
+          "route": "highway"
+        }
       },
       "population": 10000,
       "kokudaka": 3000,
@@ -2945,7 +2960,13 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "crossings": {
+        "echigo": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      }
     },
     "echigo": {
       "controller": "uesugi",
@@ -2965,7 +2986,17 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "crossings": {
+        "shinano_north": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        },
+        "mutsu": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      }
     },
     "kozuke": {
       "controller": "hojo",
@@ -2982,7 +3013,10 @@
       ],
       "terrain": "hill",
       "crossings": {
-        "shinano_south": "pass"
+        "shinano_south": {
+          "obstacle": "pass",
+          "route": "mountain_road"
+        }
       },
       "population": 10000,
       "kokudaka": 3000,
@@ -3656,7 +3690,13 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "provisional": true
+      "provisional": true,
+      "crossings": {
+        "echigo": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      }
     },
     "dewa": {
       "controller": null,
@@ -3695,7 +3735,13 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "provisional": true
+      "provisional": true,
+      "crossings": {
+        "kaga": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      }
     },
     "noto": {
       "controller": null,
@@ -3732,7 +3778,13 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "provisional": true
+      "provisional": true,
+      "crossings": {
+        "etchu": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      }
     },
     "hida": {
       "controller": null,
@@ -3751,7 +3803,13 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "provisional": true
+      "provisional": true,
+      "crossings": {
+        "mino": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      }
     },
     "hitachi": {
       "controller": null,
