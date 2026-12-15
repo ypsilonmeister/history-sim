@@ -8,7 +8,8 @@
     "imagawa_note": "裁定2（2026-12-09）により氏真を当主、義元を実権者とする。氏真＝駿河・遠江の統治、義元＝三河・軍事の分担はモデル上の解釈で、同時代文書で直接確認されていない。家督譲渡の年と「調」印の発給者は確定しない。",
     "kinai_note": "畿内（Issue #88）の初期状態と項目別の採否は sources/kinai.json を参照。",
     "stubs_127_note": "全国シートと残り全圏の仮置き（Issue #127）: 令制国1つ＝地域1つで 38 地域（支配者あり 4、無支配 34）と仮勢力 2（mori・amago）を足した。人物は置かない。資源・兵力は全地域で同じテンプレート値（人口10000・石高3000・守備500・動員200・補給200・地形plain）で、史実の推定値ではない（basis=model）。支配は下書きが国の項目に単一の勢力を書き検証が採用したものだけで、それ以外は無支配。出典と判定は sources/stubs_*.json、設計は DESIGN_11.md §11-36。",
-    "mori_note": "中国・毛利および尼子の統合（Issue #90、W-165 / W-175 / 最終チェック判定 148件）: 両勢力は仮勢力（stub、schedule空）のまま当主・後継・一門8名（毛利6名・尼子2名）と系譜（5家・10所属・5父子）を配置した。毛利の二重構造は分岐A'（隆元head、元就retainer、de_facto_leaderはR-1裁定待ち、mori-houseのprior_split_authorityのみ記録）とした。生年は最終判定採用かつ非Wikipedia出典の本文閲覧で確認した4名（隆元1523・輝元1553・晴久1514・隆景1533）のみ配置し、月不明は1月仮置き。尼子↔毛利の外交関係（W165-R20）はR-4裁定待ちのため未配置。全148件の判定と配置一覧は sources/mori.json。"
+    "mori_note": "中国・毛利および尼子の統合（Issue #90、W-165 / W-175 / 最終チェック判定 148件）: 両勢力は仮勢力（stub、schedule空）のまま当主・後継・一門8名（毛利6名・尼子2名）と系譜（5家・10所属・5父子）を配置した。毛利の二重構造は分岐A'（隆元head、元就retainer、de_facto_leaderはR-1裁定待ち、mori-houseのprior_split_authorityのみ記録）とした。生年は最終判定採用かつ非Wikipedia出典の本文閲覧で確認した4名（隆元1523・輝元1553・晴久1514・隆景1533）のみ配置し、月不明は1月仮置き。尼子↔毛利の外交関係（W165-R20）はR-4裁定待ちのため未配置。全148件の判定と配置一覧は sources/mori.json。",
+    "hokuriku_note": "北陸・飛騨データの統合（Issue #95、W-169 / W-179 / 最終チェック判定 162件）: 能登畠山（畠山義綱・長続連・遊佐続光、局地拠点 noto_nanao）と椎名（椎名康胤、局地拠点 etchu_matsukura）の2勢力・4名・2局地拠点を配置した。4名とも生年は未配置、拠点は資源・兵0・隣接なし（#88 同型）。三木（良頼・光頼）と神保長職は局地支配を裏付ける採用判定が無いため見送り。加賀一向一揆は通常勢力にせず sources/hokuriku.json の design_inputs（#102）にのみ記録し、越中・能登・加賀・飛騨の4国は無支配を維持。全162件の判定と配置一覧は sources/hokuriku.json。"
   },
   "period": {
     "start": [
@@ -225,6 +226,30 @@
       ],
       "house": "miyoshi-house",
       "home_region": "settsu_akutagawa",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "hatakeyama-noto": {
+      "exists": true,
+      "status": "active",
+      "head": "hatakeyama-yoshitsuna",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "hatakeyama-noto-house",
+      "home_region": "noto_nanao",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "shiina": {
+      "exists": true,
+      "status": "active",
+      "head": "shiina-yasutane",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "shiina-house",
+      "home_region": "etchu_matsukura",
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0
@@ -1963,6 +1988,66 @@
         "loyalty": 78,
         "ambition": 57
       }
+    },
+    "hatakeyama-yoshitsuna": {
+      "name": "畠山義綱",
+      "alive": true,
+      "faction": "hatakeyama-noto",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 72,
+        "valor": 60,
+        "intellect": 70,
+        "politics": 76,
+        "loyalty": 65,
+        "ambition": 62
+      }
+    },
+    "cho-tsugutsura": {
+      "name": "長続連",
+      "alive": true,
+      "faction": "hatakeyama-noto",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 69,
+        "valor": 65,
+        "intellect": 64,
+        "politics": 70,
+        "loyalty": 64,
+        "ambition": 48
+      }
+    },
+    "yusa-tsugumitsu": {
+      "name": "遊佐続光",
+      "alive": true,
+      "faction": "hatakeyama-noto",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 66,
+        "valor": 61,
+        "intellect": 72,
+        "politics": 74,
+        "loyalty": 57,
+        "ambition": 54
+      }
+    },
+    "shiina-yasutane": {
+      "name": "椎名康胤",
+      "alive": true,
+      "faction": "shiina",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 61,
+        "valor": 58,
+        "intellect": 59,
+        "politics": 63,
+        "loyalty": 55,
+        "ambition": 52
+      }
     }
   },
   "regions": {
@@ -2299,6 +2384,34 @@
     },
     "yamato_shigisan": {
       "controller": "miyoshi",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "mountain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "noto_nanao": {
+      "controller": "hatakeyama-noto",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "mountain",
+      "population": 0,
+      "kokudaka": 0,
+      "devastation": 0,
+      "garrison": 0,
+      "mobilizable_troops": 0,
+      "supply_stock": 0
+    },
+    "etchu_matsukura": {
+      "controller": "shiina",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
@@ -3093,7 +3206,9 @@
       "amago-house": {},
       "kikkawa-house": {},
       "kobayakawa-house": {},
-      "shishido-house": {}
+      "shishido-house": {},
+      "hatakeyama-noto-house": {},
+      "shiina-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -3845,6 +3960,20 @@
       {
         "person": "amago-yoshihisa",
         "house": "amago-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "hatakeyama-yoshitsuna",
+        "house": "hatakeyama-noto-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "shiina-yasutane",
+        "house": "shiina-house",
         "kind": "birth",
         "from": null,
         "to": null

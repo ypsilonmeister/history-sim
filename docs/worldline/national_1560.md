@@ -6,13 +6,12 @@
 
 - 世界: national_1560 / 振幅: 0 / 介入: なし / 主シード: 0 / 集計シード: 0..19
 - 期間: 1560-05〜1573-12
-- RULE_VERSION: e4-0.21
 - registry_version: s0-patterns-0.2+sha256:c4573bfaa9f08e9d
 - 入力指紋（sha256 先頭12桁）:
-  - data/national/world_1560.json: 9edd61a83dc2
+  - data/national/world_1560.json: 36815bc5b86f
   - data/national/reference.json: 77ca8626b2f0
   - data/national/trace_targets.json: fe9d64233bb4
-  - data/national/patterns.json: b659ff910bea
+  - data/national/patterns.json: cf8884c2f9a9
   - data/patterns/s0_patterns.json: 91f7b5e901a3
   - ui/src/data/worlds.ts: 5a0f148d6821
   - ui/src/engine/**/*.ts（*.test.ts を除く）: 63a27b257b60
@@ -39,6 +38,8 @@
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) | 若狭武田 (wakasa-takeda) |
 | 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) | 三好 (miyoshi) |
 | 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) | 三好 (miyoshi) |
+| 七尾周辺 (noto_nanao) | 能登畠山 (hatakeyama-noto) | 能登畠山 (hatakeyama-noto) |
+| 松倉周辺 (etchu_matsukura) | 椎名 (shiina) | 椎名 (shiina) |
 | tamba | 空白 | 空白 |
 | harima | 空白 | 空白 |
 | bizen | 空白 | 空白 |
@@ -94,6 +95,8 @@
 | 六角 (rokkaku) | 六角義治 (rokkaku-yoshiharu) | 存続 |
 | 若狭武田 (wakasa-takeda) | 武田義統 (wakasa-takeda-yoshimune) | 存続 |
 | 三好 (miyoshi) | 三好長慶 (miyoshi-nagayoshi) | 存続 |
+| 能登畠山 (hatakeyama-noto) | 畠山義綱 (hatakeyama-yoshitsuna) | 存続 |
+| 椎名 (shiina) | 椎名康胤 (shiina-yasutane) | 存続 |
 | 毛利（仮） (mori) | 毛利隆元 (mori-takamoto) | 存続 |
 | 尼子（仮） (amago) | 尼子晴久 (amago-haruhisa) | 存続 |
 
@@ -117,6 +120,8 @@
 - 若狭 (wakasa): 1560-05〜1573-12 若狭武田 (wakasa-takeda)
 - 芥川周辺 (settsu_akutagawa): 1560-05〜1573-12 三好 (miyoshi)
 - 信貴山周辺 (yamato_shigisan): 1560-05〜1573-12 三好 (miyoshi)
+- 七尾周辺 (noto_nanao): 1560-05〜1573-12 能登畠山 (hatakeyama-noto)
+- 松倉周辺 (etchu_matsukura): 1560-05〜1573-12 椎名 (shiina)
 - tamba: 1560-05〜1573-12 空白
 - harima: 1560-05〜1573-12 空白
 - bizen: 1560-05〜1573-12 空白
@@ -172,6 +177,8 @@
 - 六角 (rokkaku): 1560-05〜1573-12 六角義治 (rokkaku-yoshiharu)
 - 若狭武田 (wakasa-takeda): 1560-05〜1573-12 武田義統 (wakasa-takeda-yoshimune)
 - 三好 (miyoshi): 1560-05〜1573-12 三好長慶 (miyoshi-nagayoshi)
+- 能登畠山 (hatakeyama-noto): 1560-05〜1573-12 畠山義綱 (hatakeyama-yoshitsuna)
+- 椎名 (shiina): 1560-05〜1573-12 椎名康胤 (shiina-yasutane)
 - 毛利（仮） (mori): 1560-05〜1573-12 毛利隆元 (mori-takamoto)
 - 尼子（仮） (amago): 1560-05〜1573-12 尼子晴久 (amago-haruhisa)
 
@@ -365,6 +372,8 @@
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) 20/20 |
 | 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) 20/20 |
 | 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) 20/20 |
+| 七尾周辺 (noto_nanao) | 能登畠山 (hatakeyama-noto) 20/20 |
+| 松倉周辺 (etchu_matsukura) | 椎名 (shiina) 20/20 |
 | tamba | 空白 20/20 |
 | harima | 空白 20/20 |
 | bizen | 空白 20/20 |

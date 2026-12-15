@@ -33,8 +33,8 @@ describe('全国の仮置き（Issue #127）', () => {
     }
   });
 
-  it('新しい勢力は mori と amago だけで、両勢力は stub を持ち予定が空。毛利・尼子以外の人物は102人のまま', () => {
-    expect(Object.keys(world.factions)).toHaveLength(16);
+  it('新しい勢力は mori と amago だけで、両勢力は stub を持ち予定が空。毛利・尼子以外の人物は106人（北陸4名追加後）', () => {
+    expect(Object.keys(world.factions)).toHaveLength(18);
     for (const id of STUB_FACTIONS) {
       expect(world.factions[id], id).toMatchObject({
         exists: true, status: 'active', treasury_supply: 200, maintainable_troops: 0,
@@ -42,7 +42,7 @@ describe('全国の仮置き（Issue #127）', () => {
       });
     }
     const nonChugokuPersons = Object.values<any>(world.persons).filter((p) => !STUB_FACTIONS.includes(p.faction));
-    expect(nonChugokuPersons).toHaveLength(102);
+    expect(nonChugokuPersons).toHaveLength(106);
     expect(world.relations.filter((r: any) => r.between.some((f: string) => STUB_FACTIONS.includes(f)))).toEqual([]);
   });
 
