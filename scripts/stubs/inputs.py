@@ -32,6 +32,40 @@ def load_geography(batch):
     return json.loads(blocks[1])["geography"]
 
 
+# 最終チェック判定（hs-inputs/final-checks/<圏>.md）を W-178 の判定に重ねる圏。奥羽（Issue #94）は
+# 最終チェックが W-178 から5件を格下げしたので、地点の判定に反映する。ほかの圏は従来どおり W-17x の判定のまま。
+FINAL_CHECK_BATCHES = ("ou",)
+
+
+def final_check_path(batch):
+    return os.path.join(ROOT, "final-checks", batch + ".md")
+
+
+def load_final_check(batch):
+    """最終チェックの末尾 JSON 付録を {id: 項目} で返す。"""
+    t = open(final_check_path(batch), encoding="utf-8").read().replace("\x0b", " ")
+    blocks = re.findall(r"```json\n(.*?)\n```", t, re.S)
+    return {it["id"]: it for it in json.loads(blocks[-1])}
+
+
+def apply_final_check(batch, ver):
+    """地点の判定へ最終チェックの判定を重ねる。違いがあるのは判定・出典の強さ・確度・注記だけ。"""
+    if batch not in FINAL_CHECK_BATCHES:
+        return ver
+    fc = load_final_check(batch)
+    out = {}
+    for pid, v in ver.items():
+        f = fc[pid]
+        if f["kind"] != "region":
+            raise SystemExit(f"{batch}: 最終チェックの {pid} が地点でない")
+        if f["verdict"] == v["verdict"]:
+            out[pid] = v
+            continue
+        out[pid] = {**v, "verdict": f["verdict"], "evidence_type": f["evidence_type"], "confidence": f["confidence"],
+                    "note": f["basis"], "w178_verdict": v["verdict"]}
+    return out
+
+
 def load_verdicts(batch):
     """検証報告 末尾の個別判定配列から kind == region のものを {id: 項目} で返す。"""
     _, rep = paths(batch)

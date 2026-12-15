@@ -174,7 +174,8 @@
       "placed_in": "tamba"
     },
     {
-      "id": "funai",
+      "id": "funai-tamba",
+      "draft_id": "funai",
       "name": "船井郡",
       "province": "丹波",
       "kind": "district",
@@ -412,7 +413,8 @@
       "placed_in": "bizen"
     },
     {
-      "id": "toishi",
+      "id": "toishi-bizen",
+      "draft_id": "toishi",
       "name": "砥石城",
       "province": "備前",
       "kind": "castle",

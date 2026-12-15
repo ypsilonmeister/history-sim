@@ -30,6 +30,10 @@
         "file": "W-178_report.txt",
         "sha256": "451b03a193dbe83beea418f52250527edc7898f3048f64c947486f426185c92c"
       },
+      "final_check": {
+        "file": "ou.md",
+        "sha256": "5b96cc78da9be56cbf5f8e1123027a34359163297af36578ce9a97582be11d9b"
+      },
       "location": "リポジトリ外（調査入力）。再現は HS_INPUTS で場所を指す"
     },
     "adjacency": {
@@ -54,7 +58,7 @@
         "shimotsuke"
       ],
       "adopted_places": {
-        "ou": 29
+        "ou": 26
       },
       "total_places": {
         "ou": 31
@@ -68,7 +72,7 @@
         "mutsu"
       ],
       "adopted_places": {
-        "ou": 18
+        "ou": 17
       },
       "total_places": {
         "ou": 18
@@ -522,10 +526,10 @@
         ],
         "effective_controller": null
       },
-      "verdict": "注記つき採用",
-      "evidence_type": "compiled_secondary",
-      "confidence": "probable",
-      "note": "[名生城 (陸奥玉造)] 名生城。大崎氏拠点候補だがS30辞典抜粋のみのため注記。",
+      "verdict": "格下げ",
+      "evidence_type": "unverified",
+      "confidence": "uncertain",
+      "note": "格下げ（最終チェック）: 唯一の根拠S30が検索抜粋のみで本文未到達。下書き出典台帳自身がS30をunverifiedと分類しており、§11-19「evidence_typeは実際に開いて確認した出典で決める」に照らし、W-178のcompiled_secondaryへの引き上げはできない。名生城の存在自体は否定せず、controller=nullの候補地点として確度を下げて記録する。",
       "placed_in": "mutsu"
     },
     {
@@ -539,10 +543,10 @@
         ],
         "effective_controller": null
       },
-      "verdict": "注記つき採用",
-      "evidence_type": "compiled_secondary",
-      "confidence": "probable",
-      "note": "[中新田城 (陸奥加美)] 中新田城。名生城と同様。",
+      "verdict": "格下げ",
+      "evidence_type": "unverified",
+      "confidence": "uncertain",
+      "note": "格下げ（最終チェック）: myoujouと同じく根拠はS30の検索抜粋のみ。本文未到達のため evidence_type を unverified に戻し、確度を下げる。",
       "placed_in": "mutsu"
     },
     {
@@ -556,10 +560,10 @@
         ],
         "effective_controller": null
       },
-      "verdict": "注記つき採用",
-      "evidence_type": "compiled_secondary",
-      "confidence": "probable",
-      "note": "[大崎五郡 (陸奥)] 大崎五郡。探題権威と実効支配分離は妥当。",
+      "verdict": "格下げ",
+      "evidence_type": "unverified",
+      "confidence": "uncertain",
+      "note": "格下げ（最終チェック）: 根拠はS30の検索抜粋のみ。探題権威と実効支配を分ける設計自体は構造判断W168-S04で採用済みだが、「大崎五郡」という領域主張の出典確度は抜粋級にとどまるため格下げ。",
       "placed_in": "mutsu"
     },
     {
@@ -865,10 +869,10 @@
         ],
         "effective_controller": null
       },
-      "verdict": "注記つき採用",
-      "evidence_type": "official_summary",
-      "confidence": "probable",
-      "note": "[尾浦城 (出羽田川)] 庄内尾浦城（大宝寺氏）。津軽大浦城とのID分離は妥当。",
+      "verdict": "格下げ",
+      "evidence_type": "unverified",
+      "confidence": "uncertain",
+      "note": "格下げ（最終チェック）: 尾浦城の大宝寺帰属の直接根拠はS23・S29ともに検索抜粋のみで本文未到達（下書き台帳でもunverified）。S21（横手市講座・閲覧済）は庄内における大宝寺の関与を間接的には支えるが城の帰属そのものは裏付けない。津軽大浦城とのID分離は妥当。",
       "placed_in": "dewa"
     },
     {

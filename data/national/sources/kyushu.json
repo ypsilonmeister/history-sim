@@ -107,7 +107,7 @@
       }
     ],
     "shared_events_note": "Issue #90（PR #147）が先にマージ済みで data/national/sources/mori.json に evt-1561-moji の正本（W165-S13=viewed、W167-S42=cited_only、aliases=[W167-E16]）が存在するため、kyushu.json は event_refs 配列に参照1件（claim_id=W167-E16）を置く（§3.8・#78）。",
-    "funai_rename_note": "豊後の府内（原判定 ID: funai）は丹波の船井郡（stubs_tanba.json の funai）との衝突回避のため funai-bungo に改名し、former_id: 'funai' と claim_id: 'funai' を保持する（§3.6・#78）。"
+    "funai_rename_note": "豊後の府内（原判定 ID: funai）は丹波の船井郡（funai。丹波統合 #89 で funai-tamba へ改名）との衝突回避のため funai-bungo に改名し、former_id: 'funai' と claim_id: 'funai' を保持する（§3.6・#78）。"
   },
   "sources": [
     {

@@ -1,0 +1,4517 @@
+{
+  "meta": {
+    "issue": 89,
+    "batch": "W-164",
+    "verification": "W-174",
+    "final_check": "tsumugi 2026-12-14",
+    "as_of": "1560-05",
+    "recorded_on": "2026-12-14",
+    "comment": "丹波・播磨・備前・摂津北部（単位5、Issue #89）の出典・判定台帳。最終チェック全139件（本体134＋生年5）を欠落なく記録する。",
+    "inputs": {
+      "W-164": {
+        "file": "W-164_draft.md",
+        "sha256": "93d57443630ea6aba99f6366fa43b6633cfdb30faad7ac2f00b182541b2d0b4e"
+      },
+      "W-174": {
+        "file": "W-174_report.txt",
+        "sha256": "5c397edd896c5de82d6d7afcf5bf35e5b6b06a45e33689ea46799b88acf63551"
+      },
+      "final_check": {
+        "file": "final-checks/tanba.md",
+        "sha256": "b69f2a8dbc5bef70343c05d72bba31469da0b837ef118e48f0e0844acaf2e24b"
+      }
+    },
+    "counts": {
+      "total": 139,
+      "by_verdict": {
+        "adopted": 55,
+        "adopted_with_note": 51,
+        "downgraded": 1,
+        "held": 32
+      },
+      "by_kind": {
+        "person": 34,
+        "relation": 37,
+        "event": 24,
+        "region": 35,
+        "structure": 4,
+        "birth_year": 5
+      }
+    },
+    "world_placement_summary": {
+      "persons_added": [
+        "naito-sokatsu"
+      ],
+      "factions_added": [],
+      "regions_added": [],
+      "araki_branch": "not_placed（STR-01が1560-05の直接奉公先を未確定としたため未配置。Issue #89本文との食い違いを記録）",
+      "uragami_branch": "not_placed（STR-02が17仮勢力を一括してfaction_ids_uncommittedに留め例外明示が無いため未配置）"
+    },
+    "adjudication_list": [
+      {
+        "id": "hatano-harumichi",
+        "related_ids": [
+          "W164-R01"
+        ],
+        "topic": "波多野家の当主（晴通/元秀の同定と1560-05当主）"
+      },
+      {
+        "id": "ikeda-katsumasa",
+        "related_ids": [
+          "W159-IKEDA"
+        ],
+        "topic": "池田家の当主（長正・勝正の家督交代時期、W-159と整合）"
+      },
+      {
+        "id": "bessho-yasuharu",
+        "related_ids": [],
+        "topic": "別所安治の保留と bessho 勢力の置き方"
+      },
+      {
+        "id": "W164-R12",
+        "related_ids": [
+          "akamatsu-masahide"
+        ],
+        "topic": "赤松宗家と龍野赤松（政秀）の1560-05勢力境界"
+      }
+    ],
+    "extra_sources_added": [
+      {
+        "id": "W174-APEDIA",
+        "final_check_ref": "apedia",
+        "final_check_title": "apedia（尼崎市立地域研究史料館）"
+      },
+      {
+        "id": "W174-ITAMI",
+        "final_check_ref": "S16（伊丹市「有岡城跡」）",
+        "final_check_title": "伊丹市「有岡城跡」"
+      },
+      {
+        "id": "W174-OKAYAMA-CASTLE",
+        "final_check_ref": "S11_okayama_castle",
+        "final_check_title": "岡山城公式"
+      },
+      {
+        "id": "W174-NIIMI",
+        "final_check_ref": "S12_niimi",
+        "final_check_title": "新見デジタル博物館"
+      }
+    ],
+    "id_renames": [
+      {
+        "draft_id": "funai",
+        "new_id": "funai-tamba",
+        "kept_elsewhere": "stubs_kyushu.json (豊後・府内)"
+      },
+      {
+        "draft_id": "toishi",
+        "new_id": "toishi-bizen",
+        "kept_elsewhere": "takeda.json (信濃・戸石城)"
+      }
+    ],
+    "stubs_tanba_relation": "丹波・播磨・備前の3か国が仮置きの間は stubs_tanba.json を仮置き根拠として残す。地点の判定の正本は本ファイル（tanba.json）であり、全35件の verdict は一致、evidence_type のみ toishi-bizen（secondary_wiki→unverified）と takayama-settsu（official_summary→compiled）を閲覧済み出典規則に沿って引き下げた。"
+  },
+  "sources": [
+    {
+      "id": "W164-S01",
+      "title": "兵庫県立歴史博物館「織田信長朱印状について」",
+      "url": "https://rekihaku.pref.hyogo.lg.jp/digital_museum/komonjo/about_shuin/",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "丹波国衆・八上退去時期・1565宗勝敗死・1575以後の織田軍。朱印状の原文全照合は未実施"
+    },
+    {
+      "id": "W164-S02",
+      "title": "丹波市「黒井城跡」",
+      "url": "https://www.city.tamba.lg.jp/soshiki/shakaikyoikubunkazaika/gyomuannai/7/1/1922.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "1554荻野直正入城、1565宗勝敗死、1570安堵、1578病死"
+    },
+    {
+      "id": "W164-S03",
+      "title": "丹波篠山市「波多野秀治」",
+      "url": "https://www.city.tambasasayama.lg.jp/photo_history/2/jinbutu/tambasasayamanoyumeijin/18757.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "1557八上占拠説・1566奪回、父晴通説、1568以降の関係。S01と退去年が異なる"
+    },
+    {
+      "id": "W164-S04",
+      "title": "石川県立図書館「内藤如安」",
+      "url": "https://www.library.pref.ishikawa.lg.jp/shosho/furucolle/list/prsn17792",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "1550–1626とする人物典拠。洗礼・仕官時点は別照合"
+    },
+    {
+      "id": "W164-S05",
+      "title": "姫路市「赤松氏城跡 置塩城跡」",
+      "url": "https://www.city.himeji.lg.jp/kanko/0000001839.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "晴政・義祐・則房の順、城の位置。1560五月の当主交代月は別照合"
+    },
+    {
+      "id": "W164-S06",
+      "title": "三木市「三木城跡」",
+      "url": "https://www.city.miki.lg.jp/site/mikirekishishiryokan/13387.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "別所氏本拠と後年の三木合戦"
+    },
+    {
+      "id": "W164-S07",
+      "title": "三木市「三木合戦とは」",
+      "url": "https://www.city.miki.lg.jp/soshiki/33/91671.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "1578離反の複合要因、羽柴家文書写、1580開城。1568安治記載は年号表記注意"
+    },
+    {
+      "id": "W164-S08",
+      "title": "兵庫県立歴史博物館「用語解説」小寺氏",
+      "url": "https://rekihaku.pref.hyogo.lg.jp/digital_museum/legend3/term/",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "御着・赤松との関係、1577以降。検索概要のみ"
+    },
+    {
+      "id": "W164-S09",
+      "title": "兵庫県立歴史博物館「姫路城 年表」",
+      "url": "https://rekihaku.pref.hyogo.lg.jp/castle/himeji-chronology/",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "黒田父子の1561改修、1580播磨平定。検索概要のみ"
+    },
+    {
+      "id": "W164-S10",
+      "title": "岡山県「宇喜多直家と城」",
+      "url": "https://www.pref.okayama.lg.jp/site/kodai/622717.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-14",
+      "note": "2026-12-14に本文を開いて確認（下書き時はアクセス失敗）。浦上宗景の備前東部支配、1563年兄政宗との和平、直家が宗景に仕え乙子城を与えられたこと、亀山城入城（年不記のため1560年居城の根拠にしない）、明禅寺合戦、1568年松田氏滅亡、1575年天神山城落城を確認"
+    },
+    {
+      "id": "W164-S11",
+      "title": "岡山市「宇喜多直家・秀家」",
+      "url": "https://www.city.okayama.jp/shisei/0000079212.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "1529生伝承、没年1582/1581両説、1573頃移転、秀家1572生"
+    },
+    {
+      "id": "W164-S12",
+      "title": "岡山県立図書館 ADEAC『邑久郡史 上巻』目次",
+      "url": "https://adeac.jp/okayama-pref-digioka/texthtml/M2008011911450463437/M2008011911450463437/ht000010",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "p532–551直家・馬場職家・城・年表。目次のみ、本文未照合"
+    },
+    {
+      "id": "W164-S13",
+      "title": "岡山県観光連盟「宇喜多氏の歴史」",
+      "url": "https://www.okayama-kanko.jp/okatabi/detail_1879.html",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "1559亀山（沼）移転候補。検索概要のみ"
+    },
+    {
+      "id": "W164-S14",
+      "title": "池田市図書館「池田氏・池田城」",
+      "url": "https://lib-ikedacity.jp/kyodo/kyodo_bunken/ikedashi.html",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "池田氏家系図の史料批判、勝正追放。本文取得失敗・検索概要のみ"
+    },
+    {
+      "id": "W164-S15",
+      "title": "宝塚市史 二巻「摂津三守護」",
+      "url": "https://adeac.jp/takarazuka-city/texthtml/d100020/mp000020-100010/ht200780",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-10",
+      "note": "1570池田内紛・三人衆・1571和田・1574伊丹。1560の奉公開始年は未確定"
+    },
+    {
+      "id": "W164-S16",
+      "title": "伊丹市「第1回 伊丹市内にお城があった?!」",
+      "url": "https://www.city.itami.lg.jp/mirai/asobu/MURASHIGE/column/48106.html",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "有岡城整備・池田氏旧臣。検索概要のみ、正勝表記を勝正と要照合"
+    },
+    {
+      "id": "W164-S17",
+      "title": "コトバンク 日本大百科全書等「高山右近」",
+      "url": "https://kotobank.jp/word/%E9%AB%98%E5%B1%B1%E5%8F%B3%E8%BF%91-92796",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-10",
+      "note": "1564受洗、1573高槻城主、父子・1578帰順交渉"
+    },
+    {
+      "id": "W164-S18",
+      "title": "高槻市観光協会「高山右近を訪ねて」",
+      "url": "https://www.takatsuki-kankou.org/takayama-ukon/",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-14",
+      "note": "2026-12-15に本文を再確認。永禄7年（1564年）12歳で沢城受洗、天正元年（1573年）21歳頃に高槻城主。ゆかりの地の項に「1552年、摂津の国高山（豊能町）で生まれる。」と生年の直接表記がある"
+    },
+    {
+      "id": "W164-S19",
+      "title": "歴史街道「高山右近ゆかりの地」",
+      "url": "https://www.rekishikaido.gr.jp/timetrip/journey/sengoku/rekishi-takatsuki2/",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "父飛騨守と松永久秀・沢城、1563受洗候補。検索概要のみ"
+    },
+    {
+      "id": "W164-S20",
+      "title": "宇喜多直家公の足跡「宇喜多直家を知る」",
+      "url": "https://ukita.e-setouchi.info/naoie.html",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "1561龍ノ口、1566家親、金光宗高・石山城。検索概要のみ"
+    },
+    {
+      "id": "W164-P01",
+      "title": "『兵庫県史』史料編 中世・『丹波篠山市史』史料編（巻・文書番号要確認）",
+      "url": "",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "波多野・赤井・内藤の書状、安堵・知行・軍事動員"
+    },
+    {
+      "id": "W164-P02",
+      "title": "『丹波市史』各旧町史（春日・氷上）・『南丹市史』/旧八木町史（所蔵目録照合）",
+      "url": "",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "黒井・八木・国衆。個別文書特定未実施"
+    },
+    {
+      "id": "W164-P03",
+      "title": "『兵庫県史』史料編 中世・『三木市史』『姫路市史』『たつの市史』史料編（巻未確認）",
+      "url": "",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "赤松・別所・小寺・黒田の文書、家督・城主"
+    },
+    {
+      "id": "W164-P04",
+      "title": "『岡山県史』中世史料・『岡山市史』史料編・『和気町史』・『備前市史』（巻・目録要照合）",
+      "url": "",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "浦上・宇喜多・松田・金光の発給文書・城の時点"
+    },
+    {
+      "id": "W164-P05",
+      "title": "『大阪府史』中世史料編・『池田市史』『伊丹市史』『茨木市史』『高槻市史』史料編",
+      "url": "",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "池田氏・荒木・茨木・中川・高山。編巻と文書番号未確認"
+    },
+    {
+      "id": "W164-P06",
+      "title": "『大日本古文書 家わけ第八 毛利家文書』・吉川家文書・小早川家文書（東京大学史料編纂所目録）",
+      "url": "",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "毛利・浦上・三村・丹波国衆の交渉。個別文書番号未確認"
+    },
+    {
+      "id": "W164-P07",
+      "title": "『言継卿記』『多聞院日記』『信長公記』・『大日本史料』永禄～天正（史料編纂所）",
+      "url": "",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "畿内政治・軍事時系列、後年の関係。軍記と同時代日記を区別"
+    },
+    {
+      "id": "W164-P08",
+      "title": "『イエズス会日本年報』『フロイス日本史』日本語訳・原文（巻・書簡要確認）",
+      "url": "",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "内藤・高山・荒木の洗礼、信仰・離反。伝道側記述の偏りに注意"
+    },
+    {
+      "id": "W164-P09",
+      "title": "『赤松記』『播磨鑑』『備前軍記』『波多野盛衰記』諸本（NDL・国書DB目録）",
+      "url": "",
+      "access": "cited_only",
+      "evidence_type": "unverified",
+      "checked_on": "2026-12-10",
+      "note": "編纂・軍記。年次や親子を独立資料と突合、単独採用しない"
+    },
+    {
+      "id": "W164-R01",
+      "title": "history-sim DESIGN.md §11-6,11-19,11-22",
+      "url": "https://github.com/ypsilonmeister/history-sim/blob/main/DESIGN.md",
+      "access": "viewed",
+      "evidence_type": "model",
+      "checked_on": "2026-12-10",
+      "note": "全国正本・生没年・自律領主・モデル調整値。前回W-161で確認したsha 51a614c50897f996e46bc19ea7f1a4627a1111a9"
+    },
+    {
+      "id": "W164-R02",
+      "title": "history-sim data/national/world_1560.json",
+      "url": "https://github.com/ypsilonmeister/history-sim/blob/main/data/national/world_1560.json",
+      "access": "viewed",
+      "evidence_type": "model",
+      "checked_on": "2026-12-10",
+      "note": "今回確認sha 460863c9cbef4b12046fd49b0f45aed9e14f2d40、44人物・7勢力・10地域"
+    },
+    {
+      "id": "W164-R03",
+      "title": "W-159 畿内中核1560 下書き",
+      "url": "https://docs.google.com/document/d/1CbDHha4NE6_t4Uw2byOi1NGfpQN_JaDibWIa4TRPkB8/edit",
+      "access": "viewed",
+      "evidence_type": "model",
+      "checked_on": "2026-12-10",
+      "note": "今回読戻し。伊丹親興ID itami-chikaoki、三好・松永・池田城の候補"
+    },
+    {
+      "id": "W174-APEDIA",
+      "final_check_ref": "apedia",
+      "final_check_title": "apedia（尼崎市立地域研究史料館）",
+      "title": "尼崎市立地域研究史料館「Web版尼崎地域史事典『apedia』荒木村重」",
+      "url": "https://www.archives.city.amagasaki.hyogo.jp/apedia/index.php?key=%E8%8D%92%E6%9C%A8%E6%9D%91%E9%87%8D",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-14",
+      "note": "W-174追加出典1/4。1535–1586年、池田勝正への奉公と1570年追放、1571年茨木城、1573年織田服属、1574年11月伊丹城攻落・有岡城改名、1578年上月城救援と信長離反を本文で確認"
+    },
+    {
+      "id": "W174-ITAMI",
+      "final_check_ref": "S16（伊丹市「有岡城跡」）",
+      "final_check_title": "伊丹市「有岡城跡」",
+      "title": "伊丹市「有岡城跡」",
+      "url": "https://www.city.itami.lg.jp/SOSIKI/TOSHIKATSURYOKU/BUNKA/bunnkazai/SINAI_BUNKAZAI/KUNI_SITEI/1386843388423.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-14",
+      "note": "W-174追加出典2/4。W-164のS16（伊丹市コラム）とは別ページの国指定史跡解説。1574年11月入城・有岡城改名、1578年秋離反、落城を本文で確認"
+    },
+    {
+      "id": "W174-OKAYAMA-CASTLE",
+      "final_check_ref": "S11_okayama_castle",
+      "final_check_title": "岡山城公式",
+      "title": "岡山城公式ウェブサイト「岡山城を知る – 岡山城の歴史」",
+      "url": "https://okayama-castle.jp/learn-history/",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-14",
+      "note": "W-174追加出典3/4。W-164のS11（岡山市）とは別資料。岡山・石山・天神山の3丘と宇喜多直家の石山城本拠化を本文で確認"
+    },
+    {
+      "id": "W174-NIIMI",
+      "final_check_ref": "S12_niimi",
+      "final_check_title": "新見デジタル博物館",
+      "title": "新見市文化財等DB（にいみデジタル博物館）「新見荘人物一覧」",
+      "url": "https://bunkazai-niimi.jp/niiminosho/people/",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-15",
+      "note": "W-174追加出典4/4。W-164のS12（ADEAC『邑久郡史』目次）とは別資料。2026-12-15に本文を再確認。宇喜多直家の項目（1529生・1581没・浦上宗景への出仕・1573岡山築城・1577宗景撃破。生年は伝承との断りなし）と、浦上政宗の項目（室津城へ移る・永禄7年（1564）没）がある。1563年の宗景との和平は政宗の項目に記載がなく、W164-S10が支える"
+    },
+    {
+      "id": "W159-KINAI",
+      "title": "history-sim data/national/sources/kinai.json（W-159 畿内統合済み台帳）",
+      "url": "https://www.city.takatsuki.osaka.jp/site/history/4622.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-14",
+      "note": "統合済み畿内台帳（Issue #88、高槻市公式S3等を確認済み）。ikeda-katsumasa・itami-chikaokiの保留、akutagawa、matsunaga-hisahide（W164-R05の相互参照先）との接続に使用"
+    },
+    {
+      "id": "W164-WIKI-01",
+      "title": "Wikipedia「三木合戦」",
+      "url": "https://ja.wikipedia.org/wiki/%E4%B8%89%E6%9C%A8%E5%90%88%E6%88%A6",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-14",
+      "note": "Wikipediaフォールバック規則に基づき基本項目・補助参照として登録（確度は一段下げ、家督・支配の単独根拠にしない）"
+    },
+    {
+      "id": "W164-WIKI-02",
+      "title": "Wikipedia「内藤如安」",
+      "url": "https://ja.wikipedia.org/wiki/%E5%86%85%E8%97%A4%E5%A6%82%E5%AE%89",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-14",
+      "note": "Wikipediaフォールバック規則に基づき基本項目・補助参照として登録（確度は一段下げ、家督・支配の単独根拠にしない）"
+    },
+    {
+      "id": "W164-WIKI-03",
+      "title": "Wikipedia「小寺政職」",
+      "url": "https://ja.wikipedia.org/wiki/%E5%B0%8F%E5%AF%BA%E6%94%BF%E8%81%B7",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-14",
+      "note": "Wikipediaフォールバック規則に基づき基本項目・補助参照として登録（確度は一段下げ、家督・支配の単独根拠にしない）"
+    },
+    {
+      "id": "W164-WIKI-04",
+      "title": "Wikipedia「松永長頼」",
+      "url": "https://ja.wikipedia.org/wiki/%E6%9D%BE%E6%B0%B8%E9%95%B7%E9%A0%BC",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-14",
+      "note": "Wikipediaフォールバック規則に基づき基本項目・補助参照として登録（確度は一段下げ、家督・支配の単独根拠にしない）"
+    },
+    {
+      "id": "W164-WIKI-05",
+      "title": "Wikipedia「波多野秀治」",
+      "url": "https://ja.wikipedia.org/wiki/%E6%B3%A2%E5%A4%9A%E9%87%8E%E7%A7%80%E6%B2%BB",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-14",
+      "note": "Wikipediaフォールバック規則に基づき基本項目・補助参照として登録（確度は一段下げ、家督・支配の単独根拠にしない）"
+    },
+    {
+      "id": "W164-WIKI-06",
+      "title": "Wikipedia「青山・土器山の戦い」",
+      "url": "https://ja.wikipedia.org/wiki/%E9%9D%92%E5%B1%B1%E3%83%BB%E5%9C%9F%E5%99%A8%E5%B1%B1%E3%81%AE%E6%88%A6%E3%81%84",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-14",
+      "note": "Wikipediaフォールバック規則に基づき基本項目・補助参照として登録（確度は一段下げ、家督・支配の単独根拠にしない）"
+    },
+    {
+      "id": "W164-WIKI-07",
+      "title": "Wikipedia「高山右近」",
+      "url": "https://ja.wikipedia.org/wiki/%E9%AB%98%E5%B1%B1%E5%8F%B3%E8%BF%91",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-14",
+      "note": "Wikipediaフォールバック規則に基づき基本項目・補助参照として登録（確度は一段下げ、家督・支配の単独根拠にしない）"
+    },
+    {
+      "id": "W164-WIKI-08",
+      "title": "Wikipedia「黒田孝高」",
+      "url": "https://ja.wikipedia.org/wiki/%E9%BB%92%E7%94%B0%E5%AD%9D%E9%AB%98",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-14",
+      "note": "Wikipediaフォールバック規則に基づき基本項目・補助参照として登録（確度は一段下げ、家督・支配の単独根拠にしない）"
+    }
+  ],
+  "records": [
+    {
+      "id": "hatano-hideharu",
+      "kind": "person",
+      "final_check_id": "hatano-hideharu",
+      "name": "波多野秀治",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-S03",
+        "W164-WIKI-05"
+      ],
+      "note": "丹波篠山市ページ概要・Wikipediaで八上城主・1579年没を確認。ただし1560-05時点の当主が父(晴通/元秀)か秀治か未確定のため初期保留妥当。",
+      "affiliation_candidate": "hatano",
+      "role_candidate": "heir",
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1579
+      },
+      "stats_proposal": {
+        "leadership": 67,
+        "valor": 65,
+        "intellect": 64,
+        "politics": 65,
+        "loyalty": 72,
+        "ambition": 55
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "hatano-hideharu",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の所属・家督・在任が未確定または幼少のため初期保留（STR-02一括保留）"
+      },
+      "alternatives": [
+        "1560-05当主は父（晴通/元秀）",
+        "1560-05当主は秀治"
+      ]
+    },
+    {
+      "id": "hatano-harumichi",
+      "kind": "person",
+      "final_check_id": "hatano-harumichi",
+      "name": "波多野晴通",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S03"
+      ],
+      "note": "後世軍記の『晴通』と一次史料の『元秀』の同定問題（波多野氏系譜の論点）が未解決のため保留・要裁定。",
+      "affiliation_candidate": "hatano",
+      "role_candidate": "head",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 65,
+        "valor": 60,
+        "intellect": 66,
+        "politics": 70,
+        "loyalty": 72,
+        "ambition": 55
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "hatano-harumichi"
+        ],
+        "reason": "最終チェックの裁定リスト対象（§6）のため未配置"
+      },
+      "alternatives": [
+        "晴通（後世軍記『波多野盛衰記』等）",
+        "元秀（一次史料）"
+      ]
+    },
+    {
+      "id": "hatano-hidenao",
+      "kind": "person",
+      "final_check_id": "hatano-hidenao",
+      "name": "波多野秀尚",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "波多野秀治の弟とされるが、参照先P01/P09（書籍・軍記）に未到達のため保留。",
+      "affiliation_candidate": "hatano",
+      "role_candidate": "retainer",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 58,
+        "valor": 59,
+        "intellect": 54,
+        "politics": 52,
+        "loyalty": 72,
+        "ambition": 42
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "hatano-hidenao"
+        ],
+        "reason": "最終判定が held のため未配置"
+      }
+    },
+    {
+      "id": "akai-naomasa",
+      "kind": "person",
+      "final_check_id": "akai-naomasa",
+      "name": "赤井（荻野）直正",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S02",
+        "W164-S01"
+      ],
+      "note": "丹波市『黒井城跡』・兵庫県立歴史博物館『古文書を読む』で1554年黒井城奪取・1565年内藤宗勝撃破・1578年病死を確認。生年1529は未確定のため未入力が妥当。",
+      "affiliation_candidate": "akai",
+      "role_candidate": "lord",
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1578
+      },
+      "stats_proposal": {
+        "leadership": 76,
+        "valor": 79,
+        "intellect": 65,
+        "politics": 60,
+        "loyalty": 68,
+        "ambition": 64
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "akai-naomasa",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の赤井宗家の当主・家督状況が未確定で所属勢力を作れず（STR-02一括保留）、未配置"
+      }
+    },
+    {
+      "id": "akai-iekyo",
+      "kind": "person",
+      "final_check_id": "akai-iekyo",
+      "name": "赤井家清",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01"
+      ],
+      "note": "兵庫県立歴史博物館『古文書を読む』で兄・赤井家当主としての活動（のち死去・忠家後見）を確認。ただし1560-05時点の生存・家督状況が未確定のため初期保留のまま注記つき採用。",
+      "affiliation_candidate": "akai",
+      "role_candidate": "head",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 65,
+        "valor": 63,
+        "intellect": 58,
+        "politics": 58,
+        "loyalty": 65,
+        "ambition": 50
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "akai-iekyo",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の赤井宗家の当主・家督状況が未確定で所属勢力を作れず（STR-02一括保留）、未配置"
+      }
+    },
+    {
+      "id": "akai-tadaie",
+      "kind": "person",
+      "final_check_id": "akai-tadaie",
+      "name": "赤井忠家",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01",
+        "W164-S02"
+      ],
+      "note": "丹波市・兵庫県立歴史博物館で直正の甥（家清の子）としての存在と1578年以降の行動を確認。1560年時点は幼少のため初期保留妥当。",
+      "affiliation_candidate": "akai",
+      "role_candidate": "heir",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 54,
+        "politics": 50,
+        "loyalty": 68,
+        "ambition": 45
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "akai-tadaie",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の赤井宗家の当主・家督状況が未確定で所属勢力を作れず（STR-02一括保留）、未配置"
+      }
+    },
+    {
+      "id": "akai-yukie",
+      "kind": "person",
+      "final_check_id": "akai-yukie",
+      "name": "赤井幸家",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S02"
+      ],
+      "note": "丹波市『黒井城跡』ページで直正の弟・幸家の具体記述に未到達（二次解説のみ）のため保留。",
+      "affiliation_candidate": "akai",
+      "role_candidate": "retainer",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 62,
+        "valor": 64,
+        "intellect": 57,
+        "politics": 55,
+        "loyalty": 72,
+        "ambition": 45
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "akai-yukie"
+        ],
+        "reason": "最終判定が held のため未配置"
+      }
+    },
+    {
+      "id": "naito-sokatsu",
+      "kind": "person",
+      "final_check_id": "naito-sokatsu",
+      "name": "内藤宗勝（松永長頼）",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01",
+        "W164-S02"
+      ],
+      "note": "兵庫県立歴史博物館・丹波市『黒井城跡』で丹波守護代・三好方の中心として1565年に赤井直正に敗死したことを確認。松永長頼との同一人物比定・W-159接続は注記。",
+      "affiliation_candidate": "miyoshi",
+      "role_candidate": "lord",
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1565
+      },
+      "stats_proposal": {
+        "leadership": 77,
+        "valor": 70,
+        "intellect": 74,
+        "politics": 76,
+        "loyalty": 78,
+        "ambition": 65
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": true,
+        "depends_on": [
+          "naito-sokatsu",
+          "W164-R06"
+        ],
+        "reason": "人物判定・三好長慶への奉公（W164-R06）ともに採用。既存勢力 miyoshi に role=lord で配置（1565年の死は life_history のみ）"
+      }
+    },
+    {
+      "id": "naito-joan",
+      "kind": "person",
+      "final_check_id": "naito-joan",
+      "name": "内藤如安",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-S04",
+        "W164-WIKI-02"
+      ],
+      "note": "石川県立図書館『内藤如安』に直接到達できず、生年1550は§11-19基準では非Wikipedia確認前。1560時点は幼少かつ洗礼前（如安）のため初期保留のまま注記。",
+      "affiliation_candidate": "naito-tamba",
+      "role_candidate": "heir",
+      "life_history": {
+        "birth_year": 1550,
+        "death_year": 1626
+      },
+      "stats_proposal": {
+        "leadership": 25,
+        "valor": 25,
+        "intellect": 45,
+        "politics": 32,
+        "loyalty": 65,
+        "ambition": 30
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "naito-joan",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の所属・家督・在任が未確定または幼少のため初期保留（STR-02一括保留）"
+      }
+    },
+    {
+      "id": "akamatsu-yoshisuke",
+      "kind": "person",
+      "final_check_id": "akamatsu-yoshisuke",
+      "name": "赤松義祐",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-06"
+      ],
+      "note": "姫路市『置塩城跡』未到達。1558年に父晴政から家督・置塩城を奪い龍野赤松政秀と対立した大枠は確認できるが、1560時点の守護実権・一次文書未照合のため注記つき採用。",
+      "affiliation_candidate": "akamatsu",
+      "role_candidate": "head",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 65,
+        "valor": 57,
+        "intellect": 67,
+        "politics": 77,
+        "loyalty": 70,
+        "ambition": 60
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "akamatsu-yoshisuke",
+          "STR-02"
+        ],
+        "reason": "家督・支配の根拠がWikipediaのみであり（AGENTS.md規則）、STR-02も一括保留のため未配置"
+      },
+      "alternatives": [
+        "1558年家督継承・置塩城主（姫路市・Wikipedia）",
+        "1560-05時点の守護実権・月未照合"
+      ]
+    },
+    {
+      "id": "akamatsu-harumasa",
+      "kind": "person",
+      "final_check_id": "akamatsu-harumasa",
+      "name": "赤松晴政",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-06"
+      ],
+      "note": "1558年追放後に龍野城・赤松政秀を頼り1565年没。姫路市ページ未到達のため注記つき採用。",
+      "affiliation_candidate": "akamatsu",
+      "role_candidate": "lord",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 65,
+        "valor": 60,
+        "intellect": 68,
+        "politics": 73,
+        "loyalty": 65,
+        "ambition": 55
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "akamatsu-harumasa",
+          "STR-02"
+        ],
+        "reason": "家督・支配の根拠がWikipediaのみであり（AGENTS.md規則）、STR-02も一括保留のため未配置"
+      },
+      "alternatives": [
+        "1558年追放後に龍野城へ退去（1565年没）",
+        "1560-05時点の守護実権未照合"
+      ]
+    },
+    {
+      "id": "akamatsu-masahide",
+      "kind": "person",
+      "final_check_id": "akamatsu-masahide",
+      "name": "赤松政秀",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "岡山県『宇喜多直家と城』で龍野城主として浦上政宗殺害・浦上宗景との対立を確認。1560時点の勢力境界は保留。",
+      "affiliation_candidate": "akamatsu-tatsuno",
+      "role_candidate": "lord",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 70,
+        "valor": 69,
+        "intellect": 64,
+        "politics": 65,
+        "loyalty": 65,
+        "ambition": 58
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "akamatsu-masahide"
+        ],
+        "reason": "最終チェックの裁定リスト対象（§6）のため未配置"
+      }
+    },
+    {
+      "id": "bessho-yasuharu",
+      "kind": "person",
+      "final_check_id": "bessho-yasuharu",
+      "name": "別所安治",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S06",
+        "W164-S07"
+      ],
+      "note": "三木市『三木城跡』『三木合戦とは』に直接到達できず、1560年5月時点の三木城主としての一次裏づけ未確認のため保留。",
+      "affiliation_candidate": "bessho",
+      "role_candidate": "head",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 69,
+        "valor": 65,
+        "intellect": 66,
+        "politics": 69,
+        "loyalty": 70,
+        "ambition": 55
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "bessho-yasuharu"
+        ],
+        "reason": "最終チェックの裁定リスト対象（§6）のため未配置"
+      }
+    },
+    {
+      "id": "bessho-nagaharu",
+      "kind": "person",
+      "final_check_id": "bessho-nagaharu",
+      "name": "別所長治",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-01"
+      ],
+      "note": "1580年三木開城・自害は確認できるが三木市公式ページ未到達。1560年時点は幼少（安治の子）のため初期保留妥当。",
+      "affiliation_candidate": "bessho",
+      "role_candidate": "heir",
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1580
+      },
+      "stats_proposal": {
+        "leadership": 25,
+        "valor": 24,
+        "intellect": 38,
+        "politics": 30,
+        "loyalty": 70,
+        "ambition": 30
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "bessho-nagaharu",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の所属・家督・在任が未確定または幼少のため初期保留（STR-02一括保留）"
+      }
+    },
+    {
+      "id": "bessho-shigemune",
+      "kind": "person",
+      "final_check_id": "bessho-shigemune",
+      "name": "別所重棟",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "参照先P03/P09（書籍・軍記）未到達のため保留。",
+      "affiliation_candidate": "bessho",
+      "role_candidate": "retainer",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 62,
+        "valor": 62,
+        "intellect": 67,
+        "politics": 65,
+        "loyalty": 68,
+        "ambition": 45
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "bessho-shigemune"
+        ],
+        "reason": "最終判定が held のため未配置"
+      }
+    },
+    {
+      "id": "bessho-yoshichika",
+      "kind": "person",
+      "final_check_id": "bessho-yoshichika",
+      "name": "別所吉親",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "参照先P03/P09（書籍・軍記）未到達のため保留。",
+      "affiliation_candidate": "bessho",
+      "role_candidate": "retainer",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 61,
+        "valor": 64,
+        "intellect": 58,
+        "politics": 55,
+        "loyalty": 68,
+        "ambition": 45
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "bessho-yoshichika"
+        ],
+        "reason": "最終判定が held のため未配置"
+      }
+    },
+    {
+      "id": "kodera-masamoto",
+      "kind": "person",
+      "final_check_id": "kodera-masamoto",
+      "name": "小寺政職",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-03"
+      ],
+      "note": "兵庫県立歴史博物館『用語解説』未到達。御着城主・赤松氏傘下の国衆としての大枠は確認できるが1560時点の一次史料未照合のため注記つき採用。",
+      "affiliation_candidate": "kodera",
+      "role_candidate": "lord",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 65,
+        "valor": 60,
+        "intellect": 69,
+        "politics": 74,
+        "loyalty": 68,
+        "ambition": 55
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "kodera-masamoto",
+          "STR-02"
+        ],
+        "reason": "家督・支配の根拠がWikipediaのみであり（AGENTS.md規則）、STR-02も一括保留のため未配置"
+      }
+    },
+    {
+      "id": "kuroda-mototaka",
+      "kind": "person",
+      "final_check_id": "kuroda-mototaka",
+      "name": "黒田職隆",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S09"
+      ],
+      "note": "兵庫県立歴史博物館『姫路城 年表』未到達のため、姫路城主/小寺家臣としての1560年時点の立場を保留。",
+      "affiliation_candidate": "kodera",
+      "role_candidate": "retainer",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 65,
+        "valor": 60,
+        "intellect": 69,
+        "politics": 70,
+        "loyalty": 75,
+        "ambition": 45
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "kuroda-mototaka"
+        ],
+        "reason": "最終判定が held のため未配置"
+      }
+    },
+    {
+      "id": "kuroda-yoshitaka",
+      "kind": "person",
+      "final_check_id": "kuroda-yoshitaka",
+      "name": "黒田孝高（官兵衛）",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-08"
+      ],
+      "note": "1567年『小寺祐隆』・1570年『孝隆』の一次史料名乗りは二次情報で確認できるが、1560年5月時点（元服前後）の行動は未確定のため初期保留妥当。",
+      "affiliation_candidate": "kodera",
+      "role_candidate": "heir",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 35,
+        "valor": 33,
+        "intellect": 58,
+        "politics": 43,
+        "loyalty": 70,
+        "ambition": 35
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "kuroda-yoshitaka",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の所属・家督・在任が未確定または幼少のため初期保留（STR-02一括保留）"
+      }
+    },
+    {
+      "id": "uragami-munekage",
+      "kind": "person",
+      "final_check_id": "uragami-munekage",
+      "name": "浦上宗景",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "岡山県『宇喜多直家と城』で備前東部の支配確立・兄政宗との対立・宇喜多直家の主君としての実態を確認。",
+      "affiliation_candidate": "uragami",
+      "role_candidate": "head",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 76,
+        "valor": 68,
+        "intellect": 74,
+        "politics": 80,
+        "loyalty": 73,
+        "ambition": 69
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "uragami-munekage",
+          "STR-02",
+          "tenjinyama"
+        ],
+        "reason": "STR-02（採用）が浦上を含む17の仮勢力IDを一括して faction_ids_uncommitted に留め例外明示が無いため、新勢力 uragami を設けず未配置"
+      }
+    },
+    {
+      "id": "uragami-masamune",
+      "kind": "person",
+      "final_check_id": "uragami-masamune",
+      "name": "浦上政宗",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10",
+        "W174-NIIMI"
+      ],
+      "note": "室津城への移転と1564年没は新見市DB（W174-NIIMI）、宗景の兄であることと1563年の和平は岡山県『宇喜多直家と城』（W164-S10）による（新見市DBも兄弟と記す）。1560時点の勢力範囲は要調整",
+      "affiliation_candidate": "uragami-masamune",
+      "role_candidate": "head",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 70,
+        "valor": 64,
+        "intellect": 67,
+        "politics": 72,
+        "loyalty": 67,
+        "ambition": 55
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "uragami-masamune",
+          "STR-02"
+        ],
+        "reason": "人物は採用だが本拠の室津城が地点35件に無く、1560時点の勢力範囲・STR-02も未確定のため未配置"
+      }
+    },
+    {
+      "id": "uragami-kiyomune",
+      "kind": "person",
+      "final_check_id": "uragami-kiyomune",
+      "name": "浦上清宗",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "参照先P03/P04/P09（書籍・軍記）未到達のため保留。",
+      "affiliation_candidate": "uragami-masamune",
+      "role_candidate": "heir",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 48,
+        "valor": 47,
+        "intellect": 50,
+        "politics": 52,
+        "loyalty": 70,
+        "ambition": 40
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "uragami-kiyomune"
+        ],
+        "reason": "最終判定が held のため未配置"
+      }
+    },
+    {
+      "id": "ukita-naoie",
+      "kind": "person",
+      "final_check_id": "ukita-naoie",
+      "name": "宇喜多直家",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10",
+        "W174-OKAYAMA-CASTLE"
+      ],
+      "note": "岡山県『宇喜多直家と城』・岡山城公式・新見デジタル博物館で浦上宗景家臣としての初期配置と乙子城→亀山城→岡山進出を確認。生年1529は後世軍記依存のため未入力（null）とした下書き判断は妥当。",
+      "affiliation_candidate": "uragami",
+      "role_candidate": "lord",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 73,
+        "valor": 64,
+        "intellect": 77,
+        "politics": 75,
+        "loyalty": 65,
+        "ambition": 68
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "ukita-naoie",
+          "uragami-munekage",
+          "W164-R19",
+          "STR-02"
+        ],
+        "reason": "STR-02 の一括保留により所属勢力 uragami を新設できないため未配置（後年の独立は1560-05に置かない）"
+      },
+      "alternatives": [
+        "没年1581年説（新見市DB等）",
+        "没年1582年説（岡山市S11併記）"
+      ]
+    },
+    {
+      "id": "ukita-tadaie",
+      "kind": "person",
+      "final_check_id": "ukita-tadaie",
+      "name": "宇喜多忠家",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "参照先P04/P09（書籍・軍記）未到達のため保留。",
+      "affiliation_candidate": "uragami",
+      "role_candidate": "retainer",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 62,
+        "valor": 63,
+        "intellect": 57,
+        "politics": 55,
+        "loyalty": 72,
+        "ambition": 42
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "ukita-tadaie"
+        ],
+        "reason": "最終判定が held のため未配置"
+      }
+    },
+    {
+      "id": "kanamitsu-munetaka",
+      "kind": "person",
+      "final_check_id": "kanamitsu-munetaka",
+      "name": "金光宗高",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S20"
+      ],
+      "note": "石山城主金光氏だが『宇喜多直家公の足跡』に1570誅殺の記述のみで1560年時点の一次史料未照合のため保留。",
+      "affiliation_candidate": "kanamitsu",
+      "role_candidate": "lord",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 60,
+        "valor": 58,
+        "intellect": 60,
+        "politics": 62,
+        "loyalty": 65,
+        "ambition": 45
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "kanamitsu-munetaka"
+        ],
+        "reason": "最終判定が held のため未配置"
+      }
+    },
+    {
+      "id": "matsuda-mototeru",
+      "kind": "person",
+      "final_check_id": "matsuda-mototeru",
+      "name": "松田元輝",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "岡山県『宇喜多直家と城』で1568年に宇喜多直家に滅ぼされた金川城の松田氏を確認。ただし当主名『元輝』の1560時点比定はP04未照合のため注記つき採用。",
+      "affiliation_candidate": "matsuda-bizen",
+      "role_candidate": "head",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 70,
+        "valor": 64,
+        "intellect": 66,
+        "politics": 68,
+        "loyalty": 70,
+        "ambition": 56
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "matsuda-mototeru",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の所属・家督・在任が未確定または幼少のため初期保留（STR-02一括保留）"
+      }
+    },
+    {
+      "id": "matsuda-motokata",
+      "kind": "person",
+      "final_check_id": "matsuda-motokata",
+      "name": "松田元賢",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "参照先P04/P09未到達のため保留。",
+      "affiliation_candidate": "matsuda-bizen",
+      "role_candidate": "heir",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 50,
+        "valor": 52,
+        "intellect": 54,
+        "politics": 48,
+        "loyalty": 70,
+        "ambition": 40
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "matsuda-motokata"
+        ],
+        "reason": "最終判定が held のため未配置"
+      }
+    },
+    {
+      "id": "baba-motoie",
+      "kind": "person",
+      "final_check_id": "baba-motoie",
+      "name": "馬場職家",
+      "verdict": "held",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S12"
+      ],
+      "note": "ADEAC『邑久郡史』本文に未到達のため保留。",
+      "affiliation_candidate": "uragami",
+      "role_candidate": "retainer",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 57,
+        "valor": 60,
+        "intellect": 54,
+        "politics": 52,
+        "loyalty": 72,
+        "ambition": 40
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "baba-motoie"
+        ],
+        "reason": "最終判定が held のため未配置"
+      }
+    },
+    {
+      "id": "araki-murashige",
+      "kind": "person",
+      "final_check_id": "araki-murashige",
+      "name": "荒木村重",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W174-ITAMI",
+        "W164-S16",
+        "W174-APEDIA"
+      ],
+      "note": "尼崎市立地域研究史料館『apedia』・伊丹市『有岡城跡』・宝塚市史二巻で1535年生〜1586年没、池田勝正家臣→1570勝正追放→1574伊丹城奪取(有岡城)→1578信長離反を確認。注記: 下書きの『1560時点は三好直臣と固定せず池田家臣化と三好政治圏を分離、1578離反を遡及しない』判断は極めて妥当。",
+      "affiliation_candidate": "ikeda-settsu",
+      "role_candidate": "retainer",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 62,
+        "valor": 65,
+        "intellect": 63,
+        "politics": 55,
+        "loyalty": 68,
+        "ambition": 54
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "araki-murashige",
+          "W164-R25",
+          "STR-01"
+        ],
+        "reason": "STR-01（採用）と人物注記が1560-05時点の直接奉公先を未確定（hold）とし、三好直臣への固定を禁じているため未配置。Issue #89本文の三好家臣指定との食い違いを docs/TANBA_89.md に記録"
+      }
+    },
+    {
+      "id": "ikeda-katsumasa",
+      "kind": "person",
+      "final_check_id": "ikeda-katsumasa",
+      "name": "池田勝正",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W159-KINAI"
+      ],
+      "note": "宝塚市史二巻で摂津三守護の一人・池田城主と1570年追放を確認。W-159とID一致し『1560年5月時点の家督（長正との交代時期）未確認で保留』方針も完全整合。",
+      "affiliation_candidate": "ikeda-settsu",
+      "role_candidate": "lord",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 68,
+        "valor": 65,
+        "intellect": 64,
+        "politics": 66,
+        "loyalty": 66,
+        "ambition": 52
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "ikeda-katsumasa"
+        ],
+        "reason": "最終チェックの裁定リスト対象（§6）のため未配置"
+      },
+      "kinai_ref": "W159-IKEDA"
+    },
+    {
+      "id": "itami-chikaoki",
+      "kind": "person",
+      "final_check_id": "itami-chikaoki",
+      "name": "伊丹親興",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W159-KINAI"
+      ],
+      "note": "宝塚市史二巻で摂津三守護・伊丹城主・1574年荒木村重による敗死を確認。W-159とID一致し『初期帰属は保留』方針も完全整合。",
+      "affiliation_candidate": "itami",
+      "role_candidate": "lord",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 65,
+        "valor": 65,
+        "intellect": 65,
+        "politics": 65,
+        "loyalty": 70,
+        "ambition": 50
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "itami-chikaoki",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の所属・家督・在任が未確定または幼少のため初期保留（STR-02一括保留）"
+      },
+      "alternatives": [
+        1574,
+        null
+      ],
+      "kinai_ref": "W159-ITAMI"
+    },
+    {
+      "id": "nakagawa-kiyohide",
+      "kind": "person",
+      "final_check_id": "nakagawa-kiyohide",
+      "name": "中川清秀",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15"
+      ],
+      "note": "宝塚市史二巻で荒木村重の武将として1571年に和田惟政を討ったことを確認。1560年5月時点の動向・荒木配下化時期は未確定のため初期保留妥当。",
+      "affiliation_candidate": "ikeda-settsu",
+      "role_candidate": "retainer",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 55,
+        "valor": 65,
+        "intellect": 52,
+        "politics": 50,
+        "loyalty": 68,
+        "ambition": 43
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "nakagawa-kiyohide",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の所属・家督・在任が未確定または幼少のため初期保留（STR-02一括保留）"
+      }
+    },
+    {
+      "id": "takayama-tomoteru",
+      "kind": "person",
+      "final_check_id": "takayama-tomoteru",
+      "name": "高山友照（飛騨守）",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-S18",
+        "W164-WIKI-07"
+      ],
+      "note": "高槻市観光協会等で高山右近の父・大和沢城関連・1563頃受洗を確認。1560年時点の沢城在任時期の一次文書未照合のため注記つき採用。",
+      "affiliation_candidate": "takayama",
+      "role_candidate": "lord",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats_proposal": {
+        "leadership": 61,
+        "valor": 61,
+        "intellect": 64,
+        "politics": 68,
+        "loyalty": 72,
+        "ambition": 45
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "takayama-tomoteru",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の所属・家督・在任が未確定または幼少のため初期保留（STR-02一括保留）"
+      }
+    },
+    {
+      "id": "takayama-ukon",
+      "kind": "person",
+      "final_check_id": "takayama-ukon",
+      "name": "高山右近",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S18",
+        "W164-WIKI-07"
+      ],
+      "note": "高槻市観光協会『高山右近を訪ねて』で1564年12歳受洗（逆算1552生）・1573高槻城主・1615没を確認。生年1552と1553の両説（Wikipedia注記）があるため§11-19上の揺れ注記を付して初期保留妥当。",
+      "affiliation_candidate": "takayama",
+      "role_candidate": "heir",
+      "life_history": {
+        "birth_year": 1552,
+        "death_year": 1615
+      },
+      "stats_proposal": {
+        "leadership": 22,
+        "valor": 22,
+        "intellect": 42,
+        "politics": 34,
+        "loyalty": 70,
+        "ambition": 30
+      },
+      "stats_evidence_type": "model",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "takayama-ukon",
+          "STR-02"
+        ],
+        "reason": "1560-05時点の所属・家督・在任が未確定または幼少のため初期保留（STR-02一括保留）"
+      },
+      "alternatives": [
+        "生年1552年説（1564年12歳受洗逆算）",
+        "生年1553年説（Wikipedia注記）"
+      ]
+    },
+    {
+      "id": "W164-R01",
+      "kind": "relation",
+      "final_check_id": "W164-R01",
+      "claim_id": "W164-R01",
+      "relation_type": "parent_candidate",
+      "directed": true,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S03"
+      ],
+      "note": "[relation: hatano-harumichi -> hatano-hideharu (parent_candidate)] 波多野晴通と元秀の同定未決のため保留（要裁定）。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R01"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "hatano-harumichi",
+      "to": "hatano-hideharu",
+      "alternatives": [
+        "父晴通説（軍記）",
+        "父元秀説（一次史料）"
+      ]
+    },
+    {
+      "id": "W164-R02",
+      "kind": "relation",
+      "final_check_id": "W164-R02",
+      "claim_id": "W164-R02",
+      "relation_type": "uncle_nephew_candidate",
+      "directed": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01",
+        "W164-S02"
+      ],
+      "note": "[relation: akai-naomasa -> akai-tadaie (uncle_nephew_candidate)] 赤井直正と甥・忠家の関係は兵庫県立歴史博物館・丹波市で確認。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R02"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "akai-naomasa",
+      "to": "akai-tadaie"
+    },
+    {
+      "id": "W164-R03",
+      "kind": "relation",
+      "final_check_id": "W164-R03",
+      "claim_id": "W164-R03",
+      "relation_type": "siblings_candidate",
+      "directed": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S02"
+      ],
+      "note": "[relation: akai-naomasa -> akai-yukie (siblings_candidate)] 赤井直正と弟・幸家の関係は二次情報のみで一次未照合のため保留。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R03"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "akai-naomasa",
+        "akai-yukie"
+      ]
+    },
+    {
+      "id": "W164-R04",
+      "kind": "relation",
+      "final_check_id": "W164-R04",
+      "claim_id": "W164-R04",
+      "relation_type": "parent_candidate",
+      "directed": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-S04",
+        "W164-WIKI-02"
+      ],
+      "note": "[relation: naito-sokatsu -> naito-joan (parent_candidate)] 内藤宗勝と如安の親子関係。石川県立図書館未到達のため注記つき採用。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R04"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "naito-sokatsu",
+      "to": "naito-joan"
+    },
+    {
+      "id": "W164-R05",
+      "kind": "relation",
+      "final_check_id": "W164-R05",
+      "claim_id": "W164-R05",
+      "relation_type": "siblings_candidate",
+      "directed": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-04",
+        "W159-KINAI"
+      ],
+      "note": "[relation: naito-sokatsu -> matsunaga-hisahide (siblings_candidate)] 内藤宗勝＝松永長頼で松永久秀(W-159)の弟とされる比定。W-159に未収録のため接続注記つき採用。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R05"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "naito-sokatsu",
+        "matsunaga-hisahide"
+      ],
+      "cross_batch_ref": {
+        "file": "data/national/sources/kinai.json",
+        "target_id": "matsunaga-hisahide",
+        "note": "W-159（畿内）側の matsunaga-hisahide と相互参照（最終チェック §5.4・STR-04）"
+      }
+    },
+    {
+      "id": "W164-R06",
+      "kind": "relation",
+      "final_check_id": "W164-R06",
+      "claim_id": "W164-R06",
+      "relation_type": "service",
+      "directed": true,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01"
+      ],
+      "note": "[relation: naito-sokatsu -> miyoshi-nagayoshi (service)] 内藤宗勝と三好長慶の主従・丹波経略は兵庫県立歴史博物館で確認。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R06"
+        ],
+        "reason": "主従は world の faction/role（naito-sokatsu: miyoshi/lord）で表現し、relations 配列には足さない"
+      },
+      "from": "miyoshi-nagayoshi",
+      "to": "naito-sokatsu",
+      "direction_note": "与える側→受ける側へ正規化（W-164下書き between: naito-sokatsu -> miyoshi-nagayoshi）"
+    },
+    {
+      "id": "W164-R07",
+      "kind": "relation",
+      "final_check_id": "W164-R07",
+      "claim_id": "W164-R07",
+      "relation_type": "conflict_candidate",
+      "directed": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01"
+      ],
+      "note": "[relation: hatano -> miyoshi (conflict_candidate)] 波多野と三好の抗争（1560頃八上城明け渡し）は兵庫県立歴史博物館で確認。退去年諸説注記は妥当。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R07"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "hatano",
+        "miyoshi"
+      ]
+    },
+    {
+      "id": "W164-R08",
+      "kind": "relation",
+      "final_check_id": "W164-R08",
+      "claim_id": "W164-R08",
+      "relation_type": "conflict_later_candidate",
+      "directed": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01",
+        "W164-S02"
+      ],
+      "note": "[relation: akai -> miyoshi (conflict_later_candidate)] 赤井直正と三好方（内藤宗勝）の対立・1565合戦は兵庫県立歴史博物館・丹波市で確認。1560初期warを固定しない扱い妥当。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R08"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "akai",
+        "miyoshi"
+      ]
+    },
+    {
+      "id": "W164-R09",
+      "kind": "relation",
+      "final_check_id": "W164-R09",
+      "claim_id": "W164-R09",
+      "relation_type": "parent_succession_candidate",
+      "directed": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-06"
+      ],
+      "note": "[relation: akamatsu-harumasa -> akamatsu-yoshisuke (parent_succession_candidate)] 赤松晴政と義祐の1558年家督交替（晴政追放）。姫路市未到達のため注記つき採用。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R09"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "akamatsu-harumasa",
+      "to": "akamatsu-yoshisuke",
+      "alternatives": [
+        "1558年家督交替（月未照合）",
+        "1560-05時点の守護実権未確定"
+      ]
+    },
+    {
+      "id": "W164-R10",
+      "kind": "relation",
+      "final_check_id": "W164-R10",
+      "claim_id": "W164-R10",
+      "relation_type": "authority_service_candidate",
+      "directed": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-03"
+      ],
+      "note": "[relation: akamatsu -> kodera (authority_service_candidate)] 赤松宗家と小寺氏の守護・国衆関係。兵庫県立歴史博物館用語解説未到達のため注記つき採用。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R10"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "akamatsu",
+      "to": "kodera"
+    },
+    {
+      "id": "W164-R11",
+      "kind": "relation",
+      "final_check_id": "W164-R11",
+      "claim_id": "W164-R11",
+      "relation_type": "kinship_authority_candidate",
+      "directed": true,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "[relation: akamatsu -> bessho (kinship_authority_candidate)] 赤松氏と別所氏の系譜関係は書籍P03/P09未到達のため保留。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R11"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "akamatsu",
+      "to": "bessho"
+    },
+    {
+      "id": "W164-R12",
+      "kind": "relation",
+      "final_check_id": "W164-R12",
+      "claim_id": "W164-R12",
+      "relation_type": "branch_candidate",
+      "directed": true,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "[relation: akamatsu -> akamatsu-tatsuno (branch_candidate)] 赤松宗家と龍野赤松氏（政秀）の分家整理はP03未到達のため保留（要調整）。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R12"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "akamatsu",
+      "to": "akamatsu-tatsuno"
+    },
+    {
+      "id": "W164-R13",
+      "kind": "relation",
+      "final_check_id": "W164-R13",
+      "claim_id": "W164-R13",
+      "relation_type": "parent_candidate",
+      "directed": true,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "[relation: bessho-yasuharu -> bessho-nagaharu (parent_candidate)] 別所安治と長治の親子・家督時点は三木市・P03未到達のため保留。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R13"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "bessho-yasuharu",
+      "to": "bessho-nagaharu"
+    },
+    {
+      "id": "W164-R14",
+      "kind": "relation",
+      "final_check_id": "W164-R14",
+      "claim_id": "W164-R14",
+      "relation_type": "kin_candidate",
+      "directed": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "[relation: bessho-yasuharu -> bessho-shigemune (kin_candidate)] 別所安治と重棟の関係はP03/P09未到達のため保留。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R14"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "bessho-yasuharu",
+        "bessho-shigemune"
+      ]
+    },
+    {
+      "id": "W164-R15",
+      "kind": "relation",
+      "final_check_id": "W164-R15",
+      "claim_id": "W164-R15",
+      "relation_type": "service_candidate",
+      "directed": true,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "[relation: kodera-masamoto -> kuroda-mototaka (service_candidate)] 小寺政職と黒田職隆の主従・城代時点はP03/S09未到達のため保留。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R15"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "kodera-masamoto",
+      "to": "kuroda-mototaka"
+    },
+    {
+      "id": "W164-R16",
+      "kind": "relation",
+      "final_check_id": "W164-R16",
+      "claim_id": "W164-R16",
+      "relation_type": "parent_candidate",
+      "directed": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-08"
+      ],
+      "note": "[relation: kuroda-mototaka -> kuroda-yoshitaka (parent_candidate)] 黒田職隆と孝高の親子関係。当主化時点を分ける方針は妥当だが一次史料未照合。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R16"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "kuroda-mototaka",
+      "to": "kuroda-yoshitaka"
+    },
+    {
+      "id": "W164-R17",
+      "kind": "relation",
+      "final_check_id": "W164-R17",
+      "claim_id": "W164-R17",
+      "relation_type": "siblings_conflict_candidate",
+      "directed": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "[relation: uragami-munekage -> uragami-masamune (siblings_conflict_candidate)] 浦上宗景と兄・政宗の対立（1563和睦、のち政宗殺害）は岡山県『宇喜多直家と城』で確認。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R17"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "uragami-munekage",
+        "uragami-masamune"
+      ]
+    },
+    {
+      "id": "W164-R18",
+      "kind": "relation",
+      "final_check_id": "W164-R18",
+      "claim_id": "W164-R18",
+      "relation_type": "parent_candidate",
+      "directed": true,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "[relation: uragami-masamune -> uragami-kiyomune (parent_candidate)] 浦上政宗と清宗の親子・没年はP03/P04未到達のため保留。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R18"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "uragami-masamune",
+      "to": "uragami-kiyomune"
+    },
+    {
+      "id": "W164-R19",
+      "kind": "relation",
+      "final_check_id": "W164-R19",
+      "claim_id": "W164-R19",
+      "relation_type": "service",
+      "directed": true,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "[relation: uragami-munekage -> ukita-naoie (service)] 浦上宗景と宇喜多直家の主従関係（1560時点）および後年の独立・対立は岡山県『宇喜多直家と城』で確認。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R19"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "uragami-munekage",
+      "to": "ukita-naoie"
+    },
+    {
+      "id": "W164-R20",
+      "kind": "relation",
+      "final_check_id": "W164-R20",
+      "claim_id": "W164-R20",
+      "relation_type": "kin_candidate",
+      "directed": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "[relation: ukita-naoie -> ukita-tadaie (kin_candidate)] 宇喜多直家と忠家の兄弟関係はP04/P09未到達のため保留。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R20"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "ukita-naoie",
+        "ukita-tadaie"
+      ]
+    },
+    {
+      "id": "W164-R21",
+      "kind": "relation",
+      "final_check_id": "W164-R21",
+      "claim_id": "W164-R21",
+      "relation_type": "service_candidate",
+      "directed": true,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "[relation: ukita-naoie -> baba-motoie (service_candidate)] 宇喜多直家と馬場職家の関係はS12邑久郡史本文未到達のため保留。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R21"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "ukita-naoie",
+      "to": "baba-motoie"
+    },
+    {
+      "id": "W164-R22",
+      "kind": "relation",
+      "final_check_id": "W164-R22",
+      "claim_id": "W164-R22",
+      "relation_type": "service_conflict_later_candidate",
+      "directed": true,
+      "verdict": "adopted_with_note",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-S20"
+      ],
+      "note": "[relation: ukita-naoie -> kanamitsu-munetaka (service_conflict_later_candidate)] 宇喜多直家と金光宗高の関係（1570頃誅殺）。一次史料未照合のため注記つき採用。【台帳整合】参照出典が未閲覧（cited_only）のため evidence_type を unverified へ引き下げ",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R22"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "ukita-naoie",
+      "to": "kanamitsu-munetaka"
+    },
+    {
+      "id": "W164-R23",
+      "kind": "relation",
+      "final_check_id": "W164-R23",
+      "claim_id": "W164-R23",
+      "relation_type": "affinity_conflict_later_candidate",
+      "directed": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "[relation: ukita-naoie -> matsuda-mototeru (affinity_conflict_later_candidate)] 1568年の松田氏滅亡は岡山県『宇喜多直家と城』で確認。婚姻関係はP04未照合のため注記。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R23"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "ukita-naoie",
+        "matsuda-mototeru"
+      ]
+    },
+    {
+      "id": "W164-R24",
+      "kind": "relation",
+      "final_check_id": "W164-R24",
+      "claim_id": "W164-R24",
+      "relation_type": "parent_candidate",
+      "directed": true,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "[relation: matsuda-mototeru -> matsuda-motokata (parent_candidate)] 松田元輝と元賢の同定・親子関係はP04/P09未到達のため保留。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R24"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "matsuda-mototeru",
+      "to": "matsuda-motokata"
+    },
+    {
+      "id": "W164-R25",
+      "kind": "relation",
+      "final_check_id": "W164-R25",
+      "claim_id": "W164-R25",
+      "relation_type": "service_candidate",
+      "directed": true,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W174-APEDIA"
+      ],
+      "note": "[relation: araki-murashige -> ikeda-settsu (service_candidate)] 荒木村重が池田勝正家臣であったこと（ただし1560-05時点の直属奉公先は未確定として分離する扱い）は『apedia』・宝塚市史で確認。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R25"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "ikeda-settsu",
+      "to": "araki-murashige",
+      "direction_note": "与える側→受ける側へ正規化（W-164下書き between: araki-murashige -> ikeda-settsu）"
+    },
+    {
+      "id": "W164-R26",
+      "kind": "relation",
+      "final_check_id": "W164-R26",
+      "claim_id": "W164-R26",
+      "relation_type": "political_sphere_candidate",
+      "directed": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W159-KINAI"
+      ],
+      "note": "[relation: ikeda-settsu -> miyoshi (political_sphere_candidate)] 池田氏と三好権力圏の関係（三好直臣と同義としない区別）は宝塚市史・W-159整合の観点から妥当。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R26"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "miyoshi",
+      "to": "ikeda-settsu",
+      "direction_note": "与える側→受ける側へ正規化（W-164下書き between: ikeda-settsu -> miyoshi）"
+    },
+    {
+      "id": "W164-R27",
+      "kind": "relation",
+      "final_check_id": "W164-R27",
+      "claim_id": "W164-R27",
+      "relation_type": "service_later_candidate",
+      "directed": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15"
+      ],
+      "note": "[relation: araki-murashige -> nakagawa-kiyohide (service_later_candidate)] 荒木村重と中川清秀の関係（1571年郡山合戦で活躍、1560配下と断定しない）は宝塚市史で確認。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R27"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "araki-murashige",
+      "to": "nakagawa-kiyohide"
+    },
+    {
+      "id": "W164-R28",
+      "kind": "relation",
+      "final_check_id": "W164-R28",
+      "claim_id": "W164-R28",
+      "relation_type": "service_later",
+      "directed": true,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S18",
+        "W174-APEDIA"
+      ],
+      "note": "[relation: araki-murashige -> takayama-ukon (service_later)] 荒木村重と高山右近の関係（1573以降、初期無効）は史実に整合。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R28"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "araki-murashige",
+      "to": "takayama-ukon"
+    },
+    {
+      "id": "W164-R29",
+      "kind": "relation",
+      "final_check_id": "W164-R29",
+      "claim_id": "W164-R29",
+      "relation_type": "parent",
+      "directed": true,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S18"
+      ],
+      "note": "[relation: takayama-tomoteru -> takayama-ukon (parent)] 高山友照と右近の親子関係・1560時点は受洗前であることは高槻市観光協会等で確認。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R29"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "takayama-tomoteru",
+      "to": "takayama-ukon"
+    },
+    {
+      "id": "W164-R30",
+      "kind": "relation",
+      "final_check_id": "W164-R30",
+      "claim_id": "W164-R30",
+      "relation_type": "service_candidate",
+      "directed": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-07"
+      ],
+      "note": "[relation: matsunaga-hisahide -> takayama-tomoteru (service_candidate)] 松永久秀と高山友照の沢城在任関係。一次史料未照合のため注記つき採用。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R30"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "matsunaga-hisahide",
+      "to": "takayama-tomoteru"
+    },
+    {
+      "id": "W164-R31",
+      "kind": "relation",
+      "final_check_id": "W164-R31",
+      "claim_id": "W164-R31",
+      "relation_type": "conflict_later",
+      "directed": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W174-ITAMI",
+        "W164-S16",
+        "W174-APEDIA"
+      ],
+      "note": "[relation: araki-murashige -> itami-chikaoki (conflict_later)] 荒木村重と伊丹親興の1574年対立（伊丹城攻略・有岡城改名）と1560war禁止は伊丹市・apedia・宝塚市史で確認。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R31"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "araki-murashige",
+        "itami-chikaoki"
+      ]
+    },
+    {
+      "id": "W164-R32",
+      "kind": "relation",
+      "final_check_id": "W164-R32",
+      "claim_id": "W164-R32",
+      "relation_type": "contact_later",
+      "directed": false,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01",
+        "W164-S02"
+      ],
+      "note": "[relation: akai -> mori (contact_later)] 赤井氏と毛利氏の連携は1570年代（初期同盟禁止）で丹波市『黒井城跡』で確認。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R32"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "akai",
+        "mori"
+      ]
+    },
+    {
+      "id": "W164-R33",
+      "kind": "relation",
+      "final_check_id": "W164-R33",
+      "claim_id": "W164-R33",
+      "relation_type": "contact_later",
+      "directed": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-05"
+      ],
+      "note": "[relation: hatano -> mori (contact_later)] 波多野氏と毛利氏の後年反織田連携。1560初期同盟なしは妥当。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R33"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "hatano",
+        "mori"
+      ]
+    },
+    {
+      "id": "W164-R34",
+      "kind": "relation",
+      "final_check_id": "W164-R34",
+      "claim_id": "W164-R34",
+      "relation_type": "negotiation_candidate",
+      "directed": false,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "[relation: uragami -> mori (negotiation_candidate)] 浦上宗景と毛利氏の関係（1560時点は支援から確執へ移行期）は岡山県『宇喜多直家と城』で確認。1560時点個別文書はP06未照合。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R34"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "between": [
+        "uragami",
+        "mori"
+      ]
+    },
+    {
+      "id": "W164-R35",
+      "kind": "relation",
+      "final_check_id": "W164-R35",
+      "claim_id": "W164-R35",
+      "relation_type": "support_later_candidate",
+      "directed": true,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "[relation: ukita-naoie -> mori (support_later_candidate)] 宇喜多直家と毛利氏の連携は1574-1575以降（初期無効）で岡山県『宇喜多直家と城』で確認。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R35"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "mori",
+      "to": "ukita-naoie",
+      "direction_note": "与える側→受ける側へ正規化（W-164下書き between: ukita-naoie -> mori）"
+    },
+    {
+      "id": "W164-R36",
+      "kind": "relation",
+      "final_check_id": "W164-R36",
+      "claim_id": "W164-R36",
+      "relation_type": "service_then_conflict_later",
+      "directed": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-01"
+      ],
+      "note": "[relation: bessho -> oda (service_then_conflict_later)] 別所氏と織田氏の1568接触・1578離反分離。三木市ページ未到達のため注記つき採用。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R36"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "oda",
+      "to": "bessho",
+      "direction_note": "与える側→受ける側へ正規化（W-164下書き between: bessho -> oda）"
+    },
+    {
+      "id": "W164-R37",
+      "kind": "relation",
+      "final_check_id": "W164-R37",
+      "claim_id": "W164-R37",
+      "relation_type": "service_then_conflict_later",
+      "directed": true,
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W174-ITAMI",
+        "W164-S16",
+        "W174-APEDIA"
+      ],
+      "note": "[relation: araki-murashige -> oda (service_then_conflict_later)] 荒木村重の1573織田服属と1578離反を開始時点無効とする分離設計はapedia・伊丹市・宝塚市史で確認。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-R37"
+        ],
+        "reason": "1560-05時点の勢力間の戦争・同盟を示す採用項目が無く、world.relations には足さない"
+      },
+      "from": "oda",
+      "to": "araki-murashige",
+      "direction_note": "与える側→受ける側へ正規化（W-164下書き between: araki-murashige -> oda）"
+    },
+    {
+      "id": "STR-01",
+      "kind": "structure",
+      "final_check_id": "STR-01",
+      "claim_id": "STR-01",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W174-ITAMI",
+        "W164-S16",
+        "W174-APEDIA"
+      ],
+      "note": "荒木村重（1560-05位置づけ）: 『三好直臣』と固定せず、池田家臣化と三好政治圏を分離し、1560の直接奉公先を未確定(hold)とし、1574伊丹城攻略・1578信長離反を逆算しない設計は史実に完全整合。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "STR-01"
+        ],
+        "reason": "構造判断。world の配置規則（STR-01荒木未配置・STR-02浦上等17勢力未確定・STR-03能力値model・STR-04畿内接続）に反映"
+      }
+    },
+    {
+      "id": "STR-02",
+      "kind": "structure",
+      "final_check_id": "STR-02",
+      "claim_id": "STR-02",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01",
+        "W164-S10"
+      ],
+      "note": "丹波・播磨・備前・摂津北部の17仮勢力IDを faction_ids_uncommitted に留め、国衆自治や1560年5月時点の当主未確定（波多野晴通/秀治、池田長正/勝正等）を無理に初期固定しない candidate-only 設計は妥当。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "STR-02"
+        ],
+        "reason": "構造判断。world の配置規則（STR-01荒木未配置・STR-02浦上等17勢力未確定・STR-03能力値model・STR-04畿内接続）に反映"
+      }
+    },
+    {
+      "id": "STR-03",
+      "kind": "structure",
+      "final_check_id": "STR-03",
+      "claim_id": "STR-03",
+      "verdict": "adopted",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-R01"
+      ],
+      "note": "全34名の能力値提案に stats_evidence_type: 'model' を付与し、設計仮説として扱う運用は適切。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "STR-03"
+        ],
+        "reason": "構造判断。world の配置規則（STR-01荒木未配置・STR-02浦上等17勢力未確定・STR-03能力値model・STR-04畿内接続）に反映"
+      }
+    },
+    {
+      "id": "STR-04",
+      "kind": "structure",
+      "final_check_id": "STR-04",
+      "claim_id": "STR-04",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-R03",
+        "W159-KINAI"
+      ],
+      "note": "W-159（畿内）との接続整合: ikeda-katsumasa, itami-chikaoki, ikeda, itami, akutagawa はID・保留方針とも完全一致。naito-sokatsu（松永長頼）と matsunaga-hisahide（W-159）の兄弟関係は統合時に相互リンク要。",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "STR-04"
+        ],
+        "reason": "構造判断。world の配置規則（STR-01荒木未配置・STR-02浦上等17勢力未確定・STR-03能力値model・STR-04畿内接続）に反映"
+      }
+    },
+    {
+      "id": "naito-joan:birth_year",
+      "target_person": "naito-joan",
+      "kind": "birth_year",
+      "final_check_id": "naito-joan:birth_year",
+      "birth_year": 1550,
+      "place_in_world_if_person_placed": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-S04"
+      ],
+      "note": "石川県立図書館の人物典拠を下書きが開いて確認。月不明は1月とし month_assumed を残す",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "naito-joan",
+          "naito-joan:birth_year"
+        ],
+        "reason": "§11-19の生年配置条件は満たすが、対象人物自体が world 未配置のため world に入れない"
+      },
+      "month_assumed": true
+    },
+    {
+      "id": "araki-murashige:birth_year",
+      "target_person": "araki-murashige",
+      "kind": "birth_year",
+      "final_check_id": "araki-murashige:birth_year",
+      "birth_year": 1535,
+      "place_in_world_if_person_placed": true,
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W174-APEDIA"
+      ],
+      "note": "apedia（尼崎市立地域研究史料館）で確認。下書き未入力からの変更。統合時に出典台帳へ追加",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "araki-murashige",
+          "araki-murashige:birth_year"
+        ],
+        "reason": "§11-19の生年配置条件は満たすが、対象人物自体が world 未配置のため world に入れない"
+      }
+    },
+    {
+      "id": "takayama-ukon:birth_year",
+      "target_person": "takayama-ukon",
+      "kind": "birth_year",
+      "final_check_id": "takayama-ukon:birth_year",
+      "birth_year": 1552,
+      "place_in_world_if_person_placed": false,
+      "verdict": "downgraded",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "W164-S18",
+        "W164-WIKI-07"
+      ],
+      "note": "最終チェックの判定（格下げ）を写す。格下げ理由のうち「直接表記なし」の部分はW164-S18の本文（1552年生まれと直接記載）と合わないため、再判定が必要。実装側では格上げしない。1553説と alternatives に併記し世界には入れない",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "takayama-ukon",
+          "takayama-ukon:birth_year"
+        ],
+        "reason": "生年判定が downgraded（place_in_world=false）のため world に入れない"
+      },
+      "alternatives": [
+        1552,
+        1553
+      ]
+    },
+    {
+      "id": "ukita-naoie:birth_year",
+      "target_person": "ukita-naoie",
+      "kind": "birth_year",
+      "final_check_id": "ukita-naoie:birth_year",
+      "birth_year": 1529,
+      "place_in_world_if_person_placed": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S11",
+        "W174-NIIMI"
+      ],
+      "note": "後世軍記由来の伝承のため保留（最終チェックの表記は compiled・tradition）。compiled に当たる閲覧済み出典が台帳に無いため evidence_type は unverified とする（参照する W164-S11・W174-NIIMI はいずれも閲覧済みの official_secondary）。岡山市の解説（W164-S11）は伝承と明記する一方、新見市DB（W174-NIIMI）は断りなく1529年生と記載する",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "ukita-naoie",
+          "ukita-naoie:birth_year"
+        ],
+        "reason": "生年判定が held（place_in_world=false）のため world に入れない"
+      }
+    },
+    {
+      "id": "akai-naomasa:birth_year",
+      "target_person": "akai-naomasa",
+      "kind": "birth_year",
+      "final_check_id": "akai-naomasa:birth_year",
+      "birth_year": null,
+      "place_in_world_if_person_placed": false,
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S02"
+      ],
+      "note": "生年の典拠が特定されておらず置かない。人物自体の採用とは分離",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "akai-naomasa",
+          "akai-naomasa:birth_year"
+        ],
+        "reason": "生年判定が held（place_in_world=false）のため world に入れない"
+      }
+    },
+    {
+      "id": "naito-sokatsu:stats",
+      "target_person": "naito-sokatsu",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [
+        "W164-R01"
+      ],
+      "note": "内藤宗勝の能力値（統率77/武勇70/知略74/政治76/忠誠78/野望65）は W-164 の stats_proposal をそのまま採用した調整値（STR-03）。1565年の敗死から逆算しない",
+      "placement": {
+        "in_world": true,
+        "depends_on": [
+          "naito-sokatsu",
+          "STR-03"
+        ],
+        "reason": "naito-sokatsu の配置に伴い world_1560.json に反映（model調整値）"
+      }
+    }
+  ],
+  "castles": [
+    {
+      "id": "tamba-taki",
+      "kind": "district",
+      "final_check_id": "tamba-taki",
+      "name": "丹波多紀郡",
+      "province": "丹波",
+      "parent_region": "tamba",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01",
+        "W164-S03"
+      ],
+      "note": "丹波多紀郡（波多野氏本拠地域）。兵庫県立歴史博物館・丹波篠山市で確認。",
+      "controller_candidate": "hatano/miyoshi contested",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "tamba-taki"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "yakami",
+      "kind": "castle",
+      "final_check_id": "yakami",
+      "name": "八上城",
+      "province": "丹波",
+      "parent_region": "tamba",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01",
+        "W164-S03"
+      ],
+      "note": "八上城。1560年頃の三好占拠・1566年波多野奪回・1579年落城を確認。",
+      "controller_candidate": "miyoshi/hatano disputed",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "yakami"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "kuroi",
+      "kind": "castle",
+      "final_check_id": "kuroi",
+      "name": "黒井城",
+      "province": "丹波",
+      "parent_region": "tamba",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S02",
+        "W164-S01"
+      ],
+      "note": "黒井城。丹波市『黒井城跡』・兵庫県立歴史博物館で確認。",
+      "controller_candidate": "akai",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "kuroi"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "hikami",
+      "kind": "district",
+      "final_check_id": "hikami",
+      "name": "氷上郡",
+      "province": "丹波",
+      "parent_region": "tamba",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S02",
+        "W164-S01"
+      ],
+      "note": "氷上郡（赤井・荻野氏本拠郡）。丹波市・兵庫県立歴史博物館で確認。",
+      "controller_candidate": "akai/local",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "hikami"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "yagi-tamba",
+      "kind": "castle",
+      "final_check_id": "yagi-tamba",
+      "name": "八木城",
+      "province": "丹波",
+      "parent_region": "tamba",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S01"
+      ],
+      "note": "八木城（内藤宗勝拠点）。P02自治体史未到達のため保留。",
+      "controller_candidate": "miyoshi/naito",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "yagi-tamba"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "funai-tamba",
+      "draft_id": "funai",
+      "kind": "district",
+      "final_check_id": "funai-tamba",
+      "name": "船井郡",
+      "province": "丹波",
+      "parent_region": "tamba",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "船井郡。P02未到達のため保留。",
+      "controller_candidate": "miyoshi/local",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "funai-tamba"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "kuwata",
+      "kind": "district",
+      "final_check_id": "kuwata",
+      "name": "桑田郡",
+      "province": "丹波",
+      "parent_region": "tamba",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "桑田郡。P02未到達のため保留。",
+      "controller_candidate": "miyoshi/local",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "kuwata"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "amada",
+      "kind": "district",
+      "final_check_id": "amada",
+      "name": "天田郡",
+      "province": "丹波",
+      "parent_region": "tamba",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S02",
+        "W164-S01"
+      ],
+      "note": "天田郡（赤井直正が1565以降勢力拡大した奥三郡の一つ）。丹波市・兵庫県立歴史博物館で確認。",
+      "controller_candidate": "local contested",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "amada"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "ikaruga",
+      "kind": "district",
+      "final_check_id": "ikaruga",
+      "name": "何鹿郡",
+      "province": "丹波",
+      "parent_region": "tamba",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S02",
+        "W164-S01"
+      ],
+      "note": "何鹿郡（奥三郡の一つ）。丹波市・兵庫県立歴史博物館で確認。",
+      "controller_candidate": "local contested",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "ikaruga"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "tanno",
+      "kind": "route",
+      "final_check_id": "tanno",
+      "name": "丹波・但馬境",
+      "province": "丹波",
+      "parent_region": "tamba",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [],
+      "note": "丹波・但馬境（ルート）。P01/P02未到達のため保留。",
+      "controller_candidate": "unknown",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "tanno"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "oshio",
+      "kind": "castle",
+      "final_check_id": "oshio",
+      "name": "置塩城",
+      "province": "播磨",
+      "parent_region": "harima",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-06"
+      ],
+      "note": "置塩城（赤松宗家本拠）。姫路市公式ページ未到達のため注記つき採用。",
+      "controller_candidate": "akamatsu",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "oshio"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "tatsuno",
+      "kind": "castle",
+      "final_check_id": "tatsuno",
+      "name": "龍野城",
+      "province": "播磨",
+      "parent_region": "harima",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "龍野城（赤松政秀拠点）。岡山県『宇喜多直家と城』で確認。",
+      "controller_candidate": "akamatsu-tatsuno",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "tatsuno"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "miki",
+      "kind": "castle",
+      "final_check_id": "miki",
+      "name": "三木城",
+      "province": "播磨",
+      "parent_region": "harima",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-01"
+      ],
+      "note": "三木城（別所氏本拠）。三木市公式ページ未到達のため注記つき採用。",
+      "controller_candidate": "bessho",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "miki"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "gochaku",
+      "kind": "castle",
+      "final_check_id": "gochaku",
+      "name": "御着城",
+      "province": "播磨",
+      "parent_region": "harima",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-03"
+      ],
+      "note": "御着城（小寺政職拠点）。兵庫県立歴史博物館用語解説未到達のため注記つき採用。",
+      "controller_candidate": "kodera",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "gochaku"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "himeji",
+      "kind": "castle",
+      "final_check_id": "himeji",
+      "name": "姫路城（中世城郭）",
+      "province": "播磨",
+      "parent_region": "harima",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-08"
+      ],
+      "note": "姫路城（中世城郭）。兵庫県立歴史博物館姫路城年表未到達のため注記つき採用。",
+      "controller_candidate": "kodera/kuroda candidate",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "himeji"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "aga",
+      "kind": "castle_town",
+      "final_check_id": "aga",
+      "name": "英賀城・寺内町",
+      "province": "播磨",
+      "parent_region": "harima",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-03"
+      ],
+      "note": "英賀城・寺内町（三木通秋拠点・本願寺門徒）。一次史料未到達のため注記つき採用。",
+      "controller_candidate": "miki-aga candidate",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "aga"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "kozuki",
+      "kind": "castle",
+      "final_check_id": "kozuki",
+      "name": "上月城",
+      "province": "播磨",
+      "parent_region": "harima",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W174-APEDIA"
+      ],
+      "note": "上月城。1578年上月城の戦いの記述をapediaで確認。1560時点の城主は未確認。",
+      "controller_candidate": "local candidate",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "kozuki"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "harima-east",
+      "kind": "district",
+      "final_check_id": "harima-east",
+      "name": "東播磨",
+      "province": "播磨",
+      "parent_region": "harima",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-06"
+      ],
+      "note": "東播磨地域。P03未到達のため注記つき採用。",
+      "controller_candidate": "bessho/local",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "harima-east"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "harima-west",
+      "kind": "district",
+      "final_check_id": "harima-west",
+      "name": "西播磨",
+      "province": "播磨",
+      "parent_region": "harima",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-06"
+      ],
+      "note": "西播磨地域。P03未到達のため注記つき採用。",
+      "controller_candidate": "akamatsu/local",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "harima-west"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "tenjinyama",
+      "kind": "castle",
+      "final_check_id": "tenjinyama",
+      "name": "天神山城",
+      "province": "備前",
+      "parent_region": "bizen",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "天神山城（浦上宗景拠点）。岡山県公式確認（城名・詳細は二次資料補完）。",
+      "controller_candidate": "uragami",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "tenjinyama",
+          "STR-02"
+        ],
+        "reason": "STR-02 の一括保留により浦上勢力を新設しないため局地拠点 bizen_tenjinyama も未配置（設計 §2-2）"
+      }
+    },
+    {
+      "id": "kameyama-numa",
+      "kind": "castle",
+      "final_check_id": "kameyama-numa",
+      "name": "亀山（沼）城",
+      "province": "備前",
+      "parent_region": "bizen",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "亀山（沼）城（宇喜多直家拠点）。岡山県『宇喜多直家と城』で確認。",
+      "controller_candidate": "uragami/ukita",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "kameyama-numa"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "otogo",
+      "kind": "castle",
+      "final_check_id": "otogo",
+      "name": "乙子城",
+      "province": "備前",
+      "parent_region": "bizen",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "乙子城（宇喜多直家初期拠点）。岡山県『宇喜多直家と城』で確認。",
+      "controller_candidate": "uragami/ukita candidate",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "otogo"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "toishi-bizen",
+      "draft_id": "toishi",
+      "kind": "castle",
+      "final_check_id": "toishi-bizen",
+      "name": "砥石城",
+      "province": "備前",
+      "parent_region": "bizen",
+      "verdict": "adopted_with_note",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-S20"
+      ],
+      "note": "砥石城（宇喜多直家生誕地伝承・奪還）。一次史料未到達のため注記つき採用。【台帳整合】参照出典が未閲覧（cited_only）のため evidence_type を unverified へ引き下げ",
+      "controller_candidate": "unknown",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "toishi-bizen"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "kanagawa-bizen",
+      "kind": "castle",
+      "final_check_id": "kanagawa-bizen",
+      "name": "金川城",
+      "province": "備前",
+      "parent_region": "bizen",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "金川城（松田氏拠点）。岡山県『宇喜多直家と城』で確認。",
+      "controller_candidate": "matsuda-bizen",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "kanagawa-bizen"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "ishiyama-bizen",
+      "kind": "castle",
+      "final_check_id": "ishiyama-bizen",
+      "name": "石山城",
+      "province": "備前",
+      "parent_region": "bizen",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W174-OKAYAMA-CASTLE"
+      ],
+      "note": "石山城（岡山城の前身）。岡山城公式ウェブサイトで確認。",
+      "controller_candidate": "kanamitsu candidate",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "ishiyama-bizen"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "tatsunokuchi",
+      "kind": "castle",
+      "final_check_id": "tatsunokuchi",
+      "name": "龍ノ口城",
+      "province": "備前",
+      "parent_region": "bizen",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S20"
+      ],
+      "note": "龍ノ口城。P04未到達のため保留。",
+      "controller_candidate": "unknown",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "tatsunokuchi"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "myozenji",
+      "kind": "site",
+      "final_check_id": "myozenji",
+      "name": "明禅寺",
+      "province": "備前",
+      "parent_region": "bizen",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "明禅寺（1567明禅寺合戦の地）。岡山県『宇喜多直家と城』で確認。",
+      "controller_candidate": "unknown",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "myozenji"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "ikeda",
+      "kind": "castle",
+      "final_check_id": "ikeda",
+      "name": "池田城",
+      "province": "摂津",
+      "parent_region": "settsu_akutagawa",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W174-APEDIA",
+        "W159-KINAI"
+      ],
+      "note": "池田城（池田氏拠点）。宝塚市史二巻・apediaで確認。W-159とID一致。",
+      "controller_candidate": "ikeda-settsu",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "ikeda"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "itami",
+      "kind": "castle",
+      "final_check_id": "itami",
+      "name": "伊丹城",
+      "province": "摂津",
+      "parent_region": "settsu_akutagawa",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W174-ITAMI",
+        "W164-S16",
+        "W159-KINAI"
+      ],
+      "note": "伊丹城（1574以降有岡城）。伊丹市・宝塚市史で確認。W-159とID一致。",
+      "controller_candidate": "itami",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "itami"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "ibaraki",
+      "kind": "castle",
+      "final_check_id": "ibaraki",
+      "name": "茨木城",
+      "province": "摂津",
+      "parent_region": "settsu_akutagawa",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W174-APEDIA"
+      ],
+      "note": "茨木城（1571荒木村重入城）。宝塚市史・apediaで確認。",
+      "controller_candidate": "local candidate",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "ibaraki"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "takatsuki",
+      "kind": "castle",
+      "final_check_id": "takatsuki",
+      "name": "高槻城",
+      "province": "摂津",
+      "parent_region": "settsu_akutagawa",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S18",
+        "W164-S15"
+      ],
+      "note": "高槻城（1571和田氏籠城・1573高山右近城主）。宝塚市史・高槻市観光協会で確認。",
+      "controller_candidate": "local candidate",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "takatsuki"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "akutagawa",
+      "kind": "castle",
+      "final_check_id": "akutagawa",
+      "name": "芥川山城",
+      "province": "摂津",
+      "parent_region": "settsu_akutagawa",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W159-KINAI"
+      ],
+      "note": "芥川山城（三好長慶拠点）。W-159とID一致（W-159側で高槻市公式により確認済み）。",
+      "controller_candidate": "miyoshi",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "akutagawa"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "takayama-settsu",
+      "kind": "district",
+      "final_check_id": "takayama-settsu",
+      "name": "摂津高山",
+      "province": "摂津",
+      "parent_region": "settsu_akutagawa",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-07"
+      ],
+      "note": "摂津高山（高山氏発祥地・豊能町高山）。地域実在確認。【台帳整合】閲覧済み出典がWikipediaのみのため evidence_type を compiled・確度を一段下げて記録",
+      "controller_candidate": "takayama candidate",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "takayama-settsu"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "sawa-yamato",
+      "kind": "castle",
+      "final_check_id": "sawa-yamato",
+      "name": "大和沢城",
+      "province": "大和",
+      "parent_region": "yamato_shigisan",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-S18",
+        "W164-WIKI-07"
+      ],
+      "note": "大和沢城（高山友照在城・1564右近受洗の地）。一次文書未照合のため注記つき採用。",
+      "controller_candidate": "unknown",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "sawa-yamato"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    },
+    {
+      "id": "settsu-north",
+      "kind": "district",
+      "final_check_id": "settsu-north",
+      "name": "摂津北部",
+      "province": "摂津",
+      "parent_region": "settsu_akutagawa",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W159-KINAI"
+      ],
+      "note": "摂津北部地域。宝塚市史・W-159で確認。",
+      "controller_candidate": "miyoshi/local",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "settsu-north"
+        ],
+        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+      }
+    }
+  ],
+  "observations": [
+    {
+      "id": "W164-E01",
+      "kind": "event",
+      "final_check_id": "W164-E01",
+      "claim_id": "W164-E01",
+      "time_label": "1554",
+      "description": "黒井城に荻野直正入城",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S02"
+      ],
+      "note": "[trace_event: 1554 黒井城に荻野直正入城] 1554年荻野直正の黒井城入城は丹波市『黒井城跡』で確認。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "1560-05開始前の前提史実（初期配置の根拠であり、実行中のトレース目標にしない）",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E01"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E02",
+      "kind": "event",
+      "final_check_id": "W164-E02",
+      "claim_id": "W164-E02",
+      "time_label": "1557–1560頃",
+      "description": "三好側による八上城占拠・波多野退去",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01"
+      ],
+      "note": "[trace_event: 1557–1560頃 三好側による八上城占拠・波多野退去] 1560年頃の三好側による八上城占拠は兵庫県立歴史博物館『古文書を読む』で確認。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "1560-05開始前の前提史実（初期配置の根拠であり、実行中のトレース目標にしない）",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E02"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      },
+      "alternatives": [
+        "1557年退去説（丹波篠山市S03）",
+        "1560年頃退去説（兵庫県立歴史博物館S01）"
+      ]
+    },
+    {
+      "id": "W164-E03",
+      "kind": "event",
+      "final_check_id": "W164-E03",
+      "claim_id": "W164-E03",
+      "time_label": "1558頃（要照合）",
+      "description": "赤松家督交替",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-06"
+      ],
+      "note": "[trace_event: 1558頃（要照合） 赤松家督交替] 1558年頃の赤松晴政追放・義祐家督交替。姫路市未到達のため注記つき採用。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "1560-05開始前の前提史実（初期配置の根拠であり、実行中のトレース目標にしない）",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E03"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E04",
+      "kind": "event",
+      "final_check_id": "W164-E04",
+      "claim_id": "W164-E04",
+      "time_label": "1559頃",
+      "description": "直家の沼城移転",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10",
+        "W164-S20"
+      ],
+      "note": "[trace_event: 1559頃 直家の沼城移転] 直家の沼城（亀山城）移転（1559頃）。岡山県は年代を明示せず『この頃』とするため時期注記。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "1560-05開始前の前提史実（初期配置の根拠であり、実行中のトレース目標にしない）",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E04"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E05",
+      "kind": "event",
+      "final_check_id": "W164-E05",
+      "claim_id": "W164-E05",
+      "time_label": "1560-05",
+      "description": "初期配置",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W174-APEDIA",
+        "W164-S10"
+      ],
+      "note": "[trace_event: 1560-05 初期配置] 1560-05初期配置（後年の独立・離反・受洗を未発生として分離）の方針妥当。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "初期状態の確認項目であり、実行中のトレース目標にしない",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E05"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E06",
+      "kind": "event",
+      "final_check_id": "W164-E06",
+      "claim_id": "W164-E06",
+      "time_label": "1561",
+      "description": "龍ノ口城攻略候補",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S20"
+      ],
+      "note": "[trace_event: 1561 龍ノ口城攻略候補] 1561年龍ノ口城攻略候補。一次史料P04未照合のため保留。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E06"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E07",
+      "kind": "event",
+      "final_check_id": "W164-E07",
+      "claim_id": "W164-E07",
+      "time_label": "1561",
+      "description": "姫路城改修候補",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "W164-S09"
+      ],
+      "note": "[trace_event: 1561 姫路城改修候補] 1561年姫路城改修候補。兵庫県立歴史博物館年表未到達のため保留。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E07"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E08",
+      "kind": "event",
+      "final_check_id": "W164-E08",
+      "claim_id": "W164-E08",
+      "time_label": "1563–1564",
+      "description": "高山友照・右近の受洗",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S18"
+      ],
+      "note": "[trace_event: 1563–1564 高山友照・右近の受洗] 1563-1564年高山友照・右近の受洗（高槻市観光協会で右近1564年12歳受洗を確認）。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E08"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E09",
+      "kind": "event",
+      "final_check_id": "W164-E09",
+      "claim_id": "W164-E09",
+      "time_label": "1565",
+      "description": "赤井直正と内藤宗勝の合戦・宗勝敗死",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01",
+        "W164-S02"
+      ],
+      "note": "[trace_event: 1565 赤井直正と内藤宗勝の合戦・宗勝敗死] 1565年赤井直正が内藤宗勝を討ち取った合戦は丹波市・兵庫県立歴史博物館で確認。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E09"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E10",
+      "kind": "event",
+      "final_check_id": "W164-E10",
+      "claim_id": "W164-E10",
+      "time_label": "1566",
+      "description": "波多野氏の八上奪回",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01"
+      ],
+      "note": "[trace_event: 1566 波多野氏の八上奪回] 1566年波多野氏の八上城奪回は兵庫県立歴史博物館『古文書を読む』で確認。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E10"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E11",
+      "kind": "event",
+      "final_check_id": "W164-E11",
+      "claim_id": "W164-E11",
+      "time_label": "1566",
+      "description": "三村家親死去・宇喜多の台頭",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "[trace_event] 正本は mori.json の evt-1566-mimura-death（三村家親の死去の部分のみ対応し、宇喜多の台頭は含めない）。岡山県『宇喜多直家と城』の本文で興禅寺で三村家親を討ったことを確認（年の記載はなく、年は mori.json の高梁市公式 W165-S04 による）。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E11"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      },
+      "canonical_id_note": "正本は data/national/sources/mori.json の evt-1566-mimura-death。本記録は139件の判定記録として残し、別の出来事として数えない（#78）"
+    },
+    {
+      "id": "W164-E12",
+      "kind": "event",
+      "final_check_id": "W164-E12",
+      "claim_id": "W164-E12",
+      "time_label": "1567",
+      "description": "明禅寺合戦候補",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "[trace_event] 正本は mori.json の evt-1567-myozenji（明禅寺合戦）。岡山県『宇喜多直家と城』の本文で明禅寺合戦で三村元親の備中勢を破ったことを確認（年の記載はなく、年は mori.json の高梁市公式 W165-S04 による）。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E12"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      },
+      "canonical_id_note": "正本は data/national/sources/mori.json の evt-1567-myozenji。本記録は139件の判定記録として残し、別の出来事として数えない（#78）"
+    },
+    {
+      "id": "W164-E13",
+      "kind": "event",
+      "final_check_id": "W164-E13",
+      "claim_id": "W164-E13",
+      "time_label": "1568",
+      "description": "金川松田氏の滅亡",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "[trace_event: 1568 金川松田氏の滅亡] 1568年金川城・松田氏滅亡は岡山県『宇喜多直家と城』で確認。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E13"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E14",
+      "kind": "event",
+      "final_check_id": "W164-E14",
+      "claim_id": "W164-E14",
+      "time_label": "1568",
+      "description": "上洛・別所安治／波多野と織田の接触",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-05"
+      ],
+      "note": "[trace_event: 1568 上洛・別所安治／波多野と織田の接触] 1568年信長上洛時の波多野・別所の接触。三木市・一次文書未照合のため注記つき採用。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E14"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E15",
+      "kind": "event",
+      "final_check_id": "W164-E15",
+      "claim_id": "W164-E15",
+      "time_label": "1570",
+      "description": "池田勝正追放・三好三人衆との関係",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W174-APEDIA"
+      ],
+      "note": "[trace_event: 1570 池田勝正追放・三好三人衆との関係] 1570年池田勝正追放は宝塚市史二巻・apediaで確認。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E15"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E16",
+      "kind": "event",
+      "final_check_id": "W164-E16",
+      "claim_id": "W164-E16",
+      "time_label": "1570頃",
+      "description": "金光宗高と石山城接収候補",
+      "verdict": "adopted_with_note",
+      "basis": "inference",
+      "evidence_type": "unverified",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-S20"
+      ],
+      "note": "[trace_event: 1570頃 金光宗高と石山城接収候補] 1570年頃金光宗高誅殺と石山城接収。一次史料未照合のため注記つき採用。【台帳整合】参照出典が未閲覧（cited_only）のため evidence_type を unverified へ引き下げ",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E16"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E17",
+      "kind": "event",
+      "final_check_id": "W164-E17",
+      "claim_id": "W164-E17",
+      "time_label": "1571",
+      "description": "荒木と和田氏の対立",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S15",
+        "W174-APEDIA"
+      ],
+      "note": "[trace_event: 1571 荒木と和田氏の対立] 1571年郡山合戦（荒木方・中川清秀が和田惟政を討つ）は宝塚市史二巻・apediaで確認。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E17"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E18",
+      "kind": "event",
+      "final_check_id": "W164-E18",
+      "claim_id": "W164-E18",
+      "time_label": "1573",
+      "description": "宇喜多直家岡山移転、高山右近高槻城主",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S18",
+        "W164-S20"
+      ],
+      "note": "[trace_event: 1573 宇喜多直家岡山移転、高山右近高槻城主] 1573年宇喜多直家の岡山移転および高山右近の高槻城主就任を確認。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "丹波・播磨・備前・摂津北部の関係勢力・当主・隣接の本統合と未解決裁定の確定が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E18"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E19",
+      "kind": "event",
+      "final_check_id": "W164-E19",
+      "claim_id": "W164-E19",
+      "time_label": "1574",
+      "description": "荒木が伊丹入城・池田、伊丹氏排除",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W174-ITAMI",
+        "W164-S16",
+        "W174-APEDIA"
+      ],
+      "note": "[trace_event: 1574 荒木が伊丹入城・池田、伊丹氏排除] 1574年11月荒木村重の伊丹城攻落・有岡城改名は伊丹市『有岡城跡』・apediaで確認。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "全国版の期間延長（1573-12以降）および方面軍機構（Issue #32）・関係勢力の本統合が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E19"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E20",
+      "kind": "event",
+      "final_check_id": "W164-E20",
+      "claim_id": "W164-E20",
+      "time_label": "1575",
+      "description": "浦上宗景の天神山城退去候補",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S10"
+      ],
+      "note": "[trace_event: 1575 浦上宗景の天神山城退去候補] 1575年頃浦上宗景の天神山城退去（1574〜1577にかけ天正2〜5年の幅あり時期注記）。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "全国版の期間延長（1573-12以降）および方面軍機構（Issue #32）・関係勢力の本統合が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E20"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      },
+      "alternatives": [
+        "1575年天神山城落城・退去（岡山県S10）",
+        "1577年説（新見市DB W174-NIIMI / 天正2〜5年の幅）"
+      ]
+    },
+    {
+      "id": "W164-E21",
+      "kind": "event",
+      "final_check_id": "W164-E21",
+      "claim_id": "W164-E21",
+      "time_label": "1575–1576",
+      "description": "織田側丹波攻略、波多野・赤井の抵抗",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S01",
+        "W164-S02"
+      ],
+      "note": "[trace_event: 1575–1576 織田側丹波攻略、波多野・赤井の抵抗] 1575-1576年明智光秀の丹波攻略・黒井城の戦いは丹波市『黒井城跡』で確認。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "全国版の期間延長（1573-12以降）および方面軍機構（Issue #32）・関係勢力の本統合が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E21"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E22",
+      "kind": "event",
+      "final_check_id": "W164-E22",
+      "claim_id": "W164-E22",
+      "time_label": "1578",
+      "description": "荒木村重の離反・別所長治の離反・赤井直正病死",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W174-ITAMI",
+        "W164-S16",
+        "W164-S02",
+        "W174-APEDIA"
+      ],
+      "note": "[trace_event: 1578 荒木村重の離反・別所長治の離反・赤井直正病死] 1578年荒木村重離反・赤井直正病死を伊丹市・apedia・丹波市で確認（別所長治離反は二次確認）。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "全国版の期間延長（1573-12以降）および方面軍機構（Issue #32）・関係勢力の本統合が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E22"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E23",
+      "kind": "event",
+      "final_check_id": "W164-E23",
+      "claim_id": "W164-E23",
+      "time_label": "1579",
+      "description": "八上・黒井・有岡の陥落",
+      "verdict": "adopted",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W164-S02",
+        "W174-ITAMI",
+        "W164-S16"
+      ],
+      "note": "[trace_event: 1579 八上・黒井・有岡の陥落] 1579年黒井城・八上城・有岡城の陥落は丹波市・伊丹市・apediaで確認。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "全国版の期間延長（1573-12以降）および方面軍機構（Issue #32）・関係勢力の本統合が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E23"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    },
+    {
+      "id": "W164-E24",
+      "kind": "event",
+      "final_check_id": "W164-E24",
+      "claim_id": "W164-E24",
+      "time_label": "1580",
+      "description": "三木開城",
+      "verdict": "adopted_with_note",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "uncertain",
+      "source_ids": [
+        "W164-WIKI-01"
+      ],
+      "note": "[trace_event: 1580 三木開城] 1580年1月三木開城。三木市公式ページ未到達のため注記つき採用。",
+      "scored_in_fitting": false,
+      "engine_input": false,
+      "evaluation_prerequisites": "全国版の期間延長（1573-12以降）および方面軍機構（Issue #32）・関係勢力の本統合が必要",
+      "placement": {
+        "in_world": false,
+        "depends_on": [
+          "W164-E24"
+        ],
+        "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
+      }
+    }
+  ]
+}

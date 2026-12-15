@@ -7,11 +7,13 @@
     "period_note": "期間延長（Issue #101）: 期末を1573年12月まで伸ばした。1568-01〜1573-12は観測値で受け入れ線は置かない。期末の参照事実（reference.json の final_state）は month で1567-12の状態を採点する。",
     "imagawa_note": "裁定2（2026-12-09）により氏真を当主、義元を実権者とする。氏真＝駿河・遠江の統治、義元＝三河・軍事の分担はモデル上の解釈で、同時代文書で直接確認されていない。家督譲渡の年と「調」印の発給者は確定しない。",
     "kinai_note": "畿内（Issue #88）の初期状態と項目別の採否は sources/kinai.json を参照。",
+    "tanba_note": "丹波・播磨・備前・摂津北部（単位5、Issue #89、2026-12-14）: 最終チェック139件（採用55・注記つき採用51・格下げ1・保留32）を sources/tanba.json に記録し、world には内藤宗勝（naito-sokatsu、miyoshi・lord）の1名のみを追加した。荒木村重は STR-01（1560-05の直接奉公先未確定）、浦上宗景・宇喜多直家・天神山城は STR-02（17仮勢力IDの一括保留）により未配置。丹波・播磨・備前の3地域は無支配の仮置きを維持する。設計・実測は DESIGN_11.md §11-44・docs/TANBA_89.md。",
     "stubs_127_note": "全国シートと残り全圏の仮置き（Issue #127）: 令制国1つ＝地域1つで 38 地域（支配者あり 4、無支配 34）と仮勢力 2（mori・amago）を足した。人物は置かない。資源・兵力は全地域で同じテンプレート値（人口10000・石高3000・守備500・動員200・補給200・地形plain）で、史実の推定値ではない（basis=model）。支配は下書きが国の項目に単一の勢力を書き検証が採用したものだけで、それ以外は無支配。出典と判定は sources/stubs_*.json、設計は DESIGN_11.md §11-36。",
     "mori_note": "中国・毛利および尼子の統合（Issue #90、W-165 / W-175 / 最終チェック判定 148件）: 両勢力は仮勢力（stub、schedule空）のまま当主・後継・一門8名（毛利6名・尼子2名）と系譜（5家・10所属・5父子）を配置した。毛利の二重構造は分岐A'（隆元head、元就retainer、de_facto_leaderはR-1裁定待ち、mori-houseのprior_split_authorityのみ記録）とした。生年は最終判定採用かつ非Wikipedia出典の本文閲覧で確認した4名（隆元1523・輝元1553・晴久1514・隆景1533）のみ配置し、月不明は1月仮置き。尼子↔毛利の外交関係（W165-R20）はR-4裁定待ちのため未配置。全148件の判定と配置一覧は sources/mori.json。",
     "kyushu_note": "九州データの統合（Issue #93、W-167・W-177・2026-12-14最終チェック判定）: 採用・注記つき採用の範囲から九州10勢力（島津・豊州島津・北郷・肝付・相良・大友・宗像・龍造寺・大村・松浦）を仮勢力（stub、予定空、支配地域なし）として新設し、当主・一門・家臣16名を配置した。九州9国は無支配のまま維持し、本拠10件は台帳（sources/kyushu.json）と地図代表点のみに使う。生年月は最終チェック §3 の11名（義弘のみ7月確定、義久含む10名は1月仮置き）、家所属は採用系判定のある4件、親子は4組、外交関係は0件。豊後の府内は funai-bungo へ改名。保留33件・裁定リスト4件（A1〜A4）は未配置のまま sources/kyushu.json に記録。",
     "shikoku_note": "四国・長宗我部データの統合（Issue #92、W-166/W-176/2026-12-14最終チェック判定）: 長宗我部・本山・安芸・土佐一条・河野・西園寺・伊予宇都宮・香川の8家を仮勢力（stub、予定空）として置き、各家本拠および三好側の十河城・勝瑞の計10拠点を資源0・隣接なしの局地拠点として配置した（土佐・伊予・阿波・讃岐・淡路の5国は無支配のまま維持）。人物は新規9名と三好再利用4名（実休・一存・冬康・義継）の計13名。国親はS01の直接閲覧に基づき分岐A（health: frail）とし、生年は非Wikipedia公的資料で確認した香川之景（1527年1月仮置き）のみ配置。裁定C-1〜C-4および格下げ（一条兼定生年）・保留26件は未配置。全133件の判定・出典・観測（1582年四国方面軍の発進地＝住吉・大坂・岸和田を含む）は sources/shikoku.json を参照。",
-    "hokuriku_note": "北陸・飛騨データの統合（Issue #95、W-169 / W-179 / 最終チェック判定 162件）: 能登畠山（畠山義綱・長続連・遊佐続光、局地拠点 noto_nanao）と椎名（椎名康胤、局地拠点 etchu_matsukura）の2勢力・4名・2局地拠点を配置した。4名とも生年は未配置、拠点は資源・兵0・隣接なし（#88 同型）。三木（良頼・光頼）と神保長職は局地支配を裏付ける採用判定が無いため見送り。加賀一向一揆は通常勢力にせず sources/hokuriku.json の design_inputs（#102）にのみ記録し、越中・能登・加賀・飛騨の4国は無支配を維持。全162件の判定と配置一覧は sources/hokuriku.json。"
+    "hokuriku_note": "北陸・飛騨データの統合（Issue #95、W-169 / W-179 / 最終チェック判定 162件）: 能登畠山（畠山義綱・長続連・遊佐続光、局地拠点 noto_nanao）と椎名（椎名康胤、局地拠点 etchu_matsukura）の2勢力・4名・2局地拠点を配置した。4名とも生年は未配置、拠点は資源・兵0・隣接なし（#88 同型）。三木（良頼・光頼）と神保長職は局地支配を裏付ける採用判定が無いため見送り。加賀一向一揆は通常勢力にせず sources/hokuriku.json の design_inputs（#102）にのみ記録し、越中・能登・加賀・飛騨の4国は無支配を維持。全162件の判定と配置一覧は sources/hokuriku.json。",
+    "ou_note": "奥羽データの統合（Issue #94、W-168・W-178・2026-12-14最終チェック判定153件＝採用83・注記つき採用21・格下げ5・保留44）: 伊達・最上・蘆名・田村・相馬・南部・檜山安東・小野寺の8勢力を仮勢力（stub、予定空、支配地域なし）として置き、当主8名・伊達輝宗・最上義光・伊達稙宗・中野宗時・遠藤基信の13名を配置した。本拠の区画（地域）と home_region は置かず、陸奥・出羽は無支配のまま変えない。本拠の城8件は地図（map_sites.json）と台帳（sources/ou.json の castles）にだけ記録する（九州と同じ形）。生年は稙宗・晴宗・基信・義光・盛氏の5名だけ（月不明は1月仮置き、義光のみ月確認済み）。親子は3組（稙宗→晴宗、晴宗→輝宗、義守→義光）、外交関係は0件。伊達政宗（1567年生）は置かない。裁定リスト10件（家督移譲年・義光の元服と相続年・為信の就任の窓・白河の続柄・生年補完・九戸・大崎・葛西・二階堂・戸沢と大宝寺）は対象の属性だけを外し、保留・格下げは sources/ou.json に残した。能力値は W-168 の提案値（model）。"
   },
   "period": {
     "start": [
@@ -591,6 +593,138 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0
+    },
+    "date": {
+      "exists": true,
+      "status": "active",
+      "head": "date-harumune",
+      "heir_status": "known",
+      "heirs": [
+        "date-terumune"
+      ],
+      "house": "date-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "伊達",
+      "stub": {
+        "replace_with": "date",
+        "schedule": []
+      }
+    },
+    "mogami": {
+      "exists": true,
+      "status": "active",
+      "head": "mogami-yoshimori",
+      "heir_status": "known",
+      "heirs": [
+        "mogami-yoshiaki"
+      ],
+      "house": "mogami-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "最上",
+      "stub": {
+        "replace_with": "mogami",
+        "schedule": []
+      }
+    },
+    "ashina": {
+      "exists": true,
+      "status": "active",
+      "head": "ashina-moriuji",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "ashina-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "蘆名",
+      "stub": {
+        "replace_with": "ashina",
+        "schedule": []
+      }
+    },
+    "tamura": {
+      "exists": true,
+      "status": "active",
+      "head": "tamura-takaaki",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "tamura-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "田村",
+      "stub": {
+        "replace_with": "tamura",
+        "schedule": []
+      }
+    },
+    "soma": {
+      "exists": true,
+      "status": "active",
+      "head": "soma-moritane",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "soma-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "相馬",
+      "stub": {
+        "replace_with": "soma",
+        "schedule": []
+      }
+    },
+    "nanbu": {
+      "exists": true,
+      "status": "active",
+      "head": "nanbu-harumasa",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "nanbu-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "南部",
+      "stub": {
+        "replace_with": "nanbu",
+        "schedule": []
+      }
+    },
+    "ando-hiyama": {
+      "exists": true,
+      "status": "active",
+      "head": "ando-chikasue",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "ando-hiyama-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "檜山安東",
+      "stub": {
+        "replace_with": "ando-hiyama",
+        "schedule": []
+      }
+    },
+    "onodera": {
+      "exists": true,
+      "status": "active",
+      "head": "onodera-terumichi",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "onodera-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "小野寺",
+      "stub": {
+        "replace_with": "onodera",
+        "schedule": []
+      }
     }
   },
   "persons": {
@@ -2291,6 +2425,21 @@
         "ambition": 57
       }
     },
+    "naito-sokatsu": {
+      "alive": true,
+      "faction": "miyoshi",
+      "name": "内藤宗勝",
+      "role": "lord",
+      "stats": {
+        "leadership": 77,
+        "valor": 70,
+        "intellect": 74,
+        "politics": 76,
+        "loyalty": 78,
+        "ambition": 65
+      },
+      "active_campaign_id": null
+    },
     "shimazu-takahisa": {
       "name": "島津貴久",
       "alive": true,
@@ -2798,6 +2947,206 @@
         "politics": 63,
         "loyalty": 55,
         "ambition": 52
+      }
+    },
+    "date-harumune": {
+      "name": "伊達晴宗",
+      "alive": true,
+      "faction": "date",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 76,
+        "valor": 62,
+        "intellect": 77,
+        "politics": 82,
+        "loyalty": 70,
+        "ambition": 66
+      },
+      "birth_month": 18229
+    },
+    "date-terumune": {
+      "name": "伊達輝宗",
+      "alive": true,
+      "faction": "date",
+      "role": "heir",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 60,
+        "intellect": 72,
+        "politics": 73,
+        "loyalty": 73,
+        "ambition": 57
+      }
+    },
+    "date-tanemune": {
+      "name": "伊達稙宗",
+      "alive": true,
+      "faction": "date",
+      "role": "house_authority",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 72,
+        "valor": 58,
+        "intellect": 80,
+        "politics": 83,
+        "loyalty": 58,
+        "ambition": 70
+      },
+      "birth_month": 17857
+    },
+    "nakano-munetoki": {
+      "name": "中野宗時",
+      "alive": true,
+      "faction": "date",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 66,
+        "valor": 59,
+        "intellect": 71,
+        "politics": 70,
+        "loyalty": 56,
+        "ambition": 64
+      }
+    },
+    "endo-motonobu": {
+      "name": "遠藤基信",
+      "alive": true,
+      "faction": "date",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 47,
+        "valor": 43,
+        "intellect": 68,
+        "politics": 71,
+        "loyalty": 70,
+        "ambition": 43
+      },
+      "birth_month": 18385
+    },
+    "mogami-yoshimori": {
+      "name": "最上義守",
+      "alive": true,
+      "faction": "mogami",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 68,
+        "valor": 56,
+        "intellect": 70,
+        "politics": 74,
+        "loyalty": 71,
+        "ambition": 62
+      }
+    },
+    "mogami-yoshiaki": {
+      "name": "最上義光",
+      "alive": true,
+      "faction": "mogami",
+      "role": "heir",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 45,
+        "valor": 46,
+        "intellect": 57,
+        "politics": 50,
+        "loyalty": 70,
+        "ambition": 48
+      },
+      "birth_month": 18553
+    },
+    "ashina-moriuji": {
+      "name": "蘆名盛氏",
+      "alive": true,
+      "faction": "ashina",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 80,
+        "valor": 70,
+        "intellect": 77,
+        "politics": 80,
+        "loyalty": 74,
+        "ambition": 67
+      },
+      "birth_month": 18253
+    },
+    "tamura-takaaki": {
+      "name": "田村隆顕",
+      "alive": true,
+      "faction": "tamura",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 72,
+        "valor": 65,
+        "intellect": 73,
+        "politics": 72,
+        "loyalty": 70,
+        "ambition": 59
+      }
+    },
+    "soma-moritane": {
+      "name": "相馬盛胤",
+      "alive": true,
+      "faction": "soma",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 74,
+        "valor": 69,
+        "intellect": 69,
+        "politics": 72,
+        "loyalty": 69,
+        "ambition": 62
+      }
+    },
+    "nanbu-harumasa": {
+      "name": "南部晴政",
+      "alive": true,
+      "faction": "nanbu",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 79,
+        "valor": 70,
+        "intellect": 74,
+        "politics": 74,
+        "loyalty": 71,
+        "ambition": 65
+      }
+    },
+    "ando-chikasue": {
+      "name": "安東愛季",
+      "alive": true,
+      "faction": "ando-hiyama",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 74,
+        "valor": 64,
+        "intellect": 75,
+        "politics": 80,
+        "loyalty": 70,
+        "ambition": 66
+      }
+    },
+    "onodera-terumichi": {
+      "name": "小野寺輝道",
+      "alive": true,
+      "faction": "onodera",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 70,
+        "valor": 61,
+        "intellect": 70,
+        "politics": 73,
+        "loyalty": 68,
+        "ambition": 59
       }
     }
   },
@@ -4267,7 +4616,15 @@
       "kagawa-sanuki-house": {},
       "sogo-house": {},
       "hatakeyama-noto-house": {},
-      "shiina-house": {}
+      "shiina-house": {},
+      "date-house": {},
+      "mogami-house": {},
+      "ashina-house": {},
+      "tamura-house": {},
+      "soma-house": {},
+      "nanbu-house": {},
+      "ando-hiyama-house": {},
+      "onodera-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -4392,6 +4749,18 @@
       },
       "miyoshi-yoshitsugu": {
         "father": "sogo-kazumasa",
+        "mother": null
+      },
+      "date-harumune": {
+        "father": "date-tanemune",
+        "mother": null
+      },
+      "date-terumune": {
+        "father": "date-harumune",
+        "mother": null
+      },
+      "mogami-yoshiaki": {
+        "father": "mogami-yoshimori",
         "mother": null
       }
     },
@@ -5176,6 +5545,27 @@
       {
         "person": "shiina-yasutane",
         "house": "shiina-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "date-harumune",
+        "house": "date-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "date-terumune",
+        "house": "date-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "mogami-yoshiaki",
+        "house": "mogami-house",
         "kind": "birth",
         "from": null,
         "to": null
