@@ -98,6 +98,12 @@ export interface Faction {
 
 /** 隣接辺の障害（§11-21）。 */
 export type Crossing = 'none' | 'river' | 'pass';
+/** 隣接辺の経路の格（§11-48）。データには欠測（unknown）を書けない。 */
+export type RouteGrade = 'highway' | 'mountain_road' | 'trail' | 'no_route';
+/** 読み出し時の経路の格。未記載・文字列形式は unknown。 */
+export type ResolvedRouteGrade = RouteGrade | 'unknown';
+/** crossings の値。文字列は障害のみ（格は欠測）。 */
+export type CrossingValue = Crossing | { obstacle: Crossing; route: RouteGrade };
 
 export interface Region {
   /** 未記載と null は帰属不明。 */
@@ -112,8 +118,8 @@ export interface Region {
   occupation_months: number;
   neighbors: string[];
   terrain: string;
-  /** 隣接先ごとの経路の障害。省略・未記載は none。A→B と B→A は同じ値。 */
-  crossings?: Record<string, Crossing>;
+  /** 隣接先ごとの経路の障害・格。省略・未記載は障害 none・格 unknown。A→B と B→A は正規化後に一致。 */
+  crossings?: Record<string, CrossingValue>;
   population: number;
   kokudaka: number;
   devastation: number;

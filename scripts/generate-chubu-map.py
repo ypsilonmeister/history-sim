@@ -274,9 +274,14 @@ def territory(land, rivers, ridges, features):
     expected = {edge for edge in expected if all(id in displayed for id in edge)}
     check_adjacency(displayed, expected)
 
+    def crossing_obstacle(val):
+        if isinstance(val, dict):
+            val = val.get("obstacle")
+        return None if val in (None, "none") else val
+
     for a, b in sorted(expected):
-        crossing = (regions[a].get("crossings") or {}).get(b)
-        if crossing != (regions[b].get("crossings") or {}).get(a):
+        crossing = crossing_obstacle((regions[a].get("crossings") or {}).get(b))
+        if crossing != crossing_obstacle((regions[b].get("crossings") or {}).get(a)):
             raise ValueError(f"Asymmetric crossing: {a}~{b}")
         if crossing is None:
             continue

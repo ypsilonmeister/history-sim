@@ -10,6 +10,27 @@ import { runWithNaming, type IntegrationResult } from '../src/engine/integration
 import { buildRegistry, mergePatternData } from '../src/engine/naming/index';
 import { intList, readJson } from './cli-common';
 
+export function stripMixedEdges(w: State, oldIds: Set<string>, newIds: string[], keep: string[]): State {
+  const s = structuredClone(w) as State;
+  const pruneCrossings = (rid: string, keptNeighbors: Set<string>) => {
+    const crossings = s.regions[rid].crossings;
+    if (!crossings) return;
+    for (const k of Object.keys(crossings)) {
+      if (!keptNeighbors.has(k)) delete crossings[k];
+    }
+    if (Object.keys(crossings).length === 0) delete s.regions[rid].crossings;
+  };
+  for (const id of oldIds) {
+    s.regions[id].neighbors = s.regions[id].neighbors.filter((n) => oldIds.has(n) || keep.includes(`${id}~${n}`));
+    pruneCrossings(id, new Set(s.regions[id].neighbors));
+  }
+  for (const id of newIds) {
+    s.regions[id].neighbors = s.regions[id].neighbors.filter((n) => !oldIds.has(n) || keep.includes(`${n}~${id}`));
+    pruneCrossings(id, new Set(s.regions[id].neighbors));
+  }
+  return s;
+}
+
 export function main(argv: string[]): void {
   const [baseRoot, candRoot, ...rest] = argv;
   const opt = (name: string, dflt: string) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : dflt; };
@@ -26,16 +47,7 @@ export function main(argv: string[]): void {
   for (const id of oldIds) for (const n of candWorld.regions[id].neighbors) if (!oldIds.has(n)) mixed.push(`${id}~${n}`);
   const only = opt('--edges', '');
   const targets = only ? only.split(',') : mixed;
-  const strip = (w: State, keep: string[]): State => {
-    const s = structuredClone(w) as State;
-    for (const id of oldIds) {
-      s.regions[id].neighbors = s.regions[id].neighbors.filter((n) => oldIds.has(n) || keep.includes(`${id}~${n}`));
-    }
-    for (const id of newIds) {
-      s.regions[id].neighbors = s.regions[id].neighbors.filter((n) => !oldIds.has(n) || keep.includes(`${n}~${id}`));
-    }
-    return s;
-  };
+  const strip = (w: State, keep: string[]): State => stripMixedEdges(w, oldIds, newIds, keep);
   const regions = [...oldIds];
   const factions = Object.keys(baseWorld.factions);
   const proj = (run: IntegrationResult, m: number) => {

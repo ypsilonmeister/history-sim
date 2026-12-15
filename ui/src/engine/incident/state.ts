@@ -1,7 +1,7 @@
 /** 状態の参照ヘルパ、正規化ハッシュ、不変条件の検査（§11-2, §11-7）。 */
 import { compareStr, compareTuple, IncidentValueError, pyJson, req, safeInt, sha256Strict, sortedKeys } from './pycompat.ts';
 import { VALID_MEMBERSHIP_KINDS } from './lineage.ts';
-import { CROSSING_KINDS } from './terrain.ts';
+import { normalizeCrossingValue } from './terrain.ts';
 import type { Campaign, Faction, Infiltration, Person, State } from './types.ts';
 
 export const ACTIVE_PHASES: readonly string[] = ['marching', 'occupying', 'retreating'];
@@ -288,11 +288,16 @@ export function validateInvariants(state: State): void {
     if (r.provisional !== undefined && r.provisional !== true) {
       throw new IncidentValueError(`regions.${rid}.provisional must be true when set`);
     }
-    for (const [nid, kind] of Object.entries(r.crossings ?? {})) {
-      if (!(CROSSING_KINDS as readonly string[]).includes(kind)) throw new IncidentValueError(`unknown crossing ${JSON.stringify(kind)} at regions.${rid}.crossings.${nid}`);
+    for (const [nid, raw] of Object.entries(r.crossings ?? {})) {
+      const fwd = normalizeCrossingValue(raw, `regions.${rid}.crossings.${nid}`);
       if (!req(r, 'neighbors').includes(nid)) throw new IncidentValueError(`regions.${rid}.crossings.${nid} is not a neighbor`);
-      const back = regions[nid]?.crossings?.[rid] ?? 'none';
-      if (back !== kind) throw new IncidentValueError(`asymmetric crossing between ${rid} and ${nid}`);
+      const backRaw = regions[nid]?.crossings?.[rid];
+      const back = backRaw === undefined
+        ? { obstacle: 'none' as const, route: 'unknown' as const }
+        : normalizeCrossingValue(backRaw, `regions.${nid}.crossings.${rid}`);
+      if (fwd.obstacle !== back.obstacle || fwd.route !== back.route) {
+        throw new IncidentValueError(`asymmetric crossing between ${rid} and ${nid}`);
+      }
     }
     for (const field of ['controller', 'occupier'] as const) {
       const fid = req(r, field);

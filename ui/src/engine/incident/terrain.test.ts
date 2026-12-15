@@ -223,4 +223,17 @@ describe('固有名に依存しない', () => {
     const hidden = fight(anon.world);
     expect(restoreIds(hidden.chronicle, anon.maps)).toStrictEqual(whole.chronicle);
   });
+
+  it('オブジェクト形式の crossings でも匿名化でキーだけが写像され結果が一致する', () => {
+    const state = marching(world(null, { garrison: 260, terrain: 'hill' }), 100);
+    state.regions.r1.crossings = { r2: { obstacle: 'pass', route: 'mountain_road' } };
+    state.regions.r2.crossings = { r1: { obstacle: 'pass', route: 'mountain_road' } };
+    const whole = fight(structuredClone(state));
+    const anon = anonymizedWorld(structuredClone(state), []);
+    expect(anon.world.regions[anon.maps.regions.r1].crossings).toStrictEqual({
+      [anon.maps.regions.r2]: { obstacle: 'pass', route: 'mountain_road' },
+    });
+    const hidden = fight(anon.world);
+    expect(restoreIds(hidden.chronicle, anon.maps)).toStrictEqual(whole.chronicle);
+  });
 });

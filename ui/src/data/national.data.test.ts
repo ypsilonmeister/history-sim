@@ -308,8 +308,10 @@ describe('伊勢・志摩（Issue #79）', () => {
 describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json）', () => {
   const records = terrain.records as any[];
   const edgeId = (a: string, b: string) => [a, b].sort().join('~');
-  const edges = Object.entries<any>(world.regions).flatMap(([a, r]) => Object.entries<string>(r.crossings ?? {})
-    .filter(([b]) => a < b).map(([b, kind]) => [edgeId(a, b), kind] as const));
+  const obstacleOf = (v: any): string => (typeof v === 'object' && v !== null ? v.obstacle : v);
+  const edges = Object.entries<any>(world.regions).flatMap(([a, r]) => Object.entries<any>(r.crossings ?? {})
+    .filter(([b, v]) => a < b && obstacleOf(v) !== 'none')
+    .map(([b, v]) => [edgeId(a, b), obstacleOf(v)] as const));
 
   it('世界の terrain・crossings がサイドカーのレコードと過不足なく一致する', () => {
     const terrains = Object.fromEntries(records.filter((r) => r.kind === 'terrain').map((r) => [r.id, r.value]));

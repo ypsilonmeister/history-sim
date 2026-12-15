@@ -11,6 +11,7 @@ import {
   stripGoldenOutput,
   type WorldRunResult,
 } from '../../../scripts/measure-passability';
+import { stripMixedEdges } from '../../../scripts/measure-stubs127-edges';
 import { digest, GROUPS } from '../golden/producers';
 import { anonymizedWorld, restoreIds } from '../integration/transforms';
 import {
@@ -19,7 +20,7 @@ import {
 } from './index';
 import * as processes from './processes';
 import * as repertoire from './repertoire';
-import { isClosedVacancy } from './terrain';
+import { crossingOf, isClosedVacancy, normalizeCrossingValue, routeOf } from './terrain';
 
 function tinyWorld(): State {
   return {
@@ -368,5 +369,79 @@ describe('層C: 仮置きの無支配地域（V5）', () => {
     const hidden = new IncidentEngine(anon.world, { config: cfg });
     hidden.run(START, START + 2);
     expect(restoreIds(hidden.chronicle, anon.maps)).toStrictEqual(whole.chronicle);
+  });
+});
+
+describe('層A の土台: crossings の拡張と正規化（V6(h)/(i)/(j)）', () => {
+  it('crossingOf と routeOf は文字列とオブジェクトで障害が同じで、格だけを読み分ける（V6(i)）', () => {
+    const w = tinyWorld();
+    w.regions.r1.crossings = { r2: 'pass' };
+    w.regions.r2.crossings = { r1: 'pass' };
+    expect(crossingOf(w.regions, 'r1', 'r2')).toBe('pass');
+    expect(routeOf(w.regions, 'r1', 'r2')).toBe('unknown');
+
+    w.regions.r1.crossings = { r2: { obstacle: 'pass', route: 'mountain_road' } };
+    w.regions.r2.crossings = { r1: { obstacle: 'pass', route: 'mountain_road' } };
+    expect(crossingOf(w.regions, 'r1', 'r2')).toBe('pass');
+    expect(routeOf(w.regions, 'r1', 'r2')).toBe('mountain_road');
+    expect(crossingOf(w.regions, null, 'r2')).toBe('none');
+    expect(routeOf(w.regions, null, 'r2')).toBe('unknown');
+    expect(() => validateInvariants(w)).not.toThrow();
+  });
+
+  it('未知の格・unknown の記述・余分なキー・非対称・neighbors 外の辺を拒否する（V6(h)）', () => {
+    expect(() => normalizeCrossingValue({ obstacle: 'none', route: 'unknown' })).toThrow(IncidentValueError);
+    expect(() => normalizeCrossingValue({ obstacle: 'none', route: 'freeway' })).toThrow(IncidentValueError);
+    expect(() => normalizeCrossingValue({ obstacle: 'none', route: 'highway', extra: 1 })).toThrow(IncidentValueError);
+    expect(() => normalizeCrossingValue({ obstacle: 'none' })).toThrow(IncidentValueError);
+    expect(() => normalizeCrossingValue({ route: 'highway' })).toThrow(IncidentValueError);
+
+    // 文字列とオブジェクトの片側非対称
+    const w1 = tinyWorld();
+    w1.regions.r1.crossings = { r2: { obstacle: 'pass', route: 'mountain_road' } };
+    w1.regions.r2.crossings = { r1: 'pass' };
+    expect(() => validateInvariants(w1)).toThrow(IncidentValueError);
+
+    // obstacle=none + route の片側省略は非対称
+    const w2 = tinyWorld();
+    w2.regions.r1.crossings = { r2: { obstacle: 'none', route: 'highway' } };
+    delete w2.regions.r2.crossings;
+    expect(() => validateInvariants(w2)).toThrow(IncidentValueError);
+
+    // 文字列 none と未記載は正規化後に一致する
+    const w3 = tinyWorld();
+    w3.regions.r1.crossings = { r2: 'none' };
+    delete w3.regions.r2.crossings;
+    expect(() => validateInvariants(w3)).not.toThrow();
+  });
+
+  it('stripMixedEdges は格の付いた混合辺を外した世界・1辺だけ残した世界の両方で検証を通す（V6(j)）', () => {
+    const w = tinyWorld();
+    w.regions.r3 = {
+      controller: null, occupier: null, occupying_campaign_id: null, occupation_months: 0,
+      neighbors: ['r1', 'r2'], terrain: 'plain', provisional: true,
+      crossings: {
+        r1: { obstacle: 'none', route: 'mountain_road' },
+        r2: { obstacle: 'pass', route: 'trail' },
+      },
+      population: 4000, kokudaka: 1000, devastation: 0, garrison: 200, mobilizable_troops: 0, supply_stock: 200,
+    };
+    w.regions.r1.neighbors = ['r2', 'r3'];
+    w.regions.r1.crossings = { r2: 'pass', r3: { obstacle: 'none', route: 'mountain_road' } };
+    w.regions.r2.neighbors = ['r1', 'r3'];
+    w.regions.r2.crossings = { r1: 'pass', r3: { obstacle: 'pass', route: 'trail' } };
+    expect(() => validateInvariants(w)).not.toThrow();
+
+    const oldIds = new Set(['r1', 'r2']);
+    const newIds = ['r3'];
+    const noneKept = stripMixedEdges(w, oldIds, newIds, []);
+    expect(() => validateInvariants(noneKept)).not.toThrow();
+    expect(noneKept.regions.r3.crossings).toBeUndefined();
+    expect(noneKept.regions.r1.crossings).toEqual({ r2: 'pass' });
+
+    const oneKept = stripMixedEdges(w, oldIds, newIds, ['r1~r3']);
+    expect(() => validateInvariants(oneKept)).not.toThrow();
+    expect(oneKept.regions.r3.crossings).toEqual({ r1: { obstacle: 'none', route: 'mountain_road' } });
+    expect(oneKept.regions.r2.crossings).toEqual({ r1: 'pass' });
   });
 });
