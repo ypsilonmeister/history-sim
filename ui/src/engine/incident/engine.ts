@@ -163,6 +163,8 @@ export class IncidentConfig {
       RESERVE_THREAT_SHARED: 0,
       WAR_GRIEVANCE_EVENT_POINTS: 0,
       WAR_GRIEVANCE_CAP: 12,
+      // 辺の通行可能性と目標価値対コスト（Issue #136、§11-48）。既定はすべて無効。
+      PROVISIONAL_VACANCY_CLOSED: 0,
     };
     for (const key of Object.keys(overrides)) {
       if (!Object.hasOwn(values, key)) throw new IncidentValueError(`unknown config key: ${key}`);
@@ -208,6 +210,9 @@ export class IncidentConfig {
     }
     if (!Number.isInteger(this.ATTESTED_BASE_PERCENT) || this.ATTESTED_BASE_PERCENT < 0 || this.ATTESTED_BASE_PERCENT > 100) {
       throw new IncidentValueError('ATTESTED_BASE_PERCENT must be an integer in 0..100');
+    }
+    if (this.PROVISIONAL_VACANCY_CLOSED !== 0 && this.PROVISIONAL_VACANCY_CLOSED !== 1) {
+      throw new IncidentValueError('PROVISIONAL_VACANCY_CLOSED must be 0 or 1');
     }
   }
 }

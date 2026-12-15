@@ -6,7 +6,7 @@ import { applyBattleLoyalty, membersOf } from './loyalty.ts';
 import {
   compareStr, compareTuple, deepEqual, floorDiv, IncidentValueError, pyJson, req, safeInt, sortedKeys,
 } from './pycompat.ts';
-import { battlefieldDefense, crossingSupplyPercent } from './terrain.ts';
+import { battlefieldDefense, crossingSupplyPercent, isClosedVacancy } from './terrain.ts';
 import * as repertoire from './repertoire.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
@@ -615,6 +615,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const target = req(regions, targetId);
         const holder = target.occupier !== null ? target.occupier : target.controller;
         if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
+        if (isClosedVacancy(cfg, target)) continue;
         if (heldByStubFront(snapshot, fid, holder)) {
           stubFrontRejectionProbe?.(month, fid, originId, targetId);
           continue;
@@ -1674,6 +1675,10 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     const holder = target.occupier !== null ? target.occupier : target.controller;
     if (holder === fid || (holder !== null && isFriendly(state, fid, holder))) {
       reject(intent, 'target_already_friendly_or_owned');
+      continue;
+    }
+    if (isClosedVacancy(cfg, target)) {
+      reject(intent, 'provisional_vacancy');
       continue;
     }
 

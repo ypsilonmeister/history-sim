@@ -285,6 +285,9 @@ export function validateInvariants(state: State): void {
       require(req(r, field) >= 0, `negative regions.${rid}.${field}`);
     }
     require(r.devastation <= 100, `regions.${rid}.devastation > 100`);
+    if (r.provisional !== undefined && r.provisional !== true) {
+      throw new IncidentValueError(`regions.${rid}.provisional must be true when set`);
+    }
     for (const [nid, kind] of Object.entries(r.crossings ?? {})) {
       if (!(CROSSING_KINDS as readonly string[]).includes(kind)) throw new IncidentValueError(`unknown crossing ${JSON.stringify(kind)} at regions.${rid}.crossings.${nid}`);
       if (!req(r, 'neighbors').includes(nid)) throw new IncidentValueError(`regions.${rid}.crossings.${nid} is not a neighbor`);

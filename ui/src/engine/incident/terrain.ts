@@ -39,3 +39,11 @@ export function crossingSupplyPercent(
 }
 
 export const CROSSING_KINDS: readonly Crossing[] = ['none', 'river', 'pass'];
+
+/** 仮置きの無支配・非占領地域（§11-48 層C）。有効時は侵攻・浸透の目標から外す。 */
+export function isClosedVacancy(cfg: ConfigValues, r: Region): boolean {
+  return cfg.PROVISIONAL_VACANCY_CLOSED === 1
+    && r.provisional === true
+    && r.controller === null
+    && r.occupier === null;
+}

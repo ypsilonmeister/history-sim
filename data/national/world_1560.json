@@ -3162,7 +3162,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "harima": {
       "controller": null,
@@ -3180,7 +3181,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "bizen": {
       "controller": null,
@@ -3197,7 +3199,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "aki": {
       "controller": "mori",
@@ -3215,7 +3218,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "suo": {
       "controller": "mori",
@@ -3233,7 +3237,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "nagato": {
       "controller": "mori",
@@ -3250,7 +3255,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "izumo": {
       "controller": "amago",
@@ -3268,7 +3274,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "bingo": {
       "controller": null,
@@ -3288,7 +3295,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "iwami": {
       "controller": null,
@@ -3308,7 +3316,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "hoki": {
       "controller": null,
@@ -3327,7 +3336,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "inaba": {
       "controller": null,
@@ -3344,7 +3354,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "bitchu": {
       "controller": null,
@@ -3362,7 +3373,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "tosa": {
       "controller": null,
@@ -3379,7 +3391,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "iyo": {
       "controller": null,
@@ -3397,7 +3410,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "awa": {
       "controller": null,
@@ -3415,7 +3429,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "sanuki": {
       "controller": null,
@@ -3432,7 +3447,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "awaji": {
       "controller": null,
@@ -3446,7 +3462,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "satsuma": {
       "controller": null,
@@ -3463,7 +3480,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "oosumi": {
       "controller": null,
@@ -3480,7 +3498,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "hyuga": {
       "controller": null,
@@ -3498,7 +3517,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "buzen": {
       "controller": null,
@@ -3515,7 +3535,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "bungo": {
       "controller": null,
@@ -3535,7 +3556,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "chikuzen": {
       "controller": null,
@@ -3554,7 +3576,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "chikugo": {
       "controller": null,
@@ -3573,7 +3596,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "hizen": {
       "controller": null,
@@ -3590,7 +3614,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "higo": {
       "controller": null,
@@ -3609,7 +3634,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "mutsu": {
       "controller": null,
@@ -3629,7 +3655,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "dewa": {
       "controller": null,
@@ -3646,7 +3673,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "etchu": {
       "controller": null,
@@ -3666,7 +3694,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "noto": {
       "controller": null,
@@ -3683,7 +3712,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "kaga": {
       "controller": null,
@@ -3701,7 +3731,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "hida": {
       "controller": null,
@@ -3719,7 +3750,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "hitachi": {
       "controller": null,
@@ -3737,7 +3769,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "shimotsuke": {
       "controller": null,
@@ -3756,7 +3789,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "shimousa": {
       "controller": null,
@@ -3775,7 +3809,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "kazusa": {
       "controller": null,
@@ -3792,7 +3827,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "awa_boso": {
       "controller": null,
@@ -3808,7 +3844,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "musashi": {
       "controller": null,
@@ -3826,7 +3863,8 @@
       "devastation": 0,
       "garrison": 500,
       "mobilizable_troops": 200,
-      "supply_stock": 200
+      "supply_stock": 200,
+      "provisional": true
     },
     "tosa_okou": {
       "controller": "chosokabe",

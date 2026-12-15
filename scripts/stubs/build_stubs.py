@@ -122,6 +122,12 @@ def build():
     world = json.load(open(os.path.join(DATA, "world_1560.json"), encoding="utf-8"))
     # 取り込み済みの世界から出発しても同じ結果になるよう、この取り込みが足した地域を外す
     # 仮勢力（mori・amago）は本統合後に当主・後継・家を持つため、既に world にあれば保持する（Issue #90）
+    # 地域の並びと、別段で付く crossings・appraised_kokudaka は保持する（Issue #136）
+    original_order = list(world["regions"])
+    preserved_extras = {
+        rid: {k: world["regions"][rid][k] for k in ("crossings", "appraised_kokudaka") if k in world["regions"][rid]}
+        for rid in NEW.values() if rid in world["regions"]
+    }
     for rid in NEW.values():
         world["regions"].pop(rid, None)
     for r in world["regions"].values():
@@ -244,10 +250,14 @@ def build():
 
     # 世界へ
     for rid in order:
-        world["regions"][rid] = {
+        reg = {
             "controller": CONTROLLERS.get(rid), "occupier": None, "occupying_campaign_id": None, "occupation_months": 0,
-            "neighbors": nb[rid], **TEMPLATE["region"],
+            "neighbors": nb[rid], **TEMPLATE["region"], "provisional": True,
         }
+        reg.update(preserved_extras.get(rid, {}))
+        world["regions"][rid] = reg
+    if all(rid in original_order for rid in world["regions"]):
+        world["regions"] = {rid: world["regions"][rid] for rid in original_order}
     for rid in existing_ids:
         for n in sorted(ex_nb[rid]):
             if n not in world["regions"][rid]["neighbors"]:
@@ -265,19 +275,12 @@ def build():
         f"史実の推定値ではない（basis=model）。支配は下書きが国の項目に単一の勢力を書き検証が採用したものだけで、"
         f"それ以外は無支配。出典と判定は sources/stubs_*.json、設計は DESIGN_11.md §11-36。")
 
-    # map_sites
+    # map_sites（後続の本統合で追加された拠点はそのまま残す）
     sites_path = os.path.join(DATA, "map_sites.json")
     sites = json.load(open(sites_path, encoding="utf-8"))
-    sites_lines = open(sites_path, encoding="utf-8").read().rstrip("\n").split("\n")
-    assert sites_lines[-1] == "}"
-    first_new = next((i for i, l in enumerate(sites_lines) if l.startswith('  "tamba"')), None)
-    if first_new is not None:  # 取り込み済み: 足した行を外してから足し直す
-        sites_lines = sites_lines[:first_new] + ["}"]
-        sites_lines[-2] = sites_lines[-2].rstrip(",")
-        sites = {k: v for k, v in sites.items() if k not in NEW.values()}
-    tail = sites_lines[-2].rstrip(",") + ","
-    add = [f'  "{rid}": [{points[CODH_ID[rid]][0]}, {points[CODH_ID[rid]][1]}]' for rid in order if rid not in sites]
-    map_sites = "\n".join(sites_lines[:-2] + [tail] + [l + "," for l in add[:-1]] + [add[-1]] + ["}"]) + "\n" if add else None
+    for rid in order:
+        sites[rid] = [points[CODH_ID[rid]][0], points[CODH_ID[rid]][1]]
+    map_sites = json.dumps(sites, ensure_ascii=False, indent=2) + "\n"
 
     # サイドカー
     out = {}

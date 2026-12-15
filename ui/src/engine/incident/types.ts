@@ -104,6 +104,8 @@ export interface Region {
   resource_holder?: { kind: 'head' } | { kind: 'person'; person: string } | null;
   /** この地域に自前の拠点を持つと確認できた家臣（§11-41）。resource_holder とは併用しない。 */
   resource_bases?: string[];
+  /** 本統合まで仮置き（#127・§11-48）。史実で無主だったという主張ではない。 */
+  provisional?: true;
   controller: string | null;
   occupier: string | null;
   occupying_campaign_id: string | null;
@@ -528,6 +530,8 @@ export interface ConfigValues {
   FORAGE_ENABLED: number;
   FORAGE_LOSS_PERCENT: number;
   FORAGE_DEVASTATION: number;
+  /** 0/1。1 なら provisional: true の無支配・非占領地域を軍の侵攻・浸透の目標にしない（§11-48）。 */
+  PROVISIONAL_VACANCY_CLOSED: number;
 }
 
 export interface Snapshot {

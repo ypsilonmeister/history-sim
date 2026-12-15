@@ -22,7 +22,9 @@ export const BASE_REV_DEFAULT = 'd4cb1f3a5b5c2a2a0912db6da808ee80e15cc960';
  * この PR で追加する設定キーとその既定値。
  * 段ごとにここへ足し、照合時は「キーが存在し、値が既定と一致する」ことを確かめてから除く。
  */
-export const ADDED_CONFIG_DEFAULTS: Record<string, unknown> = {};
+export const ADDED_CONFIG_DEFAULTS: Record<string, unknown> = {
+  PROVISIONAL_VACANCY_CLOSED: 0,
+};
 
 const PARITY_WORLDS = [
   ['national', 'data/national/world_1560.json'],
