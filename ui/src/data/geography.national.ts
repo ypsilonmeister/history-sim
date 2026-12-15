@@ -149,9 +149,35 @@ const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SIT
   return [site.id, site];
 }));
 
+// 支配地域を持たない勢力の全国シート代表点は、本拠の座標から取る（Issue #93）。
+// 豊州島津（飫肥）と北郷（都城）は実座標が約43pxと近いため、当主の札が重ならないよう表示位置だけをずらす。
+const LANDLESS_HQ_SITES: Record<string, keyof typeof coordinates> = {
+  shimazu: 'kagoshima-uchijo',
+  'shimazu-hoshu': 'obi',
+  hongo: 'miyakonojo',
+  kimotsuki: 'kouyama',
+  sagara: 'hitoyoshi',
+  otomo: 'funai-bungo',
+  munakata: 'gakuzan',
+  ryuzoji: 'saga',
+  omura: 'omura',
+  matsura: 'hirado',
+};
+const LANDLESS_ANCHOR_OFFSETS: Partial<Record<string, Point>> = {
+  'shimazu-hoshu': [26, 8],
+  hongo: [-8, -22],
+};
+
 const overviewAnchors = Object.fromEntries(Object.keys(world.factions).map((id) => {
   const held = Object.entries(world.regions).find(([, region]) => region.controller === id);
-  return [id, held ? overviewSites[held[0]].marker! : fromChubu(CHUBU_GEO.anchors[id])];
+  if (held) return [id, overviewSites[held[0]].marker!];
+  const hq = LANDLESS_HQ_SITES[id];
+  if (hq) {
+    const [x, y] = overviewProject(...(coordinates[hq] as [number, number]));
+    const [dx, dy] = LANDLESS_ANCHOR_OFFSETS[id] ?? [0, 0];
+    return [id, [x + dx, y + dy] as Point];
+  }
+  return [id, fromChubu(CHUBU_GEO.anchors[id])];
 }));
 
 // 中部の既存面は全国シートへ再投影する。

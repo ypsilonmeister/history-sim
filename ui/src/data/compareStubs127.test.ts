@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   compareRuns,
+  filterAndRenumberChronicle,
   monthProjectionMatches,
   parseExpectedHeads,
   type MonthProjection,
@@ -149,5 +150,48 @@ describe('compare-stubs127（Issue #90 V6）', () => {
     expect(compareRuns(b, cHeadShift, regions, factions, expected)).toMatchObject({
       ok: false, projectionSame: false, first_diff_month: 18726,
     });
+  });
+
+  it('excludeFactions は追加勢力の出来事を除外して通し番号を振り直し、既存人物の差や圏外参照を検出する（Issue #93 V7/V8）', () => {
+    const baseChron = [
+      { incident_id: 'inc-18730-0001', kind: 'battle', month_index: 18730, region_id: 'owari', roles: { attacker: 'oda', defender: 'imagawa' }, causal_links: [], outcome: {} },
+      { incident_id: 'inc-18730-0002', kind: 'person_died', month_index: 18730, region_id: null, roles: { person: 'imagawa-yoshimoto', faction: 'imagawa' }, causal_links: ['inc-18730-0001'], outcome: { reason: 'battle' } },
+    ];
+    const candChron = [
+      { incident_id: 'inc-18730-0001', kind: 'person_died', month_index: 18730, region_id: null, roles: { person: 'shimazu-tadayoshi', faction: 'shimazu' }, causal_links: [], outcome: { reason: 'illness' } },
+      { incident_id: 'inc-18730-0002', kind: 'battle', month_index: 18730, region_id: 'owari', roles: { attacker: 'oda', defender: 'imagawa' }, causal_links: [], outcome: {} },
+      { incident_id: 'inc-18730-0003', kind: 'person_died', month_index: 18730, region_id: null, roles: { person: 'imagawa-yoshimoto', faction: 'imagawa' }, causal_links: ['inc-18730-0002'], outcome: { reason: 'battle' } },
+    ];
+    const filtered = filterAndRenumberChronicle(
+      candChron,
+      [
+        { match_id: 'm1', primary_incident_id: 'inc-18730-0001', candidate_incident_ids: ['inc-18730-0001'] },
+        { match_id: 'm2', primary_incident_id: 'inc-18730-0002', candidate_incident_ids: ['inc-18730-0002', 'inc-18730-0003'] },
+      ],
+      new Set(['shimazu']),
+      new Set(['shimazu-tadayoshi']),
+    );
+    expect(filtered.excludedCount).toBe(1);
+    expect(filtered.excludedByKind).toEqual({ 'person_died:illness': 1 });
+    expect(filtered.excludedCrossRefs).toBe(0);
+    expect(filtered.chronicle).toEqual(baseChron);
+    expect(filtered.matches).toEqual([
+      { match_id: 'm2', primary_incident_id: 'inc-18730-0001', candidate_incident_ids: ['inc-18730-0001', 'inc-18730-0002'] },
+    ]);
+
+    // 圏外の人物・地域が混じった除外イベントは excludedCrossRefs > 0 で検出
+    const cross = filterAndRenumberChronicle(
+      [{ incident_id: 'inc-18730-0001', kind: 'alliance_proposed', month_index: 18730, region_id: null, roles: { proposer: 'matsudaira', target: 'kimotsuki' }, causal_links: [], outcome: {} }],
+      [],
+      new Set(['kimotsuki']),
+      new Set(),
+    );
+    expect(cross.excludedCrossRefs).toBe(1);
+
+    // persons の月末状態差を検出
+    const mBase: MonthProjection = { ...baseMonth, persons: [['oda-nobunaga', true, 'oda', 'head']] };
+    const mDead: MonthProjection = { ...baseMonth, persons: [['oda-nobunaga', false, 'oda', 'head']] };
+    expect(monthProjectionMatches(mBase, mBase)).toBe(true);
+    expect(monthProjectionMatches(mBase, mDead)).toBe(false);
   });
 });

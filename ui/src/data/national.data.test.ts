@@ -10,9 +10,12 @@ import patternExtra from '@data/national/patterns.json';
 import referenceData from '@data/national/reference.json';
 import imagawa from '@data/national/sources/imagawa.json';
 import kinai from '@data/national/sources/kinai.json';
+import kyushu from '@data/national/sources/kyushu.json';
 import ise from '@data/national/sources/ise.json';
 import mori from '@data/national/sources/mori.json';
 import omi from '@data/national/sources/omi.json';
+import stubsKyushu from '@data/national/sources/stubs_kyushu.json';
+import stubsTanba from '@data/national/sources/stubs_tanba.json';
 import abdication from '@data/national/sources/abdication.json';
 import hojo from '@data/national/sources/hojo.json';
 import saito from '@data/national/sources/saito.json';
@@ -34,9 +37,9 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, mori] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, mori, kyushu] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, mori] as any[];
+const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, mori, kyushu] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const NEW_FACTIONS = ['takeda', 'uesugi', 'hojo'];
@@ -895,5 +898,409 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
     delete neitherWorld.persons['mori-terumoto'].minor;
     const engineNeither = new IncidentEngine(neitherWorld as State, { worldSeed: 0, amplitude: 0 });
     expect(freeCommanders(engineNeither.state, 'mori')).toContain('mori-terumoto');
+  });
+});
+
+describe('九州データの統合（Issue #93）', () => {
+  const KYUSHU_DATA = kyushu as any;
+  const KYUSHU_FACTIONS = [
+    'shimazu', 'shimazu-hoshu', 'hongo', 'kimotsuki', 'sagara',
+    'otomo', 'munakata', 'ryuzoji', 'omura', 'matsura',
+  ] as const;
+  const KYUSHU_PROVINCES = [
+    'satsuma', 'oosumi', 'hyuga', 'buzen', 'bungo', 'chikuzen', 'chikugo', 'hizen', 'higo',
+  ] as const;
+  const KYUSHU_HOUSES = [
+    'shimazu-house', 'shimazu-hoshu-house', 'hongo-house', 'kimotsuki-house', 'sagara-house',
+    'otomo-house', 'munakata-house', 'ryuzoji-house', 'omura-house', 'matsura-house',
+  ] as const;
+
+  // 最終判定 §3 で固定された生年月（11名）と推定区分（design.md §3.5・V2）
+  const FIXED_BIRTHS: Record<string, { birth_month: number; month_assumed: boolean }> = {
+    'shimazu-takahisa': { birth_month: 1514 * 12 + 1, month_assumed: true },
+    'shimazu-yoshihisa': { birth_month: 1533 * 12 + 1, month_assumed: true },
+    'shimazu-yoshihiro': { birth_month: 1535 * 12 + 7, month_assumed: false },
+    'shimazu-tadayoshi': { birth_month: 1492 * 12 + 1, month_assumed: true },
+    'shimazu-tadachika': { birth_month: 1505 * 12 + 1, month_assumed: true },
+    'hongo-tokihisa': { birth_month: 1530 * 12 + 1, month_assumed: true },
+    'sagara-yoshihi': { birth_month: 1544 * 12 + 1, month_assumed: true },
+    'otomo-yoshishige': { birth_month: 1530 * 12 + 1, month_assumed: true },
+    'munakata-ujisada': { birth_month: 1545 * 12 + 1, month_assumed: true },
+    'nabeshima-naoshige': { birth_month: 1538 * 12 + 1, month_assumed: true },
+    'ryuzoji-takanobu': { birth_month: 1529 * 12 + 1, month_assumed: true },
+  };
+  const FIXED_NO_BIRTH = [
+    'shimazu-tadamasa', 'kimotsuki-kanetsugu', 'bekki-akitsura', 'omura-sumitada', 'matsura-takanobu',
+  ] as const;
+
+  // §3.5 で固定された家所属（4件）と根拠の採用系判定 ID
+  const FIXED_MEMBERSHIPS = [
+    { person: 'shimazu-yoshihisa', house: 'shimazu-house', kind: 'birth', claim_ids: ['W167-R02'] },
+    { person: 'shimazu-yoshihiro', house: 'shimazu-house', kind: 'birth', claim_ids: ['W167-R03'] },
+    { person: 'omura-sumitada', house: 'arima-house', kind: 'birth', claim_ids: ['W167-R35', 'omura-sumitada'] },
+    { person: 'omura-sumitada', house: 'omura-house', kind: 'adoption', claim_ids: ['omura-sumitada'] },
+  ] as const;
+
+  const REQUIRED_FACT_NOTES = [
+    { target: 'shimazu-tadayoshi.birth_year', mustContain: ['独立史料', '1月'] },
+    { target: 'ryuzoji-takanobu.birth_year', mustContain: ['文化遺産オンライン', '1529', '1月'] },
+    { target: 'shimazu-yoshihisa.birth_month', mustContain: ['C1', '1月'] },
+    { target: 'munakata-ujisada.death_year', mustContain: ['C4', '1586'] },
+    { target: 'nabeshima-naoshige.death_year', mustContain: ['C4', '1618'] },
+    { target: 'arima-yoshisada.life_history', mustContain: ['C4', '1521', '1576'] },
+    { target: 'omura-sumitada.birth_year', mustContain: ['C5'] },
+  ] as const;
+
+  const allClaimed = (doc: any) => [
+    ...doc.records.filter((r: any) => typeof r.claim_id === 'string'),
+    ...(doc.castles ?? []),
+    ...(doc.event_refs ?? []),
+  ];
+
+  /** V2 照合器: 配置一覧と world を、固定された生年月・家所属とそれぞれ独立に照合する。 */
+  function verifyKyushuPlacement(w: any, doc: any): string[] {
+    const errors: string[] = [];
+    const placement = doc.placement;
+    const claimedById = new Map<string, any>(allClaimed(doc).map((r: any) => [r.claim_id, r]));
+    const sourceMap = new Map<string, any>(doc.sources.map((s: any) => [s.id, s]));
+    const kyushuFactionSet = new Set<string>(KYUSHU_FACTIONS);
+
+    // 1. 人物集合・faction・role
+    const allowedPersons = placement.persons.filter((p: any) => p.allowed);
+    const allowedIds = allowedPersons.map((p: any) => p.id).sort();
+    const actualIds = Object.keys(w.persons).filter((id) => kyushuFactionSet.has(w.persons[id].faction)).sort();
+    if (JSON.stringify(actualIds) !== JSON.stringify(allowedIds)) {
+      errors.push(`persons mismatch: actual=${actualIds.join(',')} expected=${allowedIds.join(',')}`);
+    }
+    for (const p of placement.persons.filter((x: any) => !x.allowed)) {
+      if (w.persons[p.id]) errors.push(`disallowed person present in world: ${p.id}`);
+    }
+    for (const p of allowedPersons) {
+      const wp = w.persons[p.id];
+      if (!wp) continue;
+      if (wp.faction !== p.faction) errors.push(`faction mismatch for ${p.id}`);
+      if (wp.role !== p.role) errors.push(`role mismatch for ${p.id}`);
+    }
+
+    // 2. 生年月: 配置一覧・world・台帳のそれぞれを固定表 FIXED_BIRTHS と照合
+    const birthByPerson = new Map<string, any>(placement.birth_months.map((b: any) => [b.person, b]));
+    const personRecById = new Map<string, any>(
+      doc.records.filter((r: any) => r.kind === 'person').map((r: any) => [r.id, r]),
+    );
+    for (const [pid, fixed] of Object.entries(FIXED_BIRTHS)) {
+      const bp = birthByPerson.get(pid);
+      const wp = w.persons[pid];
+      const pr = personRecById.get(pid);
+      if (!bp || !bp.allowed || bp.birth_month !== fixed.birth_month || bp.month_assumed !== fixed.month_assumed) {
+        errors.push(`placement birth_month mismatch for ${pid}`);
+      }
+      if (!wp || wp.birth_month !== fixed.birth_month) {
+        errors.push(`world birth_month mismatch for ${pid}: ${wp?.birth_month} != ${fixed.birth_month}`);
+      }
+      if (!pr || pr.month_assumed !== fixed.month_assumed || pr.birth_month_in_world !== fixed.birth_month) {
+        errors.push(`ledger birth_month/month_assumed mismatch for ${pid}`);
+      }
+      // V5: 生年ごとに指定した birth_source_ids に閲覧済み・非 Wikipedia 出典がある
+      const validBirthSources = (bp?.birth_source_ids ?? [])
+        .map((sid: string) => sourceMap.get(sid))
+        .filter((s: any) => s && s.access === 'viewed' && typeof s.url === 'string' && !s.url.includes('wikipedia.org'));
+      if (validBirthSources.length === 0) {
+        errors.push(`birth_source_ids lacks viewed non-Wikipedia source for ${pid}`);
+      }
+    }
+    for (const pid of FIXED_NO_BIRTH) {
+      const bp = birthByPerson.get(pid);
+      if (bp?.allowed) errors.push(`placement unexpectedly allows birth_month for ${pid}`);
+      if (Object.prototype.hasOwnProperty.call(w.persons[pid] ?? {}, 'birth_month')) {
+        errors.push(`world unexpectedly has birth_month key for ${pid}`);
+      }
+    }
+
+    // 3. 家所属: 固定4件と配置一覧・world をそれぞれ照合し、根拠判定 ID が採用系であることも確認
+    const keyOf = (m: { person: string; house: string; kind: string }) => `${m.person}|${m.house}|${m.kind}`;
+    const fixedKeys = FIXED_MEMBERSHIPS.map(keyOf).sort();
+    const allowedMem = placement.memberships.filter((m: any) => m.allowed);
+    const placementMemKeys = allowedMem.map(keyOf).sort();
+    if (JSON.stringify(placementMemKeys) !== JSON.stringify(fixedKeys)) {
+      errors.push(`placement memberships mismatch: ${placementMemKeys.join(',')} != ${fixedKeys.join(',')}`);
+    }
+    for (const m of allowedMem) {
+      const fixed = FIXED_MEMBERSHIPS.find((f) => keyOf(f) === keyOf(m));
+      if (!fixed) {
+        errors.push(`unapproved membership in placement: ${keyOf(m)}`);
+        continue;
+      }
+      if (JSON.stringify([...(m.claim_ids ?? [])].sort()) !== JSON.stringify([...fixed.claim_ids].sort())) {
+        errors.push(`membership claim_ids mismatch for ${keyOf(m)}`);
+      }
+      for (const cid of m.claim_ids ?? []) {
+        const rec = claimedById.get(cid);
+        if (!rec || !['adopted', 'adopted_with_note'].includes(rec.verdict)) {
+          errors.push(`membership basis claim not adopted: ${keyOf(m)} via ${cid}`);
+        }
+      }
+    }
+    const kyushuPersonSet = new Set<string>(allowedIds);
+    const worldKyushuMem = w.lineage.memberships
+      .filter((m: any) => kyushuPersonSet.has(m.person))
+      .map(keyOf)
+      .sort();
+    if (JSON.stringify(worldKyushuMem) !== JSON.stringify(fixedKeys)) {
+      errors.push(`world memberships mismatch: ${worldKyushuMem.join(',')} != ${fixedKeys.join(',')}`);
+    }
+
+    // 4. 親子4組
+    const allowedPar = placement.parentage.filter((p: any) => p.allowed);
+    const expectedPar = Object.fromEntries(allowedPar.map((p: any) => [p.child, { father: p.father, mother: p.mother }]));
+    const actualPar = Object.fromEntries(
+      Object.entries(w.lineage.parentage).filter(([child]) => kyushuPersonSet.has(child)),
+    );
+    if (JSON.stringify(actualPar) !== JSON.stringify(expectedPar)) {
+      errors.push(`parentage mismatch`);
+    }
+
+    // 5. 外交関係（0件）
+    const kyushuRels = w.relations.filter((r: any) => r.between.some((fid: string) => kyushuFactionSet.has(fid)));
+    if (JSON.stringify(kyushuRels) !== JSON.stringify(placement.relations)) {
+      errors.push(`relations mismatch: ${JSON.stringify(kyushuRels)}`);
+    }
+
+    return errors;
+  }
+
+  /** V3 照合器: 161件の判定と事実ごとの注記（fact_notes）を独立に照合する。 */
+  function verifyKyushuFactNotes(doc: any): string[] {
+    const errors: string[] = [];
+    const byTarget = new Map<string, any>((doc.fact_notes ?? []).map((n: any) => [n.target, n]));
+    for (const req of REQUIRED_FACT_NOTES) {
+      const fn = byTarget.get(req.target);
+      if (!fn) {
+        errors.push(`missing fact_note: ${req.target}`);
+        continue;
+      }
+      for (const kw of req.mustContain) {
+        if (!String(fn.note ?? '').includes(kw)) {
+          errors.push(`fact_note ${req.target} missing keyword: ${kw}`);
+        }
+      }
+    }
+    // 対象生年から fact_notes へ引けること
+    const birthByPerson = new Map<string, any>(doc.placement.birth_months.map((b: any) => [b.person, b]));
+    for (const [person, target] of [
+      ['shimazu-tadayoshi', 'shimazu-tadayoshi.birth_year'],
+      ['ryuzoji-takanobu', 'ryuzoji-takanobu.birth_year'],
+      ['shimazu-yoshihisa', 'shimazu-yoshihisa.birth_month'],
+      ['omura-sumitada', 'omura-sumitada.birth_year'],
+    ] as const) {
+      if (birthByPerson.get(person)?.fact_note_target !== target || !byTarget.has(target)) {
+        errors.push(`birth record link broken for ${person} -> ${target}`);
+      }
+    }
+    return errors;
+  }
+
+  it('V1/V3: 入力SHA・161件の判定（87/41/33）・注記・fact_notes が整合し、反例が失敗する', () => {
+    expect(KYUSHU_DATA.meta.inputs['W-177'].sha256)
+      .toBe('6c459973b49faa45e5079bb9044c76a7d9e831d4c3bf5c876f586c6ab5929da8');
+    expect(KYUSHU_DATA.meta.inputs.final_check.sha256)
+      .toBe('a6b36ff71384d2cc1bf4380420683374102477b8abcfdab40dde1c67fd4165b8');
+    expect(KYUSHU_DATA.meta.counts).toEqual({
+      total: 161, adopted: 87, adopted_with_note: 41, downgraded: 0, held: 33, adjudications: 4,
+    });
+    expect(KYUSHU_DATA.meta.adjudications.map((a: any) => a.id)).toEqual(['A1', 'A2', 'A3', 'A4']);
+
+    const claimed = allClaimed(KYUSHU_DATA);
+    expect(claimed).toHaveLength(161);
+    expect(new Set(claimed.map((r: any) => r.claim_id)).size).toBe(161);
+    const counts = claimed.reduce<Record<string, number>>((acc, r) => {
+      acc[r.verdict] = (acc[r.verdict] ?? 0) + 1;
+      return acc;
+    }, {});
+    expect(counts).toEqual({ adopted: 87, adopted_with_note: 41, held: 33 });
+    for (const r of claimed) {
+      if (r.verdict === 'adopted_with_note') expect(String(r.note ?? '').trim().length, r.claim_id).toBeGreaterThan(0);
+      if (r.verdict === 'held' || r.verdict === 'downgraded') {
+        expect([null, 'tradition'], r.claim_id).toContain(r.confidence);
+      }
+    }
+    // C1 の修正内容が義久の note に残る
+    const yoshihisa = KYUSHU_DATA.records.find((r: any) => r.claim_id === 'shimazu-yoshihisa');
+    expect(yoshihisa.verdict).toBe('adopted_with_note');
+    expect(yoshihisa.note).toContain('C1');
+    expect(yoshihisa.note).toContain('18397');
+
+    // 能力値35件はすべて model / confidence: null
+    const statsRecs = KYUSHU_DATA.records.filter((r: any) => r.kind === 'stats');
+    expect(statsRecs).toHaveLength(35);
+    for (const sr of statsRecs) {
+      expect(sr).toMatchObject({ verdict: 'not_applicable', basis: 'model', evidence_type: 'model', confidence: null });
+    }
+
+    // 事実ごとの注記（fact_notes）照合 + 反例（忠良・隆信の生年注記のみ削除すると失敗する）
+    expect(verifyKyushuFactNotes(KYUSHU_DATA)).toEqual([]);
+    const missingBirthNotes = structuredClone(KYUSHU_DATA);
+    missingBirthNotes.fact_notes = missingBirthNotes.fact_notes.filter(
+      (n: any) => n.target !== 'shimazu-tadayoshi.birth_year' && n.target !== 'ryuzoji-takanobu.birth_year',
+    );
+    const noteErrs = verifyKyushuFactNotes(missingBirthNotes);
+    expect(noteErrs).toContainEqual(expect.stringContaining('shimazu-tadayoshi.birth_year'));
+    expect(noteErrs).toContainEqual(expect.stringContaining('ryuzoji-takanobu.birth_year'));
+  });
+
+  it('V2/V5: 配置一覧と世界が事実ごとに完全一致し、生月・家所属の反例がすべて失敗する', () => {
+    expect(verifyKyushuPlacement(world, KYUSHU_DATA)).toEqual([]);
+
+    // 反例1: 両方の義弘を1月（18421）にする
+    const badYoshiWorld = structuredClone(world);
+    const badYoshiDoc = structuredClone(KYUSHU_DATA);
+    badYoshiWorld.persons['shimazu-yoshihiro'].birth_month = 1535 * 12 + 1;
+    badYoshiDoc.placement.birth_months.find((b: any) => b.person === 'shimazu-yoshihiro').birth_month = 1535 * 12 + 1;
+    expect(verifyKyushuPlacement(badYoshiWorld, badYoshiDoc))
+      .toContainEqual(expect.stringContaining('birth_month mismatch for shimazu-yoshihiro'));
+
+    // 反例2: 両方の氏貞を1545年6月（18546）にする
+    const badUjiWorld = structuredClone(world);
+    const badUjiDoc = structuredClone(KYUSHU_DATA);
+    badUjiWorld.persons['munakata-ujisada'].birth_month = 1545 * 12 + 6;
+    badUjiDoc.placement.birth_months.find((b: any) => b.person === 'munakata-ujisada').birth_month = 1545 * 12 + 6;
+    expect(verifyKyushuPlacement(badUjiWorld, badUjiDoc))
+      .toContainEqual(expect.stringContaining('birth_month mismatch for munakata-ujisada'));
+
+    // 反例3: W167-R19・R31 を根拠に鑑連・直茂の出生所属を両方に足す
+    const badRetWorld = structuredClone(world);
+    const badRetDoc = structuredClone(KYUSHU_DATA);
+    badRetWorld.lineage.memberships.push(
+      { person: 'bekki-akitsura', house: 'otomo-house', kind: 'birth', from: null, to: null },
+      { person: 'nabeshima-naoshige', house: 'ryuzoji-house', kind: 'birth', from: null, to: null },
+    );
+    badRetDoc.placement.memberships.push(
+      { person: 'bekki-akitsura', house: 'otomo-house', kind: 'birth', allowed: true, claim_ids: ['W167-R19'] },
+      { person: 'nabeshima-naoshige', house: 'ryuzoji-house', kind: 'birth', allowed: true, claim_ids: ['W167-R31'] },
+    );
+    const retErrs = verifyKyushuPlacement(badRetWorld, badRetDoc);
+    expect(retErrs).toContainEqual(expect.stringContaining('bekki-akitsura|otomo-house|birth'));
+    expect(retErrs).toContainEqual(expect.stringContaining('nabeshima-naoshige|ryuzoji-house|birth'));
+
+    // 反例4: W167-R07 だけを根拠に (hongo-tokihisa, hongo-house, birth) を両方に足す
+    const badTokiWorld = structuredClone(world);
+    const badTokiDoc = structuredClone(KYUSHU_DATA);
+    badTokiWorld.lineage.memberships.push(
+      { person: 'hongo-tokihisa', house: 'hongo-house', kind: 'birth', from: null, to: null },
+    );
+    badTokiDoc.placement.memberships.find(
+      (m: any) => m.person === 'hongo-tokihisa' && m.house === 'hongo-house',
+    ).allowed = true;
+    expect(verifyKyushuPlacement(badTokiWorld, badTokiDoc))
+      .toContainEqual(expect.stringContaining('hongo-tokihisa|hongo-house|birth'));
+
+    // 未出生者・保留人物・裁定対象が world に無い
+    for (const id of ['arima-harunobu', 'shimazu-tadatsune', 'ito-yoshisuke', 'ito-yoshimasu', 'arima-yoshisada', 'arima-haruzumi']) {
+      expect(world.persons, id).not.toHaveProperty(id);
+    }
+  });
+
+  it('V4: 9国無支配・10勢力 stub 空予定・関係0・没年なし・先例10家 insufficient', () => {
+    for (const rid of KYUSHU_PROVINCES) {
+      expect(world.regions[rid].controller, rid).toBeNull();
+    }
+    for (const fid of KYUSHU_FACTIONS) {
+      expect(world.factions[fid], fid).toMatchObject({
+        exists: true, status: 'active', treasury_supply: 0, maintainable_troops: 0, exhaustion: 0,
+        stub: { replace_with: fid, schedule: [] },
+      });
+    }
+    expect(world.factions.shimazu).toMatchObject({
+      head: 'shimazu-takahisa', heirs: ['shimazu-yoshihisa'], heir_status: 'partial',
+    });
+    for (const fid of KYUSHU_FACTIONS.filter((f) => f !== 'shimazu')) {
+      expect(world.factions[fid], fid).toMatchObject({ heirs: [], heir_status: 'unknown' });
+    }
+    for (const hid of KYUSHU_HOUSES) {
+      expect((abdication.houses as any)[hid]?.verdict, hid).toBe('insufficient');
+      expect(world.lineage.houses[hid]?.prior_split_authority, hid).toBeUndefined();
+    }
+    // 没年は world に置かない（life_history のみ）
+    const kyushuSet = new Set<string>(KYUSHU_FACTIONS);
+    for (const [pid, p] of Object.entries<any>(world.persons)) {
+      if (!kyushuSet.has(p.faction)) continue;
+      expect(p, pid).not.toHaveProperty('death_month');
+      expect(p, pid).not.toHaveProperty('death_year');
+    }
+    // 木崎原・耳川・沖田畷は台帳の将来候補で、trace_targets には未登録
+    for (const eid of ['evt-1572-kizakibaru', 'evt-1578-mimikawa', 'evt-1584-okitanawate']) {
+      const rec = KYUSHU_DATA.records.find((r: any) => r.id === eid);
+      expect(rec?.future_trace_candidate, eid).toBe(true);
+      expect(targetData.targets.some((t: any) => t.event_id === eid), eid).toBe(false);
+    }
+    // 義陽・氏貞は1560年5月時点で満15歳以上の成人扱い
+    const engine = new IncidentEngine(structuredClone(world) as State, { worldSeed: 0, amplitude: 0 });
+    expect(engine.state.persons['sagara-yoshihi'].minor).not.toBe(true);
+    expect(engine.state.persons['munakata-ujisada'].minor).not.toBe(true);
+  });
+
+  it('V6: funai-bungo 改名の3段照合と共有イベント evt-1561-moji の両統合順チェック（#78）', () => {
+    // 1. 仮台帳46件と本台帳46件が一対一
+    const stubIds = [...(stubsKyushu as any).places, ...(stubsKyushu as any).boundary_or_existing_places]
+      .map((p: any) => p.id).sort();
+    const castleIds = KYUSHU_DATA.castles.map((c: any) => c.id).sort();
+    expect(stubIds).toHaveLength(46);
+    expect(castleIds).toEqual(stubIds);
+
+    // 2. 九州46地点と他圏の全台帳地点との共通部分は moji だけ
+    const sourcesDir = resolve(__dirname, '../../../data/national/sources');
+    const otherPlaceIds = new Set<string>();
+    for (const file of readdirSync(sourcesDir).filter((f) => f.endsWith('.json'))) {
+      if (['kyushu.json', 'stubs_kyushu.json', 'abdication.json', 'terrain.json'].includes(file)) continue;
+      const doc = JSON.parse(readFileSync(resolve(sourcesDir, file), 'utf-8'));
+      for (const bucket of ['places', 'boundary_or_existing_places', 'castles']) {
+        for (const item of doc[bucket] ?? []) if (item?.id) otherPlaceIds.add(item.id);
+      }
+      for (const item of doc.records ?? []) {
+        if (['region', 'castle', 'place', 'province'].includes(item?.kind) && item?.id) otherPlaceIds.add(item.id);
+      }
+    }
+    const overlap = castleIds.filter((id: string) => otherPlaceIds.has(id));
+    expect(overlap).toEqual(['moji']);
+
+    // 3. 参照チェック: 豊後は funai-bungo、丹波は funai、宣教イベントは funai-bungo
+    expect(KYUSHU_DATA.castles.find((c: any) => c.id === 'funai-bungo')).toMatchObject({ former_id: 'funai', claim_id: 'funai' });
+    expect(KYUSHU_DATA.castles.find((c: any) => c.id === 'funai')).toBeUndefined();
+    expect((stubsTanba as any).places.find((p: any) => p.id === 'funai')).toBeDefined();
+    const funaiMission = KYUSHU_DATA.records.find((r: any) => r.id === 'evt-1551-funai-mission');
+    expect(funaiMission.entities).toContain('funai-bungo');
+    expect(funaiMission.entities).not.toContain('funai');
+
+    // 4. evt-1561-moji の両統合順チェック（#90先行＝実データ、#93先行＝フィクスチャ）
+    function checkSharedMoji(moriDoc: any, kyushuDoc: any) {
+      const kClaims = allClaimed(kyushuDoc);
+      expect(kClaims).toHaveLength(161);
+      expect(kClaims.filter((r: any) => r.claim_id === 'W167-E16')).toHaveLength(1);
+      const bodies = [moriDoc, kyushuDoc].flatMap((d) =>
+        [...(d.records ?? []), ...(d.observations ?? [])].filter((r: any) => r.id === 'evt-1561-moji'),
+      );
+      expect(bodies).toHaveLength(1);
+      const body = bodies[0];
+      expect(body.source_ids).toEqual(expect.arrayContaining(['W165-S13', 'W167-S42']));
+      const allSources = [...(moriDoc.sources ?? []), ...(kyushuDoc.sources ?? [])];
+      expect(allSources.find((s: any) => s.id === 'W165-S13')).toMatchObject({ access: 'viewed' });
+      expect(allSources.filter((s: any) => s.id === 'W167-S42').every((s: any) => s.access === 'cited_only')).toBe(true);
+    }
+
+    // 実データ（#90先行: mori.json が正本、kyushu.json が event_refs）
+    expect(KYUSHU_DATA.event_refs).toHaveLength(1);
+    expect(KYUSHU_DATA.event_refs[0]).toMatchObject({
+      kind: 'event_ref', id: 'evt-1561-moji', claim_id: 'W167-E16', ref_file: 'mori.json', source_ids: ['W167-S42'],
+    });
+    checkSharedMoji(mori, KYUSHU_DATA);
+
+    // フィクスチャ（#93先行: kyushu.json が正本、mori.json が event_refs）
+    const moriRefFirst = structuredClone(mori) as any;
+    const kyushuBodyFirst = structuredClone(KYUSHU_DATA);
+    const mojiBody = moriRefFirst.records.find((r: any) => r.id === 'evt-1561-moji');
+    moriRefFirst.records = moriRefFirst.records.filter((r: any) => r.id !== 'evt-1561-moji');
+    moriRefFirst.event_refs = [{ kind: 'event_ref', id: 'evt-1561-moji', ref_file: 'kyushu.json', source_ids: ['W165-S13'] }];
+    kyushuBodyFirst.event_refs = [];
+    kyushuBodyFirst.records.push({ ...mojiBody, claim_id: 'W167-E16' });
+    checkSharedMoji(moriRefFirst, kyushuBodyFirst);
   });
 });

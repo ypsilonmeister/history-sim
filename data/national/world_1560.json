@@ -7,6 +7,7 @@
     "period_note": "期間延長（Issue #101）: 期末を1573年12月まで伸ばした。1568-01〜1573-12は観測値で受け入れ線は置かない。期末の参照事実（reference.json の final_state）は month で1567-12の状態を採点する。",
     "imagawa_note": "裁定2（2026-12-09）により氏真を当主、義元を実権者とする。氏真＝駿河・遠江の統治、義元＝三河・軍事の分担はモデル上の解釈で、同時代文書で直接確認されていない。家督譲渡の年と「調」印の発給者は確定しない。",
     "kinai_note": "畿内（Issue #88）の初期状態と項目別の採否は sources/kinai.json を参照。",
+    "kyushu_note": "九州データの統合（Issue #93、W-167・W-177・2026-12-14最終チェック判定）: 採用・注記つき採用の範囲から九州10勢力（島津・豊州島津・北郷・肝付・相良・大友・宗像・龍造寺・大村・松浦）を仮勢力（stub、予定空、支配地域なし）として新設し、当主・一門・家臣16名を配置した。九州9国は無支配のまま維持し、本拠10件は台帳（sources/kyushu.json）と地図代表点のみに使う。生年月は最終チェック §3 の11名（義弘のみ7月確定、義久含む10名は1月仮置き）、家所属は採用系判定のある4件、親子は4組、外交関係は0件。豊後の府内は funai-bungo へ改名。保留33件・裁定リスト4件（A1〜A4）は未配置のまま sources/kyushu.json に記録。",
     "stubs_127_note": "全国シートと残り全圏の仮置き（Issue #127）: 令制国1つ＝地域1つで 38 地域（支配者あり 4、無支配 34）と仮勢力 2（mori・amago）を足した。人物は置かない。資源・兵力は全地域で同じテンプレート値（人口10000・石高3000・守備500・動員200・補給200・地形plain）で、史実の推定値ではない（basis=model）。支配は下書きが国の項目に単一の勢力を書き検証が採用したものだけで、それ以外は無支配。出典と判定は sources/stubs_*.json、設計は DESIGN_11.md §11-36。",
     "mori_note": "中国・毛利および尼子の統合（Issue #90、W-165 / W-175 / 最終チェック判定 148件）: 両勢力は仮勢力（stub、schedule空）のまま当主・後継・一門8名（毛利6名・尼子2名）と系譜（5家・10所属・5父子）を配置した。毛利の二重構造は分岐A'（隆元head、元就retainer、de_facto_leaderはR-1裁定待ち、mori-houseのprior_split_authorityのみ記録）とした。生年は最終判定採用かつ非Wikipedia出典の本文閲覧で確認した4名（隆元1523・輝元1553・晴久1514・隆景1533）のみ配置し、月不明は1月仮置き。尼子↔毛利の外交関係（W165-R20）はR-4裁定待ちのため未配置。全148件の判定と配置一覧は sources/mori.json。"
   },
@@ -228,6 +229,168 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0
+    },
+    "shimazu": {
+      "exists": true,
+      "status": "active",
+      "head": "shimazu-takahisa",
+      "heir_status": "partial",
+      "heirs": [
+        "shimazu-yoshihisa"
+      ],
+      "house": "shimazu-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "島津",
+      "stub": {
+        "replace_with": "shimazu",
+        "schedule": []
+      }
+    },
+    "shimazu-hoshu": {
+      "exists": true,
+      "status": "active",
+      "head": "shimazu-tadachika",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "shimazu-hoshu-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "豊州島津",
+      "stub": {
+        "replace_with": "shimazu-hoshu",
+        "schedule": []
+      }
+    },
+    "hongo": {
+      "exists": true,
+      "status": "active",
+      "head": "hongo-tokihisa",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "hongo-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "北郷",
+      "stub": {
+        "replace_with": "hongo",
+        "schedule": []
+      }
+    },
+    "kimotsuki": {
+      "exists": true,
+      "status": "active",
+      "head": "kimotsuki-kanetsugu",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "kimotsuki-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "肝付",
+      "stub": {
+        "replace_with": "kimotsuki",
+        "schedule": []
+      }
+    },
+    "sagara": {
+      "exists": true,
+      "status": "active",
+      "head": "sagara-yoshihi",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "sagara-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "相良",
+      "stub": {
+        "replace_with": "sagara",
+        "schedule": []
+      }
+    },
+    "otomo": {
+      "exists": true,
+      "status": "active",
+      "head": "otomo-yoshishige",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "otomo-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "大友",
+      "stub": {
+        "replace_with": "otomo",
+        "schedule": []
+      }
+    },
+    "munakata": {
+      "exists": true,
+      "status": "active",
+      "head": "munakata-ujisada",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "munakata-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "宗像",
+      "stub": {
+        "replace_with": "munakata",
+        "schedule": []
+      }
+    },
+    "ryuzoji": {
+      "exists": true,
+      "status": "active",
+      "head": "ryuzoji-takanobu",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "ryuzoji-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "龍造寺",
+      "stub": {
+        "replace_with": "ryuzoji",
+        "schedule": []
+      }
+    },
+    "omura": {
+      "exists": true,
+      "status": "active",
+      "head": "omura-sumitada",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "omura-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "大村",
+      "stub": {
+        "replace_with": "omura",
+        "schedule": []
+      }
+    },
+    "matsura": {
+      "exists": true,
+      "status": "active",
+      "head": "matsura-takanobu",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "matsura-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "松浦",
+      "stub": {
+        "replace_with": "matsura",
+        "schedule": []
+      }
     },
     "mori": {
       "exists": true,
@@ -1963,6 +2126,257 @@
         "loyalty": 78,
         "ambition": 57
       }
+    },
+    "shimazu-takahisa": {
+      "name": "島津貴久",
+      "alive": true,
+      "faction": "shimazu",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 83,
+        "valor": 70,
+        "intellect": 82,
+        "politics": 85,
+        "loyalty": 80,
+        "ambition": 73
+      },
+      "birth_month": 18169
+    },
+    "shimazu-yoshihisa": {
+      "name": "島津義久",
+      "alive": true,
+      "faction": "shimazu",
+      "role": "heir",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 74,
+        "valor": 62,
+        "intellect": 75,
+        "politics": 80,
+        "loyalty": 78,
+        "ambition": 65
+      },
+      "birth_month": 18397
+    },
+    "shimazu-yoshihiro": {
+      "name": "島津義弘",
+      "alive": true,
+      "faction": "shimazu",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 72,
+        "valor": 78,
+        "intellect": 65,
+        "politics": 53,
+        "loyalty": 78,
+        "ambition": 59
+      },
+      "birth_month": 18427
+    },
+    "shimazu-tadayoshi": {
+      "name": "島津忠良",
+      "alive": true,
+      "faction": "shimazu",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 68,
+        "valor": 48,
+        "intellect": 82,
+        "politics": 81,
+        "loyalty": 83,
+        "ambition": 45
+      },
+      "birth_month": 17905
+    },
+    "shimazu-tadamasa": {
+      "name": "島津忠将",
+      "alive": true,
+      "faction": "shimazu",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 68,
+        "valor": 73,
+        "intellect": 64,
+        "politics": 57,
+        "loyalty": 79,
+        "ambition": 49
+      }
+    },
+    "shimazu-tadachika": {
+      "name": "島津忠親",
+      "alive": true,
+      "faction": "shimazu-hoshu",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 73,
+        "valor": 67,
+        "intellect": 67,
+        "politics": 69,
+        "loyalty": 72,
+        "ambition": 54
+      },
+      "birth_month": 18061
+    },
+    "hongo-tokihisa": {
+      "name": "北郷時久",
+      "alive": true,
+      "faction": "hongo",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 68,
+        "valor": 65,
+        "intellect": 66,
+        "politics": 72,
+        "loyalty": 74,
+        "ambition": 53
+      },
+      "birth_month": 18361
+    },
+    "kimotsuki-kanetsugu": {
+      "name": "肝付兼続",
+      "alive": true,
+      "faction": "kimotsuki",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 74,
+        "valor": 74,
+        "intellect": 63,
+        "politics": 67,
+        "loyalty": 66,
+        "ambition": 70
+      }
+    },
+    "sagara-yoshihi": {
+      "name": "相良義陽",
+      "alive": true,
+      "faction": "sagara",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 56,
+        "valor": 53,
+        "intellect": 55,
+        "politics": 60,
+        "loyalty": 74,
+        "ambition": 55
+      },
+      "birth_month": 18529
+    },
+    "otomo-yoshishige": {
+      "name": "大友義鎮",
+      "alive": true,
+      "faction": "otomo",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 82,
+        "valor": 61,
+        "intellect": 80,
+        "politics": 88,
+        "loyalty": 73,
+        "ambition": 79
+      },
+      "birth_month": 18361
+    },
+    "bekki-akitsura": {
+      "name": "戸次鑑連",
+      "alive": true,
+      "faction": "otomo",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 75,
+        "valor": 74,
+        "intellect": 70,
+        "politics": 61,
+        "loyalty": 84,
+        "ambition": 45
+      }
+    },
+    "munakata-ujisada": {
+      "name": "宗像氏貞",
+      "alive": true,
+      "faction": "munakata",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 52,
+        "valor": 45,
+        "intellect": 57,
+        "politics": 67,
+        "loyalty": 70,
+        "ambition": 48
+      },
+      "birth_month": 18541
+    },
+    "ryuzoji-takanobu": {
+      "name": "龍造寺隆信",
+      "alive": true,
+      "faction": "ryuzoji",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 79,
+        "valor": 72,
+        "intellect": 72,
+        "politics": 76,
+        "loyalty": 69,
+        "ambition": 77
+      },
+      "birth_month": 18349
+    },
+    "nabeshima-naoshige": {
+      "name": "鍋島直茂",
+      "alive": true,
+      "faction": "ryuzoji",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 63,
+        "intellect": 72,
+        "politics": 70,
+        "loyalty": 79,
+        "ambition": 48
+      },
+      "birth_month": 18457
+    },
+    "omura-sumitada": {
+      "name": "大村純忠",
+      "alive": true,
+      "faction": "omura",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 61,
+        "valor": 53,
+        "intellect": 68,
+        "politics": 74,
+        "loyalty": 68,
+        "ambition": 56
+      }
+    },
+    "matsura-takanobu": {
+      "name": "松浦隆信",
+      "alive": true,
+      "faction": "matsura",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 59,
+        "intellect": 70,
+        "politics": 75,
+        "loyalty": 69,
+        "ambition": 62
+      }
     }
   },
   "regions": {
@@ -3093,7 +3507,18 @@
       "amago-house": {},
       "kikkawa-house": {},
       "kobayakawa-house": {},
-      "shishido-house": {}
+      "shishido-house": {},
+      "shimazu-house": {},
+      "shimazu-hoshu-house": {},
+      "hongo-house": {},
+      "kimotsuki-house": {},
+      "sagara-house": {},
+      "otomo-house": {},
+      "munakata-house": {},
+      "ryuzoji-house": {},
+      "omura-house": {},
+      "matsura-house": {},
+      "arima-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -3194,6 +3619,22 @@
       },
       "amago-yoshihisa": {
         "father": "amago-haruhisa",
+        "mother": null
+      },
+      "shimazu-takahisa": {
+        "father": "shimazu-tadayoshi",
+        "mother": null
+      },
+      "shimazu-yoshihisa": {
+        "father": "shimazu-takahisa",
+        "mother": null
+      },
+      "shimazu-yoshihiro": {
+        "father": "shimazu-takahisa",
+        "mother": null
+      },
+      "hongo-tokihisa": {
+        "father": "shimazu-tadachika",
         "mother": null
       }
     },
@@ -3846,6 +4287,34 @@
         "person": "amago-yoshihisa",
         "house": "amago-house",
         "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "shimazu-yoshihisa",
+        "house": "shimazu-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "shimazu-yoshihiro",
+        "house": "shimazu-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "omura-sumitada",
+        "house": "arima-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "omura-sumitada",
+        "house": "omura-house",
+        "kind": "adoption",
         "from": null,
         "to": null
       }

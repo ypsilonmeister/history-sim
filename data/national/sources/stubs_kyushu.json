@@ -469,7 +469,7 @@
       "placed_in": "bungo"
     },
     {
-      "id": "funai",
+      "id": "funai-bungo",
       "name": "府内",
       "province": "豊後",
       "kind": "town",
@@ -481,6 +481,7 @@
       "evidence_type": "official_summary",
       "confidence": "confirmed",
       "note": "[府内 (豊後 / town)] 大分市公式で大友氏館・府内本拠を確認。",
+      "former_id": "funai",
       "placed_in": "bungo"
     },
     {

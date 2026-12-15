@@ -9,6 +9,21 @@ const ADOPTED = ['採用', '注記つき採用'];
 /** 支配者を持つ新しい地域。国の地点の支配候補が単一の勢力で、検証が採用したものだけ（設計 G4）。 */
 const CONTROLLERS: Record<string, string> = { aki: 'mori', suo: 'mori', nagato: 'mori', izumo: 'amago' };
 
+const KYUSHU_FACTIONS = [
+  'shimazu', 'shimazu-hoshu', 'hongo', 'kimotsuki', 'sagara',
+  'otomo', 'munakata', 'ryuzoji', 'omura', 'matsura',
+] as const;
+const KYUSHU_PERSONS = [
+  'shimazu-takahisa', 'shimazu-yoshihisa', 'shimazu-yoshihiro', 'shimazu-tadayoshi', 'shimazu-tadamasa',
+  'shimazu-tadachika', 'hongo-tokihisa', 'kimotsuki-kanetsugu', 'sagara-yoshihi', 'otomo-yoshishige',
+  'bekki-akitsura', 'munakata-ujisada', 'ryuzoji-takanobu', 'nabeshima-naoshige', 'omura-sumitada',
+  'matsura-takanobu',
+] as const;
+const CHUGOKU_PERSONS = [
+  'mori-takamoto', 'mori-motonari', 'mori-terumoto', 'kikkawa-motoharu', 'kobayakawa-takakage',
+  'shishido-takaie', 'amago-haruhisa', 'amago-yoshihisa',
+] as const;
+
 describe('全国の仮置き（Issue #127）', () => {
   it('新しい地域は38件で、支配者ありは4件、無支配は34件', () => {
     expect(STUB_REGIONS).toHaveLength(38);
@@ -33,16 +48,22 @@ describe('全国の仮置き（Issue #127）', () => {
     }
   });
 
-  it('新しい勢力は mori と amago だけで、両勢力は stub を持ち予定が空。毛利・尼子以外の人物は102人のまま', () => {
-    expect(Object.keys(world.factions)).toHaveLength(16);
+  it('仮置き16勢力＋九州10勢力＝26勢力、既存102名＋毛利・尼子8名＋九州16名＝126名で、mori・amago の仮勢力契約を維持する', () => {
+    expect(Object.keys(world.factions)).toHaveLength(16 + KYUSHU_FACTIONS.length);
     for (const id of STUB_FACTIONS) {
       expect(world.factions[id], id).toMatchObject({
         exists: true, status: 'active', treasury_supply: 200, maintainable_troops: 0,
         exhaustion: 0, stub: { replace_with: id, schedule: [] },
       });
     }
-    const nonChugokuPersons = Object.values<any>(world.persons).filter((p) => !STUB_FACTIONS.includes(p.faction));
-    expect(nonChugokuPersons).toHaveLength(102);
+    const kyushuSet = new Set<string>(KYUSHU_FACTIONS);
+    const chugokuPersons = Object.keys(world.persons).filter((id) => STUB_FACTIONS.includes(world.persons[id].faction));
+    const kyushuPersons = Object.keys(world.persons).filter((id) => kyushuSet.has(world.persons[id].faction));
+    const basePersons = Object.keys(world.persons).filter((id) => !STUB_FACTIONS.includes(world.persons[id].faction) && !kyushuSet.has(world.persons[id].faction));
+    expect(basePersons).toHaveLength(102);
+    expect(chugokuPersons.sort()).toEqual([...CHUGOKU_PERSONS].sort());
+    expect(kyushuPersons.sort()).toEqual([...KYUSHU_PERSONS].sort());
+    expect(Object.keys(world.persons)).toHaveLength(102 + CHUGOKU_PERSONS.length + KYUSHU_PERSONS.length);
     expect(world.relations.filter((r: any) => r.between.some((f: string) => STUB_FACTIONS.includes(f)))).toEqual([]);
   });
 

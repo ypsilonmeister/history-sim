@@ -139,6 +139,80 @@
         "https://kotobank.jp/word/%E5%B0%BC%E5%AD%90%E6%99%B4%E4%B9%85-27147"
       ],
       "note": "晴久から義久への継承は永禄3年12月24日（1560）の晴久没後であり対象外。前代の経久から晴久への交代は天文6年（1537）隠退説（にいみデジタル博物館）と天文10年（1541）経久没後継承説（世界大百科事典・マイペディア・ブリタニカ）があり、存命中の前当主に実権が残った譲渡の根拠は不足。"
+    },
+    "shimazu-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kyushu.json#W167-S03",
+        "kyushu.json#W167-S04"
+      ],
+      "note": "島津忠良（日新斎）は貴久の実父・後見だが宗家当主ではなく、宗家家督は勝久から貴久への養子継承。存命の前当主に実権が残った譲渡の先例とする根拠は不足。"
+    },
+    "shimazu-hoshu-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kyushu.json#W167-S06"
+      ],
+      "note": "豊州島津家の期間前における生前譲渡と実権残存を示す一次・公的史料は未確認。"
+    },
+    "hongo-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kyushu.json#W167-S06",
+        "kyushu.json#W167-S07"
+      ],
+      "note": "北郷忠親から時久への1546年相続後、忠親は豊州島津家を継いでおり、北郷家内で前当主に実権が残った譲渡の根拠は不足。"
+    },
+    "kimotsuki-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kyushu.json#W167-S10"
+      ],
+      "note": "肝付家の期間前における生前譲渡と実権残存の根拠資料は未確認。"
+    },
+    "sagara-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kyushu.json#W167-S32"
+      ],
+      "note": "相良義陽の1555年家督相続は父晴広の死去に伴う継承とされ、存命の前当主に実権が残った先例の根拠は不足。"
+    },
+    "otomo-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kyushu.json#W167-S11"
+      ],
+      "note": "大友義鎮の1550年家督相続は二階崩れの変に伴うもので、存命の前当主に実権が残った譲渡の先例は未確認。"
+    },
+    "munakata-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kyushu.json#W167-S18"
+      ],
+      "note": "宗像家の期間前における生前譲渡と実権残存の根拠資料は未確認。"
+    },
+    "ryuzoji-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kyushu.json#W167-S20",
+        "kyushu.json#W167-S21"
+      ],
+      "note": "龍造寺隆信の本家継承は内紛・還俗を経ており、期間前に存命の前当主に実権が残った譲渡の先例は未確認。"
+    },
+    "omura-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kyushu.json#W167-S24",
+        "kyushu.json#W167-S26"
+      ],
+      "note": "大村純忠の1550年相続は純前からの養子継承。期間前に存命の前当主に実権が残った譲渡と確認できる資料は不足。"
+    },
+    "matsura-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kyushu.json#W167-S30"
+      ],
+      "note": "松浦家の期間前における生前譲渡と実権残存の根拠資料は未確認。"
     }
   }
 }
