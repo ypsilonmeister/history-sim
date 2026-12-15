@@ -10,7 +10,7 @@ import patternBase from '@data/patterns/s0_patterns.json';
 import { monthIndex, type State } from '../engine/incident/index';
 import { buildRegistry, mergePatternData } from '../engine/naming/index';
 import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases } from '../engine/integration/gates';
-import { effectiveAuthority, invasionDecisionMaker } from '../engine/incident/state';
+import { effectiveAuthority, invasionDecisionMaker, isCollapsed } from '../engine/incident/state';
 import { getWorld } from '../data/worlds';
 import { historyDeviations } from '../engine/integration/digest';
 import { checkReferenceFacts, matchingAbdications, validateReference } from '../engine/integration/referenceFacts';
@@ -159,6 +159,14 @@ describe('全国版の通期実行', () => {
       expect(nobunaga ?? Infinity, `seed ${seed}: 信長の死亡月`).toBeGreaterThan(end);
       expect(ujizane?.month ?? Infinity, `seed ${seed}: 氏真の死亡月`).toBeGreaterThan(imagawaDeadline);
       expect(extinction ?? Infinity, `seed ${seed}: 今川家の断絶月`).toBeGreaterThan(imagawaDeadline);
+    }
+  });
+
+  it('振幅0の全シードで期末に崩壊勢力を含む同盟が0件（Issue #124）', () => {
+    for (const [seed, { state }] of zero.entries()) {
+      const bad = state.relations.filter((rel) => rel.kind === 'alliance'
+        && rel.between.some((fid) => isCollapsed(state, fid)));
+      expect(bad, `seed ${seed}`).toEqual([]);
     }
   });
 

@@ -10,8 +10,8 @@ import { applyGrudge, isHeirCandidate, isSlighted } from './loyalty.ts';
 import { type Context, killPerson, markHeadChange, reconcileAbdication, recordAuthorityTransfer, resolveDeathsAndSuccession, type Rng } from './processes.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
-  activeCampaigns, activeInfiltrations, factionTotalTroops, isActiveInfiltrationAgent, isFactionHead, isFriendly,
-  heldByStubFront,
+  ACTIVE_PHASES, activeCampaigns, activeInfiltrations, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed,
+  isFactionHead, isFriendly, heldByStubFront,
   isNominalHouse, isStub, loyaltyOf, NON_AGENT_ROLES, validateInvariants,
   effectiveAuthority, latestLeadershipChange,
 } from './state.ts';
@@ -265,10 +265,11 @@ function isSettling(state: State, cfg: ConfigValues, fid: string, month: number)
 
 function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, a: string, month: number):
   AllianceProposalIntent | null {
-  if (isSettling(state, cfg, a, month)) return null;
+  if (isSettling(state, cfg, a, month) || isCollapsed(state, a)) return null;
   const candidates: [number, string][] = [];
   for (const b of sortedKeys(state.factions)) {
-    if (b === a || isStub(state, b) || !canAct(state, b) || isFriendly(state, a, b) || relationKind(state, a, b) === 'war'
+    if (b === a || isStub(state, b) || !canAct(state, b) || isCollapsed(state, b)
+      || isFriendly(state, a, b) || relationKind(state, a, b) === 'war'
       || campaignsBetween(state, a, b).length || !strategicMotives(state, a, b).some(Boolean)) continue;
     const score = safeInt(allianceScore(state, cfg, a, b)
       + rngDelta(rng, amplitude, 'alliance_decision', `${a}:${b}`, 5000));
@@ -584,6 +585,8 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
       reason = 'target_incapacitated';
     } else if (lapsed.has(key)) {
       reason = 'proposer_incapacitated';
+    } else if (pair.some((fid) => isCollapsed(state, fid))) {
+      reason = 'collapsed';
     } else if (pair.some((fid) => isSettling(state, cfg, fid, ctx.month_index))) {
       reason = 'settling';
     } else {
@@ -604,6 +607,44 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
       abortCampaignsBetween(ctx, a, b, record.incident_id);
       reconcileInfiltrations(ctx, record.incident_id);
     }
+  }
+}
+
+function collapseCause(ctx: Context, fid: string): string | null {
+  for (let i = ctx.chronicle.length - 1; i >= 0; i--) {
+    const inc = ctx.chronicle[i];
+    if (inc.month_index !== ctx.month_index) break;
+    const hit = inc.state_diffs.some((d) => {
+      if (/^regions\.[^.]+\.controller$/.test(d.path) && d.before === fid && d.after !== fid) return true;
+      const m = /^campaigns\.([^.]+)\.phase$/.exec(d.path);
+      return m !== null && ctx.state.campaigns[m[1]]?.attacker === fid
+        && ACTIVE_PHASES.includes(String(d.before)) && !ACTIVE_PHASES.includes(String(d.after));
+    });
+    if (hit) return inc.incident_id;
+  }
+  return null;
+}
+
+/**
+ * 領地も進行中の作戦も失った勢力の同盟を解消する（§11-43）。
+ * read: factions, regions, campaigns, relations, chronicle（当月）
+ * write: relations
+ */
+export function dissolveCollapsedAlliances(ctx: Context): void {
+  const { state } = ctx;
+  const pairs = req(state, 'relations')
+    .filter((rel) => req(rel, 'kind') === 'alliance')
+    .map((rel) => [...req(rel, 'between')].sort(compareStr) as [string, string])
+    .sort(compareTuple);
+  for (const [a, b] of pairs) {
+    const collapsed = isCollapsed(state, a) ? a : isCollapsed(state, b) ? b : null;
+    if (collapsed === null) continue;
+    const record = ctx.emit('relation_changed', {
+      roles: { faction: collapsed, factions: [a, b] },
+      causalLinks: [collapseCause(ctx, collapsed)],
+      outcome: { relation: null, reason: 'collapsed' },
+    });
+    setPairRelation(ctx, record.state_diffs, a, b, null);
   }
 }
 

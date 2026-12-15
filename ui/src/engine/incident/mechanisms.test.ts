@@ -9,7 +9,7 @@ import {
 import * as processes from './processes';
 import * as repertoire from './repertoire';
 import { advanceLoyalty } from './loyalty';
-import { freeCommanders, invasionDecisionMaker, latestLeadershipChange } from './state';
+import { freeCommanders, invasionDecisionMaker, isCollapsed, latestLeadershipChange } from './state';
 
 import { faction, person, region, START, twoSides } from '../../test-fixtures/twoSides.ts';
 import { recoveryWorld, resetRecoveryFront, FORAGE_REGRESSION } from '../../test-fixtures/warSociety.ts';
@@ -2239,5 +2239,283 @@ describe('家臣団による生前継承（Issue #103）', () => {
     expect(() => IncidentEngine.fromSnapshot(lostSupport)).toThrow(/retainer_pressure_progress/);
     world.persons.r_a.retainer_pressure_profile!.faction = 'b';
     expect(() => new IncidentEngine(world)).toThrow(/retainer_pressure_profile/);
+  });
+});
+
+// ---------------------------------------------------------------- 崩壊勢力の同盟解消（Issue #124、§11-43）
+
+describe('崩壊勢力の同盟解消', () => {
+  /** a（攻め手）が b の最後の領地 rb を占領中。b は c と同盟、a と交戦、d と敵対、v を従属させている。 */
+  function collapseWorld(extraRegions: Record<string, ReturnType<typeof region>> = {}): State {
+    const quiet = (fid: string, stats: Record<string, number> = {}) => ({
+      ...person(fid), stats: { ...person(fid).stats, ambition: 0, leadership: 50, intellect: 50, politics: 60, ...stats },
+    });
+    return {
+      period: { start: [1, 1], end: [2, 12] },
+      factions: {
+        a: faction('head_a'),
+        b: faction('head_b'),
+        c: faction('head_c'),
+        d: faction('head_d'),
+        v: { ...faction('head_v'), overlord: 'b', home_region: 'rb' },
+      },
+      persons: {
+        head_a: quiet('a'),
+        cmd_a: { ...quiet('a'), role: 'retainer', active_campaign_id: 'cmp_take' },
+        head_b: quiet('b'),
+        head_c: quiet('c'),
+        head_d: quiet('d'),
+        head_v: quiet('v'),
+      },
+      regions: {
+        ra: region('a', ['rb'], { garrison: 800, mobilizable_troops: 0 }),
+        rb: region('b', ['ra'], {
+          garrison: 0, mobilizable_troops: 0, occupier: 'a', occupying_campaign_id: 'cmp_take', occupation_months: 1,
+        }),
+        rc: region('c', [], { garrison: 500, mobilizable_troops: 0 }),
+        rd: region('d', [], { garrison: 500, mobilizable_troops: 0 }),
+        ...extraRegions,
+      },
+      relations: [
+        { between: ['a', 'b'], kind: 'war' },
+        { between: ['b', 'c'], kind: 'alliance' },
+        { between: ['b', 'd'], kind: 'hostile' },
+        { between: ['b', 'v'], kind: 'subordinate' },
+      ],
+      campaigns: {
+        cmp_take: {
+          attacker: 'a', commander: 'cmd_a', origin: 'ra', target: 'rb', troops_active: 500, supply_carried: 200,
+          supply_line_ok: true, phase: 'occupying', contested: false, objective_outcome: 'occupied', launch_month: START - 1,
+        },
+      },
+    };
+  }
+
+  it('最後の地域を失った月末に同盟だけが消え、交戦・敵対・従属は残り、原因へリンクする', () => {
+    const engine = new IncidentEngine(collapseWorld());
+    engine.stepMonth(START);
+    expect(isCollapsed(engine.state, 'b')).toBe(true);
+    expect(engine.state.factions.b.exists).toBe(true);
+    expect(engine.state.relations).toStrictEqual([
+      { between: ['a', 'b'], kind: 'war' },
+      { between: ['b', 'd'], kind: 'hostile' },
+      { between: ['b', 'v'], kind: 'subordinate' },
+    ]);
+    const [dissolved] = ofKind(engine, 'relation_changed');
+    const [lost] = ofKind(engine, 'control_changed');
+    expect(dissolved).toMatchObject({
+      month_index: START,
+      roles: { faction: 'b', factions: ['b', 'c'] },
+      causal_links: [lost.incident_id],
+      outcome: { relation: null, reason: 'collapsed' },
+    });
+    expect(incidentTitle(dissolved, engine.state)).toBe('bとcの関係の変化（解消）');
+  });
+
+  it('領地が残る場合と、進行中の作戦がある場合は解消しない', () => {
+    const keptLand = new IncidentEngine(collapseWorld({ rb2: region('b', [], { garrison: 500, mobilizable_troops: 0 }) }));
+    keptLand.stepMonth(START);
+    expect(isCollapsed(keptLand.state, 'b')).toBe(false);
+    expect(repertoire.relationKind(keptLand.state, 'b', 'c')).toBe('alliance');
+    expect(ofKind(keptLand, 'relation_changed')).toStrictEqual([]);
+
+    const withCampaign = collapseWorld({ rx: region('d', ['rb'], { garrison: 0, mobilizable_troops: 0 }) });
+    withCampaign.regions.rb.neighbors.push('rx');
+    withCampaign.regions.rb.occupation_months = 2;
+    withCampaign.regions.rx.occupier = 'b';
+    withCampaign.regions.rx.occupying_campaign_id = 'cmp_b';
+    withCampaign.regions.rx.occupation_months = 1;
+    withCampaign.persons.cmd_b = { ...person('b'), role: 'retainer', active_campaign_id: 'cmp_b' };
+    withCampaign.campaigns.cmp_b = {
+      attacker: 'b', commander: 'cmd_b', origin: 'rb', target: 'rx', troops_active: 300, supply_carried: 200,
+      supply_line_ok: true, phase: 'occupying', contested: false, objective_outcome: 'occupied', launch_month: START - 1,
+    };
+    const eng = new IncidentEngine(withCampaign, { config: new IncidentConfig({ CONSOLIDATION_MONTHS: 3 }) });
+    eng.stepMonth(START);
+    expect(eng.state.regions.rb.controller).toBe('a');
+    expect(isCollapsed(eng.state, 'b')).toBe(false);
+    expect(repertoire.relationKind(eng.state, 'b', 'c')).toBe('alliance');
+    expect(ofKind(eng, 'relation_changed')).toStrictEqual([]);
+  });
+
+  it('合戦以外（浸透）で最後の地域を失っても解消し、原因へリンクする', () => {
+    const state = collapseWorld();
+    state.campaigns = {};
+    state.persons.cmd_a.active_campaign_id = null;
+    state.persons.cmd_a.stats.intellect = 90;
+    state.regions.rb = region('b', ['ra'], { garrison: 100, mobilizable_troops: 0 });
+    state.infiltrations = {
+      inf1: {
+        actor: 'a', target_region: 'rb', target_faction: 'b', agent: 'cmd_a',
+        progress: 90, phase: 'active', start_month: START - 2, months_active: 2, last_incident_id: null,
+      },
+    };
+    const engine = new IncidentEngine(state);
+    engine.stepMonth(START);
+    expect(engine.state.regions.rb.controller).toBe('a');
+    expect(repertoire.relationKind(engine.state, 'b', 'c')).toBeNull();
+    const [dissolved] = ofKind(engine, 'relation_changed');
+    const [lost] = ofKind(engine, 'control_changed');
+    expect(dissolved).toMatchObject({
+      roles: { faction: 'b', factions: ['b', 'c'] },
+      causal_links: [lost.incident_id],
+      outcome: { relation: null, reason: 'collapsed' },
+    });
+  });
+
+  it('崩壊勢力は打診せず候補にもならず、同月の崩壊は collapsed で不成立', () => {
+    const state: State = {
+      period: { start: [1, 1], end: [2, 12] },
+      factions: { e: faction('head_e'), b: faction('head_b'), c: faction('head_c') },
+      persons: Object.fromEntries(['e', 'b', 'c'].map((f) => [`head_${f}`,
+        { ...person(f), stats: { ...person(f).stats, politics: 90, ambition: 40 } }])),
+      regions: { re: region('e', [], { garrison: 900 }), rc: region('c', []) },
+      relations: [{ between: ['e', 'b'], kind: 'war' }, { between: ['e', 'c'], kind: 'war' }],
+      campaigns: {},
+    };
+    expect(isCollapsed(state, 'b')).toBe(true);
+    const intents = repertoire.evaluateIntents(state, new IncidentConfig(), null as never, 0, START);
+    expect(intents.filter((i) => i.kind === 'alliance')).toStrictEqual([]);
+
+    const engine = new IncidentEngine(state, { amplitude: 10 });
+    engine.ctx.month_index = START;
+    repertoire.resolveAlliances(engine.ctx, [{
+      kind: 'alliance', proposer_id: 'c', deciding_head_id: 'head_c', target_id: 'b', priority_score: 100,
+    }], new Set());
+    expect(engine.chronicle).toMatchObject([
+      { kind: 'alliance_rejected', roles: { factions: ['b', 'c'] }, outcome: { reason: 'collapsed', accept_score: null } },
+    ]);
+    expect(engine.rngCounters).toStrictEqual({});
+  });
+
+  it('名義の家は崩壊の対象外で、同盟も解消されない', () => {
+    const state: State = {
+      period: { start: [1, 1], end: [2, 12] },
+      factions: {
+        host: faction('head_host'),
+        nom: { ...faction('head_nom'), nominal_house: { host: 'host', lean_to: null, lean: 0 } },
+      },
+      persons: { head_host: person('host'), head_nom: person('nom') },
+      regions: { r1: region('host', []) },
+      relations: [{ between: ['host', 'nom'], kind: 'alliance' }],
+      campaigns: {},
+    };
+    expect(isCollapsed(state, 'nom')).toBe(false);
+    const engine = new IncidentEngine(state);
+    engine.ctx.month_index = START;
+    repertoire.dissolveCollapsedAlliances(engine.ctx);
+    expect(repertoire.relationKind(engine.state, 'host', 'nom')).toBe('alliance');
+    expect(ofKind(engine, 'relation_changed')).toStrictEqual([]);
+  });
+
+  it('手入れで崩壊勢力を含む同盟を指定しても元の交戦が残り collapsed で見送る', () => {
+    const base = (): State => ({
+      period: { start: [1, 1], end: [2, 12] },
+      factions: { a: faction('head_a'), b: faction('head_b') },
+      persons: {
+        head_a: { ...person('a'), stats: { ...person('a').stats, ambition: 0 } },
+        head_b: { ...person('b'), stats: { ...person('b').stats, ambition: 0 } },
+      },
+      regions: { ra: region('a', []) },
+      relations: [{ between: ['a', 'b'], kind: 'war' }],
+      campaigns: {},
+    });
+    for (const between of [['a', 'b'], ['b', 'a']] as [string, string][]) {
+      const engine = new IncidentEngine(base(), {
+        interventions: [{ month_index: START, kind: 'set_relation', between, relation: 'alliance' }],
+      });
+      engine.stepMonth(START);
+      expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('war');
+      expect(ofKind(engine, 'intent_rejected')).toContainEqual(expect.objectContaining({
+        roles: { faction: 'b', factions: ['a', 'b'] },
+        outcome: { kind: 'intervention', reason: 'collapsed', intervention: 'set_relation' },
+      }));
+    }
+    const bothLanded = base();
+    bothLanded.regions.rb = region('b', []);
+    const ok = new IncidentEngine(bothLanded, {
+      interventions: [{ month_index: START, kind: 'set_relation', between: ['a', 'b'], relation: 'alliance' }],
+    });
+    ok.stepMonth(START);
+    expect(repertoire.relationKind(ok.state, 'a', 'b')).toBe('alliance');
+  });
+
+  it('無領の翌月に最後の作戦が撤退して解消する場合も撤退へリンクし、履歴なし再開でも一致する', () => {
+    const state: State = {
+      period: { start: [1, 1], end: [2, 12] },
+      factions: { a: faction('head_a'), b: faction('head_b'), c: faction('head_c') },
+      persons: {
+        head_a: { ...person('a'), stats: { ...person('a').stats, ambition: 0 } },
+        head_b: { ...person('b'), stats: { ...person('b').stats, ambition: 0 } },
+        cmd_b: { ...person('b'), role: 'retainer', active_campaign_id: 'cmp_b' },
+        head_c: { ...person('c'), stats: { ...person('c').stats, ambition: 0 } },
+      },
+      regions: {
+        ra: region('a', ['rc'], { garrison: 1000, mobilizable_troops: 0 }),
+        rc: region('c', ['ra'], { garrison: 500, mobilizable_troops: 0 }),
+      },
+      relations: [{ between: ['b', 'c'], kind: 'alliance' }],
+      campaigns: {
+        cmp_b: {
+          attacker: 'b', commander: 'cmd_b', origin: 'ra', target: 'ra', troops_active: 300, supply_carried: 100,
+          supply_line_ok: true, phase: 'retreating', contested: false, objective_outcome: 'repulsed', launch_month: START - 2,
+        },
+      },
+    };
+    const full = new IncidentEngine(state);
+    full.stepMonth(START);
+    const [retreat] = ofKind(full, 'retreat');
+    const [dissolved] = ofKind(full, 'relation_changed');
+    expect(dissolved).toMatchObject({
+      roles: { faction: 'b', factions: ['b', 'c'] },
+      causal_links: [retreat.incident_id],
+      outcome: { relation: null, reason: 'collapsed' },
+    });
+
+    // 無領だが作戦が残る状態で履歴なしスナップショットを取り、翌月の撤退で解消するケース
+    const twoMonths = collapseWorld({ rx: region('d', ['rb'], { garrison: 0, mobilizable_troops: 0 }) });
+    twoMonths.factions.b.treasury_supply = 0;
+    twoMonths.regions.rb.neighbors.push('rx');
+    twoMonths.regions.rb.occupation_months = 4;
+    twoMonths.regions.rb.kokudaka = 0;
+    twoMonths.regions.rb.supply_stock = 0;
+    twoMonths.regions.rx.occupier = 'b';
+    twoMonths.regions.rx.occupying_campaign_id = 'cmp_b';
+    twoMonths.regions.rx.occupation_months = 1;
+    twoMonths.persons.cmd_b = { ...person('b'), role: 'retainer', active_campaign_id: 'cmp_b' };
+    twoMonths.campaigns.cmp_b = {
+      attacker: 'b', commander: 'cmd_b', origin: 'rb', target: 'rx', troops_active: 300, supply_carried: 25,
+      supply_line_ok: false, phase: 'occupying', contested: false, objective_outcome: 'occupied', launch_month: START - 1,
+    };
+    const cfg = new IncidentConfig({ CONSOLIDATION_MONTHS: 5 });
+    const whole = new IncidentEngine(twoMonths, { config: cfg });
+    whole.stepMonth(START);
+    expect(whole.state.regions.rb.controller).toBe('a');
+    expect(isCollapsed(whole.state, 'b')).toBe(false);
+    expect(repertoire.relationKind(whole.state, 'b', 'c')).toBe('alliance');
+    const resumed = IncidentEngine.fromSnapshot(JSON.parse(JSON.stringify(whole.toSnapshot(false))));
+    whole.stepMonth(START + 1);
+    resumed.stepMonth(START + 1);
+    expect(isCollapsed(resumed.state, 'b')).toBe(true);
+    expect(resumed.state).toStrictEqual(whole.state);
+    const monthEvents = (e: IncidentEngine) => e.chronicle.filter((i) => i.month_index === START + 1);
+    expect(monthEvents(resumed)).toStrictEqual(monthEvents(whole));
+    const [laterDissolved] = monthEvents(resumed).filter((i) => i.kind === 'relation_changed');
+    const [laterRetreat] = monthEvents(resumed).filter((i) => i.kind === 'retreat');
+    expect(laterDissolved.causal_links).toStrictEqual([laterRetreat.incident_id]);
+  });
+
+  it('解消の月をまたぐ履歴なしスナップショット再開と勢力ID入れ替えで結果が一致する', () => {
+    const first = new IncidentEngine(collapseWorld());
+    const snap = JSON.parse(JSON.stringify(first.toSnapshot(false)));
+    first.stepMonth(START);
+    const resumed = IncidentEngine.fromSnapshot(snap);
+    resumed.stepMonth(START);
+    expect(resumed.toSnapshot()).toStrictEqual(first.toSnapshot());
+
+    const anon = anonymizedWorld(collapseWorld(), []);
+    const hidden = new IncidentEngine(anon.world);
+    hidden.stepMonth(START);
+    expect(restoreIds(hidden.chronicle, anon.maps)).toStrictEqual(first.chronicle);
   });
 });
