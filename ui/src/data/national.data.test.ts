@@ -23,10 +23,12 @@ import hojo from '@data/national/sources/hojo.json';
 import saito from '@data/national/sources/saito.json';
 import shikoku from '@data/national/sources/shikoku.json';
 import takeda from '@data/national/sources/takeda.json';
+import tanba from '@data/national/sources/tanba.json';
 import terrain from '@data/national/sources/terrain.json';
 import { CHUBU_GEO, NATIONAL_GEO } from './geography.national';
 import uesugi from '@data/national/sources/uesugi.json';
 import { STUB_NEIGHBORS, STUB_REGIONS } from './stubs127.fixture';
+import { compareTraceRuns, type GateRunRow } from '../../scripts/compare-trace-runs';
 import targetData from '@data/national/trace_targets.json';
 import worldData from '@data/national/world_1560.json';
 import patternBase from '@data/patterns/s0_patterns.json';
@@ -40,9 +42,9 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, mori, kyushu, shikoku, hokuriku] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, mori, kyushu, shikoku, hokuriku] as any[];
+const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const SHIKOKU_LOCAL_REGIONS = [
@@ -635,6 +637,226 @@ describe('畿内の初期投入（Issue #88）', () => {
   });
 });
 
+interface TanbaPlacementInput {
+  verdicts: Record<string, string>;
+  arakiMiyoshiAffiliationAllowed: boolean;
+  uragamiStr02ExceptionExplicit: boolean;
+  tenjinyamaCoordVerified: boolean;
+}
+
+const isAdoptedVerdict = (v: string | undefined) => v === 'adopted' || v === 'adopted_with_note';
+
+/** 設計 §2-1〜2-4 の配置規則を純粋関数で表す（V1 の2分岐検証と実データの照合に共用）。 */
+function decideTanbaPlacement(input: TanbaPlacementInput) {
+  const { verdicts } = input;
+  const persons: string[] = [];
+  const factions: string[] = [];
+  const regions: string[] = [];
+  if (isAdoptedVerdict(verdicts['naito-sokatsu']) && isAdoptedVerdict(verdicts['W164-R06'])) {
+    persons.push('naito-sokatsu');
+  }
+  if (
+    isAdoptedVerdict(verdicts['araki-murashige'])
+    && isAdoptedVerdict(verdicts['W164-R25'])
+    && isAdoptedVerdict(verdicts['STR-01'])
+    && input.arakiMiyoshiAffiliationAllowed
+  ) {
+    persons.push('araki-murashige');
+  }
+  const uragamiAllowed = input.uragamiStr02ExceptionExplicit
+    && isAdoptedVerdict(verdicts['uragami-munekage'])
+    && isAdoptedVerdict(verdicts['tenjinyama'])
+    && input.tenjinyamaCoordVerified;
+  if (uragamiAllowed) {
+    factions.push('uragami');
+    regions.push('bizen_tenjinyama');
+    persons.push('uragami-munekage');
+    if (isAdoptedVerdict(verdicts['ukita-naoie']) && isAdoptedVerdict(verdicts['W164-R19'])) {
+      persons.push('ukita-naoie');
+    }
+  }
+  return { persons: persons.sort(), factions: factions.sort(), regions: regions.sort() };
+}
+
+describe('丹波・播磨・備前の統合（Issue #89、V1・V2・V4）', () => {
+  const ledger = tanba as any;
+  const allEntries = [...ledger.records, ...ledger.castles, ...ledger.observations];
+  const finalCheckEntries = allEntries.filter((e: any) => typeof e.final_check_id === 'string');
+  const verdictById = Object.fromEntries(finalCheckEntries.map((e: any) => [e.id, e.verdict]));
+
+  it('V0・V1: 最終チェック139件（55/51/1/32）を重複なく記録し、荒木・浦上の2分岐と実配置が一致する', () => {
+    expect(finalCheckEntries).toHaveLength(139);
+    expect(new Set(finalCheckEntries.map((e: any) => e.final_check_id)).size).toBe(139);
+    const counts = finalCheckEntries.reduce<Record<string, number>>(
+      (acc, e: any) => ({ ...acc, [e.verdict]: (acc[e.verdict] ?? 0) + 1 }), {},
+    );
+    expect(counts).toEqual({ adopted: 55, adopted_with_note: 51, downgraded: 1, held: 32 });
+    expect(ledger.meta.counts.by_verdict).toEqual(counts);
+
+    // 荒木の2分岐（所属可 / 所属未確定）と浦上の2分岐（STR-02 例外明示 / 一括保留）を固定入力で両方検査
+    const baseVerdicts = {
+      'naito-sokatsu': 'adopted', 'W164-R06': 'adopted',
+      'araki-murashige': 'adopted_with_note', 'W164-R25': 'adopted', 'STR-01': 'adopted',
+      'uragami-munekage': 'adopted', 'ukita-naoie': 'adopted', 'W164-R19': 'adopted',
+      tenjinyama: 'adopted_with_note', 'STR-02': 'adopted',
+    };
+    expect(decideTanbaPlacement({
+      verdicts: baseVerdicts, arakiMiyoshiAffiliationAllowed: false, uragamiStr02ExceptionExplicit: false, tenjinyamaCoordVerified: true,
+    })).toEqual({ persons: ['naito-sokatsu'], factions: [], regions: [] });
+    expect(decideTanbaPlacement({
+      verdicts: baseVerdicts, arakiMiyoshiAffiliationAllowed: true, uragamiStr02ExceptionExplicit: false, tenjinyamaCoordVerified: true,
+    })).toEqual({ persons: ['araki-murashige', 'naito-sokatsu'], factions: [], regions: [] });
+    expect(decideTanbaPlacement({
+      verdicts: baseVerdicts, arakiMiyoshiAffiliationAllowed: false, uragamiStr02ExceptionExplicit: true, tenjinyamaCoordVerified: true,
+    })).toEqual({
+      persons: ['naito-sokatsu', 'ukita-naoie', 'uragami-munekage'],
+      factions: ['uragami'],
+      regions: ['bizen_tenjinyama'],
+    });
+    expect(decideTanbaPlacement({
+      verdicts: baseVerdicts, arakiMiyoshiAffiliationAllowed: false, uragamiStr02ExceptionExplicit: true, tenjinyamaCoordVerified: false,
+    })).toEqual({ persons: ['naito-sokatsu'], factions: [], regions: [] });
+
+    // 実データ（STR-01 は直接奉公先未確定、STR-02 は17件一括保留）に対する配置の帰結
+    const decided = decideTanbaPlacement({
+      verdicts: verdictById,
+      arakiMiyoshiAffiliationAllowed: false,
+      uragamiStr02ExceptionExplicit: false,
+      tenjinyamaCoordVerified: false,
+    });
+    expect(decided).toEqual({ persons: ['naito-sokatsu'], factions: [], regions: [] });
+
+    // world への追加は placement.in_world と一致し、依存判定はすべて採用系
+    const tanbaPersons = ledger.records.filter((r: any) => r.kind === 'person');
+    const placedIds = tanbaPersons.filter((r: any) => r.placement.in_world).map((r: any) => r.id).sort();
+    expect(placedIds).toEqual(decided.persons);
+    for (const p of tanbaPersons) {
+      if (p.placement.in_world) {
+        expect(world.persons, p.id).toHaveProperty(p.id);
+        for (const dep of p.placement.depends_on) expect(isAdoptedVerdict(verdictById[dep]), `${p.id}->${dep}`).toBe(true);
+      } else {
+        expect(world.persons, p.id).not.toHaveProperty(p.id);
+      }
+    }
+    expect(world.persons['naito-sokatsu']).toEqual({
+      alive: true, faction: 'miyoshi', name: '内藤宗勝', role: 'lord',
+      stats: { leadership: 77, valor: 70, intellect: 74, politics: 76, loyalty: 78, ambition: 65 },
+      active_campaign_id: null,
+    });
+    expect(world.factions).not.toHaveProperty('uragami');
+    expect(world.regions).not.toHaveProperty('bizen_tenjinyama');
+    for (const rid of ['tamba', 'harima', 'bizen']) expect(world.regions[rid].controller, rid).toBeNull();
+
+    // 保留・格下げ・裁定リスト4件は world に0件
+    for (const e of finalCheckEntries) {
+      if (e.verdict === 'held' || e.verdict === 'downgraded') {
+        expect(world.persons, e.id).not.toHaveProperty(e.id);
+        expect(world.factions, e.id).not.toHaveProperty(e.id);
+      }
+    }
+    for (const id of ['hatano-harumichi', 'ikeda-katsumasa', 'bessho-yasuharu', 'akamatsu-masahide']) {
+      expect(world.persons, id).not.toHaveProperty(id);
+    }
+
+    // W164-R05 と kinai.json の相互参照（最終チェック §5.4）
+    const r05 = ledger.records.find((r: any) => r.id === 'W164-R05');
+    expect(r05.cross_batch_ref).toMatchObject({ file: 'data/national/sources/kinai.json', target_id: 'matsunaga-hisahide' });
+    const hisahide = (kinai.records as any[]).find((r) => r.id === 'matsunaga-hisahide');
+    expect(hisahide.cross_batch_ref).toMatchObject({ file: 'data/national/sources/tanba.json', target_id: 'W164-R05' });
+  });
+
+  it('V2: 追加出典4件・S10・種別整合・注記・観察候補24件を検証する', () => {
+    const srcById = Object.fromEntries(ledger.sources.map((s: any) => [s.id, s]));
+    // 追加出典4件が最終チェック §5.3 と1対1対応し、すべて特定済み
+    expect(ledger.meta.extra_sources_added).toEqual([
+      { id: 'W174-APEDIA', final_check_ref: 'apedia', final_check_title: 'apedia（尼崎市立地域研究史料館）' },
+      { id: 'W174-ITAMI', final_check_ref: 'S16（伊丹市「有岡城跡」）', final_check_title: '伊丹市「有岡城跡」' },
+      { id: 'W174-OKAYAMA-CASTLE', final_check_ref: 'S11_okayama_castle', final_check_title: '岡山城公式' },
+      { id: 'W174-NIIMI', final_check_ref: 'S12_niimi', final_check_title: '新見デジタル博物館' },
+    ]);
+    for (const extra of ledger.meta.extra_sources_added) {
+      const src = srcById[extra.id];
+      expect(src, extra.id).toBeDefined();
+      expect(src.url.length, extra.id).toBeGreaterThan(0);
+      expect(src.access, extra.id).toBe('viewed');
+      expect(src.evidence_type, extra.id).toBe('official_secondary');
+    }
+    // S10 は viewed かつ official_secondary
+    expect(srcById['W164-S10']).toMatchObject({ access: 'viewed', evidence_type: 'official_secondary' });
+
+    // 注記が別の出典に書き込まれていないこと
+    expect(srcById['W164-S01'].note).toContain('朱印状の原文全照合は未実施');
+    expect(srcById['W174-NIIMI'].note).toContain('浦上政宗の項目');
+    expect(srcById['W174-NIIMI'].note).not.toContain('未確認');
+
+    // records / castles / observations の全件で出典解決・種別整合・注記・確度を検査
+    for (const e of allEntries) {
+      for (const sid of e.source_ids) expect(srcById[sid], `${e.id}->${sid}`).toBeDefined();
+      if (e.evidence_type === 'official_secondary' || e.evidence_type === 'compiled') {
+        expect(
+          e.source_ids.some((sid: string) => srcById[sid].access === 'viewed' && srcById[sid].evidence_type === e.evidence_type),
+          `${e.id} (${e.evidence_type})`,
+        ).toBe(true);
+      }
+      if (e.verdict === 'adopted_with_note') expect(e.note?.length, e.id).toBeGreaterThan(0);
+      if (e.verdict === 'downgraded' || e.verdict === 'held') expect(e.confidence, e.id).toBeNull();
+    }
+
+    // 出来事24件はすべて observations に scored_in_fitting: false で置き、trace_targets に足さない
+    expect(ledger.observations).toHaveLength(24);
+    for (const obs of ledger.observations) {
+      expect(obs).toMatchObject({ scored_in_fitting: false, engine_input: false });
+      expect(obs.evaluation_prerequisites.length, obs.id).toBeGreaterThan(0);
+    }
+    const targetIds = new Set(targetData.targets.map((t) => t.event_id));
+    for (const obs of ledger.observations) expect(targetIds.has(obs.id), obs.id).toBe(false);
+  });
+
+  it('V4: 時代の逆流（没年・1565以降の結果・直家の独立・荒木の離反・受洗）が world に無い', () => {
+    expect(world.persons['naito-sokatsu']).not.toHaveProperty('birth_month');
+    expect(Object.keys(world.persons['naito-sokatsu']).filter((k) => /died|death|life_history/.test(k))).toEqual([]);
+    for (const id of ['ukita', 'araki', 'hatano', 'akai', 'akamatsu', 'bessho', 'kodera', 'matsuda', 'uragami']) {
+      expect(world.factions, id).not.toHaveProperty(id);
+    }
+    for (const id of ['araki-murashige', 'ukita-naoie', 'uragami-munekage', 'takayama-ukon', 'takayama-tomoteru', 'naito-joan']) {
+      expect(world.persons, id).not.toHaveProperty(id);
+    }
+    expect(JSON.stringify(world.persons['naito-sokatsu'])).not.toMatch(/1565|baptis|christian|rebel|defect/i);
+  });
+
+  it('V6 照合器: 1組の exact 反転を別 seed の成立で相殺せず検出し、振幅40の差は記録する', () => {
+    const makeRows = (): GateRunRow[] => [0, 10, 20, 40].flatMap((amplitude) => [0, 1].map((seed) => ({
+      amplitude,
+      seed,
+      aborted: false,
+      trace: { 'evt-1560-okehazama': true },
+      trace_assignments: { 'evt-1560-okehazama': { exact: true, partial_or_better: true, passed: true } },
+      controllers: {},
+      facts: { oda_won_owari_battle: true },
+    })));
+    const baseRows = makeRows();
+    expect(compareTraceRuns(baseRows, structuredClone(baseRows), { seeds: [0, 1] })).toMatchObject({
+      errors: [], regressions: [], trace_diffs: [], fact_diffs: [],
+    });
+    // 振幅10 seed0 で exact 不成立・seed1 は不変でも回帰として検出（振幅20以下）
+    const mutated = structuredClone(baseRows);
+    mutated.find((r) => r.amplitude === 10 && r.seed === 0)!.trace_assignments['evt-1560-okehazama'] = {
+      exact: false, partial_or_better: false, passed: false,
+    };
+    const res = compareTraceRuns(baseRows, mutated, { seeds: [0, 1] });
+    expect(res.regressions).toHaveLength(1);
+    expect(res.regressions[0]).toMatchObject({ amplitude: 10, seed: 0, target: 'evt-1560-okehazama' });
+    // 振幅40の変化は trace_diffs に記録し、regressions（振幅0/10/20の停止条件）には入れない
+    const amp40Mut = structuredClone(baseRows);
+    amp40Mut.find((r) => r.amplitude === 40 && r.seed === 1)!.trace_assignments['evt-1560-okehazama'] = {
+      exact: false, partial_or_better: true, passed: true,
+    };
+    const res40 = compareTraceRuns(baseRows, amp40Mut, { seeds: [0, 1] });
+    expect(res40.regressions).toEqual([]);
+    expect(res40.trace_diffs).toHaveLength(1);
+  });
+});
+
 describe('中国・毛利および尼子の統合（Issue #90）', () => {
   const CHUGOKU_FACTIONS = ['mori', 'amago'] as const;
   const CHUGOKU_HOUSES = ['mori-house', 'amago-house', 'kikkawa-house', 'kobayakawa-house', 'shishido-house'] as const;
@@ -818,7 +1040,10 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
       expect(matches[0].entry.aliases).toContain(spec.alias);
       for (const ps of spec.partnerSources) {
         expect(matches[0].entry.source_ids, `${spec.id}:${ps}`).toContain(ps);
-        expect(sourceMap.get(ps), ps).toMatchObject({ access: 'cited_only', evidence_type: 'unverified' });
+        // W164-S10 は丹波統合（Issue #89）で本文を確認した
+        expect(sourceMap.get(ps), ps).toMatchObject(ps === 'W164-S10'
+          ? { access: 'viewed', evidence_type: 'official_secondary' }
+          : { access: 'cited_only', evidence_type: 'unverified' });
       }
     }
   });
@@ -1774,10 +1999,10 @@ describe('九州データの統合（Issue #93）', () => {
     const overlap = castleIds.filter((id: string) => otherPlaceIds.has(id));
     expect(overlap).toEqual(['moji']);
 
-    // 3. 参照チェック: 豊後は funai-bungo、丹波は funai、宣教イベントは funai-bungo
+    // 3. 参照チェック: 豊後は funai-bungo、丹波は funai-tamba、宣教イベントは funai-bungo
     expect(KYUSHU_DATA.castles.find((c: any) => c.id === 'funai-bungo')).toMatchObject({ former_id: 'funai', claim_id: 'funai' });
     expect(KYUSHU_DATA.castles.find((c: any) => c.id === 'funai')).toBeUndefined();
-    expect((stubsTanba as any).places.find((p: any) => p.id === 'funai')).toBeDefined();
+    expect((stubsTanba as any).places.find((p: any) => p.id === 'funai-tamba')).toBeDefined();
     const funaiMission = KYUSHU_DATA.records.find((r: any) => r.id === 'evt-1551-funai-mission');
     expect(funaiMission.entities).toContain('funai-bungo');
     expect(funaiMission.entities).not.toContain('funai');
