@@ -50,14 +50,17 @@ export function MapOverlayControls(p: {
           <label><input type="checkbox" checked={p.diffOnly} onChange={(e) => p.onDiffOnly(e.target.checked)} /> 差分だけ表示</label>
         </details>
       </div>
-      <div className="legend">
-        {p.legendFactions.map((f) => <span key={f.id}><Crest faction={f.id} size={14} label={f.name} />{f.name}</span>)}
-        <span className="legend-ghost">{p.ghostName}</span>
-        <small>
-          {p.note ?? '戦略地図として密集域の間隔を調整'}
-          {p.attribution?.map(({ name, url }) => <span key={name}> · <a href={url}>{name}</a></span>)}
-        </small>
-      </div>
+      <details className="legend">
+        <summary>凡例</summary>
+        <div className="legend-body">
+          {p.legendFactions.map((f) => <span key={f.id}><Crest faction={f.id} size={14} label={f.name} />{f.name}</span>)}
+          <span className="legend-ghost">{p.ghostName}</span>
+          <small>
+            {p.note ?? '戦略地図として密集域の間隔を調整'}
+            {p.attribution?.map(({ name, url }) => <span key={name}> · <a href={url}>{name}</a></span>)}
+          </small>
+        </div>
+      </details>
     </>
   );
 }
