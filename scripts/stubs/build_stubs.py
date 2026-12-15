@@ -84,13 +84,14 @@ TANBA_PROVINCE = {
     "ikeda": "摂津", "itami": "摂津", "ibaraki": "摂津", "takatsuki": "摂津", "akutagawa": "摂津",
     "takayama-settsu": "摂津", "settsu-north": "摂津", "sawa-yamato": "大和",
 }
-# Issue #78・#89: 丹波バッチの地点 ID 衝突の改名表（下書き ID -> 正本 ID）。下書きと検証を結合した後に適用する
-TANBA_ID_RENAMES = {
-    "funai": "funai-tamba",   # 豊後・府内（stubs_kyushu.json の funai）との衝突を解消
-    "toishi": "toishi-bizen", # 信濃・戸石城（takeda.json の toishi）との衝突を解消
-}
 SHIKOKU_AREA = {"土佐": "土佐", "伊予": "伊予", "瀬戸内": "伊予", "阿波": "阿波", "讃岐": "讃岐", "域外接続": "淡路"}
 SHIKOKU_PROVINCE_POINTS = {"tosa": "土佐", "iyo": "伊予", "awa": "阿波", "sanuki": "讃岐"}
+# ID 衝突の改名（Issue #78・#89・#93）: 入力の下書きは変えず、出力時の地点 ID だけを改名する
+PLACE_RENAMES = {
+    ("kyushu", "funai"): "funai-bungo",
+    ("tanba", "funai"): "funai-tamba",    # 丹波・船井郡
+    ("tanba", "toishi"): "toishi-bizen",  # 備前・砥石城（信濃の戸石城 toishi と区別）
+}
 
 
 def province_of(batch, pid, item):
@@ -140,10 +141,11 @@ def build():
         for pid, item in geo.items():
             v = ver[pid]
             prov, is_boundary = province_of(batch, pid, item)
-            canonical_id = TANBA_ID_RENAMES.get(pid, pid) if batch == "tanba" else pid
+            out_pid = PLACE_RENAMES.get((batch, pid), pid)
+            former_key = "draft_id" if batch == "tanba" else None
             rec = {
-                "id": canonical_id,
-                **({"draft_id": pid} if canonical_id != pid else {}),
+                "id": out_pid,
+                **({former_key: pid} if former_key and out_pid != pid else {}),
                 "name": item["name"], "province": prov, "kind": item.get("kind"),
                 "candidates": {k: item[k] for k in ("controller_candidate", "claimant_candidates", "effective_controller",
                                                     "claimed_by", "local_control_candidate", "controller", "authority_or_contest")
@@ -151,6 +153,8 @@ def build():
                 "verdict": v["verdict"], "evidence_type": v.get("evidence_type"), "confidence": v.get("confidence"),
                 "note": v.get("note") or item.get("note"),
             }
+            if out_pid != pid and not former_key:
+                rec["former_id"] = pid
             if is_boundary:
                 rec["province"] = item["province"]
                 rec["placed_in"] = None
@@ -165,7 +169,7 @@ def build():
                 c[1] += 1
                 if v["verdict"] in ADOPTED:
                     c[0] += 1
-                ri["points"].append((batch, canonical_id, v["verdict"], item))
+                ri["points"].append((batch, out_pid, v["verdict"], item))
             elif prov in EXISTING_PROVINCE:
                 rec["placed_in"] = None
                 rec["existing_region"] = EXISTING_PROVINCE[prov]

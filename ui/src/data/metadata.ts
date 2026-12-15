@@ -20,11 +20,31 @@ export const FACTIONS: Record<string, FactionMeta> = {
   asakura: { name: '朝倉', short: '朝', main: '#743954', accent: '#ffe8f1' },
   rokkaku: { name: '六角', short: '六', main: '#90691e', accent: '#fff3c5' },
   'wakasa-takeda': { name: '若狭武田', short: '若', main: '#4a5b62', accent: '#e8f2f4' },
+  // 九州の仮勢力（Issue #93）
+  shimazu: { name: '島津', short: '島', main: '#2b2d42', accent: '#f2e8cf' },
+  'shimazu-hoshu': { name: '豊州島津', short: '豊', main: '#4f5d75', accent: '#edf2f4' },
+  hongo: { name: '北郷', short: '郷', main: '#3a606e', accent: '#e8f1f2' },
+  kimotsuki: { name: '肝付', short: '肝', main: '#7f3328', accent: '#f8e6dc' },
+  sagara: { name: '相良', short: '相', main: '#2c6e49', accent: '#edf6ee' },
+  otomo: { name: '大友', short: '友', main: '#8c5a18', accent: '#fdf3dc' },
+  munakata: { name: '宗像', short: '宗', main: '#5b4b7a', accent: '#f2ecf8' },
+  ryuzoji: { name: '龍造寺', short: '龍', main: '#3f6a34', accent: '#edf4e6' },
+  omura: { name: '大村', short: '村', main: '#1e5c82', accent: '#e6f2fa' },
+  matsura: { name: '松浦', short: '浦', main: '#247380', accent: '#e5f5f7' },
   'hatakeyama-noto': { name: '能登畠山', short: '能', main: '#3f5f4e', accent: '#e6f0ea' },
   shiina: { name: '椎名', short: '椎', main: '#7d4d63', accent: '#f5e8ef' },
   // 全国の仮置き（Issue #127）の仮勢力。仮の色（本統合で紋と色を決める）
   mori: { name: '毛利', short: '毛', main: '#2d7a4a', accent: '#eef3e2' },
   amago: { name: '尼子', short: '尼', main: '#a35f2b', accent: '#f6ead8' },
+  // 四国・長宗我部データ統合（Issue #92）の仮勢力8家
+  chosokabe: { name: '長宗我部', short: '長', main: '#3c6e47', accent: '#edf4e4' },
+  motoyama: { name: '本山', short: '本', main: '#7d5b2b', accent: '#f6edd9' },
+  'aki-tosa': { name: '安芸', short: '安', main: '#2f6c82', accent: '#e5f2f5' },
+  'tosa-ichijo': { name: '土佐一条', short: '条', main: '#7b3e6b', accent: '#f7e9f3' },
+  kono: { name: '河野', short: '河', main: '#2b5876', accent: '#e6eff6' },
+  'saionji-iyo': { name: '西園寺', short: '西', main: '#8a4b58', accent: '#f9ebee' },
+  'utsunomiya-iyo': { name: '伊予宇都宮', short: '宇', main: '#5a6338', accent: '#f0f2e4' },
+  'kagawa-sanuki': { name: '香川', short: '香', main: '#436972', accent: '#e7f1f3' },
 };
 
 export const ROLE_LABELS: Record<string, string> = {

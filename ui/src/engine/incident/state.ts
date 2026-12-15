@@ -30,6 +30,12 @@ export const isStub = (state: { factions: Record<string, { stub?: unknown }> }, 
 export const isNominalHouse = (state: State, fid: string | null | undefined): boolean =>
   fid != null && !!state.factions[fid]?.nominal_house;
 
+/** 崩壊: 存続しているが、領地も進行中の作戦も無い。名義の家は除く。 */
+export const isCollapsed = (state: State, fid: string): boolean =>
+  req(state.factions, fid).exists && !isNominalHouse(state, fid)
+  && !Object.values(state.regions).some((r) => r.controller === fid)
+  && !activeCampaigns(state).some(([, c]) => c.attacker === fid);
+
 /** [campaign_id, campaign] を ID 順で返す（呼び出し時点の一覧。要素は生きた参照）。 */
 export function activeCampaigns(state: State): [string, Campaign][] {
   return sortedKeys(state.campaigns)

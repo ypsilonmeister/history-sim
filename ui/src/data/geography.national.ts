@@ -58,6 +58,20 @@ const PROVINCE_SITES = Object.entries(PROVINCE_NAMES).map(([id, name]) =>
   site(id as keyof typeof coordinates, name, 'area', id, 'right'),
 );
 
+/** 四国の局地拠点（Issue #92）。全国シートにのみ置き、PROVINCE_SITES の後に足して既存拠点の表示位置を変えない。 */
+const SHIKOKU_LOCAL_SITES = [
+  site('tosa_okou', '岡豊城', 'honjo', 'tosa_okou', 'right'),
+  site('tosa_motoyama', '本山', 'honjo', 'tosa_motoyama', 'right'),
+  site('tosa_aki', '安芸城', 'honjo', 'tosa_aki', 'right'),
+  site('tosa_nakamura', '中村', 'honjo', 'tosa_nakamura', 'right'),
+  site('iyo_yuzuki', '湯築城', 'honjo', 'iyo_yuzuki', 'right'),
+  site('iyo_kurose', '黒瀬城', 'honjo', 'iyo_kurose', 'right'),
+  site('iyo_jizogatake', '地蔵嶽城', 'honjo', 'iyo_jizogatake', 'right'),
+  site('sanuki_amagiri', '天霧城', 'honjo', 'sanuki_amagiri', 'right'),
+  site('sanuki_sogo', '十河城', 'shijo', 'sanuki_sogo', 'right'),
+  site('awa_shozui', '勝瑞', 'shijo', 'awa_shozui', 'right'),
+];
+
 const CHUBU_SITES = Object.fromEntries([...CASTLES, ...PLACES].map((s) => [s.id, s]));
 const via = (...ids: string[]) => path(ids.map((id) => CHUBU_SITES[id].marker));
 
@@ -105,13 +119,22 @@ export const CHUBU_GEO: GeoSet = {
     wakasa: area([[35.48, 135.62], [35.55, 135.75], [35.62, 135.94], [35.66, 136.12], [35.51, 136.04], [35.40, 135.81], [35.42, 135.62]]),
   },
   anchors: {
-    miyoshi: [112, 581],
-    oda: [226, 520], saito: [222, 446], matsudaira: [346, 604], imagawa: [552, 640],
-    takeda: [606, 424], uesugi: [530, 56], hojo: [672, 520],
-    kitabatake: at(34.72, 136.28), kuki: at(34.62, 136.93),
-    azai: at(35.51, 136.30), rokkaku: at(35.20, 136.18),
-    asakura: at(36.05, 136.30), 'wakasa-takeda': at(35.54, 135.84),
-    'hatakeyama-noto': at(37.08, 136.98), shiina: at(36.82, 137.43),
+    miyoshi: { at: [112, 581], region: 'settsu_akutagawa' },
+    oda: { at: [226, 520], region: 'owari' },
+    saito: { at: [222, 446], region: 'mino' },
+    matsudaira: { at: [346, 604], region: 'mikawa' },
+    imagawa: { at: [552, 640], region: 'suruga' },
+    takeda: { at: [606, 424], region: 'kai' },
+    uesugi: { at: [530, 56], region: 'echigo' },
+    hojo: { at: [672, 520], region: 'sagami' },
+    kitabatake: { at: at(34.72, 136.28), region: 'ise_south' },
+    kuki: { at: at(34.62, 136.93), region: 'shima_tashiro' },
+    azai: { at: at(35.51, 136.30), region: 'omi_north' },
+    rokkaku: { at: at(35.20, 136.18), region: 'omi_south' },
+    asakura: { at: at(36.05, 136.30), region: 'echizen' },
+    'wakasa-takeda': { at: at(35.54, 135.84), region: 'wakasa' },
+    'hatakeyama-noto': { at: at(37.08, 136.98), region: 'noto_nanao' },
+    shiina: { at: at(36.82, 137.43), region: 'etchu_matsukura' },
   },
   edgeNotes: [],
   offmapBox: null,
@@ -149,14 +172,57 @@ function overviewSite(site: Site): Site {
   throw new Error(`全国シートに ${site.id} の表示位置を取れない`);
 }
 
-const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SITES].map((source) => {
+const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SITES, ...SHIKOKU_LOCAL_SITES].map((source) => {
   const site = overviewSite(source);
   return [site.id, site];
 }));
 
-const overviewAnchors = Object.fromEntries(Object.keys(world.factions).map((id) => {
+// 支配地域を持たない勢力の全国シート代表点は、本拠の座標から取る（Issue #93）。
+// 豊州島津（飫肥）と北郷（都城）は実座標が約43pxと近いため、当主の札が重ならないよう表示位置だけをずらす。
+const LANDLESS_HQ_SITES: Record<string, keyof typeof coordinates> = {
+  shimazu: 'kagoshima-uchijo',
+  'shimazu-hoshu': 'obi',
+  hongo: 'miyakonojo',
+  kimotsuki: 'kouyama',
+  sagara: 'hitoyoshi',
+  otomo: 'funai-bungo',
+  munakata: 'gakuzan',
+  ryuzoji: 'saga',
+  omura: 'omura',
+  matsura: 'hirado',
+};
+const LANDLESS_ANCHOR_OFFSETS: Partial<Record<string, Point>> = {
+  'shimazu-hoshu': [26, 8],
+  hongo: [-8, -22],
+};
+// 本拠地点が属する国（stubs_kyushu.json の placed_in）。#124 の固定アンカーは対応地域の支配で有効になるため、
+// 本拠を持つ無領勢力のアンカーには本拠の国を対応付ける。
+const LANDLESS_HQ_REGIONS: Partial<Record<string, string>> = {
+  shimazu: 'satsuma',
+  'shimazu-hoshu': 'hyuga',
+  hongo: 'hyuga',
+  kimotsuki: 'oosumi',
+  sagara: 'higo',
+  otomo: 'bungo',
+  munakata: 'chikuzen',
+  ryuzoji: 'hizen',
+  omura: 'hizen',
+  matsura: 'hizen',
+};
+
+const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([id, faction]) => {
   const held = Object.entries(world.regions).find(([, region]) => region.controller === id);
-  return [id, held ? overviewSites[held[0]].marker! : fromChubu(CHUBU_GEO.anchors[id])];
+  const region = held ? held[0] : (faction as { home_region?: string }).home_region!;
+  if (held) return [id, { at: overviewSites[held[0]].marker!, region }];
+  const chubu = CHUBU_GEO.anchors[id];
+  if (chubu) return [id, { at: fromChubu(chubu.at), region }];
+  const hq = LANDLESS_HQ_SITES[id];
+  if (hq) {
+    const [x, y] = overviewProject(...(coordinates[hq] as [number, number]));
+    const [dx, dy] = LANDLESS_ANCHOR_OFFSETS[id] ?? [0, 0];
+    return [id, { at: [x + dx, y + dy] as Point, region: LANDLESS_HQ_REGIONS[id] ?? region }];
+  }
+  return [id, { at: fromChubu(CHUBU_GEO.anchors[id].at), region }];
 }));
 
 // 中部の既存面は全国シートへ再投影する。
@@ -169,11 +235,17 @@ const overviewDetailShapes = Object.fromEntries(
   ]),
 );
 
-// #130 と同じ大きさの暫定面を、全国シートの実座標を中心に置く。
-const provisionalShapes = Object.fromEntries(PROVINCE_SITES.map(({ id }) => {
-  const [x, y] = overviewSites[id].marker!;
-  return [id, `M${x - 20} ${y - 14}L${x + 20} ${y - 14}L${x + 20} ${y + 14}L${x - 20} ${y + 14}Z`];
-}));
+// #130 と同じ大きさの暫定面を、全国シートの実座標を中心に置く。四国の局地拠点には小さな面を置く。
+const provisionalShapes = Object.fromEntries([
+  ...PROVINCE_SITES.map(({ id }) => {
+    const [x, y] = overviewSites[id].marker!;
+    return [id, `M${x - 20} ${y - 14}L${x + 20} ${y - 14}L${x + 20} ${y + 14}L${x - 20} ${y + 14}Z`];
+  }),
+  ...SHIKOKU_LOCAL_SITES.map(({ id }) => {
+    const [x, y] = overviewSites[id].marker!;
+    return [id, `M${x - 12} ${y - 9}L${x + 12} ${y - 9}L${x + 12} ${y + 9}L${x - 12} ${y + 9}Z`];
+  }),
+]);
 
 const overviewVia = (...ids: string[]) => path(ids.map((id) => overviewSites[id].marker!));
 export const NATIONAL_GEO: GeoSet = {

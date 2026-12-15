@@ -85,11 +85,32 @@ export const personFactionLabel = (faction: string | null, state: Pick<State, 'p
 export const portraitPerson = (id: string, person: Person) =>
   ({ name: person.name ?? id, alive: person.alive, role: person.role, faction: person.faction ?? '' });
 
-/** 関係線と人物チップの起点。台帳にない勢力は支配地域の位置で、支配地がなければ null。 */
-export function factionAnchor(state: Pick<State, 'regions'>, faction: string, geo: GeoSet = OKEHAZAMA_GEO): Point | null {
-  if (geo.anchors[faction]) return geo.anchors[faction];
-  const held = Object.keys(state.regions).find((id) => state.regions[id].controller === faction && geo.sites[id]);
-  return held ? geo.sites[held].display : null;
+/** 関係線と人物チップの起点。固定位置はその地域を本人（無領なら庇護者）が支配している間だけ使う。 */
+export function factionAnchor(
+  state: Pick<State, 'regions' | 'factions'>,
+  faction: string,
+  geo: GeoSet = OKEHAZAMA_GEO,
+): Point | null {
+  const owns = (fid: string) => Object.values(state.regions).some((r) => r.controller === fid);
+  const resolve = (fid: string, followPatron: boolean): Point | null => {
+    const landed = owns(fid);
+    const info = state.factions[fid];
+    const patron = landed ? null : (info?.overlord ?? info?.nominal_house?.host ?? null);
+    const controller = landed ? fid : patron;
+    const anchor = geo.anchors[fid];
+    if (anchor && controller !== null && state.regions[anchor.region]?.controller === controller) {
+      return anchor.at;
+    }
+    if (landed) {
+      const held = Object.keys(state.regions).find((id) => state.regions[id].controller === fid && geo.sites[id]);
+      return held ? geo.sites[held].display : null;
+    }
+    if (followPatron && patron !== null && owns(patron)) {
+      return resolve(patron, false);
+    }
+    return null;
+  };
+  return resolve(faction, true);
 }
 
 /** 人物がいずれかの役で登場する、表示月までの出来事。 */

@@ -785,3 +785,49 @@ describe('S12: 出兵してきた仮勢力と交戦して国境を接する実�
     expect(against(play(state, 12))).toContain('invasion_launched');
   });
 });
+
+describe('S13: 仮勢力どうしの同盟予定でも崩壊勢力は見送る（§11-43）', () => {
+  const twoStubs = (landless: 's' | 't' | null): State => {
+    const state: State = {
+      period: { start: [1, 1], end: [2, 12] },
+      factions: {
+        s: { ...faction('head_s'), name: '甲', stub: stubOf([relation(START, 't', 'alliance', 'ally-st')]) },
+        t: { ...faction('head_t'), name: '乙', stub: stubOf([]) },
+        u: faction('head_u'),
+      },
+      persons: {
+        head_s: person('s'),
+        head_t: person('t'),
+        head_u: person('u', { ambition: 0, leadership: 0, intellect: 0 }),
+      },
+      regions: {
+        s1: region(landless === 's' ? 'u' : 's', ['t1']),
+        t1: region(landless === 't' ? 'u' : 't', ['s1']),
+        u1: region('u', []),
+      },
+      relations: [{ between: ['s', 't'], kind: 'war' }],
+      campaigns: {},
+    };
+    return state;
+  };
+
+  it.each([
+    ['予定元が崩壊', 's'],
+    ['相手が崩壊', 't'],
+  ] as const)('%sすると交戦が残り、予定 ID と collapsed の見送りを記録する', (_label, side) => {
+    const engine = play(twoStubs(side), 1);
+    expect(repertoire.relationKind(engine.state, 's', 't')).toBe('war');
+    expect(ofKind(engine, 'relation_changed')).toStrictEqual([]);
+    expect(ofKind(engine, 'intent_rejected')).toStrictEqual([expect.objectContaining({
+      roles: { faction: 's', factions: ['s', 't'] },
+      outcome: { kind: 'relation', reason: 'collapsed', scheduled: 'ally-st' },
+    })]);
+  });
+
+  it('対照: 双方に領地があれば従来どおり即時に同盟が成立する', () => {
+    const engine = play(twoStubs(null), 1);
+    expect(repertoire.relationKind(engine.state, 's', 't')).toBe('alliance');
+    expect(ofKind(engine, 'relation_changed')).toHaveLength(1);
+    expect(ofKind(engine, 'intent_rejected')).toStrictEqual([]);
+  });
+});

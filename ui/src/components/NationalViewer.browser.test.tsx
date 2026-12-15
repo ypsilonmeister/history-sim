@@ -106,7 +106,8 @@ describe('全国版の表示', () => {
       expect(castle.querySelector('.select-ring')).not.toBeNull();
     }
     const fills = map.querySelectorAll<SVGPathElement>('g[clip-path] path[fill="#704a31"]');
-    expect(fills).toHaveLength(2);
+    // 三好の局地拠点は畿内2（芥川・信貴山）＋四国2（十河・勝瑞）の4面（Issue #88・#92）
+    expect(fills).toHaveLength(4);
     const land = map.querySelector<SVGPathElement>('clipPath path')!;
     for (const fill of fills) {
       const { x, y, width, height } = fill.getBBox();
@@ -118,6 +119,35 @@ describe('全国版の表示', () => {
       const bounds = label.getBoundingClientRect();
       expect(bounds.left > owner.right || bounds.right < owner.left
         || bounds.top > owner.bottom || bounds.bottom < owner.top).toBe(true);
+    }
+  });
+
+  it('全国シートに四国10拠点と8仮勢力（「（仮）」付き）を表示し、中部シートには出ない（Issue #92 V9）', async () => {
+    mount();
+    await expect.element(button('設定')).toBeInTheDocument();
+    const map = host.querySelector<SVGSVGElement>('svg.map')!;
+    const shikokuExpected: [string, string][] = [
+      ['tosa_okou', '岡豊周辺（長宗我部（仮））'],
+      ['tosa_motoyama', '本山周辺（本山（仮））'],
+      ['tosa_aki', '安芸城周辺（安芸（仮））'],
+      ['tosa_nakamura', '中村周辺（土佐一条（仮））'],
+      ['iyo_yuzuki', '湯築周辺（河野（仮））'],
+      ['iyo_kurose', '黒瀬周辺（西園寺（仮））'],
+      ['iyo_jizogatake', '地蔵嶽周辺（伊予宇都宮（仮））'],
+      ['sanuki_amagiri', '天霧周辺（香川（仮））'],
+      ['sanuki_sogo', '十河周辺（三好）'],
+      ['awa_shozui', '勝瑞周辺（三好）'],
+    ];
+    for (const [id, label] of shikokuExpected) {
+      const node = map.querySelector<SVGGElement>(`[data-region="${id}"]`);
+      expect(node, id).not.toBeNull();
+      expect(node!.textContent, id).toContain(label);
+    }
+    // 中部シートに切り替えると四国の10拠点は出ない
+    await button('中部').click();
+    const chubuMap = host.querySelector<SVGSVGElement>('svg.map')!;
+    for (const [id] of shikokuExpected) {
+      expect(chubuMap.querySelector(`[data-region="${id}"]`), id).toBeNull();
     }
   });
 

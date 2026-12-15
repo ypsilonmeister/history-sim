@@ -134,6 +134,30 @@ describe('発生型ビューア', () => {
     root.render(<IncidentMap state={at(1561 * 12 + 4)} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]} />);
     await expect.poll(() => arrowTitles()[0]).toMatch(/^上杉（仮）/);
   });
+
+  it('無領勢力のチップと関係線は描かれず、領地を戻すと再び現れる', async () => {
+    const def = NATIONAL_SHORT();
+    const landless = structuredClone(def.world);
+    for (const region of Object.values(landless.regions)) {
+      if (region.controller === 'imagawa') region.controller = 'matsudaira';
+    }
+    const headName = landless.persons[landless.factions.imagawa.head!].name!;
+    const personTexts = () => [...host.querySelectorAll('.chip.person text')].map((n) => n.textContent);
+    const relationTitles = () => [...host.querySelectorAll('.relation title')].map((n) => n.textContent ?? '');
+
+    const odaHead = landless.persons[landless.factions.oda.head!].name!;
+    for (const geo of [NATIONAL_GEO, CHUBU_GEO]) {
+      root.render(<IncidentMap state={landless} geo={geo} monthEvents={[]} changedRegions={[]} />);
+      await expect.poll(() => personTexts().includes(odaHead) && !personTexts().includes(headName)).toBe(true);
+      expect(relationTitles().filter((t) => t.includes('今川'))).toStrictEqual([]);
+
+      const restored = structuredClone(landless);
+      restored.regions.suruga.controller = 'imagawa';
+      root.render(<IncidentMap state={restored} geo={geo} monthEvents={[]} changedRegions={[]} />);
+      await expect.poll(() => personTexts().includes(headName)).toBe(true);
+      expect(relationTitles().some((t) => t.includes('今川'))).toBe(true);
+    }
+  });
 });
 
 describe('地図シート', () => {

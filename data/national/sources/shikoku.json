@@ -1,0 +1,5682 @@
+{
+  "meta": {
+    "issue": 92,
+    "batch": "W-166",
+    "as_of": "1560-05",
+    "checked_on": "2026-12-15",
+    "branch": "A",
+    "branch_reason": "2026-12-15にS01（コトバンク・デジタル版 日本人名大辞典+Plus）を直接開き「永禄3年本山氏を攻撃し敗走させたが,同年6月15日病死。57歳」を確認したため、設計§3.4の分岐Aを取り、chosokabe-kunichikaにhealth: frailを配置した。生年1504は裁定C-3のため未配置。",
+    "inputs": {
+      "W-166": {
+        "file": "W-166_draft.md",
+        "sha256": "9c2179262bc89b62cd0f5763c14e3062d8f1790d5002fcef8b8656b92179e76a"
+      },
+      "W-176": {
+        "file": "W-176_report.txt",
+        "sha256": "4ae96e8734067a7494060a6206b31453914ff2900ebfc7f9fc982df1872b1beb"
+      },
+      "final_check": {
+        "file": "shikoku.md",
+        "sha256": "228a92698a12ec04bb2423371ccb26aa4fdfa4b4ef6179e457c620d759ad873c"
+      }
+    },
+    "counts": {
+      "total": 133,
+      "adopted": 76,
+      "adopted_with_note": 31,
+      "downgraded_attributes": 1,
+      "held": 26,
+      "adjudications": 4
+    },
+    "adjudications": [
+      {
+        "id": "C-1",
+        "judgment_id": "S-166-01/W166-R06/W166-E05",
+        "status": "unplaced",
+        "summary": "1560年5月の長浜初陣の月内順序（長宗我部–本山の初期交戦を置かない）"
+      },
+      {
+        "id": "C-2",
+        "judgment_id": "chosokabe-motochika.birth_month",
+        "status": "unplaced",
+        "summary": "長宗我部元親の生年（1539高知市／1538国史大辞典。birth_monthを置かない）"
+      },
+      {
+        "id": "C-3",
+        "judgment_id": "chosokabe-kunichika.birth_month",
+        "status": "unplaced",
+        "summary": "長宗我部国親の生年1504の配置（最終判定§2・§3は配置可とするが裁定リストに残るため、Issue指示を優先し未配置）"
+      },
+      {
+        "id": "C-4",
+        "judgment_id": "S-166-04",
+        "status": "unplaced",
+        "summary": "淡路・瀬戸内の渡海接続と国郡の重層領有の表現（隣接・渡海を足さず国の5地域を無支配のまま維持）"
+      }
+    ]
+  },
+  "audit": [
+    {
+      "kind": "verdict_change_vs_w176",
+      "id": "saionji-kinhiro",
+      "from": "adopted",
+      "to": "adopted_with_note",
+      "note": "W-176からの項目判定変更1件。1560年時点の養子時期が未確定で初期状態に直結する点が三好長治・十河存保と同型のため、最終判定で注記つき採用へ移された。初期世界へは投入しない。"
+    },
+    {
+      "kind": "attribute_downgrade",
+      "id": "ichijo-kanesada.birth_month",
+      "value": 1543,
+      "verdict": "downgraded",
+      "note": "最終判定§3の格下げ1件は項目ではなく一条兼定の生年属性に付く。Issue指示に従い本PRでは配置せず未配置とする。"
+    },
+    {
+      "kind": "duplicate_check_w183",
+      "id": "W-166-J1-vs-J2",
+      "note": "W-166下書きの表・JSON 1・JSON 2に重複出現する追加候補9名について、人物IDをキーに氏名・役割・能力値・出典が完全一致することを機械照合で確認し、1件へ統合した。"
+    },
+    {
+      "kind": "reuse_stats_check_w159",
+      "id": "W-159-vs-W-166-miyoshi",
+      "note": "三好再利用5名（長慶・実休・一存・冬康・義継）の能力値がW-159とW-166で完全一致することを確認し、W-159値をそのまま採用した。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "W166-S01",
+      "title": "事典 長宗我部国親（コトバンク・デジタル版 日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E9%95%B7%E5%AE%97%E6%88%91%E9%83%A8%E5%9B%BD%E8%A6%AA-1091612",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。「1504－1560」「永正元年生まれ」「永禄3年本山氏を攻撃し敗走させたが,同年6月15日病死。57歳」を確認。分岐A（health: frail）の根拠。生年1504は裁定C-3のため未配置。"
+    },
+    {
+      "id": "W166-S02",
+      "title": "高知市 文化財情報 史跡 長宗我部元親墓",
+      "url": "https://www.city.kochi.kochi.jp/soshiki/90/cas-pref-2400500.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。1539生説・1560年5月長浜初陣・本山氏との交戦・1599没を確認。"
+    },
+    {
+      "id": "W166-S03",
+      "title": "高知県 長宗我部元親と土佐の戦国時代・土佐の七雄",
+      "url": "https://www.pref.kochi.lg.jp/doc/kanko-chosogabe-shichiyu/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。国親・本山・安芸・一条・津野・香宗我部・吉良の土佐七雄と重層支配を確認。"
+    },
+    {
+      "id": "W166-S04",
+      "title": "四万十市観光協会 小京都中村の歴史",
+      "url": "https://www.shimanto-kankou.com/history",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。一条兼定・中村・1543–1585記載を確認。ただし最終判定で生年1543は要素別格下げのため、Issue指示に従い本PRではbirth_monthに置かない。"
+    },
+    {
+      "id": "W166-S05",
+      "title": "愛媛県史 人物（データベース『えひめの記憶』）河野氏",
+      "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:2/57/view/7503",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。河野通宣（左京大夫）・通直（弾正少弼と牛福丸）・湯築城を確認。"
+    },
+    {
+      "id": "W166-S06",
+      "title": "愛媛県史 古代Ⅱ・中世 第四節 河野氏の滅亡（データベース『えひめの記憶』）",
+      "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:2/62/view/7857",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。牛福丸（後の河野通直）の継承と通吉実父説を確認。"
+    },
+    {
+      "id": "W166-S07",
+      "title": "事典 西園寺実清（コトバンク・デジタル版 日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E8%A5%BF%E5%9C%92%E5%AF%BA%E5%AE%9F%E6%B8%85-1076509",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。宇和地方領主、弘治2年公高戦死・松葉城から黒瀬城へ移転、永禄8年養子公広に譲渡、別名実充を確認。"
+    },
+    {
+      "id": "W166-S08",
+      "title": "愛媛県史 人物（データベース『えひめの記憶』）西園寺氏",
+      "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:2/57/view/7504",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。西園寺氏・公広・黒瀬城・1587没を確認。"
+    },
+    {
+      "id": "W166-S09",
+      "title": "事典 十河一存（コトバンク・改訂新版 世界大百科事典／デジタル版 日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E5%8D%81%E6%B2%B3%E4%B8%80%E5%AD%98-1086071",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。三好長慶の弟、十河景滋の猶子（養子）、永禄4年（1561）没、長男義継・兄義賢次子存保の記載を確認。ただし最終判定W166-R24の根拠は兄弟関係のみで一存の十河養子はworldへ置かない。"
+    },
+    {
+      "id": "W166-S10",
+      "title": "高松市 十河城跡",
+      "url": "https://www.city.takamatsu.kagawa.jp/smph/kurashi/kosodate/bunka/bunkazai/shiteibunkazai/shiseki/sogojo.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。十河城・一存・存保を確認。"
+    },
+    {
+      "id": "W166-S11",
+      "title": "香川県立図書館 讃岐年表（1573年〜）",
+      "url": "https://www.library.pref.kagawa.lg.jp/know/local/local_2033-34",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。1582年中富川合戦・存保・香川信景を確認。"
+    },
+    {
+      "id": "W166-S12",
+      "title": "安芸市 安芸城跡",
+      "url": "https://www.city.aki.kochi.jp/life/dtl.php?hdnKey=44",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。安芸城跡・1569年攻城を確認。"
+    },
+    {
+      "id": "W166-S13",
+      "title": "安芸市立歴史民俗資料館 安芸の歴史 年表",
+      "url": "https://www.city.aki.kochi.jp/rekimin/info/dtl.php?hdnKey=7968",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。安芸国虎・1569年自刃を確認。"
+    },
+    {
+      "id": "W166-S14",
+      "title": "松山市 室町時代から安土・桃山時代",
+      "url": "https://www.city.matsuyama.ehime.jp/kanko/kankoguide/rekishibunka/rekishi/muromachi-azuchi.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。湯築城・1559年通宣文書・1560年10月左京大夫任官・来島と毛利の連携を確認。"
+    },
+    {
+      "id": "W166-S15",
+      "title": "国史大辞典 長宗我部元親（ジャパンナレッジ）",
+      "url": "https://japanknowledge.com/introduction/keyword.html?i=1614",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15にアクセスしたところ有料会員向けサンプル一覧のみ表示され本文未到達のためunverified/cited_onlyとする。"
+    },
+    {
+      "id": "W166-S16",
+      "title": "南国市 岡豊城跡 伝家老屋敷曲輪の発掘調査",
+      "url": "https://www.city.nankoku.lg.jp/life/life_dtl.php?hdnKey=2796",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。岡豊城跡・長宗我部氏拠点を確認。"
+    },
+    {
+      "id": "W166-S17",
+      "title": "事典 三好実休（コトバンク・デジタル版 日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E4%B8%89%E5%A5%BD%E5%AE%9F%E4%BC%91-1114123",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。実休＝義賢・1526–1562の記載を確認。W-159に合わせ生年は未配置を維持。"
+    },
+    {
+      "id": "W166-S18",
+      "title": "藍住町教育委員会 国指定史跡 勝瑞城館跡",
+      "url": "https://syugomati-syouzui.sakuraweb.com/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。勝瑞城館跡・三好氏居館遺跡を確認。"
+    },
+    {
+      "id": "W166-S19",
+      "title": "香川県立図書館 一 古典文学の世界（十河物語）",
+      "url": "https://www.library.pref.kagawa.lg.jp/know/local/local_9001-09",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。後世軍記『十河物語』、存保・虎丸城の記載を確認。"
+    },
+    {
+      "id": "W166-S20",
+      "title": "今治市 村上海賊ミュージアム 施設について",
+      "url": "https://www.city.imabari.ehime.jp/museum/suigun/about/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。能島・来島・因島の三島村上を確認。"
+    },
+    {
+      "id": "W166-S21",
+      "title": "W-159 畿内初稿（ID・能力値照合用）",
+      "url": "https://docs.google.com/document/d/1CbDHha4NE6_t4Uw2byOi1NGfpQN_JaDibWIa4TRPkB8/edit",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "ID・能力値の整合照合用（歴史的根拠としない）。手元W-159_draft.mdと実休・一存・冬康・義継の能力値が一致することを確認。"
+    },
+    {
+      "id": "W166-S22",
+      "title": "W-165 中国毛利初稿（ID・能力値照合用）",
+      "url": "https://drive.google.com/file/d/1-SecNev0jKeF4OSDOVYTNjPFZVVfAnO7/view",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "来島通康・村上武吉・来島・能島の共有ID照合用（歴史的根拠としない）。"
+    },
+    {
+      "id": "W166-S23",
+      "title": "善通寺市デジタルミュージアム 香川信景",
+      "url": "https://www.city.zentsuji.kagawa.jp/soshiki/50/digi-m-culture-detail-130-index.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。「香川信景（之景） 1527年～1600年8月」「天霧城主」「1581年には元親次男の親和を養子に迎える条件で和議」を確認。香川之景の生年1527（birth_month=18325, month_assumed）の根拠。"
+    },
+    {
+      "id": "W166-S24",
+      "title": "香川県立図書館 レファレンス 天霧城（レファレンス協同データベース）",
+      "url": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000046350&page=ref_view",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "最終判定§7の引き継ぎどおり書誌のみで内容未確認のため根拠に使わない。"
+    },
+    {
+      "id": "W166-S25",
+      "title": "愛媛県史 人物（データベース『えひめの記憶』）宇都宮豊綱",
+      "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:2/57/view/7496",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。宇都宮豊綱・大津（のち大洲）地蔵嶽城・鳥坂峠を確認。"
+    },
+    {
+      "id": "W166-S26",
+      "title": "愛媛県史 古代Ⅱ・中世 二 南予の戦雲（データベース『えひめの記憶』）",
+      "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:2/62/view/7858",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。喜多郡宇都宮氏・宇和郡西園寺氏の対立、鳥坂峠戦、一条兼定・大友氏の記述を確認。"
+    },
+    {
+      "id": "W166-S27",
+      "title": "藍住町立藍住東小学校 勝瑞時代に生きた人々",
+      "url": "https://school.e-tokushima.or.jp/es_aizumihigashi/shozui-era/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。勝瑞・三好実休・十河一存・安宅冬康・三好長治・細川真之・十河存保の記述を確認。"
+    },
+    {
+      "id": "W166-S28",
+      "title": "吉野川市 上桜城址",
+      "url": "https://www.city.yoshinogawa.lg.jp/docs/2010100700937/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接閲覧。上桜城・篠原氏を確認。"
+    },
+    {
+      "id": "W166-S29",
+      "title": "全国版 DESIGN.md",
+      "url": "https://github.com/ypsilonmeister/history-sim/blob/main/DESIGN.md",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "設計照合用（歴史的根拠ではない）。"
+    },
+    {
+      "id": "W166-GSI-COORD",
+      "title": "国土地理院 地名検索API（AddressSearch）",
+      "url": "https://msearch.gsi.go.jp/address-search/AddressSearch",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15に直接照会し、四国10局地拠点（岡豊城跡＝高知県立歴史民俗資料館・本山・安芸市土居・四万十市中村・湯築城跡・西予市宇和町卯之町・大洲市大洲903番地・天霧城跡・高松市十川東町・勝瑞城館跡）の世界測地系座標を取得。"
+    },
+    {
+      "id": "W166-ROADMAP-20261209",
+      "title": "docs/ROADMAP_nationwide.md（2026-12-09 訂正）",
+      "url": "https://github.com/ypsilonmeister/history-sim/blob/main/docs/ROADMAP_nationwide.md",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-09 かなめ案W-157照合訂正: 四国方面軍の集結地は堺ではなく住吉・大坂・岸和田。"
+    },
+    {
+      "id": "W166-EXT-JBPRESS",
+      "title": "JBpress（W-176引用・未閲覧）",
+      "url": "",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "W-176検証報告で引用された二次解説。本実装では未閲覧。"
+    },
+    {
+      "id": "W166-EXT-WIKI-KUNICHIKA",
+      "title": "Wikipedia「長宗我部国親」（W-176引用・未閲覧）",
+      "url": "https://ja.wikipedia.org/wiki/%E9%95%B7%E5%AE%97%E6%88%91%E9%83%A8%E5%9B%BD%E8%A6%AA",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "W-176で補助参照。生年・主要主張の根拠には使わない。"
+    },
+    {
+      "id": "W166-EXT-KOCHI-NAGAHAMA",
+      "title": "高知市『長浜城』（W-176引用・未閲覧）",
+      "url": "",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "W-176検証報告で引用。本実装では未閲覧。"
+    },
+    {
+      "id": "W166-EXT-IMANABI-16530",
+      "title": "愛媛県史『西園寺公広』（えひめの記憶 16530・W-176引用・未閲覧）",
+      "url": "",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "W-176検証報告で引用。本実装ではS08を閲覧済み。"
+    },
+    {
+      "id": "W166-EXT-YOSHINOGAWA-PDF",
+      "title": "吉野川市資料PDF（W-176引用・未閲覧）",
+      "url": "",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "W-176検証報告で引用。本実装ではS27・S28を閲覧済み。"
+    },
+    {
+      "id": "W166-EXT-i_manabi_14877",
+      "title": "i_manabi_14877（W-176引用・未閲覧）",
+      "url": "",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-15",
+      "note": "W-176・最終判定で引用された補助参照。本実装では未閲覧。"
+    }
+  ],
+  "placements": [
+    {
+      "judgment_id": "chosokabe-kunichika",
+      "target": "persons.chosokabe-kunichika",
+      "allowed": true,
+      "value": {
+        "faction": "chosokabe",
+        "role": "head",
+        "birth_month": null,
+        "health": "frail",
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S01",
+        "W166-S03",
+        "W166-EXT-JBPRESS",
+        "W166-EXT-WIKI-KUNICHIKA"
+      ],
+      "basis": "1560-05開始時は岡豊城主・当主（head）で永禄3年6月15日没である大枠は事典・二次資料で確認。ただし生年1504（JSONのbirth_month_candidate=18049）は非Wikipedia公的資料で直接未確認のため§11-19基準上の注記を付す。【最終チェックでS01（コトバンク・日本人名大辞典+Plus）を実際に開き、1504年生・永禄3年6月15日没・57歳を確認。生年1504は§11-19を満たし配置可】",
+      "adjudication": "C-3"
+    },
+    {
+      "judgment_id": "chosokabe-kunichika",
+      "target": "persons.chosokabe-kunichika.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "裁定C-3のため未配置",
+      "adjudication": "C-3"
+    },
+    {
+      "judgment_id": "chosokabe-motochika",
+      "target": "persons.chosokabe-motochika",
+      "allowed": true,
+      "value": {
+        "faction": "chosokabe",
+        "role": "heir",
+        "birth_month": null,
+        "health": null,
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S02",
+        "W166-S15",
+        "W166-S03"
+      ],
+      "basis": "高知市『長宗我部元親墓』・高知県公式で1539（天文8）年生・1560年5月長浜（戸の本）初陣・父国親死後の家督継承・1599年5月没を確認。S15(1538)との生年差を踏まえJSON上をnullとする慎重設計は妥当。",
+      "adjudication": "C-2"
+    },
+    {
+      "judgment_id": "chosokabe-motochika",
+      "target": "persons.chosokabe-motochika.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "裁定C-2（1539/1538両説）のため未配置",
+      "adjudication": "C-2"
+    },
+    {
+      "judgment_id": "kira-chikasada",
+      "target": "persons.kira-chikasada",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "高知県公式で親貞への言及はあるが、1560-05時点の吉良家相続・改名時期がS15本体未照合のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kosokabe-chikayasu",
+      "target": "persons.kosokabe-chikayasu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "高知県『土佐の七雄』で親泰の香宗我部養子縁組は確認できるが、1560-05時点の相続月が未確定のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kosokabe-chikahide",
+      "target": "persons.kosokabe-chikahide",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "1560-05時点の生存・家督状況が一次史料未照合のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "motoyama-shigetoki",
+      "target": "persons.motoyama-shigetoki",
+      "allowed": true,
+      "value": {
+        "faction": "motoyama",
+        "role": "head",
+        "birth_month": null,
+        "health": null,
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S02",
+        "W166-S03",
+        "W166-EXT-KOCHI-NAGAHAMA"
+      ],
+      "basis": "高知市『長浜城』『長宗我部元親墓』で1560（永禄3）年に長宗我部国親・元親と長浜・戸の本で交戦した本山茂辰を確認。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "motoyama-shigetoki",
+      "target": "persons.motoyama-shigetoki.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "生年の主張なし（またはW-159で不明維持）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "aki-kunitora",
+      "target": "persons.aki-kunitora",
+      "allowed": true,
+      "value": {
+        "faction": "aki-tosa",
+        "role": "head",
+        "birth_month": null,
+        "health": null,
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S03",
+        "W166-S12",
+        "W166-S13"
+      ],
+      "basis": "安芸市立歴史民俗資料館で安芸城主・永禄12年（1569）8月11日自刃を確認。1560時点の当主として妥当。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "aki-kunitora",
+      "target": "persons.aki-kunitora.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "生年の主張なし（またはW-159で不明維持）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "ichijo-kanesada",
+      "target": "persons.ichijo-kanesada",
+      "allowed": true,
+      "value": {
+        "faction": "tosa-ichijo",
+        "role": "head",
+        "birth_month": null,
+        "health": null,
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S04",
+        "W166-S26",
+        "W166-S03"
+      ],
+      "basis": "高知県『土佐の七雄』等で土佐一条氏当主・1574退去・1575四万十川敗北を確認。ただし生年1543・没年1585のS04本体詳細が未照合のため注記つき採用（JSON上birth_monthはnull）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "ichijo-kanesada",
+      "target": "persons.ichijo-kanesada.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "最終判定§3で生年1543が格下げのため未配置",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "tsuno-sadakatsu",
+      "target": "persons.tsuno-sadakatsu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "津野氏の1560-05時点の世代・当主同定（定勝か親房らか）が未照合のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "hisatake-chikanobu",
+      "target": "persons.hisatake-chikanobu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "1560-05時点の在勤・内蔵助同定がS15本体未照合のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "fukutome-chikamasa",
+      "target": "persons.fukutome-chikamasa",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "長浜初陣の軍記伝承に依存し1560-05時点の一次在勤未照合のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "tani-tadazumi",
+      "target": "persons.tani-tadazumi",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "1560-05時点の仕官時期未照合のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kono-michinobu-sakyo",
+      "target": "persons.kono-michinobu-sakyo",
+      "allowed": true,
+      "value": {
+        "faction": "kono",
+        "role": "head",
+        "birth_month": null,
+        "health": null,
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S05",
+        "W166-S06",
+        "W166-S14"
+      ],
+      "basis": "愛媛県史『えひめの記憶』・松山市『室町時代から安土・桃山時代』で湯築城主・左京大夫河野通宣（1581没）を確認。1560-05時点で1560-10任官を遡及しない方針も妥当。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kono-michinobu-sakyo",
+      "target": "persons.kono-michinobu-sakyo.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "生年の主張なし（またはW-159で不明維持）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kono-michinao-danjo",
+      "target": "persons.kono-michinao-danjo",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "愛媛県史で弾正少弼通直の存在は確認。牛福丸と別ID分離しつつ1560-05時点の実権位置は未確定のためhold妥当。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kono-michinao-ushifuku",
+      "target": "persons.kono-michinao-ushifuku",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "愛媛県史で牛福丸（後の河野通直、1568頃継承、1585降伏）を確認。1560-05時点では未出生可能性が高くfuture_holdとして初期除外する下書き設計は妥当。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kono-michiyoshi",
+      "target": "persons.kono-michiyoshi",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "愛媛県史の牛福丸実父説はあるが、1560-05時点の名乗り・任務が未照合のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "saionji-sanekiyo",
+      "target": "persons.saionji-sanekiyo",
+      "allowed": true,
+      "value": {
+        "faction": "saionji-iyo",
+        "role": "head",
+        "birth_month": null,
+        "health": null,
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S07",
+        "W166-S08"
+      ],
+      "basis": "愛媛県史『西園寺氏』で宇和郡黒瀬城の西園寺氏を確認。ただしS07(kotobank)詳細未照合のため1560-05当主位置は注記つき採用。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "saionji-sanekiyo",
+      "target": "persons.saionji-sanekiyo.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "生年の主張なし（またはW-159で不明維持）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "saionji-kinhiro",
+      "target": "persons.saionji-kinhiro",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "愛媛県史『西園寺公広（生年不詳～1587）』で黒瀬城主・1568鳥坂峠戦・1585降伏・1587謀殺を確認。1560-05時点の養子時期未確定のためhold妥当。【最終チェックで採用→注記つき採用に変更: 1560年時点の養子時期が未確定で初期状態に直結する点が長治・存保と同型のため】",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "utsunomiya-toyotsuna",
+      "target": "persons.utsunomiya-toyotsuna",
+      "allowed": true,
+      "value": {
+        "faction": "utsunomiya-iyo",
+        "role": "head",
+        "birth_month": null,
+        "health": null,
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S25",
+        "W166-S26"
+      ],
+      "basis": "愛媛県史『古代Ⅱ・中世』で喜多郡大津・八幡等の宇都宮豊綱および1568年鳥坂峠戦の敗北・降伏を確認。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "utsunomiya-toyotsuna",
+      "target": "persons.utsunomiya-toyotsuna.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "生年の主張なし（またはW-159で不明維持）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "doi-kiyoyoshi",
+      "target": "persons.doi-kiyoyoshi",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "清良記成立論点を含み1560-05時点の在勤未照合のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "hiraoka-fusazane",
+      "target": "persons.hiraoka-fusazane",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "1560-05時点の諱・在勤の一次史料未照合のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "miyoshi-jikkyu",
+      "target": "persons.miyoshi-jikkyu",
+      "allowed": true,
+      "value": {
+        "faction": "miyoshi",
+        "role": "lord",
+        "birth_month": null,
+        "health": null,
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S17",
+        "W166-S21",
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "basis": "W-159既存ID（reuse）。吉野川市資料で阿波実権者・三好義賢（実休）・1562泉州戦死を確認。W-159との二重登録なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "miyoshi-jikkyu",
+      "target": "persons.miyoshi-jikkyu.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "生年の主張なし（またはW-159で不明維持）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "sogo-kazumasa",
+      "target": "persons.sogo-kazumasa",
+      "allowed": true,
+      "value": {
+        "faction": "miyoshi",
+        "role": "lord",
+        "birth_month": null,
+        "health": null,
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S09",
+        "W166-S10",
+        "W166-S21",
+        "W166-S27"
+      ],
+      "basis": "W-159既存ID（reuse）。香川県立図書館『東讃戦国史』『十河郷土史』で十河一存・十河城を確認。W-159との二重登録なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "sogo-kazumasa",
+      "target": "persons.sogo-kazumasa.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "生年の主張なし（またはW-159で不明維持）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "miyoshi-yoshitsugu",
+      "target": "persons.miyoshi-yoshitsugu",
+      "allowed": true,
+      "value": {
+        "faction": "miyoshi",
+        "role": "retainer",
+        "birth_month": null,
+        "health": null,
+        "minor": true
+      },
+      "source_ids": [
+        "W166-S09",
+        "W166-S21"
+      ],
+      "basis": "W-159既存ID（reuse）。一存実子・後の長慶後継としてW-159と整合。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "miyoshi-yoshitsugu",
+      "target": "persons.miyoshi-yoshitsugu.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "生年の主張なし（またはW-159で不明維持）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "atagi-fuyuyasu",
+      "target": "persons.atagi-fuyuyasu",
+      "allowed": true,
+      "value": {
+        "faction": "miyoshi",
+        "role": "lord",
+        "birth_month": null,
+        "health": null,
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S21",
+        "W166-S27"
+      ],
+      "basis": "W-159既存ID（reuse）。淡路方面（1564没）。W-159との重複なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "atagi-fuyuyasu",
+      "target": "persons.atagi-fuyuyasu.birth_month",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "生年の主張なし（またはW-159で不明維持）",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "miyoshi-nagaharu",
+      "target": "persons.miyoshi-nagaharu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "吉野川市資料・香川県立図書館で実休子・1562以降の阿波支配を確認。1560-05時点は幼少・年齢未確認のためhold妥当。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "sogo-masayasu",
+      "target": "persons.sogo-masayasu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "吉野川市資料・香川県立図書館で十河存保・中富川合戦・勝瑞退去を確認。1560-05時点は幼少かつ養子時期未確定のためhold妥当。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "hosokawa-saneyuki",
+      "target": "persons.hosokawa-saneyuki",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "吉野川市資料で細川持隆殺害(1553)後の細川真之（守護家）の存在を確認。1560-05時点の年齢・官途未照合のためhold妥当。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "shinohara-nagafusa",
+      "target": "persons.shinohara-nagafusa",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "吉野川市資料で植（上）桜城の篠原長秀（長房・紫雲）と三好家訓草案等を確認。1560-05時点の留守居・河内在勤は一次史料未照合のためhold妥当。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "shinohara-jiton",
+      "target": "persons.shinohara-jiton",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "1560-05時点の木津城・名乗り・在勤が未照合のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kagawa-yukikage",
+      "target": "persons.kagawa-yukikage",
+      "allowed": true,
+      "value": {
+        "faction": "kagawa-sanuki",
+        "role": "head",
+        "birth_month": 18325,
+        "health": null,
+        "minor": null
+      },
+      "source_ids": [
+        "W166-S23",
+        "W166-S24"
+      ],
+      "basis": "善通寺市デジタルミュージアム『香川信景』で之景＝後の信景・1527–1600・天霧城主を確認。西讃国衆頭領として妥当。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kagawa-yukikage",
+      "target": "persons.kagawa-yukikage.birth_month",
+      "allowed": true,
+      "value": 18325,
+      "source_ids": [
+        "W166-S23"
+      ],
+      "basis": "善通寺市デジタルミュージアム（official_secondary、2026-12-15閲覧）で1527年を確認（1月仮置き、month_assumed）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kozai-yoshikiyo",
+      "target": "persons.kozai-yoshikiyo",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "1560-05時点の世代・当主（佳清）確定の一次史料未照合のため保留（下書きhold妥当）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kurushima-michiyasu",
+      "target": "persons.kurushima-michiyasu",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "W-165既存ID（reuse）。今治市公式で来島村上氏・河野重臣を確認。個人名『通康』の1560-05時点確定はW-165と同じく注記（二重登録なし）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "murakami-takeyoshi",
+      "target": "persons.murakami-takeyoshi",
+      "allowed": false,
+      "value": null,
+      "source_ids": [],
+      "basis": "W-165既存ID（reuse）。今治市公式で能島村上氏当主を確認。W-165と完全整合。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "chosokabe-kunichika",
+      "target": "persons.chosokabe-kunichika.health",
+      "allowed": true,
+      "value": "frail",
+      "source_ids": [
+        "W166-S01"
+      ],
+      "basis": "分岐A: S01（コトバンク・デジタル版 日本人名大辞典+Plus）を2026-12-15に直接開き「永禄3年6月15日病死」を確認したため、§11-14に従いhealth=frailを配置。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "chosokabe-kunichika",
+      "target": "factions.chosokabe",
+      "allowed": true,
+      "value": {
+        "head": "chosokabe-kunichika",
+        "heirs": [
+          "chosokabe-motochika"
+        ],
+        "house": "chosokabe-house",
+        "home_region": "tosa_okou",
+        "stub": true
+      },
+      "source_ids": [
+        "W166-S01",
+        "W166-S03",
+        "W166-S16"
+      ],
+      "basis": "仮勢力（stub、予定空）。1560-05開始時は国親当主・元親後継、本拠は岡豊城の局地拠点。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "motoyama-shigetoki",
+      "target": "factions.motoyama",
+      "allowed": true,
+      "value": {
+        "head": "motoyama-shigetoki",
+        "heirs": [],
+        "house": "motoyama-house",
+        "home_region": "tosa_motoyama",
+        "stub": true
+      },
+      "source_ids": [
+        "W166-S02",
+        "W166-S03"
+      ],
+      "basis": "仮勢力（stub、予定空）。本山茂辰当主、本拠は本山の局地拠点。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "aki-kunitora",
+      "target": "factions.aki-tosa",
+      "allowed": true,
+      "value": {
+        "head": "aki-kunitora",
+        "heirs": [],
+        "house": "aki-tosa-house",
+        "home_region": "tosa_aki",
+        "stub": true
+      },
+      "source_ids": [
+        "W166-S03",
+        "W166-S12",
+        "W166-S13"
+      ],
+      "basis": "仮勢力（stub、予定空）。安芸国虎当主、本拠は安芸城の局地拠点。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "ichijo-kanesada",
+      "target": "factions.tosa-ichijo",
+      "allowed": true,
+      "value": {
+        "head": "ichijo-kanesada",
+        "heirs": [],
+        "house": "tosa-ichijo-house",
+        "home_region": "tosa_nakamura",
+        "stub": true
+      },
+      "source_ids": [
+        "W166-S03",
+        "W166-S04"
+      ],
+      "basis": "仮勢力（stub、予定空）。一条兼定当主、本拠は中村の局地拠点。兼定生年は格下げにつき未配置。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kono-michinobu-sakyo",
+      "target": "factions.kono",
+      "allowed": true,
+      "value": {
+        "head": "kono-michinobu-sakyo",
+        "heirs": [],
+        "house": "kono-house",
+        "home_region": "iyo_yuzuki",
+        "stub": true
+      },
+      "source_ids": [
+        "W166-S05",
+        "W166-S06",
+        "W166-S14"
+      ],
+      "basis": "仮勢力（stub、予定空）。河野通宣当主、本拠は湯築城の局地拠点。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "saionji-sanekiyo",
+      "target": "factions.saionji-iyo",
+      "allowed": true,
+      "value": {
+        "head": "saionji-sanekiyo",
+        "heirs": [],
+        "house": "saionji-iyo-house",
+        "home_region": "iyo_kurose",
+        "stub": true
+      },
+      "source_ids": [
+        "W166-S07",
+        "W166-S08"
+      ],
+      "basis": "仮勢力（stub、予定空）。西園寺実清当主、本拠は黒瀬城の局地拠点。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "utsunomiya-toyotsuna",
+      "target": "factions.utsunomiya-iyo",
+      "allowed": true,
+      "value": {
+        "head": "utsunomiya-toyotsuna",
+        "heirs": [],
+        "house": "utsunomiya-iyo-house",
+        "home_region": "iyo_jizogatake",
+        "stub": true
+      },
+      "source_ids": [
+        "W166-S25",
+        "W166-S26"
+      ],
+      "basis": "仮勢力（stub、予定空）。宇都宮豊綱当主、本拠は地蔵嶽城の局地拠点（1560年の城名比定未確認の注記を引き継ぐ）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kagawa-yukikage",
+      "target": "factions.kagawa-sanuki",
+      "allowed": true,
+      "value": {
+        "head": "kagawa-yukikage",
+        "heirs": [],
+        "house": "kagawa-sanuki-house",
+        "home_region": "sanuki_amagiri",
+        "stub": true
+      },
+      "source_ids": [
+        "W166-S23"
+      ],
+      "basis": "仮勢力（stub、予定空）。香川之景当主、本拠は天霧城の局地拠点。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "okou",
+      "target": "regions.tosa_okou",
+      "allowed": true,
+      "value": {
+        "controller": "chosokabe",
+        "neighbors": [],
+        "terrain": "hill"
+      },
+      "source_ids": [
+        "W166-S16",
+        "W166-GSI-COORD"
+      ],
+      "basis": "岡豊城周辺の局地拠点。土佐一国や郡の支配を示さない。資源0・隣接なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "motoyama",
+      "target": "regions.tosa_motoyama",
+      "allowed": true,
+      "value": {
+        "controller": "motoyama",
+        "neighbors": [],
+        "terrain": "mountain"
+      },
+      "source_ids": [
+        "W166-S03",
+        "W166-GSI-COORD"
+      ],
+      "basis": "本山周辺の局地拠点。土佐一国や郡の支配を示さない。資源0・隣接なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "aki-tosa",
+      "target": "regions.tosa_aki",
+      "allowed": true,
+      "value": {
+        "controller": "aki-tosa",
+        "neighbors": [],
+        "terrain": "hill"
+      },
+      "source_ids": [
+        "W166-S12",
+        "W166-S13",
+        "W166-GSI-COORD"
+      ],
+      "basis": "安芸城周辺の局地拠点。土佐一国や郡の支配を示さない。資源0・隣接なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "nakamura-tosa",
+      "target": "regions.tosa_nakamura",
+      "allowed": true,
+      "value": {
+        "controller": "tosa-ichijo",
+        "neighbors": [],
+        "terrain": "plain"
+      },
+      "source_ids": [
+        "W166-S03",
+        "W166-S04",
+        "W166-GSI-COORD"
+      ],
+      "basis": "中村周辺の局地拠点。土佐一国や幡多郡全域の排他支配を示さない。資源0・隣接なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "yuzuki",
+      "target": "regions.iyo_yuzuki",
+      "allowed": true,
+      "value": {
+        "controller": "kono",
+        "neighbors": [],
+        "terrain": "hill"
+      },
+      "source_ids": [
+        "W166-S05",
+        "W166-S14",
+        "W166-GSI-COORD"
+      ],
+      "basis": "湯築城周辺の局地拠点。伊予一国や郡の支配を示さない。資源0・隣接なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "kuroseshiro",
+      "target": "regions.iyo_kurose",
+      "allowed": true,
+      "value": {
+        "controller": "saionji-iyo",
+        "neighbors": [],
+        "terrain": "mountain"
+      },
+      "source_ids": [
+        "W166-S07",
+        "W166-S08",
+        "W166-GSI-COORD"
+      ],
+      "basis": "黒瀬城周辺の局地拠点。伊予一国や宇和郡全域の支配を示さない。資源0・隣接なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "jizogatake",
+      "target": "regions.iyo_jizogatake",
+      "allowed": true,
+      "value": {
+        "controller": "utsunomiya-iyo",
+        "neighbors": [],
+        "terrain": "hill"
+      },
+      "source_ids": [
+        "W166-S25",
+        "W166-GSI-COORD"
+      ],
+      "basis": "地蔵嶽城周辺の局地拠点（1560年時点の城名比定未確認の注記あり）。伊予一国や喜多郡全域の支配を示さない。資源0・隣接なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "amagiri",
+      "target": "regions.sanuki_amagiri",
+      "allowed": true,
+      "value": {
+        "controller": "kagawa-sanuki",
+        "neighbors": [],
+        "terrain": "mountain"
+      },
+      "source_ids": [
+        "W166-S23",
+        "W166-GSI-COORD"
+      ],
+      "basis": "天霧城周辺の局地拠点。讃岐一国や西讃全域の支配を示さない。資源0・隣接なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "sogo",
+      "target": "regions.sanuki_sogo",
+      "allowed": true,
+      "value": {
+        "controller": "miyoshi",
+        "neighbors": [],
+        "terrain": "hill"
+      },
+      "source_ids": [
+        "W166-S10",
+        "W166-GSI-COORD"
+      ],
+      "basis": "十河城周辺の局地拠点（三好側・十河一存の基盤）。讃岐一国の支配を示さない。資源0・隣接なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "shozui",
+      "target": "regions.awa_shozui",
+      "allowed": true,
+      "value": {
+        "controller": "miyoshi",
+        "neighbors": [],
+        "terrain": "plain"
+      },
+      "source_ids": [
+        "W166-S18",
+        "W166-S27",
+        "W166-GSI-COORD"
+      ],
+      "basis": "勝瑞城館周辺の局地拠点（後年の遺構を1560年へ遡及しない注記あり）。阿波一国の支配を示さない。資源0・隣接なし。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W166-R01",
+      "target": "lineage.parentage.chosokabe-motochika",
+      "allowed": true,
+      "value": {
+        "father": "chosokabe-kunichika",
+        "mother": null
+      },
+      "source_ids": [
+        "W166-S01",
+        "W166-S02"
+      ],
+      "basis": "国親の長男・元親（W166-R01採用）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W166-R26",
+      "target": "lineage.parentage.miyoshi-yoshitsugu",
+      "allowed": true,
+      "value": {
+        "father": "sogo-kazumasa",
+        "mother": null
+      },
+      "source_ids": [
+        "W166-S09"
+      ],
+      "basis": "十河一存の実子・義継（W166-R26採用、#78裁定4）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W166-R24",
+      "target": "lineage.memberships.sogo-kazumasa.adoption.sogo-house",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W166-S09"
+      ],
+      "basis": "最終判定W166-R24が認めるのは長慶との兄弟関係のみであり、一存の十河家養子は根拠文に採られていないため置かない（設計§3.5・§8）。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W166-R25",
+      "target": "lineage.memberships.atagi-fuyuyasu.adoption.atagi-house",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W166-S27"
+      ],
+      "basis": "冬康の安宅家養子は設計§3.5に従い置かない。",
+      "adjudication": null
+    },
+    {
+      "judgment_id": "W166-R06",
+      "target": "relations.chosokabe~motoyama",
+      "allowed": false,
+      "value": null,
+      "source_ids": [
+        "W166-S02"
+      ],
+      "basis": "長浜初陣の月内順序は裁定C-1のため初期交戦関係を置かない。",
+      "adjudication": "C-1"
+    }
+  ],
+  "records": [
+    {
+      "id": "chosokabe-kunichika",
+      "kind": "person",
+      "judgment_id": "chosokabe-kunichika",
+      "name": "長宗我部国親",
+      "draft_name": "長宗我部国親",
+      "faction_candidate": "chosokabe",
+      "role_candidate": "head",
+      "draft_status": "candidate",
+      "verdict": "adopted_with_note",
+      "source_strength": "中",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1560-05開始時は岡豊城主・当主（head）で永禄3年6月15日没である大枠は事典・二次資料で確認。ただし生年1504（JSONのbirth_month_candidate=18049）は非Wikipedia公的資料で直接未確認のため§11-19基準上の注記を付す。【最終チェックでS01（コトバンク・日本人名大辞典+Plus）を実際に開き、1504年生・永禄3年6月15日没・57歳を確認。生年1504は§11-19を満たし配置可】",
+      "source_ids": [
+        "W166-S01",
+        "W166-S03",
+        "W166-EXT-JBPRESS",
+        "W166-EXT-WIKI-KUNICHIKA"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1504,
+        "death_year": 1560
+      },
+      "alternatives": [],
+      "birth_year_in_world": null,
+      "health_in_world": "frail",
+      "adjudication": "C-3",
+      "note": "1560-05開始時は岡豊城主・当主（head）で永禄3年6月15日没である大枠は事典・二次資料で確認。ただし生年1504（JSONのbirth_month_candidate=18049）は非Wikipedia公的資料で直接未確認のため§11-19基準上の注記を付す。【最終チェックでS01（コトバンク・日本人名大辞典+Plus）を実際に開き、1504年生・永禄3年6月15日没・57歳を確認。生年1504は§11-19を満たし配置可】（実装時対応: S01直接閲覧で永禄3年6月15日病死を確認し分岐Aでhealth=frailを配置。生年1504は裁定C-3のため未配置。）"
+    },
+    {
+      "id": "chosokabe-motochika",
+      "kind": "person",
+      "judgment_id": "chosokabe-motochika",
+      "name": "長宗我部元親",
+      "draft_name": "長宗我部元親",
+      "faction_candidate": "chosokabe",
+      "role_candidate": "heir",
+      "draft_status": "candidate",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市『長宗我部元親墓』・高知県公式で1539（天文8）年生・1560年5月長浜（戸の本）初陣・父国親死後の家督継承・1599年5月没を確認。S15(1538)との生年差を踏まえJSON上をnullとする慎重設計は妥当。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S15",
+        "W166-S03"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1599
+      },
+      "alternatives": [
+        "1538国史大辞典、1539高知市。"
+      ],
+      "birth_year_in_world": null,
+      "adjudication": "C-2"
+    },
+    {
+      "id": "kira-chikasada",
+      "kind": "person",
+      "judgment_id": "kira-chikasada",
+      "name": "長宗我部親貞（後の吉良親貞）",
+      "draft_name": "長宗我部親貞（後の吉良親貞）",
+      "faction_candidate": "chosokabe",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "高知県公式で親貞への言及はあるが、1560-05時点の吉良家相続・改名時期がS15本体未照合のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S03",
+        "W166-S15"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "kosokabe-chikayasu",
+      "kind": "person",
+      "judgment_id": "kosokabe-chikayasu",
+      "name": "香宗我部親泰",
+      "draft_name": "香宗我部親泰",
+      "faction_candidate": "kosokabe",
+      "role_candidate": "lord",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "高知県『土佐の七雄』で親泰の香宗我部養子縁組は確認できるが、1560-05時点の相続月が未確定のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S03",
+        "W166-S15"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "kosokabe-chikahide",
+      "kind": "person",
+      "judgment_id": "kosokabe-chikahide",
+      "name": "香宗我部親秀",
+      "draft_name": "香宗我部親秀",
+      "faction_candidate": "kosokabe",
+      "role_candidate": "head",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560-05時点の生存・家督状況が一次史料未照合のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S03"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "motoyama-shigetoki",
+      "kind": "person",
+      "judgment_id": "motoyama-shigetoki",
+      "name": "本山茂辰",
+      "draft_name": "本山茂辰",
+      "faction_candidate": "motoyama",
+      "role_candidate": "head",
+      "draft_status": "candidate",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市『長浜城』『長宗我部元親墓』で1560（永禄3）年に長宗我部国親・元親と長浜・戸の本で交戦した本山茂辰を確認。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S03",
+        "W166-EXT-KOCHI-NAGAHAMA"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "aki-kunitora",
+      "kind": "person",
+      "judgment_id": "aki-kunitora",
+      "name": "安芸国虎",
+      "draft_name": "安芸国虎",
+      "faction_candidate": "aki-tosa",
+      "role_candidate": "head",
+      "draft_status": "candidate",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "安芸市立歴史民俗資料館で安芸城主・永禄12年（1569）8月11日自刃を確認。1560時点の当主として妥当。",
+      "source_ids": [
+        "W166-S03",
+        "W166-S12",
+        "W166-S13"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1569
+      },
+      "alternatives": []
+    },
+    {
+      "id": "ichijo-kanesada",
+      "kind": "person",
+      "judgment_id": "ichijo-kanesada",
+      "name": "一条兼定",
+      "draft_name": "一条兼定",
+      "faction_candidate": "tosa-ichijo",
+      "role_candidate": "head",
+      "draft_status": "candidate",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知県『土佐の七雄』等で土佐一条氏当主・1574退去・1575四万十川敗北を確認。ただし生年1543・没年1585のS04本体詳細が未照合のため注記つき採用（JSON上birth_monthはnull）。",
+      "source_ids": [
+        "W166-S04",
+        "W166-S26",
+        "W166-S03"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1543,
+        "death_year": 1585
+      },
+      "alternatives": [],
+      "birth_year_in_world": null,
+      "birth_year_verdict": "downgraded",
+      "note": "高知県『土佐の七雄』等で土佐一条氏当主・1574退去・1575四万十川敗北を確認。ただし生年1543・没年1585のS04本体詳細が未照合のため注記つき採用（JSON上birth_monthはnull）。（生年1543は最終判定§3で要素別格下げのためbirth_month未配置。）"
+    },
+    {
+      "id": "tsuno-sadakatsu",
+      "kind": "person",
+      "judgment_id": "tsuno-sadakatsu",
+      "name": "津野定勝",
+      "draft_name": "津野定勝",
+      "faction_candidate": "tsuno",
+      "role_candidate": "lord",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "津野氏の1560-05時点の世代・当主同定（定勝か親房らか）が未照合のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S03"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "hisatake-chikanobu",
+      "kind": "person",
+      "judgment_id": "hisatake-chikanobu",
+      "name": "久武親信（内蔵助候補）",
+      "draft_name": "久武親信（内蔵助候補）",
+      "faction_candidate": "chosokabe",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560-05時点の在勤・内蔵助同定がS15本体未照合のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S15"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "fukutome-chikamasa",
+      "kind": "person",
+      "judgment_id": "fukutome-chikamasa",
+      "name": "福留親政",
+      "draft_name": "福留親政",
+      "faction_candidate": "chosokabe",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "長浜初陣の軍記伝承に依存し1560-05時点の一次在勤未照合のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S03",
+        "W166-S15"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "tani-tadazumi",
+      "kind": "person",
+      "judgment_id": "tani-tadazumi",
+      "name": "谷忠澄",
+      "draft_name": "谷忠澄",
+      "faction_candidate": "chosokabe",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560-05時点の仕官時期未照合のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S03",
+        "W166-S15"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "kono-michinobu-sakyo",
+      "kind": "person",
+      "judgment_id": "kono-michinobu-sakyo",
+      "name": "河野通宣",
+      "draft_name": "河野通宣（左京大夫）",
+      "faction_candidate": "kono",
+      "role_candidate": "head",
+      "draft_status": "candidate",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史『えひめの記憶』・松山市『室町時代から安土・桃山時代』で湯築城主・左京大夫河野通宣（1581没）を確認。1560-05時点で1560-10任官を遡及しない方針も妥当。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S06",
+        "W166-S14"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": [],
+      "note": "1560年10月の左京大夫任官は開始時（1560-05）に遡及させず、world上の表示名は「河野通宣」とする。"
+    },
+    {
+      "id": "kono-michinao-danjo",
+      "kind": "person",
+      "judgment_id": "kono-michinao-danjo",
+      "name": "河野通直（弾正少弼）",
+      "draft_name": "河野通直（弾正少弼）",
+      "faction_candidate": "kono",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "愛媛県史で弾正少弼通直の存在は確認。牛福丸と別ID分離しつつ1560-05時点の実権位置は未確定のためhold妥当。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S14"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": [],
+      "note": "愛媛県史で弾正少弼通直の存在は確認。牛福丸と別ID分離しつつ1560-05時点の実権位置は未確定のためhold妥当。"
+    },
+    {
+      "id": "kono-michinao-ushifuku",
+      "kind": "person",
+      "judgment_id": "kono-michinao-ushifuku",
+      "name": "河野通直（牛福丸、後年当主）",
+      "draft_name": "河野通直（牛福丸、後年当主）",
+      "faction_candidate": "kono",
+      "role_candidate": "heir",
+      "draft_status": "future_hold",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史で牛福丸（後の河野通直、1568頃継承、1585降伏）を確認。1560-05時点では未出生可能性が高くfuture_holdとして初期除外する下書き設計は妥当。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S06"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": [
+        "1568年5歳説なら1560未出生。生年未確定。"
+      ]
+    },
+    {
+      "id": "kono-michiyoshi",
+      "kind": "person",
+      "judgment_id": "kono-michiyoshi",
+      "name": "河野通吉",
+      "draft_name": "河野通吉",
+      "faction_candidate": "kono",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "愛媛県史の牛福丸実父説はあるが、1560-05時点の名乗り・任務が未照合のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S06"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "saionji-sanekiyo",
+      "kind": "person",
+      "judgment_id": "saionji-sanekiyo",
+      "name": "西園寺実清",
+      "draft_name": "西園寺実清（実充）",
+      "faction_candidate": "saionji-iyo",
+      "role_candidate": "head",
+      "draft_status": "candidate",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "愛媛県史『西園寺氏』で宇和郡黒瀬城の西園寺氏を確認。ただしS07(kotobank)詳細未照合のため1560-05当主位置は注記つき採用。",
+      "source_ids": [
+        "W166-S07",
+        "W166-S08"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": [],
+      "note": "愛媛県史『西園寺氏』で宇和郡黒瀬城の西園寺氏を確認。ただしS07(kotobank)詳細未照合のため1560-05当主位置は注記つき採用。"
+    },
+    {
+      "id": "saionji-kinhiro",
+      "kind": "person",
+      "judgment_id": "saionji-kinhiro",
+      "name": "西園寺公広",
+      "draft_name": "西園寺公広",
+      "faction_candidate": "saionji-iyo",
+      "role_candidate": "heir",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史『西園寺公広（生年不詳～1587）』で黒瀬城主・1568鳥坂峠戦・1585降伏・1587謀殺を確認。1560-05時点の養子時期未確定のためhold妥当。【最終チェックで採用→注記つき採用に変更: 1560年時点の養子時期が未確定で初期状態に直結する点が長治・存保と同型のため】",
+      "source_ids": [
+        "W166-S07",
+        "W166-S08",
+        "W166-EXT-IMANABI-16530"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1587
+      },
+      "alternatives": [],
+      "note": "愛媛県史『西園寺公広（生年不詳～1587）』で黒瀬城主・1568鳥坂峠戦・1585降伏・1587謀殺を確認。1560-05時点の養子時期未確定のためhold妥当。【最終チェックで採用→注記つき採用に変更: 1560年時点の養子時期が未確定で初期状態に直結する点が長治・存保と同型のため】"
+    },
+    {
+      "id": "utsunomiya-toyotsuna",
+      "kind": "person",
+      "judgment_id": "utsunomiya-toyotsuna",
+      "name": "宇都宮豊綱",
+      "draft_name": "宇都宮豊綱",
+      "faction_candidate": "utsunomiya-iyo",
+      "role_candidate": "head",
+      "draft_status": "candidate",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史『古代Ⅱ・中世』で喜多郡大津・八幡等の宇都宮豊綱および1568年鳥坂峠戦の敗北・降伏を確認。",
+      "source_ids": [
+        "W166-S25",
+        "W166-S26"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "doi-kiyoyoshi",
+      "kind": "person",
+      "judgment_id": "doi-kiyoyoshi",
+      "name": "土居清良",
+      "draft_name": "土居清良",
+      "faction_candidate": "saionji-iyo",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "清良記成立論点を含み1560-05時点の在勤未照合のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S08",
+        "W166-S26"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "hiraoka-fusazane",
+      "kind": "person",
+      "judgment_id": "hiraoka-fusazane",
+      "name": "平岡房実",
+      "draft_name": "平岡房実",
+      "faction_candidate": "kono",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560-05時点の諱・在勤の一次史料未照合のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S14"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "miyoshi-jikkyu",
+      "kind": "person",
+      "judgment_id": "miyoshi-jikkyu",
+      "name": "三好実休",
+      "draft_name": "三好実休（義賢）",
+      "faction_candidate": "miyoshi",
+      "role_candidate": "lord",
+      "draft_status": "reuse",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "W-159既存ID（reuse）。吉野川市資料で阿波実権者・三好義賢（実休）・1562泉州戦死を確認。W-159との二重登録なし。",
+      "source_ids": [
+        "W166-S17",
+        "W166-S21",
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1562
+      },
+      "alternatives": [
+        "事典1526生説、W-159は未確定のため生年変更提案のみ。"
+      ]
+    },
+    {
+      "id": "sogo-kazumasa",
+      "kind": "person",
+      "judgment_id": "sogo-kazumasa",
+      "name": "十河一存",
+      "draft_name": "十河一存",
+      "faction_candidate": "miyoshi",
+      "role_candidate": "lord",
+      "draft_status": "reuse",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "W-159既存ID（reuse）。香川県立図書館『東讃戦国史』『十河郷土史』で十河一存・十河城を確認。W-159との二重登録なし。",
+      "source_ids": [
+        "W166-S09",
+        "W166-S10",
+        "W166-S21",
+        "W166-S27"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1561
+      },
+      "alternatives": []
+    },
+    {
+      "id": "miyoshi-yoshitsugu",
+      "kind": "person",
+      "judgment_id": "miyoshi-yoshitsugu",
+      "name": "三好義継",
+      "draft_name": "三好義継（重存）",
+      "faction_candidate": "miyoshi",
+      "role_candidate": "heir",
+      "draft_status": "reuse",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "W-159既存ID（reuse）。一存実子・後の長慶後継としてW-159と整合。",
+      "source_ids": [
+        "W166-S09",
+        "W166-S21"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1573
+      },
+      "alternatives": [],
+      "birth_year_in_world": null,
+      "minor_in_world": true,
+      "minor_basis": "model（年齢の出典はなく、W-159/W-166下書きの「初期幼少」に基づくモデル上の仮定）"
+    },
+    {
+      "id": "miyoshi-nagayoshi",
+      "kind": "person",
+      "judgment_id": "miyoshi-nagayoshi",
+      "name": "三好長慶",
+      "draft_name": "三好長慶",
+      "faction_candidate": "miyoshi",
+      "role_candidate": "head",
+      "draft_status": "reuse",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "W-159既存ID（reuse）。三好本家当主（1522–1564）。阿波讃岐へ二重投入しない設計は妥当。",
+      "source_ids": [
+        "W166-S21",
+        "W166-S27"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1522,
+        "death_year": 1564
+      },
+      "alternatives": []
+    },
+    {
+      "id": "atagi-fuyuyasu",
+      "kind": "person",
+      "judgment_id": "atagi-fuyuyasu",
+      "name": "安宅冬康",
+      "draft_name": "安宅冬康",
+      "faction_candidate": "miyoshi",
+      "role_candidate": "lord",
+      "draft_status": "reuse",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "W-159既存ID（reuse）。淡路方面（1564没）。W-159との重複なし。",
+      "source_ids": [
+        "W166-S21",
+        "W166-S27"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "death_year": 1564
+      },
+      "alternatives": []
+    },
+    {
+      "id": "miyoshi-nagaharu",
+      "kind": "person",
+      "judgment_id": "miyoshi-nagaharu",
+      "name": "三好長治",
+      "draft_name": "三好長治",
+      "faction_candidate": "miyoshi",
+      "role_candidate": "heir",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料・香川県立図書館で実休子・1562以降の阿波支配を確認。1560-05時点は幼少・年齢未確認のためhold妥当。",
+      "source_ids": [
+        "W166-S17",
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": [],
+      "note": "吉野川市資料・香川県立図書館で実休子・1562以降の阿波支配を確認。1560-05時点は幼少・年齢未確認のためhold妥当。"
+    },
+    {
+      "id": "sogo-masayasu",
+      "kind": "person",
+      "judgment_id": "sogo-masayasu",
+      "name": "十河存保（実休の子）",
+      "draft_name": "十河存保（実休の子）",
+      "faction_candidate": "miyoshi",
+      "role_candidate": "heir",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料・香川県立図書館で十河存保・中富川合戦・勝瑞退去を確認。1560-05時点は幼少かつ養子時期未確定のためhold妥当。",
+      "source_ids": [
+        "W166-S09",
+        "W166-S10",
+        "W166-S19",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": [],
+      "note": "吉野川市資料・香川県立図書館で十河存保・中富川合戦・勝瑞退去を確認。1560-05時点は幼少かつ養子時期未確定のためhold妥当。"
+    },
+    {
+      "id": "hosokawa-saneyuki",
+      "kind": "person",
+      "judgment_id": "hosokawa-saneyuki",
+      "name": "細川真之",
+      "draft_name": "細川真之",
+      "faction_candidate": "hosokawa-awa",
+      "role_candidate": "head",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "吉野川市資料で細川持隆殺害(1553)後の細川真之（守護家）の存在を確認。1560-05時点の年齢・官途未照合のためhold妥当。",
+      "source_ids": [
+        "W166-S27",
+        "W166-S18",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": [],
+      "note": "吉野川市資料で細川持隆殺害(1553)後の細川真之（守護家）の存在を確認。1560-05時点の年齢・官途未照合のためhold妥当。"
+    },
+    {
+      "id": "shinohara-nagafusa",
+      "kind": "person",
+      "judgment_id": "shinohara-nagafusa",
+      "name": "篠原長房（紫雲候補）",
+      "draft_name": "篠原長房（紫雲候補）",
+      "faction_candidate": "miyoshi",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "吉野川市資料で植（上）桜城の篠原長秀（長房・紫雲）と三好家訓草案等を確認。1560-05時点の留守居・河内在勤は一次史料未照合のためhold妥当。",
+      "source_ids": [
+        "W166-S27",
+        "W166-S28",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": [],
+      "note": "吉野川市資料で植（上）桜城の篠原長秀（長房・紫雲）と三好家訓草案等を確認。1560-05時点の留守居・河内在勤は一次史料未照合のためhold妥当。"
+    },
+    {
+      "id": "shinohara-jiton",
+      "kind": "person",
+      "judgment_id": "shinohara-jiton",
+      "name": "篠原自遁",
+      "draft_name": "篠原自遁",
+      "faction_candidate": "miyoshi",
+      "role_candidate": "retainer",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560-05時点の木津城・名乗り・在勤が未照合のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S18",
+        "W166-S28"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "kagawa-yukikage",
+      "kind": "person",
+      "judgment_id": "kagawa-yukikage",
+      "name": "香川之景",
+      "draft_name": "香川之景（後の信景）",
+      "faction_candidate": "kagawa-sanuki",
+      "role_candidate": "head",
+      "draft_status": "candidate",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "善通寺市デジタルミュージアム『香川信景』で之景＝後の信景・1527–1600・天霧城主を確認。西讃国衆頭領として妥当。",
+      "source_ids": [
+        "W166-S23",
+        "W166-S24"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1527,
+        "death_year": 1600
+      },
+      "alternatives": [],
+      "birth_year_in_world": 1527,
+      "month_assumed": true
+    },
+    {
+      "id": "kozai-yoshikiyo",
+      "kind": "person",
+      "judgment_id": "kozai-yoshikiyo",
+      "name": "香西佳清",
+      "draft_name": "香西佳清",
+      "faction_candidate": "kozai-sanuki",
+      "role_candidate": "lord",
+      "draft_status": "hold",
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560-05時点の世代・当主（佳清）確定の一次史料未照合のため保留（下書きhold妥当）。",
+      "source_ids": [
+        "W166-S23",
+        "W166-S24"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "kurushima-michiyasu",
+      "kind": "person",
+      "judgment_id": "kurushima-michiyasu",
+      "name": "来島通康",
+      "draft_name": "来島通康",
+      "faction_candidate": "murakami-kurushima",
+      "role_candidate": "head",
+      "draft_status": "reuse",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "W-165既存ID（reuse）。今治市公式で来島村上氏・河野重臣を確認。個人名『通康』の1560-05時点確定はW-165と同じく注記（二重登録なし）。",
+      "source_ids": [
+        "W166-S20",
+        "W166-S22",
+        "W166-S14"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": [],
+      "note": "W-165既存ID（reuse）。今治市公式で来島村上氏・河野重臣を確認。個人名『通康』の1560-05時点確定はW-165と同じく注記（二重登録なし）。"
+    },
+    {
+      "id": "murakami-takeyoshi",
+      "kind": "person",
+      "judgment_id": "murakami-takeyoshi",
+      "name": "村上武吉",
+      "draft_name": "村上武吉",
+      "faction_candidate": "murakami-noshima",
+      "role_candidate": "head",
+      "draft_status": "reuse",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "W-165既存ID（reuse）。今治市公式で能島村上氏当主を確認。W-165と完全整合。",
+      "source_ids": [
+        "W166-S20",
+        "W166-S22",
+        "W166-S14"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "alternatives": []
+    },
+    {
+      "id": "W166-R01",
+      "kind": "relation",
+      "judgment_id": "W166-R01",
+      "from": "chosokabe-kunichika",
+      "to": "chosokabe-motochika",
+      "relation_type": "parent",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市公式で国親の長男・元親と1560継承を確認。",
+      "source_ids": [
+        "W166-S01",
+        "W166-S15",
+        "W166-S02"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "W166-R02",
+      "kind": "relation",
+      "judgment_id": "W166-R02",
+      "from": "chosokabe-kunichika",
+      "to": "kira-chikasada",
+      "relation_type": "parent",
+      "period": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "吉良名跡相続時期がS15本体未照合のため保留。",
+      "source_ids": [
+        "W166-S03",
+        "W166-S15"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R03",
+      "kind": "relation",
+      "judgment_id": "W166-R03",
+      "from": "chosokabe-kunichika",
+      "to": "kosokabe-chikayasu",
+      "relation_type": "parent",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知県『土佐の七雄』で国親の子・親泰の香宗我部養子縁組を確認。",
+      "source_ids": [
+        "W166-S03"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R04",
+      "kind": "relation",
+      "judgment_id": "W166-R04",
+      "from": "kosokabe-chikahide",
+      "to": "kosokabe-chikayasu",
+      "relation_type": "adoption",
+      "period": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "養子・相続時期が未照合のため保留。",
+      "source_ids": [
+        "W166-S03"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R05",
+      "kind": "relation",
+      "judgment_id": "W166-R05",
+      "from": "chosokabe-kunichika",
+      "to": "motoyama-shigetoki",
+      "relation_type": "affinity",
+      "period": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "弱",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "basis": "国親女と茂辰の婚姻はWikipedia・二次資料のみ確認のため注記つき採用。",
+      "source_ids": [
+        "W166-S03",
+        "W166-EXT-WIKI-KUNICHIKA"
+      ],
+      "in_world": false,
+      "note": "国親女と茂辰の婚姻はWikipedia・二次資料のみ確認のため注記つき採用。"
+    },
+    {
+      "id": "W166-R06",
+      "kind": "relation",
+      "judgment_id": "W166-R06",
+      "from": "chosokabe",
+      "to": "motoyama",
+      "relation_type": "war_candidate",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市『長浜城』で1560年5月の長宗我部・本山茂辰交戦を確認（月内順序は要裁定）。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S15",
+        "W166-EXT-KOCHI-NAGAHAMA"
+      ],
+      "in_world": false,
+      "adjudication": "C-1",
+      "note": "高知市『長浜城』で1560年5月の長宗我部・本山茂辰交戦を確認（月内順序は要裁定）。（裁定C-1のため初期relationsへ未配置。）"
+    },
+    {
+      "id": "W166-R07",
+      "kind": "relation",
+      "judgment_id": "W166-R07",
+      "from": "chosokabe",
+      "to": "aki-tosa",
+      "relation_type": "conflict_later",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "安芸市資料館で1569年元親による安芸城攻略・国虎自刃を確認（後発観測妥当）。",
+      "source_ids": [
+        "W166-S03",
+        "W166-S12",
+        "W166-S13"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R08",
+      "kind": "relation",
+      "judgment_id": "W166-R08",
+      "from": "tosa-ichijo",
+      "to": "chosokabe",
+      "relation_type": "patronage_historical",
+      "period": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "一条氏庇護の大枠は確認できるが1560時点の従属強度は留保妥当。",
+      "source_ids": [
+        "W166-S01",
+        "W166-S03"
+      ],
+      "in_world": false,
+      "note": "一条氏庇護の大枠は確認できるが1560時点の従属強度は留保妥当。"
+    },
+    {
+      "id": "W166-R09",
+      "kind": "relation",
+      "judgment_id": "W166-R09",
+      "from": "chosokabe",
+      "to": "tosa-ichijo",
+      "relation_type": "conflict_later",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市公式で1575年四万十川の戦い・一条氏撃破を確認（後発観測妥当）。",
+      "source_ids": [
+        "W166-S04",
+        "W166-S15",
+        "W166-S02"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R10",
+      "kind": "relation",
+      "judgment_id": "W166-R10",
+      "from": "chosokabe",
+      "to": "tsuno",
+      "relation_type": "conflict_later",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市公式で1571年津野氏降伏を確認（後発観測妥当）。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S03"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R11",
+      "kind": "relation",
+      "judgment_id": "W166-R11",
+      "from": "chosokabe",
+      "to": "kosokabe",
+      "relation_type": "kinship",
+      "period": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "香宗我部養子時期未照合のため保留。",
+      "source_ids": [
+        "W166-S03"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R12",
+      "kind": "relation",
+      "judgment_id": "W166-R12",
+      "from": "kono-michinobu-sakyo",
+      "to": "kono-michinao-danjo",
+      "relation_type": "same_house_distinct",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史で左京大夫通宣と弾正少弼通直の別人物区分を確認。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S14"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R13",
+      "kind": "relation",
+      "judgment_id": "W166-R13",
+      "from": "kono-michinao-danjo",
+      "to": "kono-michinao-ushifuku",
+      "relation_type": "same_name_distinct",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史で弾正少弼通直と牛福丸通直の同名異人区分を確認。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S06"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R14",
+      "kind": "relation",
+      "judgment_id": "W166-R14",
+      "from": "kono-michiyoshi",
+      "to": "kono-michinao-ushifuku",
+      "relation_type": "parent",
+      "period": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "愛媛県史の通吉実父説に基づくが1560出生前可能性のため保留妥当。",
+      "source_ids": [
+        "W166-S06"
+      ],
+      "in_world": false,
+      "note": "愛媛県史の通吉実父説に基づくが1560出生前可能性のため保留妥当。"
+    },
+    {
+      "id": "W166-R15",
+      "kind": "relation",
+      "judgment_id": "W166-R15",
+      "from": "kono-michinobu-sakyo",
+      "to": "kono-michinao-ushifuku",
+      "relation_type": "succession_later",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史で1568頃牛福丸継承を確認（初期heir不可妥当）。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S06"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R16",
+      "kind": "relation",
+      "judgment_id": "W166-R16",
+      "from": "saionji-sanekiyo",
+      "to": "saionji-kinhiro",
+      "relation_type": "adoption_succession",
+      "period": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "S07詳細未照合のため1565譲渡時点は注記つき採用。",
+      "source_ids": [
+        "W166-S07",
+        "W166-S08"
+      ],
+      "in_world": false,
+      "note": "S07詳細未照合のため1565譲渡時点は注記つき採用。"
+    },
+    {
+      "id": "W166-R17",
+      "kind": "relation",
+      "judgment_id": "W166-R17",
+      "from": "utsunomiya-iyo",
+      "to": "saionji-iyo",
+      "relation_type": "conflict",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史で宇都宮氏と西園寺氏の対立・1568鳥坂峠戦を確認（1560war保留妥当）。",
+      "source_ids": [
+        "W166-S07",
+        "W166-S25",
+        "W166-S26",
+        "W166-EXT-IMANABI-16530"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R18",
+      "kind": "relation",
+      "judgment_id": "W166-R18",
+      "from": "utsunomiya-toyotsuna",
+      "to": "ichijo-kanesada",
+      "relation_type": "affinity_candidate",
+      "period": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1558頃宇都宮女婚姻説はS26原典未照合のため保留。",
+      "source_ids": [
+        "W166-S26"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R19",
+      "kind": "relation",
+      "judgment_id": "W166-R19",
+      "from": "otomo",
+      "to": "ichijo-kanesada",
+      "relation_type": "affinity_later",
+      "period": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "一条兼定と大友氏の後年婚姻・援軍は確認（1560初期非設定妥当）。",
+      "source_ids": [
+        "W166-S26",
+        "W166-S04",
+        "W166-S03"
+      ],
+      "in_world": false,
+      "note": "一条兼定と大友氏の後年婚姻・援軍は確認（1560初期非設定妥当）。"
+    },
+    {
+      "id": "W166-R20",
+      "kind": "relation",
+      "judgment_id": "W166-R20",
+      "from": "kono",
+      "to": "mori",
+      "relation_type": "cooperation",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "松山市年表・今治市公式で1555・1557の河野・毛利・来島の連携を確認。",
+      "source_ids": [
+        "W166-S14",
+        "W166-S20"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R21",
+      "kind": "relation",
+      "judgment_id": "W166-R21",
+      "from": "kono",
+      "to": "murakami-kurushima",
+      "relation_type": "service_candidate",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "今治市『村上海賊ミュージアム』で来島村上氏が河野氏重臣であったことを確認（W-165整合）。",
+      "source_ids": [
+        "W166-S14",
+        "W166-S20"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R22",
+      "kind": "relation",
+      "judgment_id": "W166-R22",
+      "from": "murakami-kurushima",
+      "to": "murakami-noshima",
+      "relation_type": "distinct_maritime",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "今治市『村上海賊ミュージアム』で来島と能島の独立・別家区分を確認（W-165整合）。",
+      "source_ids": [
+        "W166-S20",
+        "W166-S22"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R23",
+      "kind": "relation",
+      "judgment_id": "W166-R23",
+      "from": "miyoshi-nagayoshi",
+      "to": "miyoshi-jikkyu",
+      "relation_type": "siblings",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "W-159と整合する長慶・実休の兄弟関係・阿波権限を確認。",
+      "source_ids": [
+        "W166-S17",
+        "W166-S21",
+        "W166-S27"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R24",
+      "kind": "relation",
+      "judgment_id": "W166-R24",
+      "from": "miyoshi-nagayoshi",
+      "to": "sogo-kazumasa",
+      "relation_type": "siblings",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "W-159と整合する長慶・一存の兄弟関係を確認。",
+      "source_ids": [
+        "W166-S09",
+        "W166-S21"
+      ],
+      "in_world": false,
+      "note": "W-159と整合する長慶・一存の兄弟関係を確認。（W-166表の「十河養子」およびS09の猶子/養子記載は最終判定の根拠文に採られていないため、world.lineageへの養子所属は置かず本レコードに留める。）"
+    },
+    {
+      "id": "W166-R25",
+      "kind": "relation",
+      "judgment_id": "W166-R25",
+      "from": "miyoshi-nagayoshi",
+      "to": "atagi-fuyuyasu",
+      "relation_type": "siblings",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "W-159と整合する長慶・冬康の兄弟関係を確認。",
+      "source_ids": [
+        "W166-S21",
+        "W166-S27"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R26",
+      "kind": "relation",
+      "judgment_id": "W166-R26",
+      "from": "sogo-kazumasa",
+      "to": "miyoshi-yoshitsugu",
+      "relation_type": "parent",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "W-159と整合する一存・義継の父子関係を確認。",
+      "source_ids": [
+        "W166-S09",
+        "W166-S21"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "W166-R27",
+      "kind": "relation",
+      "judgment_id": "W166-R27",
+      "from": "miyoshi-jikkyu",
+      "to": "miyoshi-nagaharu",
+      "relation_type": "parent",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料で実休・長治の父子を確認（1560年齢不明）。",
+      "source_ids": [
+        "W166-S17",
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R28",
+      "kind": "relation",
+      "judgment_id": "W166-R28",
+      "from": "miyoshi-jikkyu",
+      "to": "sogo-masayasu",
+      "relation_type": "parent",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料で実休・存保の関係を確認。",
+      "source_ids": [
+        "W166-S09",
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R29",
+      "kind": "relation",
+      "judgment_id": "W166-R29",
+      "from": "sogo-kazumasa",
+      "to": "sogo-masayasu",
+      "relation_type": "succession_later",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1561一存没後の存保十河継承を確認（初期後継固定しない妥当）。",
+      "source_ids": [
+        "W166-S09",
+        "W166-S10",
+        "W166-S11"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R30",
+      "kind": "relation",
+      "judgment_id": "W166-R30",
+      "from": "miyoshi-jikkyu",
+      "to": "shinohara-nagafusa",
+      "relation_type": "service_candidate",
+      "period": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560-05時点の篠原長房配置が一次史料未照合のため保留。",
+      "source_ids": [
+        "W166-S27",
+        "W166-S28"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R31",
+      "kind": "relation",
+      "judgment_id": "W166-R31",
+      "from": "hosokawa-awa",
+      "to": "miyoshi",
+      "relation_type": "authority_overlap",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料で細川守護家と三好実権の重層構造を確認。",
+      "source_ids": [
+        "W166-S27",
+        "W166-S18",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R32",
+      "kind": "relation",
+      "judgment_id": "W166-R32",
+      "from": "miyoshi-nagaharu",
+      "to": "shinohara-nagafusa",
+      "relation_type": "service_conflict_later",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料で長治と篠原長秀(長房)の補佐→対立を確認（後発観測妥当）。",
+      "source_ids": [
+        "W166-S27",
+        "W166-S28",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R33",
+      "kind": "relation",
+      "judgment_id": "W166-R33",
+      "from": "hosokawa-saneyuki",
+      "to": "miyoshi-nagaharu",
+      "relation_type": "conflict_later",
+      "period": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "阿波細川・三好長治の1570年代対立大枠は確認（1560敵対非固定妥当）。",
+      "source_ids": [
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false,
+      "note": "阿波細川・三好長治の1570年代対立大枠は確認（1560敵対非固定妥当）。"
+    },
+    {
+      "id": "W166-R34",
+      "kind": "relation",
+      "judgment_id": "W166-R34",
+      "from": "miyoshi",
+      "to": "kagawa-sanuki",
+      "relation_type": "conflict_candidate",
+      "period": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "善通寺市公式で香川氏の対阿波三好抗争を確認（1560戦争開始月未確定妥当）。",
+      "source_ids": [
+        "W166-S23",
+        "W166-S24"
+      ],
+      "in_world": false,
+      "note": "善通寺市公式で香川氏の対阿波三好抗争を確認（1560戦争開始月未確定妥当）。"
+    },
+    {
+      "id": "W166-R35",
+      "kind": "relation",
+      "judgment_id": "W166-R35",
+      "from": "oda",
+      "to": "kagawa-sanuki",
+      "relation_type": "cooperation_later",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "善通寺市公式で信長上洛後の香川信景改名・織田支援を確認（後発観測妥当）。",
+      "source_ids": [
+        "W166-S23"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-R36",
+      "kind": "relation",
+      "judgment_id": "W166-R36",
+      "from": "chosokabe",
+      "to": "kagawa-sanuki",
+      "relation_type": "adoption_submission_later",
+      "period": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "善通寺市公式(1581和議養子)と国史大辞典(1578頃)の年次差を明記した注記つき採用。",
+      "source_ids": [
+        "W166-S23",
+        "W166-S15"
+      ],
+      "in_world": false,
+      "note": "善通寺市公式(1581和議養子)と国史大辞典(1578頃)の年次差を明記した注記つき採用。"
+    },
+    {
+      "id": "W166-R37",
+      "kind": "relation",
+      "judgment_id": "W166-R37",
+      "from": "chosokabe",
+      "to": "miyoshi",
+      "relation_type": "conflict_later",
+      "period": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料・香川県立図書館で1582年中富川合戦を確認（後発観測妥当）。",
+      "source_ids": [
+        "W166-S11",
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "W166-E01",
+      "kind": "event",
+      "judgment_id": "W166-E01",
+      "date": null,
+      "label": null,
+      "entities": [
+        "chosokabe-kunichika",
+        "okou",
+        "tosa-ichijo"
+      ],
+      "verdict": "adopted_with_note",
+      "source_strength": "弱",
+      "content_confidence": "高",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "国親の岡豊回復は確認できるが年次・詳細の一次史料未照合のため注記つき採用。",
+      "source_ids": [
+        "W166-S01",
+        "W166-S03",
+        "W166-EXT-WIKI-KUNICHIKA"
+      ],
+      "in_world": false,
+      "out_of_period": false,
+      "note": "国親の岡豊回復は確認できるが年次・詳細の一次史料未照合のため注記つき採用。"
+    },
+    {
+      "id": "W166-E02",
+      "kind": "event",
+      "judgment_id": "W166-E02",
+      "date": null,
+      "label": null,
+      "entities": [
+        "kono",
+        "kurushima-michiyasu",
+        "mori"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "松山市年表・今治市公式で1555–1557の河野・来島・毛利連携を確認。",
+      "source_ids": [
+        "W166-S14",
+        "W166-S20"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "W166-E03",
+      "kind": "event",
+      "judgment_id": "W166-E03",
+      "date": null,
+      "label": null,
+      "entities": [
+        "ichijo-kanesada",
+        "utsunomiya-toyotsuna"
+      ],
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1558頃兼定・宇都宮婚姻はS26原典未照合のため保留。",
+      "source_ids": [
+        "W166-S26"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "W166-E04",
+      "kind": "event",
+      "judgment_id": "W166-E04",
+      "date": null,
+      "label": null,
+      "entities": [
+        "kono-michinobu-sakyo"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "松山市年表で1559通宣文書を確認（原本未確認注記妥当）。",
+      "source_ids": [
+        "W166-S14"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "W166-E05",
+      "kind": "event",
+      "judgment_id": "W166-E05",
+      "date": null,
+      "label": null,
+      "entities": [
+        "chosokabe-motochika",
+        "motoyama-shigetoki",
+        "nangoku-nagahama"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市『長浜城』『長宗我部元親墓』で1560年5月長浜・戸の本初陣を確認（月内順序要裁定）。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S15",
+        "W166-EXT-KOCHI-NAGAHAMA"
+      ],
+      "in_world": false,
+      "out_of_period": false,
+      "adjudication": "C-1"
+    },
+    {
+      "id": "W166-E06",
+      "kind": "event",
+      "judgment_id": "W166-E06",
+      "date": null,
+      "label": null,
+      "entities": [
+        "chosokabe-kunichika",
+        "chosokabe-motochika"
+      ],
+      "verdict": "adopted_with_note",
+      "source_strength": "弱",
+      "content_confidence": "高",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "永禄3年6月15日国親没・元親継承は事典・二次解説で確認（死亡強制なし妥当）。",
+      "source_ids": [
+        "W166-S01",
+        "W166-S15",
+        "W166-EXT-JBPRESS"
+      ],
+      "in_world": false,
+      "out_of_period": false,
+      "note": "永禄3年6月15日国親没・元親継承は事典・二次解説で確認（死亡強制なし妥当）。"
+    },
+    {
+      "id": "W166-E07",
+      "kind": "event",
+      "judgment_id": "W166-E07",
+      "date": null,
+      "label": null,
+      "entities": [
+        "kono-michinobu-sakyo"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "松山市年表で1560-10通宣左京大夫任官を確認（初期遡及なし妥当）。",
+      "source_ids": [
+        "W166-S14"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "W166-E08",
+      "kind": "event",
+      "judgment_id": "W166-E08",
+      "date": null,
+      "label": null,
+      "entities": [
+        "sogo-kazumasa",
+        "sogo-masayasu",
+        "miyoshi-yoshitsugu"
+      ],
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1561年3月18日一存没の大枠確認（S09詳細・月日原典要照合）。",
+      "source_ids": [
+        "W166-S09",
+        "W166-S10",
+        "W166-S11"
+      ],
+      "in_world": false,
+      "out_of_period": false,
+      "note": "1561年3月18日一存没の大枠確認（S09詳細・月日原典要照合）。"
+    },
+    {
+      "id": "W166-E09",
+      "kind": "event",
+      "judgment_id": "W166-E09",
+      "date": null,
+      "label": null,
+      "entities": [
+        "miyoshi-jikkyu",
+        "miyoshi-nagaharu"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料で1562年実休戦死を確認（W-159共有・重複禁止妥当）。",
+      "source_ids": [
+        "W166-S17",
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "W166-E10",
+      "kind": "event",
+      "judgment_id": "W166-E10",
+      "date": null,
+      "label": null,
+      "entities": [
+        "asakura-tosa",
+        "chosokabe",
+        "motoyama"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市公式で1563年本山氏からの朝倉城攻略を確認。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S03"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "W166-E11",
+      "kind": "event",
+      "judgment_id": "W166-E11",
+      "date": null,
+      "label": null,
+      "entities": [
+        "ichijo-kanesada",
+        "otomo"
+      ],
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "大友氏との婚姻・後年支援は確認（1564年次原典照合は注記）。",
+      "source_ids": [
+        "W166-S26",
+        "W166-S04"
+      ],
+      "in_world": false,
+      "out_of_period": false,
+      "note": "大友氏との婚姻・後年支援は確認（1564年次原典照合は注記）。"
+    },
+    {
+      "id": "W166-E12",
+      "kind": "event",
+      "judgment_id": "W166-E12",
+      "date": null,
+      "label": null,
+      "entities": [
+        "saionji-sanekiyo",
+        "saionji-kinhiro"
+      ],
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "S07詳細未照合のため1565西園寺家督譲渡は注記つき採用。",
+      "source_ids": [
+        "W166-S07",
+        "W166-S08"
+      ],
+      "in_world": false,
+      "out_of_period": false,
+      "note": "S07詳細未照合のため1565西園寺家督譲渡は注記つき採用。"
+    },
+    {
+      "id": "W166-E13",
+      "kind": "event",
+      "judgment_id": "W166-E13",
+      "date": null,
+      "label": null,
+      "entities": [
+        "kono-michinobu-sakyo",
+        "kono-michinao-ushifuku"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史で1568頃牛福丸継承を確認（初期未登録妥当）。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S06"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "W166-E14",
+      "kind": "event",
+      "judgment_id": "W166-E14",
+      "date": null,
+      "label": null,
+      "entities": [
+        "utsunomiya-iyo",
+        "saionji-iyo",
+        "tosaka",
+        "kono"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史で1568年鳥坂峠戦を確認。",
+      "source_ids": [
+        "W166-S25",
+        "W166-S26"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "W166-E15",
+      "kind": "event",
+      "judgment_id": "W166-E15",
+      "date": null,
+      "label": null,
+      "entities": [
+        "aki-kunitora",
+        "aki-tosa",
+        "chosokabe"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "安芸市歴史民俗資料館で1569年安芸城攻略・国虎自刃を確認。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S12",
+        "W166-S13"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "W166-E16",
+      "kind": "event",
+      "judgment_id": "W166-E16",
+      "date": null,
+      "label": null,
+      "entities": [
+        "tsuno",
+        "chosokabe"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市公式で1571年津野氏降伏を確認。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S03"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "W166-E17",
+      "kind": "event",
+      "judgment_id": "W166-E17",
+      "date": null,
+      "label": null,
+      "entities": [
+        "shinohara-nagafusa",
+        "uezakura",
+        "miyoshi-nagaharu"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料で篠原長秀（長房）と1573頃の上桜城排除を確認。",
+      "source_ids": [
+        "W166-S27",
+        "W166-S28",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "W166-E18",
+      "kind": "event",
+      "judgment_id": "W166-E18",
+      "date": null,
+      "label": null,
+      "entities": [
+        "ichijo-kanesada",
+        "tosa-ichijo",
+        "chosokabe"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "1574年兼定退去・1575年四万十川の戦いの前提を確認。",
+      "source_ids": [
+        "W166-S04",
+        "W166-S15",
+        "W166-S02"
+      ],
+      "in_world": false,
+      "out_of_period": true
+    },
+    {
+      "id": "W166-E19",
+      "kind": "event",
+      "judgment_id": "W166-E19",
+      "date": null,
+      "label": null,
+      "entities": [
+        "shimanto",
+        "ichijo-kanesada",
+        "chosokabe"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市公式で1575年四万十川戦・土佐統一を確認。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S04",
+        "W166-S15"
+      ],
+      "in_world": false,
+      "out_of_period": true
+    },
+    {
+      "id": "W166-E20",
+      "kind": "event",
+      "judgment_id": "W166-E20",
+      "date": null,
+      "label": null,
+      "entities": [
+        "kagawa-yukikage",
+        "amagiri",
+        "chosokabe"
+      ],
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "善通寺市公式(1581)と国史大辞典(1578頃)の年次差を保持した注記つき採用。",
+      "source_ids": [
+        "W166-S23",
+        "W166-S15"
+      ],
+      "in_world": false,
+      "out_of_period": true,
+      "note": "善通寺市公式(1581)と国史大辞典(1578頃)の年次差を保持した注記つき採用。"
+    },
+    {
+      "id": "W166-E21",
+      "kind": "event",
+      "judgment_id": "W166-E21",
+      "date": null,
+      "label": null,
+      "entities": [
+        "nakatomigawa",
+        "shozui",
+        "sogo-masayasu",
+        "chosokabe"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料・香川県立図書館で1582-08中富川・勝瑞落城を確認。",
+      "source_ids": [
+        "W166-S11",
+        "W166-S27",
+        "W166-S15",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false,
+      "out_of_period": true
+    },
+    {
+      "id": "W166-E22",
+      "kind": "event",
+      "judgment_id": "W166-E22",
+      "date": null,
+      "label": null,
+      "entities": [
+        "chosokabe",
+        "kono-michinao-ushifuku",
+        "kagawa-yukikage"
+      ],
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市・善通寺市・松山市公式で1585年秀吉四国征伐を確認。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S15",
+        "W166-S23",
+        "W166-S14"
+      ],
+      "in_world": false,
+      "out_of_period": true
+    },
+    {
+      "id": "S-166-01",
+      "kind": "structure",
+      "judgment_id": "S-166-01",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "【要裁定】1560-05開始時は国親head・元親heirとし、永禄3年6月15日没は外部観測（死亡強制なし）とする設計は正確。ただし同じ永禄3年5月の『長浜初陣』を開始スナップショットの前に置くか後に置くか（月内順序）は裁定が必要。また国親生年1504（birth_month_candidate=18049）は非Wikipedia公的資料で未確認のため§11-19基準上の取り扱いも要裁定。",
+      "source_ids": [
+        "W166-S01",
+        "W166-S02",
+        "W166-S15"
+      ],
+      "in_world": false,
+      "adjudication": "C-1",
+      "note": "【要裁定】1560-05開始時は国親head・元親heirとし、永禄3年6月15日没は外部観測（死亡強制なし）とする設計は正確。ただし同じ永禄3年5月の『長浜初陣』を開始スナップショットの前に置くか後に置くか（月内順序）は裁定が必要。また国親生年1504（birth_month_candidate=18049）は非Wikipedia公的資料で未確認のため§11-19基準上の取り扱いも要裁定。"
+    },
+    {
+      "id": "S-166-02",
+      "kind": "structure",
+      "judgment_id": "S-166-02",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "阿波三好の5名（長慶・実休・一存・義継・冬康）をW-159既存IDのreuseとし二重登録を禁止した整理は完璧。阿波守護細川氏（真之）の権威と三好氏の実権を分離する方針も吉野川市資料と整合。",
+      "source_ids": [
+        "W166-S17",
+        "W166-S21",
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "S-166-03",
+      "kind": "structure",
+      "judgment_id": "S-166-03",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "河野通宣（左京大夫）・河野通直（弾正少弼）・河野通直（牛福丸、1568頃継承）の3名を別ID化し、牛福丸を未出生可能性からfuture_holdで初期除外した設計は愛媛県史・松山市年表と一致して極めて妥当。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S06",
+        "W166-S14"
+      ],
+      "in_world": false
+    },
+    {
+      "id": "S-166-04",
+      "kind": "structure",
+      "judgment_id": "S-166-04",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "【要裁定】W-165の来島通康・村上武吉・来島・能島をreuseで完全整合させつつ、土佐・伊予・阿波・讃岐の国郡を重層支配（hold）とする設計は妥当。淡路（awaji）を通じた畿内〜阿波の渡海接続・海上機構はW-159/W-165共通の設計裁定対象。",
+      "source_ids": [
+        "W166-S20",
+        "W166-S22",
+        "W166-S29"
+      ],
+      "in_world": false,
+      "adjudication": "C-4",
+      "note": "【要裁定】W-165の来島通康・村上武吉・来島・能島をreuseで完全整合させつつ、土佐・伊予・阿波・讃岐の国郡を重層支配（hold）とする設計は妥当。淡路（awaji）を通じた畿内〜阿波の渡海接続・海上機構はW-159/W-165共通の設計裁定対象。"
+    },
+    {
+      "id": "chosokabe-kunichika",
+      "kind": "stats",
+      "name": "長宗我部国親",
+      "stats_proposal": {
+        "leadership": 78,
+        "valor": 71,
+        "intellect": 77,
+        "politics": 76,
+        "loyalty": 77,
+        "ambition": 69
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 旧領回復・国衆折衝を統率知略政治へ。病没を能力で強制しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "chosokabe-motochika",
+      "kind": "stats",
+      "name": "長宗我部元親",
+      "stats_proposal": {
+        "leadership": 65,
+        "valor": 65,
+        "intellect": 66,
+        "politics": 58,
+        "loyalty": 78,
+        "ambition": 62
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 初陣前後の若年値。後年の四国統一を初期能力にそのまま入れない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "kira-chikasada",
+      "kind": "stats",
+      "name": "長宗我部親貞（後の吉良親貞）",
+      "stats_proposal": {
+        "leadership": 58,
+        "valor": 60,
+        "intellect": 58,
+        "politics": 53,
+        "loyalty": 78,
+        "ambition": 51
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 一門軍事候補、初期官途不明。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "kosokabe-chikayasu",
+      "kind": "stats",
+      "name": "香宗我部親泰",
+      "stats_proposal": {
+        "leadership": 51,
+        "valor": 49,
+        "intellect": 59,
+        "politics": 58,
+        "loyalty": 77,
+        "ambition": 47
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 若年・後年の外交能力を区別。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "kosokabe-chikahide",
+      "kind": "stats",
+      "name": "香宗我部親秀",
+      "stats_proposal": {
+        "leadership": 58,
+        "valor": 55,
+        "intellect": 59,
+        "politics": 63,
+        "loyalty": 65,
+        "ambition": 48
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 地域家政の候補値、世界投入禁止。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "motoyama-shigetoki",
+      "kind": "stats",
+      "name": "本山茂辰",
+      "stats_proposal": {
+        "leadership": 74,
+        "valor": 69,
+        "intellect": 65,
+        "politics": 64,
+        "loyalty": 68,
+        "ambition": 66
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 地域領主として軍政中高。敗北を低能力で説明しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "aki-kunitora",
+      "kind": "stats",
+      "name": "安芸国虎",
+      "stats_proposal": {
+        "leadership": 70,
+        "valor": 68,
+        "intellect": 61,
+        "politics": 62,
+        "loyalty": 67,
+        "ambition": 60
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 城・家中指揮を中高仮値。後年内応を初期忠誠に転写しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "ichijo-kanesada",
+      "kind": "stats",
+      "name": "一条兼定",
+      "stats_proposal": {
+        "leadership": 52,
+        "valor": 49,
+        "intellect": 61,
+        "politics": 71,
+        "loyalty": 68,
+        "ambition": 54
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 公家権威と家政を政治寄り。敗退のみで過小評価しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "tsuno-sadakatsu",
+      "kind": "stats",
+      "name": "津野定勝",
+      "stats_proposal": {
+        "leadership": 61,
+        "valor": 59,
+        "intellect": 58,
+        "politics": 57,
+        "loyalty": 64,
+        "ambition": 53
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 領主候補の中位値。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "hisatake-chikanobu",
+      "kind": "stats",
+      "name": "久武親信（内蔵助候補）",
+      "stats_proposal": {
+        "leadership": 61,
+        "valor": 65,
+        "intellect": 59,
+        "politics": 55,
+        "loyalty": 73,
+        "ambition": 48
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 軍事候補、後年武功の暫定参考。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "fukutome-chikamasa",
+      "kind": "stats",
+      "name": "福留親政",
+      "stats_proposal": {
+        "leadership": 63,
+        "valor": 67,
+        "intellect": 55,
+        "politics": 51,
+        "loyalty": 73,
+        "ambition": 48
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 軍事役割仮説。個人武勇を史実値にしない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "tani-tadazumi",
+      "kind": "stats",
+      "name": "谷忠澄",
+      "stats_proposal": {
+        "leadership": 54,
+        "valor": 46,
+        "intellect": 65,
+        "politics": 67,
+        "loyalty": 73,
+        "ambition": 47
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 後年の交渉役仮説、初期根拠不足。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "kono-michinobu-sakyo",
+      "kind": "stats",
+      "name": "河野通宣（左京大夫）",
+      "stats_proposal": {
+        "leadership": 68,
+        "valor": 60,
+        "intellect": 67,
+        "politics": 73,
+        "loyalty": 70,
+        "ambition": 55
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 文書発給・国衆調整を政治寄り。二通直との分担を留保。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "kono-michinao-danjo",
+      "kind": "stats",
+      "name": "河野通直（弾正少弼）",
+      "stats_proposal": {
+        "leadership": 65,
+        "valor": 62,
+        "intellect": 64,
+        "politics": 67,
+        "loyalty": 68,
+        "ambition": 54
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 世代と職掌の分離を優先。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "kono-michinao-ushifuku",
+      "kind": "stats",
+      "name": "河野通直（牛福丸、後年当主）",
+      "stats_proposal": {
+        "leadership": 20,
+        "valor": 20,
+        "intellect": 25,
+        "politics": 25,
+        "loyalty": 65,
+        "ambition": 30
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 潜在能力も未確定。値は台帳型の仮置きで初期入力禁止。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "kono-michiyoshi",
+      "kind": "stats",
+      "name": "河野通吉",
+      "stats_proposal": {
+        "leadership": 58,
+        "valor": 55,
+        "intellect": 63,
+        "politics": 63,
+        "loyalty": 69,
+        "ambition": 53
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 後年後見を初期政治力と同一視しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "saionji-sanekiyo",
+      "kind": "stats",
+      "name": "西園寺実清（実充）",
+      "stats_proposal": {
+        "leadership": 67,
+        "valor": 61,
+        "intellect": 65,
+        "politics": 70,
+        "loyalty": 68,
+        "ambition": 57
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 南予家政・外部関係を政治寄り。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "saionji-kinhiro",
+      "kind": "stats",
+      "name": "西園寺公広",
+      "stats_proposal": {
+        "leadership": 58,
+        "valor": 55,
+        "intellect": 59,
+        "politics": 62,
+        "loyalty": 73,
+        "ambition": 50
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 後継者一般値。初期家督へ遡及禁止。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "utsunomiya-toyotsuna",
+      "kind": "stats",
+      "name": "宇都宮豊綱",
+      "stats_proposal": {
+        "leadership": 68,
+        "valor": 66,
+        "intellect": 65,
+        "politics": 65,
+        "loyalty": 65,
+        "ambition": 65
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 領主として統率中高、外交自立性も考慮。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "doi-kiyoyoshi",
+      "kind": "stats",
+      "name": "土居清良",
+      "stats_proposal": {
+        "leadership": 58,
+        "valor": 60,
+        "intellect": 62,
+        "politics": 59,
+        "loyalty": 73,
+        "ambition": 48
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 後年の戦・農政を初期能力に固定しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "hiraoka-fusazane",
+      "kind": "stats",
+      "name": "平岡房実",
+      "stats_proposal": {
+        "leadership": 60,
+        "valor": 60,
+        "intellect": 58,
+        "politics": 58,
+        "loyalty": 73,
+        "ambition": 49
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 地域軍事の仮値のみ。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "miyoshi-jikkyu",
+      "kind": "stats",
+      "name": "三好実休（義賢）",
+      "stats_proposal": {
+        "leadership": 78,
+        "valor": 77,
+        "intellect": 74,
+        "politics": 72,
+        "loyalty": 85,
+        "ambition": 55
+      },
+      "origin": "W-159（W-166と一致を確認）",
+      "verdict": "not_applicable",
+      "basis": "model（W-159（W-166と一致を確認）の比較用調整値。史実の測定値ではない）: W-159能力配列の再掲、変更しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "sogo-kazumasa",
+      "kind": "stats",
+      "name": "十河一存",
+      "stats_proposal": {
+        "leadership": 80,
+        "valor": 85,
+        "intellect": 65,
+        "politics": 60,
+        "loyalty": 85,
+        "ambition": 50
+      },
+      "origin": "W-159（W-166と一致を確認）",
+      "verdict": "not_applicable",
+      "basis": "model（W-159（W-166と一致を確認）の比較用調整値。史実の測定値ではない）: W-159再掲、家系・地域接続を追加。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "miyoshi-yoshitsugu",
+      "kind": "stats",
+      "name": "三好義継（重存）",
+      "stats_proposal": {
+        "leadership": 35,
+        "valor": 35,
+        "intellect": 45,
+        "politics": 40,
+        "loyalty": 70,
+        "ambition": 45
+      },
+      "origin": "W-159（W-166と一致を確認）",
+      "verdict": "not_applicable",
+      "basis": "model（W-159（W-166と一致を確認）の比較用調整値。史実の測定値ではない）: W-159再掲。初期幼少・養子時期保留。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "miyoshi-nagayoshi",
+      "kind": "stats",
+      "name": "三好長慶",
+      "stats_proposal": {
+        "leadership": 88,
+        "valor": 72,
+        "intellect": 88,
+        "politics": 90,
+        "loyalty": 70,
+        "ambition": 85
+      },
+      "origin": "W-159（W-166と一致を確認）",
+      "verdict": "not_applicable",
+      "basis": "model（W-159（W-166と一致を確認）の比較用調整値。史実の測定値ではない）: W-159再掲、初期世界へ重複投入しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "atagi-fuyuyasu",
+      "kind": "stats",
+      "name": "安宅冬康",
+      "stats_proposal": {
+        "leadership": 72,
+        "valor": 70,
+        "intellect": 73,
+        "politics": 68,
+        "loyalty": 85,
+        "ambition": 45
+      },
+      "origin": "W-159（W-166と一致を確認）",
+      "verdict": "not_applicable",
+      "basis": "model（W-159（W-166と一致を確認）の比較用調整値。史実の測定値ではない）: W-159再掲。淡路は本バッチ境界。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "miyoshi-nagaharu",
+      "kind": "stats",
+      "name": "三好長治",
+      "stats_proposal": {
+        "leadership": 30,
+        "valor": 28,
+        "intellect": 38,
+        "politics": 39,
+        "loyalty": 75,
+        "ambition": 44
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 幼少想定、指揮対象外。後年の対立を野望に固定しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "sogo-masayasu",
+      "kind": "stats",
+      "name": "十河存保（実休の子）",
+      "stats_proposal": {
+        "leadership": 28,
+        "valor": 27,
+        "intellect": 36,
+        "politics": 36,
+        "loyalty": 74,
+        "ambition": 40
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 幼少想定、後年戦績を初期に持ち込まない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "hosokawa-saneyuki",
+      "kind": "stats",
+      "name": "細川真之",
+      "stats_proposal": {
+        "leadership": 38,
+        "valor": 35,
+        "intellect": 48,
+        "politics": 62,
+        "loyalty": 64,
+        "ambition": 48
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 権威・交渉層の仮値。軍事支配を同一視しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "shinohara-nagafusa",
+      "kind": "stats",
+      "name": "篠原長房（紫雲候補）",
+      "stats_proposal": {
+        "leadership": 75,
+        "valor": 66,
+        "intellect": 75,
+        "politics": 77,
+        "loyalty": 71,
+        "ambition": 60
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 家政・軍事補佐の中高仮値。1573事件の遡及禁止。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "shinohara-jiton",
+      "kind": "stats",
+      "name": "篠原自遁",
+      "stats_proposal": {
+        "leadership": 60,
+        "valor": 57,
+        "intellect": 62,
+        "politics": 64,
+        "loyalty": 66,
+        "ambition": 55
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 一般役割仮値、後年対立を初期に固定しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "kagawa-yukikage",
+      "kind": "stats",
+      "name": "香川之景（後の信景）",
+      "stats_proposal": {
+        "leadership": 71,
+        "valor": 65,
+        "intellect": 66,
+        "politics": 71,
+        "loyalty": 63,
+        "ambition": 66
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 国衆自立と外交を政治野望へ。長宗我部への服属は後年。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": true
+    },
+    {
+      "id": "kozai-yoshikiyo",
+      "kind": "stats",
+      "name": "香西佳清",
+      "stats_proposal": {
+        "leadership": 63,
+        "valor": 62,
+        "intellect": 61,
+        "politics": 61,
+        "loyalty": 65,
+        "ambition": 57
+      },
+      "origin": "W-166",
+      "verdict": "not_applicable",
+      "basis": "model（W-166の比較用調整値。史実の測定値ではない）: 国衆候補、初期当主へ固定しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "kurushima-michiyasu",
+      "kind": "stats",
+      "name": "来島通康",
+      "stats_proposal": {
+        "leadership": 74,
+        "valor": 72,
+        "intellect": 68,
+        "politics": 68,
+        "loyalty": 72,
+        "ambition": 57
+      },
+      "origin": "W-165（再利用）",
+      "verdict": "not_applicable",
+      "basis": "model（W-165（再利用）の比較用調整値。史実の測定値ではない）: W-165能力値を同じ順序で再掲、別personを作成しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "murakami-takeyoshi",
+      "kind": "stats",
+      "name": "村上武吉",
+      "stats_proposal": {
+        "leadership": 79,
+        "valor": 77,
+        "intellect": 79,
+        "politics": 70,
+        "loyalty": 65,
+        "ambition": 70
+      },
+      "origin": "W-165（再利用）",
+      "verdict": "not_applicable",
+      "basis": "model（W-165（再利用）の比較用調整値。史実の測定値ではない）: W-165能力値を同じ順序で再掲、別personを作成しない。",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "in_world": false
+    },
+    {
+      "id": "chosokabe",
+      "kind": "faction",
+      "name": "長宗我部",
+      "head": "chosokabe-kunichika",
+      "home_region": "tosa_okou",
+      "stub": true,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "仮勢力（stub、予定空）。1560-05開始時は国親当主・元親後継、本拠は岡豊城の局地拠点。",
+      "note": "仮勢力（stub、予定空）。1560-05開始時は国親当主・元親後継、本拠は岡豊城の局地拠点。",
+      "source_ids": [
+        "W166-S01",
+        "W166-S03",
+        "W166-S16"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "motoyama",
+      "kind": "faction",
+      "name": "本山",
+      "head": "motoyama-shigetoki",
+      "home_region": "tosa_motoyama",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "仮勢力（stub、予定空）。本山茂辰当主、本拠は本山の局地拠点。",
+      "note": "仮勢力（stub、予定空）。本山茂辰当主、本拠は本山の局地拠点。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S03"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "aki-tosa",
+      "kind": "faction",
+      "name": "安芸",
+      "head": "aki-kunitora",
+      "home_region": "tosa_aki",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "仮勢力（stub、予定空）。安芸国虎当主、本拠は安芸城の局地拠点。",
+      "note": "仮勢力（stub、予定空）。安芸国虎当主、本拠は安芸城の局地拠点。",
+      "source_ids": [
+        "W166-S03",
+        "W166-S12",
+        "W166-S13"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "tosa-ichijo",
+      "kind": "faction",
+      "name": "土佐一条",
+      "head": "ichijo-kanesada",
+      "home_region": "tosa_nakamura",
+      "stub": true,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "仮勢力（stub、予定空）。一条兼定当主、本拠は中村の局地拠点。兼定生年は格下げにつき未配置。",
+      "note": "仮勢力（stub、予定空）。一条兼定当主、本拠は中村の局地拠点。兼定生年は格下げにつき未配置。",
+      "source_ids": [
+        "W166-S03",
+        "W166-S04"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "kono",
+      "kind": "faction",
+      "name": "河野",
+      "head": "kono-michinobu-sakyo",
+      "home_region": "iyo_yuzuki",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "仮勢力（stub、予定空）。河野通宣当主、本拠は湯築城の局地拠点。",
+      "note": "仮勢力（stub、予定空）。河野通宣当主、本拠は湯築城の局地拠点。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S06",
+        "W166-S14"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "saionji-iyo",
+      "kind": "faction",
+      "name": "西園寺",
+      "head": "saionji-sanekiyo",
+      "home_region": "iyo_kurose",
+      "stub": true,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "仮勢力（stub、予定空）。西園寺実清当主、本拠は黒瀬城の局地拠点。",
+      "note": "仮勢力（stub、予定空）。西園寺実清当主、本拠は黒瀬城の局地拠点。",
+      "source_ids": [
+        "W166-S07",
+        "W166-S08"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "utsunomiya-iyo",
+      "kind": "faction",
+      "name": "伊予宇都宮",
+      "head": "utsunomiya-toyotsuna",
+      "home_region": "iyo_jizogatake",
+      "stub": true,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "仮勢力（stub、予定空）。宇都宮豊綱当主、本拠は地蔵嶽城の局地拠点（1560年の城名比定未確認の注記を引き継ぐ）。",
+      "note": "仮勢力（stub、予定空）。宇都宮豊綱当主、本拠は地蔵嶽城の局地拠点（1560年の城名比定未確認の注記を引き継ぐ）。",
+      "source_ids": [
+        "W166-S25",
+        "W166-S26"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "kagawa-sanuki",
+      "kind": "faction",
+      "name": "香川",
+      "head": "kagawa-yukikage",
+      "home_region": "sanuki_amagiri",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "仮勢力（stub、予定空）。香川之景当主、本拠は天霧城の局地拠点。",
+      "note": "仮勢力（stub、予定空）。香川之景当主、本拠は天霧城の局地拠点。",
+      "source_ids": [
+        "W166-S23"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "tosa_okou",
+      "kind": "region",
+      "name": "岡豊城",
+      "controller": "chosokabe",
+      "source_place_id": "okou",
+      "coordinates": [
+        33.59607,
+        133.623489
+      ],
+      "terrain": "hill",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "岡豊城周辺の局地拠点。土佐一国や郡の支配を示さない。資源0・隣接なし。",
+      "note": "岡豊城周辺の局地拠点。土佐一国や郡の支配を示さない。資源0・隣接なし。",
+      "source_ids": [
+        "W166-S16",
+        "W166-GSI-COORD"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "tosa_motoyama",
+      "kind": "region",
+      "name": "本山",
+      "controller": "motoyama",
+      "source_place_id": "motoyama",
+      "coordinates": [
+        33.755215,
+        133.584106
+      ],
+      "terrain": "mountain",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "本山周辺の局地拠点。土佐一国や郡の支配を示さない。資源0・隣接なし。",
+      "note": "本山周辺の局地拠点。土佐一国や郡の支配を示さない。資源0・隣接なし。",
+      "source_ids": [
+        "W166-S03",
+        "W166-GSI-COORD"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "tosa_aki",
+      "kind": "region",
+      "name": "安芸城",
+      "controller": "aki-tosa",
+      "source_place_id": "aki-tosa",
+      "coordinates": [
+        33.515244,
+        133.910645
+      ],
+      "terrain": "hill",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "安芸城周辺の局地拠点。土佐一国や郡の支配を示さない。資源0・隣接なし。",
+      "note": "安芸城周辺の局地拠点。土佐一国や郡の支配を示さない。資源0・隣接なし。",
+      "source_ids": [
+        "W166-S12",
+        "W166-S13",
+        "W166-GSI-COORD"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "tosa_nakamura",
+      "kind": "region",
+      "name": "中村",
+      "controller": "tosa-ichijo",
+      "source_place_id": "nakamura-tosa",
+      "coordinates": [
+        33.000076,
+        132.924744
+      ],
+      "terrain": "plain",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "中村周辺の局地拠点。土佐一国や幡多郡全域の排他支配を示さない。資源0・隣接なし。",
+      "note": "中村周辺の局地拠点。土佐一国や幡多郡全域の排他支配を示さない。資源0・隣接なし。",
+      "source_ids": [
+        "W166-S03",
+        "W166-S04",
+        "W166-GSI-COORD"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "iyo_yuzuki",
+      "kind": "region",
+      "name": "湯築城",
+      "controller": "kono",
+      "source_place_id": "yuzuki",
+      "coordinates": [
+        33.847928,
+        132.786111
+      ],
+      "terrain": "hill",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "湯築城周辺の局地拠点。伊予一国や郡の支配を示さない。資源0・隣接なし。",
+      "note": "湯築城周辺の局地拠点。伊予一国や郡の支配を示さない。資源0・隣接なし。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S14",
+        "W166-GSI-COORD"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "iyo_kurose",
+      "kind": "region",
+      "name": "黒瀬城",
+      "controller": "saionji-iyo",
+      "source_place_id": "kuroseshiro",
+      "coordinates": [
+        33.370792,
+        132.513016
+      ],
+      "terrain": "mountain",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "黒瀬城周辺の局地拠点。伊予一国や宇和郡全域の支配を示さない。資源0・隣接なし。",
+      "note": "黒瀬城周辺の局地拠点。伊予一国や宇和郡全域の支配を示さない。資源0・隣接なし。",
+      "source_ids": [
+        "W166-S07",
+        "W166-S08",
+        "W166-GSI-COORD"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "iyo_jizogatake",
+      "kind": "region",
+      "name": "地蔵嶽城",
+      "controller": "utsunomiya-iyo",
+      "source_place_id": "jizogatake",
+      "coordinates": [
+        33.509502,
+        132.541321
+      ],
+      "terrain": "hill",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "地蔵嶽城周辺の局地拠点（1560年時点の城名比定未確認の注記あり）。伊予一国や喜多郡全域の支配を示さない。資源0・隣接なし。",
+      "note": "地蔵嶽城周辺の局地拠点（1560年時点の城名比定未確認の注記あり）。伊予一国や喜多郡全域の支配を示さない。資源0・隣接なし。",
+      "source_ids": [
+        "W166-S25",
+        "W166-GSI-COORD"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "sanuki_amagiri",
+      "kind": "region",
+      "name": "天霧城",
+      "controller": "kagawa-sanuki",
+      "source_place_id": "amagiri",
+      "coordinates": [
+        34.235813,
+        133.735811
+      ],
+      "terrain": "mountain",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "天霧城周辺の局地拠点。讃岐一国や西讃全域の支配を示さない。資源0・隣接なし。",
+      "note": "天霧城周辺の局地拠点。讃岐一国や西讃全域の支配を示さない。資源0・隣接なし。",
+      "source_ids": [
+        "W166-S23",
+        "W166-GSI-COORD"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "sanuki_sogo",
+      "kind": "region",
+      "name": "十河城",
+      "controller": "miyoshi",
+      "source_place_id": "sogo",
+      "coordinates": [
+        34.259689,
+        134.107391
+      ],
+      "terrain": "hill",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "十河城周辺の局地拠点（三好側・十河一存の基盤）。讃岐一国の支配を示さない。資源0・隣接なし。",
+      "note": "十河城周辺の局地拠点（三好側・十河一存の基盤）。讃岐一国の支配を示さない。資源0・隣接なし。",
+      "source_ids": [
+        "W166-S10",
+        "W166-GSI-COORD"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "awa_shozui",
+      "kind": "region",
+      "name": "勝瑞",
+      "controller": "miyoshi",
+      "source_place_id": "shozui",
+      "coordinates": [
+        34.130716,
+        134.521308
+      ],
+      "terrain": "plain",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "勝瑞城館周辺の局地拠点（後年の遺構を1560年へ遡及しない注記あり）。阿波一国の支配を示さない。資源0・隣接なし。",
+      "note": "勝瑞城館周辺の局地拠点（後年の遺構を1560年へ遡及しない注記あり）。阿波一国の支配を示さない。資源0・隣接なし。",
+      "source_ids": [
+        "W166-S18",
+        "W166-S27",
+        "W166-GSI-COORD"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "W166-MAP-COORDINATES",
+      "kind": "claim",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "国土地理院 地名検索API（msearch.gsi.go.jp）を2026-12-15に直接照会して取得した世界測地系座標。岡豊城跡は敷地内の高知県立歴史民俗資料館、本山・安芸城・中村・黒瀬城・地蔵嶽城・十河城は所在町字・番地の代表点、湯築城跡・天霧城跡・勝瑞城館跡は史跡名一致点。",
+      "note": "全国シート上の小さな面は描画上のモデル（provisionalShapesと同型）。",
+      "source_ids": [
+        "W166-GSI-COORD"
+      ],
+      "coordinates": {
+        "tosa_okou": [
+          33.59607,
+          133.623489
+        ],
+        "tosa_motoyama": [
+          33.755215,
+          133.584106
+        ],
+        "tosa_aki": [
+          33.515244,
+          133.910645
+        ],
+        "tosa_nakamura": [
+          33.000076,
+          132.924744
+        ],
+        "iyo_yuzuki": [
+          33.847928,
+          132.786111
+        ],
+        "iyo_kurose": [
+          33.370792,
+          132.513016
+        ],
+        "iyo_jizogatake": [
+          33.509502,
+          132.541321
+        ],
+        "sanuki_amagiri": [
+          34.235813,
+          133.735811
+        ],
+        "sanuki_sogo": [
+          34.259689,
+          134.107391
+        ],
+        "awa_shozui": [
+          34.130716,
+          134.521308
+        ]
+      },
+      "in_world": true
+    }
+  ],
+  "castles": [
+    {
+      "id": "tosa",
+      "kind": "place",
+      "judgment_id": "tosa",
+      "name": "土佐",
+      "area": "四国",
+      "place_kind": "province",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知県公式『土佐の七雄』で一条・長宗我部・本山・安芸・津野等の重層支配を確認。hold妥当。",
+      "source_ids": [
+        "W166-S01",
+        "W166-S02",
+        "W166-S03"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "okou",
+      "kind": "castle",
+      "judgment_id": "okou",
+      "name": "岡豊城",
+      "area": "土佐",
+      "place_kind": "castle",
+      "controller_candidate": "chosokabe",
+      "mapped_region": "tosa_okou",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "南国市『国史跡 岡豊城跡』で長宗我部氏拠点を確認。",
+      "source_ids": [
+        "W166-S01",
+        "W166-S16"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "nangoku-nagahama",
+      "kind": "place",
+      "judgment_id": "nangoku-nagahama",
+      "name": "長浜・戸の本",
+      "area": "土佐",
+      "place_kind": "battle_area",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市『長浜城』・高知県公式で1560年5月長浜・戸の本の戦場を確認。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S15",
+        "W166-EXT-KOCHI-NAGAHAMA"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "motoyama",
+      "kind": "place",
+      "judgment_id": "motoyama",
+      "name": "本山",
+      "area": "土佐",
+      "place_kind": "district",
+      "controller_candidate": "motoyama",
+      "mapped_region": "tosa_motoyama",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知県『土佐の七雄』で本山氏拠点を確認。",
+      "source_ids": [
+        "W166-S03"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "asakura-tosa",
+      "kind": "castle",
+      "judgment_id": "asakura-tosa",
+      "name": "朝倉城",
+      "area": "土佐",
+      "place_kind": "castle",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市公式で1563年本山氏からの朝倉城攻略を確認。1560城主は保留妥当。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S03"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "高知市公式で1563年本山氏からの朝倉城攻略を確認。1560城主は保留妥当。"
+    },
+    {
+      "id": "aki-tosa",
+      "kind": "castle",
+      "judgment_id": "aki-tosa",
+      "name": "安芸城",
+      "area": "土佐",
+      "place_kind": "castle",
+      "controller_candidate": "aki-tosa",
+      "mapped_region": "tosa_aki",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "安芸市歴史民俗資料館で安芸国虎の安芸城を確認。",
+      "source_ids": [
+        "W166-S12",
+        "W166-S13"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "nakamura-tosa",
+      "kind": "place",
+      "judgment_id": "nakamura-tosa",
+      "name": "中村",
+      "area": "土佐",
+      "place_kind": "town",
+      "controller_candidate": "tosa-ichijo",
+      "mapped_region": "tosa_nakamura",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知県『土佐の七雄』で土佐一条氏の中村拠点を確認。",
+      "source_ids": [
+        "W166-S04",
+        "W166-S03"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "hata",
+      "kind": "place",
+      "judgment_id": "hata",
+      "name": "幡多",
+      "area": "土佐",
+      "place_kind": "district",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知県公式で一条氏幡多荘を確認。",
+      "source_ids": [
+        "W166-S04",
+        "W166-S03"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "kosokabe",
+      "kind": "place",
+      "judgment_id": "kosokabe",
+      "name": "香宗我部領",
+      "area": "土佐",
+      "place_kind": "district",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "香宗我部領の1560-05時点実効支配境界未照合のため保留。",
+      "source_ids": [
+        "W166-S03"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "tsuno",
+      "kind": "place",
+      "judgment_id": "tsuno",
+      "name": "津野山",
+      "area": "土佐",
+      "place_kind": "district",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "津野山領域の境界未照合のため保留。",
+      "source_ids": [
+        "W166-S03"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "kira-tosa",
+      "kind": "place",
+      "judgment_id": "kira-tosa",
+      "name": "吉良",
+      "area": "土佐",
+      "place_kind": "district",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560-05時点の吉良領相続・占有未照合のため保留。",
+      "source_ids": [
+        "W166-S03",
+        "W166-S15"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "shimanto",
+      "kind": "place",
+      "judgment_id": "shimanto",
+      "name": "四万十川",
+      "area": "土佐",
+      "place_kind": "route",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "高知市公式で1575年四万十川の戦いを確認（1560時点はhold妥当）。",
+      "source_ids": [
+        "W166-S02",
+        "W166-S04"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "iyo",
+      "kind": "place",
+      "judgment_id": "iyo",
+      "name": "伊予",
+      "area": "四国",
+      "place_kind": "province",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史・松山市公式で河野・宇都宮・西園寺・海上領主の重層支配を確認。",
+      "source_ids": [
+        "W166-S14",
+        "W166-S26"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "yuzuki",
+      "kind": "castle",
+      "judgment_id": "yuzuki",
+      "name": "湯築城",
+      "area": "伊予",
+      "place_kind": "castle",
+      "controller_candidate": "kono",
+      "mapped_region": "iyo_yuzuki",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "松山市『室町時代から安土・桃山時代』で河野氏本拠・湯築城を確認。",
+      "source_ids": [
+        "W166-S05",
+        "W166-S14"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "matsuyama-iyo",
+      "kind": "place",
+      "judgment_id": "matsuyama-iyo",
+      "name": "道後・松山平野",
+      "area": "伊予",
+      "place_kind": "district",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "中世道後の領域境界・近世松山城との分離整理は妥当だが個別占有は保留。",
+      "source_ids": [
+        "W166-S14"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "jizogatake",
+      "kind": "castle",
+      "judgment_id": "jizogatake",
+      "name": "地蔵嶽城",
+      "area": "伊予",
+      "place_kind": "castle",
+      "controller_candidate": "utsunomiya-iyo",
+      "mapped_region": "iyo_jizogatake",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "愛媛県史で宇都宮豊綱（大津等）を確認。ただし地蔵嶽城名の1560比定はS25詳細未確認のため注記。",
+      "source_ids": [
+        "W166-S25",
+        "W166-S26"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "愛媛県史で宇都宮豊綱（大津等）を確認。ただし地蔵嶽城名の1560比定はS25詳細未確認のため注記。"
+    },
+    {
+      "id": "kuroseshiro",
+      "kind": "castle",
+      "judgment_id": "kuroseshiro",
+      "name": "黒瀬城",
+      "area": "伊予",
+      "place_kind": "castle",
+      "controller_candidate": "saionji-iyo",
+      "mapped_region": "iyo_kurose",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史『西園寺公広』で宇和郡黒瀬城を西園寺本拠と確認。",
+      "source_ids": [
+        "W166-S07",
+        "W166-S08",
+        "W166-EXT-IMANABI-16530"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "matsubajo",
+      "kind": "castle",
+      "judgment_id": "matsubajo",
+      "name": "松葉城",
+      "area": "伊予",
+      "place_kind": "castle",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "basis": "愛媛県史で西園寺氏の松葉城を確認。黒瀬への移転年未照合のためhold妥当。",
+      "source_ids": [
+        "W166-S07",
+        "W166-EXT-i_manabi_14877"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "愛媛県史で西園寺氏の松葉城を確認。黒瀬への移転年未照合のためhold妥当。"
+    },
+    {
+      "id": "uwa",
+      "kind": "place",
+      "judgment_id": "uwa",
+      "name": "宇和郡",
+      "area": "伊予",
+      "place_kind": "district",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史で南予・宇和郡を西園寺領域と確認。",
+      "source_ids": [
+        "W166-S07",
+        "W166-S26",
+        "W166-EXT-IMANABI-16530"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "kita-iyo",
+      "kind": "place",
+      "judgment_id": "kita-iyo",
+      "name": "喜多郡",
+      "area": "伊予",
+      "place_kind": "district",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史で喜多郡を宇都宮氏圏と確認。",
+      "source_ids": [
+        "W166-S25",
+        "W166-S26",
+        "W166-EXT-IMANABI-16530"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "tosaka",
+      "kind": "place",
+      "judgment_id": "tosaka",
+      "name": "鳥坂峠",
+      "area": "伊予",
+      "place_kind": "pass",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "愛媛県史で1568年鳥坂峠合戦を確認（1560時点hold妥当）。",
+      "source_ids": [
+        "W166-S25",
+        "W166-S26"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "kurushima",
+      "kind": "place",
+      "judgment_id": "kurushima",
+      "name": "来島",
+      "area": "伊予",
+      "place_kind": "island",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "W-165既存ID（reuse）。今治市公式で来島本拠を確認。",
+      "source_ids": [
+        "W166-S14",
+        "W166-S20",
+        "W166-S22"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "noshima",
+      "kind": "place",
+      "judgment_id": "noshima",
+      "name": "能島",
+      "area": "瀬戸内",
+      "place_kind": "island",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "W-165既存ID（reuse）。今治市公式で能島本拠を確認。",
+      "source_ids": [
+        "W166-S20",
+        "W166-S22"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "awa",
+      "kind": "place",
+      "judgment_id": "awa",
+      "name": "阿波",
+      "area": "四国",
+      "place_kind": "province",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料で三好実権と細川守護権威の重層を確認。",
+      "source_ids": [
+        "W166-S18",
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "shozui",
+      "kind": "castle",
+      "judgment_id": "shozui",
+      "name": "勝瑞城館",
+      "area": "阿波",
+      "place_kind": "castle_town",
+      "controller_candidate": "miyoshi",
+      "mapped_region": "awa_shozui",
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料で勝瑞城・1582落城を確認。1560遺構の非遡及方針妥当。",
+      "source_ids": [
+        "W166-S18",
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": true,
+      "quantities": {},
+      "note": "吉野川市資料で勝瑞城・1582落城を確認。1560遺構の非遡及方針妥当。"
+    },
+    {
+      "id": "uezakura",
+      "kind": "castle",
+      "judgment_id": "uezakura",
+      "name": "上桜城",
+      "area": "阿波",
+      "place_kind": "castle",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted_with_note",
+      "source_strength": "強",
+      "content_confidence": "低",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "吉野川市資料で川島植（上）桜城の篠原長秀を確認。1560築城年・城主は保留妥当。",
+      "source_ids": [
+        "W166-S28",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false,
+      "quantities": {},
+      "note": "吉野川市資料で川島植（上）桜城の篠原長秀を確認。1560築城年・城主は保留妥当。"
+    },
+    {
+      "id": "kizu-awa",
+      "kind": "place",
+      "judgment_id": "kizu-awa",
+      "name": "木津",
+      "area": "阿波",
+      "place_kind": "district",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560-05時点の領有・城主未照合のため保留。",
+      "source_ids": [
+        "W166-S18",
+        "W166-S27"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "nakatomigawa",
+      "kind": "place",
+      "judgment_id": "nakatomigawa",
+      "name": "中富川",
+      "area": "阿波",
+      "place_kind": "battle_area",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "吉野川市資料・香川県立図書館で1582年中富川合戦を確認（1560時点hold妥当）。",
+      "source_ids": [
+        "W166-S11",
+        "W166-S27",
+        "W166-EXT-YOSHINOGAWA-PDF"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "tosadomari",
+      "kind": "place",
+      "judgment_id": "tosadomari",
+      "name": "土佐泊",
+      "area": "阿波",
+      "place_kind": "port",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560-05時点の鳴門海峡・土佐泊占有未照合のため保留。",
+      "source_ids": [
+        "W166-S27"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "sanuki",
+      "kind": "place",
+      "judgment_id": "sanuki",
+      "name": "讃岐",
+      "area": "四国",
+      "place_kind": "province",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "香川県立図書館・善通寺市公式で十河・香川・香西等の重層支配を確認。",
+      "source_ids": [
+        "W166-S10",
+        "W166-S23",
+        "W166-S24",
+        "W166-S11"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "sogo",
+      "kind": "castle",
+      "judgment_id": "sogo",
+      "name": "十河城",
+      "area": "讃岐",
+      "place_kind": "castle",
+      "controller_candidate": "miyoshi",
+      "mapped_region": "sanuki_sogo",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "香川県立図書館『十河郷土史』で十河城を確認。",
+      "source_ids": [
+        "W166-S09",
+        "W166-S10",
+        "W166-S11"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "amagiri",
+      "kind": "castle",
+      "judgment_id": "amagiri",
+      "name": "天霧城",
+      "area": "讃岐",
+      "place_kind": "castle",
+      "controller_candidate": "kagawa-sanuki",
+      "mapped_region": "sanuki_amagiri",
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "善通寺市公式で香川氏（之景・信景）の天霧城を確認。",
+      "source_ids": [
+        "W166-S23",
+        "W166-S24"
+      ],
+      "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "toramaru",
+      "kind": "castle",
+      "judgment_id": "toramaru",
+      "name": "虎丸城",
+      "area": "讃岐",
+      "place_kind": "castle",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "後世軍記『十河物語』依存のため1560時点の城主は保留。",
+      "source_ids": [
+        "W166-S19",
+        "W166-S27"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "kozai",
+      "kind": "place",
+      "judgment_id": "kozai",
+      "name": "香西",
+      "area": "讃岐",
+      "place_kind": "district",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "held",
+      "source_strength": "なし",
+      "content_confidence": "低",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "1560-05時点の香西領境界・当主未照合のため保留。",
+      "source_ids": [
+        "W166-S23",
+        "W166-S24"
+      ],
+      "in_world": false,
+      "quantities": {}
+    },
+    {
+      "id": "awaji",
+      "kind": "place",
+      "judgment_id": "awaji",
+      "name": "淡路",
+      "area": "域外接続",
+      "place_kind": "island",
+      "controller_candidate": null,
+      "mapped_region": null,
+      "verdict": "adopted",
+      "source_strength": "強",
+      "content_confidence": "高",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "W-159と整合する安宅冬康の淡路・渡海接続として妥当。",
+      "source_ids": [
+        "W166-S21",
+        "W166-S27"
+      ],
+      "in_world": true,
+      "quantities": {}
+    }
+  ],
+  "observations": [
+    {
+      "id": "obs-1560-kunichika-death",
+      "kind": "observation",
+      "year": 1560,
+      "month": 6,
+      "label": "長宗我部国親の病死と元親の家督継承（永禄3年6月15日）",
+      "entities": [
+        "chosokabe-kunichika",
+        "chosokabe-motochika",
+        "chosokabe"
+      ],
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "S01（コトバンク・日本人名大辞典+Plus）で永禄3年6月15日病死を確認。§11-6に従い予定・イベント・生年調整による死亡強制は行わず、分岐Aでhealth=frailのみを配置し、死去・継承は観測項目に留める。",
+      "note": "分岐Aの実行では一般の病死機構により1562年前後に自然死し元親へ継承する（史実より約2年遅い）。月を史実に合わせる調整は行わない。",
+      "source_ids": [
+        "W166-S01",
+        "W166-S02"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "obs-1563-yoshitsugu-adoption",
+      "kind": "observation",
+      "year": 1563,
+      "month": null,
+      "label": "三好義継の長慶養子入りと三好本宗家継承（1563年以降）",
+      "entities": [
+        "miyoshi-yoshitsugu",
+        "miyoshi-nagayoshi",
+        "sogo-kazumasa",
+        "miyoshi"
+      ],
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "1560-05時点では義継は十河一存の実子（sogo-house出生）であり、三好本宗家のheirsには入れない（#78裁定4）。1563年の義興没後の養子入り・継承は観測項目として保持する。",
+      "note": "kinai.jsonのW159-YOSHITSUGU-ADOPTIONと整合。",
+      "source_ids": [
+        "W166-S09"
+      ],
+      "in_world": false,
+      "out_of_period": false
+    },
+    {
+      "id": "obs-1582-shikoku-expedition",
+      "kind": "observation",
+      "year": 1582,
+      "month": 5,
+      "label": "四国方面軍の集結・渡海準備（1582年、単位6期間外観測）",
+      "entities": [
+        "oda",
+        "chosokabe",
+        "miyoshi",
+        "awa",
+        "sanuki",
+        "awaji"
+      ],
+      "staging_grounds": [
+        "住吉",
+        "大坂",
+        "岸和田"
+      ],
+      "excluded_staging_grounds": [
+        "堺"
+      ],
+      "prerequisites": [
+        "実行期間の延長（1573-12超、1582年まで）",
+        "方面軍と指揮委任の機構（Issue #32）",
+        "淡路・瀬戸内の渡海接続と海上機構（裁定 C-4）"
+      ],
+      "verdict": "adopted_with_note",
+      "evidence_type": "unverified",
+      "confidence": "possible",
+      "basis": "docs/ROADMAP_nationwide.md の2026-12-09訂正（かなめ案W-157照合）に基づき、四国方面軍の発進地・集結地は堺ではなく住吉・大坂・岸和田として記録する。実行期間（1573-12まで）の外にあるためtrace_targets.jsonには入れない。",
+      "note": "発進地は住吉・大坂・岸和田（堺ではない）。#88の松永1577・荒木1578および#90の1582備中高松城と同型の期間外観測。",
+      "source_ids": [
+        "W166-ROADMAP-20261209",
+        "W166-S11"
+      ],
+      "in_world": false,
+      "out_of_period": true,
+      "period_end": "1573-12"
+    }
+  ]
+}
