@@ -16,7 +16,9 @@ import ise from '@data/national/sources/ise.json';
 import mori from '@data/national/sources/mori.json';
 import kyushu from '@data/national/sources/kyushu.json';
 import omi from '@data/national/sources/omi.json';
+import ou from '@data/national/sources/ou.json';
 import stubsKyushu from '@data/national/sources/stubs_kyushu.json';
+import stubsOu from '@data/national/sources/stubs_ou.json';
 import stubsTanba from '@data/national/sources/stubs_tanba.json';
 import abdication from '@data/national/sources/abdication.json';
 import hojo from '@data/national/sources/hojo.json';
@@ -26,6 +28,10 @@ import takeda from '@data/national/sources/takeda.json';
 import tanba from '@data/national/sources/tanba.json';
 import terrain from '@data/national/sources/terrain.json';
 import { CHUBU_GEO, NATIONAL_GEO } from './geography.national';
+import { makeProjector } from './geography';
+import { factionAnchor } from '../adapter/incidentView';
+import mapSites from '@data/national/map_sites.json';
+import mapProjection from '@data/national/map_projection.json';
 import uesugi from '@data/national/sources/uesugi.json';
 import { STUB_NEIGHBORS, STUB_REGIONS } from './stubs127.fixture';
 import { compareTraceRuns, type GateRunRow } from '../../scripts/compare-trace-runs';
@@ -42,9 +48,9 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku] as any[];
+const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const SHIKOKU_LOCAL_REGIONS = [
@@ -2039,5 +2045,308 @@ describe('九州データの統合（Issue #93）', () => {
     kyushuBodyFirst.event_refs = [];
     kyushuBodyFirst.records.push({ ...mojiBody, claim_id: 'W167-E16' });
     checkSharedMoji(moriRefFirst, kyushuBodyFirst);
+  });
+});
+
+describe('奥羽データの統合（Issue #94）', () => {
+  const OU_DATA = ou as any;
+  const OU_FACTIONS = ['date', 'mogami', 'ashina', 'tamura', 'soma', 'nanbu', 'ando-hiyama', 'onodera'] as const;
+  const OU_HOUSES = [
+    'date-house', 'mogami-house', 'ashina-house', 'tamura-house', 'soma-house', 'nanbu-house', 'ando-hiyama-house', 'onodera-house',
+  ] as const;
+  /** §3-1: 勢力 -> 本拠の城（地点 ID）。この組の一覧が、配置と地図の正解。 */
+  const OU_HQ: Record<string, string> = {
+    date: 'yonezawa', mogami: 'yamagata', ashina: 'kurokawa-aizu', tamura: 'miharu',
+    soma: 'odaka', nanbu: 'sannohe', 'ando-hiyama': 'hiyama', onodera: 'numadate',
+  };
+  const OU_HEADS: Record<string, string> = {
+    date: 'date-harumune', mogami: 'mogami-yoshimori', ashina: 'ashina-moriuji', tamura: 'tamura-takaaki',
+    soma: 'soma-moritane', nanbu: 'nanbu-harumasa', 'ando-hiyama': 'ando-chikasue', onodera: 'onodera-terumichi',
+  };
+  /** §3-3: 人物13名の勢力と役割 */
+  const OU_PERSONS: Record<string, { faction: string; role: string }> = {
+    'date-harumune': { faction: 'date', role: 'head' }, 'date-terumune': { faction: 'date', role: 'heir' },
+    'date-tanemune': { faction: 'date', role: 'house_authority' }, 'nakano-munetoki': { faction: 'date', role: 'retainer' },
+    'endo-motonobu': { faction: 'date', role: 'retainer' }, 'mogami-yoshimori': { faction: 'mogami', role: 'head' },
+    'mogami-yoshiaki': { faction: 'mogami', role: 'heir' }, 'ashina-moriuji': { faction: 'ashina', role: 'head' },
+    'tamura-takaaki': { faction: 'tamura', role: 'head' }, 'soma-moritane': { faction: 'soma', role: 'head' },
+    'nanbu-harumasa': { faction: 'nanbu', role: 'head' }, 'ando-chikasue': { faction: 'ando-hiyama', role: 'head' },
+    'onodera-terumichi': { faction: 'onodera', role: 'head' },
+  };
+  /** §3-3: 世界に書く親子はこの3組だけ */
+  const OU_PARENTAGE: Record<string, { father: string; mother: null }> = {
+    'date-harumune': { father: 'date-tanemune', mother: null },
+    'date-terumune': { father: 'date-harumune', mother: null },
+    'mogami-yoshiaki': { father: 'mogami-yoshimori', mother: null },
+  };
+  const OU_MEMBERSHIPS = [
+    { person: 'date-harumune', house: 'date-house', kind: 'birth', from: null, to: null },
+    { person: 'date-terumune', house: 'date-house', kind: 'birth', from: null, to: null },
+    { person: 'mogami-yoshiaki', house: 'mogami-house', kind: 'birth', from: null, to: null },
+  ];
+  /** §3-4: 世界に置く生年は5名だけ（輝宗1544・愛季1539は裁定5で外す） */
+  const OU_BIRTHS: Record<string, { birth_month: number; month_assumed: boolean }> = {
+    'date-harumune': { birth_month: 1519 * 12 + 1, month_assumed: true },
+    'date-tanemune': { birth_month: 1488 * 12 + 1, month_assumed: true },
+    'endo-motonobu': { birth_month: 1532 * 12 + 1, month_assumed: true },
+    'mogami-yoshiaki': { birth_month: 1546 * 12 + 1, month_assumed: false },
+    'ashina-moriuji': { birth_month: 1521 * 12 + 1, month_assumed: true },
+  };
+  const OU_PERSON_SET = new Set(Object.keys(OU_PERSONS));
+  const OU_FACTION_SET = new Set<string>(OU_FACTIONS);
+  const ADOPTED_CODES = ['adopted', 'adopted_with_note'];
+  const claimedOu = (doc: any) => [...doc.records.filter((r: any) => typeof r.claim_id === 'string'), ...doc.castles];
+
+  /** 配置の照合器: 世界の奥羽の人物・勢力・系譜が、§3 の表（定数）と完全一致するか。 */
+  function verifyOuPlacement(w: any): string[] {
+    const errors: string[] = [];
+    const ouPersonIds = Object.keys(w.persons).filter((id) => OU_FACTION_SET.has(w.persons[id].faction)).sort();
+    if (JSON.stringify(ouPersonIds) !== JSON.stringify([...OU_PERSON_SET].sort())) errors.push(`persons mismatch: ${ouPersonIds.join(',')}`);
+    for (const [id, exp] of Object.entries(OU_PERSONS)) {
+      const p = w.persons[id];
+      if (!p) { errors.push(`missing person ${id}`); continue; }
+      if (p.faction !== exp.faction || p.role !== exp.role) errors.push(`person mismatch ${id}: ${p.faction}/${p.role}`);
+    }
+    for (const fid of OU_FACTIONS) {
+      const f = w.factions[fid];
+      if (!f) { errors.push(`missing faction ${fid}`); continue; }
+      const heirs = fid === 'date' ? ['date-terumune'] : fid === 'mogami' ? ['mogami-yoshiaki'] : [];
+      if (f.head !== OU_HEADS[fid]) errors.push(`head mismatch ${fid}`);
+      if (JSON.stringify(f.heirs) !== JSON.stringify(heirs)) errors.push(`heirs mismatch ${fid}`);
+      if (f.heir_status !== (heirs.length ? 'known' : 'unknown')) errors.push(`heir_status mismatch ${fid}`);
+      if (f.house !== `${fid}-house`) errors.push(`house mismatch ${fid}`);
+      if ('home_region' in f) errors.push(`home_region must be absent ${fid}`);
+    }
+    // 親子: 奥羽の人物が子または親に現れる組は §3-3 の3組だけ
+    const parentage = Object.entries<any>(w.lineage.parentage)
+      .filter(([child, p]) => OU_PERSON_SET.has(child) || OU_PERSON_SET.has(p.father) || OU_PERSON_SET.has(p.mother));
+    if (JSON.stringify(Object.fromEntries(parentage)) !== JSON.stringify(OU_PARENTAGE)) errors.push(`parentage mismatch: ${JSON.stringify(parentage)}`);
+    const houses = Object.keys(w.lineage.houses).filter((h) => (OU_HOUSES as readonly string[]).includes(h)).sort();
+    if (JSON.stringify(houses) !== JSON.stringify([...OU_HOUSES].sort())) errors.push(`houses mismatch: ${houses.join(',')}`);
+    const memberships = w.lineage.memberships.filter((m: any) => OU_PERSON_SET.has(m.person));
+    if (JSON.stringify(memberships) !== JSON.stringify(OU_MEMBERSHIPS)) errors.push(`memberships mismatch: ${JSON.stringify(memberships)}`);
+    const births = Object.fromEntries(Object.keys(OU_PERSONS).filter((id) => w.persons[id]?.birth_month !== undefined)
+      .map((id) => [id, w.persons[id].birth_month]));
+    const expBirths = Object.fromEntries(Object.entries(OU_BIRTHS).map(([id, b]) => [id, b.birth_month]));
+    if (JSON.stringify(births) !== JSON.stringify(expBirths)) errors.push(`birth_month mismatch: ${JSON.stringify(births)}`);
+    return errors;
+  }
+
+  it('V1: 入力 SHA・153件の判定（83/21/5/44）・ID の重複なし・W-178 との差5件・裁定10件', () => {
+    expect(OU_DATA.meta.inputs.final_check.sha256)
+      .toBe('5b96cc78da9be56cbf5f8e1123027a34359163297af36578ce9a97582be11d9b');
+    expect(OU_DATA.meta.counts).toEqual({ total: 153, adopted: 83, adopted_with_note: 21, downgraded: 5, held: 44, adjudications: 10 });
+    const claimed = claimedOu(OU_DATA);
+    expect(claimed).toHaveLength(153);
+    expect(new Set(claimed.map((r: any) => r.claim_id)).size).toBe(153);
+    const counts = claimed.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.verdict]: (acc[r.verdict] ?? 0) + 1 }), {});
+    expect(counts).toEqual({ adopted: 83, adopted_with_note: 21, downgraded: 5, held: 44 });
+    expect(OU_DATA.meta.w178_differences.map((d: any) => d.id).sort())
+      .toEqual(['W168-R24', 'myoujou', 'nakaniida', 'osaki-five', 'oura-shonai']);
+    for (const d of OU_DATA.meta.w178_differences) expect([d.w178, d.final]).toEqual(['注記つき採用', '格下げ']);
+    expect(OU_DATA.meta.adjudications.map((a: any) => a.id)).toEqual(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10']);
+    // 仮置きの地点の判定にも最終チェックの格下げが反映されている
+    const stubPlaces = [...(stubsOu as any).places, ...(stubsOu as any).boundary_or_existing_places];
+    expect(stubPlaces).toHaveLength(50);
+    expect(stubPlaces.filter((p: any) => p.verdict === '格下げ').map((p: any) => p.id).sort())
+      .toEqual(['myoujou', 'nakaniida', 'osaki-five', 'oura-shonai']);
+    expect(OU_DATA.castles.map((c: any) => c.id).sort()).toEqual(stubPlaces.map((p: any) => p.id).sort());
+  });
+
+  it('V2: 世界の奥羽の人物は採用系の部分集合で、保留・格下げの ID は世界のどこにも無い', () => {
+    const byId = (id: string) => OU_DATA.records.find((r: any) => r.kind === 'person' && r.id === id);
+    for (const id of OU_PERSON_SET) expect(ADOPTED_CODES, id).toContain(byId(id).verdict);
+    const worldText = JSON.stringify(world);
+    const notPlaced = claimedOu(OU_DATA).filter((r: any) => !ADOPTED_CODES.includes(r.verdict) && ['person', 'castle', 'place'].includes(r.kind));
+    expect(notPlaced.length).toBeGreaterThan(0);
+    for (const r of notPlaced) {
+      expect(worldText.includes(`"${r.id}"`), r.id).toBe(false);
+      expect(r.in_world, r.id).toBe(false);
+    }
+    // 採用系でも置かない人物（裁定5・本拠の城に当たらない地点）は、世界に無い
+    for (const id of ['date-masamune', 'tozawa-moriyasu', 'katakura-kagetsuna']) expect(worldText.includes(`"${id}"`), id).toBe(false);
+    expect(verifyOuPlacement(world)).toEqual([]);
+  });
+
+  it('V2: 伊達政宗は persons・births・lineage・heirs のどこにも無い', () => {
+    expect(world.persons).not.toHaveProperty('date-masamune');
+    expect(world.births).not.toHaveProperty('date-masamune');
+    expect(JSON.stringify(world.lineage)).not.toContain('date-masamune');
+    expect(Object.values<any>(world.factions).flatMap((f) => f.heirs)).not.toContain('date-masamune');
+    expect(OU_DATA.placement.not_placed_persons).toContain('date-masamune');
+  });
+
+  it('V2: 注記つき採用は note が空でなく、全文（最終チェックの根拠）を持つ', () => {
+    for (const r of claimedOu(OU_DATA)) {
+      if (r.verdict === 'adopted_with_note') {
+        expect(String(r.note ?? '').trim().length, r.claim_id).toBeGreaterThan(0);
+        expect(r.note, r.claim_id).toBe(r.review.basis);
+      }
+    }
+  });
+
+  it('V2: 世界の生年は §3-4 の5名だけで、非 Wikipedia の閲覧済み出典があり、輝宗・愛季は世界に無い。没年は世界に無い', () => {
+    for (const [id, b] of Object.entries(OU_BIRTHS)) {
+      expect(world.persons[id].birth_month, id).toBe(b.birth_month);
+      const rec = OU_DATA.records.find((r: any) => r.kind === 'person' && r.id === id);
+      expect(rec.life_history.birth_month, id).toBe(b.birth_month);
+      expect(rec.life_history.month_assumed, id).toBe(b.month_assumed);
+      expect(rec.birth_disposition, id).toBe('world');
+      const independent = OU_DATA.sources.filter((s: any) => rec.birth_source_ids.includes(s.id) && s.access === 'viewed' && !s.url.includes('wikipedia.org'));
+      expect(independent.length, id).toBeGreaterThan(0);
+    }
+    for (const id of ['date-terumune', 'ando-chikasue']) {
+      expect(world.persons[id], id).not.toHaveProperty('birth_month');
+      const rec = OU_DATA.records.find((r: any) => r.kind === 'person' && r.id === id);
+      expect(rec.life_history.birth_year, id).toBe(id === 'date-terumune' ? 1544 : 1539);
+      expect(rec.life_history.birth_month, id).toBeNull();
+    }
+    for (const id of OU_PERSON_SET) {
+      expect(Object.keys(world.persons[id]).filter((k) => /died|death|life_history/.test(k)), id).toEqual([]);
+    }
+  });
+
+  it('V2: 本拠の組・仮勢力・無支配・地図の座標・代表点が §3-1 の一覧と完全一致する', () => {
+    expect(Object.keys(OU_HQ)).toEqual([...OU_FACTIONS]);
+    const placedFactions = OU_DATA.placement.factions;
+    expect(placedFactions.map((f: any) => [f.id, f.hq])).toEqual(Object.entries(OU_HQ));
+    for (const fid of OU_FACTIONS) {
+      expect(world.factions[fid], fid).toMatchObject({
+        exists: true, status: 'active', treasury_supply: 0, maintainable_troops: 0, exhaustion: 0,
+        stub: { replace_with: fid, schedule: [] },
+      });
+      // 本拠の区画も home_region も置かず、支配地域は0
+      expect(world.factions[fid], fid).not.toHaveProperty('home_region');
+      expect(Object.values<any>(world.regions).filter((r) => r.controller === fid), fid).toEqual([]);
+    }
+    // ワールドの地域に、奥羽の本拠の城・奥羽の勢力 ID を名前にした地域は無い
+    const hqIds = Object.values(OU_HQ);
+    for (const rid of Object.keys(world.regions)) expect([...hqIds, ...OU_FACTIONS], rid).not.toContain(rid);
+    for (const c of OU_DATA.castles) {
+      const hq = hqIds.includes(c.id);
+      expect(Object.prototype.hasOwnProperty.call(mapSites, c.id), c.id).toBe(hq);
+      if (!hq) continue;
+      expect(ADOPTED_CODES, c.id).toContain(c.verdict);
+      expect(c.effective_controller, c.id).toBeNull();
+      expect(c.coordinates, c.id).toEqual((mapSites as any)[c.id]);
+      expect(c.coordinate_source_id, c.id).toBe('W168-GSI');
+      expect(String(c.coordinate_locator).length, c.id).toBeGreaterThan(0);
+      expect(OU_DATA.sources.find((s: any) => s.id === c.coordinate_source_id), c.id).toBeDefined();
+      expect(c.map_anchor_for).toBe(Object.keys(OU_HQ).find((f) => OU_HQ[f] === c.id));
+    }
+    // 全国シートの代表点: 城の座標を投影した点。奥羽8家はオフセットなし。固定アンカーの region は陸奥・出羽
+    const pr = (mapProjection as any).national;
+    const project = makeProjector(pr.north, pr.west, pr.latUnit, pr.lonUnit);
+    for (const fid of OU_FACTIONS) {
+      const anchor = NATIONAL_GEO.anchors[fid];
+      expect(anchor, fid).toBeDefined();
+      const [x, y] = project(...((mapSites as any)[OU_HQ[fid]] as [number, number]));
+      expect(anchor.at[0], fid).toBeCloseTo(x, 6);
+      expect(anchor.at[1], fid).toBeCloseTo(y, 6);
+      expect(['mutsu', 'dewa'], fid).toContain(anchor.region);
+      // 支配地域も庇護者も無いので、人物チップと関係線の起点は無い
+      expect(factionAnchor(world, fid, NATIONAL_GEO), fid).toBeNull();
+    }
+    // 九州10家の代表点は、本拠の座標の投影（豊州島津・北郷だけ表示位置のオフセット）のまま
+    const KYUSHU_HQ: Record<string, [string, number, number]> = {
+      shimazu: ['kagoshima-uchijo', 0, 0], 'shimazu-hoshu': ['obi', 26, 8], hongo: ['miyakonojo', -8, -22], kimotsuki: ['kouyama', 0, 0],
+      sagara: ['hitoyoshi', 0, 0], otomo: ['funai-bungo', 0, 0], munakata: ['gakuzan', 0, 0], ryuzoji: ['saga', 0, 0],
+      omura: ['omura', 0, 0], matsura: ['hirado', 0, 0],
+    };
+    for (const [fid, [site, dx, dy]] of Object.entries(KYUSHU_HQ)) {
+      const [x, y] = project(...((mapSites as any)[site] as [number, number]));
+      expect(NATIONAL_GEO.anchors[fid].at[0], fid).toBeCloseTo(x + dx, 6);
+      expect(NATIONAL_GEO.anchors[fid].at[1], fid).toBeCloseTo(y + dy, 6);
+    }
+  });
+
+  it('V2: 陸奥・出羽は無支配のまま隣接も変わらず、奥羽の勢力を含む関係は無い', () => {
+    for (const rid of ['mutsu', 'dewa']) {
+      expect(world.regions[rid].controller, rid).toBeNull();
+      expect(world.regions[rid].neighbors, rid).toEqual((stubsOu as any).regions[rid].neighbors);
+    }
+    expect(world.relations.filter((r: any) => r.between.some((f: string) => OU_FACTION_SET.has(f)))).toEqual([]);
+    expect(OU_DATA.placement.relations).toEqual([]);
+  });
+
+  it('V2: 実際の値の照合。表に無い父子・後継・役割を足した複製は不合格になる', () => {
+    expect(verifyOuPlacement(world)).toEqual([]);
+    // 表に無い父子（稙宗→中野）。両者が名簿にいても書かれない
+    const extraParent = structuredClone(world);
+    extraParent.lineage.parentage['nakano-munetoki'] = { father: 'date-tanemune', mother: null };
+    expect(verifyOuPlacement(extraParent)).toContainEqual(expect.stringContaining('parentage mismatch'));
+    const lostParent = structuredClone(world);
+    delete lostParent.lineage.parentage['date-terumune'];
+    expect(verifyOuPlacement(lostParent)).toContainEqual(expect.stringContaining('parentage mismatch'));
+    const extraHeir = structuredClone(world);
+    extraHeir.factions.ashina.heirs = ['ashina-moriuji'];
+    expect(verifyOuPlacement(extraHeir)).toContainEqual(expect.stringContaining('heirs mismatch ashina'));
+    const wrongRole = structuredClone(world);
+    wrongRole.persons['date-tanemune'].role = 'lord';
+    expect(verifyOuPlacement(wrongRole)).toContainEqual(expect.stringContaining('person mismatch date-tanemune'));
+    const extraMembership = structuredClone(world);
+    extraMembership.lineage.memberships.push({ person: 'nakano-munetoki', house: 'date-house', kind: 'birth', from: null, to: null });
+    expect(verifyOuPlacement(extraMembership)).toContainEqual(expect.stringContaining('memberships mismatch'));
+    const extraBirth = structuredClone(world);
+    extraBirth.persons['date-terumune'].birth_month = 1544 * 12 + 1;
+    expect(verifyOuPlacement(extraBirth)).toContainEqual(expect.stringContaining('birth_month mismatch'));
+    const homeRegion = structuredClone(world);
+    homeRegion.factions.date.home_region = 'dewa';
+    expect(verifyOuPlacement(homeRegion)).toContainEqual(expect.stringContaining('home_region must be absent date'));
+    // 後継の輝宗・義光は出生所属を持つので、系譜の判定で適格になる
+    const engine = new IncidentEngine(structuredClone(world) as State, { worldSeed: 0, amplitude: 0 });
+    expect(evaluateHeirs(engine.state, 'date', monthIndex(1560, 5))[0]).toBe('date-terumune');
+    expect(evaluateHeirs(engine.state, 'mogami', monthIndex(1560, 5))[0]).toBe('mogami-yoshiaki');
+  });
+
+  it('V2: 確度は下書きを上限とし、格下げ・保留は null。判定原文は review に分けて残る', () => {
+    const rank: Record<string, number> = { null: 0, probable: 1, confirmed: 2 };
+    for (const r of claimedOu(OU_DATA)) {
+      expect(rank[String(r.confidence)], r.claim_id).toBeLessThanOrEqual(rank[String(r.draft_confidence)]);
+      if (!ADOPTED_CODES.includes(r.verdict)) expect(r.confidence, r.claim_id).toBeNull();
+      expect(r.review.verdict_code, r.claim_id).toBe(r.verdict);
+      if (r.evidence_type === 'compiled') expect(r.confidence, r.claim_id).not.toBe('confirmed');
+    }
+    const harumune = OU_DATA.records.find((r: any) => r.kind === 'person' && r.id === 'date-harumune');
+    expect(harumune).toMatchObject({ verdict: 'adopted', confidence: 'probable', draft_confidence: 'probable' });
+    expect(harumune.review.confidence).toBe('confirmed');
+    // 下書きが未設定なら、最終チェックが confirmed でも台帳は null
+    const terumune = OU_DATA.records.find((r: any) => r.kind === 'person' && r.id === 'date-tanemune');
+    expect(terumune).toMatchObject({ verdict: 'adopted', confidence: null, draft_confidence: null });
+    expect(terumune.review.confidence).toBe('confirmed');
+    // 能力値は model の記録（13名）
+    const stats = OU_DATA.records.filter((r: any) => r.kind === 'stats');
+    expect(stats.map((r: any) => r.id).sort()).toEqual([...OU_PERSON_SET].sort());
+    for (const sr of stats) {
+      expect(sr).toMatchObject({ verdict: 'not_applicable', basis: 'model', evidence_type: 'model', confidence: null });
+      expect(world.persons[sr.id].stats, sr.id).toEqual(sr.stats);
+    }
+  });
+
+  it('V2: 裁定リスト10件は対象の属性だけを外し、残る属性は世界に置く', () => {
+    const adj = (n: string) => OU_DATA.meta.adjudications.find((a: any) => a.id === n);
+    expect(adj('A1').status).toBe('partially_placed');
+    // 裁定1: 移譲年は置かず、晴宗→輝宗の父子と後継は置く
+    expect(world.lineage.parentage['date-terumune']).toEqual({ father: 'date-harumune', mother: null });
+    expect(world.factions.date.heirs).toEqual(['date-terumune']);
+    // 裁定2: 義光の人物・父子・後継・生年は残る
+    expect(world.lineage.parentage['mogami-yoshiaki']).toEqual({ father: 'mogami-yoshimori', mother: null });
+    // 裁定3〜10の対象は世界に無い
+    const removed = ['oura-tamenobu', 'shirakawa-harutsuna', 'shirakawa-yoshichika', 'kunohe-masazane', 'osaki-yoshinao', 'osaki-yoshitaka',
+      'kasai-harutane', 'nikaido-teruyuki', 'nikaido-moriyoshi', 'tozawa-michimori', 'daibaoji-yoshimasu'];
+    for (const id of removed) expect(world.persons, id).not.toHaveProperty(id);
+    for (const fid of ['oura', 'kunohe', 'osaki', 'kasai', 'nikaido', 'tozawa', 'daibaoji', 'shirakawa-yuki', 'komine', 'ando-minato']) {
+      expect(world.factions, fid).not.toHaveProperty(fid);
+    }
+  });
+
+  it('V2: トレース目標・参照事実は奥羽の項目を足さない。期間内の採用系イベントは観測に置く', () => {
+    const ouEvents = OU_DATA.records.filter((r: any) => r.kind === 'event').map((r: any) => r.id);
+    for (const id of ouEvents) {
+      expect(targetData.targets.some((t: any) => t.event_id === id), id).toBe(false);
+      expect(JSON.stringify(referenceData), id).not.toContain(id);
+    }
+    expect(OU_DATA.observations.filter((o: any) => o.claim_id).map((o: any) => o.claim_id))
+      .toEqual(['W168-E11', 'W168-E12', 'W168-E13', 'W168-E14', 'W168-E16', 'W168-E17', 'W168-E18']);
   });
 });

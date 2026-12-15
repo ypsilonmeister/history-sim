@@ -9,7 +9,7 @@
 - RULE_VERSION: e4-0.21
 - registry_version: s0-patterns-0.2+sha256:cd324d7c3bf09bef
 - 入力指紋（sha256 先頭12桁）:
-  - data/national/world_1560.json: b7d0cabb29fd
+  - data/national/world_1560.json: a69092f3bae8
   - data/national/reference.json: 77ca8626b2f0
   - data/national/trace_targets.json: fe9d64233bb4
   - data/national/patterns.json: cf8884c2f9a9
@@ -128,6 +128,14 @@
 | 香川（仮） (kagawa-sanuki) | 香川之景 (kagawa-yukikage) | 存続 |
 | 能登畠山 (hatakeyama-noto) | 畠山義綱 (hatakeyama-yoshitsuna) | 存続 |
 | 椎名 (shiina) | 椎名康胤 (shiina-yasutane) | 存続 |
+| 伊達（仮） (date) | 伊達晴宗 (date-harumune) | 存続 |
+| 最上（仮） (mogami) | 最上義守 (mogami-yoshimori) | 存続 |
+| 蘆名（仮） (ashina) | 蘆名盛氏 (ashina-moriuji) | 存続 |
+| 田村（仮） (tamura) | 田村隆顕 (tamura-takaaki) | 存続 |
+| 相馬（仮） (soma) | 相馬盛胤 (soma-moritane) | 存続 |
+| 南部（仮） (nanbu) | 南部晴政 (nanbu-harumasa) | 存続 |
+| 檜山安東（仮） (ando-hiyama) | 安東愛季 (ando-chikasue) | 存続 |
+| 小野寺（仮） (onodera) | 小野寺輝道 (onodera-terumichi) | 存続 |
 
 ## 支配の推移（シード0、区間）
 
@@ -238,6 +246,14 @@
 - 香川（仮） (kagawa-sanuki): 1560-05〜1573-12 香川之景 (kagawa-yukikage)
 - 能登畠山 (hatakeyama-noto): 1560-05〜1573-12 畠山義綱 (hatakeyama-yoshitsuna)
 - 椎名 (shiina): 1560-05〜1573-12 椎名康胤 (shiina-yasutane)
+- 伊達（仮） (date): 1560-05〜1573-12 伊達晴宗 (date-harumune)
+- 最上（仮） (mogami): 1560-05〜1573-12 最上義守 (mogami-yoshimori)
+- 蘆名（仮） (ashina): 1560-05〜1573-12 蘆名盛氏 (ashina-moriuji)
+- 田村（仮） (tamura): 1560-05〜1573-12 田村隆顕 (tamura-takaaki)
+- 相馬（仮） (soma): 1560-05〜1573-12 相馬盛胤 (soma-moritane)
+- 南部（仮） (nanbu): 1560-05〜1573-12 南部晴政 (nanbu-harumasa)
+- 檜山安東（仮） (ando-hiyama): 1560-05〜1573-12 安東愛季 (ando-chikasue)
+- 小野寺（仮） (onodera): 1560-05〜1573-12 小野寺輝道 (onodera-terumichi)
 
 ## トレース目標（シード0）
 
@@ -269,6 +285,7 @@
 
 - 北畠家の当主が北畠具房でない期間 5か月 — 最初の逸脱: 1562-01
 - 史実にない大事件: 長宗我部国親の病死 — 1562-04
+- 史実にない大事件: 伊達稙宗の病死 — 1568-08
 - 史実にない大事件: 島津忠良の病死 — 1568-08
 - 史実にない大事件: 小畠虎盛の病死 — 1568-08
 - 史実にない大事件: 山本菅助の病死 — 1568-08
