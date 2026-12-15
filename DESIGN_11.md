@@ -361,7 +361,17 @@ W-165（初稿）・W-175（検証139件）・2026-12-14最終チェック判定
 - **台帳・共有イベント・期間外観測**: 全148件の判定・35名の能力調整値（`evidence_type: model`）・配置一覧（`placements`）は `data/national/sources/mori.json` に収録した。他バッチと共有する3事件（`evt-1561-moji`・`evt-1566-mimura-death`・`evt-1567-myozenji`）は2026-12-14時点で未登録のため同ファイルに正本各1件を置き、相手側の判定IDと出典IDを引き継いだ（#78）。1575備中兵乱・1578上月城・1582備中高松城は期間外（1573-12超）の `observations` に記録し、`evt-1582-bitchu-takamatsu` の目標化は #32 と期間延長後に回す。
 - **回帰確認（2026-12-14）**: 基準 `abdc24d` との80 run 比較（振幅 0/10/20/40 × シード 0..19）で、年代記・命名・全地域の支配/占領・全勢力の `status` が全件一致、`head` の差は毛利（`null`→隆元）と尼子（`null`→晴久）のみ、中断0件。全国版4軸ゲート（`npm run gates -- --check`）は基準・候補とも失敗0件。世界線レコード（`docs/worldline/national_1560.md`）の差分は入力指紋と毛利・尼子の当主表示のみ。
 
-### 11-43. 全国版 北陸・飛騨データの統合（Issue #95、2026-12-15）
+### 11-43. 無領勢力の表示アンカーと崩壊勢力の同盟解消（Issue #124、e4-0.21）
+
+特定の勢力・人物・年月で分岐せず（§11-12）、新しい調整値も置かずに、無領勢力の地図表示と崩壊勢力の同盟を一般規則で整理した。家の存続・断絶の条件（§11-7、当主と後継の不在）は変更しない。
+
+- **表示アンカー（`GeoSet.anchors`・`factionAnchor`）**: 固定アンカーは位置と対応地域 `{ at, region }` を組で持つ。領地があれば本人、無領なら庇護者（`overlord ?? nominal_house.host`）を支配者とみなし、固定アンカーの地域をその支配者が持つ間だけ固定位置を使う。外れた場合は、領地があれば表示シート上の最初の支配地域の `display`、無領で庇護者に領地があれば庇護者のアンカー（再帰は1段まで）、いずれも無ければ `null`（人物チップと関係線を描かない）とする。
+- **崩壊の定義（`isCollapsed`）**: 存続しており名義の家ではなく、支配地域も進行中の作戦（`activeCampaigns`）も無い状態を導出する。状態に新しい欄は足さない。
+- **同盟の解消（`dissolveCollapsedAlliances`）**: 月次ループの `resolveCampaignsAndBattles` 直後、`mobilizeReserves` の前に1回実行する。`kind === 'alliance'` の組を ID 順に調べ、どちらかが崩壊していれば関係を削除（中立化）し、`relation_changed`（`roles: { faction: <崩壊側>, factions: [a, b] }`、`outcome: { relation: null, reason: 'collapsed' }`、両方崩壊なら ID 順先頭）を記録する。`causal_links` は当月の年代記のうち「`regions.*.controller` がその勢力から離れた」か「その勢力が攻撃側の作戦の `campaigns.*.phase` が進行中でなくなった」差分を持つ最後の出来事へ張り、該当が無ければ空にする。乱数は引かない。交戦・敵対・従属・停戦は解消対象にしない。
+- **新規同盟の抑止**: 交戦中などの既存関係が同盟上書き後の月末解消で失われることを防ぐため、設定前に全経路で双方の `isCollapsed` を判定する。`proposeAlliance` は自分が崩壊なら打診せず崩壊相手も候補から外す。`resolveAlliances` は `proposer_incapacitated` の後・`settling` の前に理由 `collapsed` で不成立にする。仮勢力どうしの即時予定（`schedule.changeRelation`）と手入れ（`processes.applySetRelation`）も、`relation === 'alliance'` でどちらかが崩壊していれば関係・作戦・浸透を変えず `intent_rejected`（`reason: 'collapsed'`）を記録して見送る。
+- **範囲外**: 同盟相手を攻めるための自発的な盟約破棄（上杉の仮勢力置き換え #87 以降の別 Issue）と、無領勢力の調略・家臣離散・長期消滅（別 Issue）は本規則に含めない。
+- 
+### 11-45. 全国版 北陸・飛騨データの統合（Issue #95、2026-12-15）
 
 W-169（下書き）・W-179（検証162件）・2026-12-14最終チェック判定（162件＝採用79／注記つき採用45／格下げ0／保留38、裁定リスト5件）に基づき、北陸・飛騨の判定済みデータを全国版（`data/national/world_1560.json`）へ統合した。エンジン規則・`RULE_VERSION`（`e4-0.20`）・golden・`trace_targets.json`・`reference.json`・越中/能登/加賀/飛騨4か国の無支配状態および既存隣接は変更しない。詳細は [docs/HOKURIKU_95.md](docs/HOKURIKU_95.md)。
 

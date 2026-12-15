@@ -153,7 +153,7 @@ describe('被覆', () => {
       'occupied', 'repulsed', 'stalemate_withdrawal',
     ]);
     expect(outcomes('alliance_rejected', 'reason')).toStrictEqual([
-      'at_war', 'conflicting_hostile_action', 'proposer_incapacitated', 'target_incapacitated', 'target_refused',
+      'at_war', 'collapsed', 'conflicting_hostile_action', 'proposer_incapacitated', 'target_incapacitated', 'target_refused',
     ]);
     expect(outcomes('infiltration_aborted', 'reason')).toStrictEqual([
       'actor_extinct', 'agent_became_head', 'agent_dead', 'agent_defected', 'agent_unavailable', 'allied_with_target',
