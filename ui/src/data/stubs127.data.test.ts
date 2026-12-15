@@ -60,6 +60,15 @@ const KYUSHU_PERSONS = [
   'bekki-akitsura', 'munakata-ujisada', 'ryuzoji-takanobu', 'nabeshima-naoshige', 'omura-sumitada',
   'matsura-takanobu',
 ] as const;
+const KANTO_FACTIONS = [
+  'satake', 'oda-hitachi', 'yuki', 'nasu', 'chiba',
+  'nagano-minowa', 'yura', 'numata', 'ota-iwatsuki', 'narita',
+] as const;
+const KANTO_PERSONS = [
+  'satake-yoshiaki', 'satake-yoshishige', 'oda-ujiharu', 'yuki-harutomo', 'nasu-suketane',
+  'ozeki-takamasu', 'chiba-tanetomi', 'chiba-kunitane', 'nagano-narimasa', 'nagano-narimori',
+  'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu',
+] as const;
 
 describe('全国の仮置き（Issue #127）', () => {
   it('新しい地域は38件で、支配者ありは4件、無支配は34件', () => {
@@ -85,9 +94,9 @@ describe('全国の仮置き（Issue #127）', () => {
     }
   });
 
-  it('勢力・人物は基準の全 ID 集合と四国・北陸・九州追加分の完全一致で欠落が無く、mori・amago の仮勢力契約を維持する', () => {
-    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS].sort());
-    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS].sort());
+  it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・関東追加分の完全一致で欠落が無く、mori・amago の仮勢力契約を維持する', () => {
+    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...KANTO_FACTIONS].sort());
+    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...KANTO_PERSONS].sort());
     for (const id of STUB_FACTIONS) {
       expect(world.factions[id], id).toMatchObject({
         exists: true, status: 'active', treasury_supply: 200, maintainable_troops: 0,

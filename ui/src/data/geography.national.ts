@@ -177,8 +177,8 @@ const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SIT
   return [site.id, site];
 }));
 
-// 支配地域を持たない勢力の全国シート代表点は、本拠の座標から取る（Issue #93）。
-// 豊州島津（飫肥）と北郷（都城）は実座標が約43pxと近いため、当主の札が重ならないよう表示位置だけをずらす。
+// 支配地域を持たない勢力の全国シート代表点は、本拠の座標から取る（Issue #93・#96）。
+// 近接する拠点は実座標を保ったまま、当主の札が重ならないよう表示位置だけをずらす。
 const LANDLESS_HQ_SITES: Record<string, keyof typeof coordinates> = {
   shimazu: 'kagoshima-uchijo',
   'shimazu-hoshu': 'obi',
@@ -190,13 +190,30 @@ const LANDLESS_HQ_SITES: Record<string, keyof typeof coordinates> = {
   ryuzoji: 'saga',
   omura: 'omura',
   matsura: 'hirado',
+  satake: 'hitachi-ota',
+  'oda-hitachi': 'oda-hitachi-castle',
+  yuki: 'yuki',
+  nasu: 'karasuyama',
+  chiba: 'motosakura',
+  'nagano-minowa': 'minowa',
+  yura: 'kanayama-ota',
+  numata: 'numata',
+  'ota-iwatsuki': 'iwatsuki',
+  narita: 'oshi',
 };
 const LANDLESS_ANCHOR_OFFSETS: Partial<Record<string, Point>> = {
   'shimazu-hoshu': [26, 8],
   hongo: [-8, -22],
+  'nagano-minowa': [-18, 8],
+  numata: [-6, -18],
+  yura: [-4, -18],
+  narita: [-6, 12],
+  'ota-iwatsuki': [16, 18],
+  yuki: [-12, -10],
+  'oda-hitachi': [16, 6],
 };
-// 本拠地点が属する国（stubs_kyushu.json の placed_in）。#124 の固定アンカーは対応地域の支配で有効になるため、
-// 本拠を持つ無領勢力のアンカーには本拠の国を対応付ける。
+// 本拠地点が属する国（stubs_kyushu.json / kanto.json）。#124 の固定アンカーは対応地域の支配で有効になるため、
+// 本拠を持つ無領勢力のアンカーには本拠の国を対応付ける。表示専用で支配の主張ではない。
 const LANDLESS_HQ_REGIONS: Partial<Record<string, string>> = {
   shimazu: 'satsuma',
   'shimazu-hoshu': 'hyuga',
@@ -208,6 +225,16 @@ const LANDLESS_HQ_REGIONS: Partial<Record<string, string>> = {
   ryuzoji: 'hizen',
   omura: 'hizen',
   matsura: 'hizen',
+  satake: 'hitachi',
+  'oda-hitachi': 'hitachi',
+  yuki: 'shimousa',
+  nasu: 'shimotsuke',
+  chiba: 'shimousa',
+  'nagano-minowa': 'kozuke',
+  yura: 'kozuke',
+  numata: 'kozuke',
+  'ota-iwatsuki': 'musashi',
+  narita: 'musashi',
 };
 
 const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([id, faction]) => {

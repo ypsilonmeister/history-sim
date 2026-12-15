@@ -228,6 +228,80 @@
         "hokuriku.json#shiina-yasutane"
       ],
       "note": "開始前の家督移動と存命の前当主の実権残存を示す判定が無い。先例は付与しない（Issue #95）。"
+    },
+    "satake-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kanto.json#W170-S18"
+      ],
+      "note": "義昭から義重への家督移譲は1562年（期間内）。開始前に存命の前当主に実権が残った譲渡の先例を示す判定が無い（Issue #96）。"
+    },
+    "oda-hitachi-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kanto.json#W170-S04"
+      ],
+      "note": "開始前の家督譲渡と存命の前当主の実権残存を示す判定が無い（Issue #96）。"
+    },
+    "yuki-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kanto.json#W170-S04"
+      ],
+      "note": "1559年に政勝から晴朝へ家督継承。政勝の没日未照合かつ譲渡後の実権残存の裏付けが無いため先例は付与しない（Issue #96）。"
+    },
+    "nasu-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kanto.json#W170-S23"
+      ],
+      "note": "資胤は1551年継承。開始前の家督譲渡と前当主の実権残存を示す判定が無い（Issue #96）。"
+    },
+    "chiba-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kanto.json#W170-S02",
+        "kanto.json#W170-S03"
+      ],
+      "note": "胤富は1557年8月宗家継承。開始前の生前譲渡と存命の前当主の実権残存を示す判定が無い（Issue #96）。"
+    },
+    "nagano-minowa-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kanto.json#W170-S09",
+        "kanto.json#W170-S16"
+      ],
+      "note": "業正から業盛への継承は業正没後（1561年暫定）。開始前の生前譲渡先例を示す判定が無い（Issue #96）。"
+    },
+    "yura-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kanto.json#W170-S08"
+      ],
+      "note": "開始前の家督譲渡と存命の前当主の実権残存を示す判定が無い（Issue #96）。"
+    },
+    "numata-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kanto.json#W170-S21",
+        "kanto.json#W170-S22"
+      ],
+      "note": "顕泰から朝憲への譲渡は1566年（期間内）。開始前の生前譲渡先例を示す判定が無い（Issue #96）。"
+    },
+    "ota-iwatsuki-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kanto.json#W170-S12",
+        "kanto.json#W170-S13"
+      ],
+      "note": "開始前の家督譲渡と存命の前当主の実権残存を示す判定が無い（Issue #96）。"
+    },
+    "narita-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kanto.json#W170-S10"
+      ],
+      "note": "開始前の家督譲渡と存命の前当主の実権残存を示す判定が無い（Issue #96）。"
     }
   }
 }

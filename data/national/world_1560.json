@@ -11,7 +11,8 @@
     "mori_note": "中国・毛利および尼子の統合（Issue #90、W-165 / W-175 / 最終チェック判定 148件）: 両勢力は仮勢力（stub、schedule空）のまま当主・後継・一門8名（毛利6名・尼子2名）と系譜（5家・10所属・5父子）を配置した。毛利の二重構造は分岐A'（隆元head、元就retainer、de_facto_leaderはR-1裁定待ち、mori-houseのprior_split_authorityのみ記録）とした。生年は最終判定採用かつ非Wikipedia出典の本文閲覧で確認した4名（隆元1523・輝元1553・晴久1514・隆景1533）のみ配置し、月不明は1月仮置き。尼子↔毛利の外交関係（W165-R20）はR-4裁定待ちのため未配置。全148件の判定と配置一覧は sources/mori.json。",
     "kyushu_note": "九州データの統合（Issue #93、W-167・W-177・2026-12-14最終チェック判定）: 採用・注記つき採用の範囲から九州10勢力（島津・豊州島津・北郷・肝付・相良・大友・宗像・龍造寺・大村・松浦）を仮勢力（stub、予定空、支配地域なし）として新設し、当主・一門・家臣16名を配置した。九州9国は無支配のまま維持し、本拠10件は台帳（sources/kyushu.json）と地図代表点のみに使う。生年月は最終チェック §3 の11名（義弘のみ7月確定、義久含む10名は1月仮置き）、家所属は採用系判定のある4件、親子は4組、外交関係は0件。豊後の府内は funai-bungo へ改名。保留33件・裁定リスト4件（A1〜A4）は未配置のまま sources/kyushu.json に記録。",
     "shikoku_note": "四国・長宗我部データの統合（Issue #92、W-166/W-176/2026-12-14最終チェック判定）: 長宗我部・本山・安芸・土佐一条・河野・西園寺・伊予宇都宮・香川の8家を仮勢力（stub、予定空）として置き、各家本拠および三好側の十河城・勝瑞の計10拠点を資源0・隣接なしの局地拠点として配置した（土佐・伊予・阿波・讃岐・淡路の5国は無支配のまま維持）。人物は新規9名と三好再利用4名（実休・一存・冬康・義継）の計13名。国親はS01の直接閲覧に基づき分岐A（health: frail）とし、生年は非Wikipedia公的資料で確認した香川之景（1527年1月仮置き）のみ配置。裁定C-1〜C-4および格下げ（一条兼定生年）・保留26件は未配置。全133件の判定・出典・観測（1582年四国方面軍の発進地＝住吉・大坂・岸和田を含む）は sources/shikoku.json を参照。",
-    "hokuriku_note": "北陸・飛騨データの統合（Issue #95、W-169 / W-179 / 最終チェック判定 162件）: 能登畠山（畠山義綱・長続連・遊佐続光、局地拠点 noto_nanao）と椎名（椎名康胤、局地拠点 etchu_matsukura）の2勢力・4名・2局地拠点を配置した。4名とも生年は未配置、拠点は資源・兵0・隣接なし（#88 同型）。三木（良頼・光頼）と神保長職は局地支配を裏付ける採用判定が無いため見送り。加賀一向一揆は通常勢力にせず sources/hokuriku.json の design_inputs（#102）にのみ記録し、越中・能登・加賀・飛騨の4国は無支配を維持。全162件の判定と配置一覧は sources/hokuriku.json。"
+    "hokuriku_note": "北陸・飛騨データの統合（Issue #95、W-169 / W-179 / 最終チェック判定 162件）: 能登畠山（畠山義綱・長続連・遊佐続光、局地拠点 noto_nanao）と椎名（椎名康胤、局地拠点 etchu_matsukura）の2勢力・4名・2局地拠点を配置した。4名とも生年は未配置、拠点は資源・兵0・隣接なし（#88 同型）。三木（良頼・光頼）と神保長職は局地支配を裏付ける採用判定が無いため見送り。加賀一向一揆は通常勢力にせず sources/hokuriku.json の design_inputs（#102）にのみ記録し、越中・能登・加賀・飛騨の4国は無支配を維持。全162件の判定と配置一覧は sources/hokuriku.json。",
+    "kanto_note": "関東残部データの統合（Issue #96、W-170 / W-180 / 2026-12-14最終チェック判定 156件＝採用96／注記つき採用32／保留28）: 採用系から無領仮勢力10（佐竹・常陸小田・結城・那須・千葉・箕輪長野・由良・沼田・岩付太田・成田。stub・schedule空・資源0）と人物14名、系譜（12家・親子3組・家所属5件）を配置した。生年月は§11-19基準を満たす4名（佐竹義重1547-02、大関高増1527-01仮・千葉邦胤1557-01仮・長野業盛1548-01仮）のみ配置し、month_assumedはサイドカーに置く。上杉―北条は確定裁定D-02（#78）に従い初期hostile、1560-08予定uesugi-1560-etsuzan-warでwarへ移す。全156件の判定・出典・保留28件・裁定リストR-01〜R-07は sources/kanto.json を参照。"
   },
   "period": {
     "start": [
@@ -102,6 +103,15 @@
       "stub": {
         "replace_with": "uesugi",
         "schedule": [
+          {
+            "id": "uesugi-1560-etsuzan-war",
+            "month_index": 18728,
+            "action": "relation",
+            "with": "hojo",
+            "relation": "war",
+            "evidence_type": "model",
+            "comment": "越山の出兵に先行して交戦に移る（#78 の裁定）。"
+          },
           {
             "id": "uesugi-1560-etsuzan",
             "month_index": 18728,
@@ -591,6 +601,182 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0
+    },
+    "satake": {
+      "exists": true,
+      "status": "active",
+      "head": "satake-yoshiaki",
+      "heir_status": "known",
+      "heirs": [
+        "satake-yoshishige"
+      ],
+      "house": "satake-house",
+      "home_region": "hitachi",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "佐竹",
+      "stub": {
+        "replace_with": "satake",
+        "schedule": []
+      }
+    },
+    "oda-hitachi": {
+      "exists": true,
+      "status": "active",
+      "head": "oda-ujiharu",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "oda-hitachi-house",
+      "home_region": "hitachi",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "常陸小田",
+      "stub": {
+        "replace_with": "oda-hitachi",
+        "schedule": []
+      }
+    },
+    "yuki": {
+      "exists": true,
+      "status": "active",
+      "head": "yuki-harutomo",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "yuki-house",
+      "home_region": "shimousa",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "結城",
+      "stub": {
+        "replace_with": "yuki",
+        "schedule": []
+      }
+    },
+    "nasu": {
+      "exists": true,
+      "status": "active",
+      "head": "nasu-suketane",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "nasu-house",
+      "home_region": "shimotsuke",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "那須",
+      "stub": {
+        "replace_with": "nasu",
+        "schedule": []
+      }
+    },
+    "chiba": {
+      "exists": true,
+      "status": "active",
+      "head": "chiba-tanetomi",
+      "heir_status": "known",
+      "heirs": [
+        "chiba-kunitane"
+      ],
+      "house": "chiba-house",
+      "home_region": "shimousa",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "千葉",
+      "stub": {
+        "replace_with": "chiba",
+        "schedule": []
+      }
+    },
+    "nagano-minowa": {
+      "exists": true,
+      "status": "active",
+      "head": "nagano-narimasa",
+      "heir_status": "known",
+      "heirs": [
+        "nagano-narimori"
+      ],
+      "house": "nagano-minowa-house",
+      "home_region": "kozuke",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "箕輪長野",
+      "stub": {
+        "replace_with": "nagano-minowa",
+        "schedule": []
+      }
+    },
+    "yura": {
+      "exists": true,
+      "status": "active",
+      "head": "yura-narishige",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "yura-house",
+      "home_region": "kozuke",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "由良",
+      "stub": {
+        "replace_with": "yura",
+        "schedule": []
+      }
+    },
+    "numata": {
+      "exists": true,
+      "status": "active",
+      "head": "numata-akiyasu",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "numata-house",
+      "home_region": "kozuke",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "沼田",
+      "stub": {
+        "replace_with": "numata",
+        "schedule": []
+      }
+    },
+    "ota-iwatsuki": {
+      "exists": true,
+      "status": "active",
+      "head": "ota-sukemasa",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "ota-iwatsuki-house",
+      "home_region": "musashi",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "岩付太田",
+      "stub": {
+        "replace_with": "ota-iwatsuki",
+        "schedule": []
+      }
+    },
+    "narita": {
+      "exists": true,
+      "status": "active",
+      "head": "narita-nagayasu",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "narita-house",
+      "home_region": "musashi",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "成田",
+      "stub": {
+        "replace_with": "narita",
+        "schedule": []
+      }
     }
   },
   "persons": {
@@ -2799,6 +2985,220 @@
         "loyalty": 55,
         "ambition": 52
       }
+    },
+    "satake-yoshiaki": {
+      "name": "佐竹義昭",
+      "alive": true,
+      "faction": "satake",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 78,
+        "valor": 67,
+        "intellect": 75,
+        "politics": 82,
+        "loyalty": 75,
+        "ambition": 65
+      }
+    },
+    "satake-yoshishige": {
+      "name": "佐竹義重",
+      "alive": true,
+      "faction": "satake",
+      "role": "heir",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 42,
+        "valor": 43,
+        "intellect": 50,
+        "politics": 45,
+        "loyalty": 70,
+        "ambition": 40
+      },
+      "birth_month": 18566
+    },
+    "oda-ujiharu": {
+      "name": "小田氏治",
+      "alive": true,
+      "faction": "oda-hitachi",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 63,
+        "intellect": 59,
+        "politics": 67,
+        "loyalty": 65,
+        "ambition": 58
+      }
+    },
+    "yuki-harutomo": {
+      "name": "結城晴朝",
+      "alive": true,
+      "faction": "yuki",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 58,
+        "valor": 52,
+        "intellect": 65,
+        "politics": 66,
+        "loyalty": 68,
+        "ambition": 55
+      }
+    },
+    "nasu-suketane": {
+      "name": "那須資胤",
+      "alive": true,
+      "faction": "nasu",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 68,
+        "valor": 64,
+        "intellect": 62,
+        "politics": 65,
+        "loyalty": 67,
+        "ambition": 55
+      }
+    },
+    "ozeki-takamasu": {
+      "name": "大関高増",
+      "alive": true,
+      "faction": "nasu",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 69,
+        "valor": 65,
+        "intellect": 67,
+        "politics": 68,
+        "loyalty": 62,
+        "ambition": 56
+      },
+      "birth_month": 18325
+    },
+    "chiba-tanetomi": {
+      "name": "千葉胤富",
+      "alive": true,
+      "faction": "chiba",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 70,
+        "valor": 60,
+        "intellect": 68,
+        "politics": 75,
+        "loyalty": 68,
+        "ambition": 58
+      }
+    },
+    "chiba-kunitane": {
+      "name": "千葉邦胤",
+      "alive": true,
+      "faction": "chiba",
+      "role": "heir",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 12,
+        "valor": 8,
+        "intellect": 20,
+        "politics": 15,
+        "loyalty": 70,
+        "ambition": 10
+      },
+      "birth_month": 18685
+    },
+    "nagano-narimasa": {
+      "name": "長野業正",
+      "alive": true,
+      "faction": "nagano-minowa",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 79,
+        "valor": 72,
+        "intellect": 72,
+        "politics": 71,
+        "loyalty": 78,
+        "ambition": 49
+      }
+    },
+    "nagano-narimori": {
+      "name": "長野業盛",
+      "alive": true,
+      "faction": "nagano-minowa",
+      "role": "heir",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 38,
+        "valor": 38,
+        "intellect": 43,
+        "politics": 38,
+        "loyalty": 72,
+        "ambition": 35
+      },
+      "birth_month": 18577
+    },
+    "yura-narishige": {
+      "name": "由良成繁",
+      "alive": true,
+      "faction": "yura",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 71,
+        "valor": 65,
+        "intellect": 73,
+        "politics": 73,
+        "loyalty": 63,
+        "ambition": 58
+      }
+    },
+    "numata-akiyasu": {
+      "name": "沼田顕泰",
+      "alive": true,
+      "faction": "numata",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 66,
+        "valor": 60,
+        "intellect": 64,
+        "politics": 65,
+        "loyalty": 60,
+        "ambition": 53
+      }
+    },
+    "ota-sukemasa": {
+      "name": "太田資正",
+      "alive": true,
+      "faction": "ota-iwatsuki",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 76,
+        "valor": 68,
+        "intellect": 76,
+        "politics": 77,
+        "loyalty": 68,
+        "ambition": 59
+      }
+    },
+    "narita-nagayasu": {
+      "name": "成田長泰",
+      "alive": true,
+      "faction": "narita",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 70,
+        "valor": 65,
+        "intellect": 65,
+        "politics": 69,
+        "loyalty": 64,
+        "ambition": 54
+      }
     }
   },
   "regions": {
@@ -4052,7 +4452,7 @@
         "uesugi",
         "hojo"
       ],
-      "kind": "war"
+      "kind": "hostile"
     }
   ],
   "campaigns": {},
@@ -4119,7 +4519,19 @@
       "kagawa-sanuki-house": {},
       "sogo-house": {},
       "hatakeyama-noto-house": {},
-      "shiina-house": {}
+      "shiina-house": {},
+      "satake-house": {},
+      "oda-hitachi-house": {},
+      "yuki-house": {},
+      "nasu-house": {},
+      "chiba-house": {},
+      "nagano-minowa-house": {},
+      "yura-house": {},
+      "numata-house": {},
+      "ota-iwatsuki-house": {},
+      "narita-house": {},
+      "otawara-house": {},
+      "ozeki-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -4244,6 +4656,18 @@
       },
       "miyoshi-yoshitsugu": {
         "father": "sogo-kazumasa",
+        "mother": null
+      },
+      "satake-yoshishige": {
+        "father": "satake-yoshiaki",
+        "mother": null
+      },
+      "chiba-kunitane": {
+        "father": "chiba-tanetomi",
+        "mother": null
+      },
+      "nagano-narimori": {
+        "father": "nagano-narimasa",
         "mother": null
       }
     },
@@ -5029,6 +5453,41 @@
         "person": "shiina-yasutane",
         "house": "shiina-house",
         "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "satake-yoshishige",
+        "house": "satake-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "chiba-kunitane",
+        "house": "chiba-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "nagano-narimori",
+        "house": "nagano-minowa-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ozeki-takamasu",
+        "house": "otawara-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ozeki-takamasu",
+        "house": "ozeki-house",
+        "kind": "adoption",
         "from": null,
         "to": null
       }

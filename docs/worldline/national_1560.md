@@ -9,9 +9,9 @@
 - RULE_VERSION: e4-0.21
 - registry_version: s0-patterns-0.2+sha256:cd324d7c3bf09bef
 - 入力指紋（sha256 先頭12桁）:
-  - data/national/world_1560.json: ffce0ce155ca
+  - data/national/world_1560.json: 95f23919f5c5
   - data/national/reference.json: 77ca8626b2f0
-  - data/national/trace_targets.json: fe9d64233bb4
+  - data/national/trace_targets.json: 9d27160fc146
   - data/national/patterns.json: cf8884c2f9a9
   - data/patterns/s0_patterns.json: 91f7b5e901a3
   - ui/src/data/worlds.ts: 5a0f148d6821
@@ -128,6 +128,16 @@
 | 香川（仮） (kagawa-sanuki) | 香川之景 (kagawa-yukikage) | 存続 |
 | 能登畠山 (hatakeyama-noto) | 畠山義綱 (hatakeyama-yoshitsuna) | 存続 |
 | 椎名 (shiina) | 椎名康胤 (shiina-yasutane) | 存続 |
+| 佐竹（仮） (satake) | 佐竹義昭 (satake-yoshiaki) | 存続 |
+| 常陸小田（仮） (oda-hitachi) | 小田氏治 (oda-ujiharu) | 存続 |
+| 結城（仮） (yuki) | 結城晴朝 (yuki-harutomo) | 存続 |
+| 那須（仮） (nasu) | 那須資胤 (nasu-suketane) | 存続 |
+| 千葉（仮） (chiba) | 千葉胤富 (chiba-tanetomi) | 存続 |
+| 箕輪長野（仮） (nagano-minowa) | 長野業正 (nagano-narimasa) | 存続 |
+| 由良（仮） (yura) | 由良成繁 (yura-narishige) | 存続 |
+| 沼田（仮） (numata) | 沼田顕泰 (numata-akiyasu) | 存続 |
+| 岩付太田（仮） (ota-iwatsuki) | 太田資正 (ota-sukemasa) | 存続 |
+| 成田（仮） (narita) | 成田長泰 (narita-nagayasu) | 存続 |
 
 ## 支配の推移（シード0、区間）
 
@@ -238,6 +248,16 @@
 - 香川（仮） (kagawa-sanuki): 1560-05〜1573-12 香川之景 (kagawa-yukikage)
 - 能登畠山 (hatakeyama-noto): 1560-05〜1573-12 畠山義綱 (hatakeyama-yoshitsuna)
 - 椎名 (shiina): 1560-05〜1573-12 椎名康胤 (shiina-yasutane)
+- 佐竹（仮） (satake): 1560-05〜1573-12 佐竹義昭 (satake-yoshiaki)
+- 常陸小田（仮） (oda-hitachi): 1560-05〜1573-12 小田氏治 (oda-ujiharu)
+- 結城（仮） (yuki): 1560-05〜1573-12 結城晴朝 (yuki-harutomo)
+- 那須（仮） (nasu): 1560-05〜1573-12 那須資胤 (nasu-suketane)
+- 千葉（仮） (chiba): 1560-05〜1573-12 千葉胤富 (chiba-tanetomi)
+- 箕輪長野（仮） (nagano-minowa): 1560-05〜1573-12 長野業正 (nagano-narimasa)
+- 由良（仮） (yura): 1560-05〜1573-12 由良成繁 (yura-narishige)
+- 沼田（仮） (numata): 1560-05〜1573-12 沼田顕泰 (numata-akiyasu)
+- 岩付太田（仮） (ota-iwatsuki): 1560-05〜1573-12 太田資正 (ota-sukemasa)
+- 成田（仮） (narita): 1560-05〜1573-12 成田長泰 (narita-nagayasu)
 
 ## トレース目標（シード0）
 
