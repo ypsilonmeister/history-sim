@@ -362,6 +362,106 @@
       "source_ids": []
     },
     {
+      "id": "tosa_okou",
+      "kind": "terrain",
+      "value": "hill",
+      "feature": "岡豊城周辺",
+      "basis": "四国局地拠点のモデル上の概略地形（Issue #92）。拠点の所在と出典は sources/shikoku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "tosa_motoyama",
+      "kind": "terrain",
+      "value": "mountain",
+      "feature": "本山周辺",
+      "basis": "四国局地拠点のモデル上の概略地形（Issue #92）。拠点の所在と出典は sources/shikoku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "tosa_aki",
+      "kind": "terrain",
+      "value": "hill",
+      "feature": "安芸城周辺",
+      "basis": "四国局地拠点のモデル上の概略地形（Issue #92）。拠点の所在と出典は sources/shikoku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "tosa_nakamura",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "中村周辺",
+      "basis": "四国局地拠点のモデル上の概略地形（Issue #92）。拠点の所在と出典は sources/shikoku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "iyo_yuzuki",
+      "kind": "terrain",
+      "value": "hill",
+      "feature": "湯築城周辺",
+      "basis": "四国局地拠点のモデル上の概略地形（Issue #92）。拠点の所在と出典は sources/shikoku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "iyo_kurose",
+      "kind": "terrain",
+      "value": "mountain",
+      "feature": "黒瀬城周辺",
+      "basis": "四国局地拠点のモデル上の概略地形（Issue #92）。拠点の所在と出典は sources/shikoku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "iyo_jizogatake",
+      "kind": "terrain",
+      "value": "hill",
+      "feature": "地蔵嶽城周辺",
+      "basis": "四国局地拠点のモデル上の概略地形（Issue #92）。拠点の所在と出典は sources/shikoku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "sanuki_amagiri",
+      "kind": "terrain",
+      "value": "mountain",
+      "feature": "天霧城周辺",
+      "basis": "四国局地拠点のモデル上の概略地形（Issue #92）。拠点の所在と出典は sources/shikoku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "sanuki_sogo",
+      "kind": "terrain",
+      "value": "hill",
+      "feature": "十河城周辺",
+      "basis": "四国局地拠点のモデル上の概略地形（Issue #92）。拠点の所在と出典は sources/shikoku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "awa_shozui",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "勝瑞周辺",
+      "basis": "四国局地拠点のモデル上の概略地形（Issue #92）。拠点の所在と出典は sources/shikoku.json を参照。",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
       "id": "noto_nanao",
       "kind": "terrain",
       "value": "mountain",

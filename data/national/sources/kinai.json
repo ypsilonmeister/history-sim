@@ -418,7 +418,7 @@
         "P3",
         "CROSS-BATCH"
       ],
-      "note": "一存との父子は保留。根拠採用後の初期系譜は十河側とし、三好本宗家の初期後継には含めない。",
+      "note": "一存との父子はW-159単体では保留。四国最終判定（Issue #92、sources/shikoku.json#W166-R26）で採用されたため、初期系譜は十河側（sogo-house出生・父sogo-kazumasa）として配置し、三好本宗家の初期後継には含めない（#78裁定4）。",
       "subject": "miyoshi-yoshitsugu",
       "kind": "claim",
       "id": "W159-YOSHITSUGU-PARENT"

@@ -58,6 +58,20 @@ const PROVINCE_SITES = Object.entries(PROVINCE_NAMES).map(([id, name]) =>
   site(id as keyof typeof coordinates, name, 'area', id, 'right'),
 );
 
+/** 四国の局地拠点（Issue #92）。全国シートにのみ置き、PROVINCE_SITES の後に足して既存拠点の表示位置を変えない。 */
+const SHIKOKU_LOCAL_SITES = [
+  site('tosa_okou', '岡豊城', 'honjo', 'tosa_okou', 'right'),
+  site('tosa_motoyama', '本山', 'honjo', 'tosa_motoyama', 'right'),
+  site('tosa_aki', '安芸城', 'honjo', 'tosa_aki', 'right'),
+  site('tosa_nakamura', '中村', 'honjo', 'tosa_nakamura', 'right'),
+  site('iyo_yuzuki', '湯築城', 'honjo', 'iyo_yuzuki', 'right'),
+  site('iyo_kurose', '黒瀬城', 'honjo', 'iyo_kurose', 'right'),
+  site('iyo_jizogatake', '地蔵嶽城', 'honjo', 'iyo_jizogatake', 'right'),
+  site('sanuki_amagiri', '天霧城', 'honjo', 'sanuki_amagiri', 'right'),
+  site('sanuki_sogo', '十河城', 'shijo', 'sanuki_sogo', 'right'),
+  site('awa_shozui', '勝瑞', 'shijo', 'awa_shozui', 'right'),
+];
+
 const CHUBU_SITES = Object.fromEntries([...CASTLES, ...PLACES].map((s) => [s.id, s]));
 const via = (...ids: string[]) => path(ids.map((id) => CHUBU_SITES[id].marker));
 
@@ -158,7 +172,7 @@ function overviewSite(site: Site): Site {
   throw new Error(`全国シートに ${site.id} の表示位置を取れない`);
 }
 
-const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SITES].map((source) => {
+const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SITES, ...SHIKOKU_LOCAL_SITES].map((source) => {
   const site = overviewSite(source);
   return [site.id, site];
 }));
@@ -179,11 +193,17 @@ const overviewDetailShapes = Object.fromEntries(
   ]),
 );
 
-// #130 と同じ大きさの暫定面を、全国シートの実座標を中心に置く。
-const provisionalShapes = Object.fromEntries(PROVINCE_SITES.map(({ id }) => {
-  const [x, y] = overviewSites[id].marker!;
-  return [id, `M${x - 20} ${y - 14}L${x + 20} ${y - 14}L${x + 20} ${y + 14}L${x - 20} ${y + 14}Z`];
-}));
+// #130 と同じ大きさの暫定面を、全国シートの実座標を中心に置く。四国の局地拠点には小さな面を置く。
+const provisionalShapes = Object.fromEntries([
+  ...PROVINCE_SITES.map(({ id }) => {
+    const [x, y] = overviewSites[id].marker!;
+    return [id, `M${x - 20} ${y - 14}L${x + 20} ${y - 14}L${x + 20} ${y + 14}L${x - 20} ${y + 14}Z`];
+  }),
+  ...SHIKOKU_LOCAL_SITES.map(({ id }) => {
+    const [x, y] = overviewSites[id].marker!;
+    return [id, `M${x - 12} ${y - 9}L${x + 12} ${y - 9}L${x + 12} ${y + 9}L${x - 12} ${y + 9}Z`];
+  }),
+]);
 
 const overviewVia = (...ids: string[]) => path(ids.map((id) => overviewSites[id].marker!));
 export const NATIONAL_GEO: GeoSet = {
