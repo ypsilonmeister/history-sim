@@ -9,7 +9,7 @@
 - RULE_VERSION: e4-0.21
 - registry_version: s0-patterns-0.2+sha256:cd324d7c3bf09bef
 - 入力指紋（sha256 先頭12桁）:
-  - data/national/world_1560.json: 34014590b75b
+  - data/national/world_1560.json: ffce0ce155ca
   - data/national/reference.json: 77ca8626b2f0
   - data/national/trace_targets.json: fe9d64233bb4
   - data/national/patterns.json: cf8884c2f9a9
@@ -108,6 +108,16 @@
 | 三好 (miyoshi) | 三好長慶 (miyoshi-nagayoshi) | 存続 |
 | 毛利（仮） (mori) | 毛利隆元 (mori-takamoto) | 存続 |
 | 尼子（仮） (amago) | 尼子晴久 (amago-haruhisa) | 存続 |
+| 島津（仮） (shimazu) | 島津貴久 (shimazu-takahisa) | 存続 |
+| 豊州島津（仮） (shimazu-hoshu) | 不在 | 存続（regency） |
+| 北郷（仮） (hongo) | 北郷時久 (hongo-tokihisa) | 存続 |
+| 肝付（仮） (kimotsuki) | 肝付兼続 (kimotsuki-kanetsugu) | 存続 |
+| 相良（仮） (sagara) | 相良義陽 (sagara-yoshihi) | 存続 |
+| 大友（仮） (otomo) | 大友義鎮 (otomo-yoshishige) | 存続 |
+| 宗像（仮） (munakata) | 宗像氏貞 (munakata-ujisada) | 存続 |
+| 龍造寺（仮） (ryuzoji) | 龍造寺隆信 (ryuzoji-takanobu) | 存続 |
+| 大村（仮） (omura) | 大村純忠 (omura-sumitada) | 存続 |
+| 松浦（仮） (matsura) | 松浦隆信 (matsura-takanobu) | 存続 |
 | 長宗我部（仮） (chosokabe) | 長宗我部元親 (chosokabe-motochika) | 存続 |
 | 本山（仮） (motoyama) | 本山茂辰 (motoyama-shigetoki) | 存続 |
 | 安芸（仮） (aki-tosa) | 安芸国虎 (aki-kunitora) | 存続 |
@@ -208,6 +218,16 @@
 - 三好 (miyoshi): 1560-05〜1573-12 三好長慶 (miyoshi-nagayoshi)
 - 毛利（仮） (mori): 1560-05〜1573-12 毛利隆元 (mori-takamoto)
 - 尼子（仮） (amago): 1560-05〜1573-12 尼子晴久 (amago-haruhisa)
+- 島津（仮） (shimazu): 1560-05〜1573-12 島津貴久 (shimazu-takahisa)
+- 豊州島津（仮） (shimazu-hoshu): 1560-05〜1571-05 島津忠親 (shimazu-tadachika) → 1571-06〜1573-12 不在
+- 北郷（仮） (hongo): 1560-05〜1573-12 北郷時久 (hongo-tokihisa)
+- 肝付（仮） (kimotsuki): 1560-05〜1573-12 肝付兼続 (kimotsuki-kanetsugu)
+- 相良（仮） (sagara): 1560-05〜1573-12 相良義陽 (sagara-yoshihi)
+- 大友（仮） (otomo): 1560-05〜1573-12 大友義鎮 (otomo-yoshishige)
+- 宗像（仮） (munakata): 1560-05〜1573-12 宗像氏貞 (munakata-ujisada)
+- 龍造寺（仮） (ryuzoji): 1560-05〜1573-12 龍造寺隆信 (ryuzoji-takanobu)
+- 大村（仮） (omura): 1560-05〜1573-12 大村純忠 (omura-sumitada)
+- 松浦（仮） (matsura): 1560-05〜1573-12 松浦隆信 (matsura-takanobu)
 - 長宗我部（仮） (chosokabe): 1560-05〜1562-03 長宗我部国親 (chosokabe-kunichika) → 1562-04〜1573-12 長宗我部元親 (chosokabe-motochika)
 - 本山（仮） (motoyama): 1560-05〜1573-12 本山茂辰 (motoyama-shigetoki)
 - 安芸（仮） (aki-tosa): 1560-05〜1573-12 安芸国虎 (aki-kunitora)
@@ -249,8 +269,10 @@
 
 - 北畠家の当主が北畠具房でない期間 5か月 — 最初の逸脱: 1562-01
 - 史実にない大事件: 長宗我部国親の病死 — 1562-04
+- 史実にない大事件: 島津忠良の病死 — 1568-08
 - 史実にない大事件: 小畠虎盛の病死 — 1568-08
 - 史実にない大事件: 山本菅助の病死 — 1568-08
+- 史実にない大事件: 島津忠親の病死 — 1571-06
 - 史実にない大事件: 北近江の支配変化（浅井→朝倉） — 1561-12
 - 史実にない大事件: 北近江の支配変化（朝倉→六角） — 1562-07
 - 史実にない大事件: 北近江の支配変化（六角→朝倉） — 1563-08

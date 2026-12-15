@@ -177,10 +177,52 @@ const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SIT
   return [site.id, site];
 }));
 
+// 支配地域を持たない勢力の全国シート代表点は、本拠の座標から取る（Issue #93）。
+// 豊州島津（飫肥）と北郷（都城）は実座標が約43pxと近いため、当主の札が重ならないよう表示位置だけをずらす。
+const LANDLESS_HQ_SITES: Record<string, keyof typeof coordinates> = {
+  shimazu: 'kagoshima-uchijo',
+  'shimazu-hoshu': 'obi',
+  hongo: 'miyakonojo',
+  kimotsuki: 'kouyama',
+  sagara: 'hitoyoshi',
+  otomo: 'funai-bungo',
+  munakata: 'gakuzan',
+  ryuzoji: 'saga',
+  omura: 'omura',
+  matsura: 'hirado',
+};
+const LANDLESS_ANCHOR_OFFSETS: Partial<Record<string, Point>> = {
+  'shimazu-hoshu': [26, 8],
+  hongo: [-8, -22],
+};
+// 本拠地点が属する国（stubs_kyushu.json の placed_in）。#124 の固定アンカーは対応地域の支配で有効になるため、
+// 本拠を持つ無領勢力のアンカーには本拠の国を対応付ける。
+const LANDLESS_HQ_REGIONS: Partial<Record<string, string>> = {
+  shimazu: 'satsuma',
+  'shimazu-hoshu': 'hyuga',
+  hongo: 'hyuga',
+  kimotsuki: 'oosumi',
+  sagara: 'higo',
+  otomo: 'bungo',
+  munakata: 'chikuzen',
+  ryuzoji: 'hizen',
+  omura: 'hizen',
+  matsura: 'hizen',
+};
+
 const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([id, faction]) => {
   const held = Object.entries(world.regions).find(([, region]) => region.controller === id);
   const region = held ? held[0] : (faction as { home_region?: string }).home_region!;
-  return [id, { at: held ? overviewSites[held[0]].marker! : fromChubu(CHUBU_GEO.anchors[id].at), region }];
+  if (held) return [id, { at: overviewSites[held[0]].marker!, region }];
+  const chubu = CHUBU_GEO.anchors[id];
+  if (chubu) return [id, { at: fromChubu(chubu.at), region }];
+  const hq = LANDLESS_HQ_SITES[id];
+  if (hq) {
+    const [x, y] = overviewProject(...(coordinates[hq] as [number, number]));
+    const [dx, dy] = LANDLESS_ANCHOR_OFFSETS[id] ?? [0, 0];
+    return [id, { at: [x + dx, y + dy] as Point, region: LANDLESS_HQ_REGIONS[id] ?? region }];
+  }
+  return [id, { at: fromChubu(CHUBU_GEO.anchors[id].at), region }];
 }));
 
 // 中部の既存面は全国シートへ再投影する。

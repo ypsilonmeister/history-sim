@@ -1,0 +1,6320 @@
+{
+  "meta": {
+    "issue": 93,
+    "batch": "W-167",
+    "as_of": "1560-05",
+    "checked_on": "2026-12-15",
+    "inputs": {
+      "W-167": {
+        "file": "W-167_draft.md",
+        "sha256": "9f365ed67254f41ec6067c1522b65a6dd6e76b4f1de8601bc4a0aacd492301b6"
+      },
+      "W-177": {
+        "file": "W-177_report.txt",
+        "sha256": "6c459973b49faa45e5079bb9044c76a7d9e831d4c3bf5c876f586c6ab5929da8"
+      },
+      "final_check": {
+        "file": "kyushu.md",
+        "sha256": "a6b36ff71384d2cc1bf4380420683374102477b8abcfdab40dde1c67fd4165b8"
+      }
+    },
+    "counts": {
+      "total": 161,
+      "adopted": 87,
+      "adopted_with_note": 41,
+      "downgraded": 0,
+      "held": 33,
+      "adjudications": 4
+    },
+    "w177_counts": {
+      "total": 161,
+      "adopted": 88,
+      "adopted_with_note": 40,
+      "downgraded": 0,
+      "held": 33,
+      "note": "最終チェック本文 §4・付録の件数表は W-177 集計（88/40/33）のまま。C1 による島津義久の採用→注記つき採用を反映した実効判定は 87/41/33（design.md §1.1）。"
+    },
+    "final_check_corrections": [
+      {
+        "id": "C1",
+        "target": "shimazu-yoshihisa.birth_month",
+        "action": "downgraded_month",
+        "basis": "月の出典なし。1533年1月仮置き＋month_assumed へ修正（§11-19）"
+      },
+      {
+        "id": "C2",
+        "target": "shimazu-yoshihiro.birth_month",
+        "action": "confirmed_with_month",
+        "basis": "えびの市資料館が1535年7月23日生を確認"
+      },
+      {
+        "id": "C3",
+        "target": "ryuzoji-takanobu.birth_year",
+        "action": "supplemented_adopted_with_note",
+        "basis": "文化遺産オンラインで1529生を確認。世界に配置可、月は1月仮置き"
+      },
+      {
+        "id": "C4",
+        "target": "life_history supplements",
+        "action": "supplemented_adopted_with_note",
+        "basis": "宗像氏貞1586没／鍋島直茂1618没／有馬義貞1521-1576。いずれも非Wiki公的資料。サイドカーのみ"
+      },
+      {
+        "id": "C5",
+        "target": "omura-sumitada.birth_year",
+        "action": "not_placed",
+        "basis": "1533生は自治体PDFに直接記載なし。null維持"
+      }
+    ],
+    "adjudications": [
+      {
+        "id": "A1",
+        "targets": [
+          "W167-R08",
+          "W167-E13",
+          "shimazu-yoshihiro"
+        ],
+        "question": "義弘の豊州家養子・飫肥在番の時期（1554説と1560年3月説の年表内矛盾）。初期配置で所属を動かすか",
+        "status": "unplaced"
+      },
+      {
+        "id": "A2",
+        "targets": [
+          "ito-yoshisuke",
+          "ito-yoshimasu",
+          "W167-R13",
+          "W167-E15"
+        ],
+        "question": "1560年5月開始時の伊東家の head を実権の義祐とするか家督の義益とするか",
+        "status": "unplaced"
+      },
+      {
+        "id": "A3",
+        "targets": [
+          "W167-E24"
+        ],
+        "question": "義久継承年の観測窓の扱い（1566説／1570説）",
+        "status": "unplaced"
+      },
+      {
+        "id": "A4",
+        "targets": [
+          "arima-yoshisada",
+          "arima-haruzumi"
+        ],
+        "question": "1560年5月の有馬家の head と実権の置き方。有馬勢力の初期配置可否に直結",
+        "status": "unplaced"
+      }
+    ],
+    "shared_events_note": "Issue #90（PR #147）が先にマージ済みで data/national/sources/mori.json に evt-1561-moji の正本（W165-S13=viewed、W167-S42=cited_only、aliases=[W167-E16]）が存在するため、kyushu.json は event_refs 配列に参照1件（claim_id=W167-E16）を置く（§3.8・#78）。",
+    "funai_rename_note": "豊後の府内（原判定 ID: funai）は丹波の船井郡（stubs_tanba.json の funai）との衝突回避のため funai-bungo に改名し、former_id: 'funai' と claim_id: 'funai' を保持する（§3.6・#78）。"
+  },
+  "sources": [
+    {
+      "id": "W167-S01",
+      "draft_id": "S01",
+      "title": "鹿児島県 三州の統一",
+      "url": "https://www.pref.kagoshima.jp/ab23/pr/gaiyou/rekishi/tyuusei/sansyu.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S02",
+      "draft_id": "S02",
+      "title": "日本大百科全書ほか 島津義久",
+      "url": "https://kotobank.jp/word/%E5%B3%B6%E6%B4%A5%E7%BE%A9%E4%B9%85-75150",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15 実装再閲覧で1533年生を確認。日本大百科全書・ブリタニカに天文2年2月9日生の記載あり（未配置観測に記録、world は C1 に従い1月仮置き維持）。"
+    },
+    {
+      "id": "W167-S03",
+      "draft_id": "S03",
+      "title": "日本大百科全書ほか 島津貴久",
+      "url": "https://kotobank.jp/word/%E5%B3%B6%E6%B4%A5%E8%B2%B4%E4%B9%85-75142",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S04",
+      "draft_id": "S04",
+      "title": "鹿児島県観光連盟 島津家の人物",
+      "url": "https://www.kagoshima-kankou.com/feature/shimadu2019/introduction1-2",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "鹿児島県観光連盟の解説（独立史料ではない）。忠良1492・貴久1514・義久1533・義弘1535の記載を 2026-12-15 確認。"
+    },
+    {
+      "id": "W167-S05",
+      "draft_id": "S05",
+      "title": "鹿児島県黎明館 島津貴久書状解説",
+      "url": "https://www.pref.kagoshima.jp/ab23/reimeikan/josetsu/theme/chusei/sanshu/kgs02_s3_2.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S06",
+      "draft_id": "S06",
+      "title": "都城市 北郷忠親",
+      "url": "https://www.city.miyakonojo.miyazaki.jp/site/shimazu/36614.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S07",
+      "draft_id": "S07",
+      "title": "都城市 北郷時久",
+      "url": "https://www.city.miyakonojo.miyazaki.jp/site/shimazu/36615.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S08",
+      "draft_id": "S08",
+      "title": "えびの市歴史民俗資料館 義弘年表",
+      "url": "https://www.ebino-shiryoukan.com/shimazu_1.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S09",
+      "draft_id": "S09",
+      "title": "垂水市 垂水島津家墓所",
+      "url": "https://www.city.tarumizu.lg.jp/bunka/kurashi/kosodate/roman/tarumzusimadubosyo.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S10",
+      "draft_id": "S10",
+      "title": "肝付町 高山城跡",
+      "url": "https://kimotsuki-town.jp/soshiki/rekishiminzoku/1/2/1651.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S11",
+      "draft_id": "S11",
+      "title": "大分市 大友宗麟とその時代",
+      "url": "https://www.city.oita.oita.jp/o157/bunkasports/citypromotion/1369370791117.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S12",
+      "draft_id": "S12",
+      "title": "JapanKnowledge 大友宗麟",
+      "url": "https://japanknowledge.com/introduction/keyword.html?i=2061",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": null,
+      "note": "2026-12-15 実装時の再閲覧でサンプルページ一覧への遷移を確認したため unverified・cited_only とする。"
+    },
+    {
+      "id": "W167-S13",
+      "draft_id": "S13",
+      "title": "大分市デジタルアーカイブ 年表",
+      "url": "https://oitacity-archive.jp/special/nenpyou/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S14",
+      "draft_id": "S14",
+      "title": "福岡市博物館 戸次道雪と立花城",
+      "url": "https://museum.city.fukuoka.jp/archives/leaflet/087/index.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S15",
+      "draft_id": "S15",
+      "title": "福岡市博物館 収蔵品目録21 p.7",
+      "url": "https://museum.city.fukuoka.jp/archives/collection/pdf/mokuroku_2003_21.pdf#page=7",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": null,
+      "note": ""
+    },
+    {
+      "id": "W167-S16",
+      "draft_id": "S16",
+      "title": "福岡市博物館 筑前表錯乱",
+      "url": "https://museum.city.fukuoka.jp/archives/leaflet/557/index.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S17",
+      "draft_id": "S17",
+      "title": "朝倉市 秋月種実",
+      "url": "https://www.city.asakura.lg.jp/site/furusato/1234.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S18",
+      "draft_id": "S18",
+      "title": "宗像市 宗像氏貞と寄進状",
+      "url": "https://www.city.munakata.lg.jp/searoad/kiji0034377/index.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S19",
+      "draft_id": "S19",
+      "title": "柳川市 柳川城本丸跡",
+      "url": "https://www.city.yanagawa.fukuoka.jp/rekishibunka/bunkazai/yanagawabunkazai/yanagawabunkazai_yanagawajyo.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S20",
+      "draft_id": "S20",
+      "title": "日本大百科全書 龍造寺氏",
+      "url": "https://kotobank.jp/word/%E9%BE%8D%E9%80%A0%E5%AF%BA%E6%B0%8F-149702",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S21",
+      "draft_id": "S21",
+      "title": "龍造寺隆信 人名事典",
+      "url": "https://kotobank.jp/word/%E9%BE%8D%E9%80%A0%E5%AF%BA%E9%9A%86%E4%BF%A1-149703",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S22",
+      "draft_id": "S22",
+      "title": "佐賀市史跡 鍋島直茂誕生地",
+      "url": "https://www.city.saga.lg.jp/bunka-sports/rekishi-bunkazai/4/3/2281.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S23",
+      "draft_id": "S23",
+      "title": "さがの歴史文化お宝帳 蓮池",
+      "url": "https://www.saga-otakara.jp/search/detail.html?cultureId=345",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S24",
+      "draft_id": "S24",
+      "title": "日本大百科全書 大村純忠",
+      "url": "https://kotobank.jp/word/%E5%A4%A7%E6%9D%91%E7%B4%94%E5%BF%A0-39613",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S25",
+      "draft_id": "S25",
+      "title": "大村市 大村とキリスト教",
+      "url": "https://www.city.omura.nagasaki.jp/kankou/kanko/kankouspot/kirishitan/oomuratokirisutokyou.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S26",
+      "draft_id": "S26",
+      "title": "大村市史 第2巻第3章 p.33",
+      "url": "https://www.city.omura.nagasaki.jp/rekishi/kyoiku/shishi/omurashishi/dai2kan/documents/2-3syou.pdf#page=33",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": null,
+      "note": ""
+    },
+    {
+      "id": "W167-S27",
+      "draft_id": "S27",
+      "title": "有馬義貞 人名辞典",
+      "url": "https://kotobank.jp/word/%E6%9C%89%E9%A6%AC%E7%BE%A9%E8%B2%9E-1051481",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S28",
+      "draft_id": "S28",
+      "title": "日本歴史地名大系 日野江城",
+      "url": "https://kotobank.jp/word/%E6%97%A5%E9%87%8E%E6%B1%9F%E5%9F%8E%E8%B7%A1-885131",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S29",
+      "draft_id": "S29",
+      "title": "国立国会図書館典拠 有馬晴信",
+      "url": "https://id.ndl.go.jp/auth/ndlna/00867848",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S30",
+      "draft_id": "S30",
+      "title": "松浦史料博物館 松浦家年表",
+      "url": "https://www.matsura.or.jp/rekishi/nenpyo/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S31",
+      "draft_id": "S31",
+      "title": "八代市 相良義陽の墓",
+      "url": "https://www.city.yatsushiro.lg.jp/kiji003600/index.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S32",
+      "draft_id": "S32",
+      "title": "熊本県総合博物館ネットワーク 相良義陽",
+      "url": "https://kumamoto-museum.net/blog/archives/chiiki/1298",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S33",
+      "draft_id": "S33",
+      "title": "阿蘇惟豊 人名辞典",
+      "url": "https://kotobank.jp/word/%E9%98%BF%E8%98%87%E6%83%9F%E8%B1%8A-1050065",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S34",
+      "draft_id": "S34",
+      "title": "西都市 都於郡城跡発掘調査報告書 p.8",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/10/10183/7945_1_%E9%83%BD%E6%96%BC%E9%83%A1%E5%9F%8E%E8%B7%A1%E7%99%BA%E6%8E%98%E8%AA%BF%E6%9F%BB%E6%A6%82%E8%A6%81%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf#page=8",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": null,
+      "note": ""
+    },
+    {
+      "id": "W167-S35",
+      "draft_id": "S35",
+      "title": "日南市 歴史的風致資料 p.11",
+      "url": "https://www.city.nichinan.lg.jp/material/files/group/115/yamaumi_02.pdf#page=11",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": null,
+      "note": ""
+    },
+    {
+      "id": "W167-S36",
+      "draft_id": "S36",
+      "title": "国会図書館レファレンス 宇佐八幡宮と大友",
+      "url": "https://crd.ndl.go.jp/reference/entry/reference/show?id=1000306369&page=ref_view",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S37",
+      "draft_id": "S37",
+      "title": "甲佐町 府領の塚畑",
+      "url": "https://www.town.kosa.lg.jp/q/aview/192/7864.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S38",
+      "draft_id": "S38",
+      "title": "文化遺産オンライン 龍造寺隆信像",
+      "url": "https://online.bunka.go.jp/heritages/detail/299909/1",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S39",
+      "draft_id": "S39",
+      "title": "文化遺産オンライン 大友義統言葉手鑑",
+      "url": "https://online.bunka.go.jp/heritages/detail/90253",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
+    },
+    {
+      "id": "W167-S40",
+      "draft_id": "S40",
+      "title": "伊東義益 デジタル城下町",
+      "url": "https://zukan.jkrs.jp/bushos/263",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": null,
+      "note": ""
+    },
+    {
+      "id": "W167-S41",
+      "draft_id": "S41",
+      "title": "阿蘇惟将 研究書試し読み",
+      "url": "https://www.ebisukosyo.co.jp/docs/pdf/%E8%A9%A6%E3%81%97%E8%AA%AD%E3%81%BF/%E4%B8%AD%E4%B8%96%E3%81%AE%E9%98%BF%E8%98%87%E7%A4%BE%E3%81%A8%E9%98%BF%E8%98%87%E6%B0%8F.pdf#page=5",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": null,
+      "note": ""
+    },
+    {
+      "id": "W167-S42",
+      "draft_id": "S42",
+      "title": "北九州市 善行寺文書",
+      "url": "https://www.city.kitakyushu.lg.jp/contents/02100188.html",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": null,
+      "note": "§3.8: W-167側の共有出典。独立再確認なしの cited_only として記録（正本は mori.json の evt-1561-moji 側 W165-S13 が viewed）。"
+    },
+    {
+      "id": "W167-P01",
+      "draft_id": "P01",
+      "title": "東京大学史料編纂所 古文書・大日本史料",
+      "url": "https://www.hi.u-tokyo.ac.jp/",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": null,
+      "note": ""
+    },
+    {
+      "id": "W167-V01",
+      "title": "公益財団法人鍋島報效会 徴古館「鍋島直茂」",
+      "url": "https://www.nabeshima.or.jp/main/23.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "C4 補完出典。2026-12-15 に本文閲覧で鍋島直茂の元和4年（1618）没を確認（life_history のみ）。"
+    },
+    {
+      "id": "W167-V02",
+      "title": "南島原市公式PDF（有馬氏関連資料）",
+      "url": "https://www.city.minamishimabara.lg.jp/kiji0035038/3_5038_12088_up_k0x18wb3.pdf",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": null,
+      "note": "C4 補完出典（W-177・最終チェック参照）。有馬義貞1521-1576の出典候補。PDF未展開のため cited_only（有馬義貞は保留・A4）。"
+    },
+    {
+      "id": "W167-GSI",
+      "title": "国土地理院 住所検索API（msearch.gsi.go.jp）",
+      "url": "https://msearch.gsi.go.jp/address-search/AddressSearch",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": "2026-12-15 に九州10勢力の本拠所在地（大龍町・飫肥十丁目・都島町・新富・麓町・顕徳町・武丸・城内・三城町・岩の上町）の緯度経度を照合。"
+    }
+  ],
+  "placement": {
+    "factions": [
+      {
+        "id": "shimazu",
+        "name": "島津",
+        "allowed": true,
+        "head": "shimazu-takahisa",
+        "heirs": [
+          "shimazu-yoshihisa"
+        ],
+        "heir_status": "partial",
+        "house": "shimazu-house",
+        "hq": "kagoshima-uchijo",
+        "stub": {
+          "replace_with": "shimazu",
+          "schedule": []
+        },
+        "claim_ids": [
+          "shimazu-takahisa",
+          "kagoshima-uchijo"
+        ]
+      },
+      {
+        "id": "shimazu-hoshu",
+        "name": "豊州島津",
+        "allowed": true,
+        "head": "shimazu-tadachika",
+        "heirs": [],
+        "heir_status": "unknown",
+        "house": "shimazu-hoshu-house",
+        "hq": "obi",
+        "stub": {
+          "replace_with": "shimazu-hoshu",
+          "schedule": []
+        },
+        "claim_ids": [
+          "shimazu-tadachika",
+          "obi"
+        ]
+      },
+      {
+        "id": "hongo",
+        "name": "北郷",
+        "allowed": true,
+        "head": "hongo-tokihisa",
+        "heirs": [],
+        "heir_status": "unknown",
+        "house": "hongo-house",
+        "hq": "miyakonojo",
+        "stub": {
+          "replace_with": "hongo",
+          "schedule": []
+        },
+        "claim_ids": [
+          "hongo-tokihisa",
+          "miyakonojo"
+        ]
+      },
+      {
+        "id": "kimotsuki",
+        "name": "肝付",
+        "allowed": true,
+        "head": "kimotsuki-kanetsugu",
+        "heirs": [],
+        "heir_status": "unknown",
+        "house": "kimotsuki-house",
+        "hq": "kouyama",
+        "stub": {
+          "replace_with": "kimotsuki",
+          "schedule": []
+        },
+        "claim_ids": [
+          "kimotsuki-kanetsugu",
+          "kouyama"
+        ]
+      },
+      {
+        "id": "sagara",
+        "name": "相良",
+        "allowed": true,
+        "head": "sagara-yoshihi",
+        "heirs": [],
+        "heir_status": "unknown",
+        "house": "sagara-house",
+        "hq": "hitoyoshi",
+        "stub": {
+          "replace_with": "sagara",
+          "schedule": []
+        },
+        "claim_ids": [
+          "sagara-yoshihi",
+          "hitoyoshi"
+        ]
+      },
+      {
+        "id": "otomo",
+        "name": "大友",
+        "allowed": true,
+        "head": "otomo-yoshishige",
+        "heirs": [],
+        "heir_status": "unknown",
+        "house": "otomo-house",
+        "hq": "funai-bungo",
+        "stub": {
+          "replace_with": "otomo",
+          "schedule": []
+        },
+        "claim_ids": [
+          "otomo-yoshishige",
+          "funai"
+        ]
+      },
+      {
+        "id": "munakata",
+        "name": "宗像",
+        "allowed": true,
+        "head": "munakata-ujisada",
+        "heirs": [],
+        "heir_status": "unknown",
+        "house": "munakata-house",
+        "hq": "gakuzan",
+        "stub": {
+          "replace_with": "munakata",
+          "schedule": []
+        },
+        "claim_ids": [
+          "munakata-ujisada",
+          "gakuzan"
+        ]
+      },
+      {
+        "id": "ryuzoji",
+        "name": "龍造寺",
+        "allowed": true,
+        "head": "ryuzoji-takanobu",
+        "heirs": [],
+        "heir_status": "unknown",
+        "house": "ryuzoji-house",
+        "hq": "saga",
+        "stub": {
+          "replace_with": "ryuzoji",
+          "schedule": []
+        },
+        "claim_ids": [
+          "ryuzoji-takanobu",
+          "saga"
+        ]
+      },
+      {
+        "id": "omura",
+        "name": "大村",
+        "allowed": true,
+        "head": "omura-sumitada",
+        "heirs": [],
+        "heir_status": "unknown",
+        "house": "omura-house",
+        "hq": "omura",
+        "stub": {
+          "replace_with": "omura",
+          "schedule": []
+        },
+        "claim_ids": [
+          "omura-sumitada",
+          "omura"
+        ]
+      },
+      {
+        "id": "matsura",
+        "name": "松浦",
+        "allowed": true,
+        "head": "matsura-takanobu",
+        "heirs": [],
+        "heir_status": "unknown",
+        "house": "matsura-house",
+        "hq": "hirado",
+        "stub": {
+          "replace_with": "matsura",
+          "schedule": []
+        },
+        "claim_ids": [
+          "matsura-takanobu",
+          "hirado"
+        ]
+      },
+      {
+        "id": "ito",
+        "allowed": false,
+        "reason": "当主候補（伊東義祐・義益）が保留・裁定リスト A2 のため未配置"
+      },
+      {
+        "id": "aso",
+        "allowed": false,
+        "reason": "当主候補（阿蘇惟将）が保留のため未配置"
+      },
+      {
+        "id": "akizuki",
+        "allowed": false,
+        "reason": "当主候補（秋月種実）が保留のため未配置"
+      },
+      {
+        "id": "kamachi",
+        "allowed": false,
+        "reason": "当主候補（蒲池鑑盛）が保留のため未配置"
+      },
+      {
+        "id": "egami",
+        "allowed": false,
+        "reason": "当主候補（江上武種）が保留のため未配置"
+      },
+      {
+        "id": "arima",
+        "allowed": false,
+        "reason": "当主候補（有馬義貞・晴純）が保留・裁定リスト A4 のため未配置"
+      }
+    ],
+    "persons": [
+      {
+        "id": "shimazu-takahisa",
+        "allowed": true,
+        "name": "島津貴久",
+        "faction": "shimazu",
+        "role": "head",
+        "claim_id": "shimazu-takahisa",
+        "verdict": "adopted",
+        "source_ids": [
+          "W167-S01",
+          "W167-S03",
+          "W167-S04",
+          "W167-S05"
+        ]
+      },
+      {
+        "id": "shimazu-yoshihisa",
+        "allowed": true,
+        "name": "島津義久",
+        "faction": "shimazu",
+        "role": "heir",
+        "claim_id": "shimazu-yoshihisa",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "W167-S02",
+          "W167-S04",
+          "W167-S05"
+        ]
+      },
+      {
+        "id": "shimazu-yoshihiro",
+        "allowed": true,
+        "name": "島津義弘",
+        "faction": "shimazu",
+        "role": "retainer",
+        "claim_id": "shimazu-yoshihiro",
+        "verdict": "adopted",
+        "source_ids": [
+          "W167-S04",
+          "W167-S08"
+        ]
+      },
+      {
+        "id": "shimazu-tadayoshi",
+        "allowed": true,
+        "name": "島津忠良",
+        "faction": "shimazu",
+        "role": "retainer",
+        "claim_id": "shimazu-tadayoshi",
+        "verdict": "adopted",
+        "source_ids": [
+          "W167-S04",
+          "W167-S03"
+        ]
+      },
+      {
+        "id": "shimazu-tadamasa",
+        "allowed": true,
+        "name": "島津忠将",
+        "faction": "shimazu",
+        "role": "lord",
+        "claim_id": "shimazu-tadamasa",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "W167-S05",
+          "W167-S09"
+        ]
+      },
+      {
+        "id": "shimazu-tadachika",
+        "allowed": true,
+        "name": "島津忠親",
+        "faction": "shimazu-hoshu",
+        "role": "head",
+        "claim_id": "shimazu-tadachika",
+        "verdict": "adopted",
+        "source_ids": [
+          "W167-S06",
+          "W167-S08"
+        ]
+      },
+      {
+        "id": "hongo-tokihisa",
+        "allowed": true,
+        "name": "北郷時久",
+        "faction": "hongo",
+        "role": "head",
+        "claim_id": "hongo-tokihisa",
+        "verdict": "adopted",
+        "source_ids": [
+          "W167-S07",
+          "W167-S06"
+        ]
+      },
+      {
+        "id": "kimotsuki-kanetsugu",
+        "allowed": true,
+        "name": "肝付兼続",
+        "faction": "kimotsuki",
+        "role": "head",
+        "claim_id": "kimotsuki-kanetsugu",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "W167-S10",
+          "W167-S09",
+          "W167-S01"
+        ]
+      },
+      {
+        "id": "sagara-yoshihi",
+        "allowed": true,
+        "name": "相良義陽",
+        "faction": "sagara",
+        "role": "head",
+        "claim_id": "sagara-yoshihi",
+        "verdict": "adopted",
+        "source_ids": [
+          "W167-S31",
+          "W167-S32"
+        ]
+      },
+      {
+        "id": "otomo-yoshishige",
+        "allowed": true,
+        "name": "大友義鎮",
+        "faction": "otomo",
+        "role": "head",
+        "claim_id": "otomo-yoshishige",
+        "verdict": "adopted",
+        "source_ids": [
+          "W167-S11",
+          "W167-S12",
+          "W167-S13",
+          "W167-S16"
+        ]
+      },
+      {
+        "id": "bekki-akitsura",
+        "allowed": true,
+        "name": "戸次鑑連",
+        "faction": "otomo",
+        "role": "retainer",
+        "claim_id": "bekki-akitsura",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "W167-S14",
+          "W167-S15"
+        ]
+      },
+      {
+        "id": "munakata-ujisada",
+        "allowed": true,
+        "name": "宗像氏貞",
+        "faction": "munakata",
+        "role": "head",
+        "claim_id": "munakata-ujisada",
+        "verdict": "adopted",
+        "source_ids": [
+          "W167-S18"
+        ]
+      },
+      {
+        "id": "ryuzoji-takanobu",
+        "allowed": true,
+        "name": "龍造寺隆信",
+        "faction": "ryuzoji",
+        "role": "head",
+        "claim_id": "ryuzoji-takanobu",
+        "verdict": "adopted",
+        "source_ids": [
+          "W167-S20",
+          "W167-S21",
+          "W167-S38"
+        ]
+      },
+      {
+        "id": "nabeshima-naoshige",
+        "allowed": true,
+        "name": "鍋島直茂",
+        "faction": "ryuzoji",
+        "role": "retainer",
+        "claim_id": "nabeshima-naoshige",
+        "verdict": "adopted",
+        "source_ids": [
+          "W167-S22"
+        ]
+      },
+      {
+        "id": "omura-sumitada",
+        "allowed": true,
+        "name": "大村純忠",
+        "faction": "omura",
+        "role": "head",
+        "claim_id": "omura-sumitada",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "W167-S24",
+          "W167-S25",
+          "W167-S26"
+        ]
+      },
+      {
+        "id": "matsura-takanobu",
+        "allowed": true,
+        "name": "松浦隆信",
+        "faction": "matsura",
+        "role": "head",
+        "claim_id": "matsura-takanobu",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "W167-S30"
+        ]
+      },
+      {
+        "id": "shimazu-toshihisa",
+        "allowed": false,
+        "name": "島津歳久",
+        "claim_id": "shimazu-toshihisa",
+        "verdict": "held",
+        "reason": "S04。生没年は確認できるが1560年時点の個別軍功・官職が未照合"
+      },
+      {
+        "id": "shimazu-iehisa",
+        "allowed": false,
+        "name": "島津家久（貴久四男）",
+        "claim_id": "shimazu-iehisa",
+        "verdict": "held",
+        "reason": "S04。若年。忠恒（1576生）との別人分離は確認"
+      },
+      {
+        "id": "kimotsuki-yoshikane",
+        "allowed": false,
+        "name": "肝付良兼",
+        "claim_id": "kimotsuki-yoshikane",
+        "verdict": "held",
+        "reason": "S10,P01。継嗣候補。在職を裏付ける個別史料が未照合"
+      },
+      {
+        "id": "ito-yoshisuke",
+        "allowed": false,
+        "name": "伊東義祐",
+        "claim_id": "ito-yoshisuke",
+        "verdict": "held",
+        "reason": "S05,S34,S35,S40。実権者は確認できるが家督移譲月が未決（A2）"
+      },
+      {
+        "id": "ito-yoshimasu",
+        "allowed": false,
+        "name": "伊東義益",
+        "claim_id": "ito-yoshimasu",
+        "verdict": "held",
+        "reason": "S34,S40。継承月未照合、S40は cited_only（A2）"
+      },
+      {
+        "id": "ito-sukebe",
+        "allowed": false,
+        "name": "伊東祐兵",
+        "claim_id": "ito-sukebe",
+        "verdict": "held",
+        "reason": "S34,S35。1560年時点の年齢・名乗り・役割が未確認"
+      },
+      {
+        "id": "aso-koremasa",
+        "allowed": false,
+        "name": "阿蘇惟将",
+        "claim_id": "aso-koremasa",
+        "verdict": "held",
+        "reason": "S33,S37,S41。1559年惟豊没後の補任原史料が未照合"
+      },
+      {
+        "id": "kai-soun",
+        "allowed": false,
+        "name": "甲斐宗運",
+        "claim_id": "kai-soun",
+        "verdict": "held",
+        "reason": "S31,S37,P01。1560年時点の御船在勤・宗運号の根拠が未照合"
+      },
+      {
+        "id": "otomo-yoshimune",
+        "allowed": false,
+        "name": "大友義統",
+        "claim_id": "otomo-yoshimune",
+        "verdict": "held",
+        "reason": "S12,S39。幼少、生没年が公的参照元で未確定のため世界入力不可"
+      },
+      {
+        "id": "yoshihiro-akimasa",
+        "allowed": false,
+        "name": "吉弘鑑理",
+        "claim_id": "yoshihiro-akimasa",
+        "verdict": "held",
+        "reason": "S15（text_only）。1567年奉書以前の在勤・読みが未照合"
+      },
+      {
+        "id": "usuki-akihaya",
+        "allowed": false,
+        "name": "臼杵鑑速",
+        "claim_id": "usuki-akihaya",
+        "verdict": "held",
+        "reason": "S15,P01。表記揺れ（白井鑑速）と在勤の照合待ち"
+      },
+      {
+        "id": "yoshioka-sokan",
+        "allowed": false,
+        "name": "吉岡宗歓",
+        "claim_id": "yoshioka-sokan",
+        "verdict": "held",
+        "reason": "S15。1560年時点の名乗り・官職が未確定"
+      },
+      {
+        "id": "takahashi-akizane",
+        "allowed": false,
+        "name": "高橋鑑種",
+        "claim_id": "takahashi-akizane",
+        "verdict": "held",
+        "reason": "S15。紹運とは別人。1560年時点の動向が未照合"
+      },
+      {
+        "id": "akizuki-tanezane",
+        "allowed": false,
+        "name": "秋月種実",
+        "claim_id": "akizuki-tanezane",
+        "verdict": "held",
+        "reason": "S17。1557落城・毛利庇護は確認。古処山帰還時期が諸説、生年1544/1545の表記差あり"
+      },
+      {
+        "id": "kamachi-akimori",
+        "allowed": false,
+        "name": "蒲池鑑盛",
+        "claim_id": "kamachi-akimori",
+        "verdict": "held",
+        "reason": "S19。柳川本城化の時期に異説、大友への臣従形式も未確定"
+      },
+      {
+        "id": "nabeshima-kiyofusa",
+        "allowed": false,
+        "name": "鍋島清房",
+        "claim_id": "nabeshima-kiyofusa",
+        "verdict": "held",
+        "reason": "S22,P01。父子関係は確認できるが1560年時点の職掌・生没年が未確定"
+      },
+      {
+        "id": "egami-taketane",
+        "allowed": false,
+        "name": "江上武種",
+        "claim_id": "egami-taketane",
+        "verdict": "held",
+        "reason": "S23。1559年少弐敗北後の帰属・生存が未確認"
+      },
+      {
+        "id": "arima-yoshisada",
+        "allowed": false,
+        "name": "有馬義貞",
+        "claim_id": "arima-yoshisada",
+        "verdict": "held",
+        "reason": "S26,S27,S28。1521-1576を life_history へ補完可（C4）。実権分担が未決（A4）"
+      },
+      {
+        "id": "arima-haruzumi",
+        "allowed": false,
+        "name": "有馬晴純",
+        "claim_id": "arima-haruzumi",
+        "verdict": "held",
+        "reason": "S24,S26,S28。1483-1566、純忠の実父。相続後の実権範囲が未確定（A4）"
+      },
+      {
+        "id": "arima-harunobu",
+        "allowed": false,
+        "name": "有馬晴信",
+        "claim_id": "W167-S03",
+        "reason": "1567年生で1560年5月時点で未出生"
+      },
+      {
+        "id": "shimazu-tadatsune",
+        "allowed": false,
+        "name": "島津忠恒",
+        "claim_id": "W167-S03",
+        "reason": "1576年生で1560年5月時点で未出生"
+      }
+    ],
+    "birth_months": [
+      {
+        "person": "shimazu-takahisa",
+        "allowed": true,
+        "birth_month": 18169,
+        "birth_year": 1514,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
+        "claim_id": "shimazu-takahisa",
+        "birth_source_ids": [
+          "W167-S03",
+          "W167-S04"
+        ],
+        "fact_note_target": null,
+        "note": "W167-S03（コトバンク・日本大百科全書）・W167-S04（鹿児島県観光連盟）で1514年生を確認。月は1月仮置き。"
+      },
+      {
+        "person": "shimazu-yoshihisa",
+        "allowed": true,
+        "birth_month": 18397,
+        "birth_year": 1533,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
+        "claim_id": "shimazu-yoshihisa",
+        "birth_source_ids": [
+          "W167-S02",
+          "W167-S04"
+        ],
+        "fact_note_target": "shimazu-yoshihisa.birth_month",
+        "note": "C1: W167-S02（コトバンク）で1533年生を確認。最終チェック C1 とコーディネーター裁定1により月は1月仮置き（18397）・month_assumed: true を維持。"
+      },
+      {
+        "person": "shimazu-yoshihiro",
+        "allowed": true,
+        "birth_month": 18427,
+        "birth_year": 1535,
+        "birth_month_of_year": 7,
+        "month_assumed": false,
+        "claim_id": "shimazu-yoshihiro",
+        "birth_source_ids": [
+          "W167-S08"
+        ],
+        "fact_note_target": null,
+        "note": "C2: W167-S08（えびの市歴史民俗資料館）で1535年（天文4年）7月23日生を確認。"
+      },
+      {
+        "person": "shimazu-tadayoshi",
+        "allowed": true,
+        "birth_month": 17905,
+        "birth_year": 1492,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
+        "claim_id": "shimazu-tadayoshi",
+        "birth_source_ids": [
+          "W167-S04"
+        ],
+        "fact_note_target": "shimazu-tadayoshi.birth_year",
+        "note": "W167-S04（鹿児島県観光連盟）で1492年生を確認。県観光連盟の解説で独立史料ではない旨を fact_notes に残す。月は1月仮置き。"
+      },
+      {
+        "person": "shimazu-tadamasa",
+        "allowed": false,
+        "birth_month": null,
+        "birth_year": null,
+        "birth_month_of_year": null,
+        "month_assumed": null,
+        "claim_id": "shimazu-tadamasa",
+        "birth_source_ids": [],
+        "fact_note_target": null,
+        "note": "生年不明・未確定のため birth_month キーを置かない（§11-19・最終チェック §3）。"
+      },
+      {
+        "person": "shimazu-tadachika",
+        "allowed": true,
+        "birth_month": 18061,
+        "birth_year": 1505,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
+        "claim_id": "shimazu-tadachika",
+        "birth_source_ids": [
+          "W167-S06"
+        ],
+        "fact_note_target": null,
+        "note": "W167-S06（都城市公式）で1505年生を確認。月は1月仮置き。"
+      },
+      {
+        "person": "hongo-tokihisa",
+        "allowed": true,
+        "birth_month": 18361,
+        "birth_year": 1530,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
+        "claim_id": "hongo-tokihisa",
+        "birth_source_ids": [
+          "W167-S07"
+        ],
+        "fact_note_target": null,
+        "note": "W167-S07（都城市公式）で1530年生を確認。月は1月仮置き。"
+      },
+      {
+        "person": "kimotsuki-kanetsugu",
+        "allowed": false,
+        "birth_month": null,
+        "birth_year": null,
+        "birth_month_of_year": null,
+        "month_assumed": null,
+        "claim_id": "kimotsuki-kanetsugu",
+        "birth_source_ids": [],
+        "fact_note_target": null,
+        "note": "生年不明・未確定のため birth_month キーを置かない（§11-19・最終チェック §3）。"
+      },
+      {
+        "person": "sagara-yoshihi",
+        "allowed": true,
+        "birth_month": 18529,
+        "birth_year": 1544,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
+        "claim_id": "sagara-yoshihi",
+        "birth_source_ids": [
+          "W167-S32"
+        ],
+        "fact_note_target": null,
+        "note": "W167-S32（熊本県総合博物館ネットワーク）で天文13年（1544年）生を確認。月は1月仮置き。"
+      },
+      {
+        "person": "otomo-yoshishige",
+        "allowed": true,
+        "birth_month": 18361,
+        "birth_year": 1530,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
+        "claim_id": "otomo-yoshishige",
+        "birth_source_ids": [
+          "W167-S11"
+        ],
+        "fact_note_target": null,
+        "note": "W167-S11（大分市公式）で1530年生を確認。月は1月仮置き。"
+      },
+      {
+        "person": "bekki-akitsura",
+        "allowed": false,
+        "birth_month": null,
+        "birth_year": null,
+        "birth_month_of_year": null,
+        "month_assumed": null,
+        "claim_id": "bekki-akitsura",
+        "birth_source_ids": [],
+        "fact_note_target": null,
+        "note": "生年不明・未確定のため birth_month キーを置かない（§11-19・最終チェック §3）。"
+      },
+      {
+        "person": "munakata-ujisada",
+        "allowed": true,
+        "birth_month": 18541,
+        "birth_year": 1545,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
+        "claim_id": "munakata-ujisada",
+        "birth_source_ids": [
+          "W167-S18"
+        ],
+        "fact_note_target": null,
+        "note": "W167-S18（宗像市公式）で天文14年（1545年）生を確認。月は1月仮置き。"
+      },
+      {
+        "person": "ryuzoji-takanobu",
+        "allowed": true,
+        "birth_month": 18349,
+        "birth_year": 1529,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
+        "claim_id": "ryuzoji-takanobu",
+        "birth_source_ids": [
+          "W167-S38",
+          "W167-S21"
+        ],
+        "fact_note_target": "ryuzoji-takanobu.birth_year",
+        "note": "C3: W167-S38（文化遺産オンライン）および W167-S21（コトバンク）で1529年生を確認して補完。月は1月仮置き。"
+      },
+      {
+        "person": "nabeshima-naoshige",
+        "allowed": true,
+        "birth_month": 18457,
+        "birth_year": 1538,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
+        "claim_id": "nabeshima-naoshige",
+        "birth_source_ids": [
+          "W167-S22"
+        ],
+        "fact_note_target": null,
+        "note": "W167-S22（佐賀市公式）で天文7年（1538年）生を確認。月は1月仮置き。"
+      },
+      {
+        "person": "omura-sumitada",
+        "allowed": false,
+        "birth_month": null,
+        "birth_year": null,
+        "birth_month_of_year": null,
+        "month_assumed": null,
+        "claim_id": "omura-sumitada",
+        "birth_source_ids": [],
+        "fact_note_target": "omura-sumitada.birth_year",
+        "note": "生年不明・未確定のため birth_month キーを置かない（§11-19・最終チェック §3）。"
+      },
+      {
+        "person": "matsura-takanobu",
+        "allowed": false,
+        "birth_month": null,
+        "birth_year": null,
+        "birth_month_of_year": null,
+        "month_assumed": null,
+        "claim_id": "matsura-takanobu",
+        "birth_source_ids": [],
+        "fact_note_target": null,
+        "note": "生年不明・未確定のため birth_month キーを置かない（§11-19・最終チェック §3）。"
+      }
+    ],
+    "memberships": [
+      {
+        "person": "shimazu-yoshihisa",
+        "house": "shimazu-house",
+        "kind": "birth",
+        "allowed": true,
+        "claim_ids": [
+          "W167-R02"
+        ],
+        "source_ids": [
+          "W167-S02",
+          "W167-S04"
+        ],
+        "note": "W167-R02（貴久の嫡男）で出生所属を確認。"
+      },
+      {
+        "person": "shimazu-yoshihiro",
+        "house": "shimazu-house",
+        "kind": "birth",
+        "allowed": true,
+        "claim_ids": [
+          "W167-R03"
+        ],
+        "source_ids": [
+          "W167-S04",
+          "W167-S08"
+        ],
+        "note": "W167-R03（貴久の次男）で出生所属を確認。豊州家養子（W167-R08・A1）は保留。"
+      },
+      {
+        "person": "omura-sumitada",
+        "house": "arima-house",
+        "kind": "birth",
+        "allowed": true,
+        "claim_ids": [
+          "W167-R35",
+          "omura-sumitada"
+        ],
+        "source_ids": [
+          "W167-S24",
+          "W167-S26"
+        ],
+        "note": "W167-R35・omura-sumitada（有馬晴純の次男）で出生所属を確認。"
+      },
+      {
+        "person": "omura-sumitada",
+        "house": "omura-house",
+        "kind": "adoption",
+        "allowed": true,
+        "claim_ids": [
+          "omura-sumitada"
+        ],
+        "source_ids": [
+          "W167-S24",
+          "W167-S26"
+        ],
+        "note": "omura-sumitada（大村純前の養子）で養子所属を確認。"
+      },
+      {
+        "person": "hongo-tokihisa",
+        "house": "hongo-house",
+        "kind": "birth",
+        "allowed": false,
+        "claim_ids": [
+          "W167-R07"
+        ],
+        "note": "W167-R07 が確認するのは忠親との実父子関係と北郷家の相続までで、出生時の家を述べていないため置かない（§3.5・裁定2）。"
+      },
+      {
+        "person": "shimazu-tadachika",
+        "house": "shimazu-hoshu-house",
+        "kind": "adoption",
+        "allowed": false,
+        "claim_ids": [
+          "shimazu-tadachika"
+        ],
+        "note": "判定は豊州家相続・北郷忠親と同一人物までで、出生家も養子も述べていないため置かない（§3.5）。"
+      },
+      {
+        "person": "shimazu-yoshihiro",
+        "house": "shimazu-hoshu-house",
+        "kind": "adoption",
+        "allowed": false,
+        "claim_ids": [
+          "W167-R08"
+        ],
+        "adjudication": "A1",
+        "note": "裁定リスト A1（1554/1560重複記載）のため置かない。"
+      },
+      {
+        "person": "bekki-akitsura",
+        "house": "otomo-house",
+        "kind": "birth",
+        "allowed": false,
+        "claim_ids": [
+          "W167-R19"
+        ],
+        "note": "W167-R19 は大友家への仕官のみで出生所属を示さない。"
+      },
+      {
+        "person": "nabeshima-naoshige",
+        "house": "ryuzoji-house",
+        "kind": "birth",
+        "allowed": false,
+        "claim_ids": [
+          "W167-R31"
+        ],
+        "note": "W167-R31 は龍造寺家への仕官のみ。実父清房（W167-R32）は保留。"
+      }
+    ],
+    "parentage": [
+      {
+        "child": "shimazu-takahisa",
+        "father": "shimazu-tadayoshi",
+        "mother": null,
+        "allowed": true,
+        "claim_id": "W167-R01",
+        "source_ids": [
+          "W167-S03",
+          "W167-S04"
+        ]
+      },
+      {
+        "child": "shimazu-yoshihisa",
+        "father": "shimazu-takahisa",
+        "mother": null,
+        "allowed": true,
+        "claim_id": "W167-R02",
+        "source_ids": [
+          "W167-S02",
+          "W167-S04"
+        ]
+      },
+      {
+        "child": "shimazu-yoshihiro",
+        "father": "shimazu-takahisa",
+        "mother": null,
+        "allowed": true,
+        "claim_id": "W167-R03",
+        "source_ids": [
+          "W167-S04",
+          "W167-S08"
+        ]
+      },
+      {
+        "child": "hongo-tokihisa",
+        "father": "shimazu-tadachika",
+        "mother": null,
+        "allowed": true,
+        "claim_id": "W167-R07",
+        "source_ids": [
+          "W167-S06",
+          "W167-S07"
+        ]
+      }
+    ],
+    "relations": [],
+    "relations_note": "九州の外交関係は0件配置。採用された関係も初期交戦種別が当月照合待ちの候補にとどまり、島津–肝付は1560年5月交戦が保留、一門協力は alliance に読み替えない（§3.5）。"
+  },
+  "fact_notes": [
+    {
+      "target": "shimazu-tadayoshi.birth_year",
+      "person": "shimazu-tadayoshi",
+      "field": "birth_year",
+      "verdict": "adopted_with_note",
+      "basis": "最終判定 §3",
+      "source_ids": [
+        "W167-S04"
+      ],
+      "note": "注記つき採用（最終判定 §3）。W167-S04 は鹿児島県観光連盟の解説で独立史料ではない。月は1月の仮置き（month_assumed: true）。"
+    },
+    {
+      "target": "ryuzoji-takanobu.birth_year",
+      "person": "ryuzoji-takanobu",
+      "field": "birth_year",
+      "verdict": "adopted_with_note",
+      "basis": "最終判定 C3・§3",
+      "source_ids": [
+        "W167-S38",
+        "W167-S21"
+      ],
+      "note": "注記つき採用（C3）。文化遺産オンライン（W167-S38）で1529年生を確認して補完（W167-S21 でも1529年生を確認）。月は1月の仮置き（month_assumed: true）。"
+    },
+    {
+      "target": "shimazu-yoshihisa.birth_month",
+      "person": "shimazu-yoshihisa",
+      "field": "birth_month",
+      "verdict": "adopted_with_note",
+      "basis": "最終判定 C1・§3",
+      "source_ids": [
+        "W167-S02"
+      ],
+      "note": "C1。生年1533は W167-S02 で採用、生月は最終チェック時点で裏付けが無いため格下げし1月の仮置き（18397、month_assumed: true）とする。"
+    },
+    {
+      "target": "munakata-ujisada.death_year",
+      "person": "munakata-ujisada",
+      "field": "death_year",
+      "verdict": "adopted_with_note",
+      "basis": "最終判定 C4",
+      "source_ids": [
+        "W167-S18"
+      ],
+      "note": "C4。注記つきの補完。宗像市公式（W167-S18）で1586没を確認。life_history のみに置き、world には入れない（§11-19）。"
+    },
+    {
+      "target": "nabeshima-naoshige.death_year",
+      "person": "nabeshima-naoshige",
+      "field": "death_year",
+      "verdict": "adopted_with_note",
+      "basis": "最終判定 C4",
+      "source_ids": [
+        "W167-V01",
+        "W167-S38"
+      ],
+      "note": "C4。注記つきの補完。鍋島報效会徴古館（W167-V01）・文化遺産オンライン（W167-S38）で1618没を確認。life_history のみに置き、world には入れない（§11-19）。"
+    },
+    {
+      "target": "arima-yoshisada.life_history",
+      "person": "arima-yoshisada",
+      "field": "life_history",
+      "verdict": "adopted_with_note",
+      "basis": "最終判定 C4",
+      "source_ids": [
+        "W167-V02"
+      ],
+      "note": "C4。注記つきの補完。南島原市公式PDF（W167-V02）で1521–1576を life_history に補完。有馬義貞の人物自体は保留（裁定リスト A4）で world には入れない。"
+    },
+    {
+      "target": "omura-sumitada.birth_year",
+      "person": "omura-sumitada",
+      "field": "birth_year",
+      "verdict": "held",
+      "basis": "最終判定 C5",
+      "source_ids": [
+        "W167-S25",
+        "W167-S26"
+      ],
+      "note": "C5。1533–1587は自治体PDFに直接記載が無く裏付け不足のため生年を置かない（null 維持）。"
+    }
+  ],
+  "records": [
+    {
+      "id": "shimazu-takahisa",
+      "kind": "person",
+      "claim_id": "shimazu-takahisa",
+      "name": "島津貴久",
+      "faction": "shimazu",
+      "role": "head",
+      "verdict": "adopted",
+      "w177_verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S01",
+        "W167-S03",
+        "W167-S04",
+        "W167-S05"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1514,
+        "birth_month": null,
+        "death_year": 1571,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "1560-05開始時は島津宗家15代当主（1514–1571）。鹿児島県公式・観光サイト・えびの市歴史民俗資料館・黎明館書状解説で確認。三州支配未完成の境界設定も妥当。",
+      "final_check_basis": "S01,S03,S04,S05。1514-1571、宗家当主",
+      "birth_month_in_world": 18169,
+      "month_assumed": true,
+      "birth_source_ids": [
+        "W167-S03",
+        "W167-S04"
+      ]
+    },
+    {
+      "id": "shimazu-yoshihisa",
+      "kind": "person",
+      "claim_id": "shimazu-yoshihisa",
+      "name": "島津義久",
+      "faction": "shimazu",
+      "role": "heir",
+      "verdict": "adopted_with_note",
+      "w177_verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S02",
+        "W167-S04",
+        "W167-S05"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1533,
+        "birth_month": null,
+        "death_year": 1611,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "1533–1611、貴久嫡男（1560時点はheir）。家督継承1566説・1570説の併記と後年統一実績からの能力逆算回避は妥当。birth_month=2は§11-19基準上の根拠（非Wiki一次/公的資料での月確定）確認要として運用上注意。 【最終チェック C1】生年1533は採用。生月は出典なしのため格下げし、§11-19により1月仮置き（18397）・month_assumed: true へ修正。",
+      "final_check_basis": "S02,S04。1533生は採用。生月は出典なしのため1月仮置きへ修正（C1、月の部分主張は格下げ）",
+      "birth_month_in_world": 18397,
+      "month_assumed": true,
+      "birth_source_ids": [
+        "W167-S02",
+        "W167-S04"
+      ],
+      "fact_note_targets": [
+        "shimazu-yoshihisa.birth_month"
+      ]
+    },
+    {
+      "id": "shimazu-yoshihiro",
+      "kind": "person",
+      "claim_id": "shimazu-yoshihiro",
+      "name": "島津義弘（忠平）",
+      "faction": "shimazu",
+      "role": "retainer",
+      "verdict": "adopted",
+      "w177_verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S04",
+        "W167-S08"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1535,
+        "birth_month": 7,
+        "death_year": 1619,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "えびの市歴史民俗資料館で1535年（天文4）7月23日生・1619年没・幼名忠平を確認。年表内部の忠親養子時期重複（1554/1560）のため所属移動を保留する判断は妥当。 【最終チェック C2】えびの市歴史民俗資料館で1535年7月23日生を確認（birth_month=18427確定）。所属移動は裁定リスト A1 のため保留。",
+      "final_check_basis": "S04,S08。1535年7月23日生を公的資料で確認（C2）。所属移動は保留（A1）",
+      "birth_month_in_world": 18427,
+      "month_assumed": false,
+      "birth_source_ids": [
+        "W167-S08"
+      ]
+    },
+    {
+      "id": "shimazu-toshihisa",
+      "kind": "person",
+      "claim_id": "shimazu-toshihisa",
+      "name": "島津歳久",
+      "faction": "shimazu",
+      "role": "retainer",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "compiled",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S04"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": 1537,
+        "birth_month": null,
+        "death_year": 1592,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "鹿児島県観光サイトで1537–1592（三男）は確認。ただし1560-05時点の個別軍功・官職が未照合のため下書きholdのままとする。",
+      "final_check_basis": "S04。生没年は確認できるが1560年時点の個別軍功・官職が未照合"
+    },
+    {
+      "id": "shimazu-iehisa",
+      "kind": "person",
+      "claim_id": "shimazu-iehisa",
+      "name": "島津家久（貴久四男）",
+      "faction": "shimazu",
+      "role": "heir",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "compiled",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S04"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": 1547,
+        "birth_month": null,
+        "death_year": 1587,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "鹿児島県観光サイトで1547–1587（貴久四男）および忠恒（1576–1638）との別人分離を確認。1560時点では14歳未満相当の若年のためhold妥当。",
+      "final_check_basis": "S04。若年。忠恒（1576生）との別人分離は確認"
+    },
+    {
+      "id": "shimazu-tadayoshi",
+      "kind": "person",
+      "claim_id": "shimazu-tadayoshi",
+      "name": "島津忠良（日新斎）",
+      "faction": "shimazu",
+      "role": "retainer",
+      "verdict": "adopted",
+      "w177_verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S04",
+        "W167-S03"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1492,
+        "birth_month": null,
+        "death_year": 1568,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "1492–1568（日新斎）。貴久の父・後見として鹿児島県観光サイト・えびの市歴史民俗資料館で確認。当主と区別したretainer扱いは妥当。",
+      "final_check_basis": "S03,S04。1492-1568、貴久の父・後見。当主ではない",
+      "birth_month_in_world": 17905,
+      "month_assumed": true,
+      "birth_source_ids": [
+        "W167-S04"
+      ],
+      "fact_note_targets": [
+        "shimazu-tadayoshi.birth_year"
+      ]
+    },
+    {
+      "id": "shimazu-tadamasa",
+      "kind": "person",
+      "claim_id": "shimazu-tadamasa",
+      "name": "島津忠将",
+      "faction": "shimazu",
+      "role": "lord",
+      "verdict": "adopted_with_note",
+      "w177_verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S05",
+        "W167-S09"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": 1561,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "黎明館解説・垂水市資料で貴久弟・1561没（廻城戦死）を確認。生年不明かつ後代の垂水城主配置を1560-05に固定しない境界は妥当。",
+      "final_check_basis": "S05,S09。貴久弟・1561没。生年不明、後代の垂水城主配置を遡及しない"
+    },
+    {
+      "id": "shimazu-tadachika",
+      "kind": "person",
+      "claim_id": "shimazu-tadachika",
+      "name": "島津忠親（旧北郷忠親）",
+      "faction": "shimazu-hoshu",
+      "role": "head",
+      "verdict": "adopted",
+      "w177_verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S06",
+        "W167-S08"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1505,
+        "birth_month": null,
+        "death_year": 1571,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "都城市公式『北郷忠親』で1505–1571・島津豊州家相続・北郷忠親と同一人物を確認。飫肥拠点の当主候補として妥当。",
+      "final_check_basis": "S06,S08。1505-1571、豊州家当主、北郷忠親と同一人",
+      "birth_month_in_world": 18061,
+      "month_assumed": true,
+      "birth_source_ids": [
+        "W167-S06"
+      ]
+    },
+    {
+      "id": "hongo-tokihisa",
+      "kind": "person",
+      "claim_id": "hongo-tokihisa",
+      "name": "北郷時久",
+      "faction": "hongo",
+      "role": "head",
+      "verdict": "adopted",
+      "w177_verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S07",
+        "W167-S06"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1530,
+        "birth_month": null,
+        "death_year": 1596,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "都城市公式『北郷時久』で1530–1596・忠親長男・天文15年（1546）2月相続を確認。都城の独自領主として妥当。",
+      "final_check_basis": "S06,S07。1530-1596、1546年2月相続",
+      "birth_month_in_world": 18361,
+      "month_assumed": true,
+      "birth_source_ids": [
+        "W167-S07"
+      ]
+    },
+    {
+      "id": "kimotsuki-kanetsugu",
+      "kind": "person",
+      "claim_id": "kimotsuki-kanetsugu",
+      "name": "肝付兼続",
+      "faction": "kimotsuki",
+      "role": "head",
+      "verdict": "adopted_with_note",
+      "w177_verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S10",
+        "W167-S09",
+        "W167-S01"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "肝付町『高山城跡』で高山を本拠とする戦国末期当主・兼続を確認。生没年は公的資料上で未確定（None維持）のため注記つき採用。",
+      "final_check_basis": "S01,S09,S10。高山本拠は確認。生没年は未確定のため置かない"
+    },
+    {
+      "id": "kimotsuki-yoshikane",
+      "kind": "person",
+      "claim_id": "kimotsuki-yoshikane",
+      "name": "肝付良兼",
+      "faction": "kimotsuki",
+      "role": "heir",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S10",
+        "W167-P01"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "肝付家継嗣候補だが1560-05時点の在職・名前を裏付ける個別史料が未照合のため保留（下書きhold妥当）。",
+      "final_check_basis": "S10,P01。継嗣候補。在職を裏付ける個別史料が未照合"
+    },
+    {
+      "id": "ito-yoshisuke",
+      "kind": "person",
+      "claim_id": "ito-yoshisuke",
+      "name": "伊東義祐",
+      "faction": "ito",
+      "role": "head",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S05",
+        "W167-S34",
+        "W167-S35",
+        "W167-S40"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "日向伊東氏の実権者であることはS05・S34等で確認できるが、1560頃の義益への家督移譲月が未照合で5月時点のhead判定が未裁定のため保留（下書きhold妥当）。",
+      "final_check_basis": "S05,S34,S35,S40。実権者は確認できるが家督移譲月が未決（A2）"
+    },
+    {
+      "id": "ito-yoshimasu",
+      "kind": "person",
+      "claim_id": "ito-yoshimasu",
+      "name": "伊東義益",
+      "faction": "ito",
+      "role": "heir",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S34",
+        "W167-S40"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": 1569,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "1560頃家督継承・1569没の後継候補。継承月が未照合であり、S40が民間データベース（cited_only）のため保留（下書きhold妥当）。",
+      "final_check_basis": "S34,S40。継承月未照合、S40は cited_only（A2）"
+    },
+    {
+      "id": "ito-sukebe",
+      "kind": "person",
+      "claim_id": "ito-sukebe",
+      "name": "伊東祐兵",
+      "faction": "ito",
+      "role": "heir",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S35",
+        "W167-S34"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "1568以降の飫肥入城は確認されるが、1560-05時点の年齢・名乗り・役割が未確認のため保留（下書きhold妥当）。",
+      "final_check_basis": "S34,S35。1560年時点の年齢・名乗り・役割が未確認"
+    },
+    {
+      "id": "sagara-yoshihi",
+      "kind": "person",
+      "claim_id": "sagara-yoshihi",
+      "name": "相良義陽",
+      "faction": "sagara",
+      "role": "head",
+      "verdict": "adopted",
+      "w177_verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S31",
+        "W167-S32"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1544,
+        "birth_month": null,
+        "death_year": 1581,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "熊本県総合博物館ネットワーク・八代市公式で1544（天文13）生・1555（弘治元）12歳で家督相続・1581（天正9）12月2日響ヶ原討死を確認。",
+      "final_check_basis": "S31,S32。1544生・1555家督",
+      "birth_month_in_world": 18529,
+      "month_assumed": true,
+      "birth_source_ids": [
+        "W167-S32"
+      ]
+    },
+    {
+      "id": "aso-koremasa",
+      "kind": "person",
+      "claim_id": "aso-koremasa",
+      "name": "阿蘇惟将",
+      "faction": "aso",
+      "role": "head",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S33",
+        "W167-S37",
+        "W167-S41"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "1559年の惟豊没後の大宮司後継候補。甲佐町公式で1580年の阿蘇大宮司惟将は確認できるが、1560-05時点の補任原史料（S41試し読み目次のみ）が未照合のため保留（hold妥当）。",
+      "final_check_basis": "S33,S37,S41。1559年惟豊没後の補任原史料が未照合"
+    },
+    {
+      "id": "kai-soun",
+      "kind": "person",
+      "claim_id": "kai-soun",
+      "name": "甲斐宗運",
+      "faction": "aso",
+      "role": "retainer",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S31",
+        "W167-S37",
+        "W167-P01"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "1581年響ヶ原での活躍（熊本県博物館）は確認できるが、1560-05時点での御船在城・宗運号の根拠が未照合のため保留（hold妥当）。",
+      "final_check_basis": "S31,S37,P01。1560年時点の御船在勤・宗運号の根拠が未照合"
+    },
+    {
+      "id": "otomo-yoshishige",
+      "kind": "person",
+      "claim_id": "otomo-yoshishige",
+      "name": "大友義鎮（後の宗麟）",
+      "faction": "otomo",
+      "role": "head",
+      "verdict": "adopted",
+      "w177_verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S11",
+        "W167-S12",
+        "W167-S13",
+        "W167-S16"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1530,
+        "birth_month": null,
+        "death_year": 1587,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "大分市公式『大友宗麟とその時代』で1530生・1587没・1550（20歳）21代当主継承・北部九州6か国守護・1578受洗を確認。1560-05時点で宗麟号（1562）を先取りしない点も妥当。",
+      "final_check_basis": "S11,S12,S13,S16。1530生・1550当主・六国守護は権威であり実効支配と分離",
+      "birth_month_in_world": 18361,
+      "month_assumed": true,
+      "birth_source_ids": [
+        "W167-S11"
+      ]
+    },
+    {
+      "id": "otomo-yoshimune",
+      "kind": "person",
+      "claim_id": "otomo-yoshimune",
+      "name": "大友義統",
+      "faction": "otomo",
+      "role": "heir",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S12",
+        "W167-S39"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": 1605,
+        "unverified_birth_year": 1558,
+        "month_assumed": false
+      },
+      "note": "1560時点で幼少であり生没年が公的参照元で未確定（None維持）。S39（文化遺産オンライン）は検索未達のため保留（hold妥当）。",
+      "final_check_basis": "S12,S39。幼少、生没年が公的参照元で未確定のため世界入力不可"
+    },
+    {
+      "id": "bekki-akitsura",
+      "kind": "person",
+      "claim_id": "bekki-akitsura",
+      "name": "戸次鑑連（後の道雪）",
+      "faction": "otomo",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "w177_verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S14",
+        "W167-S15"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "福岡市博物館解説で1571立花城督赴任以前は加判衆として宗麟を支えた重臣と確認。ただし1560-05時点の単年度在勤および生没年がJSON未確定のため注記つき採用。",
+      "final_check_basis": "S14,S15。加判衆・重臣は確認。1560年単年度の在勤と生没年は未確定"
+    },
+    {
+      "id": "yoshihiro-akimasa",
+      "kind": "person",
+      "claim_id": "yoshihiro-akimasa",
+      "name": "吉弘鑑理",
+      "faction": "otomo",
+      "role": "retainer",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S15"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "S15（1567奉書）がtext_onlyで1560-05時点の加判衆在勤・読みの照合が未完のため保留（hold妥当）。",
+      "final_check_basis": "S15（text_only）。1567年奉書以前の在勤・読みが未照合"
+    },
+    {
+      "id": "usuki-akihaya",
+      "kind": "person",
+      "claim_id": "usuki-akihaya",
+      "name": "臼杵鑑速",
+      "faction": "otomo",
+      "role": "retainer",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S15",
+        "W167-P01"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "S15の表記揺れ（白井鑑速等）および1560時点在勤の照合待ちのため保留（hold妥当）。",
+      "final_check_basis": "S15,P01。表記揺れ（白井鑑速）と在勤の照合待ち"
+    },
+    {
+      "id": "yoshioka-sokan",
+      "kind": "person",
+      "claim_id": "yoshioka-sokan",
+      "name": "吉岡宗歓",
+      "faction": "otomo",
+      "role": "retainer",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S15"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "1567奉書での確認はあるが、1560時点の名乗り（長増/宗歓）および官職が未確定のため保留（hold妥当）。",
+      "final_check_basis": "S15。1560年時点の名乗り・官職が未確定"
+    },
+    {
+      "id": "takahashi-akizane",
+      "kind": "person",
+      "claim_id": "takahashi-akizane",
+      "name": "高橋鑑種",
+      "faction": "otomo",
+      "role": "lord",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S15"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "高橋紹運と別人で1567反大友以前の1560時点動向が未照合のため保留（hold妥当）。",
+      "final_check_basis": "S15。紹運とは別人。1560年時点の動向が未照合"
+    },
+    {
+      "id": "akizuki-tanezane",
+      "kind": "person",
+      "claim_id": "akizuki-tanezane",
+      "name": "秋月種実",
+      "faction": "akizuki",
+      "role": "head",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S17"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": 1544,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "朝倉市公式『ふるさと人物誌1』で1544生（同市観光案内PDFでは1545表記もあり）・1557落城後毛利庇護を確認。古処山帰還時期が諸説あり1560-05時点の拠点が未確定のため保留（hold妥当）。",
+      "final_check_basis": "S17。1557落城・毛利庇護は確認。古処山帰還時期が諸説、生年1544/1545の表記差あり"
+    },
+    {
+      "id": "munakata-ujisada",
+      "kind": "person",
+      "claim_id": "munakata-ujisada",
+      "name": "宗像氏貞",
+      "faction": "munakata",
+      "role": "head",
+      "verdict": "adopted",
+      "w177_verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S18"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1545,
+        "birth_month": null,
+        "death_year": 1586,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "宗像市公式『080 宗像氏貞と山田地蔵尊増幅禅院』で天文14（1545）年生・天正14（1586）年没・1559寄進状・1560花押・岳山城居城を確認。JSONのdeath_year=nullを1586へ補完可。 【最終チェック C4】没年1586を life_history に補完。",
+      "final_check_basis": "S18。1545生、1559寄進状・1560花押。没年1586を life_history へ補完（C4）",
+      "birth_month_in_world": 18541,
+      "month_assumed": true,
+      "birth_source_ids": [
+        "W167-S18"
+      ],
+      "fact_note_targets": [
+        "munakata-ujisada.death_year"
+      ]
+    },
+    {
+      "id": "kamachi-akimori",
+      "kind": "person",
+      "claim_id": "kamachi-akimori",
+      "name": "蒲池鑑盛",
+      "faction": "kamachi",
+      "role": "lord",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S19"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "柳川市公式『柳川城本丸跡』等で筑後国衆・蒲池鑑盛を確認。ただし柳川本城化の時期（文亀/天文/永禄）に異説があり大友への臣従形式確認待ちのため保留（hold妥当）。",
+      "final_check_basis": "S19。柳川本城化の時期に異説、大友への臣従形式も未確定"
+    },
+    {
+      "id": "ryuzoji-takanobu",
+      "kind": "person",
+      "claim_id": "ryuzoji-takanobu",
+      "name": "龍造寺隆信",
+      "faction": "ryuzoji",
+      "role": "head",
+      "verdict": "adopted",
+      "w177_verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S20",
+        "W167-S21",
+        "W167-S38"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1529,
+        "birth_month": null,
+        "death_year": 1584,
+        "unverified_birth_year": 1529,
+        "month_assumed": true
+      },
+      "note": "文化遺産オンライン『龍造寺隆信像』で1529–1584を確認（JSONのbirth_year=nullを1529へ補完可）。1553佐嘉復帰・1559少弐敗北後の肥前中核領主として妥当。 【最終チェック C3】文化遺産オンラインで1529年生を確認して補完（birth_month=18349、1月仮置き・month_assumed: true）。",
+      "final_check_basis": "S20,S21,S38。生年1529を非Wiki公的資料で補完（C3）",
+      "birth_month_in_world": 18349,
+      "month_assumed": true,
+      "birth_source_ids": [
+        "W167-S38",
+        "W167-S21"
+      ],
+      "fact_note_targets": [
+        "ryuzoji-takanobu.birth_year"
+      ]
+    },
+    {
+      "id": "nabeshima-naoshige",
+      "kind": "person",
+      "claim_id": "nabeshima-naoshige",
+      "name": "鍋島直茂（後の名）",
+      "faction": "ryuzoji",
+      "role": "retainer",
+      "verdict": "adopted",
+      "w177_verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S22",
+        "W167-V01"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": 1538,
+        "birth_month": null,
+        "death_year": 1618,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "徴古館『藩祖 鍋島直茂』および文化遺産オンラインで1538–1618・清房次男・隆信家臣を確認（JSONのdeath_year=nullを1618へ補完可）。ただし1560時点の名乗りは注記。 1560年5月時点の正確な名乗り（信昌等）は未確認のため後年の名「鍋島直茂」で配置。【最終チェック C4】没年1618を life_history に補完。",
+      "final_check_basis": "S22。1538生、清房次男・隆信家臣。没年1618を life_history へ補完（C4）。1560年時点の名乗りは注記",
+      "birth_month_in_world": 18457,
+      "month_assumed": true,
+      "birth_source_ids": [
+        "W167-S22"
+      ],
+      "fact_note_targets": [
+        "nabeshima-naoshige.death_year"
+      ]
+    },
+    {
+      "id": "nabeshima-kiyofusa",
+      "kind": "person",
+      "claim_id": "nabeshima-kiyofusa",
+      "name": "鍋島清房",
+      "faction": "ryuzoji",
+      "role": "retainer",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S22",
+        "W167-P01"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "徴古館で直茂の父（清房）は確認できるが、1560-05時点の個別職掌・生没年が未確定のため保留（hold妥当）。",
+      "final_check_basis": "S22,P01。父子関係は確認できるが1560年時点の職掌・生没年が未確定"
+    },
+    {
+      "id": "egami-taketane",
+      "kind": "person",
+      "claim_id": "egami-taketane",
+      "name": "江上武種",
+      "faction": "egami",
+      "role": "head",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S23"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "1558年の少弐側・勢福寺城主としての存在はあるが、1559年少弐敗北後の1560時点での帰属・生存が未確認のため保留（hold妥当）。",
+      "final_check_basis": "S23。1559年少弐敗北後の帰属・生存が未確認"
+    },
+    {
+      "id": "omura-sumitada",
+      "kind": "person",
+      "claim_id": "omura-sumitada",
+      "name": "大村純忠",
+      "faction": "omura",
+      "role": "head",
+      "verdict": "adopted_with_note",
+      "w177_verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S24",
+        "W167-S25",
+        "W167-S26"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "有馬晴純次男・大村純前養子・1550相続は南島原市PDF等でも確認（生没年1533–1587は自治体PDFに直接記載がなく非Wiki一次/事典確認待ちとしてJSONのnull維持）。1563受洗を初期化しない判断は妥当。 【最終チェック C5】生年1533は自治体PDFに直接記載が無く置かない（null 維持）。",
+      "final_check_basis": "S24,S25,S26。1550相続は確認。生年1533は裏付け不足のため置かない（C5）。1563受洗は初期化しない",
+      "fact_note_targets": [
+        "omura-sumitada.birth_year"
+      ]
+    },
+    {
+      "id": "arima-yoshisada",
+      "kind": "person",
+      "claim_id": "arima-yoshisada",
+      "name": "有馬義貞",
+      "faction": "arima",
+      "role": "head",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "compiled",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S26",
+        "W167-S27",
+        "W167-S28",
+        "W167-V02"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": 1521,
+        "birth_month": null,
+        "death_year": 1576,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "南島原市PDFで第11代有馬義貞（1521–1576）・晴純嫡男を確認（JSON生没年へ補完可）。ただし1560時点の父晴純との実権分担・追放時期差が未裁定のため保留（hold妥当）。 【最終チェック C4 / A4】1521–1576を life_history に補完。実権分担は裁定リスト A4 のため保留。",
+      "final_check_basis": "S26,S27,S28。1521-1576を life_history へ補完可（C4）。実権分担が未決（A4）",
+      "fact_note_targets": [
+        "arima-yoshisada.life_history"
+      ]
+    },
+    {
+      "id": "arima-haruzumi",
+      "kind": "person",
+      "claim_id": "arima-haruzumi",
+      "name": "有馬晴純",
+      "faction": "arima",
+      "role": "retainer",
+      "verdict": "held",
+      "w177_verdict": "held",
+      "evidence_type": "compiled",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S24",
+        "W167-S26",
+        "W167-S28"
+      ],
+      "in_world": false,
+      "life_history": {
+        "birth_year": 1483,
+        "birth_month": null,
+        "death_year": 1566,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "note": "南島原市PDFで第10代晴純（1483–1566）・大村純忠の実父を確認。義貞への相続（1552）後の隠居実権範囲が未確定のため保留（hold妥当）。",
+      "final_check_basis": "S24,S26,S28。1483-1566、純忠の実父。相続後の実権範囲が未確定（A4）"
+    },
+    {
+      "id": "matsura-takanobu",
+      "kind": "person",
+      "claim_id": "matsura-takanobu",
+      "name": "松浦隆信（道可）",
+      "faction": "matsura",
+      "role": "head",
+      "verdict": "adopted_with_note",
+      "w177_verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S30"
+      ],
+      "in_world": true,
+      "life_history": {
+        "birth_year": null,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": false
+      },
+      "note": "松浦史料博物館で1550ポルトガル船平戸入港・領主松浦隆信（道可）を確認。後代28代松浦隆信（宗陽）との区別も妥当。生没年が公的サイト未確定のため注記つき採用。",
+      "final_check_basis": "S30。1555書簡・平戸貿易。生没年は公的資料で未確定のため置かない"
+    },
+    {
+      "id": "W167-R01",
+      "kind": "relation",
+      "claim_id": "W167-R01",
+      "between": [
+        "shimazu-tadayoshi",
+        "shimazu-takahisa"
+      ],
+      "kind_candidate": "parent",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S03",
+        "W167-S04"
+      ],
+      "in_world": false,
+      "note": "[shimazu-tadayoshi ↔ shimazu-takahisa (parent)] 忠良（日新斎）と貴久の父子・後見関係を鹿児島県観光サイト・えびの市資料で確認。"
+    },
+    {
+      "id": "W167-R02",
+      "kind": "relation",
+      "claim_id": "W167-R02",
+      "between": [
+        "shimazu-takahisa",
+        "shimazu-yoshihisa"
+      ],
+      "kind_candidate": "parent_heir",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S02",
+        "W167-S04"
+      ],
+      "in_world": false,
+      "note": "[shimazu-takahisa ↔ shimazu-yoshihisa (parent_heir)] 貴久と嫡男義久の父子関係、1566/1570継承説併記を確認。"
+    },
+    {
+      "id": "W167-R03",
+      "kind": "relation",
+      "claim_id": "W167-R03",
+      "between": [
+        "shimazu-takahisa",
+        "shimazu-yoshihiro"
+      ],
+      "kind_candidate": "parent",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S04"
+      ],
+      "in_world": false,
+      "note": "[shimazu-takahisa ↔ shimazu-yoshihiro (parent)] 貴久と次男義弘（忠平）の父子関係を確認。"
+    },
+    {
+      "id": "W167-R04",
+      "kind": "relation",
+      "claim_id": "W167-R04",
+      "between": [
+        "shimazu-takahisa",
+        "shimazu-toshihisa"
+      ],
+      "kind_candidate": "parent",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S04"
+      ],
+      "in_world": false,
+      "note": "[shimazu-takahisa ↔ shimazu-toshihisa (parent)] 貴久と三男歳久の父子関係を確認。"
+    },
+    {
+      "id": "W167-R05",
+      "kind": "relation",
+      "claim_id": "W167-R05",
+      "between": [
+        "shimazu-takahisa",
+        "shimazu-iehisa"
+      ],
+      "kind_candidate": "parent",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S04"
+      ],
+      "in_world": false,
+      "note": "[shimazu-takahisa ↔ shimazu-iehisa (parent)] 貴久と四男家久の父子関係を確認。"
+    },
+    {
+      "id": "W167-R06",
+      "kind": "relation",
+      "claim_id": "W167-R06",
+      "between": [
+        "shimazu-takahisa",
+        "shimazu-tadamasa"
+      ],
+      "kind_candidate": "siblings",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S05"
+      ],
+      "in_world": false,
+      "note": "[shimazu-takahisa ↔ shimazu-tadamasa (siblings)] 貴久と弟忠将の兄弟関係を確認。幕府使者詳細はS05原史料翻刻照合要。"
+    },
+    {
+      "id": "W167-R07",
+      "kind": "relation",
+      "claim_id": "W167-R07",
+      "between": [
+        "shimazu-tadachika",
+        "hongo-tokihisa"
+      ],
+      "kind_candidate": "parent",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S06",
+        "W167-S07"
+      ],
+      "in_world": false,
+      "note": "[shimazu-tadachika ↔ hongo-tokihisa (parent)] 都城市公式で忠親（豊州家相続）と長男時久（北郷家相続）の実父子関係を確認。"
+    },
+    {
+      "id": "W167-R08",
+      "kind": "relation",
+      "claim_id": "W167-R08",
+      "between": [
+        "shimazu-yoshihiro",
+        "shimazu-tadachika"
+      ],
+      "kind_candidate": "adoption_candidate",
+      "verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S08"
+      ],
+      "in_world": false,
+      "note": "[shimazu-yoshihiro ↔ shimazu-tadachika (adoption_candidate)] えびの市資料館年表自体に1554年10月19日と1560年3月19日の重複記載があることを直接確認。初期確定不可（要裁定）。",
+      "final_check_basis": "義弘の養子・在番時期。年表内に1554/1560の重複記載（A1）"
+    },
+    {
+      "id": "W167-R09",
+      "kind": "relation",
+      "claim_id": "W167-R09",
+      "between": [
+        "shimazu",
+        "shimazu-hoshu"
+      ],
+      "kind_candidate": "kin_cooperation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S05",
+        "W167-S06"
+      ],
+      "in_world": false,
+      "note": "[shimazu ↔ shimazu-hoshu (kin_cooperation)] 宗家と豊州島津家の別家連携・飫肥方面支援を確認。"
+    },
+    {
+      "id": "W167-R10",
+      "kind": "relation",
+      "claim_id": "W167-R10",
+      "between": [
+        "hongo",
+        "shimazu-hoshu"
+      ],
+      "kind_candidate": "kin_cooperation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S06",
+        "W167-S07"
+      ],
+      "in_world": false,
+      "note": "[hongo ↔ shimazu-hoshu (kin_cooperation)] 都城市公式で北郷氏（時久）と実父忠親（豊州島津家）の支援関係を確認。"
+    },
+    {
+      "id": "W167-R11",
+      "kind": "relation",
+      "claim_id": "W167-R11",
+      "between": [
+        "shimazu",
+        "ito"
+      ],
+      "kind_candidate": "territorial_conflict",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S05"
+      ],
+      "in_world": false,
+      "note": "[shimazu ↔ ito (territorial_conflict)] 黎明館・日南市資料で島津（豊州家含む）と伊東氏の飫肥係争を確認。"
+    },
+    {
+      "id": "W167-R12",
+      "kind": "relation",
+      "claim_id": "W167-R12",
+      "between": [
+        "shimazu",
+        "kimotsuki"
+      ],
+      "kind_candidate": "rivalry",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S01",
+        "W167-S09",
+        "W167-S10"
+      ],
+      "in_world": false,
+      "note": "[shimazu ↔ kimotsuki (rivalry)] 1561廻城合戦等の大隅を巡る島津・肝付対立。1560-05時点の直接交戦保留は妥当。"
+    },
+    {
+      "id": "W167-R13",
+      "kind": "relation",
+      "claim_id": "W167-R13",
+      "between": [
+        "ito-yoshisuke",
+        "ito-yoshimasu"
+      ],
+      "kind_candidate": "parent_succession_candidate",
+      "verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S34",
+        "W167-S40"
+      ],
+      "in_world": false,
+      "note": "[ito-yoshisuke ↔ ito-yoshimasu (parent_succession_candidate)] 義祐と義益の父子関係は確認できるが、1560頃の家督継承月が未照合のため保留（要裁定）。",
+      "final_check_basis": "伊東の家督継承月が未照合（A2）"
+    },
+    {
+      "id": "W167-R14",
+      "kind": "relation",
+      "claim_id": "W167-R14",
+      "between": [
+        "ito-yoshisuke",
+        "ito-sukebe"
+      ],
+      "kind_candidate": "parent",
+      "verdict": "adopted_with_note",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S35"
+      ],
+      "in_world": false,
+      "note": "[ito-yoshisuke ↔ ito-sukebe (parent)] 義祐と祐兵の父子・後年1568飫肥城主を確認。1560時点の役割保留は妥当。"
+    },
+    {
+      "id": "W167-R15",
+      "kind": "relation",
+      "claim_id": "W167-R15",
+      "between": [
+        "shimazu",
+        "sagara"
+      ],
+      "kind_candidate": "border_rivalry",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S31",
+        "W167-S32"
+      ],
+      "in_world": false,
+      "note": "[shimazu ↔ sagara (border_rivalry)] 相良・島津の境界競合。1579以降の服属を1560に先取りしない設計は妥当。"
+    },
+    {
+      "id": "W167-R16",
+      "kind": "relation",
+      "claim_id": "W167-R16",
+      "between": [
+        "sagara",
+        "aso"
+      ],
+      "kind_candidate": "later_cooperation_candidate",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S31",
+        "W167-S32"
+      ],
+      "in_world": false,
+      "note": "[sagara ↔ aso (later_cooperation_candidate)] 熊本県博物館で1581響ヶ原時の相良・阿蘇盟約関係を確認。1560時点の同盟成立時点は要確認。"
+    },
+    {
+      "id": "W167-R17",
+      "kind": "relation",
+      "claim_id": "W167-R17",
+      "between": [
+        "aso-koremasa",
+        "kai-soun"
+      ],
+      "kind_candidate": "service_candidate",
+      "verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S37"
+      ],
+      "in_world": false,
+      "note": "[aso-koremasa ↔ kai-soun (service_candidate)] 甲佐町公式等で1580年の惟将・甲斐氏関連は確認できるが、1560時点での宗運仕官関係が未照合のため保留。",
+      "final_check_basis": "惟将・宗運の関係は1580年のみ確認、1560年へ逆投影不可"
+    },
+    {
+      "id": "W167-R18",
+      "kind": "relation",
+      "claim_id": "W167-R18",
+      "between": [
+        "otomo-yoshishige",
+        "otomo-yoshimune"
+      ],
+      "kind_candidate": "parent_heir",
+      "verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S12",
+        "W167-S39"
+      ],
+      "in_world": false,
+      "note": "[otomo-yoshishige ↔ otomo-yoshimune (parent_heir)] 義鎮嫡男義統は幼少かつ生没年・1560役割が未確定のため保留。",
+      "final_check_basis": "義統は幼少で生没年・役割が未確定"
+    },
+    {
+      "id": "W167-R19",
+      "kind": "relation",
+      "claim_id": "W167-R19",
+      "between": [
+        "otomo-yoshishige",
+        "bekki-akitsura"
+      ],
+      "kind_candidate": "service",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S14",
+        "W167-S15"
+      ],
+      "in_world": false,
+      "note": "[otomo-yoshishige ↔ bekki-akitsura (service)] 福岡市博物館解説で戸次鑑連が大友義鎮の加判衆・重臣であり1571立花城督より前からの仕官を確認。"
+    },
+    {
+      "id": "W167-R20",
+      "kind": "relation",
+      "claim_id": "W167-R20",
+      "between": [
+        "otomo-yoshishige",
+        "yoshihiro-akimasa"
+      ],
+      "kind_candidate": "service_candidate",
+      "verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S15"
+      ],
+      "in_world": false,
+      "note": "[otomo-yoshishige ↔ yoshihiro-akimasa (service_candidate)] S15（1567奉書）未照合につき1560時点在勤は保留。",
+      "final_check_basis": "吉弘鑑理の1560年在勤が未照合"
+    },
+    {
+      "id": "W167-R21",
+      "kind": "relation",
+      "claim_id": "W167-R21",
+      "between": [
+        "otomo-yoshishige",
+        "usuki-akihaya"
+      ],
+      "kind_candidate": "service_candidate",
+      "verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S15",
+        "W167-P01"
+      ],
+      "in_world": false,
+      "note": "[otomo-yoshishige ↔ usuki-akihaya (service_candidate)] S15表記揺れ照合待ちにつき1560時点在勤は保留。",
+      "final_check_basis": "臼杵鑑速の表記・在勤が照合待ち"
+    },
+    {
+      "id": "W167-R22",
+      "kind": "relation",
+      "claim_id": "W167-R22",
+      "between": [
+        "otomo-yoshishige",
+        "yoshioka-sokan"
+      ],
+      "kind_candidate": "service_candidate",
+      "verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S15"
+      ],
+      "in_world": false,
+      "note": "[otomo-yoshishige ↔ yoshioka-sokan (service_candidate)] 1567奉書以降の記録と1560時点名乗りの照合待ちにつき保留。",
+      "final_check_basis": "吉岡宗歓の1560年名乗りが未確定"
+    },
+    {
+      "id": "W167-R23",
+      "kind": "relation",
+      "claim_id": "W167-R23",
+      "between": [
+        "otomo-yoshishige",
+        "takahashi-akizane"
+      ],
+      "kind_candidate": "service_candidate",
+      "verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S15"
+      ],
+      "in_world": false,
+      "note": "[otomo-yoshishige ↔ takahashi-akizane (service_candidate)] 1567反乱以前の大友・高橋関係について1560時点詳細未照合のため保留。",
+      "final_check_basis": "高橋鑑種の1560年時点の関係が未照合"
+    },
+    {
+      "id": "W167-R24",
+      "kind": "relation",
+      "claim_id": "W167-R24",
+      "between": [
+        "otomo",
+        "akizuki"
+      ],
+      "kind_candidate": "conflict_candidate",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S17"
+      ],
+      "in_world": false,
+      "note": "[otomo ↔ akizuki (conflict_candidate)] 朝倉市公式で1557大友による秋月攻め・古処山落城を確認。1560時点の帰還有無は諸説あり保留。"
+    },
+    {
+      "id": "W167-R25",
+      "kind": "relation",
+      "claim_id": "W167-R25",
+      "between": [
+        "akizuki",
+        "mori"
+      ],
+      "kind_candidate": "patronage",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S17"
+      ],
+      "in_world": false,
+      "note": "[akizuki ↔ mori (patronage)] 朝倉市公式で1557落城後に秋月種実が山口の毛利元就を頼り庇護を受けたことを確認。"
+    },
+    {
+      "id": "W167-R26",
+      "kind": "relation",
+      "claim_id": "W167-R26",
+      "between": [
+        "otomo",
+        "mori"
+      ],
+      "kind_candidate": "hostile_candidate",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S14",
+        "W167-S15",
+        "W167-S42"
+      ],
+      "in_world": false,
+      "note": "[otomo ↔ mori (hostile_candidate)] W-165との境界接続（関門・門司方面での毛利・大友抗争）。北九州市善行寺文書等で確認。"
+    },
+    {
+      "id": "W167-R27",
+      "kind": "relation",
+      "claim_id": "W167-R27",
+      "between": [
+        "munakata",
+        "mori"
+      ],
+      "kind_candidate": "patronage_candidate",
+      "verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S18",
+        "W167-S16"
+      ],
+      "in_world": false,
+      "note": "[munakata ↔ mori (patronage_candidate)] 宗像市公式で旧大内氏（陶晴賢）との関係は確認できるが、1560-05時点の毛利氏との直接同盟は未照合のため保留。",
+      "final_check_basis": "宗像と毛利の1560年時点の直接の結びつきが未照合"
+    },
+    {
+      "id": "W167-R28",
+      "kind": "relation",
+      "claim_id": "W167-R28",
+      "between": [
+        "munakata",
+        "otomo"
+      ],
+      "kind_candidate": "rivalry_candidate",
+      "verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S18",
+        "W167-S16"
+      ],
+      "in_world": false,
+      "note": "[munakata ↔ otomo (rivalry_candidate)] 大友との筑前における競合はあるが、1560-05時点の交戦状態が未確定のため保留。",
+      "final_check_basis": "宗像と大友の当月の戦状態が未確定"
+    },
+    {
+      "id": "W167-R29",
+      "kind": "relation",
+      "claim_id": "W167-R29",
+      "between": [
+        "kamachi",
+        "otomo"
+      ],
+      "kind_candidate": "subordination_candidate",
+      "verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S13",
+        "W167-S19"
+      ],
+      "in_world": false,
+      "note": "[kamachi ↔ otomo (subordination_candidate)] 柳川市公式で蒲池氏の筑後国衆としての位置を確認。六国守護だけで直属臣従を確定しない判断は妥当。",
+      "final_check_basis": "蒲池の大友への臣従形式が未確定。守護権だけで確定しない"
+    },
+    {
+      "id": "W167-R30",
+      "kind": "relation",
+      "claim_id": "W167-R30",
+      "between": [
+        "ryuzoji",
+        "otomo"
+      ],
+      "kind_candidate": "rivalry_candidate",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S20",
+        "W167-S21"
+      ],
+      "in_world": false,
+      "note": "[ryuzoji ↔ otomo (rivalry_candidate)] 1570今山等の本格交戦より前の1560-05時点のwar未確定という整理は妥当。"
+    },
+    {
+      "id": "W167-R31",
+      "kind": "relation",
+      "claim_id": "W167-R31",
+      "between": [
+        "ryuzoji-takanobu",
+        "nabeshima-naoshige"
+      ],
+      "kind_candidate": "service",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S22"
+      ],
+      "in_world": false,
+      "note": "[ryuzoji-takanobu ↔ nabeshima-naoshige (service)] 徴古館・文化遺産オンラインで鍋島直茂が龍造寺隆信の有力家臣であったことを確認。"
+    },
+    {
+      "id": "W167-R32",
+      "kind": "relation",
+      "claim_id": "W167-R32",
+      "between": [
+        "nabeshima-kiyofusa",
+        "nabeshima-naoshige"
+      ],
+      "kind_candidate": "parent",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S22"
+      ],
+      "in_world": false,
+      "note": "[nabeshima-kiyofusa ↔ nabeshima-naoshige (parent)] 徴古館で鍋島清房・直茂の父子関係を確認。"
+    },
+    {
+      "id": "W167-R33",
+      "kind": "relation",
+      "claim_id": "W167-R33",
+      "between": [
+        "ryuzoji",
+        "egami"
+      ],
+      "kind_candidate": "rivalry_candidate",
+      "verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S23"
+      ],
+      "in_world": false,
+      "note": "[ryuzoji ↔ egami (rivalry_candidate)] 1558少弐側江上氏との争いは確認されるが、1559少弐敗北後の1560時点関係が未照合のため保留。",
+      "final_check_basis": "龍造寺と江上の1559年以後の関係が未照合"
+    },
+    {
+      "id": "W167-R34",
+      "kind": "relation",
+      "claim_id": "W167-R34",
+      "between": [
+        "arima-haruzumi",
+        "arima-yoshisada"
+      ],
+      "kind_candidate": "parent",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S26",
+        "W167-S27"
+      ],
+      "in_world": false,
+      "note": "[arima-haruzumi ↔ arima-yoshisada (parent)] 南島原市PDFで有馬晴純と嫡男義貞の父子関係を確認。"
+    },
+    {
+      "id": "W167-R35",
+      "kind": "relation",
+      "claim_id": "W167-R35",
+      "between": [
+        "arima-haruzumi",
+        "omura-sumitada"
+      ],
+      "kind_candidate": "biological_parent",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S24",
+        "W167-S26"
+      ],
+      "in_world": false,
+      "note": "[arima-haruzumi ↔ omura-sumitada (biological_parent)] 南島原市PDF・大村市史で有馬晴純次男が大村純忠であることを確認（市史一部表記の晴信誤記訂正も妥当）。"
+    },
+    {
+      "id": "W167-R36",
+      "kind": "relation",
+      "claim_id": "W167-R36",
+      "between": [
+        "arima-yoshisada",
+        "omura-sumitada"
+      ],
+      "kind_candidate": "siblings",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S24",
+        "W167-S26",
+        "W167-S27"
+      ],
+      "in_world": false,
+      "note": "[arima-yoshisada ↔ omura-sumitada (siblings)] 有馬義貞（晴純長男）と大村純忠（同次男）の兄弟関係・別勢力区分を確認。"
+    },
+    {
+      "id": "W167-R37",
+      "kind": "relation",
+      "claim_id": "W167-R37",
+      "between": [
+        "omura",
+        "goto"
+      ],
+      "kind_candidate": "succession_dispute_candidate",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S24"
+      ],
+      "in_world": false,
+      "note": "[omura ↔ goto (succession_dispute_candidate)] 後藤貴明支持派との家督対立背景。1560単年度の詳細史料は要補完。"
+    },
+    {
+      "id": "W167-R38",
+      "kind": "relation",
+      "claim_id": "W167-R38",
+      "between": [
+        "ryuzoji",
+        "arima"
+      ],
+      "kind_candidate": "competition_candidate",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S21",
+        "W167-S28"
+      ],
+      "in_world": false,
+      "note": "[ryuzoji ↔ arima (competition_candidate)] 龍造寺・有馬の肥前における競合関係。1560-05時点の同盟有無未確定の保留設計は妥当。"
+    },
+    {
+      "id": "W167-R39",
+      "kind": "relation",
+      "claim_id": "W167-R39",
+      "between": [
+        "matsura",
+        "omura"
+      ],
+      "kind_candidate": "trade_competition_later",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S24",
+        "W167-S30"
+      ],
+      "in_world": false,
+      "note": "[matsura ↔ omura (trade_competition_later)] 松浦史料博物館で1561平戸宮ノ前事件後のポルトガル船移転（横瀬浦1562等）を確認。1560時点未発効。"
+    },
+    {
+      "id": "W167-R40",
+      "kind": "relation",
+      "claim_id": "W167-R40",
+      "between": [
+        "ashikaga-yoshiteru",
+        "shimazu"
+      ],
+      "kind_candidate": "mediation_candidate",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S05"
+      ],
+      "in_world": false,
+      "note": "[ashikaga-yoshiteru ↔ shimazu (mediation_candidate)] 黎明館解説（S05）で永禄3年（1560）将軍足利義輝による飫肥調停の試みを確認。"
+    },
+    {
+      "id": "W167-R41",
+      "kind": "relation",
+      "claim_id": "W167-R41",
+      "between": [
+        "ashikaga-yoshiteru",
+        "otomo"
+      ],
+      "kind_candidate": "authority_grant",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S13",
+        "W167-S36"
+      ],
+      "in_world": false,
+      "note": "[ashikaga-yoshiteru ↔ otomo (authority_grant)] 大分市公式・NDLレファレンスで1559大友義鎮の六国守護補任を確認。九州探題との区別は要継続照合。"
+    },
+    {
+      "id": "evt-1549-zavier-kagoshima",
+      "kind": "event",
+      "claim_id": "W167-E01",
+      "date_candidate": "1549",
+      "period_band": "pre_1568",
+      "label": "ザビエル鹿児島来航",
+      "entities": [
+        "shimazu"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S03",
+        "W167-S25"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1549-zavier-kagoshima / 1549 ザビエル鹿児島来航] 1549年ザビエル鹿児島来航・貴久との接触（改宗ではない）を確認。"
+    },
+    {
+      "id": "evt-1550-otomo-succession",
+      "kind": "event",
+      "claim_id": "W167-E02",
+      "date_candidate": "1550",
+      "period_band": "pre_1568",
+      "label": "大友義鎮継承",
+      "entities": [
+        "otomo-yoshishige"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S11"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1550-otomo-succession / 1550 大友義鎮継承] 大分市公式で1550年二階崩れの変後の大友義鎮家督継承を確認。"
+    },
+    {
+      "id": "evt-1550-omura-succession",
+      "kind": "event",
+      "claim_id": "W167-E03",
+      "date_candidate": "1550",
+      "period_band": "pre_1568",
+      "label": "大村純忠家督",
+      "entities": [
+        "omura-sumitada"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S24",
+        "W167-S26"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1550-omura-succession / 1550 大村純忠家督] 1550年大村純忠家督相続を確認。家臣団対立詳細は保留。"
+    },
+    {
+      "id": "evt-1550-hirado-trade",
+      "kind": "event",
+      "claim_id": "W167-E04",
+      "date_candidate": "1550",
+      "period_band": "pre_1568",
+      "label": "平戸来航",
+      "entities": [
+        "hirado",
+        "matsura"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S30"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1550-hirado-trade / 1550 平戸来航] 松浦史料博物館で1550年ポルトガル船平戸初入港を確認。"
+    },
+    {
+      "id": "evt-1551-funai-mission",
+      "kind": "event",
+      "claim_id": "W167-E05",
+      "date_candidate": "1551",
+      "period_band": "pre_1568",
+      "label": "義鎮とザビエル会見",
+      "entities": [
+        "otomo-yoshishige",
+        "funai-bungo"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S11"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1551-funai-mission / 1551 義鎮とザビエル会見] 大分市公式で1551年大友義鎮とザビエルの府内会見・布教許可を確認。"
+    },
+    {
+      "id": "evt-1553-ryuzoji-return",
+      "kind": "event",
+      "claim_id": "W167-E06",
+      "date_candidate": "1553",
+      "period_band": "pre_1568",
+      "label": "隆信佐嘉復帰",
+      "entities": [
+        "ryuzoji-takanobu",
+        "saga"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S21"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1553-ryuzoji-return / 1553 隆信佐嘉復帰] 1553年龍造寺隆信の佐嘉復帰（1559少弐敗北と区別）。"
+    },
+    {
+      "id": "evt-1555-sagara-succession",
+      "kind": "event",
+      "claim_id": "W167-E07",
+      "date_candidate": "1555",
+      "period_band": "pre_1568",
+      "label": "相良義陽継承",
+      "entities": [
+        "sagara-yoshihi"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S31",
+        "W167-S32"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1555-sagara-succession / 1555 相良義陽継承] 熊本県博物館で弘治元年（1555）相良義陽12歳での家督継承を確認。"
+    },
+    {
+      "id": "evt-1557-akizuki-fall",
+      "kind": "event",
+      "claim_id": "W167-E08",
+      "date_candidate": "1557",
+      "period_band": "pre_1568",
+      "label": "古処山落城と種実逃亡",
+      "entities": [
+        "akizuki-tanezane",
+        "koshosan"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S17"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1557-akizuki-fall / 1557 古処山落城と種実逃亡] 朝倉市公式で弘治3年（1557）古処山落城と秋月種実の毛利逃亡を確認。"
+    },
+    {
+      "id": "evt-1558-hasuike",
+      "kind": "event",
+      "claim_id": "W167-E09",
+      "date_candidate": "1558",
+      "period_band": "pre_1568",
+      "label": "蓮池の龍造寺帰属候補",
+      "entities": [
+        "hasuike",
+        "ryuzoji"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S23"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1558-hasuike / 1558 蓮池の龍造寺帰属候補] さがの歴史文化お宝帳等で1558蓮池・龍造寺関連を確認。帰属確定度は注記つき。"
+    },
+    {
+      "id": "evt-1559-otomo-title",
+      "kind": "event",
+      "claim_id": "W167-E10",
+      "date_candidate": "1559",
+      "period_band": "pre_1568",
+      "label": "大友六国守護",
+      "entities": [
+        "otomo"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S13",
+        "W167-S36"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1559-otomo-title / 1559 大友六国守護] 大分市公式で1559年大友義鎮の北部九州6か国守護職を確認。"
+    },
+    {
+      "id": "evt-1559-shoni-fall",
+      "kind": "event",
+      "claim_id": "W167-E11",
+      "date_candidate": "1559",
+      "period_band": "pre_1568",
+      "label": "少弐敗北",
+      "entities": [
+        "ryuzoji"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S20",
+        "W167-S21"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1559-shoni-fall / 1559 少弐敗北] 1559年少弐敗北・龍造寺伸長（S20/S21コトバンク）。"
+    },
+    {
+      "id": "evt-1559-aso-transition",
+      "kind": "event",
+      "claim_id": "W167-E12",
+      "date_candidate": "1559-11",
+      "period_band": "pre_1568",
+      "label": "阿蘇惟豊没",
+      "entities": [
+        "aso"
+      ],
+      "tier": "initial_context",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S33",
+        "W167-S41"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1559-aso-transition / 1559-11 阿蘇惟豊没] 1559年11月阿蘇惟豊没（S33）。後継惟将補任原史料未照合のため注記。"
+    },
+    {
+      "id": "evt-1560-obi-adoption",
+      "kind": "event",
+      "claim_id": "W167-E13",
+      "date_candidate": "1560-03?",
+      "period_band": "pre_1568",
+      "label": "義弘養子・在番候補",
+      "entities": [
+        "shimazu-yoshihiro",
+        "obi"
+      ],
+      "tier": "held",
+      "verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S08"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1560-obi-adoption / 1560-03? 義弘養子・在番候補] えびの市資料館年表内で1554年と1560年3月19日の養子・在番記載が重複しており未裁定（held妥当）。",
+      "final_check_basis": "evt-1560-obi-adoption。R08と同一論点（A1）"
+    },
+    {
+      "id": "evt-1560-obi-mediation",
+      "kind": "event",
+      "claim_id": "W167-E14",
+      "date_candidate": "1560",
+      "period_band": "pre_1568",
+      "label": "幕府飫肥調停",
+      "entities": [
+        "shimazu",
+        "ito",
+        "obi",
+        "ashikaga-yoshiteru"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S05"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1560-obi-mediation / 1560 幕府飫肥調停] 黎明館解説（S05）で永禄3年（1560）の幕府飫肥調停を確認。"
+    },
+    {
+      "id": "evt-1560-ito-succession",
+      "kind": "event",
+      "claim_id": "W167-E15",
+      "date_candidate": "1560頃",
+      "period_band": "pre_1568",
+      "label": "伊東義益家督候補",
+      "entities": [
+        "ito-yoshisuke",
+        "ito-yoshimasu"
+      ],
+      "tier": "held",
+      "verdict": "held",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "source",
+      "source_ids": [
+        "W167-S34",
+        "W167-S40"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1560-ito-succession / 1560頃 伊東義益家督候補] 1560頃の伊東義益家督継承だが月不明であり1560-05開始との前後が未確定（held妥当）。",
+      "final_check_basis": "evt-1560-ito-succession。R13と同一論点（A2）"
+    },
+    {
+      "id": "evt-1561-mawari",
+      "kind": "event",
+      "claim_id": "W167-E17",
+      "date_candidate": "1561",
+      "period_band": "pre_1568",
+      "label": "廻城係争・忠将死去",
+      "entities": [
+        "shimazu-tadamasa",
+        "mawari",
+        "kimotsuki"
+      ],
+      "tier": "observation",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S09"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1561-mawari / 1561 廻城係争・忠将死去] 垂水市資料等で1561年廻城係争・島津忠将戦死を確認。"
+    },
+    {
+      "id": "evt-1561-hirado",
+      "kind": "event",
+      "claim_id": "W167-E18",
+      "date_candidate": "1561",
+      "period_band": "pre_1568",
+      "label": "平戸事件",
+      "entities": [
+        "hirado",
+        "matsura"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S30"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1561-hirado / 1561 平戸事件] 松浦史料博物館で1561年宮ノ前事件（平戸事件）を確認。"
+    },
+    {
+      "id": "evt-1562-yokoseura",
+      "kind": "event",
+      "claim_id": "W167-E19",
+      "date_candidate": "1562",
+      "period_band": "pre_1568",
+      "label": "横瀬浦入港",
+      "entities": [
+        "omura",
+        "yokoseura"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S30",
+        "W167-S24"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1562-yokoseura / 1562 横瀬浦入港] 松浦史料博物館等により1562年以降のポルトガル船横瀬浦寄港を確認。"
+    },
+    {
+      "id": "evt-1562-sorin",
+      "kind": "event",
+      "claim_id": "W167-E20",
+      "date_candidate": "1562",
+      "period_band": "pre_1568",
+      "label": "義鎮出家・宗麟号",
+      "entities": [
+        "otomo-yoshishige"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S12"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1562-sorin / 1562 義鎮出家・宗麟号] 大分市公式等で1562年義鎮出家・宗麟号を確認。1560初期excludedは妥当。"
+    },
+    {
+      "id": "evt-1563-omura-baptism",
+      "kind": "event",
+      "claim_id": "W167-E21",
+      "date_candidate": "1563",
+      "period_band": "pre_1568",
+      "label": "純忠受洗",
+      "entities": [
+        "omura-sumitada"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S25"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1563-omura-baptism / 1563 純忠受洗] 大村市公式で1563年大村純忠受洗を確認。1560初期excludedは妥当。"
+    },
+    {
+      "id": "evt-1563-usuki",
+      "kind": "event",
+      "claim_id": "W167-E22",
+      "date_candidate": "1563",
+      "period_band": "pre_1568",
+      "label": "宗麟臼杵移転",
+      "entities": [
+        "otomo-yoshishige",
+        "usuki"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted_with_note",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S12"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1563-usuki / 1563 宗麟臼杵移転] 1563年宗麟の臼杵丹生島城移転。1560初期excludedは妥当。"
+    },
+    {
+      "id": "evt-1564-iino",
+      "kind": "event",
+      "claim_id": "W167-E23",
+      "date_candidate": "1564",
+      "period_band": "pre_1568",
+      "label": "義弘飯野入城",
+      "entities": [
+        "shimazu-yoshihiro",
+        "iino"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S08"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1564-iino / 1564 義弘飯野入城] えびの市歴史民俗資料館で1564年島津義弘の飯野入城を確認。"
+    },
+    {
+      "id": "evt-1566-shimazu-succession",
+      "kind": "event",
+      "claim_id": "W167-E24",
+      "date_candidate": "1566（1570説あり）",
+      "period_band": "pre_1568",
+      "label": "義久継承",
+      "entities": [
+        "shimazu-takahisa",
+        "shimazu-yoshihisa"
+      ],
+      "tier": "held",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S02",
+        "W167-S03"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1566-shimazu-succession / 1566（1570説あり） 義久継承] 義久継承の1566説・1570説併記と家督・守護職区別要のheld扱いは妥当。",
+      "alternatives": [
+        {
+          "field": "year",
+          "value": 1566,
+          "note": "永禄9年（1566年）家督継承説（W167-S02）"
+        },
+        {
+          "field": "year",
+          "value": 1570,
+          "note": "元亀元年（1570年）説（家督・守護職の区別、裁定リスト A3）"
+        }
+      ]
+    },
+    {
+      "id": "evt-1567-1569-north-kyushu",
+      "kind": "event",
+      "claim_id": "W167-E25",
+      "date_candidate": "1567–1569",
+      "period_band": "pre_1568",
+      "label": "北九州毛利大友抗争",
+      "entities": [
+        "mori",
+        "otomo",
+        "tachibana"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S14",
+        "W167-S15"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1567-1569-north-kyushu / 1567–1569 北九州毛利大友抗争] 福岡市博物館解説で永禄10〜12年（1567〜1569）北九州毛利大友抗争を確認。"
+    },
+    {
+      "id": "evt-1568-obi",
+      "kind": "event",
+      "claim_id": "W167-E26",
+      "date_candidate": "1568",
+      "period_band": "1568_1573",
+      "label": "伊東祐兵飫肥入城",
+      "entities": [
+        "ito",
+        "ito-sukebe",
+        "obi"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S35"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1568-obi / 1568 伊東祐兵飫肥入城] 日南市資料（S35）等で1568年伊東氏の飫肥獲得・祐兵入城を確認。"
+    },
+    {
+      "id": "evt-1570-imayama",
+      "kind": "event",
+      "claim_id": "W167-E27",
+      "date_candidate": "1570",
+      "period_band": "1568_1573",
+      "label": "大友肥前侵攻と龍造寺防衛",
+      "entities": [
+        "otomo",
+        "ryuzoji",
+        "saga"
+      ],
+      "tier": "observation",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S21",
+        "W167-S22"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1570-imayama / 1570 大友肥前侵攻と龍造寺防衛] 1570年大友肥前侵攻・今山の戦い（鍋島直茂等）。"
+    },
+    {
+      "id": "evt-1571-tachibana",
+      "kind": "event",
+      "claim_id": "W167-E28",
+      "date_candidate": "1571",
+      "period_band": "1568_1573",
+      "label": "戸次道雪立花城督",
+      "entities": [
+        "bekki-akitsura",
+        "tachibana"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S14"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1571-tachibana / 1571 戸次道雪立花城督] 福岡市博物館（三苫家文書）で1571年戸次鑑連の立花城督赴任を確認。"
+    },
+    {
+      "id": "evt-1572-kizakibaru",
+      "kind": "event",
+      "claim_id": "W167-E29",
+      "date_candidate": "1572",
+      "period_band": "1568_1573",
+      "label": "木崎原の戦い",
+      "entities": [
+        "shimazu",
+        "ito"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S02",
+        "W167-S07"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1572-kizakibaru / 1572 木崎原の戦い] えびの市資料館等で1572年木崎原の戦いを確認。",
+      "future_trace_candidate": true,
+      "future_trace_note": "仮勢力（stub）解除および期間延長後の将来単元における観察・トレース候補。trace_targets.json には未登録（§11-18・§3.7）。"
+    },
+    {
+      "id": "evt-1574-kimotsuki",
+      "kind": "event",
+      "claim_id": "W167-E30",
+      "date_candidate": "1574",
+      "period_band": "post_1573",
+      "label": "肝付降伏",
+      "entities": [
+        "shimazu",
+        "kimotsuki"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S01",
+        "W167-S10"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1574-kimotsuki / 1574 肝付降伏] 鹿児島県公式・肝付町等で1574年肝付降伏を確認。"
+    },
+    {
+      "id": "evt-1577-ito-exile",
+      "kind": "event",
+      "claim_id": "W167-E31",
+      "date_candidate": "1577",
+      "period_band": "post_1573",
+      "label": "伊東退去",
+      "entities": [
+        "ito",
+        "otomo"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S34",
+        "W167-S01"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1577-ito-exile / 1577 伊東退去] 西都市・日南市・鹿児島県公式で1577年伊東氏の豊後退去（伊東崩れ）を確認。"
+    },
+    {
+      "id": "evt-1578-otomo-baptism",
+      "kind": "event",
+      "claim_id": "W167-E32",
+      "date_candidate": "1578",
+      "period_band": "post_1573",
+      "label": "宗麟受洗",
+      "entities": [
+        "otomo-yoshishige"
+      ],
+      "tier": "excluded",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S11",
+        "W167-S12"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1578-otomo-baptism / 1578 宗麟受洗] 大分市公式で1578年大友宗麟受洗（フランシスコ）を確認。1560初期excluded妥当。"
+    },
+    {
+      "id": "evt-1578-mimikawa",
+      "kind": "event",
+      "claim_id": "W167-E33",
+      "date_candidate": "1578",
+      "period_band": "post_1573",
+      "label": "耳川方面の戦い",
+      "entities": [
+        "otomo",
+        "shimazu"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S12",
+        "W167-S07"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1578-mimikawa / 1578 耳川方面の戦い] 大分市・朝倉市・都城市公式等で1578年耳川の戦いを確認。",
+      "future_trace_candidate": true,
+      "future_trace_note": "仮勢力（stub）解除および期間延長後の将来単元における観察・トレース候補。trace_targets.json には未登録（§11-18・§3.7）。"
+    },
+    {
+      "id": "evt-1581-sagara",
+      "kind": "event",
+      "claim_id": "W167-E34",
+      "date_candidate": "1581",
+      "period_band": "post_1573",
+      "label": "響ヶ原・相良義陽死去",
+      "entities": [
+        "sagara-yoshihi",
+        "kai-soun"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S31",
+        "W167-S32"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1581-sagara / 1581 響ヶ原・相良義陽死去] 熊本県博物館・八代市で1581年12月2日響ヶ原・相良義陽戦死を確認。"
+    },
+    {
+      "id": "evt-1584-okitanawate",
+      "kind": "event",
+      "claim_id": "W167-E35",
+      "date_candidate": "1584",
+      "period_band": "post_1573",
+      "label": "沖田畷",
+      "entities": [
+        "ryuzoji",
+        "shimazu",
+        "arima"
+      ],
+      "tier": "observation",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S20",
+        "W167-S21",
+        "W167-S22"
+      ],
+      "in_world": false,
+      "engine_input": false,
+      "note": "[evt-1584-okitanawate / 1584 沖田畷] 柳川市・文化遺産オンライン等で1584年沖田畷の戦い・龍造寺隆信戦死を確認。",
+      "future_trace_candidate": true,
+      "future_trace_note": "仮勢力（stub）解除および期間延長後の将来単元における観察・トレース候補。trace_targets.json には未登録（§11-18・§3.7）。"
+    },
+    {
+      "id": "structure-W167-S01",
+      "kind": "structure",
+      "claim_id": "W167-S01",
+      "verdict": "adopted",
+      "evidence_type": "model",
+      "confidence": "probable",
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "note": "能力値210項目を全て stats_evidence_type='model' として暫定モデル調整値に限定し、若年者（義久・家久・義統・義陽等）への後年能力逆算を避けた設計は妥当。 / 最終チェック: 能力値は全て調整値（model）、後年能力の逆算回避"
+    },
+    {
+      "id": "structure-W167-S02",
+      "kind": "structure",
+      "claim_id": "W167-S02",
+      "verdict": "adopted",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S42"
+      ],
+      "in_world": false,
+      "note": "world_1560.json（44人物）との新規35人物ID衝突なしを確認。W-165既出の moji / mori / otomo / evt-1561-moji 再利用ルールも整合。 / 最終チェック: 既存正本とのID衝突なし、W-165のID再利用と整合"
+    },
+    {
+      "id": "structure-W167-S03",
+      "kind": "structure",
+      "claim_id": "W167-S03",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S02",
+        "W167-S08",
+        "W167-S29"
+      ],
+      "in_world": false,
+      "note": "未出生の有馬晴信（1567生・NDL典拠）および島津忠恒（1576生・別人）をexcludedに分離した判断は妥当。なお宗像氏貞没年(1586)・龍造寺隆信生年(1529)・鍋島直茂没年(1618)・有馬義貞生没年(1521-1576)は本照合で非Wiki公的資料により補完可能。一方、義久(m:2)・義弘(m:7)のbirth_month運用は§11-19基準との整合確認を推奨。 / 最終チェック: 未出生者（有馬晴信1567・島津忠恒1576）の除外は妥当。生月の件はC1・C2で処理"
+    },
+    {
+      "id": "structure-W167-S04",
+      "kind": "structure",
+      "claim_id": "W167-S04",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S01",
+        "W167-S11",
+        "W167-S18"
+      ],
+      "in_world": false,
+      "note": "国単位の一律支配を排した地理サイドカー設計、大友六国守護（権威）と実効支配の分離、幕府の飫肥調停（権利）と占有の分離、三強鼎立の1560年非遡及はすべて史料実態に合致。 / 最終チェック: 権威と実効支配の分離、調停（権利）と占有の分離、三強鼎立の非遡及"
+    },
+    {
+      "id": "shimazu-takahisa",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 83,
+        "valor": 70,
+        "intellect": 82,
+        "politics": 85,
+        "loyalty": 80,
+        "ambition": 73
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "shimazu-yoshihisa",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 74,
+        "valor": 62,
+        "intellect": 75,
+        "politics": 80,
+        "loyalty": 78,
+        "ambition": 65
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "shimazu-yoshihiro",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 72,
+        "valor": 78,
+        "intellect": 65,
+        "politics": 53,
+        "loyalty": 78,
+        "ambition": 59
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "shimazu-toshihisa",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 59,
+        "valor": 58,
+        "intellect": 70,
+        "politics": 62,
+        "loyalty": 75,
+        "ambition": 48
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "shimazu-iehisa",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 39,
+        "valor": 42,
+        "intellect": 45,
+        "politics": 40,
+        "loyalty": 72,
+        "ambition": 42
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "shimazu-tadayoshi",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 68,
+        "valor": 48,
+        "intellect": 82,
+        "politics": 81,
+        "loyalty": 83,
+        "ambition": 45
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "shimazu-tadamasa",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 68,
+        "valor": 73,
+        "intellect": 64,
+        "politics": 57,
+        "loyalty": 79,
+        "ambition": 49
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "shimazu-tadachika",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 73,
+        "valor": 67,
+        "intellect": 67,
+        "politics": 69,
+        "loyalty": 72,
+        "ambition": 54
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "hongo-tokihisa",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 68,
+        "valor": 65,
+        "intellect": 66,
+        "politics": 72,
+        "loyalty": 74,
+        "ambition": 53
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "kimotsuki-kanetsugu",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 74,
+        "valor": 74,
+        "intellect": 63,
+        "politics": 67,
+        "loyalty": 66,
+        "ambition": 70
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "kimotsuki-yoshikane",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 46,
+        "valor": 48,
+        "intellect": 49,
+        "politics": 48,
+        "loyalty": 70,
+        "ambition": 43
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "ito-yoshisuke",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 78,
+        "valor": 67,
+        "intellect": 75,
+        "politics": 81,
+        "loyalty": 70,
+        "ambition": 73
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "ito-yoshimasu",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 50,
+        "valor": 49,
+        "intellect": 53,
+        "politics": 58,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "ito-sukebe",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 43,
+        "valor": 44,
+        "intellect": 46,
+        "politics": 45,
+        "loyalty": 70,
+        "ambition": 42
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "sagara-yoshihi",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 56,
+        "valor": 53,
+        "intellect": 55,
+        "politics": 60,
+        "loyalty": 74,
+        "ambition": 55
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "aso-koremasa",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 61,
+        "valor": 55,
+        "intellect": 64,
+        "politics": 68,
+        "loyalty": 70,
+        "ambition": 51
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "kai-soun",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 67,
+        "valor": 66,
+        "intellect": 73,
+        "politics": 66,
+        "loyalty": 76,
+        "ambition": 49
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "otomo-yoshishige",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 82,
+        "valor": 61,
+        "intellect": 80,
+        "politics": 88,
+        "loyalty": 73,
+        "ambition": 79
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "otomo-yoshimune",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 20,
+        "valor": 15,
+        "intellect": 25,
+        "politics": 20,
+        "loyalty": 65,
+        "ambition": 20
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "bekki-akitsura",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 75,
+        "valor": 74,
+        "intellect": 70,
+        "politics": 61,
+        "loyalty": 84,
+        "ambition": 45
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "yoshihiro-akimasa",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 68,
+        "valor": 65,
+        "intellect": 68,
+        "politics": 73,
+        "loyalty": 78,
+        "ambition": 48
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "usuki-akihaya",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 64,
+        "valor": 55,
+        "intellect": 68,
+        "politics": 73,
+        "loyalty": 77,
+        "ambition": 45
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "yoshioka-sokan",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 57,
+        "valor": 48,
+        "intellect": 72,
+        "politics": 75,
+        "loyalty": 77,
+        "ambition": 43
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "takahashi-akizane",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 65,
+        "valor": 65,
+        "intellect": 61,
+        "politics": 61,
+        "loyalty": 65,
+        "ambition": 60
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "akizuki-tanezane",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 54,
+        "valor": 56,
+        "intellect": 60,
+        "politics": 57,
+        "loyalty": 69,
+        "ambition": 60
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "munakata-ujisada",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 52,
+        "valor": 45,
+        "intellect": 57,
+        "politics": 67,
+        "loyalty": 70,
+        "ambition": 48
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "kamachi-akimori",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 65,
+        "valor": 65,
+        "intellect": 63,
+        "politics": 65,
+        "loyalty": 70,
+        "ambition": 50
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "ryuzoji-takanobu",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 79,
+        "valor": 72,
+        "intellect": 72,
+        "politics": 76,
+        "loyalty": 69,
+        "ambition": 77
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "nabeshima-naoshige",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 65,
+        "valor": 63,
+        "intellect": 72,
+        "politics": 70,
+        "loyalty": 79,
+        "ambition": 48
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "nabeshima-kiyofusa",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 61,
+        "valor": 59,
+        "intellect": 59,
+        "politics": 64,
+        "loyalty": 73,
+        "ambition": 44
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "egami-taketane",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 63,
+        "valor": 63,
+        "intellect": 62,
+        "politics": 62,
+        "loyalty": 65,
+        "ambition": 55
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "omura-sumitada",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 61,
+        "valor": 53,
+        "intellect": 68,
+        "politics": 74,
+        "loyalty": 68,
+        "ambition": 56
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "arima-yoshisada",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 63,
+        "valor": 58,
+        "intellect": 65,
+        "politics": 69,
+        "loyalty": 69,
+        "ambition": 57
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "arima-haruzumi",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": false,
+      "stats": {
+        "leadership": 63,
+        "valor": 45,
+        "intellect": 71,
+        "politics": 76,
+        "loyalty": 70,
+        "ambition": 45
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "matsura-takanobu",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "leadership": 65,
+        "valor": 59,
+        "intellect": 70,
+        "politics": 75,
+        "loyalty": 69,
+        "ambition": 62
+      },
+      "note": "W-167 能力調整値（model）。史実判定の対象外（W167-S01）。"
+    },
+    {
+      "id": "shimazu",
+      "kind": "faction",
+      "name": "島津",
+      "head": "shimazu-takahisa",
+      "heirs": [
+        "shimazu-yoshihisa"
+      ],
+      "heir_status": "partial",
+      "house": "shimazu-house",
+      "hq": "kagoshima-uchijo",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S01",
+        "W167-S03",
+        "W167-S04",
+        "W167-S05"
+      ],
+      "in_world": true,
+      "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 kagoshima-uchijo は台帳と地図代表点のみに使用。"
+    },
+    {
+      "id": "shimazu-hoshu",
+      "kind": "faction",
+      "name": "豊州島津",
+      "head": "shimazu-tadachika",
+      "heirs": [],
+      "heir_status": "unknown",
+      "house": "shimazu-hoshu-house",
+      "hq": "obi",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S06",
+        "W167-S08"
+      ],
+      "in_world": true,
+      "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 obi は台帳と地図代表点のみに使用。"
+    },
+    {
+      "id": "hongo",
+      "kind": "faction",
+      "name": "北郷",
+      "head": "hongo-tokihisa",
+      "heirs": [],
+      "heir_status": "unknown",
+      "house": "hongo-house",
+      "hq": "miyakonojo",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S07",
+        "W167-S06"
+      ],
+      "in_world": true,
+      "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 miyakonojo は台帳と地図代表点のみに使用。"
+    },
+    {
+      "id": "kimotsuki",
+      "kind": "faction",
+      "name": "肝付",
+      "head": "kimotsuki-kanetsugu",
+      "heirs": [],
+      "heir_status": "unknown",
+      "house": "kimotsuki-house",
+      "hq": "kouyama",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S10",
+        "W167-S09",
+        "W167-S01"
+      ],
+      "in_world": true,
+      "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 kouyama は台帳と地図代表点のみに使用。"
+    },
+    {
+      "id": "sagara",
+      "kind": "faction",
+      "name": "相良",
+      "head": "sagara-yoshihi",
+      "heirs": [],
+      "heir_status": "unknown",
+      "house": "sagara-house",
+      "hq": "hitoyoshi",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S31",
+        "W167-S32"
+      ],
+      "in_world": true,
+      "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 hitoyoshi は台帳と地図代表点のみに使用。"
+    },
+    {
+      "id": "otomo",
+      "kind": "faction",
+      "name": "大友",
+      "head": "otomo-yoshishige",
+      "heirs": [],
+      "heir_status": "unknown",
+      "house": "otomo-house",
+      "hq": "funai-bungo",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S11",
+        "W167-S12",
+        "W167-S13",
+        "W167-S16"
+      ],
+      "in_world": true,
+      "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 funai-bungo は台帳と地図代表点のみに使用。"
+    },
+    {
+      "id": "munakata",
+      "kind": "faction",
+      "name": "宗像",
+      "head": "munakata-ujisada",
+      "heirs": [],
+      "heir_status": "unknown",
+      "house": "munakata-house",
+      "hq": "gakuzan",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S18"
+      ],
+      "in_world": true,
+      "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 gakuzan は台帳と地図代表点のみに使用。"
+    },
+    {
+      "id": "ryuzoji",
+      "kind": "faction",
+      "name": "龍造寺",
+      "head": "ryuzoji-takanobu",
+      "heirs": [],
+      "heir_status": "unknown",
+      "house": "ryuzoji-house",
+      "hq": "saga",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S20",
+        "W167-S21",
+        "W167-S38"
+      ],
+      "in_world": true,
+      "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 saga は台帳と地図代表点のみに使用。"
+    },
+    {
+      "id": "omura",
+      "kind": "faction",
+      "name": "大村",
+      "head": "omura-sumitada",
+      "heirs": [],
+      "heir_status": "unknown",
+      "house": "omura-house",
+      "hq": "omura",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S24",
+        "W167-S25",
+        "W167-S26"
+      ],
+      "in_world": true,
+      "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 omura は台帳と地図代表点のみに使用。"
+    },
+    {
+      "id": "matsura",
+      "kind": "faction",
+      "name": "松浦",
+      "head": "matsura-takanobu",
+      "heirs": [],
+      "heir_status": "unknown",
+      "house": "matsura-house",
+      "hq": "hirado",
+      "stub": true,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S30"
+      ],
+      "in_world": true,
+      "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 hirado は台帳と地図代表点のみに使用。"
+    }
+  ],
+  "castles": [
+    {
+      "id": "satsuma",
+      "kind": "province",
+      "claim_id": "satsuma",
+      "name": "薩摩",
+      "province": "薩摩",
+      "controller_candidate": null,
+      "authority_or_contest": "shimazu",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S01",
+        "W167-S03"
+      ],
+      "in_world": false,
+      "note": "[薩摩 (薩摩 / province)] 守護権と実領分離は妥当。"
+    },
+    {
+      "id": "kagoshima-uchijo",
+      "kind": "castle",
+      "claim_id": "kagoshima-uchijo",
+      "name": "鹿児島内城",
+      "province": "薩摩",
+      "controller_candidate": "shimazu",
+      "authority_or_contest": "shimazu",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S03",
+        "W167-GSI"
+      ],
+      "in_world": false,
+      "note": "[鹿児島内城 (薩摩 / castle)] 1550以降の内城移転・宗家拠点を確認。",
+      "coordinates": [
+        31.6054,
+        130.5622
+      ],
+      "coordinate_source_id": "W167-GSI",
+      "coordinate_locator": "鹿児島県鹿児島市大竜町（内城跡付近）",
+      "map_anchor_for": "shimazu"
+    },
+    {
+      "id": "izaku",
+      "kind": "locality",
+      "claim_id": "izaku",
+      "name": "伊作",
+      "province": "薩摩",
+      "controller_candidate": "shimazu",
+      "authority_or_contest": "shimazu",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S03",
+        "W167-S04"
+      ],
+      "in_world": false,
+      "note": "[伊作 (薩摩 / locality)] 伊作城・忠良・四兄弟出身地を確認。"
+    },
+    {
+      "id": "ichiuji",
+      "kind": "castle",
+      "claim_id": "ichiuji",
+      "name": "伊集院一宇治城",
+      "province": "薩摩",
+      "controller_candidate": "shimazu",
+      "authority_or_contest": "shimazu",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S03"
+      ],
+      "in_world": false,
+      "note": "[伊集院一宇治城 (薩摩 / castle)] 薩摩一宇治城の島津氏拠点位置を確認。"
+    },
+    {
+      "id": "hishikari",
+      "kind": "locality",
+      "claim_id": "hishikari",
+      "name": "菱刈",
+      "province": "薩摩・大隅境",
+      "controller_candidate": "hishikari",
+      "authority_or_contest": "hishikari",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S01"
+      ],
+      "in_world": false,
+      "note": "[菱刈 (薩摩・大隅境 / locality)] 薩摩・大隅境の菱刈氏拠点。1560単年度支配境界は要継続確認。"
+    },
+    {
+      "id": "oosumi",
+      "kind": "province",
+      "claim_id": "oosumi",
+      "name": "大隅",
+      "province": "大隅",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S01",
+        "W167-S10"
+      ],
+      "in_world": false,
+      "note": "[大隅 (大隅 / province)] 1560時点で島津・肝付等が並存し単独支配でない。"
+    },
+    {
+      "id": "kouyama",
+      "kind": "castle",
+      "claim_id": "kouyama",
+      "name": "高山城",
+      "province": "大隅",
+      "controller_candidate": "kimotsuki",
+      "authority_or_contest": "kimotsuki",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S10",
+        "W167-GSI"
+      ],
+      "in_world": false,
+      "note": "[高山城 (大隅 / castle)] 肝付町『高山城跡』で肝付兼続本拠を確認。",
+      "coordinates": [
+        31.3294,
+        130.9623
+      ],
+      "coordinate_source_id": "W167-GSI",
+      "coordinate_locator": "鹿児島県肝属郡肝付町新富（高山城跡）",
+      "map_anchor_for": "kimotsuki"
+    },
+    {
+      "id": "mawari",
+      "kind": "castle",
+      "claim_id": "mawari",
+      "name": "福山廻城",
+      "province": "大隅",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S09"
+      ],
+      "in_world": false,
+      "note": "[福山廻城 (大隅 / castle)] 1561廻城合戦の場。1560-05の支配保留は妥当。"
+    },
+    {
+      "id": "iwatsurugi",
+      "kind": "castle",
+      "claim_id": "iwatsurugi",
+      "name": "岩剣城",
+      "province": "大隅",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S08"
+      ],
+      "in_world": false,
+      "note": "[岩剣城 (大隅 / castle)] 1554年岩剣城陥落（えびの市年表）を確認。"
+    },
+    {
+      "id": "tarumizu",
+      "kind": "locality",
+      "claim_id": "tarumizu",
+      "name": "垂水",
+      "province": "大隅",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S09"
+      ],
+      "in_world": false,
+      "note": "[垂水 (大隅 / locality)] 垂水島津家の後年拠点を1560に固定しない設計は妥当。"
+    },
+    {
+      "id": "hyuga",
+      "kind": "province",
+      "claim_id": "hyuga",
+      "name": "日向",
+      "province": "日向",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S01",
+        "W167-S05"
+      ],
+      "in_world": false,
+      "note": "[日向 (日向 / province)] 伊東・豊州島津・北郷・北原等が分立。"
+    },
+    {
+      "id": "sadowara",
+      "kind": "castle",
+      "claim_id": "sadowara",
+      "name": "佐土原城",
+      "province": "日向",
+      "controller_candidate": "ito",
+      "authority_or_contest": "ito",
+      "verdict": "adopted_with_note",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S34"
+      ],
+      "in_world": false,
+      "note": "[佐土原城 (日向 / castle)] 伊東氏拠点。1537焼失後の再建・1560機能は都於郡と併せ確認要。"
+    },
+    {
+      "id": "tonokori",
+      "kind": "castle",
+      "claim_id": "tonokori",
+      "name": "都於郡城",
+      "province": "日向",
+      "controller_candidate": "ito",
+      "authority_or_contest": "ito",
+      "verdict": "adopted",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S34"
+      ],
+      "in_world": false,
+      "note": "[都於郡城 (日向 / castle)] 西都市『都於郡城跡』で伊東氏本拠を確認。"
+    },
+    {
+      "id": "obi",
+      "kind": "castle",
+      "claim_id": "obi",
+      "name": "飫肥城",
+      "province": "日向",
+      "controller_candidate": "shimazu-hoshu",
+      "authority_or_contest": "shimazu-hoshu",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S05",
+        "W167-S06",
+        "W167-S08",
+        "W167-S35",
+        "W167-GSI"
+      ],
+      "in_world": false,
+      "note": "[飫肥城 (日向 / castle)] 豊州島津拠点・伊東氏と28年係争（日南市計画）・将軍調停を確認。",
+      "coordinates": [
+        31.6297,
+        131.3534
+      ],
+      "coordinate_source_id": "W167-GSI",
+      "coordinate_locator": "宮崎県日南市飫肥十丁目（飫肥城跡）",
+      "map_anchor_for": "shimazu-hoshu"
+    },
+    {
+      "id": "miyakonojo",
+      "kind": "locality",
+      "claim_id": "miyakonojo",
+      "name": "都城盆地・都之城",
+      "province": "日向",
+      "controller_candidate": "hongo",
+      "authority_or_contest": "hongo",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S07",
+        "W167-GSI"
+      ],
+      "in_world": false,
+      "note": "[都城盆地・都之城 (日向 / locality)] 都城市公式で北郷氏（忠親・時久）本拠を確認。",
+      "coordinates": [
+        31.7157,
+        131.0502
+      ],
+      "coordinate_source_id": "W167-GSI",
+      "coordinate_locator": "宮崎県都城市都島町（都城跡）",
+      "map_anchor_for": "hongo"
+    },
+    {
+      "id": "iino",
+      "kind": "castle",
+      "claim_id": "iino",
+      "name": "飯野城",
+      "province": "日向",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S08"
+      ],
+      "in_world": false,
+      "note": "[飯野城 (日向 / castle)] えびの市資料で1560時点は北原氏・伊東干渉下、1564義弘入城を確認。"
+    },
+    {
+      "id": "shibushi",
+      "kind": "port",
+      "claim_id": "shibushi",
+      "name": "志布志",
+      "province": "日向・大隅境",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S06",
+        "W167-S10"
+      ],
+      "in_world": false,
+      "note": "[志布志 (日向・大隅境 / port)] 日向・大隅境の港湾拠点。1560帰属保留は妥当。"
+    },
+    {
+      "id": "buzen",
+      "kind": "province",
+      "claim_id": "buzen",
+      "name": "豊前",
+      "province": "豊前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S13",
+        "W167-S16",
+        "W167-S36"
+      ],
+      "in_world": false,
+      "note": "[豊前 (豊前 / province)] 1559大友六国守護に含まれるが毛利と北九州で競合。"
+    },
+    {
+      "id": "moji",
+      "kind": "castle",
+      "claim_id": "moji",
+      "name": "門司城",
+      "province": "豊前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S42"
+      ],
+      "in_world": false,
+      "note": "[門司城 (豊前 / castle)] W-165とID再利用整合。毛利・大友の門司城攻防（1561等）を確認。"
+    },
+    {
+      "id": "usa",
+      "kind": "religious_center",
+      "claim_id": "usa",
+      "name": "宇佐八幡宮",
+      "province": "豊前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S36"
+      ],
+      "in_world": false,
+      "note": "[宇佐八幡宮 (豊前 / religious_center)] 宇佐八幡宮。大内から大友への管理変化はNDLレファレンスで史料所在を確認、単独領有分離は妥当。"
+    },
+    {
+      "id": "bungo",
+      "kind": "province",
+      "claim_id": "bungo",
+      "name": "豊後",
+      "province": "豊後",
+      "controller_candidate": null,
+      "authority_or_contest": "otomo",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S11",
+        "W167-S13"
+      ],
+      "in_world": false,
+      "note": "[豊後 (豊後 / province)] 大友氏の本拠国を確認。"
+    },
+    {
+      "id": "funai-bungo",
+      "kind": "town",
+      "claim_id": "funai",
+      "name": "府内",
+      "province": "豊後",
+      "controller_candidate": "otomo",
+      "authority_or_contest": "otomo",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S11",
+        "W167-GSI"
+      ],
+      "in_world": false,
+      "note": "[府内 (豊後 / town)] 大分市公式で大友氏館・府内本拠を確認。",
+      "former_id": "funai",
+      "rename_note": "Issue #78・#93: 丹波の船井郡（funai）との衝突回避のため funai-bungo へ改名。",
+      "coordinates": [
+        33.2309,
+        131.613
+      ],
+      "coordinate_source_id": "W167-GSI",
+      "coordinate_locator": "大分県大分市顕徳町（大友氏館跡・府内）",
+      "map_anchor_for": "otomo"
+    },
+    {
+      "id": "oki-no-hama",
+      "kind": "port",
+      "claim_id": "oki-no-hama",
+      "name": "沖の浜",
+      "province": "豊後",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S11"
+      ],
+      "in_world": false,
+      "note": "[沖の浜 (豊後 / port)] 大分市公式で南蛮貿易窓口『沖の浜』を確認。"
+    },
+    {
+      "id": "usuki",
+      "kind": "castle",
+      "claim_id": "usuki",
+      "name": "臼杵・丹生島",
+      "province": "豊後",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S12"
+      ],
+      "in_world": false,
+      "note": "[臼杵・丹生島 (豊後 / castle)] 臼杵・丹生島城。宗麟の1563移転を1560に先取りしない点は妥当。"
+    },
+    {
+      "id": "chikuzen",
+      "kind": "province",
+      "claim_id": "chikuzen",
+      "name": "筑前",
+      "province": "筑前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S13",
+        "W167-S16"
+      ],
+      "in_world": false,
+      "note": "[筑前 (筑前 / province)] 1559大友六国守護だが筑前諸勢力が混在。"
+    },
+    {
+      "id": "hakata",
+      "kind": "town",
+      "claim_id": "hakata",
+      "name": "博多",
+      "province": "筑前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S14",
+        "W167-S16"
+      ],
+      "in_world": false,
+      "note": "[博多 (筑前 / town)] 大友・毛利間の重要都市。controller保留は妥当。"
+    },
+    {
+      "id": "tachibana",
+      "kind": "castle",
+      "claim_id": "tachibana",
+      "name": "立花城",
+      "province": "筑前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S14"
+      ],
+      "in_world": false,
+      "note": "[立花城 (筑前 / castle)] 福岡市博物館で筑前支配拠点・1571道雪赴任を確認。"
+    },
+    {
+      "id": "homanzan",
+      "kind": "castle",
+      "claim_id": "homanzan",
+      "name": "宝満城",
+      "province": "筑前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S15"
+      ],
+      "in_world": false,
+      "note": "[宝満城 (筑前 / castle)] 宝満城。1567高橋鑑種反乱以前（1560）の直接支配保留は妥当。"
+    },
+    {
+      "id": "iwaya",
+      "kind": "castle",
+      "claim_id": "iwaya",
+      "name": "岩屋城",
+      "province": "筑前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S15"
+      ],
+      "in_world": false,
+      "note": "[岩屋城 (筑前 / castle)] 岩屋城。宝満城と同様。"
+    },
+    {
+      "id": "koshosan",
+      "kind": "castle",
+      "claim_id": "koshosan",
+      "name": "古処山城",
+      "province": "筑前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S17"
+      ],
+      "in_world": false,
+      "note": "[古処山城 (筑前 / castle)] 朝倉市公式で1557落城後の秋月種実復帰時期諸説ありを確認。controller保留妥当。"
+    },
+    {
+      "id": "gakuzan",
+      "kind": "castle",
+      "claim_id": "gakuzan",
+      "name": "岳山城（蔦岳城）",
+      "province": "筑前",
+      "controller_candidate": "munakata",
+      "authority_or_contest": "munakata",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S18",
+        "W167-GSI"
+      ],
+      "in_world": false,
+      "note": "[岳山城（蔦岳城） (筑前 / castle)] 宗像市公式で岳山城（蔦岳城）・宗像氏貞居城を確認。",
+      "coordinates": [
+        33.8023,
+        130.6086
+      ],
+      "coordinate_source_id": "W167-GSI",
+      "coordinate_locator": "福岡県宗像市武丸（蔦ヶ嶽城跡）",
+      "map_anchor_for": "munakata"
+    },
+    {
+      "id": "chikugo",
+      "kind": "province",
+      "claim_id": "chikugo",
+      "name": "筑後",
+      "province": "筑後",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S13",
+        "W167-S19"
+      ],
+      "in_world": false,
+      "note": "[筑後 (筑後 / province)] 筑後国衆並立、国単位支配未確定は妥当。"
+    },
+    {
+      "id": "yanagawa",
+      "kind": "castle",
+      "claim_id": "yanagawa",
+      "name": "柳川城",
+      "province": "筑後",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S19"
+      ],
+      "in_world": false,
+      "note": "[柳川城 (筑後 / castle)] 柳川市公式で蒲池鑑盛の築城・本城化時期に異説ありを確認。controller保留妥当。"
+    },
+    {
+      "id": "hizen",
+      "kind": "province",
+      "claim_id": "hizen",
+      "name": "肥前",
+      "province": "肥前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S20",
+        "W167-S24",
+        "W167-S28",
+        "W167-S30"
+      ],
+      "in_world": false,
+      "note": "[肥前 (肥前 / province)] 龍造寺・大村・有馬・松浦・江上等が分立。"
+    },
+    {
+      "id": "saga",
+      "kind": "castle",
+      "claim_id": "saga",
+      "name": "佐嘉城",
+      "province": "肥前",
+      "controller_candidate": "ryuzoji",
+      "authority_or_contest": "ryuzoji",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S21",
+        "W167-GSI"
+      ],
+      "in_world": false,
+      "note": "[佐嘉城 (肥前 / castle)] 龍造寺隆信の本拠・佐嘉城を確認。",
+      "coordinates": [
+        33.247,
+        130.2984
+      ],
+      "coordinate_source_id": "W167-GSI",
+      "coordinate_locator": "佐賀県佐賀市城内（村中城・佐賀城跡）",
+      "map_anchor_for": "ryuzoji"
+    },
+    {
+      "id": "hasuike",
+      "kind": "castle",
+      "claim_id": "hasuike",
+      "name": "蓮池城",
+      "province": "肥前",
+      "controller_candidate": "ryuzoji",
+      "authority_or_contest": "ryuzoji",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S23"
+      ],
+      "in_world": false,
+      "note": "[蓮池城 (肥前 / castle)] 1558蓮池合戦・龍造寺関連。1560定着度は注記つき。"
+    },
+    {
+      "id": "seifukuji",
+      "kind": "castle",
+      "claim_id": "seifukuji",
+      "name": "勢福寺城",
+      "province": "肥前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S23"
+      ],
+      "in_world": false,
+      "note": "[勢福寺城 (肥前 / castle)] 1558江上武種居城。1559少弐敗北後の状態保留は妥当。"
+    },
+    {
+      "id": "omura",
+      "kind": "locality",
+      "claim_id": "omura",
+      "name": "大村領",
+      "province": "肥前",
+      "controller_candidate": "omura",
+      "authority_or_contest": "omura",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S24",
+        "W167-S25",
+        "W167-GSI"
+      ],
+      "in_world": false,
+      "note": "[大村領 (肥前 / locality)] 大村純忠の領地を確認。",
+      "coordinates": [
+        32.9171,
+        129.9648
+      ],
+      "coordinate_source_id": "W167-GSI",
+      "coordinate_locator": "長崎県大村市三城町（三城城跡付近）",
+      "map_anchor_for": "omura"
+    },
+    {
+      "id": "hinoe",
+      "kind": "castle",
+      "claim_id": "hinoe",
+      "name": "日野江城",
+      "province": "肥前",
+      "controller_candidate": "arima",
+      "authority_or_contest": "arima",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S28"
+      ],
+      "in_world": false,
+      "note": "[日野江城 (肥前 / castle)] 南島原市PDFで肥前有馬氏代々の居城・日野江城跡を確認。"
+    },
+    {
+      "id": "hirado",
+      "kind": "port",
+      "claim_id": "hirado",
+      "name": "平戸",
+      "province": "肥前",
+      "controller_candidate": "matsura",
+      "authority_or_contest": "matsura",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S30",
+        "W167-GSI"
+      ],
+      "in_world": false,
+      "note": "[平戸 (肥前 / port)] 松浦史料博物館で松浦隆信の平戸貿易港（1550初来航）を確認。",
+      "coordinates": [
+        33.3603,
+        129.5576
+      ],
+      "coordinate_source_id": "W167-GSI",
+      "coordinate_locator": "長崎県平戸市岩の上町（平戸拠点付近）",
+      "map_anchor_for": "matsura"
+    },
+    {
+      "id": "yokoseura",
+      "kind": "port",
+      "claim_id": "yokoseura",
+      "name": "横瀬浦",
+      "province": "肥前",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S24",
+        "W167-S30"
+      ],
+      "in_world": false,
+      "note": "[横瀬浦 (肥前 / port)] 横瀬浦。1562開港であり1560-05時点未開港のためcontroller保留は妥当。"
+    },
+    {
+      "id": "higo",
+      "kind": "province",
+      "claim_id": "higo",
+      "name": "肥後",
+      "province": "肥後",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S13",
+        "W167-S31",
+        "W167-S33"
+      ],
+      "in_world": false,
+      "note": "[肥後 (肥後 / province)] 相良・阿蘇・大友守護権等が並存。"
+    },
+    {
+      "id": "hitoyoshi",
+      "kind": "locality",
+      "claim_id": "hitoyoshi",
+      "name": "人吉",
+      "province": "肥後",
+      "controller_candidate": "sagara",
+      "authority_or_contest": "sagara",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S31",
+        "W167-S32",
+        "W167-GSI"
+      ],
+      "in_world": false,
+      "note": "[人吉 (肥後 / locality)] 相良氏本拠・人吉を確認。",
+      "coordinates": [
+        32.2106,
+        130.7636
+      ],
+      "coordinate_source_id": "W167-GSI",
+      "coordinate_locator": "熊本県人吉市麓町（人吉城跡）",
+      "map_anchor_for": "sagara"
+    },
+    {
+      "id": "yatsushiro",
+      "kind": "locality",
+      "claim_id": "yatsushiro",
+      "name": "八代",
+      "province": "肥後",
+      "controller_candidate": "sagara",
+      "authority_or_contest": "sagara",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "W167-S31",
+        "W167-S32"
+      ],
+      "in_world": false,
+      "note": "[八代 (肥後 / locality)] 相良義陽の八代（古麓等）を確認。"
+    },
+    {
+      "id": "aso",
+      "kind": "religious_center",
+      "claim_id": "aso",
+      "name": "阿蘇社・矢部",
+      "province": "肥後",
+      "controller_candidate": "aso",
+      "authority_or_contest": "aso",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S33",
+        "W167-S41"
+      ],
+      "in_world": false,
+      "note": "[阿蘇社・矢部 (肥後 / religious_center)] 阿蘇社・矢部。惟豊死去後の惟将継承時期要確認は妥当。"
+    },
+    {
+      "id": "mifune",
+      "kind": "castle",
+      "claim_id": "mifune",
+      "name": "御船城",
+      "province": "肥後",
+      "controller_candidate": null,
+      "authority_or_contest": null,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S37"
+      ],
+      "in_world": false,
+      "note": "[御船城 (肥後 / castle)] 御船城。甲斐宗運の1560時点居城根拠未確認のためcontroller保留は妥当。"
+    }
+  ],
+  "event_refs": [
+    {
+      "kind": "event_ref",
+      "id": "evt-1561-moji",
+      "claim_id": "W167-E16",
+      "ref_file": "mori.json",
+      "canonical_in": "mori.json",
+      "date_candidate": "1561",
+      "period_band": "pre_1568",
+      "label": "毛利・大友門司方面",
+      "entities": [
+        "mori",
+        "otomo",
+        "moji"
+      ],
+      "verdict": "adopted",
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "W167-S42"
+      ],
+      "canonical_source_ids": [
+        "W165-S13",
+        "W167-S42"
+      ],
+      "in_world": false,
+      "note": "[evt-1561-moji / 1561 毛利・大友門司方面] 北九州市善行寺文書（W-165と共有）で1561門司方面抗争を確認。 正本は data/national/sources/mori.json の evt-1561-moji（W165-S13=viewed、W167-S42=cited_only）。九州側では重複本体を作らず参照として記録（§3.8・#78）。"
+    }
+  ],
+  "unplaced_observations": [
+    {
+      "id": "obs-yoshihisa-birth-month-s02",
+      "target": "shimazu-yoshihisa.birth_month",
+      "checked_on": "2026-12-15",
+      "source_ids": [
+        "W167-S02"
+      ],
+      "note": "2026-12-15 の実装再閲覧で W167-S02（コトバンク収録の日本大百科全書・ブリタニカ国際大百科事典）に『天文2年2月9日生』の記載を確認。ただし最終チェック C1 およびコーディネーター裁定1に従い、world と配置一覧は判定更新まで1533年1月仮置き（18397・month_assumed: true）を維持し、本欄に未配置の観測として残す（§3.5）。"
+    },
+    {
+      "id": "obs-house-mentions-reverification",
+      "target": "lineage.memberships",
+      "checked_on": "2026-12-15",
+      "source_ids": [
+        "W167-S03",
+        "W167-S04",
+        "W167-S06"
+      ],
+      "note": "再閲覧で W167-S03（貴久は伊作島津家嫡子・勝久養子）、W167-S04（忠良は伊作家生）、W167-S06（忠親は北郷家9代・豊州家養子）の記述を確認したが、所属種別を明示した採用系判定が無いため配置一覧・world には加えず未配置観測として残す（§3.5）。"
+    },
+    {
+      "id": "obs-legitimacy-authorities",
+      "target": "authority_not_control",
+      "source_ids": [
+        "W167-S01",
+        "W167-S11",
+        "W167-S18",
+        "W167-S36"
+      ],
+      "items": [
+        {
+          "entity": "otomo",
+          "title": "六国守護",
+          "date": "1559",
+          "source_ids": [
+            "S13"
+          ],
+          "note": "実効支配ではない"
+        },
+        {
+          "entity": "otomo",
+          "title": "九州探題・大内家督",
+          "date": "1559候補",
+          "source_ids": [
+            "S36"
+          ],
+          "note": "本文未確認のため保留"
+        },
+        {
+          "entity": "shimazu",
+          "title": "薩隅日守護",
+          "source_ids": [
+            "S01",
+            "S03"
+          ],
+          "note": "領域と分離"
+        },
+        {
+          "entity": "munakata-ujisada",
+          "title": "宗像大宮司",
+          "source_ids": [
+            "S18"
+          ],
+          "note": "神職・所領・家中の階層分離"
+        },
+        {
+          "entity": "aso",
+          "title": "阿蘇大宮司",
+          "source_ids": [
+            "S33",
+            "S41"
+          ],
+          "note": "惟豊没後、補任未照合"
+        }
+      ],
+      "note": "大友の六国守護・島津の守護職・宗像の大宮司は権威の記録として台帳に置き、地域支配には変換しない（§3.2・W167-S04）。"
+    },
+    {
+      "id": "obs-religious-context",
+      "target": "religious_context",
+      "source_ids": [
+        "W167-S11",
+        "W167-S25",
+        "W167-S30"
+      ],
+      "items": [
+        {
+          "actor": "shimazu-takahisa",
+          "context": "1549ザビエル会見、受洗確認なし",
+          "source_ids": [
+            "S03"
+          ]
+        },
+        {
+          "actor": "otomo-yoshishige",
+          "context": "1551布教許可、1560受洗前",
+          "source_ids": [
+            "S11",
+            "S12"
+          ]
+        },
+        {
+          "actor": "omura-sumitada",
+          "context": "1563受洗。1560の布教保護・港提供は未確定",
+          "source_ids": [
+            "S24",
+            "S25"
+          ]
+        },
+        {
+          "actor": "matsura-takanobu",
+          "context": "1550来航、1555書簡。受洗とは区別",
+          "source_ids": [
+            "S30"
+          ]
+        }
+      ],
+      "note": "1560年5月時点の宣教・貿易文脈（大村純忠1563受洗・大友義鎮1578受洗は初期化しない）。"
+    }
+  ]
+}

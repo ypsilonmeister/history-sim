@@ -86,6 +86,8 @@ TANBA_PROVINCE = {
 }
 SHIKOKU_AREA = {"土佐": "土佐", "伊予": "伊予", "瀬戸内": "伊予", "阿波": "阿波", "讃岐": "讃岐", "域外接続": "淡路"}
 SHIKOKU_PROVINCE_POINTS = {"tosa": "土佐", "iyo": "伊予", "awa": "阿波", "sanuki": "讃岐"}
+# ID 衝突の改名（Issue #78・#93）: 入力の下書きは変えず、出力時の地点 ID だけを改名する
+PLACE_RENAMES = {("kyushu", "funai"): "funai-bungo"}
 
 
 def province_of(batch, pid, item):
@@ -135,14 +137,17 @@ def build():
         for pid, item in geo.items():
             v = ver[pid]
             prov, is_boundary = province_of(batch, pid, item)
+            out_pid = PLACE_RENAMES.get((batch, pid), pid)
             rec = {
-                "id": pid, "name": item["name"], "province": prov, "kind": item.get("kind"),
+                "id": out_pid, "name": item["name"], "province": prov, "kind": item.get("kind"),
                 "candidates": {k: item[k] for k in ("controller_candidate", "claimant_candidates", "effective_controller",
                                                     "claimed_by", "local_control_candidate", "controller", "authority_or_contest")
                                if k in item},
                 "verdict": v["verdict"], "evidence_type": v.get("evidence_type"), "confidence": v.get("confidence"),
                 "note": v.get("note") or item.get("note"),
             }
+            if out_pid != pid:
+                rec["former_id"] = pid
             if is_boundary:
                 rec["province"] = item["province"]
                 rec["placed_in"] = None
