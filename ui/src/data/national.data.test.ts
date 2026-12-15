@@ -765,6 +765,11 @@ describe('丹波・播磨・備前の統合（Issue #89、V1・V2・V4）', () =
     // S10 は viewed かつ official_secondary
     expect(srcById['W164-S10']).toMatchObject({ access: 'viewed', evidence_type: 'official_secondary' });
 
+    // 注記が別の出典に書き込まれていないこと
+    expect(srcById['W164-S01'].note).toContain('朱印状の原文全照合は未実施');
+    expect(srcById['W174-NIIMI'].note).toContain('浦上政宗の項目');
+    expect(srcById['W174-NIIMI'].note).not.toContain('未確認');
+
     // records / castles / observations の全件で出典解決・種別整合・注記・確度を検査
     for (const e of allEntries) {
       for (const sid of e.source_ids) expect(srcById[sid], `${e.id}->${sid}`).toBeDefined();
