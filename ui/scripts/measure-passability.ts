@@ -6,12 +6,24 @@
  *   node scripts/run-ts.mjs scripts/measure-passability.ts --golden-parity [--base <rev>]
  */
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { createServer } from 'vite';
 import { digest, GROUPS } from '../src/engine/golden/producers.ts';
+import {
+  IncidentConfig, IncidentEngine, monthIndex, validateInvariants,
+  type ConfigValues, type Incident, type RouteGrade, type State,
+} from '../src/engine/incident/index.ts';
+import { invasionHistory } from '../src/engine/integration/invasions.ts';
+import { runWithNaming } from '../src/engine/integration/runner.ts';
+import { assignTargets, parseTraceTargets } from '../src/engine/integration/trace.ts';
+import { buildRegistry, mergePatternData } from '../src/engine/naming/index.ts';
+import { STUB_REGIONS } from '../src/data/stubs127.fixture.ts';
+import { compareRuns } from './compare-stubs127.ts';
+import { buildFixture } from './build-hojo-fixture.ts';
 
 const UI_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = resolve(UI_ROOT, '..');
@@ -472,6 +484,479 @@ function runGoldenParity(baseRev: string): void {
   if (!result.ok) process.exitCode = 1;
 }
 
+// ---------------------------------------------------------------- M1–M6 計測
+
+const SETTSU_LOCAL = 'settsu_akutagawa';
+const TAKEDA_WEST_SOUTH = ['mikawa', 'owari', 'mino', 'suruga'];
+const ACCEPTED_END = monthIndex(1562, 12);
+const FULL_END = monthIndex(1567, 12);
+const FINAL_END = monthIndex(1573, 12);
+const STUB_SET = new Set(STUB_REGIONS);
+
+/** 除外中の4辺（摂津の2辺を除く）を世界へ復帰し、sources/terrain.json の passage 格を補う。 */
+export function buildRestored4World(world: State): { world: State; restoredEdges: { edge: string; route: RouteGrade | 'unknown' }[] } {
+  const s = structuredClone(world);
+  const excluded = JSON.parse(readFileSync(resolve(REPO_ROOT, 'scripts/stubs/excluded_edges.json'), 'utf-8')) as { a: string; b: string }[];
+  const terrain = JSON.parse(readFileSync(resolve(REPO_ROOT, 'data/national/sources/terrain.json'), 'utf-8')) as { records: any[] };
+  const passageByEdge = new Map<string, RouteGrade>();
+  for (const rec of terrain.records) {
+    if (rec.kind === 'passage') passageByEdge.set(rec.id, rec.value);
+  }
+  const restoredEdges: { edge: string; route: RouteGrade | 'unknown' }[] = [];
+  for (const { a, b } of excluded) {
+    if (a === SETTSU_LOCAL || b === SETTSU_LOCAL) continue;
+    const edgeId = [a, b].sort().join('~');
+    const grade = passageByEdge.get(edgeId) ?? null;
+    for (const [x, y] of [[a, b], [b, a]]) {
+      if (!s.regions[x].neighbors.includes(y)) s.regions[x].neighbors.push(y);
+      if (grade !== null) {
+        s.regions[x].crossings ??= {};
+        const cur = s.regions[x].crossings![y];
+        const obs = typeof cur === 'object' && cur !== null ? cur.obstacle : (cur ?? 'none');
+        s.regions[x].crossings![y] = { obstacle: obs, route: grade };
+      }
+    }
+    restoredEdges.push({ edge: edgeId, route: grade ?? 'unknown' });
+  }
+  validateInvariants(s);
+  return { world: s, restoredEdges };
+}
+
+interface MeasureRunMetrics {
+  seed: number;
+  amplitude: number;
+  aborted: boolean;
+  firstStubMonth: number | null;
+  invadedStubs: string[];
+  stubControllers1567: Record<string, string | null>;
+  stubControllers1573: Record<string, string | null>;
+  keyControllers1567: Record<string, string | null>;
+  takedaWestSouth: boolean;
+  launches: number;
+  repeats: number;
+  battles: number;
+  headDeaths: number;
+  routeUnknownLaunches: number;
+  resourceUnknownLaunches: number;
+  etsuzanLaunched: boolean;
+  kawanakajimaLaunched: boolean;
+}
+
+function runMeasured(world: State, amplitude: number, seed: number, config: IncidentConfig): MeasureRunMetrics {
+  const engine = new IncidentEngine(structuredClone(world), { worldSeed: seed, amplitude, config });
+  let headDeaths = 0;
+  engine.ctx.invasionProbe = (ev, st) => {
+    if (ev.kind === 'death') {
+      const fid = ev.record.roles.faction as string | null;
+      const head = fid ? st.factions[fid]?.head : null;
+      if (head && ev.record.roles.person === head) headDeaths += 1;
+    }
+  };
+  let stubControllers1567: Record<string, string | null> = {};
+  let keyControllers1567: Record<string, string | null> = {};
+  let aborted = false;
+  const start = monthIndex(1560, 5);
+  for (let m = start; m <= FINAL_END; m++) {
+    try {
+      engine.stepMonth(m);
+    } catch {
+      aborted = true;
+      break;
+    }
+    if (m === FULL_END) {
+      stubControllers1567 = Object.fromEntries(STUB_REGIONS.map((id) => [id, engine.state.regions[id].controller]));
+      keyControllers1567 = Object.fromEntries(
+        ['suruga', 'mikawa', 'owari', 'mino', 'shinano_north', 'shinano_south', 'kai'].map((id) => [id, engine.state.regions[id].controller]),
+      );
+    }
+  }
+  const stubControllers1573 = Object.fromEntries(STUB_REGIONS.map((id) => [id, engine.state.regions[id].controller]));
+  const invadedStubsSet = new Set<string>();
+  let firstStubMonth: number | null = null;
+  let takedaWestSouth = false;
+  let etsuzanLaunched = false;
+  let kawanakajimaLaunched = false;
+  for (const inc of engine.chronicle) {
+    if (inc.kind === 'invasion_launched') {
+      if (inc.region_id && STUB_SET.has(inc.region_id)) {
+        invadedStubsSet.add(inc.region_id);
+        if (firstStubMonth === null) firstStubMonth = inc.month_index;
+      }
+      if (inc.month_index <= ACCEPTED_END && inc.roles.attacker === 'takeda' && inc.region_id && TAKEDA_WEST_SOUTH.includes(inc.region_id)) {
+        takedaWestSouth = true;
+      }
+      if (inc.outcome.scheduled === 'uesugi-1560-etsuzan') etsuzanLaunched = true;
+      if (inc.outcome.scheduled === 'uesugi-1561-kawanakajima') kawanakajimaLaunched = true;
+    } else if (inc.kind === 'infiltration_started' && inc.month_index <= ACCEPTED_END
+      && inc.roles.actor === 'takeda' && inc.region_id && TAKEDA_WEST_SOUTH.includes(inc.region_id)) {
+      takedaWestSouth = true;
+    }
+  }
+  const hist = invasionHistory(engine.chronicle, 24);
+  const battles = engine.chronicle.filter((i) => i.kind === 'battle').length;
+  let routeUnknownLaunches = 0;
+  let resourceUnknownLaunches = 0;
+  for (const dl of engine.decisionLog) {
+    for (const f of dl.factions) {
+      if (f.reason === 'invade') {
+        if (f.route_unknown) routeUnknownLaunches += 1;
+        if (f.resource_unknown) resourceUnknownLaunches += 1;
+      }
+    }
+  }
+  return {
+    seed, amplitude, aborted, firstStubMonth,
+    invadedStubs: [...invadedStubsSet].sort(),
+    stubControllers1567, stubControllers1573, keyControllers1567,
+    takedaWestSouth,
+    launches: hist.launches.length,
+    repeats: hist.repeats.length,
+    battles, headDeaths, routeUnknownLaunches, resourceUnknownLaunches,
+    etsuzanLaunched, kawanakajimaLaunched,
+  };
+}
+
+function summarizeRuns(runs: MeasureRunMetrics[]) {
+  const n = runs.length;
+  const stubInvRuns: Record<string, number> = {};
+  const stubHolder1567: Record<string, Record<string, number>> = {};
+  const stubHolder1573: Record<string, Record<string, number>> = {};
+  const keyHolder1567: Record<string, Record<string, number>> = {};
+  const initialControllers: Record<string, string | null> = { aki: 'mori', suo: 'mori', nagato: 'mori', izumo: 'amago' };
+  for (const r of runs) {
+    for (const s of r.invadedStubs) stubInvRuns[s] = (stubInvRuns[s] ?? 0) + 1;
+    for (const [rid, ctrl] of Object.entries(r.stubControllers1567)) {
+      const init = initialControllers[rid] ?? null;
+      if (ctrl !== init) {
+        stubHolder1567[rid] ??= {};
+        const key = ctrl ?? 'null';
+        stubHolder1567[rid][key] = (stubHolder1567[rid][key] ?? 0) + 1;
+      }
+    }
+    for (const [rid, ctrl] of Object.entries(r.stubControllers1573)) {
+      const init = initialControllers[rid] ?? null;
+      if (ctrl !== init) {
+        stubHolder1573[rid] ??= {};
+        const key = ctrl ?? 'null';
+        stubHolder1573[rid][key] = (stubHolder1573[rid][key] ?? 0) + 1;
+      }
+    }
+    for (const [rid, ctrl] of Object.entries(r.keyControllers1567)) {
+      keyHolder1567[rid] ??= {};
+      const key = ctrl ?? 'null';
+      keyHolder1567[rid][key] = (keyHolder1567[rid][key] ?? 0) + 1;
+    }
+  }
+  return {
+    runs: n,
+    aborted: runs.filter((r) => r.aborted).length,
+    anyStubInvadedRuns: runs.filter((r) => r.invadedStubs.length > 0).length,
+    firstStubMonthMin: runs.map((r) => r.firstStubMonth).filter((m): m is number => m !== null).sort((a, b) => a - b)[0] ?? null,
+    stubInvRuns,
+    stubHolder1567,
+    stubHolder1573,
+    keyHolder1567,
+    takedaWestSouthRuns: runs.filter((r) => r.takedaWestSouth).length,
+    launchesTotal: runs.reduce((a, r) => a + r.launches, 0),
+    repeatsTotal: runs.reduce((a, r) => a + r.repeats, 0),
+    battlesTotal: runs.reduce((a, r) => a + r.battles, 0),
+    headDeathsTotal: runs.reduce((a, r) => a + r.headDeaths, 0),
+    headDeathRuns: runs.filter((r) => r.headDeaths > 0).length,
+    routeUnknownLaunches: runs.reduce((a, r) => a + r.routeUnknownLaunches, 0),
+    resourceUnknownLaunches: runs.reduce((a, r) => a + r.resourceUnknownLaunches, 0),
+    etsuzanRuns: runs.filter((r) => r.etsuzanLaunched).length,
+    kawanakajimaRuns: runs.filter((r) => r.kawanakajimaLaunched).length,
+  };
+}
+
+interface ExperimentSpec {
+  id: string;
+  edges: 'current' | 'restored4';
+  overrides: Partial<ConfigValues>;
+}
+
+function m1Specs(): ExperimentSpec[] {
+  const specs: ExperimentSpec[] = [];
+  for (const edges of ['current', 'restored4'] as const) {
+    for (const c of [0, 1]) {
+      for (const a of [0, 1]) {
+        for (const b of [0, 1]) {
+          const overrides: Partial<ConfigValues> = {};
+          if (c) overrides.PROVISIONAL_VACANCY_CLOSED = 1;
+          if (a) overrides.ROUTE_PASSAGE_ENABLED = 1;
+          if (b) {
+            overrides.TARGET_RESOURCE_WEIGHT = 25;
+            overrides.TARGET_COST_WEIGHT = 25;
+          }
+          specs.push({ id: `${edges}_C${c}_A${a}_B${b}`, edges, overrides });
+        }
+      }
+    }
+  }
+  return specs;
+}
+
+function m6Specs(): ExperimentSpec[] {
+  const baseCap = { highway: null, mountain_road: 600, trail: 250, no_route: 0, unknown: null };
+  const baseSup = { highway: 100, mountain_road: 140, trail: 200, unknown: 115 };
+  const baseHold = { highway: 100, mountain_road: 100, trail: 100, unknown: 100 };
+  return [
+    { id: 'base_restored4', edges: 'restored4', overrides: {} },
+    // 峠道の上限: null / 600 / 300
+    { id: 'A_mtn_cap_null', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, ROUTE_TROOP_CAP: { ...baseCap, mountain_road: null } } },
+    { id: 'A_mtn_cap_600', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, ROUTE_TROOP_CAP: { ...baseCap, mountain_road: 600 } } },
+    { id: 'A_mtn_cap_300', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, ROUTE_TROOP_CAP: { ...baseCap, mountain_road: 300 } } },
+    // 難路の上限: 250 / 0（閉鎖）
+    { id: 'A_trail_cap_250', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, ROUTE_TROOP_CAP: { ...baseCap, trail: 250 } } },
+    { id: 'A_trail_cap_0', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, ROUTE_TROOP_CAP: { ...baseCap, trail: 0 } } },
+    // 欠測の兵糧: 100 / 115 / 140
+    { id: 'A_unk_sup_100', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, ROUTE_SUPPLY_PERCENT: { ...baseSup, unknown: 100 } } },
+    { id: 'A_unk_sup_115', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, ROUTE_SUPPLY_PERCENT: { ...baseSup, unknown: 115 } } },
+    { id: 'A_unk_sup_140', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, ROUTE_SUPPLY_PERCENT: { ...baseSup, unknown: 140 } } },
+    // 占領の維持: 100 / 150（峠道・難路）
+    { id: 'A_hold_100', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, ROUTE_HOLD_PERCENT: { ...baseHold } } },
+    { id: 'A_hold_150', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, ROUTE_HOLD_PERCENT: { ...baseHold, mountain_road: 150, trail: 150 } } },
+    // 資源・位置・費用の重み: 10 / 25 / 50
+    { id: 'B_res_10', edges: 'restored4', overrides: { TARGET_RESOURCE_WEIGHT: 10 } },
+    { id: 'B_res_25', edges: 'restored4', overrides: { TARGET_RESOURCE_WEIGHT: 25 } },
+    { id: 'B_res_50', edges: 'restored4', overrides: { TARGET_RESOURCE_WEIGHT: 50 } },
+    { id: 'B_pos_10', edges: 'restored4', overrides: { TARGET_POSITION_WEIGHT: 10 } },
+    { id: 'B_pos_25', edges: 'restored4', overrides: { TARGET_POSITION_WEIGHT: 25 } },
+    { id: 'B_pos_50', edges: 'restored4', overrides: { TARGET_POSITION_WEIGHT: 50 } },
+    { id: 'B_cost_10', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, TARGET_COST_WEIGHT: 10 } },
+    { id: 'B_cost_25', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, TARGET_COST_WEIGHT: 25 } },
+    { id: 'B_cost_50', edges: 'restored4', overrides: { ROUTE_PASSAGE_ENABLED: 1, TARGET_COST_WEIGHT: 50 } },
+    // 閾値に効かせる / 効かせない
+    { id: 'B_thresh_1', edges: 'restored4', overrides: { TARGET_RESOURCE_WEIGHT: 25, TARGET_COST_WEIGHT: 25, TARGET_VALUE_IN_THRESHOLD: 1 } },
+    { id: 'B_thresh_0', edges: 'restored4', overrides: { TARGET_RESOURCE_WEIGHT: 25, TARGET_COST_WEIGHT: 25, TARGET_VALUE_IN_THRESHOLD: 0 } },
+  ];
+}
+
+async function runBatchExperiments(
+  mode: 'm1' | 'm6',
+  jobs: number,
+  outPath: string | undefined,
+  shardArg: string | undefined,
+): Promise<void> {
+  const specs = mode === 'm1' ? m1Specs() : m6Specs();
+  const amplitudes = mode === 'm1' ? [0, 10, 20, 40] : [0, 20];
+  const world = JSON.parse(readFileSync(resolve(REPO_ROOT, 'data/national/world_1560.json'), 'utf-8')) as State;
+  const { world: restoredWorld, restoredEdges } = buildRestored4World(world);
+
+  // タスク一覧: amp=0 は決定的なので seed=0 のみ1回走り集計時に20件分として扱い、amp>0 は seed 0..19
+  type Task = { specId: string; edges: 'current' | 'restored4'; overrides: Partial<ConfigValues>; amplitude: number; seed: number };
+  const tasks: Task[] = [];
+  for (const sp of specs) {
+    for (const amplitude of amplitudes) {
+      const seeds = amplitude === 0 ? [0] : Array.from({ length: 20 }, (_, i) => i);
+      for (const seed of seeds) tasks.push({ specId: sp.id, edges: sp.edges, overrides: sp.overrides, amplitude, seed });
+    }
+  }
+
+  if (shardArg) {
+    const [idx, total] = shardArg.split('/').map(Number);
+    const rows: { specId: string; metrics: MeasureRunMetrics }[] = [];
+    for (let i = idx; i < tasks.length; i += total) {
+      const t = tasks[i];
+      const w = t.edges === 'restored4' ? restoredWorld : world;
+      const cfg = new IncidentConfig(t.overrides);
+      rows.push({ specId: t.specId, metrics: runMeasured(w, t.amplitude, t.seed, cfg) });
+    }
+    console.log(JSON.stringify(rows));
+    return;
+  }
+
+  let allRows: { specId: string; metrics: MeasureRunMetrics }[] = [];
+  if (jobs <= 1) {
+    for (const t of tasks) {
+      const w = t.edges === 'restored4' ? restoredWorld : world;
+      allRows.push({ specId: t.specId, metrics: runMeasured(w, t.amplitude, t.seed, new IncidentConfig(t.overrides)) });
+    }
+  } else {
+    const shards = await Promise.all(Array.from({ length: jobs }, (_, idx) => new Promise<{ specId: string; metrics: MeasureRunMetrics }[]>((res, rej) => {
+      const child = spawn(
+        process.execPath,
+        [resolve(UI_ROOT, 'scripts/run-ts.mjs'), resolve(UI_ROOT, 'scripts/measure-passability.ts'),
+          `--${mode}`, '--shard', `${idx}/${jobs}`],
+        { cwd: UI_ROOT, stdio: ['ignore', 'pipe', 'pipe'] },
+      );
+      let out = '';
+      let err = '';
+      child.stdout.on('data', (d) => { out += d; });
+      child.stderr.on('data', (d) => { err += d; });
+      child.on('close', (code) => {
+        if (code !== 0) return rej(new Error(`${mode} shard ${idx}/${jobs} failed (${code}): ${err}`));
+        const lines = out.trim().split('\n');
+        res(JSON.parse(lines[lines.length - 1]));
+      });
+    })));
+    allRows = shards.flat();
+  }
+
+  const bySpec: Record<string, Record<string, any>> = {};
+  for (const sp of specs) {
+    bySpec[sp.id] = { edges: sp.edges, overrides: sp.overrides, amplitudes: {} };
+    for (const amp of amplitudes) {
+      const subset = allRows.filter((r) => r.specId === sp.id && r.metrics.amplitude === amp).map((r) => r.metrics);
+      if (amp === 0) {
+        bySpec[sp.id].amplitudes['0'] = { deterministicSeed0: summarizeRuns(subset), seed0Raw: subset[0] };
+      } else {
+        bySpec[sp.id].amplitudes[String(amp)] = {
+          tuning_0_9: summarizeRuns(subset.filter((r) => r.seed < 10)),
+          eval_10_19: summarizeRuns(subset.filter((r) => r.seed >= 10)),
+          all_0_19: summarizeRuns(subset),
+        };
+      }
+    }
+  }
+  const output = { mode, restoredEdges, totalExecutedRuns: allRows.length, results: bySpec };
+  const json = JSON.stringify(output, null, 2) + '\n';
+  if (outPath) {
+    mkdirSync(resolve(outPath, '..'), { recursive: true });
+    writeFileSync(outPath, json);
+  }
+  console.log(JSON.stringify({ mode, totalExecutedRuns: allRows.length, outPath: outPath ?? null, specCount: specs.length }));
+}
+
+function runM2(baseRoot: string, outPath?: string): void {
+  const baseWorld = JSON.parse(readFileSync(resolve(baseRoot, 'data/national/world_1560.json'), 'utf-8')) as State;
+  const candWorld = JSON.parse(readFileSync(resolve(REPO_ROOT, 'data/national/world_1560.json'), 'utf-8')) as State;
+  const { world: restoredWorld, restoredEdges } = buildRestored4World(candWorld);
+  const patternsBase = JSON.parse(readFileSync(resolve(REPO_ROOT, 'data/patterns/s0_patterns.json'), 'utf-8'));
+  const patternsNat = JSON.parse(readFileSync(resolve(REPO_ROOT, 'data/national/patterns.json'), 'utf-8'));
+  const registry = buildRegistry(mergePatternData(patternsBase, patternsNat));
+  const existing18 = Object.keys(baseWorld.regions).filter((id) => !STUB_SET.has(id) && baseWorld.regions[id].kokudaka >= 0);
+  const allBaseRegions = Object.keys(baseWorld.regions);
+  const allBaseFactions = Object.keys(baseWorld.factions);
+  const cfgC = new IncidentConfig({ PROVISIONAL_VACANCY_CLOSED: 1 });
+
+  const results: any[] = [];
+  for (let seed = 0; seed < 20; seed++) {
+    const baseRun = runWithNaming(structuredClone(baseWorld), {
+      worldSeed: seed, amplitude: 0, registry, captureEveryMonth: true, catchInvariantErrors: true,
+    });
+    const candRun = runWithNaming(structuredClone(restoredWorld), {
+      worldSeed: seed, amplitude: 0, registry, config: cfgC, captureEveryMonth: true, catchInvariantErrors: true,
+    });
+    const cmp18 = compareRuns(baseRun, candRun, existing18, allBaseFactions);
+    const cmpAll = compareRuns(baseRun, candRun, allBaseRegions, allBaseFactions);
+    results.push({
+      seed,
+      existingRegionsCount: existing18.length,
+      existingProjectionSame: cmp18.projectionSame,
+      allRegionsProjectionSame: cmpAll.projectionSame,
+      chronicleSame: cmp18.chronicleSame,
+      namingSame: cmp18.namingSame,
+      aborted: cmp18.aborted,
+      ok: cmp18.ok,
+      firstDiffMonth: cmp18.first_diff_month,
+    });
+  }
+  const summary = {
+    mode: 'm2',
+    baseRoot: resolve(baseRoot),
+    restoredEdges,
+    seeds: 20,
+    allOk: results.every((r) => r.ok),
+    allRegionsOk: results.every((r) => r.allRegionsProjectionSame),
+    chronicleAllSame: results.every((r) => r.chronicleSame),
+    namingAllSame: results.every((r) => r.namingSame),
+    mismatches: results.filter((r) => !r.ok),
+  };
+  const json = JSON.stringify(summary, null, 2) + '\n';
+  if (outPath) {
+    mkdirSync(resolve(outPath, '..'), { recursive: true });
+    writeFileSync(outPath, json);
+  }
+  console.log(json);
+}
+
+function runM5(outPath?: string): void {
+  const natWorld = JSON.parse(readFileSync(resolve(REPO_ROOT, 'data/national/world_1560.json'), 'utf-8')) as State;
+  const { world: restoredWorld } = buildRestored4World(natWorld);
+  const controlWorld = structuredClone(natWorld);
+  controlWorld.factions.uesugi.stub!.schedule = [];
+  const hojoBuilt = buildFixture('HEAD');
+  const hojoWorld = JSON.parse(hojoBuilt.text) as State;
+  const patternsBase = JSON.parse(readFileSync(resolve(REPO_ROOT, 'data/patterns/s0_patterns.json'), 'utf-8'));
+  const patternsNat = JSON.parse(readFileSync(resolve(REPO_ROOT, 'data/national/patterns.json'), 'utf-8'));
+  const registry = buildRegistry(mergePatternData(patternsBase, patternsNat));
+  const traceTargets = parseTraceTargets(JSON.parse(readFileSync(resolve(REPO_ROOT, 'data/national/trace_targets.json'), 'utf-8')));
+
+  const configs: { id: string; overrides: Partial<ConfigValues> }[] = [
+    { id: 'base', overrides: {} },
+    { id: 'C', overrides: { PROVISIONAL_VACANCY_CLOSED: 1 } },
+    { id: 'A', overrides: { ROUTE_PASSAGE_ENABLED: 1 } },
+    { id: 'B', overrides: { TARGET_RESOURCE_WEIGHT: 25, TARGET_COST_WEIGHT: 25 } },
+    { id: 'C_A', overrides: { PROVISIONAL_VACANCY_CLOSED: 1, ROUTE_PASSAGE_ENABLED: 1 } },
+    { id: 'C_A_B', overrides: { PROVISIONAL_VACANCY_CLOSED: 1, ROUTE_PASSAGE_ENABLED: 1, TARGET_RESOURCE_WEIGHT: 25, TARGET_COST_WEIGHT: 25 } },
+  ];
+
+  const evalWorld = (world: State, label: string, cfgId: string, overrides: Partial<ConfigValues>, amp: number, seeds: number[]) => {
+    const cfg = new IncidentConfig(overrides);
+    let okehazamaExact = 0;
+    let etsuzanLaunched = 0;
+    let etsuzanBattle = 0;
+    let kawanakajimaLaunched = 0;
+    let kawanakajimaBattle = 0;
+    let kenshinAliveAtKawanakajima = 0;
+    let aborted = 0;
+    for (const seed of seeds) {
+      const res = runWithNaming(structuredClone(world), {
+        worldSeed: seed, amplitude: amp, registry, config: cfg, captureEveryMonth: false, catchInvariantErrors: true,
+      });
+      if (res.abortedOnInvariantViolation) aborted += 1;
+      const assigned = assignTargets(res, traceTargets);
+      if (assigned['evt-1560-okehazama']?.exact) okehazamaExact += 1;
+      const launchOf = (id: string) => res.chronicle.find((i: Incident) => i.kind === 'invasion_launched' && i.outcome.scheduled === id);
+      const battleOf = (launch: Incident | undefined) =>
+        launch ? res.chronicle.some((i: Incident) => i.kind === 'battle' && i.campaign_id === launch.campaign_id) : false;
+      const eLaunch = launchOf('uesugi-1560-etsuzan');
+      const kLaunch = launchOf('uesugi-1561-kawanakajima');
+      if (eLaunch) etsuzanLaunched += 1;
+      if (battleOf(eLaunch)) etsuzanBattle += 1;
+      if (kLaunch) kawanakajimaLaunched += 1;
+      if (battleOf(kLaunch)) kawanakajimaBattle += 1;
+      const kDied = res.chronicle.find((i: Incident) => i.kind === 'person_died' && i.roles.person === 'uesugi-kenshin');
+      if (!kDied || kDied.month_index > monthIndex(1561, 9)) kenshinAliveAtKawanakajima += 1;
+    }
+    return {
+      world: label, config: cfgId, amplitude: amp, runs: seeds.length,
+      okehazamaExact, etsuzanLaunched, etsuzanBattle, kawanakajimaLaunched, kawanakajimaBattle,
+      kenshinAliveAtKawanakajima, aborted,
+    };
+  };
+
+  const rows: any[] = [];
+  const worldsList: [string, State][] = [
+    ['national_current', natWorld],
+    ['national_restored4', restoredWorld],
+    ['national_control', controlWorld],
+    ['hojo_fixture', hojoWorld],
+  ];
+  for (const [label, w] of worldsList) {
+    for (const { id, overrides } of configs) {
+      rows.push(evalWorld(w, label, id, overrides, 0, [0]));
+      if (label === 'national_current' || label === 'hojo_fixture') {
+        rows.push(evalWorld(w, `${label}_amp20_tuning`, id, overrides, 20, Array.from({ length: 10 }, (_, i) => i)));
+        rows.push(evalWorld(w, `${label}_amp20_eval`, id, overrides, 20, Array.from({ length: 10 }, (_, i) => i + 10)));
+      }
+    }
+  }
+  const summary = {
+    mode: 'm5',
+    hojoFixtureSha256: hojoBuilt.sha256,
+    nationalSha256: createHash('sha256').update(readFileSync(resolve(REPO_ROOT, 'data/national/world_1560.json'))).digest('hex'),
+    rows,
+  };
+  const json = JSON.stringify(summary, null, 2) + '\n';
+  if (outPath) {
+    mkdirSync(resolve(outPath, '..'), { recursive: true });
+    writeFileSync(outPath, json);
+  }
+  console.log(json);
+}
+
 export async function main(argv: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
     args: argv,
@@ -479,10 +964,15 @@ export async function main(argv: string[]): Promise<void> {
     options: {
       parity: { type: 'boolean', default: false },
       'golden-parity': { type: 'boolean', default: false },
+      m1: { type: 'boolean', default: false },
+      m2: { type: 'boolean', default: false },
+      m5: { type: 'boolean', default: false },
+      m6: { type: 'boolean', default: false },
       base: { type: 'string', default: BASE_REV_DEFAULT },
       jobs: { type: 'string', default: '4' },
       shard: { type: 'string' },
       'base-cache': { type: 'string' },
+      out: { type: 'string' },
     },
   });
   if (values.parity) {
@@ -491,7 +981,17 @@ export async function main(argv: string[]): Promise<void> {
     await runParity(baseRoot, candRoot, Number(values.jobs), values.shard, values['base-cache']);
   } else if (values['golden-parity']) {
     runGoldenParity(values.base);
+  } else if (values.m1) {
+    await runBatchExperiments('m1', Number(values.jobs), values.out, values.shard);
+  } else if (values.m2) {
+    const [baseRoot] = positionals;
+    if (!baseRoot) throw new Error('usage: --m2 <base_root> [--out <file>]');
+    runM2(baseRoot, values.out);
+  } else if (values.m5) {
+    runM5(values.out);
+  } else if (values.m6) {
+    await runBatchExperiments('m6', Number(values.jobs), values.out, values.shard);
   } else {
-    throw new Error('specify --parity or --golden-parity');
+    throw new Error('specify --parity, --golden-parity, --m1, --m2, --m5, or --m6');
   }
 }
