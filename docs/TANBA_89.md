@@ -42,7 +42,7 @@
 | `funai`（丹波・船井郡） | `funai-tamba` | 豊後の府内は九州統合（#152）が `funai-bungo` へ改名済み。丹波側も Issue #89 の指定どおり改名する |
 | `toishi`（備前・砥石城） | `toishi-bizen` | `takeda.json` の `toishi`（信濃・戸石城） |
 
-- `scripts/stubs/build_stubs.py` に `TANBA_ID_RENAMES` を置き、下書きと検証の結合後に改名し、`draft_id` のみに旧 ID を残して `data/national/sources/stubs_tanba.json` を再生成した。`build_stubs.py` の改名表は九州側と1つの `PLACE_RENAMES` にまとめた（丹波は `draft_id`、九州は `former_id` を残す）。
+- `scripts/stubs/build_stubs.py` の改名表 `PLACE_RENAMES`（九州側と共通）に丹波の2件を置き、下書きと検証の結合後に改名する。丹波は `draft_id`、九州は `former_id` のみに旧 ID を残す。`data/national/sources/stubs_tanba.json` は再生成した。
 - `kozuki`（播磨・上月城）は `stubs_chugoku.json` 側の「W-164既存ID再利用」と同地点であり、改名せず `ui/src/data/stubs127.data.test.ts` の理由つき許可表で管理する。
 - `tanba.json` を地点判定の正本とし、`stubs_tanba.json`（W-174 原値）との種別差2件（`toishi-bizen`: `compiled` → `unverified`、`takayama-settsu`: `official_secondary` → `compiled`）を閲覧済み出典規則に基づき明示した。
 
@@ -53,7 +53,7 @@
 | V0 | `final-checks/tanba.md` の機械読取 | 139件（採用55／注記つき採用51／格下げ1／保留32）、重複0件 |
 | V1 | 判定遵守と2分岐（`national.data.test.ts`） | 139件全登録、荒木2分岐・浦上2分岐を固定データで検査、実配置は `naito-sokatsu` 1名のみ、保留・格下げ・裁定対象は world に0件 |
 | V2 | 出典・種別・注記（`national.data.test.ts`） | 追加出典4件と S10・S18 を本文確認（`viewed`・`official_secondary`）、全 `official_secondary`/`compiled` が同種の閲覧済み出典を保持、注記・解決・`observations` 24件すべて合格 |
-| V3 | 改名と参照先（`build_stubs.py --check`・`stubs127.data.test.ts`） | `build_stubs.py --check` 一致（終了0）。world・地図・辞書・目標・世界線レコードに旧 ID 参照0件。圏間重複は、仮置きと同一バッチの正本台帳の組を除き、理由つき許可表のみ（北陸の `hokuriku.json` と `stubs_hokuriku.json` も同一バッチの組） |
+| V3 | 改名と参照先（`build_stubs.py --check`・`stubs127.data.test.ts`） | `stubs_*.json`（`stubs_tanba.json` を含む）は再生成で差分なし。`build_stubs.py --check` 自体は終了1で、不一致は `world_1560.json` と `map_sites.json` の2件。`origin/main`（`d4cb1f3`）単体でも同じ2件で終了1になる既存事象（本PR以前から）。world・地図・辞書・目標・世界線レコードに旧 ID 参照0件。圏間重複は、仮置きと同一バッチの正本台帳の組を除き、理由つき許可表のみ（北陸の `hokuriku.json` と `stubs_hokuriku.json` も同一バッチの組） |
 | V4 | 時代の逆流（`national.data.test.ts`） | 没年・1565以降の結果・直家独立・荒木離反・受洗のいずれも world に0件 |
 | V5・V6 | `compare-worlds.ts --stubs127`（振幅0/10/20/40 × seed 0..19） | 基準（143名、SHA-256 `ffce0ce155ca`）と候補（144名、SHA-256 `b7d0cabb29fd`）で **80/80 run 一致（`mismatches: 0`、中断0件）** |
 | V6（run 照合） | `compare-trace-runs.ts`（80 run × 10目標・6参照事実） | `errors: []`、`regressions: []`、`trace_diffs: []`、`fact_diffs: []`。複製で `(amplitude=20, seed=0, evt-1560-okehazama)` を書き換えた検出試験で終了コード1・回帰1件を検出 |
