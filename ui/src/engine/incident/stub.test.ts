@@ -10,6 +10,7 @@ import * as repertoire from './repertoire';
 import * as processes from './processes';
 import { PurposeRNG } from './rng';
 import { launchSupply } from './schedule';
+import { hasMarchedOn, heldByStubFront } from './state';
 
 const START = 12; // 1年1月
 
@@ -829,5 +830,54 @@ describe('S13: 仮勢力どうしの同盟予定でも崩壊勢力は見送る�
     expect(repertoire.relationKind(engine.state, 's', 't')).toBe('alliance');
     expect(ofKind(engine, 'relation_changed')).toHaveLength(1);
     expect(ofKind(engine, 'intent_rejected')).toStrictEqual([]);
+  });
+});
+
+describe('S14: hasMarchedOn の前線隣接一般化（§11-20・Issue #96 V11）', () => {
+  /** s(仮勢力) — a(実勢力) の前線に隣接する adj と、非隣接の far への出兵記録を検証する。 */
+  const setup = (target: 'adj' | 'far', holder: string | null, relKind?: 'alliance' | 'war'): State => {
+    const state = world([]);
+    state.factions.c = faction('head_c');
+    state.persons.head_c = person('c', { ambition: 0, leadership: 0, intellect: 0 });
+    state.regions.adj = { ...region('c', ['s1', 'a1']), controller: target === 'adj' ? holder : 'c' };
+    state.regions.far = { ...region('c', ['s1']), controller: target === 'far' ? holder : 'c' };
+    state.regions.s1.neighbors.push('adj', 'far');
+    state.regions.a1.neighbors.push('adj');
+    state.relations = [{ between: ['a', 's'], kind: 'war' }];
+    if (relKind && holder && holder !== 'a' && holder !== 's') {
+      state.relations.push({ between: ['a', holder], kind: relKind });
+    }
+    state.campaigns.c1 = {
+      attacker: 's', origin: 's1', target, commander: 'head_s',
+      troops_initial: 500, troops_active: 0, supply_carried: 0,
+      phase: 'retreated', launch_month: START, months_elapsed: 1,
+    };
+    return state;
+  };
+
+  it('隣接地への出兵は支配者が null・第三者・交戦相手のいずれでも数え、前線抑制が働く', () => {
+    for (const [holder, rel] of [[null, undefined], ['c', undefined], ['c', 'war']] as const) {
+      const state = setup('adj', holder, rel);
+      expect(hasMarchedOn(state, 's', 'a'), `adj holder=${holder} rel=${rel}`).toBe(true);
+      expect(heldByStubFront(state, 'a', 'b'), `adj heldByStubFront holder=${holder} rel=${rel}`).toBe(true);
+    }
+  });
+
+  it('隣接せず、自分でも同盟相手でもない地域（null・第三者・交戦相手）への出兵は数えない', () => {
+    for (const [holder, rel] of [[null, undefined], ['c', undefined], ['c', 'war']] as const) {
+      const state = setup('far', holder, rel);
+      expect(hasMarchedOn(state, 's', 'a'), `far holder=${holder} rel=${rel}`).toBe(false);
+      expect(heldByStubFront(state, 'a', 'b'), `far heldByStubFront holder=${holder} rel=${rel}`).toBe(false);
+    }
+  });
+
+  it('既存条件（自分・同盟相手の支配地域）は非隣接でも従来どおり数える', () => {
+    const own = setup('far', 'a');
+    expect(hasMarchedOn(own, 's', 'a')).toBe(true);
+    expect(heldByStubFront(own, 'a', 'b')).toBe(true);
+
+    const allied = setup('far', 'c', 'alliance');
+    expect(hasMarchedOn(allied, 's', 'a')).toBe(true);
+    expect(heldByStubFront(allied, 'a', 'b')).toBe(true);
   });
 });
