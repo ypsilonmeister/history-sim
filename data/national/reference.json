@@ -306,21 +306,6 @@
       "source_note": "仮勢力のモデル配置"
     },
     {
-      "id": "kozuke_held_by_hojo",
-      "window": [
-        18725,
-        18756
-      ],
-      "check_type": "region_controller",
-      "params": {
-        "region": "kozuke",
-        "controller": "hojo"
-      },
-      "scored_in_fitting": false,
-      "verified": false,
-      "source_note": "仮勢力のモデル配置"
-    },
-    {
       "id": "uesugi_head_kenshin",
       "window": [
         18725,

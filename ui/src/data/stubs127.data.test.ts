@@ -75,6 +75,15 @@ const KYUSHU_PERSONS = [
   'bekki-akitsura', 'munakata-ujisada', 'ryuzoji-takanobu', 'nabeshima-naoshige', 'omura-sumitada',
   'matsura-takanobu',
 ] as const;
+const KANTO_FACTIONS = [
+  'satake', 'oda-hitachi', 'yuki', 'nasu', 'chiba',
+  'nagano-minowa', 'yura', 'numata', 'ota-iwatsuki', 'narita',
+] as const;
+const KANTO_PERSONS = [
+  'satake-yoshiaki', 'satake-yoshishige', 'oda-ujiharu', 'yuki-harutomo', 'nasu-suketane',
+  'ozeki-takamasu', 'chiba-tanetomi', 'chiba-kunitane', 'nagano-narimasa', 'nagano-narimori',
+  'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu',
+] as const;
 
 describe('全国の仮置き（Issue #127）', () => {
   it('新しい地域は38件で、支配者ありは4件、無支配は34件', () => {
@@ -100,9 +109,9 @@ describe('全国の仮置き（Issue #127）', () => {
     }
   });
 
-  it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・丹波・奥羽追加分の完全一致で欠落が無く、mori・amago の仮勢力契約を維持する', () => {
-    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS].sort());
-    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS].sort());
+  it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・丹波・奥羽・関東追加分の完全一致で欠落が無く、mori・amago の仮勢力契約を維持する', () => {
+    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS, ...KANTO_FACTIONS].sort());
+    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS].sort());
     for (const id of STUB_FACTIONS) {
       expect(world.factions[id], id).toMatchObject({
         exists: true, status: 'active', treasury_supply: 200, maintainable_troops: 0,
@@ -170,7 +179,7 @@ const ALLOWED_PLACE_ID_OVERLAPS: Record<string, { files: string[]; reason: strin
   kurushima: { files: ['mori.json', 'shikoku.json', 'stubs_chugoku.json', 'stubs_shikoku.json'], reason: '同一の地点（伊予・来島）の中国・四国双方からの参照（mori.json・shikoku.json は各バッチの正本台帳）' },
   masuyama: { files: ['hokuriku.json', 'stubs_hokuriku.json', 'uesugi.json'], reason: '同一の城（越中・増山城）の北陸・上杉双方からの参照（hokuriku.json は北陸側の正本台帳）' },
   matsukura: { files: ['hokuriku.json', 'stubs_hokuriku.json', 'uesugi.json'], reason: '同一の城（越中・松倉城）の北陸・上杉双方からの参照（hokuriku.json は北陸側の正本台帳）' },
-  mayabashi: { files: ['stubs_kanto.json', 'uesugi.json'], reason: '同一の城（上野・厩橋城）の関東・上杉双方からの参照' },
+  mayabashi: { files: ['kanto.json', 'stubs_kanto.json', 'uesugi.json'], reason: '同一の城（上野・厩橋城）の関東・上杉双方からの参照（kanto.json は関東側の正本台帳）' },
   moji: { files: ['kyushu.json', 'mori.json', 'stubs_chugoku.json', 'stubs_kyushu.json'], reason: '同一の城（豊前・門司城）の中国・九州双方からの参照（mori.json・kyushu.json は各バッチの正本台帳）' },
   noshima: { files: ['mori.json', 'shikoku.json', 'stubs_chugoku.json', 'stubs_shikoku.json'], reason: '同一の地点（伊予・能島）の中国・四国双方からの参照（mori.json・shikoku.json は各バッチの正本台帳）' },
   toyama: { files: ['hokuriku.json', 'stubs_hokuriku.json', 'uesugi.json'], reason: '同一の城（越中・富山城）の北陸・上杉双方からの参照（hokuriku.json は北陸側の正本台帳）' },
@@ -270,7 +279,7 @@ describe('丹波・播磨・備前の地点 ID 改名と衝突検査（Issue #78
       }
     }
     // 同一バッチの仮置き（stubs_*.json）と正本の台帳の並存だけを除いた圏間重複を検査する
-    const STUB_AND_LEDGER = [['stubs_tanba.json', 'tanba.json'], ['stubs_chugoku.json', 'mori.json'], ['stubs_hokuriku.json', 'hokuriku.json'], ['stubs_shikoku.json', 'shikoku.json'], ['stubs_kyushu.json', 'kyushu.json'], ['stubs_ou.json', 'ou.json']];
+    const STUB_AND_LEDGER = [['stubs_tanba.json', 'tanba.json'], ['stubs_chugoku.json', 'mori.json'], ['stubs_hokuriku.json', 'hokuriku.json'], ['stubs_shikoku.json', 'shikoku.json'], ['stubs_kyushu.json', 'kyushu.json'], ['stubs_ou.json', 'ou.json'], ['stubs_kanto.json', 'kanto.json']];
     const overlaps = Object.fromEntries(
       [...seen.entries()]
         .filter(([, files]) => files.length > 1 && !(files.length === 2 && STUB_AND_LEDGER.some((pair) => pair.every((f) => files.includes(f)))))

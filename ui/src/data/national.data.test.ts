@@ -11,6 +11,7 @@ import patternExtra from '@data/national/patterns.json';
 import referenceData from '@data/national/reference.json';
 import imagawa from '@data/national/sources/imagawa.json';
 import hokuriku from '@data/national/sources/hokuriku.json';
+import kanto from '@data/national/sources/kanto.json';
 import kinai from '@data/national/sources/kinai.json';
 import ise from '@data/national/sources/ise.json';
 import mori from '@data/national/sources/mori.json';
@@ -48,9 +49,9 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou] as any[];
+const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto] as any[];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const SHIKOKU_LOCAL_REGIONS = [
@@ -257,7 +258,7 @@ describe('上杉（越後）の本データ化（Issue #87）', () => {
   });
 
   it('撤収予定は世界にもサイドカーにもなく、謙信の出生所属と名跡継承は分けてある', () => {
-    expect(SCHEDULE.map((s) => s.id)).toEqual(['uesugi-1560-etsuzan', 'uesugi-1561-kawanakajima', 'uesugi-1561-kawanakajima-withdraw']);
+    expect(SCHEDULE.map((s) => s.id)).toEqual(['uesugi-1560-etsuzan-war', 'uesugi-1560-etsuzan', 'uesugi-1561-kawanakajima', 'uesugi-1561-kawanakajima-withdraw']);
     expect(all.some((r) => r.id === 'uesugi-1560-etsuzan-withdraw')).toBe(false);
     const memberships = world.lineage.memberships.filter((m: any) => m.person === 'uesugi-kenshin');
     expect(memberships).toEqual([
@@ -2045,6 +2046,253 @@ describe('九州データの統合（Issue #93）', () => {
     kyushuBodyFirst.event_refs = [];
     kyushuBodyFirst.records.push({ ...mojiBody, claim_id: 'W167-E16' });
     checkSharedMoji(moriRefFirst, kyushuBodyFirst);
+  });
+});
+
+describe('関東残部データの統合（Issue #96）', () => {
+  const KANTO_DATA = kanto as any;
+  const KANTO_FACTIONS = [
+    'satake', 'oda-hitachi', 'yuki', 'nasu', 'chiba',
+    'nagano-minowa', 'yura', 'numata', 'ota-iwatsuki', 'narita',
+  ] as const;
+  const KANTO_PERSONS = [
+    'satake-yoshiaki', 'satake-yoshishige', 'oda-ujiharu', 'yuki-harutomo', 'nasu-suketane',
+    'ozeki-takamasu', 'chiba-tanetomi', 'chiba-kunitane', 'nagano-narimasa', 'nagano-narimori',
+    'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu',
+  ] as const;
+  const UNPLACED_ADOPTED_PERSONS = [
+    'otawara-sukekiyo', 'otawara-tsunakiyo', 'sano-toyotsuna', 'sano-masatsuna',
+    'satomi-yoshitaka', 'satomi-yoshihiro', 'ashikaga-yoshiuji', 'ashikaga-fujiuji',
+    'yanada-harusuke', 'ota-ujisuke', 'narita-ujinaga', 'yuki-masakatsu',
+  ] as const;
+  const HELD_PERSONS = [
+    'eda-michiyasu', 'daijo-sadakuni', 'sugaya-masatada', 'tagaya-masatsune',
+    'utsunomiya-hirotsuna', 'haga-takasada', 'masaki-tokishige', 'masaki-tokitaka', 'hara-tanesada',
+  ] as const;
+  const allJudged = (doc: any) => [
+    ...(doc.records ?? []),
+    ...(doc.castles ?? []),
+    ...(doc.observations ?? []),
+  ].filter((r: any) => typeof r.judgment_id === 'string');
+
+  /** V2/V3/V5 用の照合器。placements と world・台帳の整合を双方向で検査する。 */
+  function verifyKantoState(w: any, ledger: any, abd: any): string[] {
+    const errors: string[] = [];
+    const judged = allJudged(ledger);
+    for (const r of judged) {
+      if (r.verdict === 'adopted_with_note' && !String(r.note ?? '').trim()) {
+        errors.push(`missing note on adopted_with_note: ${r.judgment_id}`);
+      }
+    }
+    const factionSet = new Set<string>(KANTO_FACTIONS);
+    const placedPersonSet = new Set<string>(KANTO_PERSONS);
+    const kantoWorldPersons = Object.keys(w.persons).filter((id) => factionSet.has(w.persons[id].faction)).sort();
+    if (JSON.stringify(kantoWorldPersons) !== JSON.stringify([...KANTO_PERSONS].sort())) {
+      errors.push(`kanto persons mismatch: ${kantoWorldPersons.join(',')}`);
+    }
+    for (const pid of [...UNPLACED_ADOPTED_PERSONS, ...HELD_PERSONS]) {
+      if (w.persons[pid]) errors.push(`disallowed person present in world: ${pid}`);
+    }
+    for (const p of ledger.placements as any[]) {
+      if (p.target.startsWith('factions.')) {
+        const fid = p.target.slice('factions.'.length);
+        const f = w.factions[fid];
+        if (p.allowed && !f) errors.push(`missing faction: ${fid}`);
+        if (p.allowed && f) {
+          if (f.head !== p.value.head || f.house !== p.value.house || f.home_region !== p.value.home_region) {
+            errors.push(`faction mismatch: ${fid}`);
+          }
+          if (!f.stub || f.stub.replace_with !== fid || f.stub.schedule.length !== 0) {
+            errors.push(`faction stub mismatch: ${fid}`);
+          }
+        }
+      } else if (/^persons\.[^.]+\.birth_month$/.test(p.target)) {
+        const pid = p.target.split('.')[1];
+        const person = w.persons[pid];
+        if (!person) continue;
+        const hasBirth = Object.prototype.hasOwnProperty.call(person, 'birth_month');
+        if (p.allowed) {
+          if (!hasBirth || person.birth_month !== p.value) errors.push(`birth_month mismatch for ${pid}: ${person.birth_month}`);
+          if (Object.prototype.hasOwnProperty.call(person, 'month_assumed')) errors.push(`month_assumed in world for ${pid}`);
+        } else if (hasBirth) {
+          errors.push(`birth_month not allowed for ${pid}: ${person.birth_month}`);
+        }
+      } else if (/^persons\.[^.]+$/.test(p.target)) {
+        const pid = p.target.split('.')[1];
+        const person = w.persons[pid];
+        if (p.allowed) {
+          if (!person) errors.push(`missing person: ${pid}`);
+          else {
+            if (person.faction !== p.value.faction || person.role !== p.value.role) {
+              errors.push(`person role/faction mismatch: ${pid}`);
+            }
+            if (Object.prototype.hasOwnProperty.call(person, 'minor')) errors.push(`minor key present on ${pid}`);
+            if (Object.keys(person).some((k) => /died|death|life_history/.test(k))) {
+              errors.push(`death field present on ${pid}`);
+            }
+          }
+        } else if (person) {
+          errors.push(`unplaced person present: ${pid}`);
+        }
+      } else if (p.target.startsWith('lineage.houses.')) {
+        const hid = p.target.slice('lineage.houses.'.length);
+        if (p.allowed) {
+          if (!w.lineage.houses[hid]) errors.push(`missing house: ${hid}`);
+          if (w.lineage.houses[hid]?.prior_split_authority) errors.push(`unexpected prior_split_authority on ${hid}`);
+        }
+      } else if (p.target.startsWith('lineage.parentage.')) {
+        const child = p.target.slice('lineage.parentage.'.length);
+        if (p.allowed && JSON.stringify(w.lineage.parentage[child]) !== JSON.stringify(p.value)) {
+          errors.push(`parentage mismatch for ${child}`);
+        }
+      } else if (p.target.startsWith('lineage.memberships.')) {
+        if (p.allowed) {
+          const ok = w.lineage.memberships.some((m: any) => JSON.stringify(m) === JSON.stringify(p.value));
+          if (!ok) errors.push(`missing membership: ${p.target}`);
+        }
+      } else if (p.target === 'regions.kozuke.controller') {
+        if (p.allowed && w.regions.kozuke.controller !== p.value) {
+          errors.push(`kozuke controller mismatch: ${w.regions.kozuke.controller}`);
+        }
+      }
+    }
+    for (const fid of KANTO_FACTIONS) {
+      const hid = w.factions[fid]?.house;
+      if (!abd.houses[hid] || abd.houses[hid].verdict !== 'insufficient') {
+        errors.push(`abdication entry missing/invalid for ${hid}`);
+      }
+    }
+    // 配置した14名以外に world へ入った関東人物がいないこと
+    for (const pid of placedPersonSet) {
+      if (!w.persons[pid]) errors.push(`missing placed person: ${pid}`);
+    }
+    return errors;
+  }
+
+  it('V1: 最終チェック156件の1対1照合（重複・欠落0、採用96／注記つき32／保留28、入力SHA-256）', () => {
+    expect(KANTO_DATA.meta.inputs.final_check.sha256.slice(0, 16)).toBe('d15cb79131d21a21');
+    expect(KANTO_DATA.meta.inputs['W-170'].sha256.slice(0, 16)).toBe('10c8358d1d4ee5fb');
+    expect(KANTO_DATA.meta.inputs['W-180'].sha256.slice(0, 16)).toBe('7942d1d2e42eda5c');
+    expect(KANTO_DATA.meta.counts).toMatchObject({
+      total: 156, adopted: 96, adopted_with_note: 32, downgraded: 0, held: 28, adjudications: 7,
+    });
+    expect(KANTO_DATA.meta.diff_vs_w180.changes).toEqual([
+      expect.objectContaining({ id: 'kozuke', from: 'adopted', to: 'adopted_with_note', rule: 'D-01' }),
+    ]);
+    expect(KANTO_DATA.meta.adjudications.map((a: any) => a.id)).toEqual(['R-01', 'R-02', 'R-03', 'R-04', 'R-05', 'R-06', 'R-07']);
+    for (const adj of KANTO_DATA.meta.adjudications) expect(adj.status).toBe('unplaced');
+
+    const judged = allJudged(KANTO_DATA);
+    expect(judged).toHaveLength(156);
+    expect(new Set(judged.map((r: any) => r.judgment_id)).size).toBe(156);
+    const counts = judged.reduce<Record<string, number>>((acc, r) => {
+      acc[r.verdict] = (acc[r.verdict] ?? 0) + 1;
+      return acc;
+    }, {});
+    expect(counts).toEqual({ adopted: 96, adopted_with_note: 32, held: 28 });
+
+    // 年表候補27件はすべて observations にあり scored_in_fitting: false
+    expect(KANTO_DATA.observations).toHaveLength(27);
+    for (const obs of KANTO_DATA.observations) {
+      expect(obs.scored_in_fitting).toBe(false);
+      expect(obs.engine_input).toBe(false);
+      if (obs.year > 1573) expect(obs.out_of_period).toBe(true);
+    }
+    expect(KANTO_DATA.observations.find((o: any) => o.id === 'evt-1560-etsuzan').same_event_as).toMatchObject({
+      file: 'uesugi.json', schedule_id: 'uesugi-1560-etsuzan',
+    });
+    expect(KANTO_DATA.observations.find((o: any) => o.id === 'evt-1561-odawara').same_event_as).toMatchObject({
+      batch: 'W-153',
+    });
+  });
+
+  it('V2/V3/V5: 配置一覧と世界・生年・系譜・没年除外が一致し、反例をすべて検出する', () => {
+    expect(verifyKantoState(world, KANTO_DATA, abdication)).toEqual([]);
+
+    // V3: 新規14名のうち生年月を持つのは義重・高増・邦胤・業盛の4名のみ
+    const births = Object.fromEntries(
+      KANTO_PERSONS.filter((id) => Object.prototype.hasOwnProperty.call(world.persons[id], 'birth_month'))
+        .map((id) => [id, world.persons[id].birth_month]),
+    );
+    expect(births).toEqual({
+      'satake-yoshishige': 1547 * 12 + 2,
+      'ozeki-takamasu': 1527 * 12 + 1,
+      'chiba-kunitane': 1557 * 12 + 1,
+      'nagano-narimori': 1548 * 12 + 1,
+    });
+    // month_assumed はサイドカーにあり world に無い（義重は false、他3名は true）
+    const pRec = (id: string) => KANTO_DATA.records.find((r: any) => r.kind === 'person' && r.id === id);
+    expect(pRec('satake-yoshishige').month_assumed).toBe(false);
+    expect(pRec('ozeki-takamasu').month_assumed).toBe(true);
+    expect(pRec('chiba-kunitane').month_assumed).toBe(true);
+    expect(pRec('nagano-narimori').month_assumed).toBe(true);
+    expect(pRec('nagano-narimasa').life_history).toMatchObject({ death_year: 1561, death_year_status: 'provisional (R-01)' });
+
+    // エンジン初期化で若年3名（義重・邦胤・業盛）は生年月から minor: true が導出され指揮官候補から外れる
+    const engine = new IncidentEngine(structuredClone(world) as State, { worldSeed: 0, amplitude: 0 });
+    for (const minorId of ['satake-yoshishige', 'chiba-kunitane', 'nagano-narimori']) {
+      expect(engine.state.persons[minorId].minor, minorId).toBe(true);
+      expect(freeCommanders(engine.state, engine.state.persons[minorId].faction!), minorId).not.toContain(minorId);
+    }
+
+    // V5 反例1: 保留者（eda-michiyasu）の追加を検出する
+    const badHeldWorld = structuredClone(world);
+    badHeldWorld.persons['eda-michiyasu'] = structuredClone(world.persons['satake-yoshiaki']);
+    expect(verifyKantoState(badHeldWorld, KANTO_DATA, abdication))
+      .toContainEqual(expect.stringContaining('disallowed person present in world: eda-michiyasu'));
+
+    // V5 反例2: 裁定待ちの生年（晴朝1534・胤富1527）の投入を検出する
+    const badHarutomoWorld = structuredClone(world);
+    badHarutomoWorld.persons['yuki-harutomo'].birth_month = 1534 * 12 + 1;
+    expect(verifyKantoState(badHarutomoWorld, KANTO_DATA, abdication))
+      .toContainEqual(expect.stringContaining('birth_month not allowed for yuki-harutomo'));
+    const badTanetomiWorld = structuredClone(world);
+    badTanetomiWorld.persons['chiba-tanetomi'].birth_month = 1527 * 12 + 1;
+    expect(verifyKantoState(badTanetomiWorld, KANTO_DATA, abdication))
+      .toContainEqual(expect.stringContaining('birth_month not allowed for chiba-tanetomi'));
+
+    // V5 反例3: 注記つき採用の note 削除を検出する
+    const badNoteLedger = structuredClone(KANTO_DATA);
+    const targetNote = badNoteLedger.records.find((r: any) => r.verdict === 'adopted_with_note');
+    targetNote.note = '';
+    expect(verifyKantoState(world, badNoteLedger, abdication))
+      .toContainEqual(expect.stringContaining(`missing note on adopted_with_note: ${targetNote.judgment_id}`));
+  });
+
+  it('V4: 上杉―北条は1560-05〜07がhostile、1560-08にwarへの変更が越山の出兵より先に実行される（振幅0・20シード）', () => {
+    const initialRel = world.relations.find((r: any) => r.between.includes('uesugi') && r.between.includes('hojo'));
+    expect(initialRel.kind).toBe('hostile');
+    const warIdx = SCHEDULE.findIndex((s: any) => s.id === 'uesugi-1560-etsuzan-war');
+    const invIdx = SCHEDULE.findIndex((s: any) => s.id === 'uesugi-1560-etsuzan');
+    expect(warIdx).toBeGreaterThanOrEqual(0);
+    expect(warIdx).toBeLessThan(invIdx);
+
+    const end156008 = monthIndex(1560, 8);
+    for (let seed = 0; seed < 20; seed++) {
+      const engine = new IncidentEngine(structuredClone(world) as State, { worldSeed: seed, amplitude: 0 });
+      for (let m = monthIndex(1560, 5); m <= monthIndex(1560, 7); m++) {
+        engine.stepMonth(m);
+        const rel = engine.state.relations.find((r) => r.between.includes('uesugi') && r.between.includes('hojo'));
+        expect(rel?.kind, `seed ${seed} month ${m}`).toBe('hostile');
+      }
+      engine.stepMonth(end156008);
+      const rel08 = engine.state.relations.find((r) => r.between.includes('uesugi') && r.between.includes('hojo'));
+      expect(rel08?.kind, `seed ${seed} 1560-08`).toBe('war');
+      const relChangeIdx = engine.chronicle.findIndex((i) => i.month_index === end156008
+        && i.kind === 'relation_changed' && i.outcome.scheduled === 'uesugi-1560-etsuzan-war');
+      const invLaunchIdx = engine.chronicle.findIndex((i) => i.month_index === end156008
+        && i.kind === 'invasion_launched' && i.outcome.scheduled === 'uesugi-1560-etsuzan');
+      expect(relChangeIdx, `seed ${seed}`).toBeGreaterThanOrEqual(0);
+      expect(invLaunchIdx, `seed ${seed}`).toBeGreaterThan(relChangeIdx);
+    }
+  }, 30000);
+
+  it('全国シートの関東10勢力アンカーが構築でき、中部シートの anchors には入らない', () => {
+    for (const fid of KANTO_FACTIONS) {
+      expect(CHUBU_GEO.anchors[fid], fid).toBeUndefined();
+      expect(NATIONAL_GEO.anchors[fid], fid).toBeDefined();
+      expect(NATIONAL_GEO.sites[NATIONAL_GEO.anchors[fid].region], fid).toBeDefined();
+    }
   });
 });
 

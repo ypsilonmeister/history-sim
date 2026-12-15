@@ -557,6 +557,16 @@
       "verdict": "not_applicable"
     },
     {
+      "id": "uesugi-1560-etsuzan-war",
+      "kind": "schedule",
+      "claim_id": "U-S01W",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "越山の出兵に先行して北条との関係を hostile から war に移す（#78 の裁定・#96 で反映）。",
+      "source_ids": [],
+      "verdict": "not_applicable"
+    },
+    {
       "id": "uesugi-1560-etsuzan",
       "kind": "schedule",
       "claim_id": "U-S01",
@@ -614,7 +624,7 @@
         "W01"
       ],
       "verdict": "not_applicable",
-      "note": "判定の対象外。world の値は war（cf3bbb0 時点）。E-D22 は Issue #78 の裁定で初期 hostile・1560年8月の越山で war に改まり、その変更は PR #110 が持つ"
+      "note": "判定の対象外。Issue #78 の裁定（D-02）を Issue #96 で反映し、world の初期値は hostile、1560年8月（月番号 18728）の予定 uesugi-1560-etsuzan-war で war に移る（PR #110 と同じ ID・値）。"
     },
     {
       "id": "nagao-masakage",
@@ -1965,13 +1975,13 @@
       ],
       "verdict": "adopted_with_note",
       "review": "W-173",
-      "note": "W-173: 要調整（W-153矛盾点）: 下書きはkind='war'(initial model)だが、W-153(H-D03)は「1560-05時点の交戦状態は不明であり『競合・敵対(rivalry)』と『交戦中(war)』を区別すべき」と判定。景虎の越山は1560年8月〜のため、1560-05初期はwarではなくrivalry/hostileとすべき。",
+      "note": "W-173: 要調整（W-153矛盾点）: 下書きはkind='war'(initial model)だが、W-153(H-D03)は「1560-05時点の交戦状態は不明であり『競合・敵対(rivalry)』と『交戦中(war)』を区別すべき」と判定。景虎の越山は1560年8月〜のため、Issue #78 裁定（D-02）を Issue #96 で反映し、world の初期値を hostile、1560-08 の予定 uesugi-1560-etsuzan-war で war に改めた。",
       "between": [
         "faction:uesugi",
         "faction:hojo"
       ],
-      "relation": "war",
-      "time": "initial model"
+      "relation": "hostile",
+      "time": "initial (hostile) -> 1560-08 (war)"
     },
     {
       "id": "E-D23",

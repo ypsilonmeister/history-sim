@@ -75,12 +75,16 @@ export function heldByStubFront(state: State, actor: string, holder: string | nu
   }));
 }
 
-/** 終わった作戦も含め、attacker が actor かその同盟相手の今の支配地域へ出兵した記録があるか。予定は読まない。 */
-const hasMarchedOn = (state: State, attacker: string, actor: string): boolean =>
+/** 終わった作戦も含め、attacker が actor の前線（今の支配地域に隣接する地域）または actor かその同盟相手の今の支配地域へ出兵した記録があるか。予定は読まない。 */
+export const hasMarchedOn = (state: State, attacker: string, actor: string): boolean =>
   Object.values(state.campaigns).some((c) => {
-    const holder = req(state.regions, c.target).controller;
-    return c.attacker === attacker && holder !== null && (holder === actor
-      || req(state, 'relations').some((rel) => rel.kind === 'alliance' && rel.between.includes(actor) && rel.between.includes(holder)));
+    const target = req(state.regions, c.target);
+    const holder = target.controller;
+    return c.attacker === attacker && (
+      req(target, 'neighbors').some((n) => req(state.regions, n).controller === actor)
+      || (holder !== null && (holder === actor
+        || req(state, 'relations').some((rel) => rel.kind === 'alliance' && rel.between.includes(actor) && rel.between.includes(holder))))
+    );
   });
 
 export const loyaltyOf = (person: Person): number => {

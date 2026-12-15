@@ -54,6 +54,17 @@ export const FACTIONS: Record<string, FactionMeta> = {
   'saionji-iyo': { name: '西園寺', short: '西', main: '#8a4b58', accent: '#f9ebee' },
   'utsunomiya-iyo': { name: '伊予宇都宮', short: '宇', main: '#5a6338', accent: '#f0f2e4' },
   'kagawa-sanuki': { name: '香川', short: '香', main: '#436972', accent: '#e7f1f3' },
+  // 関東残部データ統合（Issue #96）の仮勢力10家
+  satake: { name: '佐竹', short: '佐', main: '#2c4a6e', accent: '#e8eff7' },
+  'oda-hitachi': { name: '常陸小田', short: '常', main: '#5c6b3c', accent: '#f1f4e6' },
+  yuki: { name: '結城', short: '結', main: '#4c5a78', accent: '#ebeff6' },
+  nasu: { name: '那須', short: '那', main: '#8c6239', accent: '#f8efe4' },
+  chiba: { name: '千葉', short: '千', main: '#25665c', accent: '#e4f4f1' },
+  'nagano-minowa': { name: '箕輪長野', short: '箕', main: '#5a4636', accent: '#f3ede6' },
+  yura: { name: '由良', short: '由', main: '#6e5244', accent: '#f6ede8' },
+  numata: { name: '沼田', short: '沼', main: '#3b6659', accent: '#e8f3ef' },
+  'ota-iwatsuki': { name: '岩付太田', short: '岩', main: '#48527a', accent: '#eceef7' },
+  narita: { name: '成田', short: '成', main: '#66496b', accent: '#f3ecf5' },
 };
 
 export const ROLE_LABELS: Record<string, string> = {
