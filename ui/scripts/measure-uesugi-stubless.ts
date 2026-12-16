@@ -4,13 +4,14 @@
  * 候補 G（§11-20 の前線抑制を実勢力へ一般化）はエンジンの改変が要るので、手順を docs/UESUGI_87.md に書く。
  */
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { IncidentConfig, type State } from '../src/engine/incident/index.ts';
 import { runWithNaming } from '../src/engine/integration/runner.ts';
 import { getWorld } from '../src/data/worlds.ts';
 import { assignTargets, parseTraceTargets } from '../src/engine/integration/trace.ts';
 import targetData from '@data/national/trace_targets.json';
 
-const ROOT = new URL('../..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const WEST = ['mikawa', 'owari', 'mino'];
 const AWAY = [...WEST, 'suruga'];
 const END = 1562 * 12 + 12;

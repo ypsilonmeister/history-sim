@@ -9,7 +9,7 @@
 - RULE_VERSION: e4-0.23
 - registry_version: s0-patterns-0.2+sha256:cd324d7c3bf09bef
 - 入力指紋（sha256 先頭12桁）:
-  - data/national/world_1560.json: cafe9bd57744
+  - data/national/world_1560.json: a889f0fe22a0
   - data/national/reference.json: 25edb3107f06
   - data/national/trace_targets.json: 3650898263c1
   - data/national/patterns.json: cf8884c2f9a9
