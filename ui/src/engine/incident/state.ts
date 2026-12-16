@@ -38,9 +38,10 @@ export const isCollapsed = (state: State, fid: string): boolean =>
 
 /** [campaign_id, campaign] を ID 順で返す（呼び出し時点の一覧。要素は生きた参照）。 */
 export function activeCampaigns(state: State): [string, Campaign][] {
-  return sortedKeys(state.campaigns)
-    .map((cid): [string, Campaign] => [cid, state.campaigns[cid]])
-    .filter(([, c]) => ACTIVE_PHASES.includes(req(c, 'phase')));
+  // 終わった作戦は期間とともに増え続けるので、絞り込んでから並べる（並びは全件を並べてから絞るのと同じ）
+  const campaigns = state.campaigns;
+  const active = Object.keys(campaigns).filter((cid) => ACTIVE_PHASES.includes(req(campaigns[cid], 'phase')));
+  return active.sort(compareStr).map((cid): [string, Campaign] => [cid, campaigns[cid]]);
 }
 
 export function factionTotalTroops(state: State, fid: string): number {

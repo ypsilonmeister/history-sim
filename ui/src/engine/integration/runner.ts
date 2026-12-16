@@ -162,8 +162,11 @@ export function runWithNaming(initialState: State, options: RunOptions = {}): In
   const violations: IntegrationResult['invariantViolations'] = [];
   const timeline = new KeyframeTimeline(engine, first, last, options.captureEveryMonth ? 1 : undefined);
   for (let idx = first; idx <= last; idx++) {
-    const { persons, relations, regions } = engine.state;
-    preByMonth[idx] = structuredClone({ persons, relations, regions });
+    // 月ごとの写しは命名の照合だけが使う。命名しない実行では取らない
+    if (enableNaming) {
+      const { persons, relations, regions } = engine.state;
+      preByMonth[idx] = structuredClone({ persons, relations, regions });
+    }
     try {
       engine.stepMonth(idx);
     } catch (error) {
@@ -171,7 +174,7 @@ export function runWithNaming(initialState: State, options: RunOptions = {}): In
       violations.push({ seed: worldSeed, amplitude, month: idx, error: error.message });
       break;
     }
-    postByMonth[idx] = { persons: structuredClone(engine.state.persons) };
+    if (enableNaming) postByMonth[idx] = { persons: structuredClone(engine.state.persons) };
     seriesStates[idx] = seriesState(engine.state);
     if (options.captureStateHashes !== false) stateHashes.push(canonicalStateHash(engine.state));
     timeline.capture(engine);

@@ -1,0 +1,204 @@
+/**
+ * 全国版の芯（振幅0、高速層）。Issue #162 の裁定（2026-12-16）で統合層から移した。
+ *
+ * 振幅0は乱数を引かないので、結果がシードに依らない。最初の検査でそれを確かめ、以降は1 run で見る。
+ * 振幅を振った分布は統合層（national.integration.test.ts）、1573-12 までの通期の記録は世界線レコードが担う。
+ */
+import { describe, expect, it } from 'vitest';
+import referenceData from '@data/national/reference.json';
+import worldData from '@data/national/world_1560.json';
+import { monthIndex, type State } from '../engine/incident/index';
+import { isCollapsed } from '../engine/incident/state';
+import { getWorld } from '../data/worlds';
+import { historyDeviations } from '../engine/integration/digest';
+import { checkReferenceFacts, matchingAbdications } from '../engine/integration/referenceFacts';
+import { assignTargets } from '../engine/integration/trace';
+import { runWithNaming } from '../integration/realRuns';
+
+const world = worldData as State;
+const spec = getWorld('national_1560')!;
+const ZERO = { amplitude: 0, enableNaming: false, captureStateHashes: false } as const;
+/** 振幅0の1 run（命名なし・通期）。 */
+const run = runWithNaming(world, { worldSeed: 0, ...ZERO });
+/** 命名つきの1 run（トレース目標と参照事実の照合用）。 */
+const named = runWithNaming(world, { worldSeed: 0, amplitude: 0, registry: spec.registry, captureStateHashes: false });
+
+/** 受け入れた期間の終わり（Issue #46）。延長分は観測値（#101）。 */
+const ACCEPTED_END = monthIndex(1562, 12);
+const WEST = ['mikawa', 'owari', 'mino'];
+const AWAY = [...WEST, 'suruga'];
+
+describe('振幅0の前提', () => {
+  it('振幅0の結果はシードに依らない（1 run に集約する前提）', () => {
+    const other = runWithNaming(world, { worldSeed: 1, ...ZERO });
+    expect(other.chronicle).toEqual(run.chronicle);
+    expect(other.state).toEqual(run.state);
+  });
+
+  it('不変条件違反で中断しない', () => {
+    expect(run.abortedOnInvariantViolation).toBeFalsy();
+    expect(run.invariantViolations).toEqual([]);
+  });
+});
+
+describe('全国版のトレース目標と参照事実（振幅0）', () => {
+  it('採点対象の目標がすべて成立し、exact の目標は exact で成立する', () => {
+    const targets = assignTargets(named, spec.traceTargets);
+    expect(Object.keys(targets)).toHaveLength(10);
+    for (const [id, t] of Object.entries(targets)) {
+      expect(t.passed, id).toBe(true);
+      if (t.tier === 'exact') expect(t.exact, id).toBe(true);
+    }
+  });
+
+  it('参照事実がすべて成立する', () => {
+    const facts = checkReferenceFacts(named.chronicle, spec.reference, (month) => named.timeline.getStateAtMonth(month));
+    for (const [id, ok] of Object.entries(facts)) expect(ok, id).toBe(true);
+  });
+});
+
+describe('全国版の通期（振幅0）', () => {
+  it('北畠・九鬼の中核と北畠の当主が通期で存続し、1562年の生前継承が成立する', () => {
+    const target = referenceData.reference_facts.find((fact) =>
+      fact.id === 'kitabatake_tomofusa_abdication_with_authority_in_1562')!;
+    for (const [month, state] of Object.entries(run.seriesStates)) {
+      expect(state.regions.ise_south.controller, `month ${month}`).toBe('kitabatake');
+      expect(state.regions.shima_tashiro.controller, `month ${month}`).toBe('kuki');
+      expect(state.factions.kitabatake?.head, `month ${month}`).toBeTruthy();
+    }
+    const [transfer] = matchingAbdications(run.chronicle, target.params, (month) => run.timeline.getStateAtMonth(month));
+    expect(transfer, '北畠の生前継承').toBeDefined();
+  });
+
+  it('1560年5月・6月・7月の浅井当主は久政', () => {
+    for (const month of [5, 6, 7]) {
+      expect(run.seriesStates[monthIndex(1560, month)].factions.azai.head, `month ${month}`).toBe('azai-hisamasa');
+    }
+  });
+
+  it('信長は1567年末まで、今川家と氏真は1564年末まで存続する（§11-24）', () => {
+    const end = monthIndex(1567, 12);
+    const imagawaDeadline = monthIndex(1564, 12);
+    const death = (person: string) => run.chronicle.find((i) => i.kind === 'person_died' && i.roles.person === person);
+    const extinction = run.chronicle.find((i) => i.kind === 'faction_extinct' && i.roles.faction === 'imagawa');
+    expect(death('oda-nobunaga')?.month_index ?? Infinity, '信長の死亡月').toBeGreaterThan(end);
+    expect(death('imagawa-ujizane')?.month_index ?? Infinity, '氏真の死亡月').toBeGreaterThan(imagawaDeadline);
+    expect(extinction?.month_index ?? Infinity, '今川家の断絶月').toBeGreaterThan(imagawaDeadline);
+  });
+
+  it('期末に崩壊勢力を含む同盟が0件（Issue #124）', () => {
+    const bad = run.state.relations.filter((rel) => rel.kind === 'alliance'
+      && rel.between.some((fid) => isCollapsed(run.state, fid)));
+    expect(bad).toEqual([]);
+  });
+
+  it('出兵の予定が2件とも実行される', () => {
+    expect(run.chronicle.filter((i) => i.kind === 'invasion_launched' && i.outcome.scheduled !== undefined)
+      .map((i) => i.outcome.scheduled)).toEqual(['uesugi-1560-etsuzan', 'uesugi-1561-kawanakajima']);
+  });
+
+  it('斎藤義龍が1560年8月に戦死しない（Issue #61）', () => {
+    const battleIds = new Set(run.chronicle.filter((i) => i.kind === 'battle').map((i) => i.incident_id));
+    const deaths = run.chronicle.filter((i) =>
+      i.kind === 'person_died' && i.roles.person === 'saito-yoshitatsu' && i.month_index === monthIndex(1560, 8)
+      && (i.outcome.reason === 'battle' || i.outcome.reason === 'wipeout'
+        || i.causal_links.some((id) => battleIds.has(id))));
+    expect(deaths).toEqual([]);
+  });
+});
+
+describe('武田の西進（Issue #46、〜1562年12月、振幅0）', () => {
+  const westward = (r: typeof run) => ({
+    moves: r.chronicle.filter((i) => i.month_index <= ACCEPTED_END && AWAY.includes(i.region_id!)
+      && ((i.kind === 'invasion_launched' && i.roles.attacker === 'takeda')
+        || (i.kind === 'infiltration_started' && i.roles.actor === 'takeda'))),
+    held: WEST.filter((r2) => r.seriesStates[ACCEPTED_END].regions[r2].controller === 'takeda'),
+  });
+
+  it('西と南へ軍も浸透も出さず、西の支配も持たない', () => {
+    expect(westward(run)).toEqual({ moves: [], held: [] });
+  });
+
+  it('対照: 上杉の予定を空にすると、武田は西の地域を取る（牽制は予定の出兵に依る）', () => {
+    // 抑えの無い世界での到達範囲は観察量。https://github.com/ypsilonmeister/history-sim/issues/67#issuecomment-7553643672
+    const control = structuredClone(worldData) as any;
+    control.factions.uesugi.stub.schedule = [];
+    const result = runWithNaming(control as State, { worldSeed: 0, ...ZERO, end: ACCEPTED_END });
+    expect(westward(result).held.length).toBeGreaterThan(0);
+  });
+});
+
+describe('今川の実権移行の照合（Issue #74）', () => {
+  const fact = 'ujizane_received_imagawa_authority';
+  const failure = '義元の戦死に続く今川氏真への実権移行が起きなかった';
+
+  it('義元の戦死から実権移行、松平の自立へつながる', () => {
+    const transfers = named.chronicle.filter((i) => i.kind === 'authority_transferred');
+    expect(transfers).toHaveLength(1);
+    const [transfer] = transfers;
+    expect(transfer.roles).toEqual({
+      faction: 'imagawa', predecessor: 'imagawa-yoshimoto', successor: 'imagawa-ujizane',
+    });
+    const death = named.chronicle.find((i) => i.kind === 'person_died' && i.roles.person === 'imagawa-yoshimoto')!;
+    expect(transfer.causal_links).toContain(death.incident_id);
+    const battle = named.chronicle.find((i) => i.kind === 'battle' && death.causal_links.includes(i.incident_id))!;
+    expect(battle.roles.attacker_commander).toBe('imagawa-yoshimoto');
+    const independence = named.chronicle.find((i) => i.kind === 'vassal_independence' && i.roles.faction === 'matsudaira')!;
+    expect(independence.causal_links).toContain(transfer.incident_id);
+    for (const series of Object.values(named.seriesStates)) expect(series.factions.imagawa.head).toBe('imagawa-ujizane');
+    const targets = assignTargets(named, spec.traceTargets);
+    expect(targets['evt-1560-okehazama'].exact).toBe(true);
+    expect(targets['evt-1560-motoyasu-okazaki'].passed).toBe(true);
+    expect(checkReferenceFacts(named.chronicle, spec.reference, (month) => named.timeline.getStateAtMonth(month))[fact]).toBe(true);
+    expect(historyDeviations(named, spec.reference, spec.registry, spec.traceTargets).map((d) => d.title)).not.toContain(failure);
+  });
+
+  it('役が異なる移行、または戦死への直接リンクがない移行は未達になる', () => {
+    const replacement = (patch: Partial<(typeof named.chronicle)[number]>) => named.chronicle.map((i) =>
+      i.kind === 'authority_transferred' ? { ...i, ...patch } : i);
+    const transfer = named.chronicle.find((i) => i.kind === 'authority_transferred')!;
+    const at = (month: number) => named.timeline.getStateAtMonth(month);
+    for (const key of ['faction', 'predecessor', 'successor']) {
+      expect(checkReferenceFacts(replacement({ roles: { ...transfer.roles, [key]: 'other' } }), spec.reference, at)[fact]).toBe(false);
+    }
+    const chronicle = replacement({ causal_links: [] });
+    expect(checkReferenceFacts(chronicle, spec.reference, at)[fact]).toBe(false);
+    expect(historyDeviations({ ...named, chronicle }, spec.reference, spec.registry, spec.traceTargets)
+      .map((d) => d.title)).toContain(failure);
+    expect(spec.factLabels[fact]).toBe(failure);
+  });
+});
+
+describe('生前譲渡の参照評価（Issue #85）', () => {
+  const fact = 'kitabatake_tomofusa_abdication_with_authority_in_1562';
+  const { params } = spec.reference.reference_facts.find((entry) => entry.id === fact)!;
+
+  it('先例入力を外すと照合窓に譲渡しない', () => {
+    const control = structuredClone(spec.world);
+    delete control.lineage!.houses!['kitabatake-house'];
+    const result = runWithNaming(control, { worldSeed: 0, ...ZERO, end: params.window[1] });
+    expect(result.chronicle.filter((i) => i.kind === 'abdication' && i.roles.faction === params.faction)).toEqual([]);
+  });
+
+  it('月末の有効な実権と照合し、同月の死亡や離反を除外する', () => {
+    const [abdication] = matchingAbdications(run.chronicle, params, (month) => run.timeline.getStateAtMonth(month));
+    expect(abdication).toBeDefined();
+    const state = run.timeline.getStateAtMonth(abdication.month_index);
+    for (const month of params.window) {
+      expect(matchingAbdications([{ ...abdication, month_index: month }], params, () => state)).toHaveLength(1);
+    }
+    expect(matchingAbdications([{ ...abdication, month_index: params.window[1] + 1 }], params, () => state)).toEqual([]);
+    expect(matchingAbdications([{ ...abdication, roles: { ...abdication.roles, predecessor: 'other' } }],
+      params, () => state)).toEqual([]);
+    for (const patch of [{ alive: false }, { faction: 'kuki' }, { role: 'retainer' }]) {
+      const lost = structuredClone(state);
+      Object.assign(lost.persons[params.predecessor], patch);
+      expect(matchingAbdications([abdication], params, () => lost)).toEqual([]);
+    }
+    const replaced = structuredClone(state);
+    replaced.factions[params.faction].head = params.predecessor;
+    expect(matchingAbdications([abdication], params, () => replaced)).toEqual([]);
+    expect(checkReferenceFacts(run.chronicle, spec.reference, (month) => run.timeline.getStateAtMonth(month))[fact]).toBe(true);
+    expect(() => checkReferenceFacts(run.chronicle, spec.reference)).toThrow(/month-end timeline/);
+  });
+});

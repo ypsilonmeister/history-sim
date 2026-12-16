@@ -15,16 +15,15 @@ const allCards = (result: ReturnType<typeof run>) => Array.from(
   { length: result.last - result.first + 1 }, (_, i) => successionCardsFor(result, def, result.first + i)).flat();
 
 describe('家督交替カットイン（全国版）', () => {
-  it('I1: 1562-06 の北畠の生前譲渡が参照事実との一致つきで出る（全20シード）', () => {
-    for (let seed = 0; seed < 20; seed++) {
-      const found = successionCardsFor(run(seed), def, 18750).filter((c) => c.faction === 'kitabatake');
-      expect(found, `seed ${seed}`).toHaveLength(1);
-      expect(found[0]).toMatchObject({
-        kind: 'abdication', predecessor: 'kitabatake-tomonori', successor: 'kitabatake-tomofusa',
-        authority: { atChange: 'kitabatake-tomonori' }, context: { precedent: true },
-        history: { event: { type: 'reference', basis: { type: 'window' } }, monthEnd: null },
-      });
-    }
+  // 振幅0はシードに依らない（src/core/national.core.test.ts）ので1 run で見る（Issue #162）
+  it('I1: 1562-06 の北畠の生前譲渡が参照事実との一致つきで出る', () => {
+    const found = successionCardsFor(run(0), def, 18750).filter((c) => c.faction === 'kitabatake');
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({
+      kind: 'abdication', predecessor: 'kitabatake-tomonori', successor: 'kitabatake-tomofusa',
+      authority: { atChange: 'kitabatake-tomonori' }, context: { precedent: true },
+      history: { event: { type: 'reference', basis: { type: 'window' } }, monthEnd: null },
+    });
   });
 
   it('I2: 照合項目のある勢力の史実にない死去継承は、月末の不一致と根拠を持つ', () => {
@@ -48,10 +47,10 @@ describe('家督交替カットイン（全国版）', () => {
   });
 
   it('I2: 手入れの無い斎藤の継承は命名と一致する', () => {
-    const named = Array.from({ length: 20 }, (_, seed) => run(seed)).find((r) => r.namingReport!.matches.some((m) =>
-      m.pattern_id === 'pat-1561-yoshitatsu-death' && m.resolution_state === 'accepted'));
-    expect(named).toBeDefined();
-    const card = allCards(named!).find((c) => c.faction === 'saito')!;
+    const named = run(0);
+    expect(named.namingReport!.matches.some((m) =>
+      m.pattern_id === 'pat-1561-yoshitatsu-death' && m.resolution_state === 'accepted')).toBe(true);
+    const card = allCards(named).find((c) => c.faction === 'saito')!;
     expect(card.history.event.type).toBe('named');
   });
 
