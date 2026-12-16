@@ -228,7 +228,7 @@ describe('上杉（越後）の本データ化（Issue #87）', () => {
     for (const id of NEW9) {
       const r = persons.find((p) => p.id === id);
       expect(['adopted', 'adopted_with_note'], id).toContain(r.verdict);
-      expect(world.persons[id], id).not.toHaveProperty('birth_month');
+      if (id !== 'honjo-shigenaga') expect(world.persons[id], id).not.toHaveProperty('birth_month');
       expect(uesugi.records.some((x: any) => x.kind === 'stats' && x.id === id && x.evidence_type === 'model'), id).toBe(true);
     }
     for (const r of persons.filter((p) => ['held', 'downgraded'].includes(p.verdict) || p.in_world === false)) {
@@ -248,10 +248,12 @@ describe('上杉（越後）の本データ化（Issue #87）', () => {
     expect([count('adopted'), count('adopted_with_note'), count('downgraded'), count('held')]).toEqual([53, 56, 3, 26]);
   });
 
-  it('W-230 と 2026-12-12 の裁定：柿崎景家は奉行で生年なし、本庄繁長は生年を置かず、安田長秀・山本寺定長は world に無い', () => {
+  it('W-230 と 2026-12-12 の裁定：柿崎景家は奉行で生年なし、本庄繁長は生年1540を置き、安田長秀・山本寺定長は world に無い', () => {
     expect(world.persons['uesugi-kakizaki-kageie']).toMatchObject({ faction: 'uesugi', role: 'retainer' });
     expect(world.persons['uesugi-kakizaki-kageie']).not.toHaveProperty('birth_month');
-    expect(world.persons['honjo-shigenaga']).not.toHaveProperty('birth_month');
+    // 本庄繁長の生年1540は 2026-12-12 の裁定で解禁。村上市の計画書（W161-S49）の本文で確認し、月は仮置き
+    expect(world.persons['honjo-shigenaga'].birth_month).toBe(1540 * 12 + 1);
+    expect(persons.find((r) => r.id === 'honjo-shigenaga')).toMatchObject({ month_assumed: true, source_ids: expect.arrayContaining(['W161-S49']) });
     expect(world.persons['yasuda-nagahide']).toBeUndefined();
     expect(world.persons['yamamotodera-sadanaga']).toBeUndefined();
     const adopted = (cid: string) => all.find((r) => r.claim_id === cid && r.kind !== 'stats');
