@@ -54,7 +54,8 @@ const base = baseWorld as any;
 const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
 const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto] as any[];
-const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke', 'sagami'];
+/** 上野は Issue #159（2026-12-16 裁定、R-07）で西・北・東の3地域に分けた。 */
+const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke_west', 'kozuke_north', 'kozuke_east', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const SHIKOKU_LOCAL_REGIONS = [
   'tosa_okou', 'tosa_motoyama', 'tosa_aki', 'tosa_nakamura',
@@ -121,7 +122,7 @@ describe('全国版のデータ整合', () => {
     expect(at(month)).toBeLessThanOrEqual(at(world.period.end));
   });
 
-  it('新規10地域の資源は同じ1組', () => {
+  it('新規12地域の資源は同じ1組', () => {
     for (const id of [...NEW_REGIONS, ...OMI_REGIONS]) {
       const { controller: _c, neighbors: _n, terrain: _t, crossings: _x, appraised_kokudaka: _ak, ...resources } = world.regions[id];
       expect(resources, id).toEqual({
@@ -2212,9 +2213,10 @@ describe('関東残部データの統合（Issue #96）', () => {
           const ok = w.lineage.memberships.some((m: any) => JSON.stringify(m) === JSON.stringify(p.value));
           if (!ok) errors.push(`missing membership: ${p.target}`);
         }
-      } else if (p.target === 'regions.kozuke.controller') {
-        if (p.allowed && w.regions.kozuke.controller !== p.value) {
-          errors.push(`kozuke controller mismatch: ${w.regions.kozuke.controller}`);
+      } else if (/^regions\.kozuke_(west|north|east)\.controller$/.test(p.target)) {
+        const rid = p.target.split('.')[1];
+        if (p.allowed && w.regions[rid]?.controller !== p.value) {
+          errors.push(`${rid} controller mismatch: ${w.regions[rid]?.controller}`);
         }
       }
     }
@@ -2242,7 +2244,8 @@ describe('関東残部データの統合（Issue #96）', () => {
       expect.objectContaining({ id: 'kozuke', from: 'adopted', to: 'adopted_with_note', rule: 'D-01' }),
     ]);
     expect(KANTO_DATA.meta.adjudications.map((a: any) => a.id)).toEqual(['R-01', 'R-02', 'R-03', 'R-04', 'R-05', 'R-06', 'R-07']);
-    for (const adj of KANTO_DATA.meta.adjudications) expect(adj.status).toBe('unplaced');
+    // R-07（上野の分割）は Issue #159 の裁定（2026-12-16）で配置した。残りは未配置
+    for (const adj of KANTO_DATA.meta.adjudications) expect(adj.status, adj.id).toBe(adj.id === 'R-07' ? 'placed' : 'unplaced');
 
     const judged = allJudged(KANTO_DATA);
     expect(judged).toHaveLength(156);

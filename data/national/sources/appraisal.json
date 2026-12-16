@@ -190,7 +190,7 @@
       "note": "慶長3年国別石高（RS-1）を1560年の土地の相対的な豊かさの代用とする。"
     },
     {
-      "id": "kozuke",
+      "id": "kozuke_west",
       "provinces": [
         "上野国"
       ],
@@ -198,15 +198,53 @@
         3
       ],
       "raw_kokudaka": 496377,
-      "divisor": 1,
-      "appraised_kokudaka": 496377,
+      "divisor": 3,
+      "appraised_kokudaka": 165459,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
-      "confidence": "probable",
-      "basis": "inference",
-      "note": "同上。"
+      "confidence": null,
+      "basis": "model",
+      "note": "上野一国の慶長3年石高を西・北・東で3等分（floor(496377 / 3) = 165459）。信濃の南北折半と同じ扱い（Issue #159（2026-12-16 オーナー裁定、R-07））。"
+    },
+    {
+      "id": "kozuke_north",
+      "provinces": [
+        "上野国"
+      ],
+      "rs1_no": [
+        3
+      ],
+      "raw_kokudaka": 496377,
+      "divisor": 3,
+      "appraised_kokudaka": 165459,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "note": "上野一国の慶長3年石高を西・北・東で3等分（floor(496377 / 3) = 165459）。信濃の南北折半と同じ扱い（Issue #159（2026-12-16 オーナー裁定、R-07））。"
+    },
+    {
+      "id": "kozuke_east",
+      "provinces": [
+        "上野国"
+      ],
+      "rs1_no": [
+        3
+      ],
+      "raw_kokudaka": 496377,
+      "divisor": 3,
+      "appraised_kokudaka": 165459,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "note": "上野一国の慶長3年石高を西・北・東で3等分（floor(496377 / 3) = 165459）。信濃の南北折半と同じ扱い（Issue #159（2026-12-16 オーナー裁定、R-07））。"
     },
     {
       "id": "sagami",

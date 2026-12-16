@@ -76,7 +76,8 @@
       "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
       "neighbors": [
         "hitachi",
-        "kozuke",
+        "kozuke_north",
+        "kozuke_east",
         "mutsu",
         "shimousa"
       ],
@@ -134,7 +135,8 @@
       "controller": null,
       "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
       "neighbors": [
-        "kozuke",
+        "kozuke_west",
+        "kozuke_east",
         "sagami",
         "shimousa"
       ],
@@ -804,8 +806,8 @@
       "confidence": "confirmed",
       "note": "既存正本ID維持（controller=hojo不変、局地支配サイドカー）。",
       "placed_in": null,
-      "existing_region": "kozuke",
-      "reason": "既存地域が表す国（G3）。既存地域の値は変えない"
+      "existing_region": null,
+      "reason": "既存地域が表す国（G3）。上野はIssue #159（2026-12-16 オーナー裁定、R-07）で西・北・東の3地域に分けたので、各城の existing_region を見る"
     },
     {
       "id": "minowa",
@@ -822,7 +824,7 @@
       "confidence": "confirmed",
       "note": "S09・S16・高崎市商工会で箕輪城を確認。",
       "placed_in": null,
-      "existing_region": "kozuke",
+      "existing_region": "kozuke_west",
       "reason": "既存地域が表す国（G3）。既存地域の値は変えない"
     },
     {
@@ -840,7 +842,7 @@
       "confidence": "confirmed",
       "note": "W-161既存ID再利用（厩橋城）。",
       "placed_in": null,
-      "existing_region": "kozuke",
+      "existing_region": "kozuke_north",
       "reason": "既存地域が表す国（G3）。既存地域の値は変えない"
     },
     {
@@ -858,7 +860,7 @@
       "confidence": "confirmed",
       "note": "W-161既存ID再利用（沼田城）。",
       "placed_in": null,
-      "existing_region": "kozuke",
+      "existing_region": "kozuke_north",
       "reason": "既存地域が表す国（G3）。既存地域の値は変えない"
     },
     {
@@ -893,7 +895,7 @@
       "confidence": "confirmed",
       "note": "太田市（S08）で金山城を確認。",
       "placed_in": null,
-      "existing_region": "kozuke",
+      "existing_region": "kozuke_east",
       "reason": "既存地域が表す国（G3）。既存地域の値は変えない"
     },
     {
@@ -911,7 +913,7 @@
       "confidence": "probable",
       "note": "S22で白井城（箕輪長野と別）を確認。",
       "placed_in": null,
-      "existing_region": "kozuke",
+      "existing_region": "kozuke_north",
       "reason": "既存地域が表す国（G3）。既存地域の値は変えない"
     }
   ]

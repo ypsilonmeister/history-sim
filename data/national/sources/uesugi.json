@@ -2805,7 +2805,7 @@
       "site_type": "existing_external"
     },
     {
-      "id": "kozuke",
+      "id": "kozuke_north",
       "kind": "geography",
       "claim_id": "E-R03",
       "basis": "上野の厩橋城への出陣を出典のページ本文で確認（2026-12-12）",
@@ -2820,8 +2820,8 @@
       ],
       "verdict": "adopted",
       "review": "W-173",
-      "note": "W-173: 上野外部領域。1560-05時点の支配権は関東諸将・北条競合として未固定。",
-      "name": "上野",
+      "note": "W-173: 上野外部領域。1560-05時点の支配権は関東諸将・北条競合として未固定。 Issue #159（2026-12-16 オーナー裁定、R-07）で上野を分け、越山の目標は北上野（沼田城・厩橋城）とした。",
+      "name": "北上野",
       "site_type": "existing_external"
     },
     {
@@ -3412,7 +3412,7 @@
       "review": "W-173",
       "note": "W-173: 厩橋城（外部）。1560年秋〜冬の景虎関東拠点だが1560-05時点は北条方。自治体史未到達のため注記つき採用。",
       "name": "厩橋城",
-      "parent_region": "kozuke",
+      "parent_region": "kozuke_north",
       "quantities": {}
     },
     {

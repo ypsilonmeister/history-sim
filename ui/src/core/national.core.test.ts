@@ -128,9 +128,11 @@ describe('全国版の通期（振幅0）', () => {
       && i.month_index >= monthIndex(1560, 5) && i.month_index <= monthIndex(1560, 12))).toEqual([]);
   });
 
-  it('上野と北信濃は上杉領にならない', () => {
-    expect(run.chronicle.flatMap((i) => i.state_diffs)
-      .filter((d) => /^regions\.(kozuke|shinano_north)\.controller$/.test(d.path) && d.after === 'uesugi')).toEqual([]);
+  // 上野は3地域に分けた（Issue #159、2026-12-16 裁定）。北上野が1560-09に上杉領になる検査は、
+  // 仮勢力の出兵が地域を取らないため上杉の本統合（Issue #87）の受け入れ条件にする
+  it('西上野・東上野と北信濃は1562年12月まで上杉領にならない', () => {
+    expect(run.chronicle.filter((i) => i.month_index <= ACCEPTED_END).flatMap((i) => i.state_diffs)
+      .filter((d) => /^regions\.(kozuke_west|kozuke_east|shinano_north)\.controller$/.test(d.path) && d.after === 'uesugi')).toEqual([]);
   });
 
   it('斎藤義龍が1560年8月に戦死しない（Issue #61）', () => {

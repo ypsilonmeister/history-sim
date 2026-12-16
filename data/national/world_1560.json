@@ -12,7 +12,7 @@
     "kyushu_note": "九州データの統合（Issue #93、W-167・W-177・2026-12-14最終チェック判定）: 採用・注記つき採用の範囲から九州10勢力（島津・豊州島津・北郷・肝付・相良・大友・宗像・龍造寺・大村・松浦）を仮勢力（stub、予定空、支配地域なし）として新設し、当主・一門・家臣16名を配置した。九州9国は無支配のまま維持し、本拠10件は台帳（sources/kyushu.json）と地図代表点のみに使う。生年月は最終チェック §3 の11名（義弘のみ7月確定、義久含む10名は1月仮置き）、家所属は採用系判定のある4件、親子は4組、外交関係は0件。豊後の府内は funai-bungo へ改名。保留33件・裁定リスト4件（A1〜A4）は未配置のまま sources/kyushu.json に記録。",
     "shikoku_note": "四国・長宗我部データの統合（Issue #92、W-166/W-176/2026-12-14最終チェック判定）: 長宗我部・本山・安芸・土佐一条・河野・西園寺・伊予宇都宮・香川の8家を仮勢力（stub、予定空）として置き、各家本拠および三好側の十河城・勝瑞の計10拠点を資源0・隣接なしの局地拠点として配置した（土佐・伊予・阿波・讃岐・淡路の5国は無支配のまま維持）。人物は新規9名と三好再利用4名（実休・一存・冬康・義継）の計13名。国親はS01の直接閲覧に基づき分岐A（health: frail）とし、生年は非Wikipedia公的資料で確認した香川之景（1527年1月仮置き）のみ配置。裁定C-1〜C-4および格下げ（一条兼定生年）・保留26件は未配置。全133件の判定・出典・観測（1582年四国方面軍の発進地＝住吉・大坂・岸和田を含む）は sources/shikoku.json を参照。",
     "hokuriku_note": "北陸・飛騨データの統合（Issue #95、W-169 / W-179 / 最終チェック判定 162件）: 能登畠山（畠山義綱・長続連・遊佐続光、局地拠点 noto_nanao）と椎名（椎名康胤、局地拠点 etchu_matsukura）の2勢力・4名・2局地拠点を配置した。4名とも生年は未配置、拠点は資源・兵0・隣接なし（#88 同型）。三木（良頼・光頼）と神保長職は局地支配を裏付ける採用判定が無いため見送り。加賀一向一揆は通常勢力にせず sources/hokuriku.json の design_inputs（#102）にのみ記録し、越中・能登・加賀・飛騨の4国は無支配を維持。全162件の判定と配置一覧は sources/hokuriku.json。",
-    "kanto_note": "関東残部データの統合（Issue #96、W-170 / W-180 / 2026-12-14最終チェック判定 156件＝採用96／注記つき採用32／保留28）: 採用系から無領仮勢力10（佐竹・常陸小田・結城・那須・千葉・箕輪長野・由良・沼田・岩付太田・成田。stub・schedule空・資源0）と人物14名、系譜（12家・親子3組・家所属5件）を配置した。生年月は§11-19基準を満たす4名（佐竹義重1547-02、大関高増1527-01仮・千葉邦胤1557-01仮・長野業盛1548-01仮）のみ配置し、month_assumedはサイドカーに置く。上杉―北条は確定裁定D-02（#78）に従い初期hostile、1560-08予定uesugi-1560-etsuzan-warでwarへ移す。上野（kozuke）のcontrollerは確定裁定D-01（#78）に従いhojoからnullへ撤回した（地域分割R-07は未実施）。全156件の判定・出典・保留28件・裁定リストR-01〜R-07は sources/kanto.json を参照。",
+    "kanto_note": "関東残部データの統合（Issue #96、W-170 / W-180 / 2026-12-14最終チェック判定 156件＝採用96／注記つき採用32／保留28）: 採用系から無領仮勢力10（佐竹・常陸小田・結城・那須・千葉・箕輪長野・由良・沼田・岩付太田・成田。stub・schedule空・資源0）と人物14名、系譜（12家・親子3組・家所属5件）を配置した。生年月は§11-19基準を満たす4名（佐竹義重1547-02、大関高増1527-01仮・千葉邦胤1557-01仮・長野業盛1548-01仮）のみ配置し、month_assumedはサイドカーに置く。上杉―北条は確定裁定D-02（#78）に従い初期hostile、1560-08予定uesugi-1560-etsuzan-warでwarへ移す。上野（kozuke）のcontrollerは確定裁定D-01（#78）に従いhojoからnullへ撤回した。その後Issue #159（2026-12-16 オーナー裁定、R-07）で上野を西上野（kozuke_west、箕輪長野）・北上野（kozuke_north、北条。沼田城に北条康元が在番）・東上野（kozuke_east、由良）の3地域に分けた（R-07）。全156件の判定・出典・保留28件・裁定リストR-01〜R-07は sources/kanto.json を参照。",
     "tanba_note": "丹波・播磨・備前・摂津北部（単位5、Issue #89、2026-12-14）: 最終チェック139件（採用55・注記つき採用51・格下げ1・保留32）を sources/tanba.json に記録し、world には内藤宗勝（naito-sokatsu、miyoshi・lord）の1名のみを追加した。荒木村重は STR-01（1560-05の直接奉公先未確定）、浦上宗景・宇喜多直家・天神山城は STR-02（17仮勢力IDの一括保留）により未配置。丹波・播磨・備前の3地域は無支配の仮置きを維持する。設計・実測は DESIGN_11.md §11-44・docs/TANBA_89.md。",
     "ou_note": "奥羽データの統合（Issue #94、W-168・W-178・2026-12-14最終チェック判定153件＝採用83・注記つき採用21・格下げ5・保留44）: 伊達・最上・蘆名・田村・相馬・南部・檜山安東・小野寺の8勢力を仮勢力（stub、予定空、支配地域なし）として置き、当主8名・伊達輝宗・最上義光・伊達稙宗・中野宗時・遠藤基信の13名を配置した。本拠の区画（地域）と home_region は置かず、陸奥・出羽は無支配のまま変えない。本拠の城8件は地図（map_sites.json）と台帳（sources/ou.json の castles）にだけ記録する（九州と同じ形）。生年は稙宗・晴宗・基信・義光・盛氏の5名だけ（月不明は1月仮置き、義光のみ月確認済み）。親子は3組（稙宗→晴宗、晴宗→輝宗、義守→義光）、外交関係は0件。伊達政宗（1567年生）は置かない。裁定リスト10件（家督移譲年・義光の元服と相続年・為信の就任の窓・白河の続柄・生年補完・九戸・大崎・葛西・二階堂・戸沢と大宝寺）は対象の属性だけを外し、保留・格下げは sources/ou.json に残した。能力値は W-168 の提案値（model）。"
   },
@@ -119,9 +119,9 @@
             "month_index": 18728,
             "action": "invade",
             "origin": "echigo",
-            "target": "kozuke",
+            "target": "kozuke_north",
             "evidence_type": "official_secondary",
-            "comment": "永禄3年8月の越山。春日山を出て上野の厩橋城に入る。"
+            "comment": "永禄3年8月の越山。三国峠を越え、9月上旬までに沼田城を落とす。のち厩橋城を関東の拠点とする（北上野、Issue #159）。"
           },
           {
             "id": "uesugi-1561-kawanakajima",
@@ -702,7 +702,7 @@
         "nagano-narimori"
       ],
       "house": "nagano-minowa-house",
-      "home_region": "kozuke",
+      "home_region": "kozuke_west",
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
@@ -719,7 +719,7 @@
       "heir_status": "unknown",
       "heirs": [],
       "house": "yura-house",
-      "home_region": "kozuke",
+      "home_region": "kozuke_east",
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
@@ -736,7 +736,7 @@
       "heir_status": "unknown",
       "heirs": [],
       "house": "numata-house",
-      "home_region": "kozuke",
+      "home_region": "kozuke_north",
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
@@ -3677,11 +3677,11 @@
         "shinano_north",
         "mikawa",
         "mino",
-        "kozuke"
+        "kozuke_west"
       ],
       "terrain": "mountain",
       "crossings": {
-        "kozuke": {
+        "kozuke_west": {
           "obstacle": "pass",
           "route": "mountain_road"
         },
@@ -3731,7 +3731,7 @@
       "occupation_months": 0,
       "neighbors": [
         "shinano_north",
-        "kozuke",
+        "kozuke_north",
         "dewa",
         "etchu",
         "mutsu"
@@ -3751,18 +3751,17 @@
       },
       "appraised_kokudaka": 390770
     },
-    "kozuke": {
-      "controller": null,
+    "kozuke_west": {
+      "controller": "nagano-minowa",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
       "neighbors": [
         "shinano_south",
-        "echigo",
         "sagami",
         "musashi",
-        "mutsu",
-        "shimotsuke"
+        "kozuke_north",
+        "kozuke_east"
       ],
       "terrain": "hill",
       "crossings": {
@@ -3777,7 +3776,49 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "appraised_kokudaka": 496377
+      "appraised_kokudaka": 165459
+    },
+    "kozuke_north": {
+      "controller": "hojo",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "echigo",
+        "mutsu",
+        "shimotsuke",
+        "kozuke_west",
+        "kozuke_east"
+      ],
+      "terrain": "hill",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200,
+      "appraised_kokudaka": 165459
+    },
+    "kozuke_east": {
+      "controller": "yura",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "sagami",
+        "musashi",
+        "shimotsuke",
+        "kozuke_west",
+        "kozuke_north"
+      ],
+      "terrain": "hill",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200,
+      "appraised_kokudaka": 165459
     },
     "sagami": {
       "controller": "hojo",
@@ -3786,7 +3827,8 @@
       "occupation_months": 0,
       "neighbors": [
         "kai",
-        "kozuke",
+        "kozuke_west",
+        "kozuke_east",
         "suruga",
         "musashi"
       ],
@@ -4465,7 +4507,7 @@
         "dewa",
         "echigo",
         "hitachi",
-        "kozuke",
+        "kozuke_north",
         "shimotsuke"
       ],
       "terrain": "plain",
@@ -4623,7 +4665,8 @@
       "occupation_months": 0,
       "neighbors": [
         "hitachi",
-        "kozuke",
+        "kozuke_north",
+        "kozuke_east",
         "mutsu",
         "shimousa"
       ],
@@ -4701,7 +4744,8 @@
       "occupying_campaign_id": null,
       "occupation_months": 0,
       "neighbors": [
-        "kozuke",
+        "kozuke_west",
+        "kozuke_east",
         "sagami",
         "shimousa"
       ],
