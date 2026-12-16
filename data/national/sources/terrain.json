@@ -203,12 +203,32 @@
       "verdict": "not_reviewed_here"
     },
     {
-      "id": "kozuke",
+      "id": "kozuke_west",
       "kind": "terrain",
       "value": "hill",
       "evidence_type": "unverified",
       "confidence": null,
-      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）",
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）。上野を分けたIssue #159（2026-12-16 オーナー裁定、R-07）ときに元の上野の値を引き継いだ",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "kozuke_north",
+      "kind": "terrain",
+      "value": "hill",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）。上野を分けたIssue #159（2026-12-16 オーナー裁定、R-07）ときに元の上野の値を引き継いだ",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "kozuke_east",
+      "kind": "terrain",
+      "value": "hill",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "地形の区分（面）の下書き。出典で未確認。実際に開いた出典で確かめるまで unverified のまま（つむぎの照合待ち）。上野を分けたIssue #159（2026-12-16 オーナー裁定、R-07）ときに元の上野の値を引き継いだ",
       "source_ids": [],
       "verdict": "not_reviewed_here"
     },
@@ -247,7 +267,7 @@
       "verdict": "not_reviewed_here"
     },
     {
-      "id": "kozuke~shinano_south",
+      "id": "kozuke_west~shinano_south",
       "kind": "crossing",
       "value": "pass",
       "feature": "峠・山あいの道",
@@ -641,7 +661,7 @@
       "in_world": false
     },
     {
-      "id": "kozuke~shinano_south",
+      "id": "kozuke_west~shinano_south",
       "kind": "passage",
       "value": "mountain_road",
       "routes": ["碓氷峠"],

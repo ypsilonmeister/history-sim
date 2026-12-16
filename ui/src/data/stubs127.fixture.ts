@@ -19,7 +19,9 @@ export const STUB_NEIGHBORS: Record<string, string[]> = {
   mino: ['hida'],
   shinano_north: ['etchu'],
   echigo: ['dewa', 'etchu', 'mutsu'],
-  kozuke: ['musashi', 'mutsu', 'shimotsuke'],
+  kozuke_west: ['musashi'],
+  kozuke_north: ['mutsu', 'shimotsuke'],
+  kozuke_east: ['musashi', 'shimotsuke'],
   sagami: ['musashi'],
   wakasa: ['tamba'],
 };

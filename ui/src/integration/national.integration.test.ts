@@ -85,10 +85,11 @@ describe('全国版の振幅を振った分布（〜1562年12月）', () => {
     }
   });
 
-  it('上野と北信濃はどの run でも上杉領にならない', () => {
+  // 上野は3地域に分けた（Issue #159、2026-12-16 裁定）。北上野（沼田・厩橋）は史実で1560年に上杉が取るので外す
+  it('西上野・東上野と北信濃はどの run でも上杉領にならない', () => {
     for (const r of runs) {
       const gained = r.result.chronicle.flatMap((i) => i.state_diffs)
-        .filter((d) => /^regions\.(kozuke|shinano_north)\.controller$/.test(d.path) && d.after === 'uesugi');
+        .filter((d) => /^regions\.(kozuke_west|kozuke_east|shinano_north)\.controller$/.test(d.path) && d.after === 'uesugi');
       expect(gained, label(r)).toEqual([]);
     }
   });

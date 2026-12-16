@@ -82,8 +82,8 @@
       },
       {
         "id": "R-07",
-        "status": "unplaced",
-        "summary": "上野の地域分割の要否（本Issueでは分割せず3家を無領独立勢力として配置）"
+        "status": "placed",
+        "summary": "上野の地域分割の要否。Issue #159（2026-12-16 オーナー裁定、R-07）で西上野（箕輪長野）・北上野（北条）・東上野（由良）の3地域に分けた"
       }
     ],
     "namespace_notes": [
@@ -445,6 +445,33 @@
       "access": "viewed",
       "checked_on": "2026-12-15",
       "note": "2026-12-15に関東10勢力の本拠所在地（中城町・小田・結城・城山・本佐倉・箕郷町西明屋・金山町・西倉内町・岩槻区太田・本丸）の緯度経度を照合。"
+    },
+    {
+      "id": "K159-S01",
+      "title": "沼田市 沼田城真田氏関係年表",
+      "url": "https://www.city.numata.gunma.jp/kanko/1004186/1004286/sanada/1001161.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-16",
+      "note": "永禄3年（1560）上杉謙信の関東進出により沼田城は上杉氏に帰属する。"
+    },
+    {
+      "id": "K159-S02",
+      "title": "沼田市 令和8年度 沼田市史跡沼田城跡調査成果報告会 配布資料（2026-07-11）",
+      "url": "https://www.city.numata.gunma.jp/_res/projects/default_project/_page_/001/017/890/haihusiryou_nagai.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-16",
+      "note": "沼田城の年表: 永禄初め頃（1558〜60）北条氏が沼田城を支配、永禄3年（1560）上杉氏が関東へ進出し沼田城を支配。"
+    },
+    {
+      "id": "K159-S03",
+      "title": "日本歴史地名大系「沼田城跡」（コトバンク）",
+      "url": "https://kotobank.jp/word/%E6%B2%BC%E7%94%B0%E5%9F%8E%E8%B7%A1-3036075",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-16",
+      "note": "永禄3年の長尾景虎の関東進攻で、9月上旬までに明間・岩下・沼田の諸城が落城し、城将の北条孫次郎は討死（10月2日正木時茂書状写「歴代古案」所収）。"
     }
   ],
   "placements": [
@@ -539,7 +566,7 @@
         ],
         "heir_status": "known",
         "house": "nagano-minowa-house",
-        "home_region": "kozuke",
+        "home_region": "kozuke_west",
         "stub": true
       },
       "basis": "採用系当主を無領仮勢力（stub, schedule空）として配置（#96）。"
@@ -554,7 +581,7 @@
         "heirs": [],
         "heir_status": "unknown",
         "house": "yura-house",
-        "home_region": "kozuke",
+        "home_region": "kozuke_east",
         "stub": true
       },
       "basis": "採用系当主を無領仮勢力（stub, schedule空）として配置（#96）。"
@@ -569,7 +596,7 @@
         "heirs": [],
         "heir_status": "unknown",
         "house": "numata-house",
-        "home_region": "kozuke",
+        "home_region": "kozuke_north",
         "stub": true
       },
       "basis": "採用系当主を無領仮勢力（stub, schedule空）として配置（#96）。"
@@ -1294,10 +1321,29 @@
     },
     {
       "judgment_id": "kozuke",
-      "target": "regions.kozuke.controller",
       "allowed": true,
-      "value": null,
-      "basis": "確定裁定D-01（#78、2026-12-10文殊方式・ゆうや承認）により、北条一元支配（controller=hojo）を撤回しnullとする（地域分割R-07は未実施）。"
+      "target": "regions.kozuke_west.controller",
+      "value": "nagano-minowa",
+      "basis": "Issue #159（2026-12-16 オーナー裁定、R-07）で上野を3地域に分けた。西上野（箕輪城）は箕輪長野（長野業正）。箕輪城と長野業正は採用系の判定（nagano-minowa・minowa）による。evidence_type=model（区画はモデル）。"
+    },
+    {
+      "judgment_id": "kozuke",
+      "allowed": true,
+      "target": "regions.kozuke_north.controller",
+      "value": "hojo",
+      "basis": "Issue #159（2026-12-16 オーナー裁定、R-07）。北上野（沼田城・厩橋城）は1560-05時点で北条方。沼田城は永禄初め頃から北条氏が支配し北条康元（孫次郎）が在番、永禄3年9月上旬に景虎が攻略した（K159-S01・K159-S02・K159-S03）。厩橋城も1560-05時点は北条方（uesugi.json の mayabashi、W-173）。",
+      "source_ids": [
+        "K159-S01",
+        "K159-S02",
+        "K159-S03"
+      ]
+    },
+    {
+      "judgment_id": "kozuke",
+      "allowed": true,
+      "target": "regions.kozuke_east.controller",
+      "value": "yura",
+      "basis": "Issue #159（2026-12-16 オーナー裁定、R-07）で上野を3地域に分けた。東上野（金山城）は由良（由良成繁）。金山城と由良成繁は採用系の判定（yura・kanayama-ota）による。evidence_type=model（区画はモデル）。"
     }
   ],
   "records": [
@@ -4509,14 +4555,14 @@
       ],
       "heir_status": "known",
       "house": "nagano-minowa-house",
-      "home_region": "kozuke",
+      "home_region": "kozuke_west",
       "verdict": "not_applicable",
       "evidence_type": "model",
       "confidence": null,
       "basis": "model",
       "source_ids": [],
       "in_world": true,
-      "note": "関東残部統合（#96）の無領仮勢力（stub, schedule空, 資源0）。home_region=kozukeは本拠の所在を示すだけで支配の主張ではない。"
+      "note": "関東残部統合（#96）の無領仮勢力（stub, schedule空, 資源0）。home_region は本拠の所在を示す（Issue #159（2026-12-16 オーナー裁定、R-07）で上野を分けたので kozuke_west）。"
     },
     {
       "id": "yura",
@@ -4527,14 +4573,14 @@
       "heirs": [],
       "heir_status": "unknown",
       "house": "yura-house",
-      "home_region": "kozuke",
+      "home_region": "kozuke_east",
       "verdict": "not_applicable",
       "evidence_type": "model",
       "confidence": null,
       "basis": "model",
       "source_ids": [],
       "in_world": true,
-      "note": "関東残部統合（#96）の無領仮勢力（stub, schedule空, 資源0）。home_region=kozukeは本拠の所在を示すだけで支配の主張ではない。"
+      "note": "関東残部統合（#96）の無領仮勢力（stub, schedule空, 資源0）。home_region は本拠の所在を示す（Issue #159（2026-12-16 オーナー裁定、R-07）で上野を分けたので kozuke_east）。"
     },
     {
       "id": "numata",
@@ -4545,14 +4591,14 @@
       "heirs": [],
       "heir_status": "unknown",
       "house": "numata-house",
-      "home_region": "kozuke",
+      "home_region": "kozuke_north",
       "verdict": "not_applicable",
       "evidence_type": "model",
       "confidence": null,
       "basis": "model",
       "source_ids": [],
       "in_world": true,
-      "note": "関東残部統合（#96）の無領仮勢力（stub, schedule空, 資源0）。home_region=kozukeは本拠の所在を示すだけで支配の主張ではない。"
+      "note": "関東残部統合（#96）の無領仮勢力（stub, schedule空, 資源0）。home_region は本拠の所在を示す（Issue #159（2026-12-16 オーナー裁定、R-07）で上野を分けたので kozuke_north）。"
     },
     {
       "id": "ota-iwatsuki",
@@ -4589,6 +4635,28 @@
       "source_ids": [],
       "in_world": true,
       "note": "関東残部統合（#96）の無領仮勢力（stub, schedule空, 資源0）。home_region=musashiは本拠の所在を示すだけで支配の主張ではない。"
+    },
+    {
+      "id": "kozuke_west",
+      "kind": "region",
+      "name": "西上野",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "Issue #159（2026-12-16 オーナー裁定、R-07）で上野を西・北・東の3地域に分けた西の区画（箕輪城。碓氷・群馬西部・甘楽・多胡・緑野）。区画の線はモデル。資源・地形は旧上野のモデルの仮値を引き継ぎ、参照石高は上野一国の3等分（appraisal.json）。支配の根拠は placements の regions.kozuke_west.controller。",
+      "source_ids": [],
+      "verdict": "not_applicable",
+      "in_world": true
+    },
+    {
+      "id": "kozuke_east",
+      "kind": "region",
+      "name": "東上野",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "Issue #159（2026-12-16 オーナー裁定、R-07）で上野を西・北・東の3地域に分けた東の区画（金山城。新田・山田・邑楽・佐位）。区画の線はモデル。資源・地形は旧上野のモデルの仮値を引き継ぎ、参照石高は上野一国の3等分（appraisal.json）。支配の根拠は placements の regions.kozuke_east.controller。",
+      "source_ids": [],
+      "verdict": "not_applicable",
+      "in_world": true
     }
   ],
   "castles": [
@@ -5106,7 +5174,7 @@
         "W170-S33"
       ],
       "in_world": true,
-      "note": "既存正本IDを維持する点は採用。ただし下書きの「controller=hojoを変更しない」は採らない。2026-12-10裁定（文殊方式・ゆうや承認）により、関東統合時に北条一元支配を撤回し、長野・沼田・由良を自律的な局地保持者として置く。地域分割の要否は裁定リストR-07 確定裁定D-01（#78、2026-12-10文殊方式・ゆうや承認）に従い、段Bでregions.kozuke.controllerをhojoからnullへ撤回する。地域分割（R-07）は本Issueでは行わない。",
+      "note": "既存正本IDを維持する点は採用。ただし下書きの「controller=hojoを変更しない」は採らない。2026-12-10裁定（文殊方式・ゆうや承認）により、関東統合時に北条一元支配を撤回し、長野・沼田・由良を自律的な局地保持者として置く。地域分割の要否は裁定リストR-07 確定裁定D-01（#78、2026-12-10文殊方式・ゆうや承認）に従い、段Bでregions.kozuke.controllerをhojoからnullへ撤回する。地域分割（R-07）は本Issueでは行わない。 その後Issue #159（2026-12-16 オーナー裁定、R-07）で上野を西・北・東の3地域に分けた（R-07）。",
       "final_check": {
         "verdict": "注記つき採用",
         "verdict_code": "adopted_with_note",

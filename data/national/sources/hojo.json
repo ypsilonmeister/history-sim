@@ -123,12 +123,12 @@
       "verdict": "not_reviewed_here"
     },
     {
-      "id": "kozuke",
+      "id": "kozuke_north",
       "kind": "region",
       "claim_id": "H-R01",
       "evidence_type": "model",
       "confidence": null,
-      "basis": "旧仮置き（1560年の北条方の上野をまとめた仮ノード）は Issue #78 の確定裁定（D-01）により Issue #96 で撤回し、controller を null とした。人口・石高・兵・兵糧・地形・隣接はモデルの仮値を維持。局地保持者（箕輪長野・沼田・由良）の判定と出典は kanto.json に置く。",
+      "basis": "旧仮置き（1560年の北条方の上野をまとめた仮ノード）は Issue #78 の確定裁定（D-01）により Issue #96 で撤回し、controller を null とした。Issue #159（2026-12-16 オーナー裁定、R-07）で上野を3地域に分け、北上野（沼田城・厩橋城）だけを北条の支配とした（沼田城に北条康元が在番）。出典は kanto.json の placements（regions.kozuke_north.controller）。人口・石高以外の値は旧上野のモデルの仮値を引き継ぐ。",
       "source_ids": [],
       "verdict": "not_reviewed_here"
     },
