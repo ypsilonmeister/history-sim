@@ -460,6 +460,8 @@ export interface ConfigValues {
   ORDERLY_RETREAT_PERCENT: number;
   /** 0/1。1 なら脅威床で敵地域の投入兵を、接する自領の数で割る（§11-35） */
   RESERVE_THREAT_SHARED: number;
+  /** 0/1。1 なら §11-20 の前線抑制を実勢力どうしにも適用する（§11-52） */
+  FRONT_SUPPRESSION_GENERAL: number;
   WAR_GRIEVANCE_EVENT_POINTS: number;
   WAR_GRIEVANCE_CAP: number;
   NO_SUPPLY_POWER_PERCENT: number;

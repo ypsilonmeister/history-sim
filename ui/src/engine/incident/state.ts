@@ -63,8 +63,11 @@ export function isFriendly(state: State, a: string, b: string): boolean {
   });
 }
 
-/** 国境を接する交戦中の仮勢力が自分か同盟相手へ出兵したことのある実勢力は、交戦していない勢力へ新しい戦線を開かない（§11-20）。 */
-export function heldByStubFront(state: State, actor: string, holder: string | null): boolean {
+/**
+ * 国境を接する交戦中の仮勢力が自分か同盟相手へ出兵したことのある実勢力は、交戦していない勢力へ新しい戦線を開かない（§11-20）。
+ * general が真（`FRONT_SUPPRESSION_GENERAL`、§11-52）なら、相手が仮勢力でなくてもよい。
+ */
+export function heldByStubFront(state: State, actor: string, holder: string | null, general = false): boolean {
   if (holder === null) return false;
   const enemies = new Set<string | null>(req(state, 'relations')
     .filter((rel) => rel.kind === 'war' && rel.between.includes(actor))
@@ -72,7 +75,7 @@ export function heldByStubFront(state: State, actor: string, holder: string | nu
   if (enemies.has(holder)) return false;
   return Object.values(state.regions).some((r) => r.controller === actor && req(r, 'neighbors').some((n) => {
     const neighbor = req(state.regions, n).controller;
-    return enemies.has(neighbor) && isStub(state, neighbor) && hasMarchedOn(state, neighbor!, actor);
+    return enemies.has(neighbor) && (general || isStub(state, neighbor)) && hasMarchedOn(state, neighbor!, actor);
   }));
 }
 

@@ -66,7 +66,7 @@ function world(schedule: ScheduleEntry[] = [], overrides: Record<string, Partial
   };
 }
 
-const play = (state: State, months: number, options: { interventions?: Intervention[]; amplitude?: number } = {}) => {
+const play = (state: State, months: number, options: { interventions?: Intervention[]; amplitude?: number; config?: IncidentConfig } = {}) => {
   const engine = new IncidentEngine(state, { ...options, worldSeed: 7 });
   for (let m = START; m < START + months; m++) engine.stepMonth(m);
   return engine;
@@ -780,10 +780,25 @@ describe('S12: 出兵してきた仮勢力と交戦して国境を接する実�
     expect(against(play(state, 12))).toContain('invasion_launched');
   });
 
-  it('交戦相手が仮勢力でなければ抑えない', () => {
+  it('交戦相手が仮勢力でなければ既定では抑えない', () => {
     const state = marched(ambitious('war'), 'a1');
     delete state.factions.s.stub;
     expect(against(play(state, 12))).toContain('invasion_launched');
+  });
+
+  it('FRONT_SUPPRESSION_GENERAL=1 なら、交戦相手が実勢力でも抑える（§11-52）。相手と b の両方が実勢力でも同じ', () => {
+    const config = new IncidentConfig({ FRONT_SUPPRESSION_GENERAL: 1 });
+    const state = marched(ambitious('war'), 'a1');
+    delete state.factions.s.stub;
+    expect(against(play(state, 12, { config }))).toEqual([]);
+    // 出兵が無ければ、一般化しても抑えない（予定は読まない）
+    const later = ambitious('war', [invade(START + 24, 's1', 'a1')]);
+    delete later.factions.s.stub;
+    expect([...new Set(against(play(later, 12, { config })))]).toEqual(BOTH);
+  });
+
+  it('FRONT_SUPPRESSION_GENERAL は 0 か 1 だけ', () => {
+    expect(() => new IncidentConfig({ FRONT_SUPPRESSION_GENERAL: 2 })).toThrow(IncidentValueError);
   });
 });
 
