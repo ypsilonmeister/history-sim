@@ -1,6 +1,8 @@
 /**
- * `npm run gates` と同じ既定値（GATE_DEFAULTS）で、桶狭間版・全国版の4軸ゲートの合否を検査する。
- * GATES_OUT=<dir> があれば、同じ report を gates-*.md として書き出す（CI の成果物）。
+ * 4軸ゲートの合否を検査する。GATES_OUT=<dir> があれば、同じ report を gates-*.md として書き出す（CI の成果物）。
+ *
+ * 桶狭間版は `npm run gates` と同じ既定値（GATE_DEFAULTS）で回す。全国版は PR では2シード×振幅0・20に絞り、
+ * 既定値（20シード×5振幅）は GATES_FULL=1 の定期実行のレポートにする（Issue #162、2026-12-16 裁定）。
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -17,6 +19,9 @@ import { evaluateFourAxes, memoStats } from './realRuns.ts';
 
 const data = (p: string) => fileURLToPath(new URL(`../../../data/${p}`, import.meta.url));
 const OUT = process.env.GATES_OUT;
+const FULL = process.env.GATES_FULL === '1';
+/** PR で回す全国版の範囲。振幅0はシードに依らないので、シードは決定性の比較に要る2本だけ。 */
+const NATIONAL_PR = { seeds: '0,1', amplitudes: '0,20' } as const;
 
 /** 受け入れ線は1567-12までなので、延長分（〜1573-12）は走らせずに実行を切る（#101、DESIGN.md §11）。 */
 const ACCEPTED_PERIOD_END: [number, number] = [1567, 12];
@@ -28,7 +33,8 @@ const cut = (world: any) => {
   return world;
 };
 
-function run(name: string, files: Record<string, string>, extra: Record<string, string> = {}) {
+function run(name: string, files: Record<string, string>, extra: Record<string, string> = {},
+  scope: { seeds: string; amplitudes: string } = GATE_DEFAULTS) {
   const reference = validateReference(readJson(files.reference));
   let patterns = readJson(files.patterns);
   if (extra.extra_patterns) patterns = mergePatternData(patterns, readJson(extra.extra_patterns));
@@ -38,8 +44,8 @@ function run(name: string, files: Record<string, string>, extra: Record<string, 
     ...evaluateFourAxes(cut(readJson(files.world)), reference, {
       registry: buildRegistry(patterns),
       classificationCases: parseNamingEvalCases(cases),
-      seeds: intList(GATE_DEFAULTS.seeds),
-      amplitudes: intList(GATE_DEFAULTS.amplitudes),
+      seeds: intList(scope.seeds),
+      amplitudes: intList(scope.amplitudes),
       traceTargets: parseTraceTargets(readJson(files.trace_targets)),
     }),
     inputs_sha256: inputHashes({ ...files, ...extra }),
@@ -66,8 +72,16 @@ describe('4軸ゲートの合否（gates CLI の既定値）', () => {
       world: data('national/world_1560.json'), reference: data('national/reference.json'),
       patterns: data('patterns/s0_patterns.json'), eval_cases: data('integration/naming_eval_cases.json'),
       trace_targets: data('national/trace_targets.json'),
-    }, { extra_patterns: data('national/patterns.json'), extra_eval_cases: data('national/naming_eval_cases.json') });
+    }, { extra_patterns: data('national/patterns.json'), extra_eval_cases: data('national/naming_eval_cases.json') },
+    FULL ? GATE_DEFAULTS : NATIONAL_PR);
     expect(gateFailures(report)).toEqual([]);
+    const zero = report.generation.trace.amplitude_zero;
+    expect(report.generation.trace.denominator).toBe(10);
+    expect(zero.targets['evt-1561-kawanakajima4']).toMatchObject({ passed: true, scheduled_dependency: true });
+    expect(report.generation.by_amplitude['0'].reference_fact_rates!.uesugi_attacked_takeda_at_kawanakajima).toBe(1);
+    expect(report.classification.resolution_mismatches).toEqual([]);
+    expect(report.world.anonymous_control_amp0_identical).toBe(true);
+    expect(report.world.time_shift_amp0_identical).toBe(true);
     console.info(`memo: hits=${memoStats.hits} misses=${memoStats.misses}`);
-  }, 1200000); // 全国版は通期の本走行に加え、全振幅の匿名化・時刻移動対照も走らせる。
+  }, 1200000); // GATES_FULL=1 では通期の本走行に加え、全振幅の匿名化・時刻移動対照も走らせる。
 });

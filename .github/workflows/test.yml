@@ -5,9 +5,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # 全国版の gates 既定値（20シード×5振幅）のレポートは週1回（Issue #162）
+  schedule:
+    - cron: '0 18 * * 0'
 
 concurrency:
-  group: test-${{ github.ref }}
+  group: test-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -19,6 +22,7 @@ defaults:
 
 jobs:
   fast:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +44,7 @@ jobs:
           python3 -m unittest tests.test_resources
 
   ui:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,6 +58,7 @@ jobs:
       - run: npm run test:ui
 
   integration:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -69,5 +75,28 @@ jobs:
         if: always()
         with:
           name: gates
+          path: ${{ runner.temp }}/gates
+          if-no-files-found: warn
+
+  # 振幅の分布の全体像（PR の合否には使わない。Issue #162）
+  gates-report:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci
+      - run: npx vitest run --config vitest.integration.config.ts src/integration/gates.integration.test.ts
+        env:
+          GATES_FULL: '1'
+          GATES_OUT: ${{ runner.temp }}/gates
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gates-full
           path: ${{ runner.temp }}/gates
           if-no-files-found: warn
