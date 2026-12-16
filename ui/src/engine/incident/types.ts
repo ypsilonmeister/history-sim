@@ -462,6 +462,8 @@ export interface ConfigValues {
   RESERVE_THREAT_SHARED: number;
   /** 0/1。1 なら §11-20 の前線抑制を実勢力どうしにも適用する（§11-52） */
   FRONT_SUPPRESSION_GENERAL: number;
+  /** 0/1。1 なら内応（浸透）の評価に、侵攻と同じ動機の点（要請・名分）を足す（§11-54） */
+  INFILTRATION_MOTIVE: number;
   WAR_GRIEVANCE_EVENT_POINTS: number;
   WAR_GRIEVANCE_CAP: number;
   NO_SUPPLY_POWER_PERCENT: number;

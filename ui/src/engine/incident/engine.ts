@@ -163,6 +163,7 @@ export class IncidentConfig {
       ORDERLY_RETREAT_PERCENT: 90,
       RESERVE_THREAT_SHARED: 0,
       FRONT_SUPPRESSION_GENERAL: 0,
+      INFILTRATION_MOTIVE: 0,
       WAR_GRIEVANCE_EVENT_POINTS: 8,
       WAR_GRIEVANCE_CAP: 12,
       // 辺の通行可能性と目標価値対コスト（Issue #136、§11-50）。既定はすべて無効。
@@ -205,6 +206,9 @@ export class IncidentConfig {
     }
     if (!Number.isInteger(this.ORDERLY_RETREAT_PERCENT) || this.ORDERLY_RETREAT_PERCENT < 1 || this.ORDERLY_RETREAT_PERCENT > 100) {
       throw new IncidentValueError('ORDERLY_RETREAT_PERCENT must be an integer in 1..100');
+    }
+    if (this.INFILTRATION_MOTIVE !== 0 && this.INFILTRATION_MOTIVE !== 1) {
+      throw new IncidentValueError('INFILTRATION_MOTIVE must be 0 or 1');
     }
     if (this.FRONT_SUPPRESSION_GENERAL !== 0 && this.FRONT_SUPPRESSION_GENERAL !== 1) {
       throw new IncidentValueError('FRONT_SUPPRESSION_GENERAL must be 0 or 1');
