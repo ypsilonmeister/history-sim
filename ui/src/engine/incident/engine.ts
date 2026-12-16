@@ -159,10 +159,10 @@ export class IncidentConfig {
       DISBAND_GARRISON_SURPLUS_FIRST: 0,
       // 戦争コア Step 2（§11-35）。秩序ある退却のみ §11-38 で既定を変更
       REAR_THREAT_PERCENT: 0,
-      HOSTILE_PRETEXT_PENALTY: 0,
+      HOSTILE_PRETEXT_PENALTY: 8,
       ORDERLY_RETREAT_PERCENT: 90,
       RESERVE_THREAT_SHARED: 0,
-      WAR_GRIEVANCE_EVENT_POINTS: 0,
+      WAR_GRIEVANCE_EVENT_POINTS: 8,
       WAR_GRIEVANCE_CAP: 12,
       // 辺の通行可能性と目標価値対コスト（Issue #136、§11-50）。既定はすべて無効。
       PROVISIONAL_VACANCY_CLOSED: 0,

@@ -53,7 +53,7 @@ const world = worldData as any;
 const base = baseWorld as any;
 const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto] as any[];
+const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto] as any[];
 /** 上野は Issue #159（2026-12-16 裁定、R-07）で西・北・東の3地域に分けた。 */
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke_west', 'kozuke_north', 'kozuke_east', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
@@ -552,7 +552,6 @@ describe('今川の本データ化（Issue #74）', () => {
     expect(imagawa.records.find((r) => r.kind === 'person' && r.id === 'imagawa-ujizane')).toMatchObject({
       evidence_type: 'compiled', confidence: 'possible', month_assumed: true, note: expect.stringContaining('裁定1'),
     });
-    expect(world.persons.zuikeiin).toBeUndefined();
     for (const parentage of Object.values(world.lineage.parentage) as { father: string; mother: string }[]) {
       expect([parentage.father, parentage.mother]).not.toContain('sekiguchi-ujizumi');
     }
@@ -561,10 +560,38 @@ describe('今川の本データ化（Issue #74）', () => {
       expect(world.persons[id].role).toBe('lord');
     }
     expect(world.persons.jukeini.role).toBe('house_authority');
-    expect(world.factions.hojo.head).toBe('hojo-ujimasa');
-    expect(world.factions.hojo.stub).toBeDefined();
-    expect(world.factions.hojo.de_facto_leader).toBeUndefined();
-    expect(world.persons['hojo-ujiyasu'].role).toBe('retainer');
+  });
+});
+
+describe('北条（Issue #91）', () => {
+  it('裁定済みの名簿と能力値を反映し、保留・格下げの人物を初期名簿から外す', () => {
+    const people = hojo.records.filter((record: any) => record.kind === 'person');
+    const roster = people.filter((record: any) => record.verdict === 'adopted_with_note').map((record: any) => record.id);
+    expect(roster).toHaveLength(17);
+    expect(Object.keys(world.persons).filter((id) => world.persons[id].faction === 'hojo').sort()).toEqual(roster.sort());
+    for (const record of hojo.records.filter((r: any) => r.kind === 'stats' && roster.includes(r.id))) {
+      expect(record.evidence_type, record.id).toBe('model');
+      expect(world.persons[record.id].stats, record.id).toEqual(record.values);
+    }
+    for (const [id, claim] of [['hojo-ujiyasu', 'H-P01'], ['hojo-ujimasa', 'H-P02']]) {
+      expect(hojo.records.filter((r: any) => r.id === id).map((r: any) => r.claim_id)).toEqual([claim, claim]);
+    }
+    expect(new Set(hojo.sources.map((s: any) => s.id)).size).toBe(hojo.sources.length);
+  });
+
+  it('氏政の家督・氏康の実権と、武田・今川との系譜を反映する', () => {
+    expect(world.factions.hojo).toMatchObject({
+      head: 'hojo-ujimasa', de_facto_leader: 'hojo-ujiyasu', heir_status: 'partial', heirs: [], house: 'hojo-house',
+    });
+    expect(world.factions.hojo.stub).toBeUndefined();
+    expect(world.persons['hojo-ujimasa']).toMatchObject({ role: 'head', birth_month: 1538 * 12 + 1 });
+    expect(world.persons['hojo-ujiyasu']).toMatchObject({ role: 'de_facto_leader', birth_month: 1515 * 12 + 1 });
+    expect(world.lineage.parentage['hojo-ujimasa']).toEqual({ father: 'hojo-ujiyasu', mother: 'zuikeiin' });
+    expect(world.lineage.parentage.obaiin).toEqual({ father: 'takeda-harunobu', mother: 'sanjo-fujin' });
+    expect(world.lineage.memberships).toEqual(expect.arrayContaining([
+      { person: 'zuikeiin', house: 'imagawa-house', kind: 'birth', from: null, to: null },
+      { person: 'obaiin', house: 'takeda-house', kind: 'birth', from: null, to: null },
+    ]));
   });
 });
 

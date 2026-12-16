@@ -88,8 +88,9 @@ describe('名分差 pretext', () => {
   const pretext = (s: State, p: number, holder: string | null = 'b', month = START) =>
     processes.pretextTerm(s, cfgOf({ HOSTILE_PRETEXT_PENALTY: p }), month, 'a', holder);
 
-  it('既定（0）では 0', () => {
-    expect(processes.pretextTerm(state('hostile'), cfgOf(), START, 'a', 'b')).toBe(0);
+  it('P = 0 では 0、既定（§11-51 で 8）では hostile に −8', () => {
+    expect(pretext(state('hostile'), 0)).toBe(0);
+    expect(processes.pretextTerm(state('hostile'), cfgOf(), START, 'a', 'b')).toBe(-8);
   });
   it('hostile だけに −P。war・関係なし・無主は 0', () => {
     expect(pretext(state('hostile'), 20)).toBe(-20);
@@ -189,10 +190,10 @@ describe('設定の検証と既定値（§11-35・§11-38）', () => {
   ])('範囲外 %j は例外', (bad) => {
     expect(() => new IncidentConfig(bad)).toThrow(IncidentValueError);
   });
-  it('§11-38 で C のみを既定にする', () => {
+  it('§11-38 で C を、§11-51 で名分差と遺恨を既定にする', () => {
     expect(new IncidentConfig()).toMatchObject({
       DEFENDER_LEVY_RETURN_PERCENT: 50, ORDERLY_RETREAT_PERCENT: 90,
-      INVASION_MEMORY_MONTHS: 0, REAR_THREAT_PERCENT: 0, HOSTILE_PRETEXT_PENALTY: 0,
+      INVASION_MEMORY_MONTHS: 0, REAR_THREAT_PERCENT: 0, HOSTILE_PRETEXT_PENALTY: 8, WAR_GRIEVANCE_EVENT_POINTS: 8,
       INVASION_INTELLECT_NOISE: false, INVASION_FIRST_CONTACT_PERCENT: 0, RESERVE_THREAT_SHARED: 0,
     });
   });
@@ -206,7 +207,7 @@ describe('設定の検証と既定値（§11-35・§11-38）', () => {
     const x = run({});
     const y = run({
       DEFENDER_LEVY_RETURN_PERCENT: 50, ORDERLY_RETREAT_PERCENT: 90,
-      REAR_THREAT_PERCENT: 0, HOSTILE_PRETEXT_PENALTY: 0, RESERVE_THREAT_SHARED: 0,
+      REAR_THREAT_PERCENT: 0, HOSTILE_PRETEXT_PENALTY: 8, WAR_GRIEVANCE_EVENT_POINTS: 8, RESERVE_THREAT_SHARED: 0,
     });
     expect(y.state).toStrictEqual(x.state);
     expect(y.chronicle).toStrictEqual(x.chronicle);
