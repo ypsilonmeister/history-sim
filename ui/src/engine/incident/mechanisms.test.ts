@@ -1294,6 +1294,30 @@ describe('実権と家督（Issue #74）', () => {
     expect(intents.filter((i) => i.kind === 'infiltration')).toMatchObject([{ agent_id: 'retain' }]);
   });
 
+  it('内応の評価に動機の点を足すのは INFILTRATION_MOTIVE=1 のときだけ（§11-54）', () => {
+    const score = (config: Record<string, number>, motives: boolean, month = START) => {
+      const state = twoSides({ r2: { garrison: 0 } });
+      state.persons.agent = { ...person('a'), role: 'retainer', stats: { ...person('a').stats, intellect: 80 } };
+      if (motives) {
+        state.invasion_motives = [
+          { kind: 'request', requester: 'b', attacker: 'a', defender: 'b', target: 'r2', start_month: START, expires_month: START + 10, points: 40, source: 'test' },
+          { kind: 'justification', target: 'r2', attacker: 'a', defender: 'b', start_month: START, expires_month: START + 10, points: 25, source: 'test' },
+        ];
+      }
+      const engine = new IncidentEngine(state, { config: new IncidentConfig({ INFILTRATION_THRESHOLD: 0, ...config }) });
+      const intent = repertoire.evaluateIntents(engine.state, engine.config, engine.ctx.rng, 0, month)
+        .find((i) => i.kind === 'infiltration');
+      return intent?.priority_score;
+    };
+    const base = score({}, false)!;
+    expect(score({}, true)).toBe(base);
+    expect(score({ INFILTRATION_MOTIVE: 1 }, false)).toBe(base);
+    expect(score({ INFILTRATION_MOTIVE: 1 }, true)).toBe(base + 65);
+    expect(score({ INFILTRATION_MOTIVE: 1 }, true, START + 5)).toBe(base + 20 + 25);
+    expect(score({ INFILTRATION_MOTIVE: 1 }, true, START + 10)).toBe(base);
+    expect(() => new IncidentConfig({ INFILTRATION_MOTIVE: 2 })).toThrow(/INFILTRATION_MOTIVE/);
+  });
+
   it('摂政中に後継者が確定すると摂政にリンクする継承を発行する', () => {
     const state = vassalWorld();
     state.factions.lord.heir_status = 'partial';

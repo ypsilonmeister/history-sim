@@ -7,7 +7,7 @@ import { nominal, afterConquest, rebellionBase, factionPower, share } from './au
  */
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import { applyGrudge, isHeirCandidate, isSlighted } from './loyalty.ts';
-import { addWarGrievance, type Context, killPerson, markHeadChange, reconcileAbdication, recordAuthorityTransfer, resolveDeathsAndSuccession, type Rng } from './processes.ts';
+import { addWarGrievance, invasionMotives, type Context, killPerson, markHeadChange, reconcileAbdication, recordAuthorityTransfer, resolveDeathsAndSuccession, type Rng } from './processes.ts';
 import { isClosedVacancy, routeClosed } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
@@ -386,6 +386,18 @@ export function infiltrationAuthority(state: State, cfg: ConfigValues, month: nu
   return term.score + Math.max(0, (ratio ?? 0) - 50);
 }
 
+/**
+ * 内応の評価に、侵攻と同じ動機（要請・名分、`state.invasion_motives`）の点を足す（§11-54）。
+ * INFILTRATION_MOTIVE が 0 なら常に 0。
+ * read: invasion_motives, factions
+ */
+export function infiltrationMotive(state: State, cfg: ConfigValues, month: number, actor: string,
+  holder: string | null, rid: string): number {
+  if (cfg.INFILTRATION_MOTIVE !== 1) return 0;
+  const { request, justification } = invasionMotives(state, month, actor, holder, rid);
+  return safeInt(request + justification);
+}
+
 function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string, month:number):
   InfiltrationIntent | null {
   const faction = state.factions[actor];
@@ -412,6 +424,7 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
     const r = state.regions[rid];
     const score = safeInt(base + infiltrationAuthority(state, cfg, month, actor, r.controller) - floorDiv(headStat(cfg, state, r.controller, 'intellect'), 2)
       - floorDiv(r.garrison, 10) + floorDiv(r.devastation, 2)
+      + infiltrationMotive(state, cfg, month, actor, r.controller, rid)
       + rngDelta(rng, amplitude, 'infiltration_decision', `${actor}:${rid}`, 5000));
     candidates.push([safeInt(-score), rid]);
   }
