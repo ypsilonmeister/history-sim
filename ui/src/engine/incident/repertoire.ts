@@ -7,7 +7,7 @@ import { nominal, afterConquest, rebellionBase, factionPower, share } from './au
  */
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import { applyGrudge, isHeirCandidate, isSlighted } from './loyalty.ts';
-import { type Context, killPerson, markHeadChange, reconcileAbdication, recordAuthorityTransfer, resolveDeathsAndSuccession, type Rng } from './processes.ts';
+import { addWarGrievance, type Context, killPerson, markHeadChange, reconcileAbdication, recordAuthorityTransfer, resolveDeathsAndSuccession, type Rng } from './processes.ts';
 import { isClosedVacancy, routeClosed } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
@@ -72,6 +72,11 @@ export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: 
   const created = kind === null ? null : { between: pair, kind };
   state.relations = state.relations.filter((rel) => !samePair(rel.between, a, b));
   if (created !== null) state.relations.push(created);
+  // 新しく敵対した組には遺恨が生じる（Issue #71。WAR_GRIEVANCE_EVENT_POINTS が 0 なら何もしない）。
+  if (kind === 'hostile' && !old.some((rel) => rel.kind === 'hostile')) {
+    addWarGrievance(ctx, a, b);
+    addWarGrievance(ctx, b, a);
+  }
   const before = old.length ? { ...old[0], between: [...pair] } : null;
   diffs.push({ path: 'relations', before, after: created ? { between: [...pair], kind } : null });
 }

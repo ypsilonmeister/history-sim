@@ -2074,6 +2074,33 @@ describe('侵攻判断の守備情報（Issue #71）', () => {
     processes.expireWarGrievances(engine.ctx);
     expect(engine.state.war_grievances).toEqual([]);
   });
+
+  it('新しく hostile になった組には双方向の遺恨が生じる。既に hostile なら増えず、WAR_GRIEVANCE_EVENT_POINTS が 0 なら生じない（§11-51）', () => {
+    const make = (points: number) => {
+      const engine = new IncidentEngine(twoSides(), { config: new IncidentConfig({ WAR_GRIEVANCE_EVENT_POINTS: points }) });
+      engine.ctx.month_index = START;
+      engine.state.relations = engine.state.relations.filter((rel) => !(rel.between.includes('a') && rel.between.includes('b')));
+      return engine;
+    };
+    const engine = make(8);
+    repertoire.setPairRelation(engine.ctx, [], 'a', 'b', 'hostile');
+    expect(processes.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
+    expect(processes.warGrievance(engine.state, START, 'b', 'a')).toBe(8);
+    repertoire.setPairRelation(engine.ctx, [], 'a', 'b', 'hostile');
+    expect(processes.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
+    // 交戦への変更・解消では増えない
+    repertoire.setPairRelation(engine.ctx, [], 'a', 'b', 'war');
+    expect(processes.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
+    const off = make(0);
+    repertoire.setPairRelation(off.ctx, [], 'a', 'b', 'hostile');
+    expect(off.state.war_grievances ?? []).toEqual([]);
+    // 初期データの hostile（遺恨なし）は、遺恨のぶん名分差が引かれる
+    const cold = make(8);
+    cold.state.relations.push({ between: ['a', 'b'], kind: 'hostile' });
+    expect(processes.pretextTerm(cold.state, cold.ctx.config, START, 'a', 'b')).toBe(-8);
+    repertoire.setPairRelation(cold.ctx, [], 'a', 'b', 'hostile');
+    expect(processes.pretextTerm(cold.state, cold.ctx.config, START, 'a', 'b')).toBe(-8);
+  });
 });
 });
 

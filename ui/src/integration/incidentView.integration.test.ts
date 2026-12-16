@@ -12,9 +12,10 @@ describe('cutInsFor', () => {
       const run = runWithNaming(WORLD, { interventions });
       return Array.from({ length: run.last - run.first + 1 }, (_, i) => cutInsFor(run, run.first + i)).flat();
     };
+    // 無名の大事件は §11-51（e4-0.23）で1件減った。完全一致・部分一致の件数は変わらない
     expect(all([]).map((c) => c.type)).toStrictEqual([
       'exact', 'exact', ...Array<string>(3).fill('unnamed'), 'partial', ...Array<string>(2).fill('unnamed'),
-      'exact', ...Array<string>(4).fill('unnamed'), 'partial', ...Array<string>(3).fill('unnamed'),
+      'exact', ...Array<string>(3).fill('unnamed'), 'partial', ...Array<string>(3).fill('unnamed'),
     ]);
     const changed = all([{
       month_index: toIndex(WORLD.period.start), kind: 'set_stat', person_id: 'oda-nobunaga', stat: 'leadership', value: 30,
