@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import referenceData from '@data/national/reference.json';
 import worldData from '@data/national/world_1560.json';
 import { monthIndex, type State } from '../engine/incident/index';
-import { isCollapsed } from '../engine/incident/state';
+import { effectiveAuthority, isCollapsed } from '../engine/incident/state';
 import { getWorld } from '../data/worlds';
 import { historyDeviations } from '../engine/integration/digest';
 import { checkReferenceFacts, matchingAbdications } from '../engine/integration/referenceFacts';
@@ -95,6 +95,42 @@ describe('全国版の通期（振幅0）', () => {
   it('出兵の予定が2件とも実行される', () => {
     expect(run.chronicle.filter((i) => i.kind === 'invasion_launched' && i.outcome.scheduled !== undefined)
       .map((i) => i.outcome.scheduled)).toEqual(['uesugi-1560-etsuzan', 'uesugi-1561-kawanakajima']);
+  });
+
+  it('斎藤・武田の生前譲渡は0件（Issue #85）', () => {
+    expect(run.chronicle.filter((i) => i.kind === 'abdication'
+      && (i.roles.faction === 'saito' || i.roles.faction === 'takeda'))).toEqual([]);
+  });
+
+  it('浅井・朝倉・若狭武田に生前譲渡がなく、六角の実権者が有効な間は蓄積しない', () => {
+    expect(run.chronicle.filter((i) => i.kind === 'abdication'
+      && ['azai', 'asakura', 'wakasa-takeda', 'rokkaku'].some((id) => i.roles.faction === id))).toEqual([]);
+    const checkpoints = new Map([...run.timeline.keyframes].map(([month, frame]) => [month, frame.state]));
+    for (const i of run.chronicle) {
+      if (i.kind === 'authority_transferred' && i.roles.faction === 'rokkaku') {
+        checkpoints.set(i.month_index, run.timeline.getStateAtMonth(i.month_index));
+      }
+    }
+    for (const [month, state] of checkpoints) {
+      const faction = state.factions.rokkaku;
+      if (effectiveAuthority(state, 'rokkaku')) {
+        expect(faction.abdication_progress, `month ${month}`).toBeFalsy();
+      } else if (faction.abdication_progress) {
+        expect(faction.abdication_progress.load, `month ${month}`)
+          .toBeLessThanOrEqual(Math.floor(faction.abdication_progress.limit * 3 / 4));
+      }
+    }
+  });
+
+  it('1560年中に浅井の外圧交替が起きない（Issue #103）', () => {
+    expect(run.chronicle.filter((i) => i.kind === 'abdication'
+      && i.roles.faction === 'azai' && i.outcome.trigger === 'retainer_pressure'
+      && i.month_index >= monthIndex(1560, 5) && i.month_index <= monthIndex(1560, 12))).toEqual([]);
+  });
+
+  it('上野と北信濃は上杉領にならない', () => {
+    expect(run.chronicle.flatMap((i) => i.state_diffs)
+      .filter((d) => /^regions\.(kozuke|shinano_north)\.controller$/.test(d.path) && d.after === 'uesugi')).toEqual([]);
   });
 
   it('斎藤義龍が1560年8月に戦死しない（Issue #61）', () => {
