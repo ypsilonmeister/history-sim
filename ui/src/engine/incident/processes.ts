@@ -631,7 +631,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
         if (isClosedVacancy(cfg, target)) continue;
         if (routeClosed(cfg, regions, originId, targetId)) continue;
-        if (heldByStubFront(snapshot, fid, holder)) {
+        if (heldByStubFront(snapshot, fid, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1)) {
           stubFrontRejectionProbe?.(month, fid, originId, targetId);
           continue;
         }
