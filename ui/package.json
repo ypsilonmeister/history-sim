@@ -17,6 +17,7 @@
     "gates": "node scripts/run-ts.mjs scripts/report-gates.ts",
     "fit": "node scripts/run-ts.mjs scripts/fit-params.ts",
     "golden": "node scripts/run-ts.mjs scripts/update-golden.ts",
+    "spine": "node scripts/run-ts.mjs scripts/score-spine.ts",
     "worldline": "node scripts/run-ts.mjs scripts/worldline-record.ts"
   },
   "dependencies": {
