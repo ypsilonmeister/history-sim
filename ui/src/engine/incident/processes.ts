@@ -749,7 +749,7 @@ export function invasionNoise(roll: number, amplitude: number, intellect: number
 
 export function invasionMotives(state: State, cfg: ConfigValues, month: number, attacker: string,
   defender: string | null, target: string): { request: number; justification: number } {
-  const terms = { request: derivedRequest(state, cfg, attacker, defender, target), justification: 0 };
+  const terms = { request: 0, justification: 0 };
   for (const motive of state.invasion_motives ?? []) {
     const expires = motive.expires_month ?? motive.start_month + cfg.MOTIVE_MONTHS;
     if (!motive.source || motive.attacker !== attacker || motive.defender !== defender
@@ -765,19 +765,29 @@ export function invasionMotives(state: State, cfg: ConfigValues, month: number, 
 }
 
 /**
- * 状態から導く要請（§11-57）。本拠を他勢力に保たれた勢力は、その保持者と戦争・敵対している勢力に、
- * 本拠の地域を取り返すことを求める。保持者と友好（従属を含む）の勢力は求めない。
- * 期間を持たず、条件が続く間は同じ点を返す。複数の勢力が求めても点は重ねない。
+ * 本拠 `target` を保持者 `holder` に押さえられ、`attacker` にその回復を求める勢力（§11-57）。
+ * `attacker` が保持者と戦争・敵対しているときだけ求め、保持者と友好（従属を含む）の勢力は求めない。
  * read: factions, relations
+ */
+export function askingFactions(state: State, attacker: string, holder: string | null, target: string): string[] {
+  if (holder === null || holder === attacker) return [];
+  if (!state.relations.some((r) => (r.kind === 'war' || r.kind === 'hostile')
+    && r.between.includes(attacker) && r.between.includes(holder))) return [];
+  return sortedKeys(state.factions).filter((fid) => {
+    const f = state.factions[fid];
+    return f.exists && f.home_region === target && fid !== holder && fid !== attacker
+      && !isFriendly(state, fid, holder);
+  });
+}
+
+/**
+ * 状態から導く要請の点。内応の評価だけに足す。本拠を追われた勢力の旧臣は内応の手づるになるが、
+ * 公然の出兵の理由にはしない。期間を持たず、条件が続く間は同じ点を返す。複数の勢力が求めても点は重ねない。
  */
 export function derivedRequest(state: State, cfg: ConfigValues, attacker: string,
   holder: string | null, target: string): number {
-  if (cfg.DERIVED_REQUEST_POINTS === 0 || holder === null || holder === attacker) return 0;
-  if (!state.relations.some((r) => (r.kind === 'war' || r.kind === 'hostile')
-    && r.between.includes(attacker) && r.between.includes(holder))) return 0;
-  const asked = Object.entries(state.factions).some(([fid, f]) => f.exists && f.home_region === target
-    && fid !== holder && fid !== attacker && !isFriendly(state, fid, holder));
-  return asked ? cfg.DERIVED_REQUEST_POINTS : 0;
+  if (cfg.DERIVED_REQUEST_POINTS === 0) return 0;
+  return askingFactions(state, attacker, holder, target).length ? cfg.DERIVED_REQUEST_POINTS : 0;
 }
 
 /** 公開の対立から生じる、戦争を終える判断の負担。月に1点ずつ失う。 */
@@ -1618,6 +1628,7 @@ function transferControl(ctx: Context, cid: string, cause: string | null | undef
     outcome: { controller: c.attacker },
   });
   const diffs = record.state_diffs;
+  repertoire.acceptPatron(ctx, diffs, c.attacker, r.controller, rid);
   disperse(diffs, 'regions', rid, 'garrison', r.garrison);
   disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
   ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);

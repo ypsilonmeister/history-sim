@@ -23,31 +23,3 @@ export function observeStubFront(engine: IncidentEngine) {
     }),
   });
 }
-
-type Run = ReturnType<ReturnType<typeof observeStubFront>> & { seed: number; held: string[] };
-
-export function compareStubFrontControl(normal: Run[], control: Run[]) {
-  const seeds = Array.from({ length: 20 }, (_, seed) => seed);
-  for (const runs of [normal, control]) {
-    if (runs.length !== seeds.length || !seeds.every(seed => runs.some(run => run.seed === seed))) {
-      throw new Error('Expected exactly one run per seed 0–19');
-    }
-    for (const run of runs) {
-      for (const routes of [run.westLaunches, run.stubFrontRejections]) {
-        if (!Array.isArray(routes) || routes.some(({ month, origin, target }) =>
-          !Number.isSafeInteger(month) || month > end || typeof origin !== 'string' || !origin || !west.includes(target))) {
-          throw new Error(`Invalid route observations for seed ${run.seed}`);
-        }
-      }
-    }
-  }
-  const same = (a: Route, b: Route) => a.month === b.month && a.origin === b.origin && a.target === b.target;
-  return seeds.map(seed => {
-    const { westLaunches, stubFrontRejections } = normal.find(run => run.seed === seed)!;
-    const { held, westLaunches: controlLaunches } = control.find(run => run.seed === seed)!;
-    const matches = controlLaunches.filter(launch => stubFrontRejections.some(rejection => same(launch, rejection))
-      && !westLaunches.some(normalLaunch => same(launch, normalLaunch)));
-    return { seed, held, matches, controlLaunches, stubFrontRejections,
-      passed: held.some(region => west.includes(region)) && matches.length > 0 };
-  });
-}

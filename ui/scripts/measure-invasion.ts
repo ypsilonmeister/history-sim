@@ -226,7 +226,7 @@ export function main(argv: string[]) {
   const worldInput = readFileSync(values.world ?? new URL('../../data/national/world_1560.json', import.meta.url));
   const world = JSON.parse(worldInput.toString('utf8')) as State;
   if (values.region && values.region !== '*' && !Object.hasOwn(world.regions, values.region)) throw new Error(`unknown region: ${values.region}`);
-  if (values.control) world.factions.uesugi.stub!.schedule = [];
+  if (values.control) world.factions.uesugi.status = 'collapsed';
   const settings = JSON.parse(values.config);
   const config = new IncidentConfig(settings);
   console.log(JSON.stringify({ version: RULE_VERSION, config: settings, control: !!values.control,

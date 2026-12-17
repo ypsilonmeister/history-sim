@@ -780,10 +780,10 @@ describe('S12: 出兵してきた仮勢力と交戦して国境を接する実�
     expect(against(play(state, 12))).toContain('invasion_launched');
   });
 
-  it('交戦相手が仮勢力でなければ既定では抑えない', () => {
+  it('FRONT_SUPPRESSION_GENERAL=0 なら、交戦相手が仮勢力でないと抑えない', () => {
     const state = marched(ambitious('war'), 'a1');
     delete state.factions.s.stub;
-    expect(against(play(state, 12))).toContain('invasion_launched');
+    expect(against(play(state, 12, { config: new IncidentConfig({ FRONT_SUPPRESSION_GENERAL: 0 }) }))).toContain('invasion_launched');
   });
 
   it('FRONT_SUPPRESSION_GENERAL=1 なら、交戦相手が実勢力でも抑える（§11-52）。相手と b の両方が実勢力でも同じ', () => {

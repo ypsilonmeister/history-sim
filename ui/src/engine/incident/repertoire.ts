@@ -7,7 +7,7 @@ import { nominal, afterConquest, rebellionBase, factionPower, share } from './au
  */
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import { applyGrudge, isHeirCandidate, isSlighted } from './loyalty.ts';
-import { addWarGrievance, invasionMotives, type Context, killPerson, markHeadChange, reconcileAbdication, recordAuthorityTransfer, resolveDeathsAndSuccession, type Rng } from './processes.ts';
+import { addWarGrievance, askingFactions, derivedRequest, invasionMotives, type Context, killPerson, markHeadChange, reconcileAbdication, recordAuthorityTransfer, resolveDeathsAndSuccession, type Rng } from './processes.ts';
 import { isClosedVacancy, routeClosed } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
@@ -79,6 +79,21 @@ export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: 
   }
   const before = old.length ? { ...old[0], between: [...pair] } : null;
   diffs.push({ path: 'relations', before, after: created ? { between: [...pair], kind } : null });
+}
+
+/**
+ * 回復を求められた勢力がその本拠を取ったら、求めた勢力はそこに従属する（§11-59）。
+ * すでに宗主を持つ勢力は変えない。支配が移る前の盤面で呼ぶ。
+ * write: relations, factions.*.overlord
+ */
+export function acceptPatron(ctx: Context, diffs: StateDiff[], patron: string, holder: string | null,
+  rid: string): void {
+  if (ctx.config.DERIVED_REQUEST_POINTS === 0) return;
+  for (const fid of askingFactions(ctx.state, patron, holder, rid)) {
+    if ((ctx.state.factions[fid].overlord ?? null) !== null) continue;
+    setPairRelation(ctx, diffs, fid, patron, 'subordinate');
+    ctx.set(diffs, 'factions', fid, 'overlord', patron);
+  }
 }
 
 /** 相手の支配・占領地域へ向けて進軍中または占領中の作戦 ID。 */
@@ -387,15 +402,17 @@ export function infiltrationAuthority(state: State, cfg: ConfigValues, month: nu
 }
 
 /**
- * 内応の評価に、侵攻と同じ動機（要請・名分、`state.invasion_motives`）の点を足す（§11-54）。
- * INFILTRATION_MOTIVE が 0 なら常に 0。
+ * 内応の評価に足す動機の点。記録の動機（要請・名分、`state.invasion_motives`）は
+ * INFILTRATION_MOTIVE が 1 のときに侵攻と同じ点を足し（§11-54）、状態から導く要請（§11-57）は
+ * DERIVED_REQUEST_POINTS が 0 でないときに足す。
  * read: invasion_motives, factions, relations
  */
 export function infiltrationMotive(state: State, cfg: ConfigValues, month: number, actor: string,
   holder: string | null, rid: string): number {
-  if (cfg.INFILTRATION_MOTIVE !== 1) return 0;
+  const derived = derivedRequest(state, cfg, actor, holder, rid);
+  if (cfg.INFILTRATION_MOTIVE !== 1) return derived;
   const { request, justification } = invasionMotives(state, cfg, month, actor, holder, rid);
-  return safeInt(request + justification);
+  return safeInt(derived + request + justification);
 }
 
 function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string, month:number):
@@ -1213,6 +1230,7 @@ function completeInfiltration(ctx: Context, iid: string): void {
   }
 
   let defected = floorDiv(safeInt(r.garrison * cfg.INFILTRATION_DEFECT_GARRISON_PERCENT), 100);
+  acceptPatron(ctx, diffs, actor, r.controller, rid);
   disperse(diffs, 'regions', rid, 'garrison', safeInt(r.garrison - defected));
   disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
   ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);

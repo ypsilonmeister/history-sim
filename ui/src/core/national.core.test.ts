@@ -92,9 +92,17 @@ describe('全国版の通期（振幅0）', () => {
     expect(bad).toEqual([]);
   });
 
-  it('出兵の予定が2件とも実行される', () => {
-    expect(run.chronicle.filter((i) => i.kind === 'invasion_launched' && i.outcome.scheduled !== undefined)
-      .map((i) => i.outcome.scheduled)).toEqual(['uesugi-1560-etsuzan', 'uesugi-1561-kawanakajima']);
+  // 上杉は仮勢力の予定ではなく、一般規則で北上野を取り、川中島へ出る（Issue #87、§11-59）
+  it('北上野は1560年9月に上杉領になり、上杉は1561年8〜10月に北信濃で武田と戦う', () => {
+    expect(run.chronicle.flatMap((i) => i.outcome.scheduled ?? [])).toEqual([]);
+    expect(run.chronicle.filter((i) => i.kind === 'control_changed' && i.region_id === 'kozuke_north'
+      && i.roles.attacker === 'uesugi').map((i) => i.month_index)).toEqual([monthIndex(1560, 9)]);
+    // 導出要請は内応だけに足すので、史実にない北上野への直接の出兵は起きない
+    expect(run.chronicle.filter((i) => i.kind === 'invasion_launched' && i.region_id === 'kozuke_north'
+      && i.roles.attacker === 'uesugi' && i.month_index <= monthIndex(1560, 12))).toEqual([]);
+    expect(run.chronicle.some((i) => i.kind === 'battle' && i.region_id === 'shinano_north'
+      && i.roles.attacker === 'uesugi' && i.roles.defender === 'takeda'
+      && i.month_index >= monthIndex(1561, 8) && i.month_index <= monthIndex(1561, 10))).toBe(true);
   });
 
   it('斎藤・武田の生前譲渡は0件（Issue #85）', () => {
@@ -128,8 +136,7 @@ describe('全国版の通期（振幅0）', () => {
       && i.month_index >= monthIndex(1560, 5) && i.month_index <= monthIndex(1560, 12))).toEqual([]);
   });
 
-  // 上野は3地域に分けた（Issue #159、2026-12-16 裁定）。北上野が1560-09に上杉領になる検査は、
-  // 仮勢力の出兵が地域を取らないため上杉の本統合（Issue #87）の受け入れ条件にする
+  // 上野は3地域に分けた（Issue #159、2026-12-16 裁定）。上杉が取るのは北上野だけ
   it('西上野・東上野と北信濃は1562年12月まで上杉領にならない', () => {
     expect(run.chronicle.filter((i) => i.month_index <= ACCEPTED_END).flatMap((i) => i.state_diffs)
       .filter((d) => /^regions\.(kozuke_west|kozuke_east|shinano_north)\.controller$/.test(d.path) && d.after === 'uesugi')).toEqual([]);
@@ -157,10 +164,10 @@ describe('武田の西進（Issue #46、〜1562年12月、振幅0）', () => {
     expect(westward(run)).toEqual({ moves: [], held: [] });
   });
 
-  it('対照: 上杉の予定を空にすると、武田は西の地域を取る（牽制は予定の出兵に依る）', () => {
+  it('対照: 上杉が動けないと、武田は西の地域を取る（牽制は上杉の存在に依る）', () => {
     // 抑えの無い世界での到達範囲は観察量。https://github.com/ypsilonmeister/history-sim/issues/67#issuecomment-7553643672
     const control = structuredClone(worldData) as any;
-    control.factions.uesugi.stub.schedule = [];
+    control.factions.uesugi.status = 'collapsed';
     const result = runWithNaming(control as State, { worldSeed: 0, ...ZERO, end: ACCEPTED_END });
     expect(westward(result).held.length).toBeGreaterThan(0);
   });

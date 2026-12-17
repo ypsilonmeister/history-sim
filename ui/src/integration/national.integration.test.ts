@@ -13,7 +13,6 @@ import { effectiveAuthority, invasionDecisionMaker } from '../engine/incident/st
 import { runWithNaming } from './realRuns';
 
 const world = worldData as any;
-const SCHEDULE = world.factions.uesugi.stub.schedule as any[];
 const SEEDS = [...Array(20).keys()];
 const AMPLITUDES = [10, 20, 40];
 /** 受け入れた期間の終わり（Issue #46）。 */
@@ -97,7 +96,8 @@ describe('全国版の振幅を振った分布（〜1562年12月）', () => {
   // Issue #46 の受け入れ条件。軍（侵攻）と浸透の両方を、全振幅・全シードで見る
   const WEST = ['mikawa', 'owari', 'mino'];
   const AWAY = [...WEST, 'suruga'];
-  const FIRST_MARCH = Math.min(...SCHEDULE.filter((e) => e.action === 'invade').map((e) => e.month_index));
+  /** 武田が西と南へ動いてよい最後の月（越山の月、Issue #46）。 */
+  const FIRST_MARCH = monthIndex(1560, 8);
   const westward = ({ chronicle, seriesStates }: (typeof runs)[number]['result']) => ({
     moves: chronicle.filter((i) => i.month_index <= ACCEPTED_END && AWAY.includes(i.region_id!)
       && ((i.kind === 'invasion_launched' && i.roles.attacker === 'takeda')
@@ -105,7 +105,7 @@ describe('全国版の振幅を振った分布（〜1562年12月）', () => {
     held: WEST.filter((r) => seriesStates[ACCEPTED_END].regions[r].controller === 'takeda'),
   });
 
-  it('西の支配は残らず、西と南へ動くのは最初の出兵まで', () => {
+  it('西の支配は残らず、西と南へ動くのは越山の月まで', () => {
     for (const r of runs) {
       const { moves, held } = westward(r.result);
       expect(held, label(r)).toEqual([]);
@@ -122,12 +122,12 @@ describe('全国版の振幅を振った分布（〜1562年12月）', () => {
     }
   });
 
-  it('対照: 上杉の予定を空にすると、武田は西の地域を取る（牽制は予定の出兵に依る）', () => {
+  it('対照: 上杉が動けないと、武田は西の地域を取る（牽制は上杉の存在に依る）', () => {
     // 抑えの無い世界での拡大の到達範囲は、人物追加の時機で変わりうる観察量。
     // コーディネーター裁定（2026-12-09）: https://github.com/ypsilonmeister/history-sim/issues/67#issuecomment-7553643672
     // C の採否には保持した地域の組み合わせを使わない。https://github.com/ypsilonmeister/history-sim/issues/71#issuecomment-7668640140
     const control = structuredClone(world);
-    control.factions.uesugi.stub.schedule = [];
+    control.factions.uesugi.status = 'collapsed';
     for (const amplitude of AMPLITUDES) {
       const results = SEEDS.map((worldSeed) => westward(runWithNaming(control as State, options(worldSeed, amplitude))));
       expect(results.filter((r) => r.held.length > 0).length, `amplitude ${amplitude}`).toBeGreaterThan(SEEDS.length / 2);
