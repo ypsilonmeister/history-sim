@@ -69,7 +69,8 @@ const NEW_FACTIONS = ['takeda', 'uesugi', 'hojo'];
 const STATS = ['ambition', 'intellect', 'leadership', 'loyalty', 'politics', 'valor'];
 /** 斎藤の既存2名は縦切りと同じ人物だが、判定の記録は saito.json にある */
 const saitoRoster = Object.fromEntries(['saito-yoshitatsu', 'saito-tatsuoki'].map((id) => [id, true]));
-const SCHEDULE = world.factions.uesugi.stub.schedule as any[];
+/** 上杉の仮勢力の予定だった出来事の記録。世界には置かず、史料の記録として残す（§11-59）。 */
+const SCHEDULE = (uesugi.records as any[]).filter((r) => r.kind === 'schedule');
 
 describe('全国版のデータ整合', () => {
   it('不変条件・隣接の対称性・ID 参照・能力値', () => {
@@ -262,8 +263,9 @@ describe('上杉（越後）の本データ化（Issue #87）', () => {
     expect(all.some((r) => r.source_ids?.includes('S09_irobe'))).toBe(false);
   });
 
-  it('撤収予定は世界にもサイドカーにもなく、謙信の出生所属と名跡継承は分けてある', () => {
+  it('仮勢力の予定は世界になく、謙信の出生所属と名跡継承は分けてある', () => {
     expect(SCHEDULE.map((s) => s.id)).toEqual(['uesugi-1560-etsuzan-war', 'uesugi-1560-etsuzan', 'uesugi-1561-kawanakajima', 'uesugi-1561-kawanakajima-withdraw']);
+    expect(world.factions.uesugi).not.toHaveProperty('stub');
     expect(all.some((r) => r.id === 'uesugi-1560-etsuzan-withdraw')).toBe(false);
     const memberships = world.lineage.memberships.filter((m: any) => m.person === 'uesugi-kenshin');
     expect(memberships).toEqual([
@@ -272,7 +274,7 @@ describe('上杉（越後）の本データ化（Issue #87）', () => {
       { person: 'uesugi-kenshin', house: 'uesugi-house', kind: 'adoption', from: 1561 * 12 + 4, to: null },
     ]);
     expect(world.factions.uesugi.house).toBe('nagao-fuchu-house');
-    expect(world.factions.uesugi).toMatchObject({ heirs: [], heir_status: 'unknown', name: '越後長尾' });
+    expect(world.factions.uesugi).toMatchObject({ heirs: [], heir_status: 'unknown' });
   });
 });
 
@@ -2353,31 +2355,16 @@ describe('関東残部データの統合（Issue #96）', () => {
       .toContainEqual(expect.stringContaining(`missing note on adopted_with_note: ${targetNote.judgment_id}`));
   });
 
-  it('V4: 上杉―北条は1560-05〜07がhostile、1560-08にwarへの変更が越山の出兵より先に実行される（振幅0・20シード）', () => {
+  it('V4: 上杉―北条は初期hostileのままで、上杉は1560-09に北上野を取り沼田を従える（振幅0・20シード）', () => {
     const initialRel = world.relations.find((r: any) => r.between.includes('uesugi') && r.between.includes('hojo'));
     expect(initialRel.kind).toBe('hostile');
-    const warIdx = SCHEDULE.findIndex((s: any) => s.id === 'uesugi-1560-etsuzan-war');
-    const invIdx = SCHEDULE.findIndex((s: any) => s.id === 'uesugi-1560-etsuzan');
-    expect(warIdx).toBeGreaterThanOrEqual(0);
-    expect(warIdx).toBeLessThan(invIdx);
-
-    const end156008 = monthIndex(1560, 8);
     for (let seed = 0; seed < 20; seed++) {
       const engine = new IncidentEngine(structuredClone(world) as State, { worldSeed: seed, amplitude: 0 });
-      for (let m = monthIndex(1560, 5); m <= monthIndex(1560, 7); m++) {
-        engine.stepMonth(m);
-        const rel = engine.state.relations.find((r) => r.between.includes('uesugi') && r.between.includes('hojo'));
-        expect(rel?.kind, `seed ${seed} month ${m}`).toBe('hostile');
-      }
-      engine.stepMonth(end156008);
-      const rel08 = engine.state.relations.find((r) => r.between.includes('uesugi') && r.between.includes('hojo'));
-      expect(rel08?.kind, `seed ${seed} 1560-08`).toBe('war');
-      const relChangeIdx = engine.chronicle.findIndex((i) => i.month_index === end156008
-        && i.kind === 'relation_changed' && i.outcome.scheduled === 'uesugi-1560-etsuzan-war');
-      const invLaunchIdx = engine.chronicle.findIndex((i) => i.month_index === end156008
-        && i.kind === 'invasion_launched' && i.outcome.scheduled === 'uesugi-1560-etsuzan');
-      expect(relChangeIdx, `seed ${seed}`).toBeGreaterThanOrEqual(0);
-      expect(invLaunchIdx, `seed ${seed}`).toBeGreaterThan(relChangeIdx);
+      for (let m = monthIndex(1560, 5); m <= monthIndex(1560, 8); m++) engine.stepMonth(m);
+      expect(engine.state.regions.kozuke_north.controller, `seed ${seed} 1560-08`).toBe('hojo');
+      engine.stepMonth(monthIndex(1560, 9));
+      expect(engine.state.regions.kozuke_north.controller, `seed ${seed} 1560-09`).toBe('uesugi');
+      expect(engine.state.factions.numata.overlord, `seed ${seed}`).toBe('uesugi');
     }
   }, 30000);
 

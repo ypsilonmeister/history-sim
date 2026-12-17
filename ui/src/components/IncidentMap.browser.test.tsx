@@ -117,12 +117,13 @@ describe('発生型ビューア', () => {
     expect(host.querySelector('.infiltration')?.getAttribute('transform')).toBe(`translate(${x} ${y + 84})`);
   });
 
-  it('第四次川中島: 仮勢力の作戦の矢印の題が、仮の表記と出発地・目標になる', async () => {
+  it('第四次川中島: 上杉の作戦の矢印の題が、勢力名と出発地・目標になる', async () => {
     const def = NATIONAL_SHORT();
     const state = { ...def.world, campaigns: { c1: camp('uesugi', 'echigo', 'shinano_north', 'marching') } } as unknown as State;
     root.render(<IncidentMap state={state} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]} />);
     await expect.poll(() => arrowTitles().length).toBe(1);
-    expect(arrowTitles()[0]).toMatch(/越後長尾（仮）.*進軍中/);
+    expect(arrowTitles()[0]).toMatch(/越後長尾.*進軍中/);
+    expect(arrowTitles()[0]).not.toContain('（仮）');
     expect(arrowTitles()[0]).toContain('越後→北信濃');
   });
 
@@ -130,9 +131,9 @@ describe('発生型ビューア', () => {
     const def = NATIONAL_SHORT();
     const at = (month: number) => ({ ...def.world, current_month: month, campaigns: { c1: camp('uesugi', 'echigo', 'shinano_north', 'marching') } } as unknown as State);
     root.render(<IncidentMap state={at(1561 * 12 + 3)} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]} />);
-    await expect.poll(() => arrowTitles()[0]).toMatch(/^越後長尾（仮）/);
+    await expect.poll(() => arrowTitles()[0]).toMatch(/^越後長尾/);
     root.render(<IncidentMap state={at(1561 * 12 + 4)} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]} />);
-    await expect.poll(() => arrowTitles()[0]).toMatch(/^上杉（仮）/);
+    await expect.poll(() => arrowTitles()[0]).toMatch(/^上杉/);
   });
 
   it('無領勢力のチップと関係線は描かれず、領地を戻すと再び現れる', async () => {

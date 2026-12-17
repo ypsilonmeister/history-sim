@@ -1310,7 +1310,7 @@ describe('実権と家督（Issue #74）', () => {
       return intent?.priority_score;
     };
     const base = score({}, false)!;
-    expect(score({}, true)).toBe(base);
+    expect(score({ INFILTRATION_MOTIVE: 0 }, true)).toBe(base);
     expect(score({ INFILTRATION_MOTIVE: 1 }, false)).toBe(base);
     expect(score({ INFILTRATION_MOTIVE: 1 }, true)).toBe(base + 65);
     expect(score({ INFILTRATION_MOTIVE: 1 }, true, START + 5)).toBe(base + 20 + 25);
@@ -1343,13 +1343,28 @@ describe('実権と家督（Issue #74）', () => {
     const ask = (state: ReturnType<typeof twoSides>, config = cfg, holder: string | null = 'b') =>
       processes.derivedRequest(state, config, 'a', holder, 'r2');
     expect(ask(world())).toBe(80);
-    expect(ask(world(), new IncidentConfig({}))).toBe(0);
+    expect(ask(world(), new IncidentConfig({ DERIVED_REQUEST_POINTS: 0 }))).toBe(0);
     expect(ask(world(), cfg, null)).toBe(0);
     expect(ask(world((s) => { s.relations = []; }))).toBe(0);
     expect(ask(world((s) => { s.relations.push({ between: ['c', 'b'], kind: 'subordinate' }); }))).toBe(0);
     expect(ask(world((s) => { s.factions.c.exists = false; }))).toBe(0);
     expect(ask(world((s) => { s.factions.c.home_region = 'r1'; }))).toBe(0);
     expect(() => new IncidentConfig({ DERIVED_REQUEST_POINTS: -1 })).toThrow(/DERIVED_REQUEST_POINTS/);
+  });
+
+  it('回復を求められた勢力が本拠を取ると、求めた勢力は従属する（§11-59）', () => {
+    const run = (points: number) => {
+      const state = twoSides({ r2: { garrison: 0 } });
+      state.factions.c = { ...faction('head_c'), home_region: 'r2' };
+      state.persons.head_c = person('c');
+      state.relations = [{ between: ['a', 'b'], kind: 'hostile' }];
+      const engine = new IncidentEngine(state, { config: new IncidentConfig({ DERIVED_REQUEST_POINTS: points }) });
+      const diffs: Parameters<typeof repertoire.acceptPatron>[1] = [];
+      repertoire.acceptPatron(engine.ctx, diffs, 'a', 'b', 'r2');
+      return { kind: repertoire.relationKind(engine.state, 'a', 'c'), overlord: engine.state.factions.c.overlord };
+    };
+    expect(run(80)).toEqual({ kind: 'subordinate', overlord: 'a' });
+    expect(run(0)).toEqual({ kind: null, overlord: undefined });
   });
 
   it('摂政中に後継者が確定すると摂政にリンクする継承を発行する', () => {

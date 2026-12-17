@@ -573,7 +573,8 @@
       "confidence": null,
       "basis": "越山の出兵に先行して北条との関係を hostile から war に移す（#78 の裁定・#96 で反映）。",
       "source_ids": [],
-      "verdict": "not_applicable"
+      "verdict": "not_applicable",
+      "note": "世界には配置しない（仮勢力の削除、DESIGN_11 §11-59）。出兵と関係はエンジンが導出する。"
     },
     {
       "id": "uesugi-1560-etsuzan",
@@ -587,7 +588,7 @@
         "W01"
       ],
       "verdict": "adopted_with_note",
-      "note": "E-T07 の判定を引く: 越山の開始月は一次史料と未照合"
+      "note": "世界には配置しない（仮勢力の削除、DESIGN_11 §11-59）。出兵と関係はエンジンが導出する。E-T07 の判定を引く: 越山の開始月は一次史料と未照合"
     },
     {
       "id": "uesugi-1561-kawanakajima",
@@ -599,7 +600,8 @@
       "source_ids": [
         "N01"
       ],
-      "verdict": "adopted"
+      "verdict": "adopted",
+      "note": "世界には配置しない（仮勢力の削除、DESIGN_11 §11-59）。出兵と関係はエンジンが導出する。"
     },
     {
       "id": "uesugi-1561-kawanakajima-withdraw",
@@ -609,7 +611,8 @@
       "confidence": null,
       "basis": "モデル上の撤収月。史実の帰陣日は軍記系で未確認。",
       "source_ids": [],
-      "verdict": "not_applicable"
+      "verdict": "not_applicable",
+      "note": "世界には配置しない（仮勢力の削除、DESIGN_11 §11-59）。出兵と関係はエンジンが導出する。"
     },
     {
       "id": "echigo",

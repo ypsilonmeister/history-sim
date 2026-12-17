@@ -100,48 +100,7 @@
       "house": "nagao-fuchu-house",
       "treasury_supply": 200,
       "maintainable_troops": 0,
-      "exhaustion": 0,
-      "name": "越後長尾",
-      "stub": {
-        "replace_with": "uesugi",
-        "schedule": [
-          {
-            "id": "uesugi-1560-etsuzan-war",
-            "month_index": 18728,
-            "action": "relation",
-            "with": "hojo",
-            "relation": "war",
-            "evidence_type": "model",
-            "comment": "越山の出兵に先行して交戦に移る（#78 の裁定）。"
-          },
-          {
-            "id": "uesugi-1560-etsuzan",
-            "month_index": 18728,
-            "action": "invade",
-            "origin": "echigo",
-            "target": "kozuke_north",
-            "evidence_type": "official_secondary",
-            "comment": "永禄3年8月の越山。三国峠を越え、9月上旬までに沼田城を落とす。のち厩橋城を関東の拠点とする（北上野、Issue #159）。"
-          },
-          {
-            "id": "uesugi-1561-kawanakajima",
-            "month_index": 18740,
-            "action": "invade",
-            "origin": "echigo",
-            "target": "shinano_north",
-            "evidence_type": "official_secondary",
-            "comment": "永禄4年8月14日に春日山城を発つ（川中島へ出陣）。"
-          },
-          {
-            "id": "uesugi-1561-kawanakajima-withdraw",
-            "month_index": 18741,
-            "action": "withdraw",
-            "target": "shinano_north",
-            "evidence_type": "model",
-            "comment": "モデル上の撤収月。史実の帰陣日は軍記系で未確認。"
-          }
-        ]
-      }
+      "exhaustion": 0
     },
     "hojo": {
       "exists": true,

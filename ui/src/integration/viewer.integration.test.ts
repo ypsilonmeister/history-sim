@@ -130,34 +130,25 @@ describe('発生型ビューア', () => {
 });
 
 describe('全国版の表示', () => {
-  it('既定の世界は全国版で、武田・上杉・北条のうち上杉に仮勢力の表記が付く', () => {
+  it('既定の世界は全国版で、武田・上杉・北条に仮勢力の表記が付かない', () => {
     expect(initialWorldId('')).toBe('national_1560');
-    expect(factionLabel('uesugi', NAT.world)).toBe('越後長尾（仮）');
+    expect(factionLabel('uesugi', NAT.world)).toBe('越後長尾');
     expect(factionLabel('hojo', NAT.world)).toBe('北条');
     expect(factionLabel('takeda', NAT.world)).toBe('武田');
   });
 
-  it('第四次川中島: 1561-08 に上杉が出陣・合戦・撤退まで済ませ、1561-09 の撤収予定は見送られる', () => {
+  it('第四次川中島: 予定ではなく、1561-10 に上杉が春日山から出陣して戦う', () => {
     const r = run(NAT);
-    const t = (m: number) => chronicleLines(r, m);
-    expect(t(18740)).toContain('第四次川中島の戦い');
-    expect(t(18740)).toContain('上杉（仮）の撤退（北信濃）');
-    const inv = r.chronicle.filter((i) => i.month_index === 18740 && i.kind === 'invasion_launched');
-    expect(inv.some((i) => {
-      const c = r.timeline.getStateAtMonth(18740).campaigns[i.campaign_id!];
-      return (c?.attacker ?? i.roles.attacker) === 'uesugi' && (c?.origin ?? i.roles.origin) === 'echigo';
-    })).toBe(true);
-    expect(t(18741)).toContain('上杉（仮）の撤収見送り（北信濃）');
-    const end741 = r.timeline.getStateAtMonth(18741);
-    expect(Object.values(end741.campaigns).some((c) => c.attacker === 'uesugi' && c.target === 'shinano_north'
-      && ['marching', 'occupying', 'retreating'].includes(c.phase))).toBe(false);
+    expect(chronicleLines(r, 18742)).toContain('第四次川中島の戦い');
+    expect(r.chronicle.some((i) => i.month_index === 18742 && i.kind === 'invasion_launched'
+      && i.roles.attacker === 'uesugi' && i.region_id === 'shinano_north')).toBe(true);
   });
 
   it('「再生」で 1560-05 から自動で進み、第四次川中島のカットインをはさんで 1573-12 に結末が出る（英語 ID が出ない）', () => {
     const r = run(NAT);
     expect(r.first).toBe(18725);
     expect(r.last).toBe(toIndex(NAT.world.period.end as [number, number]));
-    const card = cutInsFor(r, 18740);
+    const card = cutInsFor(r, 18742);
     expect(card.map((c) => ('title' in c ? c.title : '') + ('events' in c ? JSON.stringify(c.events) : '')).join('\n')).toContain('川中島');
     const shown = [...titles(r), ...Object.keys(r.state.factions).map((f) => factionFullLabel(f, r.state))].join('\n');
     expect(shown).not.toMatch(/uesugi_|hojo|takeda_|fac_ind_|\[object|undefined/);

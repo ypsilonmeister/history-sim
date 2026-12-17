@@ -77,7 +77,9 @@ describe('4軸ゲートの合否（gates CLI の既定値）', () => {
     expect(gateFailures(report)).toEqual([]);
     const zero = report.generation.trace.amplitude_zero;
     expect(report.generation.trace.denominator).toBe(10);
-    expect(zero.targets['evt-1561-kawanakajima4']).toMatchObject({ passed: true, scheduled_dependency: true });
+    // 上杉の予定はなく、出兵はエンジンが導出する（依存の印は付かない）
+    expect(zero.targets['evt-1561-kawanakajima4']).toMatchObject({ passed: true });
+    expect(zero.targets['evt-1561-kawanakajima4']).not.toHaveProperty('scheduled_dependency');
     expect(report.generation.by_amplitude['0'].reference_fact_rates!.uesugi_attacked_takeda_at_kawanakajima).toBe(1);
     expect(report.classification.resolution_mismatches).toEqual([]);
     expect(report.world.anonymous_control_amp0_identical).toBe(true);
