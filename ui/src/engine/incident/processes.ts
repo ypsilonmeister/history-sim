@@ -651,7 +651,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
           noiseByTarget.set(targetId, noise);
         }
         const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
-        const motives = invasionMotives(snapshot, month, fid, holder, targetId);
+        const motives = invasionMotives(snapshot, cfg, month, fid, holder, targetId);
         const val = targetValueTerm(snapshot, cfg, fid, targetId, ref);
         const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
         const terms = {
@@ -747,20 +747,37 @@ export function invasionNoise(roll: number, amplitude: number, intellect: number
   return safeInt(whole * scale + floorDiv(remainder * scale, 500000));
 }
 
-export function invasionMotives(state: State, month: number, attacker: string,
+export function invasionMotives(state: State, cfg: ConfigValues, month: number, attacker: string,
   defender: string | null, target: string): { request: number; justification: number } {
-  const terms = { request: 0, justification: 0 };
+  const terms = { request: derivedRequest(state, cfg, attacker, defender, target), justification: 0 };
   for (const motive of state.invasion_motives ?? []) {
+    const expires = motive.expires_month ?? motive.start_month + cfg.MOTIVE_MONTHS;
     if (!motive.source || motive.attacker !== attacker || motive.defender !== defender
       || (motive.target !== undefined && motive.target !== target)
-      || month < motive.start_month || month >= motive.expires_month
+      || month < motive.start_month || month >= expires
       || (motive.kind === 'request' && !state.factions[motive.requester]?.exists)) continue;
     const points = motive.kind === 'request'
-      ? floorDiv(motive.points * (motive.expires_month - month), motive.expires_month - motive.start_month)
-      : safeInt(motive.points);
+      ? floorDiv((motive.points ?? cfg.MOTIVE_REQUEST_POINTS) * (expires - month), expires - motive.start_month)
+      : safeInt(motive.points ?? cfg.MOTIVE_JUSTIFICATION_POINTS);
     terms[motive.kind] = safeInt(terms[motive.kind] + points);
   }
   return terms;
+}
+
+/**
+ * 状態から導く要請（§11-57）。本拠を他勢力に保たれた勢力は、その保持者と戦争・敵対している勢力に、
+ * 本拠の地域を取り返すことを求める。保持者と友好（従属を含む）の勢力は求めない。
+ * 期間を持たず、条件が続く間は同じ点を返す。複数の勢力が求めても点は重ねない。
+ * read: factions, relations
+ */
+export function derivedRequest(state: State, cfg: ConfigValues, attacker: string,
+  holder: string | null, target: string): number {
+  if (cfg.DERIVED_REQUEST_POINTS === 0 || holder === null || holder === attacker) return 0;
+  if (!state.relations.some((r) => (r.kind === 'war' || r.kind === 'hostile')
+    && r.between.includes(attacker) && r.between.includes(holder))) return 0;
+  const asked = Object.entries(state.factions).some(([fid, f]) => f.exists && f.home_region === target
+    && fid !== holder && fid !== attacker && !isFriendly(state, fid, holder));
+  return asked ? cfg.DERIVED_REQUEST_POINTS : 0;
 }
 
 /** 公開の対立から生じる、戦争を終える判断の負担。月に1点ずつ失う。 */
