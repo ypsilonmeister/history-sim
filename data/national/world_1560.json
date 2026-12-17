@@ -934,6 +934,131 @@
       },
       "birth_month": 18685
     },
+    "shibata-katsuie": {
+      "name": "柴田勝家",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 55,
+        "leadership": 76,
+        "valor": 81,
+        "intellect": 54,
+        "politics": 55,
+        "loyalty": 71
+      }
+    },
+    "niwa-nagahide": {
+      "name": "丹羽長秀",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 42,
+        "leadership": 62,
+        "valor": 54,
+        "intellect": 67,
+        "politics": 66,
+        "loyalty": 78
+      },
+      "birth_month": 18421
+    },
+    "takigawa-kazumasa": {
+      "name": "滝川一益",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 57,
+        "leadership": 65,
+        "valor": 66,
+        "intellect": 64,
+        "politics": 54,
+        "loyalty": 69
+      },
+      "birth_month": 18301
+    },
+    "kinoshita-tokichiro": {
+      "name": "木下藤吉郎",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 65,
+        "leadership": 48,
+        "valor": 48,
+        "intellect": 68,
+        "politics": 60,
+        "loyalty": 70
+      },
+      "birth_month": 18445
+    },
+    "ikeda-tsuneoki": {
+      "name": "池田恒興",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 51,
+        "leadership": 61,
+        "valor": 60,
+        "intellect": 55,
+        "politics": 50,
+        "loyalty": 73
+      },
+      "birth_month": 18433
+    },
+    "mori-yoshinari": {
+      "name": "森可成",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 44,
+        "leadership": 70,
+        "valor": 75,
+        "intellect": 53,
+        "politics": 49,
+        "loyalty": 75
+      },
+      "birth_month": 18277
+    },
+    "sakuma-nobumori": {
+      "name": "佐久間信盛",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 43,
+        "leadership": 70,
+        "valor": 61,
+        "intellect": 60,
+        "politics": 59,
+        "loyalty": 74
+      }
+    },
+    "hayashi-hidesada": {
+      "name": "林秀貞",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 52,
+        "leadership": 59,
+        "valor": 54,
+        "intellect": 62,
+        "politics": 71,
+        "loyalty": 64
+      }
+    },
     "matsudaira-motoyasu": {
       "name": "松平元康",
       "alive": true,
