@@ -1,0 +1,392 @@
+{
+  "castles": [],
+  "meta": {
+    "comment": "織田家臣8名の出典サイドカー（Issue #178 の診断フォローアップ）。下書きは W-531（なぎ）、出典検証は W-532（みお）、最終チェックと判定はつむぎ（2026-12-18）。verdict は adopted=採用、adopted_with_note=注記つき採用、held=保留。生年は閲覧した Wikipedia 以外の出典がある場合だけ世界に入れ、月は不明のため1月プレースホルダ（month_assumed）。没年は life_history だけに置き、世界には入れない。能力値はモデルの調整値（basis=model）で、史料は数値の証拠ではない。"
+  },
+  "records": [
+    {
+      "basis": "福井県史で信勝側から信長側への転換を1557年までに確認。福井市立郷土歴史博物館で1583年没を確認",
+      "claim_id": "O-P01",
+      "confidence": "probable",
+      "evidence_type": "official_secondary",
+      "id": "shibata-katsuie",
+      "kind": "person",
+      "life_history": {
+        "death_year": 1583
+      },
+      "note": "生年は伝承（享年62からの逆算で1522年頃）しかないため世界に入れない。北庄城主は後年のため初期役割にしない",
+      "source_ids": [
+        "S02",
+        "S03"
+      ],
+      "verdict": "adopted"
+    },
+    {
+      "basis": "能力値はモデルの調整値（下書き W-531）",
+      "claim_id": "O-P01",
+      "confidence": null,
+      "evidence_type": "model",
+      "id": "shibata-katsuie",
+      "kind": "stats",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外",
+      "source_ids": [],
+      "verdict": "adopted"
+    },
+    {
+      "basis": "国立国会図書館典拠（001249850、出典は丹羽長秀文書集・国史大辞典）で生没年1535–1585を直接確認（つむぎ最終チェックで閲覧）",
+      "claim_id": "O-P02",
+      "confidence": "probable",
+      "evidence_type": "official_secondary",
+      "id": "niwa-nagahide",
+      "kind": "person",
+      "life_history": {
+        "birth_year": 1535,
+        "death_year": 1585
+      },
+      "month_assumed": true,
+      "note": "1550年仕官は博物館解説の説で、このサイドカーでは直接確認していないため配置の根拠にしない。在仕自体は信長公記等の記録で動かない",
+      "source_ids": [
+        "S04"
+      ],
+      "verdict": "adopted_with_note"
+    },
+    {
+      "basis": "能力値はモデルの調整値（下書き W-531）",
+      "claim_id": "O-P02",
+      "confidence": null,
+      "evidence_type": "model",
+      "id": "niwa-nagahide",
+      "kind": "stats",
+      "note": "知略67は工作員候補（当主以外・知略65以上）の判定に関わる調整値",
+      "source_ids": [],
+      "verdict": "adopted"
+    },
+    {
+      "basis": "石川県立図書館ふるさとコレクション（典拠は金沢市史）で生没年1525–1586と織田信長臣であることを直接確認",
+      "claim_id": "O-P03",
+      "confidence": "probable",
+      "evidence_type": "official_secondary",
+      "id": "takigawa-kazumasa",
+      "kind": "person",
+      "life_history": {
+        "birth_year": 1525,
+        "death_year": 1586
+      },
+      "month_assumed": true,
+      "note": "採用年月・初期の官途は入力しない。後年の鉄砲・軍事業績で知略を補正しない",
+      "source_ids": [
+        "S05"
+      ],
+      "verdict": "adopted"
+    },
+    {
+      "basis": "能力値はモデルの調整値（下書き W-531）",
+      "claim_id": "O-P03",
+      "confidence": null,
+      "evidence_type": "model",
+      "id": "takigawa-kazumasa",
+      "kind": "stats",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外",
+      "source_ids": [],
+      "verdict": "adopted"
+    },
+    {
+      "basis": "大阪城天守閣の年表で1537年誕生（1536年説併記）・1554年仕官・1598年没を直接確認。名古屋市秀吉清正記念館でも1537–1598を確認",
+      "claim_id": "O-P04",
+      "confidence": "probable",
+      "evidence_type": "official_secondary",
+      "id": "kinoshita-tokichiro",
+      "kind": "person",
+      "life_history": {
+        "birth_year": 1537,
+        "death_year": 1598
+      },
+      "month_assumed": true,
+      "note": "生年は1536年説もある。年表では「木下藤吉郎」への改名は1561年で、1560年開始時点の名乗りは識別のために用いる注記つき。初期に高度な役職・居城を与えない",
+      "source_ids": [
+        "S06",
+        "S07"
+      ],
+      "verdict": "adopted_with_note"
+    },
+    {
+      "basis": "能力値はモデルの調整値（下書き W-531）",
+      "claim_id": "O-P04",
+      "confidence": null,
+      "evidence_type": "model",
+      "id": "kinoshita-tokichiro",
+      "kind": "stats",
+      "note": "知略68は工作員候補（当主以外・知略65以上）の判定に関わる調整値。後年の天下人の能力をそのまま入れていない",
+      "source_ids": [],
+      "verdict": "adopted"
+    },
+    {
+      "basis": "岡山大学池田家文庫展図録で生没1536–1584と信長との君臣関係を、鳥取県の池田家年譜で1536年誕生・1584年没を直接確認",
+      "claim_id": "O-P05",
+      "confidence": "probable",
+      "evidence_type": "official_secondary",
+      "id": "ikeda-tsuneoki",
+      "kind": "person",
+      "life_history": {
+        "birth_year": 1536,
+        "death_year": 1584
+      },
+      "month_assumed": true,
+      "note": "犬山城代は1570年のため初期役割にしない",
+      "source_ids": [
+        "S08",
+        "S09"
+      ],
+      "verdict": "adopted"
+    },
+    {
+      "basis": "能力値はモデルの調整値（下書き W-531）",
+      "claim_id": "O-P05",
+      "confidence": null,
+      "evidence_type": "model",
+      "id": "ikeda-tsuneoki",
+      "kind": "stats",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外",
+      "source_ids": [],
+      "verdict": "adopted"
+    },
+    {
+      "basis": "岐阜県観光公式で1523–1570と土岐氏没落後の信長への仕官を、可児市公式で1565年の金山城主化と1570年戦死を確認",
+      "claim_id": "O-P06",
+      "confidence": "probable",
+      "evidence_type": "official_secondary",
+      "id": "mori-yoshinari",
+      "kind": "person",
+      "life_history": {
+        "birth_year": 1523,
+        "death_year": 1570
+      },
+      "month_assumed": true,
+      "note": "1523年生年の出典は観光公式の解説で、自治体史・学術辞典での補強が望ましい。稲生合戦で森三左衛門が信長側に登場することは信長公記首巻でも確認できる",
+      "source_ids": [
+        "S10",
+        "S11"
+      ],
+      "verdict": "adopted_with_note"
+    },
+    {
+      "basis": "能力値はモデルの調整値（下書き W-531）",
+      "claim_id": "O-P06",
+      "confidence": null,
+      "evidence_type": "model",
+      "id": "mori-yoshinari",
+      "kind": "stats",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外",
+      "source_ids": [],
+      "verdict": "adopted"
+    },
+    {
+      "basis": "信長公記の佐久間右衛門尉・右京亮の記述と、コトバンク収載の事典群（世界大百科事典1527–81、日本人名大辞典+Plus 1527?–1581）で信長の重臣であることを確認（つむぎ最終チェックで閲覧）",
+      "claim_id": "O-P07",
+      "confidence": "probable",
+      "evidence_type": "compiled",
+      "id": "sakuma-nobumori",
+      "kind": "person",
+      "life_history": {
+        "death_year": 1581
+      },
+      "note": "生年は1527年説に疑問符が付くため世界に入れない。没年は1581年（事典2件）と1582年（ニッポニカ・ブリタニカ）の両説があり life_history は1581を代表値として併記する。1580年の追放と没年を混同しない",
+      "source_ids": [
+        "S01",
+        "S12"
+      ],
+      "verdict": "adopted_with_note"
+    },
+    {
+      "basis": "能力値はモデルの調整値（下書き W-531）",
+      "claim_id": "O-P07",
+      "confidence": null,
+      "evidence_type": "model",
+      "id": "sakuma-nobumori",
+      "kind": "stats",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外",
+      "source_ids": [],
+      "verdict": "adopted"
+    },
+    {
+      "basis": "信長公記首巻（信長幼少期の付家老・稲生後の赦免）と巻13（1580年の追放）で織田の家老であることを確認",
+      "claim_id": "O-P08",
+      "confidence": "probable",
+      "evidence_type": "primary_transcription",
+      "id": "hayashi-hidesada",
+      "kind": "person",
+      "note": "生没年は未詳のため世界に入れない。1580年追放と没年を分離し、実弟の林美作守と混同しない。「通勝」を確定した別名として登録しない",
+      "source_ids": [
+        "S01"
+      ],
+      "verdict": "adopted_with_note"
+    },
+    {
+      "basis": "能力値はモデルの調整値（下書き W-531）",
+      "claim_id": "O-P08",
+      "confidence": null,
+      "evidence_type": "model",
+      "id": "hayashi-hidesada",
+      "kind": "stats",
+      "note": "判定は model タグの付け方が対象で、値の当否は対象外",
+      "source_ids": [],
+      "verdict": "adopted"
+    },
+    {
+      "basis": "文化遺産データベースで生没1536–1588を確認したが、1560年時点の織田への入仕時期を直接裏付ける開いた資料は未確認",
+      "claim_id": "O-P09",
+      "confidence": "possible",
+      "evidence_type": "compiled",
+      "id": "sassa-narimasa",
+      "kind": "person",
+      "life_history": {
+        "birth_year": 1536,
+        "death_year": 1588
+      },
+      "note": "保留。信長公記首巻の「佐々隼人正」「佐々孫介」を成政に読み替えない。世界には入れない",
+      "source_ids": [
+        "S15"
+      ],
+      "verdict": "held"
+    },
+    {
+      "basis": "1582年の甲斐領有・死は県資料で示されるが、1560年以前の本人を清洲側の「河尻与一」と区別して直接裏付ける開いた資料は未確認",
+      "claim_id": "O-P10",
+      "confidence": "possible",
+      "evidence_type": "unverified",
+      "id": "kawajiri-hidetaka",
+      "kind": "person",
+      "life_history": {
+        "death_year": 1582
+      },
+      "note": "保留。世界には入れない",
+      "source_ids": [],
+      "verdict": "held"
+    },
+    {
+      "basis": "名古屋市中川区公式と安八町歴史民俗資料館で、1560年は浪人・出仕停止、桶狭間参戦後も帰参を許されず1561年の森部で帰参したことを直接確認",
+      "claim_id": "O-P11",
+      "confidence": "probable",
+      "evidence_type": "official_secondary",
+      "id": "maeda-toshiie",
+      "kind": "person",
+      "life_history": {
+        "birth_year": 1537,
+        "death_year": 1599
+      },
+      "note": "初期家臣からは除外（1560年開始時点で浪人）。生年は1538年説もある。後日加入を実装する場合は一般ルールの確認後に別提案とする。世界には入れない",
+      "source_ids": [
+        "S13",
+        "S14"
+      ],
+      "verdict": "held"
+    }
+  ],
+  "sources": [
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "primary_transcription",
+      "id": "S01",
+      "url": "https://ja.wikisource.org/wiki/信長公記/我自刊我書"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S02",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T3/T3-0a1a2-02-02-01-01.htm"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S03",
+      "url": "https://history-museum.city.fukui.lg.jp/tenji/tenran/katsuie.html"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S04",
+      "url": "https://id.ndl.go.jp/auth/ndlna/001249850"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S05",
+      "url": "https://www.library.pref.ishikawa.lg.jp/shosho/furucolle/list/prsn16347"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S06",
+      "url": "https://osaka-castle.jp/wp-content/uploads/2023/02/toyotomi-hideyoshi-nenpyo.pdf"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S07",
+      "url": "https://www.city.nagoya.jp/kankou/bunka/1034457/1016040/1016042/1016046/1033653.html"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S08",
+      "url": "https://www.lib.okayama-u.ac.jp/ikeda/pdf/r6.pdf"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S09",
+      "url": "https://www.pref.tottori.lg.jp/82462.htm"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S10",
+      "url": "https://www.kankou-gifu.jp/article/detail_64.html"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S11",
+      "url": "https://www.city.kani.lg.jp/3579.htm"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "compiled",
+      "id": "S12",
+      "url": "https://kotobank.jp/word/佐久間信盛-68763"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S13",
+      "url": "https://www.city.nagoya.jp/nakagawa/miryoku/1022769/index.html"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "official_secondary",
+      "id": "S14",
+      "url": "https://www.town.anpachi.lg.jp/heartpia/0000000917.html"
+    },
+    {
+      "access": "viewed",
+      "checked_on": "2026-12-18",
+      "evidence_type": "compiled",
+      "id": "S15",
+      "url": "https://online.bunka.go.jp/db/heritages/detail/662070"
+    }
+  ]
+}

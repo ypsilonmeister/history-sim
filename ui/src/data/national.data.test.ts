@@ -24,6 +24,7 @@ import stubsTanba from '@data/national/sources/stubs_tanba.json';
 import abdication from '@data/national/sources/abdication.json';
 import appraisal from '@data/national/sources/appraisal.json';
 import hojo from '@data/national/sources/hojo.json';
+import oda from '@data/national/sources/oda.json';
 import saito from '@data/national/sources/saito.json';
 import shikoku from '@data/national/sources/shikoku.json';
 import takeda from '@data/national/sources/takeda.json';
@@ -51,9 +52,9 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto] as any[];
+const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda] as any[];
 /** 上野は Issue #159（2026-12-16 裁定、R-07）で西・北・東の3地域に分けた。 */
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke_west', 'kozuke_north', 'kozuke_east', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
