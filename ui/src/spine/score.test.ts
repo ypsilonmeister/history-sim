@@ -1,0 +1,281 @@
+import { describe, expect, it } from 'vitest';
+import { monthIndex as m } from '../engine/incident/lineage.ts';
+import type { IntegrationResult } from '../engine/integration/runner.ts';
+import { battleTrace, observe } from './observe.ts';
+import { score, type Incident, type SpineObservation } from './score.ts';
+
+const first = m(1560, 5);
+const last = m(1573, 12);
+const death = m(1564, 7);
+const person = 'miyoshi-nagayoshi';
+const mino = m(1567, 9);
+const south = m(1568, 9);
+const turn = m(1570, 4);
+const full = '合格（発生）';
+const input = '入力による一致';
+
+function incident(kind: string, month_index: number, roles: Incident['roles'] = {}, region_id: string | null = null,
+  causal_links: string[] = [], outcome: Incident['outcome'] = {}): Incident {
+  return { kind, month_index, roles, region_id, causal_links, outcome, incident_id: [kind, month_index, region_id].join('/') };
+}
+
+// 全項目の条件を満たす小さな月末系列から、検査する条件だけを変える。
+function fixture() {
+  const transfers: Record<string, [string, number, string]> = {
+    mikawa: ['imagawa', first + 1, 'matsudaira'], mino: ['saito', mino, 'oda'],
+    omi_south: ['rokkaku', south, 'oda'], suruga: ['imagawa', m(1568, 12), 'takeda'],
+    omi_north: ['azai', m(1573, 8), 'oda'], echizen: ['asakura', m(1573, 8), 'oda'],
+  };
+  const held: Record<string, string> = { owari: 'oda', kai: 'takeda', echigo: 'uesugi' };
+  const deaths: Record<string, number> = { [person]: death, 'takeda-harunobu': m(1573, 4) };
+  const heads: Record<string, string> = { miyoshi: person, takeda: 'takeda-harunobu' };
+  const chronicle = Object.entries(transfers).map(([id, [defender, when, attacker]]) =>
+    incident('control_changed', when, { attacker, defender }, id));
+  for (const [faction, predecessor] of Object.entries(heads)) {
+    const when = deaths[predecessor];
+    const died = incident('person_died', when, { person: predecessor, faction }, null, [], { reason: 'illness' });
+    chronicle.push(died, incident('succession', when, { faction, predecessor, successor: 'heir' }, null, [died.incident_id]));
+  }
+  const o: SpineObservation = {
+    first, last, chronicle,
+    controller: (id, t) => {
+      if (held[id]) return held[id];
+      const [from, when, to] = transfers[id];
+      return t < when ? from : to;
+    },
+    factionExists: () => true,
+    alive: (id, t) => t < deaths[id],
+    head: (id, t) => t < deaths[heads[id]] ? heads[id] : 'heir',
+    relation: (a, b, t) => [a, b].includes('azai') && t >= turn ? 'war' : null,
+    trace: id => ({ month: id.includes('1560') ? first : m(1561, 10), incident_ids: [], scheduled_dependency: false }),
+    referenceFact: () => true,
+  };
+  function move(region: string, when: number) {
+    transfers[region][1] = when;
+    chronicle.find(i => i.region_id === region)!.month_index = when;
+  }
+  function row(no: number) { return score(o).rows[no - 1]; }
+  const died = chronicle.find(i => i.roles.person === person)!;
+  const heir = chronicle.find(i => i.roles.predecessor === person)!;
+  return { o, row, transfers, deaths, move, died, heir };
+}
+
+it('合成例で全件成立。一般則の病死や無侵攻の保持にも入力の印を付けない', () => {
+  const result = score(fixture().o);
+  expect(result.summary).toEqual({ passed: 12, required: 6, optional: 6, input: 0, failed: 0, truncated: 0, unknown: 0 });
+  expect(result.rows.every(r => !r.signals.length && !r.inputs.length && r.fdm === null)).toBe(true);
+});
+
+describe('支配と順序', () => {
+  it.each([[m(1566, 8), -12, full], [m(1568, 9), 12, full], [m(1566, 7), -13, '不合格'], [m(1568, 10), 13, '不合格']])(
+    '両端を含めて判定 %i', (month, offset, status) => {
+      const { move, row } = fixture();
+      move('mino', month);
+      expect(row(6)).toMatchObject({ month, offset, status, inWindow: status === full });
+    });
+
+  it('吸収で支配が移っても制圧にしない。浸透と自立には主体を要求', () => {
+    const { o, row } = fixture();
+    const i = o.chronicle.find(i => i.region_id === 'mino')!;
+    i.kind = 'absorption';
+    expect(row(6)).toMatchObject({ fdm: mino, signals: [{ code: 'N2a' }] });
+    i.kind = 'infiltration_completed';
+    i.roles.actor = 'oda';
+    expect(row(6).status).toBe(full);
+    i.kind = 'vassal_independence';
+    i.roles.faction = 'oda';
+    expect(row(6).status).toBe(full);
+  });
+
+  it('第三者を経た移転は直接でなく、無支配への変化も N1', () => {
+    const { o, row } = fixture();
+    const base = o.controller;
+    o.controller = (id, t) => id === 'mino' && t === mino - 1 ? null : base(id, t);
+    expect(row(6)).toMatchObject({ fdm: mino - 1, month: null, signals: [{ code: 'N1', faction: null }] });
+    expect(row(6).reasons).toContainEqual({ month: mino, reason: '直接でない移行' });
+  });
+
+  it('同月の移行を認めず、さらに早い N1 があれば残す', () => {
+    const { o, move, row } = fixture();
+    move('omi_south', mino);
+    expect(row(7).fdm).toBe(mino);
+    const base = o.controller;
+    o.controller = (id, t) => id === 'omi_south' && t === first ? 'azai' : base(id, t);
+    expect(row(7).fdm).toBe(first);
+    expect(row(7).reasons).toContainEqual({ month: mino, reason: '順序違反' });
+  });
+
+  it('前提未達の月を継承する。前提の入力一致は達成扱い', () => {
+    const { o, move, row } = fixture();
+    move('mino', last + 1);
+    expect(row(7)).toMatchObject({ fdm: mino + 1, month: south });
+    move('mino', mino);
+    o.specifiedInputs = { [o.chronicle.find(i => i.region_id === 'mino')!.incident_id]: 'directive' };
+    expect(row(6).status).toBe(input);
+    expect(row(7).status).toBe(full);
+  });
+
+  it('再喪失後に取り返しても失敗。三河の窓内の今川奪還も含む', () => {
+    const { o, row } = fixture();
+    const base = o.controller;
+    o.controller = (id, t) => id === 'mikawa' && t === m(1563, 3) ? 'imagawa'
+      : id === 'mino' && t === mino + 4 ? 'saito' : base(id, t);
+    expect(row(2).fdm).toBe(m(1563, 3));
+    expect(row(6).fdm).toBe(mino + 4);
+    o.relation = () => 'subordinate';
+    expect(row(2).fdm).toBe(m(1565, 1));
+  });
+
+  it('打ち切りでも確定違反を優先。通期在任と越前未移行だけを打ち切る', () => {
+    const { o, row, move, deaths } = fixture();
+    deaths['takeda-harunobu'] = last + 1;
+    o.chronicle = o.chronicle.filter(i => i.roles.faction !== 'takeda');
+    move('omi_north', last + 1);
+    move('echizen', last + 1);
+    const base = o.controller;
+    o.controller = (id, t) => id === 'omi_north' && t >= m(1561, 12) ? 'asakura' : base(id, t);
+    expect(row(10)).toMatchObject({ status: '打ち切り未達', fdm: m(1573, 5) });
+    expect(row(11)).toMatchObject({ status: '不合格', fdm: m(1561, 12) });
+    expect(row(12)).toMatchObject({ status: '打ち切り未達', fdm: m(1573, 9) });
+    expect(score(o).summary).toMatchObject({ failed: 1, truncated: 2 });
+  });
+
+  it('往復は2回から。保持に失敗した最初の月を残す', () => {
+    const { o, row } = fixture();
+    const base = o.controller;
+    o.controller = (id, t) => id === 'echigo' && [first, first + 2].includes(t) ? 'takeda' : base(id, t);
+    expect(row(4).fdm).toBe(first);
+    expect(row(4).signals.filter(s => s.code === 'N3b')).toHaveLength(3);
+  });
+
+  it('再侵攻の重複窓は連鎖でまとめ、12か月保持した窓を除く。N3a 単独では落とさない', () => {
+    const { o, row } = fixture();
+    for (const delta of [0, 10, 20, 30, 40, 50]) {
+      o.chronicle.push(incident('invasion_launched', first + delta, { attacker: 'oda' }, 'mino'));
+    }
+    expect(row(6)).toMatchObject({ status: full, signals: [{ code: 'N3a', month: first }] });
+    for (const delta of [-3, -2, -1]) o.chronicle.push(incident('invasion_launched', mino + delta, { attacker: 'oda' }, 'mino'));
+    expect(row(6).signals).toHaveLength(1);
+  });
+});
+
+describe('当主在任中の死と継承', () => {
+  it('戦死は発生。介入の因果と結果指定には入力の根拠を残す', () => {
+    const { o, row, died } = fixture();
+    died.outcome.reason = 'battle';
+    expect(row(5)).toMatchObject({ status: full, month: death, succession: death });
+    const intervention = incident('intervention', death);
+    o.chronicle.push(intervention);
+    died.causal_links = [intervention.incident_id];
+    expect(row(5).status).toBe(input);
+    died.causal_links = [];
+    o.specifiedInputs = { [died.incident_id]: 'death-date' };
+    expect(row(5).inputs[0]).toContain('death-date');
+    expect(row(5).status).toBe(input);
+  });
+
+  it.each(['succession_pending_birth', 'succession_unknown'])('摂政 %s 経由の継承は死亡窓後も許容', kind => {
+    const { o, row, died, heir } = fixture();
+    const regent = incident(kind, death, { faction: 'miyoshi', predecessor: person }, null, [died.incident_id]);
+    o.chronicle.push(regent);
+    heir.roles.predecessor = null;
+    heir.causal_links = [regent.incident_id];
+    heir.month_index = m(1565, 9);
+    const base = o.head;
+    o.head = (id, t) => id === 'miyoshi' && t >= death && t < heir.month_index ? null : base(id, t);
+    expect(row(5)).toMatchObject({ status: full, month: death, succession: heir.month_index, offset: 0 });
+    regent.roles.faction = 'takeda';
+    expect(row(5).fdm).toBe(heir.month_index);
+    o.factionExists = (_, t) => t !== death + 1;
+    expect(row(5).fdm).toBe(death + 1);
+  });
+
+  it('生前退任を後日の死亡で取り消さない', () => {
+    const { o, row } = fixture();
+    o.head = (_, t) => t < death - 2 ? person : 'heir';
+    expect(row(5)).toMatchObject({ fdm: death - 2, signals: [{ code: 'N2b' }] });
+  });
+
+  it('因果なしの就任、空位、同月断絶はすべて失敗', () => {
+    const { o, row, heir } = fixture();
+    heir.causal_links = [];
+    expect(row(5).fdm).toBe(death);
+    o.head = (_, t) => t < death ? person : null;
+    expect(row(5).fdm).toBe(death);
+    o.factionExists = (_, t) => t < death;
+    expect(row(5)).toMatchObject({ fdm: death, signals: [{ code: 'N2b' }] });
+  });
+
+  it('死亡記録が欠落した場合は測れない', () => {
+    const { o, row, died } = fixture();
+    o.chronicle = o.chronicle.filter(i => i !== died);
+    expect(row(5).status).toBe('測れない');
+  });
+});
+
+describe('合戦・外交の証拠', () => {
+  it('桶狭間での義元生存、窓外の合戦、合戦なしでそれぞれ最初の乖離を採る', () => {
+    const { o, row } = fixture();
+    o.trace = () => null;
+    o.referenceFact = () => false;
+    const battle = incident('battle', first, { attacker: 'imagawa', defender: 'oda' }, 'owari');
+    o.chronicle.push(battle);
+    expect(row(1).fdm).toBe(first);
+    expect(row(1).reasons[0].reason).toContain('義元');
+    battle.month_index = m(1560, 9);
+    expect(row(1).fdm).toBe(m(1560, 7));
+    expect(row(3).fdm).toBe(m(1561, 11));
+    o.chronicle.push(incident('battle', m(1561, 6), { attacker: 'uesugi', defender: 'takeda' }, 'shinano_north'));
+    expect(row(3).fdm).toBe(m(1561, 6));
+  });
+
+  it('割当全体の予定依存と ID を残し、配列の先頭や死亡月でなく合戦月を使う', () => {
+    const { o, row, died } = fixture();
+    const battle = incident('battle', first);
+    const ids = [died.incident_id, battle.incident_id];
+    const assignment = { tier: 'exact' as const, passed: true, exact: true, partial_or_better: true,
+      incident_ids: ids, scheduled_dependency: true as const };
+    const trace = battleTrace(assignment, [died, battle])!;
+    expect(trace).toEqual({ month: first, incident_ids: ids, scheduled_dependency: true });
+    o.trace = id => ({ ...trace, month: id.includes('1560') ? first : m(1561, 10) });
+    expect(row(1).status).toBe(input);
+    expect(row(3).status).toBe(input);
+  });
+
+  it('相手不明の発進を除外。攻守が明示された合戦・支配移転は拾う', () => {
+    const { o, row } = fixture();
+    o.relation = () => null;
+    o.chronicle.push(incident('invasion_launched', turn, { attacker: 'azai' }, 'owari'));
+    expect(row(9).fdm).toBe(turn + 1);
+    const conflict = incident('battle', turn, { attacker: 'oda', defender: 'azai' }, 'owari');
+    o.chronicle.push(conflict);
+    expect(row(9).status).toBe(full);
+    conflict.kind = 'control_changed';
+    expect(row(9).status).toBe(full);
+    conflict.month_index = turn - 13;
+    expect(row(9).fdm).toBe(turn - 13);
+  });
+
+  it('該当する予定外交だけに印を付ける', () => {
+    const { o, row } = fixture();
+    const change = incident('relation_changed', turn, { factions: ['oda', 'saito'] }, null, [],
+      { relation: 'war', scheduled: 'war-1' });
+    o.chronicle.push(change);
+    expect(row(9).status).toBe(full);
+    change.roles.factions = ['oda', 'azai'];
+    expect(row(9)).toMatchObject({ status: input, inputs: ['予定 war-1'] });
+  });
+});
+
+it('初月の移転前の支配、勢力の断絶、月末外交はキーフレームから読む', () => {
+  const initial = { regions: { mino: { controller: 'saito' } }, factions: { saito: { exists: true } }, relations: [] };
+  const final = { factions: { saito: { exists: false } }, relations: [{ between: ['oda', 'azai'], kind: 'war' }] };
+  const o = observe({ first, last: first, chronicle: [],
+    seriesStates: { [first]: { regions: { mino: { controller: 'oda' } }, factions: { saito: { head: null } } } },
+    timeline: { getStateAtMonth: (t: number) => t === first - 1 ? initial : final },
+  } as unknown as IntegrationResult, {}, {});
+  expect(o.controller('mino', first - 1)).toBe('saito');
+  expect(o.controller('mino', first)).toBe('oda');
+  expect(o.factionExists('saito', first)).toBe(false);
+  expect(o.relation('azai', 'oda', first)).toBe('war');
+});

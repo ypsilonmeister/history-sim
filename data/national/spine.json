@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "issue": 176,
+    "calendar": "wareki_month",
+    "period_end": "1573-12",
+    "source": "#161 W-434 最終チェック判定（2026-12-17）、かなめの12項目（W-525）、なぎの負例と入力・発生の区別（W-524）、みおの層C差分（W-523）",
+    "note": "計測専用。エンジンの入力にしない。窓の両端を含む。#161 の保留9件と格下げの B03 は使わない。"
+  },
+  "items": [
+    {
+      "id": "spine-01", "label": "桶狭間", "required": false, "kind": "event",
+      "params": { "target": "evt-1560-okehazama", "region": "owari", "attacker": "imagawa", "defender": "oda", "fact": "yoshimoto_died_in_owari_battle" },
+      "anchor": ["1560-05", "1560-06"], "exact_window": ["1560-05", "1560-06"], "observation_window": ["1560-05", "1560-12"],
+      "sources": [{"trace": "evt-1560-okehazama"}, {"reference": "imagawa_invaded_owari_in_window"}, {"reference": "yoshimoto_died_in_owari_battle"}],
+      "window_note": "年内は候補の探索用。既存の exact 窓と走行期間の共通部分で判定。"
+    },
+    {
+      "id": "spine-02", "label": "松平の三河独立", "required": false, "kind": "independence",
+      "params": { "region": "mikawa", "from": "imagawa", "to": "matsudaira" },
+      "anchor": ["1560-05", "1564-12"], "tolerance_months": 0,
+      "sources": [{"row": "A03", "verdict": "adopt_with_note"}, {"issue": 176}],
+      "window_note": "かなめ案の期間。A03 は一揆期の全域支配を保留しているため、独立月を指定しない。"
+    },
+    {
+      "id": "spine-03", "label": "第四次川中島", "required": false, "kind": "event",
+      "params": { "target": "evt-1561-kawanakajima4", "region": "shinano_north", "attacker": "uesugi", "defender": "takeda" },
+      "anchor": ["1561-08", "1561-10"], "exact_window": ["1561-08", "1561-10"], "observation_window": ["1561-01", "1561-12"],
+      "sources": [{"trace": "evt-1561-kawanakajima4"}, {"reference": "uesugi_attacked_takeda_at_kawanakajima"}],
+      "window_note": "年内は候補の探索用。既存パターンの必須期間で判定。"
+    },
+    {
+      "id": "spine-04", "label": "尾張・甲斐・越後の通期保持", "required": true, "kind": "region_hold",
+      "params": { "holders": { "owari": "oda", "kai": "takeda", "echigo": "uesugi" } },
+      "anchor": ["1560-05", "1573-12"], "tolerance_months": 0,
+      "sources": [{"row": "A01", "verdict": "adopt"}, {"row": "A05", "verdict": "adopt"}, {"issue": 176, "region": "echigo"}]
+    },
+    {
+      "id": "spine-05", "label": "三好長慶の死と継承", "required": false, "kind": "head_change",
+      "params": { "faction": "miyoshi", "person": "miyoshi-nagayoshi" },
+      "anchor": ["1564-07", "1564-07"], "tolerance_months": 12,
+      "sources": [{"row": "B04", "verdict": "adopt"}]
+    },
+    {
+      "id": "spine-06", "label": "美濃 斎藤→織田", "required": true, "kind": "region_transition",
+      "params": { "region": "mino", "from": "saito", "to": "oda" },
+      "anchor": ["1567-08", "1567-09"], "tolerance_months": 12,
+      "sources": [{"row": "A02", "verdict": "adopt_with_note"}, {"row": "C01", "verdict": "adopt_with_note"}]
+    },
+    {
+      "id": "spine-07", "label": "南近江 六角→織田", "required": true, "kind": "region_transition",
+      "params": { "region": "omi_south", "from": "rokkaku", "to": "oda" },
+      "anchor": ["1568-09", "1568-09"], "tolerance_months": 12, "after": "spine-06",
+      "sources": [{"row": "A07", "verdict": "adopt_with_note"}, {"row": "C02", "verdict": "adopt_with_note"}]
+    },
+    {
+      "id": "spine-08", "label": "駿河 今川→武田", "required": true, "kind": "region_transition",
+      "params": { "region": "suruga", "from": "imagawa", "to": "takeda" },
+      "anchor": ["1568-12", "1568-12"], "tolerance_months": 12,
+      "sources": [{"row": "A04", "verdict": "adopt_with_note"}, {"row": "C03", "verdict": "adopt_with_note"}],
+      "window_note": "A04・C03 の裁定に従い、かなめ案の1569年から1568-12に中心を移す。係争中も武田の期末までの保持を要求。"
+    },
+    {
+      "id": "spine-09", "label": "浅井と織田の敵対", "required": false, "kind": "relation_turn",
+      "params": { "pair": ["azai", "oda"] },
+      "anchor": ["1570-04", "1570-04"], "tolerance_months": 12,
+      "sources": [{"row": "C05", "verdict": "adopt_with_note"}]
+    },
+    {
+      "id": "spine-10", "label": "武田信玄の死と継承", "required": false, "kind": "head_change",
+      "params": { "faction": "takeda", "person": "takeda-harunobu" },
+      "anchor": ["1573-04", "1573-04"], "tolerance_months": 12,
+      "sources": [{"row": "B01", "verdict": "adopt_with_note"}, {"row": "C08", "verdict": "adopt_with_note"}]
+    },
+    {
+      "id": "spine-11", "label": "北近江 浅井→織田", "required": true, "kind": "region_transition",
+      "params": { "region": "omi_north", "from": "azai", "to": "oda" },
+      "anchor": ["1573-08", "1573-09"], "tolerance_months": 12, "after": "spine-07",
+      "sources": [{"row": "A08", "verdict": "adopt_with_note"}, {"row": "C10", "verdict": "adopt_with_note"}]
+    },
+    {
+      "id": "spine-12", "label": "越前 朝倉→織田", "required": true, "kind": "region_transition",
+      "params": { "region": "echizen", "from": "asakura", "to": "oda" },
+      "anchor": ["1573-08", "1573-08"], "tolerance_months": 12,
+      "sources": [{"row": "A09", "verdict": "adopt_with_note"}, {"row": "C09", "verdict": "adopt_with_note"}]
+    }
+  ],
+  "negative_signals": {
+    "allowed": {
+      "owari": ["oda"], "kai": ["takeda"], "echigo": ["uesugi"],
+      "mikawa": ["imagawa", "matsudaira"], "mino": ["saito", "oda"], "omi_south": ["rokkaku", "oda"],
+      "suruga": ["imagawa", "takeda"], "omi_north": ["azai", "oda"], "echizen": ["asakura", "oda"]
+    },
+    "repeat": { "window_months": 24, "launches": 3, "hold_months": 12, "returns": 2 }
+  }
+}
