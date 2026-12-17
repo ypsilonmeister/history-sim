@@ -97,6 +97,9 @@ describe('全国版の通期（振幅0）', () => {
     expect(run.chronicle.flatMap((i) => i.outcome.scheduled ?? [])).toEqual([]);
     expect(run.chronicle.filter((i) => i.kind === 'control_changed' && i.region_id === 'kozuke_north'
       && i.roles.attacker === 'uesugi').map((i) => i.month_index)).toEqual([monthIndex(1560, 9)]);
+    // 導出要請は内応だけに足すので、史実にない北上野への直接の出兵は起きない
+    expect(run.chronicle.filter((i) => i.kind === 'invasion_launched' && i.region_id === 'kozuke_north'
+      && i.roles.attacker === 'uesugi' && i.month_index <= monthIndex(1560, 12))).toEqual([]);
     expect(run.chronicle.some((i) => i.kind === 'battle' && i.region_id === 'shinano_north'
       && i.roles.attacker === 'uesugi' && i.roles.defender === 'takeda'
       && i.month_index >= monthIndex(1561, 8) && i.month_index <= monthIndex(1561, 10))).toBe(true);

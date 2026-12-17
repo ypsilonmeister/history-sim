@@ -32,10 +32,13 @@ export function buildFixture(baseCommit: string): { text: string; sha256: string
     }
   }
   // 上杉の日程: #113 で撤収予定を削除した基準の日程に、越山の前へ交戦の予定だけを足す
-  const war = to.factions.uesugi.stub.schedule.find((e: { id: string }) => e.id === 'uesugi-1560-etsuzan-war');
-  const schedule = world.factions.uesugi.stub.schedule as { id: string }[];
-  const at = schedule.findIndex((e) => e.id === 'uesugi-1560-etsuzan');
-  schedule.splice(at, 0, structuredClone(war));
+  // 上杉の仮勢力を外した基準（DESIGN_11 §11-59 以後）には日程がないので足さない
+  const schedule = world.factions.uesugi.stub?.schedule as { id: string }[] | undefined;
+  if (schedule) {
+    const war = to.factions.uesugi.stub.schedule.find((e: { id: string }) => e.id === 'uesugi-1560-etsuzan-war');
+    const at = schedule.findIndex((e) => e.id === 'uesugi-1560-etsuzan');
+    schedule.splice(at, 0, structuredClone(war));
+  }
 
   world.relations = structuredClone(to.relations);
   for (const key of ['houses', 'parentage'] as const) {

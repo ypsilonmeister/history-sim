@@ -875,7 +875,7 @@ function runM5(outPath?: string): void {
   const natWorld = JSON.parse(readFileSync(resolve(REPO_ROOT, 'data/national/world_1560.json'), 'utf-8')) as State;
   const { world: restoredWorld } = buildRestored4World(natWorld);
   const controlWorld = structuredClone(natWorld);
-  controlWorld.factions.uesugi.stub!.schedule = [];
+  controlWorld.factions.uesugi.status = 'collapsed';
   const hojoBuilt = buildFixture('HEAD');
   const hojoWorld = JSON.parse(hojoBuilt.text) as State;
   const patternsBase = JSON.parse(readFileSync(resolve(REPO_ROOT, 'data/patterns/s0_patterns.json'), 'utf-8'));
