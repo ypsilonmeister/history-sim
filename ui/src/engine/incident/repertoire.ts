@@ -389,12 +389,12 @@ export function infiltrationAuthority(state: State, cfg: ConfigValues, month: nu
 /**
  * 内応の評価に、侵攻と同じ動機（要請・名分、`state.invasion_motives`）の点を足す（§11-54）。
  * INFILTRATION_MOTIVE が 0 なら常に 0。
- * read: invasion_motives, factions
+ * read: invasion_motives, factions, relations
  */
 export function infiltrationMotive(state: State, cfg: ConfigValues, month: number, actor: string,
   holder: string | null, rid: string): number {
   if (cfg.INFILTRATION_MOTIVE !== 1) return 0;
-  const { request, justification } = invasionMotives(state, month, actor, holder, rid);
+  const { request, justification } = invasionMotives(state, cfg, month, actor, holder, rid);
   return safeInt(request + justification);
 }
 

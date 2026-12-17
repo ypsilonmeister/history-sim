@@ -164,6 +164,10 @@ export class IncidentConfig {
       RESERVE_THREAT_SHARED: 0,
       FRONT_SUPPRESSION_GENERAL: 0,
       INFILTRATION_MOTIVE: 0,
+      MOTIVE_REQUEST_POINTS: 80,
+      MOTIVE_JUSTIFICATION_POINTS: 40,
+      MOTIVE_MONTHS: 12,
+      DERIVED_REQUEST_POINTS: 0,
       WAR_GRIEVANCE_EVENT_POINTS: 8,
       WAR_GRIEVANCE_CAP: 12,
       // 辺の通行可能性と目標価値対コスト（Issue #136、§11-50）。既定はすべて無効。
@@ -206,6 +210,12 @@ export class IncidentConfig {
     }
     if (!Number.isInteger(this.ORDERLY_RETREAT_PERCENT) || this.ORDERLY_RETREAT_PERCENT < 1 || this.ORDERLY_RETREAT_PERCENT > 100) {
       throw new IncidentValueError('ORDERLY_RETREAT_PERCENT must be an integer in 1..100');
+    }
+    for (const key of ['MOTIVE_REQUEST_POINTS', 'MOTIVE_JUSTIFICATION_POINTS', 'DERIVED_REQUEST_POINTS'] as const) {
+      if (!Number.isInteger(this[key]) || this[key] < 0) throw new IncidentValueError(`${key} must be a non-negative integer`);
+    }
+    if (!Number.isInteger(this.MOTIVE_MONTHS) || this.MOTIVE_MONTHS < 1) {
+      throw new IncidentValueError('MOTIVE_MONTHS must be a positive integer');
     }
     if (this.INFILTRATION_MOTIVE !== 0 && this.INFILTRATION_MOTIVE !== 1) {
       throw new IncidentValueError('INFILTRATION_MOTIVE must be 0 or 1');

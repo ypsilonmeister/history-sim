@@ -1318,6 +1318,40 @@ describe('実権と家督（Issue #74）', () => {
     expect(() => new IncidentConfig({ INFILTRATION_MOTIVE: 2 })).toThrow(/INFILTRATION_MOTIVE/);
   });
 
+  it('動機の記録が点と終了月を省いたら一般定数を使う（§11-57）', () => {
+    const state = twoSides();
+    state.invasion_motives = [
+      { kind: 'request', requester: 'b', attacker: 'a', defender: 'b', target: 'r2', start_month: START, source: 'test' },
+      { kind: 'justification', target: 'r2', attacker: 'a', defender: 'b', start_month: START, source: 'test' },
+    ];
+    const cfg = new IncidentConfig({ MOTIVE_REQUEST_POINTS: 60, MOTIVE_JUSTIFICATION_POINTS: 30, MOTIVE_MONTHS: 6 });
+    const at = (month: number) => processes.invasionMotives(state, cfg, month, 'a', 'b', 'r2');
+    expect(at(START)).toEqual({ request: 60, justification: 30 });
+    expect(at(START + 3)).toEqual({ request: 30, justification: 30 });
+    expect(at(START + 6)).toEqual({ request: 0, justification: 0 });
+  });
+
+  it('本拠を保たれた勢力の要請は、保持者と敵対する勢力にだけ導く（§11-57）', () => {
+    const world = (over: (s: ReturnType<typeof twoSides>) => void = () => {}) => {
+      const state = twoSides();
+      state.factions.c = { ...faction('c'), home_region: 'r2' };
+      state.relations = [{ between: ['a', 'b'], kind: 'hostile' }];
+      over(state);
+      return state;
+    };
+    const cfg = new IncidentConfig({ DERIVED_REQUEST_POINTS: 80 });
+    const ask = (state: ReturnType<typeof twoSides>, config = cfg, holder: string | null = 'b') =>
+      processes.derivedRequest(state, config, 'a', holder, 'r2');
+    expect(ask(world())).toBe(80);
+    expect(ask(world(), new IncidentConfig({}))).toBe(0);
+    expect(ask(world(), cfg, null)).toBe(0);
+    expect(ask(world((s) => { s.relations = []; }))).toBe(0);
+    expect(ask(world((s) => { s.relations.push({ between: ['c', 'b'], kind: 'subordinate' }); }))).toBe(0);
+    expect(ask(world((s) => { s.factions.c.exists = false; }))).toBe(0);
+    expect(ask(world((s) => { s.factions.c.home_region = 'r1'; }))).toBe(0);
+    expect(() => new IncidentConfig({ DERIVED_REQUEST_POINTS: -1 })).toThrow(/DERIVED_REQUEST_POINTS/);
+  });
+
   it('摂政中に後継者が確定すると摂政にリンクする継承を発行する', () => {
     const state = vassalWorld();
     state.factions.lord.heir_status = 'partial';
@@ -2038,7 +2072,7 @@ describe('侵攻判断の守備情報（Issue #71）', () => {
     expect(entry.score - entry.threshold).toBe(delta);
     expect(entry.reason).toBe(delta < 0 ? 'below_threshold' : 'selected');
     expect(engine.rngCounters).toEqual({});
-    expect(processes.invasionMotives(state, START + 2, 'a', 'b', 'r2')).toEqual({ request: 0, justification: 0 });
+    expect(processes.invasionMotives(state, cfg, START + 2, 'a', 'b', 'r2')).toEqual({ request: 0, justification: 0 });
   });
 
   it('即時動員を半分にしても残りは予備に残り、最初の観測は保存・再開・分岐に引き継がれる', () => {

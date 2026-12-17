@@ -226,8 +226,10 @@ type MotiveBasis = {
   attacker: string;
   defender: string;
   start_month: number;
-  expires_month: number;
-  points: number;
+  /** 省略なら start_month + MOTIVE_MONTHS（§11-57） */
+  expires_month?: number;
+  /** 省略なら要請は MOTIVE_REQUEST_POINTS、名分は MOTIVE_JUSTIFICATION_POINTS（§11-57） */
+  points?: number;
   source: string;
   target?: string;
 };
@@ -464,6 +466,14 @@ export interface ConfigValues {
   FRONT_SUPPRESSION_GENERAL: number;
   /** 0/1。1 なら内応（浸透）の評価に、侵攻と同じ動機の点（要請・名分）を足す（§11-54） */
   INFILTRATION_MOTIVE: number;
+  /** 動機の記録が点を省いたときの要請の点（§11-57） */
+  MOTIVE_REQUEST_POINTS: number;
+  /** 動機の記録が点を省いたときの名分の点（§11-57） */
+  MOTIVE_JUSTIFICATION_POINTS: number;
+  /** 動機の記録が終了月を省いたときの続く月数（§11-57） */
+  MOTIVE_MONTHS: number;
+  /** 0以上。0 なら導出しない。本拠を他勢力に保たれた勢力は、その地域を取り返す者へ要請する（点、§11-57） */
+  DERIVED_REQUEST_POINTS: number;
   WAR_GRIEVANCE_EVENT_POINTS: number;
   WAR_GRIEVANCE_CAP: number;
   NO_SUPPLY_POWER_PERCENT: number;
