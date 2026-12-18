@@ -2226,6 +2226,14 @@ function resolveMarching(ctx: Context, cid: string): void {
   else if (holder !== null && isFriendly(state, attacker, holder)) objective = 'aborted_ally_occupied';
   else objective = 'occupied';
   const succeeded = objective === 'occupied' || objective === 'liberated';
+  // 目的失敗の疲弊（Issue #178 候補A'）: 野戦勝利でも占領に失敗した攻めは、攻める側にも疲弊が付く。
+  // 敗北（repulsed）・引き分けは既に敗者側の疲弊が付いているので対象外。量は設定値（既定0=無効）で、
+  // 有効時は DEFEAT_EXHAUSTION_GAIN と同量を想定する。作戦終了の疲弊（closeCampaign）とは別に積む
+  if (cfg.FAILED_OBJECTIVE_EXHAUSTION > 0
+    && (objective === 'failed_garrison_held' || objective === 'failed_insufficient_force_or_supply')) {
+    ctx.set(diffs, 'factions', attacker, 'exhaustion',
+      Math.min(100, safeInt(req(state.factions, attacker).exhaustion + cfg.FAILED_OBJECTIVE_EXHAUSTION)));
+  }
   c.objective_outcome = objective;
   record.outcome = {
     battle_outcome: battleOutcome, objective_outcome: objective,
