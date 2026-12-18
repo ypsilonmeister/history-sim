@@ -1266,8 +1266,11 @@ function completeInfiltration(ctx: Context, iid: string): void {
   let defected = floorDiv(safeInt(r.garrison * cfg.INFILTRATION_DEFECT_GARRISON_PERCENT), 100);
   acceptPatron(ctx, diffs, actor, r.controller, rid);
   disperse(diffs, 'regions', rid, 'garrison', safeInt(r.garrison - defected));
-  disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
-  ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
+  // 動員可能兵は住民と徴募基盤であり、支配者が替わっても地域に残る（§11-65）。既定では従来どおり散らす
+  if (cfg.INFILTRATION_KEEP_MOBILIZABLE !== 1) {
+    disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
+    ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
+  }
   ctx.set(diffs, 'regions', rid, 'controller', actor);
   if (occupier === actor) {
     // 自軍の占領は定着させ、占領軍と携行物資を合流させる

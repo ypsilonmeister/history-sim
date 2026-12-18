@@ -121,6 +121,8 @@ export class IncidentConfig {
       INFILTRATION_BASE_PROGRESS: 25,
       INFILTRATION_EXPOSE_THRESHOLD: 25,
       INFILTRATION_DEFECT_GARRISON_PERCENT: 30,
+      // 浸透完了の引渡しで動員可能兵を残す（§11-65）。1 で有効
+      INFILTRATION_KEEP_MOBILIZABLE: 0,
       // 当主×家臣の忠誠: 月ごとの勾配（冷遇・縁・代替わり）と、出来事の増減（勝敗・遺恨）
       LOYALTY_SLIGHTED_DECAY: 2,
       LOYALTY_KINSHIP_GAIN: 1,
