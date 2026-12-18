@@ -796,6 +796,32 @@ describe('合戦と忠誠', () => {
       state_diffs: [],
     });
   });
+
+  it('目的失敗の疲弊: 野戦勝利でも占領に失敗した攻めは攻める側にも付く（既定OFF・占領成功では付かない）', () => {
+    const fightWith = (state: State, config: IncidentConfig) => {
+      const engine = new IncidentEngine(state, { config });
+      engine.ctx.month_index = START;
+      processes.resolveCampaignsAndBattles(engine.ctx);
+      validateInvariants(engine.state);
+      return engine;
+    };
+    // 守備300: 野戦は攻側勝利だが残存守備が上限を超え failed_garrison_held
+    const off = fightWith(war(300), new IncidentConfig());
+    expect(ofKind(off, 'battle')[0].outcome).toMatchObject({
+      battle_outcome: 'attacker_victory', objective_outcome: 'failed_garrison_held',
+    });
+    // 既定OFF: 攻める側は作戦終了の20だけ、守る側は敗北の20
+    expect([off.state.factions.a.exhaustion, off.state.factions.b.exhaustion]).toStrictEqual([20, 20]);
+
+    const on = fightWith(war(300), new IncidentConfig({ FAILED_OBJECTIVE_EXHAUSTION: 20 }));
+    // 有効時: 目的失敗の20が作戦終了の20に積み上がる。守る側は不変
+    expect([on.state.factions.a.exhaustion, on.state.factions.b.exhaustion]).toStrictEqual([40, 20]);
+
+    // 占領成功（守備100）では目的失敗の疲弊は付かない
+    const occupied = fightWith(war(100), new IncidentConfig({ FAILED_OBJECTIVE_EXHAUSTION: 20 }));
+    expect(ofKind(occupied, 'battle')[0].outcome.objective_outcome).toBe('occupied');
+    expect(occupied.state.factions.a.exhaustion).toBe(0);
+  });
 });
 
 // ---------------------------------------------------------------- 謀反

@@ -123,6 +123,9 @@ export class IncidentConfig {
       INFILTRATION_DEFECT_GARRISON_PERCENT: 30,
       // 浸透完了の引渡しで動員可能兵を残す（§11-65）。1 で有効
       INFILTRATION_KEEP_MOBILIZABLE: 0,
+      // 目的失敗の疲弊（Issue #178 候補A'）: 野戦に勝っても占領に失敗した攻めへ付ける量。0 で無効。
+      // 有効時は敗者側の DEFEAT_EXHAUSTION_GAIN（20）と同量を入れる想定（目的失敗を敗北と等価に扱う）
+      FAILED_OBJECTIVE_EXHAUSTION: 0,
       // 当主×家臣の忠誠: 月ごとの勾配（冷遇・縁・代替わり）と、出来事の増減（勝敗・遺恨）
       LOYALTY_SLIGHTED_DECAY: 2,
       LOYALTY_KINSHIP_GAIN: 1,
