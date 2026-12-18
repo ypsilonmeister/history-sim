@@ -720,6 +720,35 @@ export function dissolveCollapsedAlliances(ctx: Context): void {
   }
 }
 
+/**
+ * 弱体化した同盟の解消（§11-63、Issue #187）。
+ * 形成スコアは継続の物差しにならない（武田→今川は期間中ほぼ一定で、閾値との比較では
+ * 「初月に解消」か「永遠に解消しない」になる）ため、量は総兵力の比で測る。
+ * 弱い方が強い方の ALLIANCE_DISSOLUTION_PERCENT 未満に落ちた同盟を、関係なしへ戻す。
+ */
+export function resolveAllianceDissolutions(ctx: Context): void {
+  const { state, config: cfg } = ctx;
+  if (cfg.ALLIANCE_DISSOLUTION <= 0) return;
+  for (const rel of [...state.relations]) {
+    if (rel.kind !== 'alliance') continue;
+    const [a, b] = [...rel.between].sort(compareStr) as [string, string];
+    if (isStub(state, a) || isStub(state, b) || !canAct(state, a) || !canAct(state, b)) continue;
+    if (isSettling(state, cfg, a, ctx.month_index) || isSettling(state, cfg, b, ctx.month_index)) continue;
+    const troopsA = factionTotalTroops(state, a);
+    const troopsB = factionTotalTroops(state, b);
+    const weaker = troopsA <= troopsB ? a : b;
+    const stronger = weaker === a ? b : a;
+    const weakTroops = Math.min(troopsA, troopsB);
+    const strongTroops = Math.max(troopsA, troopsB);
+    if (strongTroops <= 0 || weakTroops * 100 >= strongTroops * cfg.ALLIANCE_DISSOLUTION_PERCENT) continue;
+    const record = ctx.emit('alliance_dissolved', {
+      roles: { factions: [a, b] },
+      outcome: { weaker, stronger, ratio_percent: floorDiv(weakTroops * 100, strongTroops) },
+    });
+    setPairRelation(ctx, record.state_diffs, a, b, null);
+  }
+}
+
 // ---------------------------------------------------------------- Stage 5: 謀反
 
 function removeHeirs(ctx: Context, diffs: StateDiff[], fid: string, ...pids: string[]): void {

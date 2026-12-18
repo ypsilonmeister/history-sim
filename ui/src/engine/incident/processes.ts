@@ -1704,6 +1704,7 @@ export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): v
   // 家臣の離反より先なので、家臣の独立先は本拠を除いた残りから選び直される
   repertoire.resolveVassalIndependence(ctx, independences);
   repertoire.resolveAlliances(ctx, alliances, aggression);
+  repertoire.resolveAllianceDissolutions(ctx);
   repertoire.resolveDefections(ctx, defections);
   repertoire.resolveIntrigues(ctx, intrigues);
   repertoire.resolveInfiltrations(ctx, infiltrations);

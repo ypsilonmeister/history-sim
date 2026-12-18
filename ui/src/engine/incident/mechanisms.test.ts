@@ -2802,3 +2802,49 @@ describe('調略の対象から離反可能域を外す（§11-61）', () => {
     expect(engine.state.persons.ret_b.subverted_by).toBe('c');
   });
 });
+
+describe('同盟の解消（§11-63）', () => {
+  const allied = (troopsA: number, troopsB: number, kind = 'alliance') => {
+    const state = twoSides();
+    state.relations = [{ between: ['a', 'b'], kind }];
+    state.regions.r1.garrison = troopsA;
+    state.regions.r2.garrison = troopsB;
+    return state;
+  };
+  const dissolve = (state: State, cfg: Record<string, number> = {}) => {
+    const engine = new IncidentEngine(state, { interventions: [], config: new IncidentConfig({ ALLIANCE_DISSOLUTION: 1, ...cfg }) });
+    repertoire.resolveAllianceDissolutions(engine.ctx);
+    return engine;
+  };
+
+  it('弱い方が25%未満に落ちた同盟は解消され、記録が残る', () => {
+    const engine = dissolve(allied(200, 1000));
+    expect(engine.state.relations).toStrictEqual([]);
+    const [record] = ofKind(engine, 'alliance_dissolved');
+    expect(record.roles.factions).toStrictEqual(['a', 'b']);
+    expect(record.outcome).toMatchObject({ weaker: 'a', stronger: 'b', ratio_percent: 20 });
+  });
+
+  it('ちょうど25%では解消しない（未満が条件）', () => {
+    const engine = dissolve(allied(250, 1000));
+    expect(engine.state.relations).toHaveLength(1);
+    expect(ofKind(engine, 'alliance_dissolved')).toStrictEqual([]);
+  });
+
+  it('比が保たれている同盟は解消しない', () => {
+    const engine = dissolve(allied(600, 1000));
+    expect(engine.state.relations).toHaveLength(1);
+  });
+
+  it('既定OFFでは解消しない', () => {
+    const engine = new IncidentEngine(allied(200, 1000), { interventions: [] });
+    repertoire.resolveAllianceDissolutions(engine.ctx);
+    expect(engine.state.relations).toHaveLength(1);
+  });
+
+  it('同盟以外の関係には触らない', () => {
+    const engine = dissolve(allied(10, 1000, 'war'));
+    expect(engine.state.relations).toHaveLength(1);
+    expect(ofKind(engine, 'alliance_dissolved')).toStrictEqual([]);
+  });
+});

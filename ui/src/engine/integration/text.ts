@@ -103,7 +103,7 @@ export const KIND_LABELS: Record<string, string> = {
   intervention: '手入れ', intent_rejected: '出陣見送り', conflict_resolved: '作戦競合の解消',
   person_born: '誕生', birth_cancelled: '出生の取り消し',
   succession_unknown: '後継不明', succession_pending_birth: '出生待ちの摂政',
-  alliance_formed: '同盟成立', alliance_rejected: '同盟不成立',
+  alliance_formed: '同盟成立', alliance_rejected: '同盟不成立', alliance_dissolved: '同盟解消',
   defection_succeeded: '離反', defection_failed: '離反未遂',
   intrigue_succeeded: '調略成功', intrigue_failed: '調略失敗', intrigue_exposed: '調略発覚',
   infiltration_started: '浸透開始', infiltration_progressed: '浸透進展', infiltration_stalled: '浸透停滞',
@@ -215,7 +215,8 @@ export function incidentTitle(incident: Incident, named: Named): string {
     case 'foraging':
       return `${faction('attacker')}の現地調達（${region}・調達 ${outcome.foraged}・損失 ${outcome.lost}）`;
     case 'alliance_formed':
-    case 'alliance_rejected': {
+    case 'alliance_rejected':
+    case 'alliance_dissolved': {
       const pair = incident.roles.factions;
       const names = Array.isArray(pair) ? pair.map((f) => factionLabel(f, state)).join('と') : '不明';
       return `${names}の${KIND_LABELS[kind]}`;
