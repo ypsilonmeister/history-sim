@@ -8,6 +8,7 @@ import {
 } from './index';
 import * as processes from './processes';
 import * as repertoire from './repertoire';
+import { PurposeRNG } from './rng';
 import { advanceLoyalty } from './loyalty';
 import { freeCommanders, invasionDecisionMaker, isCollapsed, latestLeadershipChange } from './state';
 
@@ -2678,5 +2679,70 @@ describe('交戦の関係化（§11-60）', () => {
     clash(engine, START + 1, 'c2');
     expect(ofKind(engine, 'battle')).toHaveLength(2);
     expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('war');
+  });
+});
+
+describe('調略の対象から離反可能域を外す（§11-61）', () => {
+  /** a（当主の知略90）が b の家臣 ret_b（知略40）を狙える世界。ret_b の忠誠だけを差し替える。 */
+  const world = (loyalty: number) => {
+    const state = twoSides();
+    state.relations = [];
+    state.persons.head_a.stats.intellect = 90;
+    state.persons.ret_b = {
+      ...person('b'), role: 'retainer',
+      stats: { ambition: 50, leadership: 50, valor: 50, intellect: 40, politics: 50, loyalty },
+    };
+    return state;
+  };
+  const plannedIntrigue = (state: State, exclusion: number) =>
+    repertoire.evaluateIntents(state, new IncidentConfig({ INTRIGUE_SUBVERTED_EXCLUSION: exclusion }),
+      new PurposeRNG(0), 0, START).filter((i) => i.kind === 'intrigue');
+
+  it('計画: 離反可能域（忠誠が離反閾値以下）の人物は対象にならない', () => {
+    expect(plannedIntrigue(world(30), 1)).toHaveLength(0);
+  });
+
+  it('計画: 閾値の上にいる人物は従来どおり対象になる', () => {
+    const intents = plannedIntrigue(world(50), 1);
+    expect(intents).toHaveLength(1);
+    expect(intents[0]).toMatchObject({ kind: 'intrigue', actor_id: 'a', target_id: 'ret_b' });
+  });
+
+  it('計画: 既定（除外なし）では離反可能域の人物も対象になる', () => {
+    expect(plannedIntrigue(world(30), 0)).toHaveLength(1);
+  });
+
+  /** a と c が同じ月に ret_b（忠誠50）を狙う。同月の重なりの再現。 */
+  const pileOn = (exclusion: number) => {
+    const state = world(50);
+    state.factions.c = faction('head_c');
+    state.persons.head_c = { ...person('c'), stats: { ...person('c').stats, intellect: 90 } };
+    const engine = new IncidentEngine(state, {
+      config: new IncidentConfig({ INTRIGUE_SUBVERTED_EXCLUSION: exclusion }),
+    });
+    engine.ctx.month_index = START;
+    repertoire.resolveIntrigues(engine.ctx, [
+      { kind: 'intrigue', actor_id: 'a', deciding_head_id: 'head_a', target_kind: 'person', target_id: 'ret_b', priority_score: 200 },
+      { kind: 'intrigue', actor_id: 'c', deciding_head_id: 'head_c', target_kind: 'person', target_id: 'ret_b', priority_score: 190 },
+    ]);
+    return engine;
+  };
+
+  it('解決: 最初の成功で離反可能域に入ったら、同月の追随は止まり移籍先も固定される', () => {
+    const engine = pileOn(1);
+    expect(engine.chronicle.filter((i) => i.kind === 'intrigue_succeeded')).toHaveLength(1);
+    expect(engine.chronicle.some((i) => i.kind === 'intent_rejected'
+      && i.outcome.reason === 'target_unavailable' && i.roles.actor === 'c')).toBe(true);
+    expect(engine.state.persons.ret_b.stats.loyalty).toBe(25);
+    expect(engine.state.persons.ret_b.subverted_by).toBe('a');
+    expect(engine.state.factions.c.treasury_supply).toBe(100);
+    validateInvariants(engine.state);
+  });
+
+  it('解決: 既定（除外なし）では同月に重なって忠誠0になり、移籍先は後勝ちになる', () => {
+    const engine = pileOn(0);
+    expect(engine.chronicle.filter((i) => i.kind === 'intrigue_succeeded')).toHaveLength(2);
+    expect(engine.state.persons.ret_b.stats.loyalty).toBe(0);
+    expect(engine.state.persons.ret_b.subverted_by).toBe('c');
   });
 });
