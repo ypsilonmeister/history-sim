@@ -87,10 +87,10 @@ export class IncidentConfig {
       INTRIGUE_EXPOSED_EXHAUSTION_GAIN: 5,
       INTRIGUE_GARRISON_DROP: 50,
       INTRIGUE_INFILTRATION_BOOST: 20,
-      // 離反可能域（忠誠が離反閾値以下）まで落ちた人物を調略の対象から外す（§11-61、Issue #181）。0 で無効
-      INTRIGUE_SUBVERTED_EXCLUSION: 0,
-      // 交戦した無関係の組に hostile を立てる（§11-60、Issue #178 の 1a）。0 で無効
-      BATTLE_HOSTILE_DERIVATION: 0,
+      // 離反可能域（忠誠が離反閾値以下）まで落ちた人物を調略の対象から外す（§11-61、Issue #181）。2026-12-18 既定ONで採用
+      INTRIGUE_SUBVERTED_EXCLUSION: 1,
+      // 交戦した無関係の組に hostile を立てる（§11-60、Issue #178 の 1a）。2026-12-18 既定ONで採用
+      BATTLE_HOSTILE_DERIVATION: 1,
       // 敵対は反復から生まれる: 窓の内にこの回数だけ交戦した組にだけ立てる（Issue #183）
       BATTLE_HOSTILE_MIN_BATTLES: 2,
       BATTLE_HOSTILE_WINDOW_MONTHS: 12,

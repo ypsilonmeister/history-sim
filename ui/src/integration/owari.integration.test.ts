@@ -46,7 +46,9 @@ describe('尾張掌握 S-1', () => {
           expect(later ?? Infinity).toBeGreaterThan(first);
         }
       }
-      expect(comparable).toBe(amplitude === 40 ? 19 : 20);
+      // e4-0.26（§11-60 の 1a 採用、2026-12-18）で比較可能数は amp20: 20→15、amp40: 19→9 に減った。
+      // 減らしたのは交戦の関係化のみ（調略除外だけでは不変）。比較可能な run では対照の向きは全件保たれる
+      expect(comparable).toBe(amplitude === 40 ? 9 : amplitude === 20 ? 15 : 20);
     },
     120000,
   );

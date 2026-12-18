@@ -108,7 +108,8 @@ describe('発生型ビューア', () => {
     expect(`${factionFullLabel(id, r.state)}: ${factionStatusLabel(r.state, id)}`).toBe('今川氏真方: 存続');
     const t = chronicleLines(r);
     expect(t).toContain('今川氏真の独立（今川から・駿河）');
-    expect(t.some((x) => x.includes('調略見送り'))).toBe(true);
+    // e4-0.26（§11-61）以降、この介入（氏真の忠誠0）では調略の計画自体が立たないため「調略見送り」は出ない
+    expect(t.some((x) => x.includes('調略') && x.includes('今川氏真'))).toBe(false);
     expect(t.join('\n')).not.toMatch(/fac_ind_|\[object|undefined/);
   });
 
