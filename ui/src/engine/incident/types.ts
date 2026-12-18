@@ -149,6 +149,8 @@ export interface Campaign {
 export interface Relation {
   between: string[];
   kind: string;
+  /** 同盟の形成時（または初回観測時）の弱い方÷強い方の総兵力比（%。§11-63 の低下条件の基準） */
+  alliance_baseline_percent?: number;
 }
 
 export interface Membership {
@@ -520,6 +522,7 @@ export interface ConfigValues {
   MORTALITY_AGE_INIT: number;
   ALLIANCE_DISSOLUTION: number;
   ALLIANCE_DISSOLUTION_PERCENT: number;
+  ALLIANCE_DISSOLUTION_DECLINE_PERCENT: number;
   FRONT_NEGLIGIBLE_PERCENT: number;
   DEFECTION_LOYALTY_THRESHOLD: number;
   INDEPENDENCE_MIN_AMBITION: number;

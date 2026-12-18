@@ -797,7 +797,7 @@ describe('合戦と忠誠', () => {
     });
   });
 
-  it('目的失敗の疲弊: 野戦勝利でも占領に失敗した攻めは攻める側にも付く（既定OFF・占領成功では付かない）', () => {
+  it('目的失敗の疲弊: 野戦勝利でも占領に失敗した攻めは攻める側にも付く（設定で切り替え・占領成功では付かない）', () => {
     const fightWith = (state: State, config: IncidentConfig) => {
       const engine = new IncidentEngine(state, { config });
       engine.ctx.month_index = START;
@@ -806,11 +806,11 @@ describe('合戦と忠誠', () => {
       return engine;
     };
     // 守備300: 野戦は攻側勝利だが残存守備が上限を超え failed_garrison_held
-    const off = fightWith(war(300), new IncidentConfig());
+    const off = fightWith(war(300), new IncidentConfig({ FAILED_OBJECTIVE_EXHAUSTION: 0 }));
     expect(ofKind(off, 'battle')[0].outcome).toMatchObject({
       battle_outcome: 'attacker_victory', objective_outcome: 'failed_garrison_held',
     });
-    // 既定OFF: 攻める側は作戦終了の20だけ、守る側は敗北の20
+    // 設定0: 攻める側は作戦終了の20だけ、守る側は敗北の20
     expect([off.state.factions.a.exhaustion, off.state.factions.b.exhaustion]).toStrictEqual([20, 20]);
 
     const on = fightWith(war(300), new IncidentConfig({ FAILED_OBJECTIVE_EXHAUSTION: 20 }));
@@ -2475,7 +2475,7 @@ describe('崩壊勢力の同盟解消', () => {
   }
 
   it('最後の地域を失った月末に同盟だけが消え、交戦・敵対・従属は残り、原因へリンクする', () => {
-    const engine = new IncidentEngine(collapseWorld());
+    const engine = new IncidentEngine(collapseWorld(), { config: new IncidentConfig({ ALLIANCE_DISSOLUTION: 0 }) });
     engine.stepMonth(START);
     expect(isCollapsed(engine.state, 'b')).toBe(true);
     expect(engine.state.factions.b.exists).toBe(true);
@@ -2546,7 +2546,7 @@ describe('崩壊勢力の同盟解消', () => {
     });
   });
 
-  it('浸透引渡し: 既定では動員可能兵が散り、有効時は地域に残る（§11-65）', () => {
+  it('浸透引渡し: 設定0では動員可能兵が散り、設定1では地域に残る（§11-65）', () => {
     const setup = () => {
       const state = collapseWorld();
       state.campaigns = {};
@@ -2561,7 +2561,7 @@ describe('崩壊勢力の同盟解消', () => {
       };
       return state;
     };
-    const off = new IncidentEngine(setup());
+    const off = new IncidentEngine(setup(), { config: new IncidentConfig({ INFILTRATION_KEEP_MOBILIZABLE: 0 }) });
     off.stepMonth(START);
     expect(off.state.regions.rb.controller).toBe('a');
     expect(off.state.regions.rb.mobilizable_troops).toBe(0);
@@ -2858,9 +2858,9 @@ describe('調略の対象から離反可能域を外す（§11-61）', () => {
 });
 
 describe('同盟の解消（§11-63）', () => {
-  const allied = (troopsA: number, troopsB: number, kind = 'alliance') => {
+  const allied = (troopsA: number, troopsB: number, kind = 'alliance', baseline = 80) => {
     const state = twoSides();
-    state.relations = [{ between: ['a', 'b'], kind }];
+    state.relations = [{ between: ['a', 'b'], kind, alliance_baseline_percent: baseline }];
     state.regions.r1.garrison = troopsA;
     state.regions.r2.garrison = troopsB;
     return state;
@@ -2872,7 +2872,7 @@ describe('同盟の解消（§11-63）', () => {
   };
 
   it('弱い方が25%未満に落ちた同盟は解消され、記録が残る', () => {
-    const engine = dissolve(allied(200, 1000));
+    const engine = dissolve(allied(200, 1000), { ALLIANCE_DISSOLUTION_PERCENT: 25 });
     expect(engine.state.relations).toStrictEqual([]);
     const [record] = ofKind(engine, 'alliance_dissolved');
     expect(record.roles.factions).toStrictEqual(['a', 'b']);
@@ -2880,8 +2880,24 @@ describe('同盟の解消（§11-63）', () => {
   });
 
   it('ちょうど25%では解消しない（未満が条件）', () => {
-    const engine = dissolve(allied(250, 1000));
+    const engine = dissolve(allied(250, 1000), { ALLIANCE_DISSOLUTION_PERCENT: 25 });
     expect(engine.state.relations).toHaveLength(1);
+    expect(ofKind(engine, 'alliance_dissolved')).toStrictEqual([]);
+  });
+
+  it('最初から小さい同盟は解消しない（静的な弱小は弱体化ではない）', () => {
+    // 形成時の比20%のまま15%へ: 絶対水準は解消線未満でも、低下条件（形成時の半分未満）に届かない
+    const engine = dissolve(allied(150, 1000, 'alliance', 20));
+    expect(engine.state.relations).toHaveLength(1);
+    expect(ofKind(engine, 'alliance_dissolved')).toStrictEqual([]);
+  });
+
+  it('基準が無い同盟は初回観測で基準を記録し、解消しない', () => {
+    const state = allied(200, 1000);
+    delete state.relations[0].alliance_baseline_percent;
+    const engine = dissolve(state);
+    expect(engine.state.relations).toHaveLength(1);
+    expect(engine.state.relations[0].alliance_baseline_percent).toBe(20);
     expect(ofKind(engine, 'alliance_dissolved')).toStrictEqual([]);
   });
 
@@ -2890,8 +2906,8 @@ describe('同盟の解消（§11-63）', () => {
     expect(engine.state.relations).toHaveLength(1);
   });
 
-  it('既定OFFでは解消しない', () => {
-    const engine = new IncidentEngine(allied(200, 1000), { interventions: [] });
+  it('設定OFFでは解消しない', () => {
+    const engine = new IncidentEngine(allied(200, 1000), { interventions: [], config: new IncidentConfig({ ALLIANCE_DISSOLUTION: 0 }) });
     repertoire.resolveAllianceDissolutions(engine.ctx);
     expect(engine.state.relations).toHaveLength(1);
   });

@@ -109,10 +109,12 @@ export class IncidentConfig {
       ALLIANCE_PROPOSE_THRESHOLD: 90,
       ALLIANCE_ACCEPT_THRESHOLD: 80,
       // 弱体化した同盟の解消（§11-63、Issue #187）。0 で無効。解消の境目は弱い方の総兵力が強い方の何%未満か
-      ALLIANCE_DISSOLUTION: 0,
-      ALLIANCE_DISSOLUTION_PERCENT: 25,
+      ALLIANCE_DISSOLUTION: 1,
+      ALLIANCE_DISSOLUTION_PERCENT: 20,
+      // 解消の低下条件: 現在の比が形成時比のこの割合（%）未満まで落ちていることも要る（§11-63。静的な弱小は対象外）
+      ALLIANCE_DISSOLUTION_DECLINE_PERCENT: 50,
       // 前線抑制の例外（§11-64）: 自軍の何%未満の相手は前線と数えない。0 で無効
-      FRONT_NEGLIGIBLE_PERCENT: 0,
+      FRONT_NEGLIGIBLE_PERCENT: 20,
       INFILTRATION_MIN_TREASURY: 60,
       INFILTRATION_LAUNCH_SUPPLY: 25,
       INFILTRATION_MONTHLY_SUPPLY: 15,
@@ -122,7 +124,7 @@ export class IncidentConfig {
       INFILTRATION_EXPOSE_THRESHOLD: 25,
       INFILTRATION_DEFECT_GARRISON_PERCENT: 30,
       // 浸透完了の引渡しで動員可能兵を残す（§11-65）。1 で有効
-      INFILTRATION_KEEP_MOBILIZABLE: 0,
+      INFILTRATION_KEEP_MOBILIZABLE: 1,
       // 目的失敗の疲弊（Issue #178 候補A'）: 野戦に勝っても占領に失敗した攻めへ付ける量。0 で無効。
       // 有効時は敗者側の DEFEAT_EXHAUSTION_GAIN（20）と同量を入れる想定（目的失敗を敗北と等価に扱う）
       FAILED_OBJECTIVE_EXHAUSTION: 0,
