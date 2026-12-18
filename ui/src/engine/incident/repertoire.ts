@@ -468,7 +468,7 @@ function infiltrationTargetProblem(state: State, cfg: ConfigValues, actor: strin
   if (holder !== null && isFriendly(state, actor, holder)) return 'target_friendly';
   if (r.occupier !== null) return 'target_occupied';
   if (isClosedVacancy(cfg, r)) return 'provisional_vacancy';
-  if (heldByStubFront(state, actor, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1)) return 'stub_front';
+  if (heldByStubFront(state, actor, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1, cfg.FRONT_NEGLIGIBLE_PERCENT)) return 'stub_front';
   if (!adjacentToOwn(state, actor, rid)) return 'not_adjacent';
   if (activeInfiltrations(state).some(([, i]) => i.actor === actor && i.target_region === rid)) {
     return 'duplicate_infiltration';

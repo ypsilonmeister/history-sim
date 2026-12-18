@@ -67,8 +67,11 @@ export function isFriendly(state: State, a: string, b: string): boolean {
  * 国境を接する交戦中の仮勢力が自分か同盟相手へ出兵したことのある実勢力は、交戦していない勢力へ新しい戦線を開かない（§11-20）。
  * general が真（`FRONT_SUPPRESSION_GENERAL`、§11-52）なら、相手が仮勢力でなくてもよい。
  */
-export function heldByStubFront(state: State, actor: string, holder: string | null, general = false): boolean {
+export function heldByStubFront(state: State, actor: string, holder: string | null, general = false, negligiblePercent = 0): boolean {
   if (holder === null) return false;
+  // 無視できる弱さの相手は「前線」と数えない（§11-64）。前線抑制は対等な相手との二正面を避けるためのもの。
+  if (negligiblePercent > 0
+    && factionTotalTroops(state, holder) * 100 < factionTotalTroops(state, actor) * negligiblePercent) return false;
   const enemies = new Set<string | null>(req(state, 'relations')
     .filter((rel) => rel.kind === 'war' && rel.between.includes(actor))
     .flatMap((rel) => rel.between.filter((fid) => fid !== actor)));

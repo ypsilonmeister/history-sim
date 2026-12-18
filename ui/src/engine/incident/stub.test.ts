@@ -895,4 +895,14 @@ describe('S14: hasMarchedOn の前線隣接一般化（§11-20・Issue #96 V11�
     expect(hasMarchedOn(allied, 's', 'a')).toBe(true);
     expect(heldByStubFront(allied, 'a', 'b')).toBe(true);
   });
+
+  it('無視できる弱さの相手は前線と数えない（§11-64）: 弱い相手は例外、対等な相手は従来どおり', () => {
+    const state = setup('adj', 'c');
+    // b の総兵力を a の1割ほどに落とす（b1 の守備・動員を縮小）
+    state.regions.b1 = { ...state.regions.b1, garrison: 100, mobilizable_troops: 0 };
+    expect(heldByStubFront(state, 'a', 'b', true, 25)).toBe(false);
+    expect(heldByStubFront(state, 'a', 'b', true, 0)).toBe(true);
+    // c は a とほぼ対等（adj を保持）: 例外は効かない
+    expect(heldByStubFront(state, 'a', 'c', true, 25)).toBe(true);
+  });
 });
