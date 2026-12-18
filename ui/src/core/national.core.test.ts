@@ -178,7 +178,8 @@ describe('今川の実権移行の照合（Issue #74）', () => {
   const failure = '義元の戦死に続く今川氏真への実権移行が起きなかった';
 
   it('義元の戦死から実権移行、松平の自立へつながる', () => {
-    const transfers = named.chronicle.filter((i) => i.kind === 'authority_transferred');
+    // e4-0.27（§11-62）以降は北条（1567-06）・六角（1573-06）でも実権移行が起きるため、今川分だけを見る
+    const transfers = named.chronicle.filter((i) => i.kind === 'authority_transferred' && i.roles.faction === 'imagawa');
     expect(transfers).toHaveLength(1);
     const [transfer] = transfers;
     expect(transfer.roles).toEqual({
