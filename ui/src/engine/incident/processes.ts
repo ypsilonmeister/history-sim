@@ -2044,6 +2044,20 @@ function resolveMarching(ctx: Context, cid: string): void {
     attacker, defender: defFaction,
     attacker_commander: c.commander, defender_commander: defCommander,
   };
+  // 交戦の関係化（§11-60、Issue #178 の 1a）: 関係が未設定の組にだけ hostile を立てる。
+  // 既存の war・alliance・subordinate・truce は一切変えない（上書きすると前線抑制や従属が壊れる）。
+  // 敵対は反復から生まれる（Issue #183）: 窓の内に MIN_BATTLES 回交戦した組に限る。
+  // 1回だけの移行期の交戦（松平×織田 1560-11）で立てると、翌月に成立する同盟が潰れる
+  if (cfg.BATTLE_HOSTILE_DERIVATION > 0 && defFaction !== null && defFaction !== attacker
+    && repertoire.relationKind(state, attacker, defFaction) === null) {
+    const since = ctx.month_index - cfg.BATTLE_HOSTILE_WINDOW_MONTHS;
+    const battles = ctx.chronicle.filter((e) => e.kind === 'battle' && e.month_index > since
+      && ((e.roles.attacker === attacker && e.roles.defender === defFaction)
+        || (e.roles.attacker === defFaction && e.roles.defender === attacker))).length;
+    if (battles >= cfg.BATTLE_HOSTILE_MIN_BATTLES) {
+      repertoire.setPairRelation(ctx, diffs, attacker, defFaction, 'hostile');
+    }
+  }
   record.pre_state_ref = {
     attacker_troops: c.troops_active, defender_troops: defTroops,
     controller: target.controller, occupier: target.occupier,

@@ -87,6 +87,11 @@ export class IncidentConfig {
       INTRIGUE_EXPOSED_EXHAUSTION_GAIN: 5,
       INTRIGUE_GARRISON_DROP: 50,
       INTRIGUE_INFILTRATION_BOOST: 20,
+      // 交戦した無関係の組に hostile を立てる（§11-60、Issue #178 の 1a）。0 で無効
+      BATTLE_HOSTILE_DERIVATION: 0,
+      // 敵対は反復から生まれる: 窓の内にこの回数だけ交戦した組にだけ立てる（Issue #183）
+      BATTLE_HOSTILE_MIN_BATTLES: 2,
+      BATTLE_HOSTILE_WINDOW_MONTHS: 12,
       DEFECTION_LOYALTY_THRESHOLD: 35,
       INDEPENDENCE_MIN_AMBITION: 70,
       DEFECTION_SUCCESS_MARGIN: 20,
