@@ -94,6 +94,8 @@ export class IncidentConfig {
       // 敵対は反復から生まれる: 窓の内にこの回数だけ交戦した組にだけ立てる（Issue #183）
       BATTLE_HOSTILE_MIN_BATTLES: 2,
       BATTLE_HOSTILE_WINDOW_MONTHS: 12,
+      // 病死の積算を、開始時点の年齢まで生まれてから積み上がった分で初期化する（§11-62、Issue #178 の死亡再較正）。2026-12-18 既定ONで採用
+      MORTALITY_AGE_INIT: 1,
       DEFECTION_LOYALTY_THRESHOLD: 35,
       INDEPENDENCE_MIN_AMBITION: 70,
       DEFECTION_SUCCESS_MARGIN: 20,

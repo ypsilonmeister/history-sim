@@ -189,7 +189,7 @@ describe('S3: 実行できない予定', () => {
 
     const dying = world([invade(START, 's1', 'a1'), withdraw(START, 'a1'), relation(START, 'b', 'war')]);
     dying.factions.s.heir_status = 'none';
-    Object.assign(dying.persons.head_s, { birth_month: START - 400, health: 'frail', mortality_load: 9999 });
+    Object.assign(dying.persons.head_s, { birth_month: START - 400, health: 'frail', mortality_load: 15200 });
     const engine = play(dying, 1);
     expect(engine.state.factions.s.exists).toBe(false);
     expect(aboutSchedule(engine)).toStrictEqual([]);

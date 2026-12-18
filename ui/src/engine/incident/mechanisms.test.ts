@@ -426,13 +426,20 @@ describe('自然死', () => {
     return state;
   };
 
+  /** 積算そのものの検証用: 年齢による初期化（§11-62）を切り、ゼロから積む。 */
+  const playNoInit = (state: State, months: number) => {
+    const engine = new IncidentEngine(state, { interventions: [], config: new IncidentConfig({ MORTALITY_AGE_INIT: 0 }) });
+    for (let m = START; m < START + months; m++) engine.stepMonth(m);
+    return engine;
+  };
+
   it('生年のある frail は24か月目に病死して継承が起きる', () => {
-    const engine = play(aging(360, 'frail'), 24, []);
+    const engine = playNoInit(aging(360, 'frail'), 24);
     const [death] = ofKind(engine, 'person_died');
     expect(death).toMatchObject({ month_index: START + 23, roles: { person: 'head_a' }, outcome: { reason: 'illness' } });
     expect(ofKind(engine, 'succession')[0]).toMatchObject({ causal_links: [death.incident_id] });
     expect(engine.state.factions.a.head).toBe('heir_a');
-    expect(engine.state.persons.head_a.mortality_load).toBe(24 * 420);
+    expect(engine.state.persons.head_a.mortality_load).toBe(24 * 650);
     expect(engine.state.persons.head_b).not.toHaveProperty('mortality_load');
     expect(engine.rngCounters).toStrictEqual({});
     expect(incidentTitle(death, engine.state)).toBe('head_aの病死');
@@ -445,7 +452,7 @@ describe('自然死', () => {
     const [death] = ofKind(engine, 'person_died');
     expect(death).toMatchObject({ month_index: START + 23, roles: { person: 'head_a' }, outcome: { reason: 'illness' } });
     expect(engine.state.factions.a.head).toBe('heir_a');
-    expect(engine.state.persons.head_a.mortality_load).toBe(24 * 420);
+    expect(engine.state.persons.head_a.mortality_load).toBe(24 * 650);
   });
 
   it.each(['robust', 'normal', undefined] as const)('生年の無い %s は積算しない', (health) => {
@@ -459,18 +466,66 @@ describe('自然死', () => {
   it('normal の若い人物は期間内に死なない', () => {
     const engine = play(aging(360), 36, []);
     expect(ofKind(engine, 'person_died')).toStrictEqual([]);
-    expect(engine.state.persons.head_a.mortality_load).toBe(36 * 20);
+    // 年齢による初期化（§11-62）が既定ONのため、開始時に 360×20 が入ってから積む
+    expect(engine.state.persons.head_a.mortality_load).toBe(360 * 20 + 36 * 20);
+  });
+
+  describe('年齢による初期化（MORTALITY_AGE_INIT）', () => {
+    const playInit = (state: State, months: number) => {
+      const engine = new IncidentEngine(state, { interventions: [], config: new IncidentConfig({ MORTALITY_AGE_INIT: 1 }) });
+      for (let m = START; m < START + months; m++) engine.stepMonth(m);
+      return engine;
+    };
+
+    it('月齢360の normal は、初期値 360×20 に当月の増分を足した積算から始まる', () => {
+      const engine = playInit(aging(360), 1);
+      expect(engine.state.persons.head_a.mortality_load).toBe(360 * 20 + 20);
+    });
+
+    it('月齢500の normal は帯をまたいで初期化される（480×20 + 20×40 + 当月40）', () => {
+      const engine = playInit(aging(500), 1);
+      expect(engine.state.persons.head_a.mortality_load).toBe(480 * 20 + 20 * 40 + 40);
+    });
+
+    it('初期値が限度を超える高齢者は最初の月に病死し、継承が起きる', () => {
+      // 月齢720の normal: 初期値 480×20 + 240×40 = 19200 ≥ 15600
+      const engine = playInit(aging(720), 1);
+      const [death] = ofKind(engine, 'person_died');
+      expect(death).toMatchObject({ month_index: START, roles: { person: 'head_a' }, outcome: { reason: 'illness' } });
+      expect(engine.state.factions.a.head).toBe('heir_a');
+    });
+
+    it('保存済みの積算がある人物は初期化で上書きされない', () => {
+      const state = aging(600);
+      state.persons.head_a = { ...state.persons.head_a, mortality_load: 100 };
+      const engine = playInit(state, 1);
+      expect(engine.state.persons.head_a.mortality_load).toBe(100 + 40);
+      expect(ofKind(engine, 'person_died')).toStrictEqual([]);
+    });
+
+    it('生年の無い人物は初期化の対象にならない', () => {
+      const state = aging(360, 'frail');
+      delete state.persons.head_a.birth_month;
+      const engine = playInit(state, 1);
+      expect(engine.state.persons.head_a.mortality_load).toBe(650);
+    });
+
+    it('frail は生年があっても初期化しない（予後は生まれてからの蓄積ではない）', () => {
+      const engine = playInit(aging(360, 'frail'), 1);
+      expect(engine.state.persons.head_a.mortality_load).toBe(650);
+      expect(ofKind(engine, 'person_died')).toStrictEqual([]);
+    });
   });
 
   it.each([
     ['robust', 479, 10], ['robust', 480, 20], ['robust', 719, 20], ['robust', 720, 50],
     ['normal', 479, 20], ['normal', 480, 40], ['normal', 719, 40], ['normal', 720, 100],
-    ['frail', 479, 420], ['frail', 720, 420],
+    ['frail', 479, 650], ['frail', 720, 650],
   ] as const)('%s の月齢 %i の増分は %i', (health, months, expected) => {
-    expect(play(aging(months, health), 1, []).state.persons.head_a.mortality_load).toBe(expected);
+    expect(playNoInit(aging(months, health), 1).state.persons.head_a.mortality_load).toBe(expected);
   });
 
-  it('振幅 1000 でも限度は 5000〜15000 に収まり、人物ごとに1回だけ決まる', () => {
+  it('振幅 1000 でも限度は 7800〜23400 に収まり、人物ごとに1回だけ決まる', () => {
     const limits = new Set<number>();
     for (let seed = 0; seed < 40; seed++) {
       const engine = new IncidentEngine(aging(360), { worldSeed: seed, amplitude: 1000 });
@@ -481,7 +536,7 @@ describe('自然死', () => {
       expect(engine.rngCounters['mortality:head_a']).toBe(1);
       limits.add(limit);
     }
-    expect([Math.min(...limits), Math.max(...limits)]).toStrictEqual([5000, 15000]);
+    expect([Math.min(...limits), Math.max(...limits)]).toStrictEqual([7800, 23400]);
   });
 
   it('受け付ける最大の振幅でも、中間値があふれず限度が上下限に収まる', () => {
@@ -491,13 +546,13 @@ describe('自然死', () => {
     };
     const engine = new IncidentEngine(state, { worldSeed: 0, amplitude: Number.MAX_SAFE_INTEGER });
     engine.stepMonth(START);
-    expect(engine.state.persons.civilian.mortality_limit).toBe(15000);
-    expect(engine.state.persons.civilian.mortality_load).toBe(20);
+    expect(engine.state.persons.civilian.mortality_limit).toBe(23400);
+    expect(engine.state.persons.civilian.mortality_load).toBe(360 * 20 + 20);
   });
 
   it('作戦中の死は作戦を中止して継承する', () => {
     const state = aging(360, 'frail');
-    state.persons.head_a = { ...state.persons.head_a, mortality_load: 9999, active_campaign_id: 'c1' };
+    state.persons.head_a = { ...state.persons.head_a, mortality_load: 15200, active_campaign_id: 'c1' };
     state.campaigns.c1 = {
       attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 300, supply_carried: 100,
       supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
@@ -1214,7 +1269,7 @@ describe('実権と家督（Issue #74）', () => {
   it.each(['illness', 'intervention'])('%s の死亡から直ちに実権が移り、自立の因果がつながる', (reason) => {
     const state = designateAuthority(vassalWorld(), 'lord');
     state.persons.authority.health = 'frail';
-    if (reason === 'illness') state.persons.authority.mortality_load = 9999;
+    if (reason === 'illness') state.persons.authority.mortality_load = 15200;
     const engine = play(state, 2, reason === 'intervention' ? [kill('authority')] : []);
     const [death] = ofKind(engine, 'person_died');
     const transfers = ofKind(engine, 'authority_transferred');
@@ -1463,7 +1518,8 @@ describe('生前譲渡（Issue #85）', () => {
       const world = abdicationWorld(priorSplit);
       world.persons.head_a.birth_month = START - age * 12;
       world.persons.heir.birth_month = START + 1 - 15 * 12;
-      const engine = new IncidentEngine(world);
+      // 譲渡圧の検証が主題のため、年齢による病死の初期化（§11-62）は切る（60歳の当主が初月に病死してしまう）
+      const engine = new IncidentEngine(world, { config: new IncidentConfig({ MORTALITY_AGE_INIT: 0 }) });
       engine.run(START, START);
       expect(engine.state.factions.a.abdication_progress?.load).toBe(firstLoad);
       engine.run(START + 1, START + 1);
