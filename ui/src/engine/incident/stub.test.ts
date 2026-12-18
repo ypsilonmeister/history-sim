@@ -682,7 +682,7 @@ describe('S13: 牽制', () => {
     }
     return state;
   };
-  const towardB = (variant: Parameters<typeof front>[0]) => ofKind(play(front(variant), 12), 'invasion_launched')
+  const towardB = (variant: Parameters<typeof front>[0]) => ofKind(play(front(variant), 12, { config: new IncidentConfig({ FRONT_NEGLIGIBLE_PERCENT: 0, FAILED_OBJECTIVE_EXHAUSTION: 0 }) }), 'invasion_launched')
     .filter((i) => i.roles.attacker === 'a' && i.region_id === 'b1').map((i) => i.month_index - START);
 
   // この世界の実測。仮勢力が居るだけでは変わらず、予定の出兵があると b への侵攻が 5 回目まで続く（指揮の掌握限度の追加後の実測。#51）
@@ -748,7 +748,7 @@ describe('S12: 出兵してきた仮勢力と交戦して国境を接する実�
   const BOTH = ['infiltration_started', 'invasion_launched'];
 
   it('a へ出兵した記録があると、交戦していない b へ侵攻も浸透も始めない', () => {
-    expect(against(play(marched(ambitious('war'), 'a1'), 12))).toEqual([]);
+    expect(against(play(marched(ambitious('war'), 'a1'), 12, { config: new IncidentConfig({ FRONT_NEGLIGIBLE_PERCENT: 0 }) }))).toEqual([]);
   });
 
   it('出兵が無ければ抑えない。先の予定は読まない', () => {
@@ -766,8 +766,8 @@ describe('S12: 出兵してきた仮勢力と交戦して国境を接する実�
       if (allied) state.relations.push({ between: ['a', 'c'], kind: 'alliance' });
       return marched(state, 'c1');
     };
-    expect(against(play(third(true), 12))).toEqual([]);
-    expect(against(play(third(false), 12))).toContain('invasion_launched');
+    expect(against(play(third(true), 12, { config: new IncidentConfig({ FRONT_NEGLIGIBLE_PERCENT: 0 }) }))).toEqual([]);
+    expect(against(play(third(false), 12, { config: new IncidentConfig({ FRONT_NEGLIGIBLE_PERCENT: 0 }) }))).toContain('invasion_launched');
   });
 
   it('交戦でない敵対なら、b へ侵攻と浸透を始める', () => {
@@ -787,7 +787,7 @@ describe('S12: 出兵してきた仮勢力と交戦して国境を接する実�
   });
 
   it('FRONT_SUPPRESSION_GENERAL=1 なら、交戦相手が実勢力でも抑える（§11-52）。相手と b の両方が実勢力でも同じ', () => {
-    const config = new IncidentConfig({ FRONT_SUPPRESSION_GENERAL: 1 });
+    const config = new IncidentConfig({ FRONT_SUPPRESSION_GENERAL: 1, FRONT_NEGLIGIBLE_PERCENT: 0 });
     const state = marched(ambitious('war'), 'a1');
     delete state.factions.s.stub;
     expect(against(play(state, 12, { config }))).toEqual([]);

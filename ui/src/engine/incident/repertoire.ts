@@ -676,6 +676,14 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
     record.rng_traces.push(...traces);
     if (reason === null) {
       setPairRelation(ctx, record.state_diffs, a, b, 'alliance');
+      // 形成時の兵力比を解消の低下条件の基準として記録する（§11-63）
+      const formed = state.relations.find((r) => r.kind === 'alliance' && samePair(r.between, a, b));
+      if (formed) {
+        const ta = factionTotalTroops(state, a);
+        const tb = factionTotalTroops(state, b);
+        const hi = Math.max(ta, tb);
+        if (hi > 0) formed.alliance_baseline_percent = floorDiv(Math.min(ta, tb) * 100, hi);
+      }
       abortCampaignsBetween(ctx, a, b, record.incident_id);
       reconcileInfiltrations(ctx, record.incident_id);
     }
@@ -724,7 +732,9 @@ export function dissolveCollapsedAlliances(ctx: Context): void {
  * 弱体化した同盟の解消（§11-63、Issue #187）。
  * 形成スコアは継続の物差しにならない（武田→今川は期間中ほぼ一定で、閾値との比較では
  * 「初月に解消」か「永遠に解消しない」になる）ため、量は総兵力の比で測る。
- * 弱い方が強い方の ALLIANCE_DISSOLUTION_PERCENT 未満に落ちた同盟を、関係なしへ戻す。
+ * 弱い方が強い方の ALLIANCE_DISSOLUTION_PERCENT 未満に落ち、かつ形成時の比から
+ * ALLIANCE_DISSOLUTION_DECLINE_PERCENT 未満へ低下した同盟を、関係なしへ戻す。
+ * 最初から小さい同盟（静的な弱小）は「弱体化」ではないため対象外。
  */
 export function resolveAllianceDissolutions(ctx: Context): void {
   const { state, config: cfg } = ctx;
@@ -740,10 +750,22 @@ export function resolveAllianceDissolutions(ctx: Context): void {
     const stronger = weaker === a ? b : a;
     const weakTroops = Math.min(troopsA, troopsB);
     const strongTroops = Math.max(troopsA, troopsB);
-    if (strongTroops <= 0 || weakTroops * 100 >= strongTroops * cfg.ALLIANCE_DISSOLUTION_PERCENT) continue;
+    if (strongTroops <= 0) continue;
+    const ratioPercent = floorDiv(weakTroops * 100, strongTroops);
+    // 基準が無い同盟は初回観測として現在の比を記録し、解消しない（初期同盟の静的な弱小を守る）
+    if (rel.alliance_baseline_percent === undefined) {
+      rel.alliance_baseline_percent = ratioPercent;
+      continue;
+    }
+    if (weakTroops * 100 >= strongTroops * cfg.ALLIANCE_DISSOLUTION_PERCENT) continue;
+    // 低下条件: 結んだ頃と比べても大きく弱くなっていること（§11-63）
+    if (ratioPercent * 100 >= rel.alliance_baseline_percent * cfg.ALLIANCE_DISSOLUTION_DECLINE_PERCENT) continue;
     const record = ctx.emit('alliance_dissolved', {
       roles: { factions: [a, b] },
-      outcome: { weaker, stronger, ratio_percent: floorDiv(weakTroops * 100, strongTroops) },
+      outcome: {
+        weaker, stronger, ratio_percent: ratioPercent,
+        baseline_percent: rel.alliance_baseline_percent,
+      },
     });
     setPairRelation(ctx, record.state_diffs, a, b, null);
   }
