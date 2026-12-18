@@ -162,7 +162,8 @@ describe('E4 の表示（独立勢力・関係の手入れ）', () => {
   it('年代記・ダイジェスト・標本・比較に内部 ID が出ない', () => {
     const titles = current.chronicle.map((i) => incidentTitle(i, current.state));
     expect(titles).toContain('今川氏真の独立（今川から・駿河）');
-    expect(titles).toContain('織田の調略見送り（今川氏真）');
+    // e4-0.26（§11-61）以降、忠誠0の氏真は調略の計画対象から外れるため、かつての「織田の調略見送り（今川氏真）」は発生しない
+    expect(titles.some((t) => t.includes('調略') && t.includes('今川氏真'))).toBe(false);
     const specimen = makeIncidentSpecimen(current, { worldSeed: 0, amplitude: 0, interventions: INDEPENDENCE }, registry);
     const base = makeIncidentSpecimen(baseline, { worldSeed: 0, amplitude: 0, interventions: [] }, registry);
     const comparison = compareWorlds(base, specimen);
