@@ -2520,6 +2520,34 @@ describe('崩壊勢力の同盟解消', () => {
     });
   });
 
+  it('浸透引渡し: 既定では動員可能兵が散り、有効時は地域に残る（§11-65）', () => {
+    const setup = () => {
+      const state = collapseWorld();
+      state.campaigns = {};
+      state.persons.cmd_a.active_campaign_id = null;
+      state.persons.cmd_a.stats.intellect = 90;
+      state.regions.rb = region('b', ['ra'], { garrison: 200, mobilizable_troops: 120 });
+      state.infiltrations = {
+        inf1: {
+          actor: 'a', target_region: 'rb', target_faction: 'b', agent: 'cmd_a',
+          progress: 90, phase: 'active', start_month: START - 2, months_active: 2, last_incident_id: null,
+        },
+      };
+      return state;
+    };
+    const off = new IncidentEngine(setup());
+    off.stepMonth(START);
+    expect(off.state.regions.rb.controller).toBe('a');
+    expect(off.state.regions.rb.mobilizable_troops).toBe(0);
+
+    const on = new IncidentEngine(setup(), { config: new IncidentConfig({ INFILTRATION_KEEP_MOBILIZABLE: 1 }) });
+    on.stepMonth(START);
+    expect(on.state.regions.rb.controller).toBe('a');
+    expect(on.state.regions.rb.mobilizable_troops).toBeGreaterThan(0);
+    expect(on.state.regions.rb.garrison + on.state.regions.rb.mobilizable_troops)
+      .toBeGreaterThan(off.state.regions.rb.garrison + off.state.regions.rb.mobilizable_troops);
+  });
+
   it('崩壊勢力は打診せず候補にもならず、同月の崩壊は collapsed で不成立', () => {
     const state: State = {
       period: { start: [1, 1], end: [2, 12] },
