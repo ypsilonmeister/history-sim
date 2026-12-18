@@ -111,6 +111,8 @@ export class IncidentConfig {
       // 弱体化した同盟の解消（§11-63、Issue #187）。0 で無効。解消の境目は弱い方の総兵力が強い方の何%未満か
       ALLIANCE_DISSOLUTION: 0,
       ALLIANCE_DISSOLUTION_PERCENT: 25,
+      // 前線抑制の例外（§11-64）: 自軍の何%未満の相手は前線と数えない。0 で無効
+      FRONT_NEGLIGIBLE_PERCENT: 0,
       INFILTRATION_MIN_TREASURY: 60,
       INFILTRATION_LAUNCH_SUPPLY: 25,
       INFILTRATION_MONTHLY_SUPPLY: 15,
