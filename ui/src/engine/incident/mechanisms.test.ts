@@ -2619,3 +2619,48 @@ describe('崩壊勢力の同盟解消', () => {
     expect(restoreIds(hidden.chronicle, anon.maps)).toStrictEqual(first.chronicle);
   });
 });
+
+describe('交戦の関係化（§11-60）', () => {
+  /** a の家臣 aide が b の r2 へ進軍中。初期関係は引数で与える。 */
+  const clash = (relation: string | null, derivation: number) => {
+    const state = court();
+    state.relations = relation === null ? [] : [{ between: ['a', 'b'], kind: relation }];
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'aide', origin: 'r1', target: 'r2', troops_active: 600, supply_carried: 999,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    state.persons.aide.active_campaign_id = 'c1';
+    const engine = new IncidentEngine(state, {
+      config: new IncidentConfig({ BATTLE_HOSTILE_DERIVATION: derivation }),
+    });
+    engine.ctx.month_index = START;
+    processes.resolveCampaignsAndBattles(engine.ctx);
+    validateInvariants(engine.state);
+    return engine;
+  };
+
+  it('無関係の組が交戦すると hostile が立つ', () => {
+    const engine = clash(null, 1);
+    expect(ofKind(engine, 'battle')).toHaveLength(1);
+    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('hostile');
+  });
+
+  it('既定（導出なし）では交戦しても関係は生まれない', () => {
+    const engine = clash(null, 0);
+    expect(ofKind(engine, 'battle')).toHaveLength(1);
+    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBeNull();
+  });
+
+  it('既存の war は交戦しても格下げしない', () => {
+    const engine = clash('war', 1);
+    expect(ofKind(engine, 'battle')).toHaveLength(1);
+    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('war');
+  });
+
+  it('既存の hostile はそのまま（重ねて立てない）', () => {
+    const engine = clash('hostile', 1);
+    expect(ofKind(engine, 'battle')).toHaveLength(1);
+    expect(engine.state.relations).toHaveLength(1);
+    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('hostile');
+  });
+});

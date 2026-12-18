@@ -2044,6 +2044,12 @@ function resolveMarching(ctx: Context, cid: string): void {
     attacker, defender: defFaction,
     attacker_commander: c.commander, defender_commander: defCommander,
   };
+  // 交戦の関係化（§11-60、Issue #178 の 1a）: 関係が未設定の組にだけ hostile を立てる。
+  // 既存の war・alliance・subordinate・truce は一切変えない（上書きすると前線抑制や従属が壊れる）
+  if (cfg.BATTLE_HOSTILE_DERIVATION > 0 && defFaction !== null && defFaction !== attacker
+    && repertoire.relationKind(state, attacker, defFaction) === null) {
+    repertoire.setPairRelation(ctx, diffs, attacker, defFaction, 'hostile');
+  }
   record.pre_state_ref = {
     attacker_troops: c.troops_active, defender_troops: defTroops,
     controller: target.controller, occupier: target.occupier,
