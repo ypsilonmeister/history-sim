@@ -15,7 +15,7 @@
   - data/national/patterns.json: cf8884c2f9a9
   - data/patterns/s0_patterns.json: 91f7b5e901a3
   - ui/src/data/worlds.ts: 5a0f148d6821
-  - ui/src/engine/**/*.ts（*.test.ts を除く）: 9b13010342f3
+  - ui/src/engine/**/*.ts（*.test.ts を除く）: 66977cd2decd
 
 ## 期末の要約（シード0）
 

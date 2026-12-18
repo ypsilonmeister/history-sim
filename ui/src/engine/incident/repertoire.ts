@@ -345,7 +345,8 @@ function planIntrigue(state: State, cfg: ConfigValues, rng: Rng, amplitude: numb
   memo.intrigueTargets ??= sortedKeys(state.persons).filter((pid) => intrigueTargetBaseOk(state, pid));
   for (const pid of memo.intrigueTargets) {
     const p = state.persons[pid];
-    if (p.faction !== actor && !isFriendly(state, actor, p.faction!) && loyaltyOf(p) <= cfg.INTRIGUE_MAX_TARGET_LOYALTY) {
+    if (p.faction !== actor && !isFriendly(state, actor, p.faction!) && loyaltyOf(p) <= cfg.INTRIGUE_MAX_TARGET_LOYALTY
+      && !(cfg.INTRIGUE_SUBVERTED_EXCLUSION > 0 && loyaltyOf(p) <= cfg.DEFECTION_LOYALTY_THRESHOLD)) {
       consider('person', pid, safeInt(intellect + (cfg.INTRIGUE_MAX_TARGET_LOYALTY - loyaltyOf(p)) * 2
         - floorDiv(req(p.stats, 'intellect'), 2)
         - floorDiv(headStat(cfg, state, p.faction, 'intellect'), 2)));
@@ -369,8 +370,12 @@ function planIntrigue(state: State, cfg: ConfigValues, rng: Rng, amplitude: numb
   };
 }
 
-function intriguePersonOk(state: State, actor: string, pid: string): boolean {
-  const fid = req(state.persons, pid).faction;
+function intriguePersonOk(state: State, cfg: ConfigValues, actor: string, pid: string): boolean {
+  const p = req(state.persons, pid);
+  const fid = p.faction;
+  // 離反可能域まで落ちた人物は既に寝返っているも同然で、調略の対象にしない（§11-61）。
+  // 計画時だけでなく解決時にも見るため、同月の重なり（最初の成功で閾値を割った後の追随）も止まる
+  if (cfg.INTRIGUE_SUBVERTED_EXCLUSION > 0 && loyaltyOf(p) <= cfg.DEFECTION_LOYALTY_THRESHOLD) return false;
   return intrigueTargetBaseOk(state, pid) && fid !== actor && !isFriendly(state, actor, fid!);
 }
 
@@ -1075,7 +1080,7 @@ export function resolveIntrigues(ctx: Context, intents: IntrigueIntent[]): void 
     let reason: string | null = null;
     if (!(canAct(state, actor) && faction.head === intent.deciding_head_id)) reason = 'actor_unavailable';
     else if (faction.treasury_supply < cfg.INTRIGUE_SUPPLY_COST) reason = 'insufficient_supply';
-    else if (!(onPerson ? intriguePersonOk : intrigueRegionOk)(state, actor, targetId)) reason = 'target_unavailable';
+    else if (!(onPerson ? intriguePersonOk(state, cfg, actor, targetId) : intrigueRegionOk(state, actor, targetId))) reason = 'target_unavailable';
     if (reason) {
       reject(ctx, 'intrigue', reason, roles, regionId);
       continue;
