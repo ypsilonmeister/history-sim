@@ -2621,46 +2621,62 @@ describe('崩壊勢力の同盟解消', () => {
 });
 
 describe('交戦の関係化（§11-60）', () => {
-  /** a の家臣 aide が b の r2 へ進軍中。初期関係は引数で与える。 */
-  const clash = (relation: string | null, derivation: number) => {
+  /** a の家臣 aide が b の r2（守備が厚く落ちない）へ進軍する合戦を、指定月に1回起こす。 */
+  const clash = (engine: IncidentEngine, month: number, cid: string) => {
+    engine.state.campaigns[cid] = {
+      attacker: 'a', commander: 'aide', origin: 'r1', target: 'r2', troops_active: 600, supply_carried: 999,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: month,
+    };
+    engine.state.persons.aide.active_campaign_id = cid;
+    engine.ctx.month_index = month;
+    processes.resolveCampaignsAndBattles(engine.ctx);
+  };
+  const setup = (relation: string | null, derivation: number) => {
     const state = court();
     state.relations = relation === null ? [] : [{ between: ['a', 'b'], kind: relation }];
-    state.campaigns.c1 = {
-      attacker: 'a', commander: 'aide', origin: 'r1', target: 'r2', troops_active: 600, supply_carried: 999,
-      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
-    };
-    state.persons.aide.active_campaign_id = 'c1';
-    const engine = new IncidentEngine(state, {
+    state.regions.r2.garrison = 2000;
+    return new IncidentEngine(state, {
       config: new IncidentConfig({ BATTLE_HOSTILE_DERIVATION: derivation }),
     });
-    engine.ctx.month_index = START;
-    processes.resolveCampaignsAndBattles(engine.ctx);
-    validateInvariants(engine.state);
-    return engine;
   };
 
-  it('無関係の組が交戦すると hostile が立つ', () => {
-    const engine = clash(null, 1);
-    expect(ofKind(engine, 'battle')).toHaveLength(1);
-    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('hostile');
-  });
-
-  it('既定（導出なし）では交戦しても関係は生まれない', () => {
-    const engine = clash(null, 0);
+  it('1回だけの交戦では hostile は立たない', () => {
+    const engine = setup(null, 1);
+    clash(engine, START, 'c1');
     expect(ofKind(engine, 'battle')).toHaveLength(1);
     expect(repertoire.relationKind(engine.state, 'a', 'b')).toBeNull();
   });
 
-  it('既存の war は交戦しても格下げしない', () => {
-    const engine = clash('war', 1);
-    expect(ofKind(engine, 'battle')).toHaveLength(1);
-    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('war');
+  it('窓の内に繰り返し交戦すると hostile が立つ', () => {
+    const engine = setup(null, 1);
+    clash(engine, START, 'c1');
+    clash(engine, START + 1, 'c2');
+    expect(ofKind(engine, 'battle')).toHaveLength(2);
+    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('hostile');
+    validateInvariants(engine.state);
   });
 
-  it('既存の hostile はそのまま（重ねて立てない）', () => {
-    const engine = clash('hostile', 1);
-    expect(ofKind(engine, 'battle')).toHaveLength(1);
-    expect(engine.state.relations).toHaveLength(1);
-    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('hostile');
+  it('窓を空けた2回目では立たない', () => {
+    const engine = setup(null, 1);
+    clash(engine, START, 'c1');
+    clash(engine, START + 13, 'c2');
+    expect(ofKind(engine, 'battle')).toHaveLength(2);
+    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBeNull();
+  });
+
+  it('既定（導出なし）では繰り返し交戦しても関係は生まれない', () => {
+    const engine = setup(null, 0);
+    clash(engine, START, 'c1');
+    clash(engine, START + 1, 'c2');
+    expect(ofKind(engine, 'battle')).toHaveLength(2);
+    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBeNull();
+  });
+
+  it('既存の war は繰り返し交戦しても格下げしない', () => {
+    const engine = setup('war', 1);
+    clash(engine, START, 'c1');
+    clash(engine, START + 1, 'c2');
+    expect(ofKind(engine, 'battle')).toHaveLength(2);
+    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('war');
   });
 });
