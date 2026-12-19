@@ -3932,7 +3932,8 @@
       "neighbors": [
         "owari",
         "shinano_south",
-        "hida"
+        "hida",
+        "omi_south"
       ],
       "terrain": "hill",
       "crossings": {
@@ -4209,7 +4210,8 @@
       "occupying_campaign_id": null,
       "occupation_months": 0,
       "neighbors": [
-        "omi_north"
+        "omi_north",
+        "mino"
       ],
       "terrain": "plain",
       "crossings": {},
