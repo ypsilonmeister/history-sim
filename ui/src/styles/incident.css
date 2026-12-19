@@ -23,7 +23,7 @@
 .app.iv-shell .cutin-panel { max-height: 100%; overflow: auto; }
 .app.iv-shell .cutin.rank-B { max-height: 70%; }
 .app.iv-shell .cutin-list { margin: 4px 0; }
-.app.iv-shell .cutin-panel .note { color: #6a6152; }
+.app.iv-shell .cutin-panel .note { color: #574f3d; }
 
 .iv-changed { fill: none; stroke: var(--gold); stroke-width: 6; stroke-dasharray: 8 5; }
 .iv-chronicle { flex: 1; min-height: 0; display: flex; flex-direction: column;
@@ -93,5 +93,5 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
   & .row button:focus-visible { outline-color: var(--ink); } }
 .iv-succession-authority { font-family: var(--serif); font-size: 15px; }
 .history-event { border: 1px solid #6d5a2c; padding: 4px 8px; }
-.history-unrecorded { border: 1px dashed #6a6152; color: #6a6152; padding: 4px 8px; }
+.history-unrecorded { border: 1px dashed #8a8272; color: #b3ac97; padding: 4px 8px; }
 .history-diverged { border: 1px solid var(--vermilion); padding: 4px 8px; text-align: left; margin: 6px 0; }

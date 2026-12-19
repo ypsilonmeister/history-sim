@@ -68,7 +68,7 @@
 .inspector > header { display: flex; gap: 10px; margin-top: 8px; & h3 { margin: 0; font-size: 19px; } }
 .portrait { margin: 0; flex: none; border: 3px solid #0a0706; outline: 1px solid var(--gold); & svg { display: block; width: 100%; } &.dead { filter: grayscale(1); } }
 .stats { list-style: none; padding: 0; & li { display: grid; grid-template-columns: 36px 34px 1fr 34px; gap: 2px 6px; align-items: center; padding: 2px 3px; border: 2px solid transparent; } }
-.stat-value { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; &.high { color: var(--gold); } &.mid { color: #fff; } &.low { color: #888; } }
+.stat-value { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; &.high { color: var(--gold); } &.mid { color: #fff; } &.low { color: #b3ac97; } }
 .stat-bar { height: 7px; background: #2c3242; & i { display: block; height: 100%; background: linear-gradient(90deg, #8d6f2a, var(--brass-light)); } }
 
 .deck { grid-area: deck; padding: 4px 12px; min-height: 0; }

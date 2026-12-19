@@ -99,7 +99,9 @@ export function usePanZoom(view: View, geo: GeoSet, onView?: (v: View) => void) 
 }
 
 /** clipId は呼び出し側の <defs> に置いた陸の clipPath。 */
-export function MapTerrain({ clipId, geo = OKEHAZAMA_GEO }: { clipId: string; geo?: GeoSet }) {
+export function MapTerrain({ clipId, geo = OKEHAZAMA_GEO, provinceOpacity }: {
+  clipId: string; geo?: GeoSet; provinceOpacity?: number;
+}) {
   return (
     <g aria-hidden="true">
       <path d={geo.land} className="land" fillRule="evenodd" />
@@ -123,7 +125,10 @@ export function MapTerrain({ clipId, geo = OKEHAZAMA_GEO }: { clipId: string; ge
       <g className={geo.terrainPaths ? "terrain-rivers" : undefined} clipPath={geo.terrainPaths ? `url(#${clipId})` : undefined}>
         {geo.rivers.map((r) => <path key={r.id ?? r.name} className="river" d={r.d}><title>{r.name}</title></path>)}
       </g>
-      {geo.provinces.map((v) => <text key={v.name} className="province" x={v.at[0]} y={v.at[1]}>{v.name}</text>)}
+      {geo.provinces.map((v) => (
+        <text key={v.name} className="province" x={v.at[0]} y={v.at[1]}
+          style={provinceOpacity === undefined ? undefined : { opacity: provinceOpacity }}>{v.name}</text>
+      ))}
     </g>
   );
 }
