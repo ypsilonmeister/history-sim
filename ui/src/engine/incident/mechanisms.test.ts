@@ -2994,8 +2994,8 @@ describe('離反失敗の収束（§11-69）', () => {
     return engine;
   };
 
-  it('設定OFFでは、失敗しても本人の状態は変わらず翌月も同じ失敗をくり返す', () => {
-    const engine = playDef(defectWorld(), {});
+  it('設定0では、失敗しても本人の状態は変わらず翌月も同じ失敗をくり返す', () => {
+    const engine = playDef(defectWorld(), { DEFECTION_FAILURE_SETTLES: 0 });
     const fails = ofKind(engine, 'defection_failed').filter((i) => i.roles.person === 'p');
     expect(fails).toHaveLength(2);
     expect(fails[0].outcome.margin).toBe(17);
@@ -3009,8 +3009,8 @@ describe('離反失敗の収束（§11-69）', () => {
     expect(fails[0].outcome.margin).toBe(17);
     // 35 + (20 - 17) = 38。離反可能域（<=35）を抜ける
     expect(engine.state.persons.p.stats.loyalty).toBe(38);
-    // 失敗税は従来どおり一度だけ（設定OFFの2回との差がちょうど税1回分になる）
-    const off = playDef(defectWorld(), {});
+    // 失敗税は従来どおり一度だけ（設定0の2回との差がちょうど税1回分になる）
+    const off = playDef(defectWorld(), { DEFECTION_FAILURE_SETTLES: 0 });
     expect(off.state.factions.a.exhaustion - engine.state.factions.a.exhaustion).toBe(5);
   });
 });
