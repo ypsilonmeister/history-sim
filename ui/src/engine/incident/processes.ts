@@ -230,6 +230,29 @@ function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string, ta
 }
 
 /**
+ * 遠征の編成プール（§11-68、Issue #196）。起点地域と、CONCENTRATION 有効時は起点に隣接する
+ * 自領（fid が支配し、占領されていない地域）について、各地域の動員可能兵に
+ * COMMIT_RATIO_PERCENT を掛けた寄せ分を [起点, ...隣接（ID順）] の順で返す。
+ * 起動時の引き落としも同じ順・同じ上限で行う。
+ * read: regions
+ */
+export function concentrationShares(
+  state: State, cfg: ConfigValues, fid: string, originId: string,
+): [string, number][] {
+  const origin = req(state.regions, originId);
+  const share = (r: Region) => floorDiv(safeInt(r.mobilizable_troops) * cfg.COMMIT_RATIO_PERCENT, 100);
+  const out: [string, number][] = [[originId, share(origin)]];
+  if (cfg.CONCENTRATION === 1) {
+    for (const n of [...req(origin, 'neighbors')].sort(compareStr)) {
+      if (n === originId) continue;
+      const r = req(state.regions, n);
+      if (r.controller === fid && r.occupier === null) out.push([n, share(r)]);
+    }
+  }
+  return out;
+}
+
+/**
  * 背後の脅威の項（§11-35、0以下）。出撃元の留守の守りに対し、目標を除く隣接地域の敵が投入できる兵の優位を、
  * 勝算の項と同じ物差し（優位 × 100 / (守り + 100)）で測る。複数の敵は重ねず、最大だけを取る。
  * read: regions, relations
@@ -623,7 +646,9 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     for (const originId of sortedKeys(regions)) {
       const origin = regions[originId];
       if (origin.controller !== fid || origin.occupier !== null) continue;
-      const baseTroops = floorDiv(origin.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100);
+      const shares = concentrationShares(snapshot, cfg, fid, originId);
+      const baseTroops = shares.reduce((sum, [, v]) => safeInt(sum + v), 0);
+      const originShare = shares[0][1];
       if (baseTroops < cfg.MIN_INVASION_TROOPS || origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY) continue;
       for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
         const target = req(regions, targetId);
@@ -657,7 +682,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const terms = {
           nominal: nominal(snapshot, cfg, month, fid, holder).score,
           strength: estimate.strength, leader: leaderScore, consent: consentScore, ...motives,
-          rear: rearTerm(snapshot, cfg, fid, originId, targetId, troops),
+          rear: rearTerm(snapshot, cfg, fid, originId, targetId, Math.min(troops, originShare)),
           pretext: pretextTerm(snapshot, cfg, month, fid, holder),
           value: val.value,
           cost: cost.cost,
@@ -1788,9 +1813,13 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       reject(intent, 'no_passable_route');
       continue;
     }
+    const launchShares = concentrationShares(state, cfg, fid, intent.origin_region);
+    const launchCap = cfg.CONCENTRATION === 1
+      ? launchShares.reduce((sum, [, v]) => safeInt(sum + v), 0)
+      : origin.mobilizable_troops;
     const troops = routeTroops(
       cfg, state.regions, intent.origin_region, intent.target_region,
-      Math.min(safeInt(intent.troops_requested), origin.mobilizable_troops),
+      Math.min(safeInt(intent.troops_requested), launchCap),
     );
     const supply = Math.min(safeInt(intent.supply_requested), origin.supply_stock);
     ctx.resourceProbe?.({ kind: 'launch_resources', rid: intent.origin_region, target: intent.target_region,
@@ -1814,8 +1843,19 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     });
     ctx.invasionProbe?.({ kind: 'launch', record }, state);
     const diffs = record.state_diffs;
-    ctx.set(diffs, 'regions', intent.origin_region, 'mobilizable_troops',
-      safeInt(origin.mobilizable_troops - troops));
+    // 引き落としは編成プールと同じ順（起点→隣接のID順）・同じ上限で行う（§11-68）。
+    // 無効時は起点から全量を引く従来の形になる
+    const drawList: [string, number][] = cfg.CONCENTRATION === 1 ? launchShares : [[intent.origin_region, troops]];
+    let remaining = troops;
+    for (const [rid, cap] of drawList) {
+      if (remaining <= 0) break;
+      const r = req(state.regions, rid);
+      const take = Math.min(cap, safeInt(r.mobilizable_troops), remaining);
+      if (take > 0) {
+        ctx.set(diffs, 'regions', rid, 'mobilizable_troops', safeInt(r.mobilizable_troops - take));
+      }
+      remaining = safeInt(remaining - take);
+    }
     ctx.set(diffs, 'regions', intent.origin_region, 'supply_stock', safeInt(origin.supply_stock - supply));
     state.campaigns[cid] = {
       attacker: fid,

@@ -115,6 +115,8 @@ export class IncidentConfig {
       ALLIANCE_DISSOLUTION_DECLINE_PERCENT: 50,
       // 前線抑制の例外（§11-64）: 自軍の何%未満の相手は前線と数えない。0 で無効
       FRONT_NEGLIGIBLE_PERCENT: 20,
+      // 集中の規則（§11-68、Issue #196）: 1 で遠征の編成に起点に隣接する自領の動員も寄せる。0 で無効
+      CONCENTRATION: 0,
       INFILTRATION_MIN_TREASURY: 60,
       INFILTRATION_LAUNCH_SUPPLY: 25,
       INFILTRATION_MONTHLY_SUPPLY: 15,
