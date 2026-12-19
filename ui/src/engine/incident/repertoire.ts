@@ -993,6 +993,12 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
     if (!success) {
       ctx.set(diffs, 'factions', origin, 'exhaustion',
         Math.min(100, safeInt(state.factions[origin].exhaustion + cfg.DEFECTION_FAILED_EXHAUSTION_GAIN)));
+      // §11-69: 失敗で機を逸する。本人の忠誠を「閾値＋届かなかった分」へ戻し、離反可能域を抜けさせる。
+      // 成功時に忠誠が再設定されるのと対称に、失敗も本人の状態を変える（反復に出口を作る）。
+      if (cfg.DEFECTION_FAILURE_SETTLES > 0) {
+        setLoyalty(ctx, diffs, pid, Math.min(100,
+          safeInt(cfg.DEFECTION_LOYALTY_THRESHOLD + (cfg.DEFECTION_SUCCESS_MARGIN - margin))));
+      }
       continue;
     }
 

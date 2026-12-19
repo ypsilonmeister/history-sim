@@ -101,6 +101,9 @@ export class IncidentConfig {
       DEFECTION_SUCCESS_MARGIN: 20,
       DEFECTION_NEW_LOYALTY: 70,
       DEFECTION_FAILED_EXHAUSTION_GAIN: 5,
+      // §11-69: 1 なら、離反の失敗で本人の忠誠を「閾値＋（成功線−margin）」へ戻し、機を逸したとして
+      // 同じ試みが状態変化なしに反復しないようにする（既定 0 = 従来どおり本人の状態は変わらない）。
+      DEFECTION_FAILURE_SETTLES: 0,
       INDEPENDENCE_TREASURY_SHARE_PERCENT: 25,
       INDEPENDENCE_GARRISON_KEEP_PERCENT: 50,
       // 従属勢力の自立: 宗主の当主交代から何か月まで機会があるか、自立後に同盟を結べない月数
