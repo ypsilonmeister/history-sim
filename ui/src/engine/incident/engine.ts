@@ -117,6 +117,9 @@ export class IncidentConfig {
       AFFINITY_DECAY: 1,
       AFFINITY_BACK_TO_BACK_GAIN: 1,
       AFFINITY_BACK_TO_BACK_WINDOW_MONTHS: 24,
+      // §11-71: 1 なら、関係（relations）が無いペアには、動機（名分・要請・大義）が正でない
+      // 侵攻・浸透を認めない（Issue #203）。調略は対象外（露見が敵対を立てる導線として残す）。
+      RELATION_GATE: 0,
       INDEPENDENCE_TREASURY_SHARE_PERCENT: 25,
       INDEPENDENCE_GARRISON_KEEP_PERCENT: 50,
       // 従属勢力の自立: 宗主の当主交代から何か月まで機会があるか、自立後に同盟を結べない月数

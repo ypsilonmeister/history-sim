@@ -523,7 +523,7 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
 
   const candidates: [number, string][] = [];
   for (const rid of sortedKeys(state.regions)) {
-    if (infiltrationTargetProblem(state, cfg, actor, rid)) continue;
+    if (infiltrationTargetProblem(state, cfg, month, actor, rid)) continue;
     const r = state.regions[rid];
     const score = safeInt(base + infiltrationAuthority(state, cfg, month, actor, r.controller) - floorDiv(headStat(cfg, state, r.controller, 'intellect'), 2)
       - floorDiv(r.garrison, 10) + floorDiv(r.devastation, 2)
@@ -541,12 +541,15 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
   };
 }
 
-function infiltrationTargetProblem(state: State, cfg: ConfigValues, actor: string, rid: string): string | null {
+function infiltrationTargetProblem(state: State, cfg: ConfigValues, month: number, actor: string, rid: string): string | null {
   const r = req(state.regions, rid);
   const holder = r.controller;
   if (holder === actor) return 'target_owned';
   if (isStub(state, holder)) return 'target_stub';
   if (holder !== null && isFriendly(state, actor, holder)) return 'target_friendly';
+  // §11-71 関係ゲート: 関係のない相手には、動機が無ければ浸透も始めない
+  if (cfg.RELATION_GATE === 1 && holder !== null && relationKind(state, actor, holder) === null
+    && infiltrationMotive(state, cfg, month, actor, holder, rid) <= 0) return 'no_relation_no_motive';
   if (r.occupier !== null) return 'target_occupied';
   if (isClosedVacancy(cfg, r)) return 'provisional_vacancy';
   if (heldByStubFront(state, actor, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1, cfg.FRONT_NEGLIGIBLE_PERCENT)) return 'stub_front';
@@ -1416,7 +1419,7 @@ function startInfiltration(ctx: Context, intent: InfiltrationIntent): void {
   if (!(canAct(state, actor) && faction.head === intent.deciding_head_id)) reason = 'actor_unavailable';
   else if (!isFreeAgent(state, agent, actor)) reason = 'agent_unavailable';
   else if (faction.treasury_supply < cfg.INFILTRATION_LAUNCH_SUPPLY) reason = 'insufficient_supply';
-  else reason = infiltrationTargetProblem(state, cfg, actor, rid);
+  else reason = infiltrationTargetProblem(state, cfg, ctx.month_index, actor, rid);
   if (reason) {
     reject(ctx, 'infiltration', reason, roles, rid);
     return;
