@@ -2918,3 +2918,64 @@ describe('同盟の解消（§11-63）', () => {
     expect(ofKind(engine, 'alliance_dissolved')).toStrictEqual([]);
   });
 });
+
+describe('集中の規則（§11-68）', () => {
+  const concWorld = (): State => ({
+    period: { start: [1, 1], end: [3, 12] },
+    factions: { a: faction('head_a'), b: faction('head_b'), c: faction('head_c') },
+    persons: {
+      head_a: person('a'), head_c: person('c'),
+      head_b: { ...person('b'), active_campaign_id: 'occ3' },
+    },
+    regions: {
+      // 起点 r1（動員400）。隣接は自領 r2（動員400）、占領中の自領 r3、敵の本拠 r4、中立 r5
+      r1: region('a', ['r2', 'r3', 'r4', 'r5'], { garrison: 300, mobilizable_troops: 400, supply_stock: 500 }),
+      r2: region('a', ['r1'], { garrison: 200, mobilizable_troops: 400, supply_stock: 100 }),
+      r3: region('a', ['r1'], {
+        garrison: 100, mobilizable_troops: 400, occupier: 'b', occupying_campaign_id: 'occ3', occupation_months: 1,
+      }),
+      r4: region('b', ['r1'], { garrison: 600, mobilizable_troops: 0 }),
+      r5: region('c', ['r1'], { garrison: 200, mobilizable_troops: 400 }),
+    },
+    relations: [{ between: ['a', 'b'], kind: 'war' }],
+    campaigns: {
+      occ3: {
+        attacker: 'b', commander: 'head_b', origin: 'r4', target: 'r3', troops_active: 100, supply_carried: 10,
+        supply_line_ok: true, phase: 'occupying', contested: false, objective_outcome: 'occupied', launch_month: START - 1,
+      },
+    },
+  });
+
+  it('編成プール: 無効時は起点だけ、有効時は隣接する自領（占領中・他領を除く）が加わる', () => {
+    const state = concWorld();
+    expect(processes.concentrationShares(state, new IncidentConfig({ CONCENTRATION: 0 }), 'a', 'r1'))
+      .toStrictEqual([['r1', 300]]);
+    expect(processes.concentrationShares(state, new IncidentConfig({ CONCENTRATION: 1 }), 'a', 'r1'))
+      .toStrictEqual([['r1', 300], ['r2', 300]]);
+  });
+
+  it('起動時の引き落とし: 有効時は起点→隣接の順に上限まで引き、無効時は起点だけ', () => {
+    const intent: InvasionIntent = {
+      kind: 'invasion', attacker_id: 'a', deciding_head_id: 'head_a', commander_id: 'head_a',
+      origin_region: 'r1', target_region: 'r4', troops_requested: 600, supply_requested: 50, priority_score: 100,
+    };
+    const on = new IncidentEngine(concWorld(), { config: new IncidentConfig({ CONCENTRATION: 1 }) });
+    on.ctx.month_index = START;
+    processes.resolveConflictsAndLaunch(on.ctx, [intent]);
+    const launched = Object.values(on.state.campaigns).filter((c) => c.attacker === 'a');
+    expect(launched).toHaveLength(1);
+    expect(launched[0].troops_active).toBe(600);
+    expect(on.state.regions.r1.mobilizable_troops).toBe(100);
+    expect(on.state.regions.r2.mobilizable_troops).toBe(100);
+    expect(on.state.regions.r3.mobilizable_troops).toBe(400);
+
+    const off = new IncidentEngine(concWorld(), { config: new IncidentConfig({ CONCENTRATION: 0 }) });
+    off.ctx.month_index = START;
+    processes.resolveConflictsAndLaunch(off.ctx, [intent]);
+    const launchedOff = Object.values(off.state.campaigns).filter((c) => c.attacker === 'a');
+    expect(launchedOff).toHaveLength(1);
+    expect(launchedOff[0].troops_active).toBe(400);
+    expect(off.state.regions.r1.mobilizable_troops).toBe(0);
+    expect(off.state.regions.r2.mobilizable_troops).toBe(400);
+  });
+});
