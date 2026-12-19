@@ -254,6 +254,8 @@ export interface State {
   persons: Record<string, Person>;
   regions: Record<string, Region>;
   relations: Relation[];
+  /** 勢力ペアの友好度（§11-70）。キーはソート済みペアを '|' で結んだ文字列。 */
+  affinities?: Record<string, number>;
   campaigns: Record<string, Campaign>;
   lineage?: Lineage;
   births?: Record<string, Birth>;
@@ -531,6 +533,17 @@ export interface ConfigValues {
   DEFECTION_NEW_LOYALTY: number;
   DEFECTION_FAILED_EXHAUSTION_GAIN: number;
   DEFECTION_FAILURE_SETTLES: number;
+  AFFINITY_ENABLED: number;
+  AFFINITY_BATTLE_LOSS: number;
+  AFFINITY_COMMON_ENEMY_GAIN: number;
+  AFFINITY_COMMON_ENEMY_WINDOW_MONTHS: number;
+  AFFINITY_EXPOSED_LOSS: number;
+  AFFINITY_INFILTRATION_LOSS: number;
+  AFFINITY_ALLIANCE_FLOOR: number;
+  AFFINITY_DISSOLUTION_LOSS: number;
+  AFFINITY_DECAY: number;
+  AFFINITY_BACK_TO_BACK_GAIN: number;
+  AFFINITY_BACK_TO_BACK_WINDOW_MONTHS: number;
   INDEPENDENCE_TREASURY_SHARE_PERCENT: number;
   INDEPENDENCE_GARRISON_KEEP_PERCENT: number;
   SUCCESSION_UNSETTLED_MONTHS: number;

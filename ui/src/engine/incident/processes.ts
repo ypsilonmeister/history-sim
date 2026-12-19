@@ -2116,6 +2116,21 @@ function resolveMarching(ctx: Context, cid: string): void {
       repertoire.setPairRelation(ctx, diffs, attacker, defFaction, 'hostile');
     }
   }
+  // 友好度の蓄積（§11-70、Issue #201 第1段）: 交戦で下がり、守備側と交戦したことのある
+  // 第三者とは「共通の敵」を持つとして上がる。判断への効果はまだ持たない。
+  if (cfg.AFFINITY_ENABLED === 1 && defFaction !== null && defFaction !== attacker) {
+    repertoire.addAffinity(ctx, diffs, attacker, defFaction, -cfg.AFFINITY_BATTLE_LOSS);
+    const since = ctx.month_index - cfg.AFFINITY_COMMON_ENEMY_WINDOW_MONTHS;
+    const partners = new Set<string>();
+    for (const e of ctx.chronicle) {
+      if (e.kind !== 'battle' || e.month_index <= since) continue;
+      const ea = e.roles.attacker;
+      const ed = e.roles.defender;
+      if (ea === defFaction && typeof ed === 'string' && ed !== attacker && ed !== defFaction) partners.add(ed);
+      if (ed === defFaction && typeof ea === 'string' && ea !== attacker && ea !== defFaction) partners.add(ea);
+    }
+    for (const b of partners) repertoire.addAffinity(ctx, diffs, attacker, b, cfg.AFFINITY_COMMON_ENEMY_GAIN);
+  }
   record.pre_state_ref = {
     attacker_troops: c.troops_active, defender_troops: defTroops,
     controller: target.controller, occupier: target.occupier,

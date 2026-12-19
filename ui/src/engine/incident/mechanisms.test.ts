@@ -3014,3 +3014,78 @@ describe('離反失敗の収束（§11-69）', () => {
     expect(off.state.factions.a.exhaustion - engine.state.factions.a.exhaustion).toBe(5);
   });
 });
+
+describe('友好度（§11-70、Issue #201 第1段）', () => {
+  const affEngine = (state: State, cfg: Record<string, number> = {}) => {
+    const engine = new IncidentEngine(state, { config: new IncidentConfig({ AFFINITY_ENABLED: 1, ...cfg }) });
+    engine.ctx.month_index = START;
+    return engine;
+  };
+
+  it('設定0では何も記録されず、有効時は増減が±100で丸められ差分が残る', () => {
+    const off = new IncidentEngine(twoSides(), { config: new IncidentConfig({ AFFINITY_ENABLED: 0 }) });
+    repertoire.addAffinity(off.ctx, [], 'a', 'b', -15);
+    expect(off.state.affinities).toBeUndefined();
+
+    const engine = affEngine(twoSides());
+    const diffs: { path: string; before: unknown; after: unknown }[] = [];
+    repertoire.addAffinity(engine.ctx, diffs, 'a', 'b', -15);
+    expect(engine.state.affinities).toStrictEqual({ 'a|b': -15 });
+    expect(diffs).toStrictEqual([{ path: 'affinities.a|b', before: 0, after: -15 }]);
+    repertoire.addAffinity(engine.ctx, null, 'a', 'b', -200);
+    expect(engine.state.affinities?.['a|b']).toBe(-100);
+  });
+
+  it('同盟の下限引き上げ: 現在値が下限未満なら下限まで上がる', () => {
+    const engine = affEngine(twoSides());
+    repertoire.addAffinity(engine.ctx, null, 'a', 'b', -10);
+    repertoire.raiseAffinityFloor(engine.ctx, null, 'a', 'b', 50);
+    expect(engine.state.affinities?.['a|b']).toBe(50);
+  });
+
+  it('減衰: 背中合わせでないペアは0へ向けて戻る', () => {
+    const state = twoSides();
+    state.relations = [];
+    state.affinities = { 'a|b': 10 };
+    const engine = affEngine(state);
+    repertoire.advanceAffinity(engine.ctx);
+    expect(engine.state.affinities?.['a|b']).toBe(9);
+
+    const state2 = twoSides();
+    state2.relations = [];
+    state2.affinities = { 'a|b': -10 };
+    const engine2 = affEngine(state2);
+    repertoire.advanceAffinity(engine2.ctx);
+    expect(engine2.state.affinities?.['a|b']).toBe(-9);
+  });
+
+  it('背中合わせ: 互いに交戦せず双方が第三者と戦争中の隣接ペアだけが積もる', () => {
+    const state = twoSides();
+    state.factions.c = faction('head_c');
+    state.persons.head_c = person('c');
+    state.regions.r3 = region('c', ['r1'], { garrison: 200 });
+    state.regions.r1.neighbors = ['r2', 'r3'];
+    state.relations = [
+      { between: ['a', 'c'], kind: 'war' },
+      { between: ['b', 'c'], kind: 'war' },
+    ];
+    const engine = affEngine(state);
+    repertoire.advanceAffinity(engine.ctx);
+    // a―b は背中合わせで +1。a―c・b―c は当事者同士が戦争中なので積もらない
+    expect(engine.state.affinities).toStrictEqual({ 'a|b': 1 });
+    repertoire.advanceAffinity(engine.ctx);
+    expect(engine.state.affinities?.['a|b']).toBe(2);
+  });
+
+  it('同盟の解消（§11-63）で友好度が下がる', () => {
+    const state = twoSides();
+    state.relations = [{ between: ['a', 'b'], kind: 'alliance', alliance_baseline_percent: 80 }];
+    state.regions.r1.garrison = 200;
+    state.regions.r2.garrison = 1000;
+    state.affinities = { 'a|b': 50 };
+    const engine = affEngine(state, { ALLIANCE_DISSOLUTION: 1, ALLIANCE_DISSOLUTION_PERCENT: 25 });
+    repertoire.resolveAllianceDissolutions(engine.ctx);
+    expect(engine.state.relations).toStrictEqual([]);
+    expect(engine.state.affinities?.['a|b']).toBe(30);
+  });
+});
