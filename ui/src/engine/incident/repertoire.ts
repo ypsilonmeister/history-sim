@@ -81,6 +81,87 @@ export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: 
   diffs.push({ path: 'relations', before, after: created ? { between: [...pair], kind } : null });
 }
 
+/** 友好度（§11-70、Issue #201 第1段）のペアキー。 */
+export function affinityKey(a: string, b: string): string {
+  return [a, b].sort(compareStr).join('|');
+}
+
+export function affinityOf(state: State, a: string, b: string): number {
+  return state.affinities?.[affinityKey(a, b)] ?? 0;
+}
+
+/**
+ * 友好度を出来事から動かす（§11-70）。−100〜+100 に丸める。
+ * diffs があれば変化を記録し、null なら月次の漂移として静かに動かす。
+ */
+export function addAffinity(ctx: Context, diffs: StateDiff[] | null, a: string, b: string, delta: number): void {
+  if (ctx.config.AFFINITY_ENABLED !== 1 || a === b || delta === 0) return;
+  const key = affinityKey(a, b);
+  const cur = affinityOf(ctx.state, a, b);
+  const next = Math.max(-100, Math.min(100, safeInt(cur + delta)));
+  if (next === cur) return;
+  (ctx.state.affinities ??= {})[key] = next;
+  if (diffs) diffs.push({ path: `affinities.${key}`, before: cur, after: next });
+}
+
+/** 同盟の成立で友好度を下限まで引き上げる（§11-70）。 */
+export function raiseAffinityFloor(ctx: Context, diffs: StateDiff[] | null, a: string, b: string, floor: number): void {
+  const cur = affinityOf(ctx.state, a, b);
+  if (cur < floor) addAffinity(ctx, diffs, a, b, floor - cur);
+}
+
+/**
+ * 友好度の月次の漂移（§11-70）: 減衰と「背中合わせ」の蓄積。
+ * 背中合わせ = 隣接し、直近の窓で互いに交戦しておらず、双方が第三者と戦争・敵対中のペア。
+ * 背中合わせのペアは減衰しない（純増 +GAIN/月）。それ以外は 0 へ向けて DECAY/月 戻る。
+ */
+export function advanceAffinity(ctx: Context): void {
+  const { state, config: cfg } = ctx;
+  if (cfg.AFFINITY_ENABLED !== 1) return;
+  const since = ctx.month_index - cfg.AFFINITY_BACK_TO_BACK_WINDOW_MONTHS;
+  const battled = new Set<string>();
+  for (const e of ctx.chronicle) {
+    if (e.kind !== 'battle' || e.month_index <= since) continue;
+    const ea = e.roles?.attacker;
+    const ed = e.roles?.defender;
+    if (typeof ea === 'string' && typeof ed === 'string' && ea !== ed) battled.add(affinityKey(ea, ed));
+  }
+  const embattled = new Set<string>();
+  for (const rel of state.relations) {
+    if (rel.kind === 'war' || rel.kind === 'hostile') {
+      embattled.add(rel.between[0]);
+      embattled.add(rel.between[1]);
+    }
+  }
+  const backToBack = new Set<string>();
+  for (const r of Object.values(state.regions)) {
+    if (!r.controller) continue;
+    for (const n of r.neighbors ?? []) {
+      const other = state.regions[n]?.controller;
+      if (!other || other === r.controller) continue;
+      const key = affinityKey(r.controller, other);
+      if (battled.has(key)) continue;
+      const [a, b] = key.split('|');
+      const own = relationKind(state, a, b);
+      if (own === 'war' || own === 'hostile') continue;
+      if (embattled.has(a) && embattled.has(b)) backToBack.add(key);
+    }
+  }
+  for (const key of backToBack) {
+    const [a, b] = key.split('|');
+    addAffinity(ctx, null, a, b, cfg.AFFINITY_BACK_TO_BACK_GAIN);
+  }
+  if (state.affinities) {
+    for (const key of Object.keys(state.affinities)) {
+      if (backToBack.has(key)) continue;
+      const cur = state.affinities[key];
+      const [a, b] = key.split('|');
+      if (cur > 0) addAffinity(ctx, null, a, b, -Math.min(cfg.AFFINITY_DECAY, cur));
+      else if (cur < 0) addAffinity(ctx, null, a, b, Math.min(cfg.AFFINITY_DECAY, -cur));
+    }
+  }
+}
+
 /**
  * 回復を求められた勢力がその本拠を取ったら、求めた勢力はそこに従属する（§11-59）。
  * すでに宗主を持つ勢力は変えない。支配が移る前の盤面で呼ぶ。
@@ -684,6 +765,8 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
         const hi = Math.max(ta, tb);
         if (hi > 0) formed.alliance_baseline_percent = floorDiv(Math.min(ta, tb) * 100, hi);
       }
+      // 同盟の成立で友好度を下限まで引き上げる（§11-70）
+      raiseAffinityFloor(ctx, record.state_diffs, a, b, cfg.AFFINITY_ALLIANCE_FLOOR);
       abortCampaignsBetween(ctx, a, b, record.incident_id);
       reconcileInfiltrations(ctx, record.incident_id);
     }
@@ -768,6 +851,8 @@ export function resolveAllianceDissolutions(ctx: Context): void {
       },
     });
     setPairRelation(ctx, record.state_diffs, a, b, null);
+    // 同盟の解消で友好度が下がる（§11-70）
+    addAffinity(ctx, record.state_diffs, a, b, -cfg.AFFINITY_DISSOLUTION_LOSS);
   }
 }
 
@@ -1186,6 +1271,8 @@ export function resolveIntrigues(ctx: Context, intents: IntrigueIntent[]): void 
       if (targetFaction !== null && relationKind(state, actor, targetFaction) !== 'war') {
         setPairRelation(ctx, diffs, actor, targetFaction, 'hostile');
       }
+      // 調略の露見で友好度が下がる（§11-70）
+      if (targetFaction !== null) addAffinity(ctx, diffs, actor, targetFaction, -cfg.AFFINITY_EXPOSED_LOSS);
       if (onPerson) {
         setLoyalty(ctx, diffs, targetId,
           Math.min(100, safeInt(loyaltyOf(state.persons[targetId]) + cfg.INTRIGUE_EXPOSED_LOYALTY_GAIN)));
@@ -1240,6 +1327,8 @@ function advanceInfiltration(ctx: Context, iid: string): void {
     if (targetFaction !== null && relationKind(state, actor, targetFaction) !== 'war') {
       setPairRelation(ctx, diffs, actor, targetFaction, 'hostile');
     }
+    // 浸透の露見で友好度が下がる（§11-70）
+    if (targetFaction !== null) addAffinity(ctx, diffs, actor, targetFaction, -cfg.AFFINITY_EXPOSED_LOSS);
     return;
   }
   ctx.set(diffs, 'infiltrations', iid, 'months_active', safeInt(i.months_active + 1));
@@ -1285,6 +1374,10 @@ function completeInfiltration(ctx: Context, iid: string): void {
     outcome: { controller: actor },
   });
   const diffs = record.state_diffs;
+  // 浸透の完了（支配の移譲）で友好度が下がる（§11-70）
+  if (r.controller !== null && r.controller !== actor) {
+    addAffinity(ctx, diffs, actor, r.controller, -cfg.AFFINITY_INFILTRATION_LOSS);
+  }
   const occupier = r.occupier;
   const occCid = r.occupying_campaign_id;
   if (occupier !== null && occupier !== actor) {

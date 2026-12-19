@@ -104,6 +104,19 @@ export class IncidentConfig {
       // §11-69: 1 なら、離反の失敗で本人の忠誠を「閾値＋（成功線−margin）」へ戻し、機を逸したとして
       // 同じ試みが状態変化なしに反復しないようにする（2026-12-19 採用、e4-0.29）。
       DEFECTION_FAILURE_SETTLES: 1,
+      // §11-70: 友好度（関係の感情層、Issue #201 第1段）。1 なら出来事からの蓄積と記録だけを行い、
+      // 判断への効果はまだ持たない。初期値は全ペア0。
+      AFFINITY_ENABLED: 0,
+      AFFINITY_BATTLE_LOSS: 15,
+      AFFINITY_COMMON_ENEMY_GAIN: 5,
+      AFFINITY_COMMON_ENEMY_WINDOW_MONTHS: 12,
+      AFFINITY_EXPOSED_LOSS: 15,
+      AFFINITY_INFILTRATION_LOSS: 10,
+      AFFINITY_ALLIANCE_FLOOR: 50,
+      AFFINITY_DISSOLUTION_LOSS: 20,
+      AFFINITY_DECAY: 1,
+      AFFINITY_BACK_TO_BACK_GAIN: 1,
+      AFFINITY_BACK_TO_BACK_WINDOW_MONTHS: 24,
       INDEPENDENCE_TREASURY_SHARE_PERCENT: 25,
       INDEPENDENCE_GARRISON_KEEP_PERCENT: 50,
       // 従属勢力の自立: 宗主の当主交代から何か月まで機会があるか、自立後に同盟を結べない月数
@@ -438,6 +451,7 @@ export class IncidentEngine {
 
     processes.resolveCampaignsAndBattles(ctx);
     repertoire.dissolveCollapsedAlliances(ctx);
+    repertoire.advanceAffinity(ctx);
     processes.mobilizeReserves(ctx);
     processes.reconcileRetainerPressure(ctx);
     validateInvariants(this.state);
