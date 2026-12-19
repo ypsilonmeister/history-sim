@@ -108,7 +108,8 @@ describe('全国版のデータ整合', () => {
         expect(world[section][id], id).toEqual(expected);
       }
     }
-    const added: Record<string, string[]> = { suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south', ...STUB_NEIGHBORS.mino] };
+    // 美濃―南近江の辺は2026-12-19に追加（関ヶ原の接境。§11-67）
+    const added: Record<string, string[]> = { suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south', ...STUB_NEIGHBORS.mino, 'omi_south'] };
     for (const [id, r] of Object.entries<any>(base.regions)) {
       const { crossings: _c, resource_bases: _rb, appraised_kokudaka: _ak, ...own } = world.regions[id];
       expect(own, id).toEqual({ ...r, neighbors: [...r.neighbors, ...(added[id] ?? [])] });
@@ -666,7 +667,7 @@ describe('近江・越前・若狭（Issue #86）', () => {
       return [r.controller, r.neighbors, r.crossings];
     })).toEqual([
       ['azai', ['omi_south', 'echizen'], { echizen: 'pass' }],
-      ['rokkaku', ['omi_north'], {}],
+      ['rokkaku', ['omi_north', 'mino'], {}],
       ['asakura', ['omi_north', 'wakasa'], { omi_north: 'pass', wakasa: 'pass' }],
       ['wakasa-takeda', ['echizen', ...STUB_NEIGHBORS.wakasa], { echizen: 'pass' }],
     ]);

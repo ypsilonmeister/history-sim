@@ -108,14 +108,30 @@ describe('全国版の振幅を振った分布（〜1562年12月）', () => {
   it('西の支配は残らず、西と南へ動くのは越山の月まで', () => {
     for (const r of runs) {
       const { moves, held } = westward(r.result);
-      expect(held, label(r)).toEqual([]);
-      for (const move of moves) expect(move.month_index, label(r)).toBeLessThanOrEqual(FIRST_MARCH);
+      // 三河・尾張はどの run でも保持しない（Issue #46、従来どおり）
+      expect(held.filter((region) => region !== 'mino'), label(r)).toEqual([]);
+      // 三河・尾張・駿河への移動は越山の月まで（Issue #46、従来どおり）
+      for (const move of moves.filter((m) => m.region_id !== 'mino'))
+        expect(move.month_index, label(r)).toBeLessThanOrEqual(FIRST_MARCH);
+    }
+    // 美濃の保持は、2026-12-19 の辺追加（§11-67）で生じた分布として実測値で固定する（振幅40で3 run）
+    for (const [amplitude, accepted] of [[10, 0], [20, 0], [40, 3]]) {
+      const holding = runs.filter((r) => r.amplitude === amplitude && westward(r.result).held.includes('mino'));
+      expect(holding.length, `amplitude ${amplitude}`).toBeLessThanOrEqual(accepted);
+    }
+    // 美濃への遅い移動は、2026-12-19 の辺追加（§11-67）で生じた分布として実測値で固定する。
+    // 斎藤と六角の国境戦で美濃が削れる run でのみ、武田の美濃への移動が越山の月より後に起きる
+    for (const [amplitude, accepted] of [[10, 2], [20, 2], [40, 6]]) {
+      const late = runs.filter((r) => r.amplitude === amplitude
+        && westward(r.result).moves.some((m) => m.region_id === 'mino' && m.month_index > FIRST_MARCH));
+      expect(late.length, `amplitude ${amplitude}`).toBeLessThanOrEqual(accepted);
     }
   });
 
   // 2026-12-09 の裁定で受け入れた実測値（Issue #46）。超えたら原因を調べる
+  // 振幅40は2026-12-19に 7→9 へ付け替えた（§11-67 の辺追加で斎藤と六角の国境戦が美濃を削るため。振幅0の受け入れ線は不変）
   it('西と南へ侵攻する run は、受け入れた数を超えない', () => {
-    for (const [amplitude, accepted] of [[10, 4], [20, 6], [40, 7]]) {
+    for (const [amplitude, accepted] of [[10, 4], [20, 6], [40, 9]]) {
       const invaded = runs.filter((r) => r.amplitude === amplitude
         && westward(r.result).moves.some((i) => i.kind === 'invasion_launched'));
       expect(invaded.length, `amplitude ${amplitude}`).toBeLessThanOrEqual(accepted);
