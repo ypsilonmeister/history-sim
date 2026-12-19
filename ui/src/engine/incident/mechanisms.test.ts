@@ -3089,3 +3089,74 @@ describe('友好度（§11-70、Issue #201 第1段）', () => {
     expect(engine.state.affinities?.['a|b']).toBe(30);
   });
 });
+
+describe('関係ゲート（§11-71、Issue #203）', () => {
+  const gateWorld = (relations: State['relations']) => {
+    const state = twoSides({ r1: { mobilizable_troops: 400 }, r2: { garrison: 0 } });
+    state.factions.a.maintainable_troops = 2000;
+    state.relations = relations;
+    return state;
+  };
+  const evaluate = (state: State, cfg: IncidentConfig) => {
+    const engine = new IncidentEngine(state, { config: cfg });
+    const candidates: processes.InvasionEvaluation[] = [];
+    const [intents] = processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 0, START, undefined,
+      (c) => candidates.push(c));
+    return { engine, candidates, intents };
+  };
+
+  it('関係のない相手への動機なき侵攻は、理由つきで却下される', () => {
+    const cfg = new IncidentConfig({ RELATION_GATE: 1, COMMIT_RATIO_PERCENT: 50 });
+    const { candidates, intents } = evaluate(gateWorld([]), cfg);
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].reason).toBe('no_relation_no_motive');
+    expect(intents.filter((i) => i.kind === 'invasion')).toHaveLength(0);
+  });
+
+  it('設定0では、関係のない相手への侵攻も従来どおり通る', () => {
+    const cfg = new IncidentConfig({ RELATION_GATE: 0, COMMIT_RATIO_PERCENT: 50 });
+    const { candidates } = evaluate(gateWorld([]), cfg);
+    expect(candidates[0].reason).toBe('selected');
+  });
+
+  it('戦争中の相手には、動機が無くても従来どおり通る', () => {
+    const cfg = new IncidentConfig({ RELATION_GATE: 1, COMMIT_RATIO_PERCENT: 50 });
+    const { candidates } = evaluate(gateWorld([{ between: ['a', 'b'], kind: 'war' }]), cfg);
+    expect(candidates[0].reason).toBe('selected');
+  });
+
+  it('動機（大義）があれば、関係のない相手への侵攻も通る', () => {
+    const state = gateWorld([]);
+    state.invasion_motives = [
+      { kind: 'justification', attacker: 'a', defender: 'b', target: 'r2', start_month: START - 1,
+        expires_month: START + 2, points: 7, source: 'test' },
+    ];
+    const cfg = new IncidentConfig({ RELATION_GATE: 1, COMMIT_RATIO_PERCENT: 50 });
+    const { candidates } = evaluate(state, cfg);
+    expect(candidates[0].terms.justification).toBe(7);
+    expect(candidates[0].reason).toBe('selected');
+  });
+
+  it('関係のない相手への動機なき浸透は開始できないが、戦争中なら開始できる', () => {
+    const infWorld = (relations: State['relations']) => {
+      const state = twoSides();
+      state.relations = relations;
+      state.persons.agent = { ...person('a'), role: 'retainer',
+        stats: { ambition: 50, leadership: 50, valor: 50, intellect: 70, politics: 50, loyalty: 80 } };
+      return state;
+    };
+    const intent = { kind: 'infiltration', actor_id: 'a', deciding_head_id: 'head_a', agent_id: 'agent',
+      target_region: 'r2', priority_score: 100 } as const;
+    const gated = new IncidentEngine(infWorld([]), { config: new IncidentConfig({ RELATION_GATE: 1 }) });
+    gated.ctx.month_index = START;
+    repertoire.resolveInfiltrations(gated.ctx, [{ ...intent }]);
+    expect(ofKind(gated, 'infiltration_started')).toHaveLength(0);
+    expect(ofKind(gated, 'intent_rejected')[0]?.outcome.reason).toBe('no_relation_no_motive');
+
+    const atWar = new IncidentEngine(infWorld([{ between: ['a', 'b'], kind: 'war' }]),
+      { config: new IncidentConfig({ RELATION_GATE: 1 }) });
+    atWar.ctx.month_index = START;
+    repertoire.resolveInfiltrations(atWar.ctx, [{ ...intent }]);
+    expect(ofKind(atWar, 'infiltration_started')).toHaveLength(1);
+  });
+});

@@ -91,7 +91,7 @@ export interface InvasionEvaluation extends InvasionCandidate {
   estimate: ReturnType<typeof estimateInvasion>;
   terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment', number>;
   threshold: number;
-  reason: 'below_threshold' | 'lower_priority' | 'selected';
+  reason: 'below_threshold' | 'lower_priority' | 'selected' | 'no_relation_no_motive';
   mainMotive: string;
   resource_unknown?: true;
 }
@@ -700,13 +700,19 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
           : safeInt(safeInt(total - val.value) - cost.cost);
         const passes = thresholdScore >= cfg.INVASION_THRESHOLD;
         const rankScore = cfg.TARGET_VALUE_IN_THRESHOLD === 1 ? total : (passes ? total : thresholdScore);
-        candidates.push([passes ? 0 : 1, safeInt(-rankScore), targetId, originId, troops, supply, thresholdScore, total, val.resourceUnknown]);
+        // §11-71 関係ゲート: 関係のない相手には、動機（名分・要請・大義）が無ければ攻めない
+        const gated = cfg.RELATION_GATE === 1 && holder !== null
+          && repertoire.relationKind(snapshot, fid, holder) === null
+          && safeInt(terms.nominal + terms.request + terms.justification) <= 0;
+        if (!gated) {
+          candidates.push([passes ? 0 : 1, safeInt(-rankScore), targetId, originId, troops, supply, thresholdScore, total, val.resourceUnknown]);
+        }
         if (probe) {
           const mainMotive = (['strength', 'leader', 'request', 'justification', 'value'] as const)
             .reduce((best, term) => terms[term] > terms[best] ? term : best);
           evaluations.push({
             ...candidate, score: total, estimate, terms, mainMotive, threshold: cfg.INVASION_THRESHOLD,
-            reason: !passes ? 'below_threshold' : 'lower_priority',
+            reason: gated ? 'no_relation_no_motive' : (!passes ? 'below_threshold' : 'lower_priority'),
             ...(val.resourceUnknown ? { resource_unknown: true as const } : {}),
           });
         }
