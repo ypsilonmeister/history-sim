@@ -171,6 +171,50 @@ export function IncidentMap(p: IncidentMapProps) {
     );
   };
 
+  // 地域ラベル（チップ）の表示制御。全国の俯瞰では、画面上の大きさが一定になるよう
+  // 拡大率に応じてチップを逆補正し、優先度の低いラベルから間引く。
+  // 優先度: 選択中 > 変化した地域 > 勢力の本拠（代表点の地域） > 支配下 > その他。
+  // 本拠までは常に出し、それ以外は重なるものを優先度の低い方から隠す。
+  // チップの幅は文字列に合わせる（固定幅だと短い地名でも場所を取り、重なりの原因になる）。
+  const chipScale = Math.min(1.5, Math.max(0.65, 1.5 / k));
+  const chipText = (id: string, r: State['regions'][string]): string => {
+    const site = geo.sites[id];
+    const label = geo.overview && site?.kind === 'area' ? site.name : regionLabel(id);
+    return `${label}（${factionLabel(r.controller, state)}）`;
+  };
+  const chipWidth = (text: string): number =>
+    Array.from(text).reduce((w, ch) => w + (ch.codePointAt(0)! > 0xff ? 11.5 : 6.5), 18);
+  const visibleChips = ((): Map<string, number> | null => {
+    if (!geo.overview) return null;
+    const tier = k < 1.4 ? 3 : 4;
+    const priority = (id: string, r: State['regions'][string]): number => {
+      if (p.selection?.kind === 'region' && p.selection.id === id) return 0;
+      if (changedRegions.includes(id)) return 1;
+      if (r.controller && geo.anchors[r.controller]?.region === id) return 2;
+      return r.controller ? 3 : 4;
+    };
+    const entries = Object.entries(state.regions)
+      .filter(([id, r]) => geo.sites[id] && priority(id, r) <= tier)
+      .sort((a, b) => priority(a[0], a[1]) - priority(b[0], b[1]) || (a[0] < b[0] ? -1 : 1));
+    const placed: { x: number; y: number; hw: number }[] = [];
+    const visible = new Map<string, number>();
+    // 重なる場合は上下にずらして置く（人物チップの積み上げと同じ発想）。ずらし切れない分だけ隠す。
+    const offsets = [0, 26, -26, 52, -52];
+    for (const [id, r] of entries) {
+      const [x, y] = geo.sites[id].display;
+      const hw = (chipWidth(chipText(id, r)) / 2 + 3) * chipScale;
+      const pri = priority(id, r);
+      for (const off of offsets) {
+        const cy = y + 26 + off * chipScale;
+        if (pri > 2 && placed.some((q) => Math.abs(q.x - x) < q.hw + hw && Math.abs(q.y - cy) < 26 * chipScale)) continue;
+        placed.push({ x, y: cy, hw });
+        visible.set(id, off * chipScale);
+        break;
+      }
+    }
+    return visible;
+  })();
+
   // 当主と選択中の人物。同じ代表点に重なる分は上へ積む
   const stacked: Record<string, number> = {};
   const chips = Object.entries(state.factions).filter(([, f]) => f.exists).flatMap(([fid, f]) => {
@@ -202,7 +246,8 @@ export function IncidentMap(p: IncidentMapProps) {
       </defs>
       <rect width={geo.width} height={height} className="sea" />
       <g className="camera" style={{ transform: `translate(${geo.width / 2 - cx * k}px, ${height / 2 - cy * k}px) scale(${k})` }}>
-        <MapTerrain clipId={`${uid}-land`} geo={geo} />
+        <MapTerrain clipId={`${uid}-land`} geo={geo}
+          provinceOpacity={0.2 * Math.max(0, Math.min(1, 1.7 - k))} />
 
         {layers.territory && (
           <g aria-hidden="true" clipPath={`url(#${uid}-land)`}>
@@ -210,7 +255,8 @@ export function IncidentMap(p: IncidentMapProps) {
               if (!geo.shapes[id] || !r.controller) return null;
               const meta = factionMeta(r.controller, state);
               return (
-                <path key={id} d={geo.shapes[id]} fillRule="evenodd" fill={meta.main} fillOpacity="0.34"
+                <path key={id} d={geo.shapes[id]} fillRule="evenodd" fill={meta.main} fillOpacity="0.5"
+                  stroke={meta.main} strokeOpacity="0.55" strokeWidth="1.2"
                   opacity={dim(ghost.regions[id]?.controller === r.controller)} />
               );
             })}
@@ -290,10 +336,18 @@ export function IncidentMap(p: IncidentMapProps) {
                   <Flag faction={was} state={ghost} ghost />
                 </g>
               )}
-              {(!geo.overview || k > 1 || r.controller || p.selection?.id === id) && <g className="chip" transform="translate(0 26)">
-                <rect x="-62" y="-11" width="124" height="22" rx="3" />
-                <text textAnchor="middle" y="4">{label}（{factionLabel(r.controller, state)}）</text>
-              </g>}
+              {(visibleChips ? visibleChips.has(id)
+                : (!geo.overview || k > 1 || r.controller || p.selection?.id === id)) && (() => {
+                const text = `${label}（${factionLabel(r.controller, state)}）`;
+                const w = visibleChips ? chipWidth(text) : 124;
+                const dy = 26 + (visibleChips?.get(id) ?? 0);
+                return (
+                  <g className="chip" transform={`translate(0 ${dy}) scale(${visibleChips ? chipScale : 1})`}>
+                    <rect x={-w / 2} y="-11" width={w} height="22" rx="3" />
+                    <text textAnchor="middle" y="4">{text}</text>
+                  </g>
+                );
+              })()}
               {r.occupier && (
                 <g className="occupation">
                   <g transform="translate(-34 0)"><Flag faction={r.occupier} state={state} /></g>
@@ -325,7 +379,7 @@ export function IncidentMap(p: IncidentMapProps) {
         })}
 
         {layers.persons && chips.map((c) => (
-          <g key={c.id} transform={`translate(${c.x} ${c.y})`}
+          <g key={c.id} transform={`translate(${c.x} ${c.y})${visibleChips ? ` scale(${chipScale})` : ''}`}
             className={`chip person${p.selection?.kind === 'person' && p.selection.id === c.id ? ' selected' : ''}`}
             {...(p.onSelect ? button(`${c.name}を見る`, () => p.onSelect!({ kind: 'person', id: c.id })) : {})}>
             <rect x="-10" y="-9" width={c.name.length * 12 + 26} height="18" rx="9" />

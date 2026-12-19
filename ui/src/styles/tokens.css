@@ -8,7 +8,7 @@
   --paper: #f2ead9;
   --ink: #1f1b18;
   --text: #ece6d8;
-  --muted: #a9a595;
+  --muted: #c6c0ab;
   --vermilion: #c93b2b;
   --ultramarine: #2f6ea8;
   --serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
@@ -33,7 +33,7 @@ button, select {
 input[type='number'] { background: #0b0d13; border: 1px solid #6d5a2c; width: 6.5em; }
 input[type='range'] { accent-color: var(--gold); }
 button:hover:not(:disabled) { border-color: var(--brass-light); }
-button:disabled { opacity: 0.4; cursor: default; }
+button:disabled { opacity: 0.55; cursor: default; }
 button[aria-pressed='true'], button[aria-selected='true'] { background: var(--gold); color: var(--ink); }
 :focus-visible { outline: 3px solid var(--brass-light); outline-offset: 1px; }
 button.gold { border-color: var(--gold); color: var(--brass-light); }
@@ -50,6 +50,6 @@ button.link { background: none; border: 0; padding: 0; text-decoration: underlin
   padding: 8px 10px; margin: 8px 0;
   & button { color: var(--text); }
   & button.link { color: var(--ink); }
-  & .note { color: #6a6152; }
+  & .note { color: #574f3d; }
 }
 .paper.focus { box-shadow: 0 0 0 3px var(--gold); }

@@ -4,3 +4,4 @@ ui/dist/
 __pycache__/
 *.pyc
 .qf-chain/
+ui/.vitest/
