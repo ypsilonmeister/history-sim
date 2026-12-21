@@ -166,10 +166,14 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     expect(restoreMonths(run(shifted.world), 100)).toStrictEqual(orig);
   }, 600_000);
 
-  it('全フラグ既定0では、全国版・尾張・桶狭間の年代記・判断ログ・状態が変更前（04ad4df）と一致する', () => {
-    // 04ad4df で同じ手順（振幅0・シード0・既定設定・全期間）により採取したハッシュ
+  it('全フラグ既定0では、全国版・尾張・桶狭間の年代記・判断ログ・状態が変更前（全国版は取り込み済み main 75d8f92、尾張・桶狭間は 04ad4df）と一致する', () => {
+    // 同じ手順（振幅0・シード0・既定設定・全期間）により、変更前のエンジンで採取したハッシュ。
+    // 全国版: 年代記・判断ログは 04ad4df と main 75d8f92 で同一。状態は、PR #232 が北近江・越前に
+    //   snow_edges を加えたため入力が変わっており、入力と同じ版の main 75d8f92（PR #231 を含まない）で採取した
+    //   785125b06f18d079 を基準にする（04ad4df の入力での値は 92e2d8abe542e473）。
+    // 尾張・桶狭間: 入力が変わっていないため 04ad4df の値のまま。
     const baseline: Record<string, string> = {
-      national_1560: '483db42733e3ad57:ab0cbdfc8b54c684:92e2d8abe542e473',
+      national_1560: '483db42733e3ad57:ab0cbdfc8b54c684:785125b06f18d079',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };
