@@ -55,10 +55,13 @@ export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: stri
     ctx.set(diffs, 'regions', home, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
   } else {
     disperse(diffs, 'campaigns', cid, 'troops', c.troops_active);
-    disperse(diffs, 'campaigns', cid, 'supply', c.supply_carried);
     if (alive) {
+      // 兵糧は国庫へ戻る。同じ兵糧に離散の記録（年代記では「失った兵糧」）と
+      // 国庫への加算を重ねると記録が実態と矛盾するため、生存勢力では離散を記録しない（Issue #208）。
       const f = state.factions[fid];
       ctx.set(diffs, 'factions', fid, 'treasury_supply', safeInt(f.treasury_supply + c.supply_carried));
+    } else {
+      disperse(diffs, 'campaigns', cid, 'supply', c.supply_carried);
     }
   }
   closeCampaign(ctx, diffs, cid, phase);
