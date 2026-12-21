@@ -462,6 +462,10 @@ export interface ConfigValues {
   REAR_THREAT_PERCENT: number;
   /** hostile 相手への出兵に引く名分差の基準点（0以上、0 = 項は常に0。§11-35） */
   HOSTILE_PRETEXT_PENALTY: number;
+  /** 戦線継続（#225、basis=model）。減点0で無効。 */
+  FRONT_CONTINUITY_PENALTY: number;
+  FRONT_CONTINUITY_MONTHS: number;
+  FRONT_CONTINUITY_MIN_LAUNCHES: number;
   /** 敗軍の指揮官の戦死危険度を掌握の度合いで和らげる係数（1〜100、100 = 補正なし。§11-35） */
   ORDERLY_RETREAT_PERCENT: number;
   /** 0/1。1 なら脅威床で敵地域の投入兵を、接する自領の数で割る（§11-35） */

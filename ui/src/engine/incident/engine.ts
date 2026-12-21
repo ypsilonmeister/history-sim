@@ -202,6 +202,9 @@ export class IncidentConfig {
       // 戦争コア Step 2（§11-35）。秩序ある退却のみ §11-38 で既定を変更
       REAR_THREAT_PERCENT: 0,
       HOSTILE_PRETEXT_PENALTY: 8,
+      FRONT_CONTINUITY_PENALTY: 0,
+      FRONT_CONTINUITY_MONTHS: 24,
+      FRONT_CONTINUITY_MIN_LAUNCHES: 2,
       ORDERLY_RETREAT_PERCENT: 90,
       RESERVE_THREAT_SHARED: 0,
       FRONT_SUPPRESSION_GENERAL: 1,
@@ -246,6 +249,12 @@ export class IncidentConfig {
     }
     if (!Number.isInteger(this.REAR_THREAT_PERCENT) || this.REAR_THREAT_PERCENT < 0 || this.REAR_THREAT_PERCENT > 200) {
       throw new IncidentValueError('REAR_THREAT_PERCENT must be an integer in 0..200');
+    }
+    for (const key of ['FRONT_CONTINUITY_PENALTY', 'FRONT_CONTINUITY_MONTHS', 'FRONT_CONTINUITY_MIN_LAUNCHES'] as const) {
+      const min = key === 'FRONT_CONTINUITY_PENALTY' ? 0 : 1;
+      if (!Number.isSafeInteger(this[key]) || this[key] < min) {
+        throw new IncidentValueError(`${key} must be a safe integer >= ${min}`);
+      }
     }
     if (!Number.isSafeInteger(this.HOSTILE_PRETEXT_PENALTY) || this.HOSTILE_PRETEXT_PENALTY < 0) {
       throw new IncidentValueError('HOSTILE_PRETEXT_PENALTY must be a non-negative safe integer');
