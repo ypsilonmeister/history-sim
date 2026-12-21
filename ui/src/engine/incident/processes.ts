@@ -10,7 +10,7 @@ import {
   battlefieldDefense, crossingSupplyPercent, isClosedVacancy, routeClosed, routeHoldPercent, routeOf, routeTroops,
   marchSupplyNeed,
 } from './terrain.ts';
-import { refAppraisedKokudaka, targetCostTerm, targetValueTerm } from './targetValue.ts';
+import { attritionCost, refAppraisedKokudaka, targetCostTerm, targetValueTerm } from './targetValue.ts';
 import * as repertoire from './repertoire.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
@@ -89,6 +89,7 @@ export interface CapacityProbeEvent {
 
 export interface InvasionEvaluation extends InvasionCandidate {
   estimate: ReturnType<typeof estimateInvasion>;
+  net?: number;
   terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment', number>;
   threshold: number;
   reason: 'below_threshold' | 'lower_priority' | 'selected' | 'no_relation_no_motive';
@@ -685,7 +686,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
           rear: rearTerm(snapshot, cfg, fid, originId, targetId, Math.min(troops, originShare)),
           pretext: pretextTerm(snapshot, cfg, month, fid, holder),
           value: val.value,
-          cost: cost.cost,
+          cost: safeInt(cost.cost + attritionCost(estimate.effVisible, estimate.attack, cfg.TARGET_ATTRITION_WEIGHT)),
           noise: noiseByTarget.get(targetId)!, burden: -penalty, adjustment: 0,
         };
         const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
@@ -697,7 +698,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const total = safeInt(score + terms.adjustment);
         const thresholdScore = cfg.TARGET_VALUE_IN_THRESHOLD === 1
           ? total
-          : safeInt(safeInt(total - val.value) - cost.cost);
+          : safeInt(safeInt(total - val.value) - terms.cost);
         const passes = thresholdScore >= cfg.INVASION_THRESHOLD;
         const rankScore = cfg.TARGET_VALUE_IN_THRESHOLD === 1 ? total : (passes ? total : thresholdScore);
         // §11-71 関係ゲート: 関係のない相手には、動機（名分・要請・大義）が無ければ攻めない
@@ -712,6 +713,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
             .reduce((best, term) => terms[term] > terms[best] ? term : best);
           evaluations.push({
             ...candidate, score: total, estimate, terms, mainMotive, threshold: cfg.INVASION_THRESHOLD,
+            ...(cfg.TARGET_ATTRITION_WEIGHT ? { net: safeInt(terms.value + terms.cost) } : {}),
             reason: gated ? 'no_relation_no_motive' : (!passes ? 'below_threshold' : 'lower_priority'),
             ...(val.resourceUnknown ? { resource_unknown: true as const } : {}),
           });

@@ -596,6 +596,7 @@ export interface ConfigValues {
   TARGET_RESOURCE_WEIGHT: number;
   TARGET_POSITION_WEIGHT: number;
   TARGET_COST_WEIGHT: number;
+  TARGET_ATTRITION_WEIGHT: number;
   /** 0/1。1 は value・cost を順位と閾値の両方に効かせ、0 は順位だけに効かせる（既定 1）。 */
   TARGET_VALUE_IN_THRESHOLD: number;
 }

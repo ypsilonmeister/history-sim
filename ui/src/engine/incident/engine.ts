@@ -221,6 +221,7 @@ export class IncidentConfig {
       TARGET_RESOURCE_WEIGHT: 0,
       TARGET_POSITION_WEIGHT: 0,
       TARGET_COST_WEIGHT: 0,
+      TARGET_ATTRITION_WEIGHT: 0,
       TARGET_VALUE_IN_THRESHOLD: 1,
     };
     for (const key of Object.keys(overrides)) {
@@ -287,7 +288,7 @@ export class IncidentConfig {
       throw new IncidentValueError('ROUTE_PASSAGE_ENABLED must be 0 or 1');
     }
     validateRouteTables(this);
-    for (const key of ['TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT'] as const) {
+    for (const key of ['TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT', 'TARGET_ATTRITION_WEIGHT'] as const) {
       const v = this[key];
       if (!Number.isSafeInteger(v) || v < 0) {
         throw new IncidentValueError(`${key} must be a non-negative safe integer`);

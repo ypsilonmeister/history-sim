@@ -1,5 +1,5 @@
 import { worlds } from '../data/worlds.ts';
-import { IncidentConfig } from '../engine/incident/index.ts';
+import { IncidentConfig, type ConfigValues } from '../engine/incident/index.ts';
 import { checkReferenceFacts } from '../engine/integration/referenceFacts.ts';
 import { runWithNaming, type IntegrationResult } from '../engine/integration/runner.ts';
 import { assignTargets, type Assignment } from '../engine/integration/trace.ts';
@@ -38,11 +38,11 @@ export function observe(run: IntegrationResult, assignments: Record<string, Assi
   };
 }
 
-export function runNational(layerC: boolean) {
+export function runNational(layerC: boolean, options: Partial<ConfigValues> = {}) {
   const { world, registry, traceTargets, reference } = worlds().national_1560;
   const run = runWithNaming(world, {
     registry, worldSeed: 0, amplitude: 0, captureEveryMonth: true,
-    ...(layerC ? {} : { config: new IncidentConfig({ PROVISIONAL_VACANCY_CLOSED: 0 }) }),
+    config: new IncidentConfig({ ...options, PROVISIONAL_VACANCY_CLOSED: layerC ? 1 : 0 }),
   });
   // runWithNaming は既定で不変条件違反を送出する。
   const facts = checkReferenceFacts(run.chronicle, reference, m => run.timeline.getStateAtMonth(m));

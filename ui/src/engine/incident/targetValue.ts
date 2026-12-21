@@ -164,3 +164,10 @@ export function targetCostTerm(
   const raw = 0 - floorDiv(safeInt(burden * cfg.TARGET_COST_WEIGHT), 100);
   return { cost: noNegZero(raw), march, hold, burden };
 }
+
+/** §11-50 守備比から見積もる損耗の負の寄与（basis: model）。 */
+export function attritionCost(effVisible: number, attack: number, weight: number): number {
+  if (weight === 0) return 0;
+  const lossRatio = floorDiv(safeInt(effVisible * 100), Math.max(1, safeInt(effVisible + attack)));
+  return noNegZero(-floorDiv(safeInt(lossRatio * weight), 100));
+}
