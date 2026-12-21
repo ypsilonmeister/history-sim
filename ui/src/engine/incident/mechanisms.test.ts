@@ -4,7 +4,7 @@ import { incidentTitle, diffLabel } from '../integration/text';
 import { anonymizedWorld, restoreIds, restoreMonths, timeShiftedWorld } from '../integration/transforms';
 import { closeCampaign, returnCampaignForces } from './forces';
 import {
-  IncidentConfig, IncidentEngine, validateInvariants, type InvasionIntent, type Intervention, type RebellionIntent, type State,
+  IncidentConfig, IncidentEngine, validateInvariants, type ConfigValues, type InvasionIntent, type Intervention, type RebellionIntent, type State,
 } from './index';
 import * as processes from './processes';
 import * as repertoire from './repertoire';
@@ -3195,5 +3195,40 @@ describe('帰還先のない作戦の兵糧（Issue #208）', () => {
     const paths = diffs.map((d) => d.path);
     expect(paths).toContain('campaigns.c1.dispersed_supply');
     expect(paths).not.toContain('factions.a.treasury_supply');
+  });
+});
+
+describe('設定の一般検証（Issue #211 の監査）', () => {
+  it('個別検証のない数値キーも、小数・NaN は弾く', () => {
+    expect(() => new IncidentConfig({ REGION_SUPPLY_SHARE_PERCENT: 1.5 })).toThrow(/REGION_SUPPLY_SHARE_PERCENT/);
+    expect(() => new IncidentConfig({ INVASION_THRESHOLD: Number.NaN })).toThrow(/INVASION_THRESHOLD/);
+    expect(() => new IncidentConfig({ AFFINITY_BATTLE_LOSS: 2.5 })).toThrow(/AFFINITY_BATTLE_LOSS/);
+  });
+
+  it('閾値類の負の値は探査用に許す（符号は縛らない）', () => {
+    expect(() => new IncidentConfig({ INVASION_THRESHOLD: -999 })).not.toThrow();
+    expect(() => new IncidentConfig({ ALLIANCE_ACCEPT_THRESHOLD: -1000 })).not.toThrow();
+  });
+
+  it('個別検証の無かった 0/1 フラグは 0/1 以外を弾く', () => {
+    for (const key of ['AFFINITY_ENABLED', 'RELATION_GATE', 'CONCENTRATION', 'MORTALITY_AGE_INIT',
+      'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
+      'INFILTRATION_KEEP_MOBILIZABLE'] as const) {
+      expect(() => new IncidentConfig({ [key]: 2 }), key).toThrow(new RegExp(key));
+      expect(() => new IncidentConfig({ [key]: -1 }), key).toThrow(new RegExp(key));
+      expect(() => new IncidentConfig({ [key]: 1 }), key).not.toThrow();
+    }
+  });
+
+  it('真偽値キーは真偽値だけを受ける', () => {
+    expect(() => new IncidentConfig({ INVASION_ATTACK_SUPPLY_EVAL: 1 } as unknown as Partial<ConfigValues>))
+      .toThrow(/INVASION_ATTACK_SUPPLY_EVAL/);
+    expect(() => new IncidentConfig({ INVASION_ATTACK_SUPPLY_EVAL: true })).not.toThrow();
+  });
+
+  it('レコード型キーは、値が非負の安全整数であることだけを見る（部分的な上書きは許す）', () => {
+    expect(() => new IncidentConfig({ TERRAIN_DEFENSE: { plain: -5 } })).toThrow(/TERRAIN_DEFENSE/);
+    expect(() => new IncidentConfig({ TERRAIN_DEFENSE: { plain: 1.5 } })).toThrow(/TERRAIN_DEFENSE/);
+    expect(() => new IncidentConfig({ CROSSING_DEFENSE: { none: 0, river: 10 } })).not.toThrow();
   });
 });
