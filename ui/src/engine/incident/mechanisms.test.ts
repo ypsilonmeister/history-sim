@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { incidentTitle, diffLabel } from '../integration/text';
 import { anonymizedWorld, restoreIds, restoreMonths, timeShiftedWorld } from '../integration/transforms';
-import { closeCampaign } from './forces';
+import { closeCampaign, returnCampaignForces } from './forces';
 import {
   IncidentConfig, IncidentEngine, validateInvariants, type InvasionIntent, type Intervention, type RebellionIntent, type State,
 } from './index';
@@ -3158,5 +3158,42 @@ describe('関係ゲート（§11-71、Issue #203）', () => {
     atWar.ctx.month_index = START;
     repertoire.resolveInfiltrations(atWar.ctx, [{ ...intent }]);
     expect(ofKind(atWar, 'infiltration_started')).toHaveLength(1);
+  });
+});
+
+describe('帰還先のない作戦の兵糧（Issue #208）', () => {
+  /** a が全地域を失い、帰る先のない作戦 c1 だけが残った状態。 */
+  const landless = () => {
+    const state = twoSides({ r1: { controller: 'b' } });
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 300,
+      supply_carried: 120, supply_line_ok: false, phase: 'marching', contested: false,
+      objective_outcome: null, launch_month: START,
+    };
+    state.persons.head_a = { ...person('a'), active_campaign_id: 'c1' };
+    return state;
+  };
+
+  it('生存勢力では兵糧は国庫へ戻り、離散として記録されない（兵は離散する）', () => {
+    const engine = new IncidentEngine(landless());
+    const diffs: { path: string }[] = [];
+    returnCampaignForces(engine.ctx, diffs as never, 'c1', 'retreated');
+    expect(engine.state.factions.a.treasury_supply).toBe(220);
+    const paths = diffs.map((d) => d.path);
+    expect(paths).toContain('factions.a.treasury_supply');
+    expect(paths).toContain('campaigns.c1.dispersed_troops');
+    expect(paths).not.toContain('campaigns.c1.dispersed_supply');
+  });
+
+  it('勢力が消滅していれば兵糧も離散し、国庫へは入らない', () => {
+    // 消滅と作戦の後始末は同じ工程の中で起きうるため、構築後に消滅状態へ倒してから呼ぶ
+    const engine = new IncidentEngine(landless());
+    Object.assign(engine.state.factions.a, { exists: false, status: 'extinct', head: null });
+    const diffs: { path: string }[] = [];
+    returnCampaignForces(engine.ctx, diffs as never, 'c1', 'retreated');
+    expect(engine.state.factions.a.treasury_supply).toBe(100);
+    const paths = diffs.map((d) => d.path);
+    expect(paths).toContain('campaigns.c1.dispersed_supply');
+    expect(paths).not.toContain('factions.a.treasury_supply');
   });
 });
