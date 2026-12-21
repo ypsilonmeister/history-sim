@@ -224,6 +224,7 @@ export class IncidentConfig {
       TARGET_RESOURCE_WEIGHT: 0,
       TARGET_POSITION_WEIGHT: 0,
       TARGET_COST_WEIGHT: 0,
+      TARGET_ATTRITION_WEIGHT: 0,
       TARGET_VALUE_IN_THRESHOLD: 1,
     };
     for (const key of Object.keys(overrides)) {
@@ -298,7 +299,7 @@ export class IncidentConfig {
       throw new IncidentValueError('SNOW_CLOSURE_MONTHS must be distinct integers in 1..12');
     }
     validateRouteTables(this);
-    for (const key of ['TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT'] as const) {
+    for (const key of ['TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT', 'TARGET_ATTRITION_WEIGHT'] as const) {
       const v = this[key];
       if (!Number.isSafeInteger(v) || v < 0) {
         throw new IncidentValueError(`${key} must be a non-negative safe integer`);
@@ -306,6 +307,37 @@ export class IncidentConfig {
     }
     if (this.TARGET_VALUE_IN_THRESHOLD !== 0 && this.TARGET_VALUE_IN_THRESHOLD !== 1) {
       throw new IncidentValueError('TARGET_VALUE_IN_THRESHOLD must be 0 or 1');
+    }
+    // 一般検証（Issue #211 の監査）: 個別検証のないキーを含め、全キーについて
+    // 既定値と同じ型であることと、数値キーの整数性を担保する。範囲はキーごとに
+    // 意味が違うため縛らない（閾値類に負の値を使う探査がある。例: INVASION_THRESHOLD: -999）。
+    // 経路表の検証は validateRouteTables、SNOW_CLOSURE_MONTHS は専用の検証が正で、ここでは対象にしない。
+    for (const [key, def] of Object.entries(values)) {
+      const v = (this as ConfigValues)[key as keyof ConfigValues];
+      if (typeof def === 'boolean') {
+        if (typeof v !== 'boolean') throw new IncidentValueError(`${key} must be a boolean`);
+      } else if (typeof def === 'object') {
+        if (key === 'ROUTE_TROOP_CAP' || key === 'ROUTE_SUPPLY_PERCENT' || key === 'ROUTE_HOLD_PERCENT'
+          || key === 'SNOW_CLOSURE_MONTHS') continue;
+        if (typeof v !== 'object' || v === null || Array.isArray(v)) {
+          throw new IncidentValueError(`${key} must be an object`);
+        }
+        for (const rv of Object.values(v as Record<string, unknown>)) {
+          if (!Number.isSafeInteger(rv) || (rv as number) < 0) {
+            throw new IncidentValueError(`${key} values must be non-negative safe integers`);
+          }
+        }
+      } else if (!Number.isSafeInteger(v)) {
+        throw new IncidentValueError(`${key} must be a safe integer`);
+      }
+    }
+    // 個別検証の無かった 0/1 フラグ（既定が 0/1 で、消費側も 0/1 として読む）。
+    for (const key of [
+      'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
+      'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'CONCENTRATION',
+      'MORTALITY_AGE_INIT',
+    ] as const) {
+      if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
   }
 }
@@ -443,7 +475,8 @@ export class IncidentEngine {
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
     const [intents, trace] = processes.evaluateDecisions(
       structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore,
-      ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe, ctx.appraisedRef);
+      ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe, ctx.appraisedRef, ctx.decisionProbe,
+      ctx.snowClosureProbe);
     ctx.rng.counters = scratch.counters;
     this.decisionLog.push({ month_index: idx, factions: trace });
 

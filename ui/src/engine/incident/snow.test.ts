@@ -240,6 +240,50 @@ describe('行動契約', () => {
   });
 });
 
+describe('計測フック snowClosureProbe', () => {
+  it('候補除外・起動却下・補給線遮断を判定時点で区別して数える（層A閉鎖は候補除外に数えない）', () => {
+    const counts = { candidate: 0, scheduled: 0, launch: 0, supply_cut: 0 };
+    const cfg = on({ INVASION_THRESHOLD: -999 });
+    const e = new IncidentEngine(snowWorld(), { config: cfg });
+    e.ctx.snowClosureProbe = (kind) => { counts[kind]++; };
+    e.ctx.month_index = DEC;
+    processes.evaluateDecisions(e.state, cfg, e.ctx.rng, 0, DEC, undefined, undefined, undefined, undefined, undefined, e.ctx.snowClosureProbe);
+    expect(counts.candidate).toBe(2); // a の r1→r2 と b の r2→r1（r1→r3 は雪辺でない）
+    processes.resolveConflictsAndLaunch(e.ctx, [{
+      attacker_id: 'a', deciding_head_id: 'head_a', commander_id: 'head_a', origin_region: 'r1', target_region: 'r2',
+      troops_requested: 300, supply_requested: 100, priority_score: 0,
+    } as InvasionIntent]);
+    expect(counts.launch).toBe(1);
+    // 出発地が健在なら雪の遮断に数える
+    const held = snowWorld();
+    held.regions.r2.occupier = 'a'; held.regions.r2.occupying_campaign_id = 'c1'; held.regions.r2.occupation_months = 1;
+    held.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 600, supply_carried: 100,
+      supply_line_ok: true, phase: 'occupying', contested: false, objective_outcome: 'occupied', launch_month: DEC - 1,
+    };
+    held.persons.head_a.active_campaign_id = 'c1';
+    const e1 = new IncidentEngine(held, { config: cfg });
+    e1.ctx.snowClosureProbe = (kind) => { counts[kind]++; };
+    e1.ctx.month_index = DEC;
+    processes.settleOccupationUpkeep(e1.ctx, 'c1');
+    expect(counts.supply_cut).toBe(1);
+    // 出発地を失った作戦は雪の遮断に数えない
+    const w = snowWorld();
+    w.regions.r2.occupier = 'a'; w.regions.r2.occupying_campaign_id = 'c1'; w.regions.r2.occupation_months = 1;
+    w.regions.r1.controller = 'b';
+    w.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 600, supply_carried: 100,
+      supply_line_ok: true, phase: 'occupying', contested: false, objective_outcome: 'occupied', launch_month: DEC - 1,
+    };
+    w.persons.head_a.active_campaign_id = 'c1';
+    const e2 = new IncidentEngine(w, { config: cfg });
+    e2.ctx.snowClosureProbe = (kind) => { counts[kind]++; };
+    e2.ctx.month_index = DEC;
+    processes.settleOccupationUpkeep(e2.ctx, 'c1');
+    expect(counts.supply_cut).toBe(1);
+  });
+});
+
 describe('正規化・変換', () => {
   it('snow_edges 未設定の世界ではキーがハッシュ入力に混入しない', () => {
     const w = snowWorld(false);
