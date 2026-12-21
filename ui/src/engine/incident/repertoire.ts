@@ -825,8 +825,15 @@ export function dissolveCollapsedAlliances(ctx: Context): void {
 export function resolveAllianceDissolutions(ctx: Context): void {
   const { state, config: cfg } = ctx;
   if (cfg.ALLIANCE_DISSOLUTION <= 0) return;
-  for (const rel of [...state.relations]) {
-    if (rel.kind !== 'alliance') continue;
+  // 解消の処理順はペアの辞書順で固定する（dissolveCollapsedAlliances と同じ作法）。
+  // state.relations の挿入順に依存すると、同じ月の複数解消で結果が入力順に揺れる（Issue #208）。
+  const alliances = state.relations
+    .filter((rel) => rel.kind === 'alliance')
+    .sort((x, y) => compareTuple(
+      [...x.between].sort(compareStr) as [string, string],
+      [...y.between].sort(compareStr) as [string, string],
+    ));
+  for (const rel of alliances) {
     const [a, b] = [...rel.between].sort(compareStr) as [string, string];
     if (isStub(state, a) || isStub(state, b) || !canAct(state, a) || !canAct(state, b)) continue;
     if (isSettling(state, cfg, a, ctx.month_index) || isSettling(state, cfg, b, ctx.month_index)) continue;
