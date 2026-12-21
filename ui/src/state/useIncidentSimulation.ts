@@ -8,16 +8,13 @@ import { runWithNaming, type IntegrationResult } from '../engine/integration/run
 import { monthLabel } from '../engine/integration/text.ts';
 import type { WorldDef } from '../data/worlds.ts';
 import { describeInterventions, type IncidentSettings } from './specimens.ts';
+import { upsertIntervention } from './interventions.ts';
 
 export const SPEEDS = { ゆっくり: 1400, 標準: 700, 速い: 250 } as const;
 export type Speed = keyof typeof SPEEDS;
 
 const runIn = (def: WorldDef, s: IncidentSettings): IntegrationResult =>
   runWithNaming(def.world, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions, registry: def.registry });
-
-/** 同じ月の同じ対象への手入れは最新の値で上書きする。 */
-const slot = (iv: Intervention) =>
-  [iv.month_index, iv.kind, iv.person_id, iv.stat, iv.target_type, iv.target_id, iv.field].join('|');
 
 /** def が変わる場合は呼び出し側で key を変えて作り直す（世界ごとに状態を持ち越さない）。 */
 export function useIncidentSimulation(def: WorldDef, start?: { settings: IncidentSettings; notice: string }) {
@@ -94,8 +91,7 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
   const intervene = (draft: Omit<Intervention, 'month_index'>): boolean => {
     if (targetMonth === null) return false;
     const iv = { ...draft, month_index: targetMonth } as Intervention;
-    const interventions = [...settings.interventions.filter((x) => slot(x) !== slot(iv)), iv]
-      .sort((a, b) => a.month_index - b.month_index);
+    const interventions = upsertIntervention(settings.interventions, iv);
     const result = apply({ ...settings, interventions });
     if (!result) return false;
     setViewMonth(targetMonth);

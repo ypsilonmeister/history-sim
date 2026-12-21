@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { isStub, type Intervention, type State } from '../engine/incident/index.ts';
-import { factionFullLabel, factionLabel, FIELD_LABELS, monthLabel, regionLabel, STAT_LABELS } from '../engine/integration/text.ts';
+import { isCollapsed, isStub, type Intervention, type State } from '../engine/incident/index.ts';
+import { factionFullLabel, factionLabel, FIELD_LABELS, monthLabel, regionLabel, RELATION_LABELS, STAT_LABELS } from '../engine/integration/text.ts';
 import { Modal } from './Modal';
 
-type Kind = 'set_stat' | 'set_resource' | 'kill_person';
+type Kind = 'set_stat' | 'set_resource' | 'kill_person' | 'set_relation';
 type TargetType = 'region' | 'faction' | 'campaign';
 
 /** engine/incident の RESOURCE_FIELDS にある項目だけ。 */
@@ -39,11 +39,25 @@ export function IncidentToolDialog({ state, targetMonth, initial, onCommit, onCl
   const [field, setField] = useState('garrison');
   const [input, setInput] = useState<string | null>(null);
 
+  const factions = targets.faction.filter(([id]) => state.factions[id].exists);
+  const [first, setFirst] = useState(factions[0]?.[0] ?? '');
+  const [second, setSecond] = useState(factions[1]?.[0] ?? '');
+  const [relation, setRelation] = useState('');
+  const partners = factions.filter(([id]) => id !== first);
+  const validPair = factions.some(([id]) => id === first) && partners.some(([id]) => id === second);
+  const collapsed = validPair && (isCollapsed(state, first) || isCollapsed(state, second));
+  const relations = Object.entries(RELATION_LABELS).map(([id, label]) => ({
+    id, label, disabled: id === 'alliance' && collapsed,
+  }));
+  relations.push({ id: 'clear', label: '解消', disabled: false });
+
   const section = state[`${type}s`] as unknown as Record<string, Record<string, number>>;
   const before = kind === 'set_stat' ? state.persons[person]?.stats[stat] : section[target]?.[field];
   const max = kind === 'set_stat' || field === 'devastation' || field === 'exhaustion' ? 100 : 1_000_000;
   const value = input ?? String(before ?? 0);
-  const ready = kind === 'set_resource' ? !!target : !!person;
+  const ready = kind === 'set_relation'
+    ? validPair && relations.some(({ id, disabled }) => id === relation && !disabled)
+    : kind === 'set_resource' ? !!target : !!person;
 
   /** 人物を替える。仮勢力の人物では忠誠を選べない。 */
   const pickPerson = (id: string) => {
@@ -53,7 +67,10 @@ export function IncidentToolDialog({ state, targetMonth, initial, onCommit, onCl
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (kind === 'kill_person') onCommit({ kind, person_id: person });
+    if (!ready) return;
+    if (kind === 'set_relation') {
+      onCommit({ kind, between: [first, second], relation: relation === 'clear' ? null : relation });
+    } else if (kind === 'kill_person') onCommit({ kind, person_id: person });
     else if (kind === 'set_stat') onCommit({ kind, person_id: person, stat, value: Number(value) });
     else onCommit({ kind, target_type: type, target_id: target, field, value: Number(value) });
   };
@@ -66,15 +83,50 @@ export function IncidentToolDialog({ state, targetMonth, initial, onCommit, onCl
           <select value={kind} onChange={(e) => {
             const next = e.target.value as Kind;
             reset(setKind)(next);
-            const people = peopleFor(next);
-            if (!people.some(([id]) => id === person)) pickPerson(people[0]?.[0] ?? '');
+            if (next === 'set_relation') setRelation('');
+            if (next === 'set_stat' || next === 'kill_person') {
+              const people = peopleFor(next);
+              if (!people.some(([id]) => id === person)) pickPerson(people[0]?.[0] ?? '');
+            }
           }}>
             <option value="set_stat">能力値を変える</option>
             <option value="set_resource">資源・兵力を変える</option>
+            <option value="set_relation">勢力間の関係を変える</option>
             <option value="kill_person">人物を死亡させる</option>
           </select>
         </label>
-        {kind !== 'set_resource' && (
+        {kind === 'set_relation' && (
+          <>
+            <label>勢力1{' '}
+              <select value={first} onChange={(e) => {
+                const id = e.target.value;
+                setFirst(id);
+                if (id === second) setSecond(factions.find(([other]) => other !== id)?.[0] ?? '');
+                setRelation('');
+              }}>
+                {factions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <label>勢力2{' '}
+              <select value={second} onChange={(e) => {
+                setSecond(e.target.value);
+                setRelation('');
+              }}>
+                {partners.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <label>関係{' '}
+              <select value={relation} disabled={!validPair} onChange={(e) => setRelation(e.target.value)}>
+                <option value="">選択してください</option>
+                {relations.map(({ id, label, disabled }) =>
+                  <option key={id} value={id} disabled={disabled}>{label}</option>)}
+              </select>
+            </label>
+            {!validPair && <p>関係を変えるには、仮勢力を除いて存続中の2勢力が必要です。</p>}
+            {collapsed && <p>崩壊した勢力とは同盟を結べません。</p>}
+          </>
+        )}
+        {(kind === 'set_stat' || kind === 'kill_person') && (
           <label>人物{' '}
             <select value={person} onChange={(e) => reset(pickPerson)(e.target.value)}>
               {peopleFor(kind).map(([id, p]) => <option key={id} value={id}>{p.name ?? id}</option>)}
@@ -115,7 +167,7 @@ export function IncidentToolDialog({ state, targetMonth, initial, onCommit, onCl
             </label>
           </>
         )}
-        {kind !== 'kill_person' && (
+        {(kind === 'set_stat' || kind === 'set_resource') && (
           <label>値（現在 {before ?? '—'}）{' '}
             <input type="number" required min={type === 'campaign' && field === 'troops_active' && kind === 'set_resource' ? 1 : 0}
               max={max} step={1} value={value} onChange={(e) => setInput(e.target.value)} />
