@@ -119,6 +119,15 @@
       "locator": "1. 概要（天正12年頃の加賀・越中国境の切山城・松根城と脇街道・小原越の国史跡解説）",
       "access": "viewed",
       "evidence_type": "official_secondary"
+    },
+    {
+      "id": "NDL-CRD-SHIGA-2015-0059",
+      "title": "国立国会図書館レファレンス協同データベース 事例 1000191479（滋賀県立図書館、管理番号 滋2015-0059）「『福井県史 通史編3』によると、「十一月二日に勝家は軍勢を長浜に派遣するとともに…」」",
+      "publisher": "国立国会図書館（滋賀県立図書館提供）",
+      "url": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000191479&page=ref_view",
+      "locator": "回答欄（『福井県史 年表』p.194・『長浜市史8 年表・便覧』p.52-74 に基づく、11月〜3月の越前→近江の出兵は天正11年3月3日の柴田勝家のみ。天正10年12月20日の稱名寺文書「雪ふかく候て通路一切無之」。『賤ヶ嶽合戦記』「中冬より中春迄は深雪なるを以上方へ出撃ならさるの條」）",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
     }
   ],
   "records": [
@@ -719,6 +728,40 @@
       "evidence_type": "model",
       "confidence": null,
       "basis": "経路の格ごとの占領維持倍率（既定すべて100、§11-50）。モデルの仮値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "echizen~omi_north",
+      "kind": "snow",
+      "in_world": true,
+      "routes": [
+        "柳ヶ瀬"
+      ],
+      "months_note": "旧暦11月〜3月（天正10年12月20日の稱名寺文書「雪ふかく候て通路一切無之」。『福井県史 年表』『長浜市史8』によれば、戦国期の11〜3月の越前→近江の出兵は天正11年3月3日の柴田勝家（柳ヶ瀬に本陣）のみ）",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "公的二次資料（NDL レファレンス滋2015-0059）の記述による。出典が挙げる経路は柳ヶ瀬（越前→近江伊香郡）のみで、木の芽峠・栃ノ木峠は出典に現れないため routes に書かない。閉鎖の月範囲は辺ごとには持たず全国一律の SNOW_CLOSURE_MONTHS（model）で扱う。",
+      "source_ids": [
+        "NDL-CRD-SHIGA-2015-0059"
+      ],
+      "verdict": "adopted"
+    },
+    {
+      "id": "SNOW_CLOSURE_ENABLED",
+      "kind": "coefficient",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "豪雪の辺の季節閉鎖の有効スイッチ（既定0、Issue #223）。モデルの仮値",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "SNOW_CLOSURE_MONTHS",
+      "kind": "coefficient",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "豪雪閉鎖の月（旧暦11〜3月）。越前→近江の旧暦11〜3月の出兵記録1件を参考にした全国一律のモデル仮値で、辺ごとの月範囲の裏付けはない（Issue #223）",
       "source_ids": [],
       "verdict": "not_reviewed_here"
     }

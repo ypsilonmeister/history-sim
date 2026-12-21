@@ -3,7 +3,7 @@
  * すべて整数演算（floorDiv）で、期待純価値の拡張（§5-4）でも使い回せる独立した純関数として置く。
  */
 import { floorDiv, req, safeInt } from './pycompat.ts';
-import { crossingSupplyPercent, marchSupplyNeed, routeClosed, routeHoldPercent } from './terrain.ts';
+import { crossingSupplyPercent, edgeClosed, marchSupplyNeed, routeHoldPercent } from './terrain.ts';
 import type { ConfigValues, Region, State } from './types.ts';
 
 const noNegZero = (n: number): number => (n === 0 ? 0 : n);
@@ -52,6 +52,7 @@ export function hostileBorderCount(
   cfg: ConfigValues,
   attacker: string,
   hypotheticalTarget?: string,
+  monthIdx?: number,
 ): number {
   const enemies = new Set<string>();
   for (const rel of req(state, 'relations')) {
@@ -67,7 +68,7 @@ export function hostileBorderCount(
     if (holder(rid) !== attacker) continue;
     for (const nid of req(r, 'neighbors')) {
       const nh = holder(nid);
-      if (nh !== null && enemies.has(nh) && !routeClosed(cfg, state.regions, rid, nid)) {
+      if (nh !== null && enemies.has(nh) && !edgeClosed(cfg, state.regions, rid, nid, monthIdx)) {
         count += 1;
       }
     }
@@ -81,9 +82,10 @@ export function positionIndex(
   cfg: ConfigValues,
   attacker: string,
   targetId: string,
+  monthIdx?: number,
 ): number {
-  const before = hostileBorderCount(state, cfg, attacker);
-  const after = hostileBorderCount(state, cfg, attacker, targetId);
+  const before = hostileBorderCount(state, cfg, attacker, undefined, monthIdx);
+  const after = hostileBorderCount(state, cfg, attacker, targetId, monthIdx);
   return noNegZero(safeInt(10 * (before - after)));
 }
 
@@ -94,6 +96,7 @@ export function targetValueTerm(
   attacker: string,
   targetId: string,
   ref: number | null,
+  monthIdx?: number,
 ): { value: number; resource: number; position: number; resourceUnknown: boolean } {
   if (cfg.TARGET_RESOURCE_WEIGHT === 0 && cfg.TARGET_POSITION_WEIGHT === 0) {
     return { value: 0, resource: 0, position: 0, resourceUnknown: false };
@@ -102,7 +105,7 @@ export function targetValueTerm(
     ? resourceIndex(state, attacker, targetId, ref)
     : { resource: 0, unknown: false };
   const position = cfg.TARGET_POSITION_WEIGHT > 0
-    ? positionIndex(state, cfg, attacker, targetId)
+    ? positionIndex(state, cfg, attacker, targetId, monthIdx)
     : 0;
   const resPart = cfg.TARGET_RESOURCE_WEIGHT > 0
     ? floorDiv(safeInt(res.resource * cfg.TARGET_RESOURCE_WEIGHT), 100)

@@ -9,13 +9,13 @@
 - RULE_VERSION: e4-0.29
 - registry_version: s0-patterns-0.2+sha256:cd324d7c3bf09bef
 - 入力指紋（sha256 先頭12桁）:
-  - data/national/world_1560.json: df4c8b1fdf0c
+  - data/national/world_1560.json: aa950ab6a310
   - data/national/reference.json: 25edb3107f06
   - data/national/trace_targets.json: 3650898263c1
   - data/national/patterns.json: cf8884c2f9a9
   - data/patterns/s0_patterns.json: 91f7b5e901a3
   - ui/src/data/worlds.ts: 5a0f148d6821
-  - ui/src/engine/**/*.ts（*.test.ts を除く）: f298b3f38fff
+  - ui/src/engine/**/*.ts（*.test.ts を除く）: 027f54cd0afd
 
 ## 期末の要約（シード0）
 

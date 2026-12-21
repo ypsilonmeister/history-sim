@@ -218,6 +218,9 @@ export class IncidentConfig {
       // 辺の通行可能性と目標価値対コスト（Issue #136、§11-50）。既定はすべて無効。
       PROVISIONAL_VACANCY_CLOSED: 1,
       ROUTE_PASSAGE_ENABLED: 0,
+      // 豪雪の辺の季節閉鎖（Issue #223）。既定は無効。
+      SNOW_CLOSURE_ENABLED: 0,
+      SNOW_CLOSURE_MONTHS: [11, 12, 1, 2, 3],
       ROUTE_TROOP_CAP: { highway: null, mountain_road: 600, trail: 250, no_route: 0, unknown: null },
       ROUTE_SUPPLY_PERCENT: { highway: 100, mountain_road: 140, trail: 200, unknown: 115 },
       ROUTE_HOLD_PERCENT: { highway: 100, mountain_road: 100, trail: 100, unknown: 100 },
@@ -296,6 +299,14 @@ export class IncidentConfig {
     if (this.ROUTE_PASSAGE_ENABLED !== 0 && this.ROUTE_PASSAGE_ENABLED !== 1) {
       throw new IncidentValueError('ROUTE_PASSAGE_ENABLED must be 0 or 1');
     }
+    if (this.SNOW_CLOSURE_ENABLED !== 0 && this.SNOW_CLOSURE_ENABLED !== 1) {
+      throw new IncidentValueError('SNOW_CLOSURE_ENABLED must be 0 or 1');
+    }
+    if (!Array.isArray(this.SNOW_CLOSURE_MONTHS)
+      || this.SNOW_CLOSURE_MONTHS.some((m) => !Number.isInteger(m) || m < 1 || m > 12)
+      || new Set(this.SNOW_CLOSURE_MONTHS).size !== this.SNOW_CLOSURE_MONTHS.length) {
+      throw new IncidentValueError('SNOW_CLOSURE_MONTHS must be distinct integers in 1..12');
+    }
     validateRouteTables(this);
     for (const key of ['TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT', 'TARGET_ATTRITION_WEIGHT'] as const) {
       const v = this[key];
@@ -309,13 +320,14 @@ export class IncidentConfig {
     // 一般検証（Issue #211 の監査）: 個別検証のないキーを含め、全キーについて
     // 既定値と同じ型であることと、数値キーの整数性を担保する。範囲はキーごとに
     // 意味が違うため縛らない（閾値類に負の値を使う探査がある。例: INVASION_THRESHOLD: -999）。
-    // 経路表の検証は validateRouteTables が正で、ここでは対象にしない。
+    // 経路表の検証は validateRouteTables、SNOW_CLOSURE_MONTHS は専用の検証が正で、ここでは対象にしない。
     for (const [key, def] of Object.entries(values)) {
       const v = (this as ConfigValues)[key as keyof ConfigValues];
       if (typeof def === 'boolean') {
         if (typeof v !== 'boolean') throw new IncidentValueError(`${key} must be a boolean`);
       } else if (typeof def === 'object') {
-        if (key === 'ROUTE_TROOP_CAP' || key === 'ROUTE_SUPPLY_PERCENT' || key === 'ROUTE_HOLD_PERCENT') continue;
+        if (key === 'ROUTE_TROOP_CAP' || key === 'ROUTE_SUPPLY_PERCENT' || key === 'ROUTE_HOLD_PERCENT'
+          || key === 'SNOW_CLOSURE_MONTHS') continue;
         if (typeof v !== 'object' || v === null || Array.isArray(v)) {
           throw new IncidentValueError(`${key} must be an object`);
         }
@@ -472,7 +484,8 @@ export class IncidentEngine {
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
     const [intents, trace] = processes.evaluateDecisions(
       structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore,
-      ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe, ctx.appraisedRef, ctx.decisionProbe);
+      ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe, ctx.appraisedRef, ctx.decisionProbe,
+      ctx.snowClosureProbe);
     ctx.rng.counters = scratch.counters;
     this.decisionLog.push({ month_index: idx, factions: trace });
 

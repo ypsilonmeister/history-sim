@@ -86,6 +86,35 @@ export function routeClosed(
   return cap !== null && (cap === 0 || cap < cfg.MIN_INVASION_TROOPS);
 }
 
+/** 月インデックス（year * 12 + month）から旧暦の月番号 1..12 を取る（12月は idx % 12 === 0 になる）。 */
+export function monthOfIndex(idx: number): number {
+  return ((((idx - 1) % 12) + 12) % 12) + 1;
+}
+
+/** 辺が豪雪で季節閉鎖しているか（Issue #223）。層Aの routeClosed とは独立。 */
+export function snowClosed(
+  cfg: ConfigValues,
+  regions: Record<string, Region>,
+  a: string,
+  b: string,
+  monthIdx: number,
+): boolean {
+  if (cfg.SNOW_CLOSURE_ENABLED !== 1) return false;
+  if (!cfg.SNOW_CLOSURE_MONTHS.includes(monthOfIndex(monthIdx))) return false;
+  return regions[a]?.snow_edges?.includes(b) === true;
+}
+
+/** 層Aの閉鎖と豪雪の季節閉鎖の和。monthIdx が未指定なら豪雪は見ない。 */
+export function edgeClosed(
+  cfg: ConfigValues,
+  regions: Record<string, Region>,
+  a: string,
+  b: string,
+  monthIdx?: number,
+): boolean {
+  return routeClosed(cfg, regions, a, b) || (monthIdx !== undefined && snowClosed(cfg, regions, a, b, monthIdx));
+}
+
 /** 経路の格の兵数上限を適用した投入兵数（§11-50 層A）。閉鎖時は 0。 */
 export function routeTroops(
   cfg: ConfigValues,
