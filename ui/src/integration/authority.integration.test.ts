@@ -1,6 +1,9 @@
 /** §11-41（Issue #63）家中の実権と同意の項の統合検査（E4・E11・全国版の匿名/年号シフト対照）。 */
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import worldData from '@data/national/world_1560.json';
+import owariData from '@data/owari/world_1552.json';
+import okehazamaData from '@data/integration/okehazama_world.json';
 import {
   IncidentConfig, IncidentEngine, PurposeRNG, canonicalStateHash, monthIndex, type State,
 } from '../engine/incident/index.ts';
@@ -129,4 +132,61 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     const restoredTime = restoreMonths(run(shifted.world), 100);
     expect(restoredTime).toStrictEqual(orig);
   });
+
+  it('加齢・在位を含む3フラグON（Issue #63）でも全国版の匿名化と100年移動の結果が一致する', () => {
+    const truncated = structuredClone(national);
+    truncated.period.end = [1563, 12];
+    // 在位の履歴を持たせ、絶対月の平行移動で在位期間が保たれることも確かめる
+    for (const f of Object.values(truncated.factions)) {
+      if (f.exists && f.status === 'active' && !(f as { stub?: unknown }).stub) {
+        (f as unknown as Record<string, unknown>).head_changed_month = monthIndex(1560, 5) - 30;
+      }
+    }
+    const cfg = new IncidentConfig({
+      HOUSE_CONSENT_ENABLED: 1, ATTESTED_BASE_PERCENT: 15, AGING_ENABLED: 1, TENURE_AUTHORITY_ENABLED: 1,
+    });
+    const run = (w: State) => {
+      const e = new IncidentEngine(w, { amplitude: 0, worldSeed: 0, config: cfg });
+      return { state: e.run(), events: e.chronicle, log: e.decisionLog };
+    };
+    const orig = run(truncated);
+    // 診断フィールドが実際に出ている（対照が空振りでない）
+    expect(orig.log.some((d) => d.factions.some((x) => typeof x.tenure_consent_percent === 'number'))).toBe(true);
+    expect(orig.log.some((d) => d.factions.some((x) => x.authority_age_unknown === true))).toBe(true);
+
+    const anon = anonymizedWorld(truncated);
+    const restoredAnon = restoreIds(run(anon.world), anon.maps);
+    expect(stripDisplay(restoredAnon.events)).toStrictEqual(stripDisplay(orig.events));
+    expect(restoredAnon.log).toStrictEqual(orig.log);
+    const { meta: _a, ...actualState } = stripDisplay(restoredAnon.state);
+    const { meta: _b, ...expectedState } = stripDisplay(orig.state);
+    expect(actualState).toStrictEqual(expectedState);
+
+    const shifted = timeShiftedWorld(truncated, 100);
+    expect(restoreMonths(run(shifted.world), 100)).toStrictEqual(orig);
+  }, 600_000);
+
+  it('全フラグ既定0では、全国版・尾張・桶狭間の年代記・判断ログ・状態が変更前（全国版は取り込み済み main 75d8f92、尾張・桶狭間は 04ad4df）と一致する', () => {
+    // 同じ手順（振幅0・シード0・既定設定・全期間）により、変更前のエンジンで採取したハッシュ。
+    // 全国版: 年代記・判断ログは 04ad4df と main 75d8f92 で同一。状態は、PR #232 が北近江・越前に
+    //   snow_edges を加えたため入力が変わっており、入力と同じ版の main 75d8f92（PR #231 を含まない）で採取した
+    //   785125b06f18d079 を基準にする（04ad4df の入力での値は 92e2d8abe542e473）。
+    // 尾張・桶狭間: 入力が変わっていないため 04ad4df の値のまま。
+    const baseline: Record<string, string> = {
+      national_1560: '483db42733e3ad57:ab0cbdfc8b54c684:785125b06f18d079',
+      owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
+      okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
+    };
+    const cfg = new IncidentConfig();
+    expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
+    const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
+    const worlds: [string, unknown][] = [
+      ['national_1560', national], ['owari_1552', owariData], ['okehazama', okehazamaData],
+    ];
+    for (const [name, w] of worlds) {
+      const e = new IncidentEngine(w as State, { amplitude: 0, worldSeed: 0, config: new IncidentConfig() });
+      e.run();
+      expect(`${h(e.chronicle)}:${h(e.decisionLog)}:${canonicalStateHash(e.state).slice(0, 16)}`, name).toBe(baseline[name]);
+    }
+  }, 600_000);
 });
