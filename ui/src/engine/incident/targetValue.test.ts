@@ -9,7 +9,7 @@ import {
 } from './index';
 import * as processes from './processes';
 import {
-  holdSupplyDelta, hostileBorderCount, marchSupplyDelta, positionIndex,
+  attritionCost, holdSupplyDelta, hostileBorderCount, marchSupplyDelta, positionIndex,
   refAppraisedKokudaka, resourceIndex, targetCostTerm, targetValueTerm,
 } from './targetValue';
 
@@ -390,5 +390,77 @@ describe('三層統合の匿名対照（V8 / T12）', () => {
         outcome: shiftStr(inc.outcome, delta),
       }));
     expect(normalizeMonths(engShifted.chronicle, offset)).toStrictEqual(normalizeMonths(engBase.chronicle, 0));
+  });
+});
+
+describe('層B 守備比の費用（#222）', () => {
+  it('整数の守備比を先に切り捨て、守備が厚いほど減点する', () => {
+    for (const weight of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1])
+      expect(() => new IncidentConfig({ TARGET_ATTRITION_WEIGHT: weight })).toThrow(IncidentValueError);
+    expect(new IncidentConfig().TARGET_ATTRITION_WEIGHT).toBe(0);
+    expect(attritionCost(0, 0, 25)).toBe(0);
+    expect(attritionCost(1, 1000, 25)).toBe(0);
+    expect(attritionCost(1, 2, 30)).toBe(-9);
+    expect(attritionCost(600, 0, 0)).toBe(0);
+    expect([0, 100, 300, 600].map(d => attritionCost(d, 600, 25))).toEqual([0, -3, -8, -12]);
+  });
+
+  const world = baseWorld({
+    home: makeRegion('a', ['hub', 'pocket'], {
+      supply_stock: 50, crossings: { hub: { obstacle: 'none', route: 'mountain_road' } },
+    }),
+    hub: makeRegion('b', ['home', 'east', 'west'], {
+      garrison: 200, crossings: { home: { obstacle: 'none', route: 'mountain_road' } },
+    }),
+    east: makeRegion('b', ['hub']),
+    west: makeRegion('b', ['hub']),
+    pocket: makeRegion('b', ['home'], { garrison: 0 }),
+  });
+
+  world.factions.a.treasury_supply = 50;
+
+  it.each([0, 1])('閾値設定 %i で負の価値・兵糧・損耗を一度ずつ加算する', mode => {
+    const evaluate = (position: number, weight: number, threshold: number, rival = 100, supply = 0) => {
+      const config = new IncidentConfig({ ROUTE_PASSAGE_ENABLED: 1, TARGET_COST_WEIGHT: supply,
+        TARGET_POSITION_WEIGHT: position, TARGET_ATTRITION_WEIGHT: weight,
+        TARGET_VALUE_IN_THRESHOLD: mode, INVASION_THRESHOLD: threshold });
+      const e = new IncidentEngine(world, { config });
+      const rows: processes.InvasionEvaluation[] = [];
+      processes.evaluateDecisions(e.state, config, e.ctx.rng, 0, START,
+        c => c.target === 'pocket' ? rival - c.score + Math.floor(position / 10) : 0,
+        row => { if (row.attacker === 'a') rows.push(row); });
+      return rows.find(row => row.target === 'hub')!;
+    };
+    const base = evaluate(0, 0, 0);
+    expect(base.estimate.strength).toBeGreaterThanOrEqual(100);
+    expect(base).not.toHaveProperty('net');
+    for (const [position, weight, value, cost] of [[25, 0, -3, 0], [0, 16, 0, -4], [25, 16, -3, -4]]) {
+      const ev = evaluate(position, weight, base.score);
+      expect(ev.terms).toMatchObject({ value, cost });
+      expect(ev.terms).not.toHaveProperty('net');
+      expect(ev.score).toBe(base.score + value + cost);
+      expect(ev.score).toBe(Object.values(ev.terms).reduce((a, b) => a + b));
+      if (weight) expect(ev.net).toBe(value + cost);
+      expect(ev.reason).toBe(mode ? 'below_threshold' : 'selected');
+      // 両者通過時には、素点で1点下の無守備の候補が逆転する。
+      expect(evaluate(position, weight, 0, base.score - 1).reason).toBe('lower_priority');
+    }
+    // 兵糧 −3 と損耗 −1。順位が逆転する境界で二重加算も検出する。
+    const combined = evaluate(25, 4, 0, base.score - 10, 25);
+    expect(combined.terms).toMatchObject({ value: -3, cost: -4 });
+    expect(combined).toMatchObject({ score: base.score - 7, net: -7, reason: 'selected' });
+  });
+
+  it('probe の有無で候補・選択・状態・乱数が変わらない', () => {
+    function run(probe: boolean) {
+      const e = new IncidentEngine(world, { config: new IncidentConfig({ TARGET_ATTRITION_WEIGHT: 25 }), amplitude: 20 });
+      const candidates: unknown[] = [];
+      e.ctx.invasionScore = c => { candidates.push(c); return 0; };
+      if (probe) e.ctx.invasionDecisionProbe = ev => expect(ev.net).toBe(ev.terms.value + ev.terms.cost);
+      e.run();
+      expect(candidates.length).toBeGreaterThan(0);
+      return { candidates, snapshot: e.toSnapshot() };
+    }
+    expect(run(true)).toStrictEqual(run(false));
   });
 });

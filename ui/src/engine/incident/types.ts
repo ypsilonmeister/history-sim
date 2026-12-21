@@ -119,6 +119,8 @@ export interface Region {
   occupying_campaign_id: string | null;
   occupation_months: number;
   neighbors: string[];
+  /** 豪雪で季節閉鎖する隣接先ID（対称、重複なし、Issue #223）。未記載＝豪雪辺なし。 */
+  snow_edges?: string[];
   terrain: string;
   /** 隣接先ごとの経路の障害・格。省略・未記載は障害 none・格 unknown。A→B と B→A は正規化後に一致。 */
   crossings?: Record<string, CrossingValue>;
@@ -611,6 +613,10 @@ export interface ConfigValues {
   PROVISIONAL_VACANCY_CLOSED: number;
   /** 0/1。1 なら経路の格（route）による兵の上限・兵糧・維持・閉鎖を適用する（§11-50）。 */
   ROUTE_PASSAGE_ENABLED: number;
+  /** 0/1。1 なら snow_edges に記載された辺を SNOW_CLOSURE_MONTHS の間だけ閉じる（Issue #223）。 */
+  SNOW_CLOSURE_ENABLED: number;
+  /** 豪雪閉鎖を行う旧暦月番号（1..12、重複なし）。既定 [11, 12, 1, 2, 3]。basis=model。 */
+  SNOW_CLOSURE_MONTHS: number[];
   ROUTE_TROOP_CAP: Record<ResolvedRouteGrade, number | null>;
   ROUTE_SUPPLY_PERCENT: Record<Exclude<ResolvedRouteGrade, 'no_route'>, number>;
   ROUTE_HOLD_PERCENT: Record<Exclude<ResolvedRouteGrade, 'no_route'>, number>;
@@ -618,6 +624,7 @@ export interface ConfigValues {
   TARGET_RESOURCE_WEIGHT: number;
   TARGET_POSITION_WEIGHT: number;
   TARGET_COST_WEIGHT: number;
+  TARGET_ATTRITION_WEIGHT: number;
   /** 0/1。1 は value・cost を順位と閾値の両方に効かせ、0 は順位だけに効かせる（既定 1）。 */
   TARGET_VALUE_IN_THRESHOLD: number;
 }

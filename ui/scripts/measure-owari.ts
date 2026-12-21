@@ -1,6 +1,9 @@
 import { IncidentEngine, IncidentConfig } from '../src/engine/incident/engine.ts';
-import type { State, ConfigValues } from '../src/engine/incident/types.ts';
-import world from '@data/owari/world_1552.json';
+import type { ConfigValues } from '../src/engine/incident/types.ts';
+import { configOverrides } from './cli-common.ts';
+import { isDeepStrictEqual } from 'node:util';
+import { initial, owariRunner } from '../src/integration/owariRun.ts';
+import { anonymizedWorld, restoreIds, restoreMonths, stripDisplay, timeShiftedWorld } from '../src/engine/integration/transforms.ts';
 import { evaluate, exchangeResources } from '../src/engine/integration/projection.ts';
 
 import { factionPower, internalShare, share } from '../src/engine/incident/authority.ts';
@@ -24,7 +27,7 @@ function* grid() {
                   REBELLION_BASE_PERCENT,
                 };
 }
-const initial = world as unknown as State;
+
 const write = (value: unknown) => console.log(JSON.stringify(value));
 
 function simulate(options: Partial<ConfigValues>, amplitude = 0, worldSeed = 0, monthly = false, state = initial) {
@@ -76,7 +79,39 @@ function simulate(options: Partial<ConfigValues>, amplitude = 0, worldSeed = 0, 
   };
 }
 
+export function measureControls(options: Partial<ConfigValues>) {
+  const run = owariRunner(options);
+  const base = run();
+  const result = evaluate(base.state, base.events);
+  const c1 = [0, 10, 20, 40].map(amplitude => {
+    let comparable = 0, violations = 0;
+    const runs = amplitude ? 20 : 1;
+    for (let seed = 0; seed < runs; seed++) {
+      const a = amplitude ? run(initial, seed, 1, amplitude) : base;
+      const b = run(initial, seed, 0, amplitude);
+      const first = evaluate(a.state, a.events).kiyosu;
+      const later = evaluate(b.state, b.events).kiyosu;
+      if (first != null) comparable++;
+      if (later != null && (first == null || later <= first)) violations++;
+    }
+    return { amplitude, runs, comparable, violations };
+  });
+  const swapped = run(exchangeResources(initial));
+  const absorbed = ({ events }: typeof base) => events.some(i =>
+    i.kind === 'house_absorbed' && i.roles.attacker === 'oda' && i.roles.defender === 'oda_yamato');
+  const c2 = absorbed(base) && !absorbed(swapped) && result.projected.controller === 'oda' &&
+    evaluate(swapped.state, swapped.events).projected.controller === 'oda_yamato';
+  const anon = anonymizedWorld(initial);
+  const restored = restoreIds(run(anon.world), anon.maps);
+  const { meta: _a, ...actual } = stripDisplay(restored.state);
+  const { meta: _b, ...expected } = stripDisplay(base.state);
+  const c3 = isDeepStrictEqual(stripDisplay(restored.events), stripDisplay(base.events)) &&
+    isDeepStrictEqual(actual, expected) && isDeepStrictEqual(restoreMonths(run(timeShiftedWorld(initial).world)), base);
+  return { checks: result.checks, c1, c2, c3 };
+}
+
 export function main(args: string[]) {
+  if (args[0] === '--config') return write(measureControls(configOverrides(args[1])));
   if (args.includes('--calibrate')) {
     for (const NOMINAL_LEAN_LIMIT of [150, 300, 600]) {
       for (const REBELLION_BASE_PERCENT of [20, 25, 33]) {

@@ -129,7 +129,7 @@ describe('全国版のデータ整合', () => {
 
   it('新規12地域の資源は同じ1組', () => {
     for (const id of [...NEW_REGIONS, ...OMI_REGIONS]) {
-      const { controller: _c, neighbors: _n, terrain: _t, crossings: _x, appraised_kokudaka: _ak, ...resources } = world.regions[id];
+      const { controller: _c, neighbors: _n, terrain: _t, crossings: _x, snow_edges: _s, appraised_kokudaka: _ak, ...resources } = world.regions[id];
       expect(resources, id).toEqual({
         occupier: null, occupying_campaign_id: null, occupation_months: 0, population: 10000, kokudaka: 3000,
         devastation: 0, garrison: 500, mobilizable_troops: 200, supply_stock: 200,
@@ -338,6 +338,27 @@ describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json�
     expect(terrains).toEqual(Object.fromEntries(Object.entries<any>(world.regions).filter(([id]) => !STUB_REGIONS.includes(id)).map(([id, r]) => [id, r.terrain])));
     const crossings = Object.fromEntries(records.filter((r) => r.kind === 'crossing').map((r) => [r.id, r.value]));
     expect(crossings).toEqual(Object.fromEntries(edges));
+  });
+
+  it('豪雪の辺（kind: snow）は世界の snow_edges と過不足なく一致し、閲覧した出典を持つ（Issue #223）', () => {
+    const snow = records.filter((r) => r.kind === 'snow');
+    const ids = snow.map((r) => r.id);
+    expect(ids).toEqual([...ids].sort());
+    const worldEdges = new Set<string>();
+    for (const [a, r] of Object.entries<any>(world.regions)) {
+      for (const b of r.snow_edges ?? []) {
+        expect(world.regions[b].snow_edges ?? [], `${a}~${b}`).toContain(a);
+        worldEdges.add([a, b].sort().join('~'));
+      }
+    }
+    expect([...worldEdges].sort()).toEqual(snow.filter((r) => r.in_world).map((r) => r.id).sort());
+    for (const r of snow) {
+      expect(r.routes.length, r.id).toBeGreaterThan(0);
+      expect(r.months_note, r.id).toBeTruthy();
+      expect(r.source_ids.length, r.id).toBeGreaterThan(0);
+    }
+    const coeffs = records.filter((r) => r.kind === 'coefficient').map((r) => r.id);
+    expect(coeffs).toEqual(expect.arrayContaining(['SNOW_CLOSURE_ENABLED', 'SNOW_CLOSURE_MONTHS']));
   });
 
   it('各レコードは basis と evidence_type を持ち、確認済みの種別は閲覧した出典を持つ', () => {

@@ -6,7 +6,7 @@ import { RULE_VERSION } from '../src/engine/incident/rng.ts';
 import { runNational } from '../src/spine/observe.ts';
 import { report } from '../src/spine/report.ts';
 import { score } from '../src/spine/score.ts';
-import { inputHashes, userPath } from './cli-common.ts';
+import { configOverrides, inputHashes, userPath } from './cli-common.ts';
 
 function write(path: string, content: string) {
   const dest = userPath(path);
@@ -15,11 +15,13 @@ function write(path: string, content: string) {
 }
 
 export function main(args: string[]) {
-  const { values } = parseArgs({ args, options: { out: { type: 'string' }, json: { type: 'string' } } });
+  const { values } = parseArgs({ args, options: { config: { type: 'string' }, out: { type: 'string' }, json: { type: 'string' } } });
   const files = ['spine.json', 'world_1560.json'];
   const hashes = inputHashes(Object.fromEntries(files.map(name =>
     [name, fileURLToPath(new URL(`../../data/national/${name}`, import.meta.url))])));
-  const results = { version: RULE_VERSION, hashes, on: score(runNational(true)), off: score(runNational(false)) };
+  const config = configOverrides(values.config ?? '{}');
+  const results = { version: RULE_VERSION, hashes, ...(values.config ? { config } : {}),
+    on: score(runNational(true, false, config)), off: score(runNational(false, false, config)) };
   const markdown = report(results);
   if (values.out === undefined) process.stdout.write(markdown);
   else write(values.out, markdown);

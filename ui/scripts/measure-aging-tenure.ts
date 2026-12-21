@@ -13,6 +13,7 @@ import owariData from '@data/owari/world_1552.json';
 import {
   IncidentConfig, IncidentEngine, canonicalStateHash, monthIndex, type ConfigValues, type State,
 } from '../src/engine/incident/index.ts';
+import { computeMinor } from '../src/engine/incident/lineage.ts';
 import { RULE_VERSION } from '../src/engine/incident/rng.ts';
 import type { InvasionEvaluation } from '../src/engine/incident/processes.ts';
 import { evaluate as evaluateOwari, exchangeResources } from '../src/engine/integration/projection.ts';
@@ -82,9 +83,13 @@ function runSaito(kind: WorldKind, bases: string[], f: Flags, opts: { series?: b
   const monthly = new Map<number, { score: number; consent: number }>();
   let succession: string | null = null;
   let successionMonth: number | null = null;
+  // 月初の当主を維持しつつ、成人判定は当月の年齢（エンジンが判断前に同期する computeMinor と同じ基準）で行う。
+  let periodMonth = START;
   const periodNow = (): Period => {
     const head = e.state.factions.saito.head;
-    return head === 'saito-yoshitatsu' ? 'yoshitatsu' : head && e.state.persons[head]?.minor ? 'minor' : 'adult';
+    if (head === 'saito-yoshitatsu') return 'yoshitatsu';
+    const birth = head ? e.state.persons[head]?.birth_month ?? null : null;
+    return computeMinor(birth, periodMonth, cfg.ADULT_AGE) ? 'minor' : 'adult';
   };
   e.ctx.invasionDecisionProbe = (ev: InvasionEvaluation) => {
     if (ev.attacker !== 'saito' || ev.target !== 'owari') return;
@@ -95,6 +100,7 @@ function runSaito(kind: WorldKind, bases: string[], f: Flags, opts: { series?: b
   };
   for (let m = START; m <= END; m++) {
     const prev = e.chronicle.length;
+    periodMonth = m;
     const per = periodNow();
     periodOf.set(m, per);
     e.stepMonth(m);
@@ -190,7 +196,7 @@ function runM3() {
 function runM1() {
   const out: unknown[] = [];
   const run = (name: string, layerC: boolean, o: Partial<ConfigValues>) => {
-    const s = score(runNational(layerC, o));
+    const s = score(runNational(layerC, false, o));
     out.push({
       name, layerC, ...s.summary,
       rows: s.rows.map((r) => ({
