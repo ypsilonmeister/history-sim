@@ -66,7 +66,8 @@ const PERIODS: Period[] = ['yoshitatsu', 'minor', 'adult'];
 function signature(e: IncidentEngine, until: number): string[] {
   const out: string[] = [];
   for (const d of e.decisionLog) {
-    if (d.month_index >= until) continue;
+    // 継承月の判断は月初の当主（義龍）で行われ、死亡・継承の解決はその後なので含める。
+    if (d.month_index > until) continue;
     for (const x of d.factions) out.push(`${d.month_index}|${x.faction}|${x.reason ?? ''}|${x.origin ?? ''}|${x.target ?? ''}|${x.score ?? ''}`);
   }
   return out;
@@ -107,7 +108,8 @@ function runSaito(kind: WorldKind, bases: string[], f: Flags, opts: { series?: b
   }
   const byPeriod = Object.fromEntries(PERIODS.map((k) => [k, {
     decisionMonths: 0, invadeOwari: 0, undetermined: 0, tenureNull: 0, ageKnown: 0, ageUnknown: 0,
-  }])) as Record<Period, { decisionMonths: number; invadeOwari: number; undetermined: number; tenureNull: number; ageKnown: number; ageUnknown: number }>;
+    knownInvade: 0, knownUndetermined: 0,
+  }])) as Record<Period, { decisionMonths: number; invadeOwari: number; undetermined: number; tenureNull: number; ageKnown: number; ageUnknown: number; knownInvade: number; knownUndetermined: number }>;
   const series: unknown[] = [];
   for (const d of e.decisionLog) {
     const x = d.factions.find((y) => y.faction === 'saito');
@@ -118,7 +120,14 @@ function runSaito(kind: WorldKind, bases: string[], f: Flags, opts: { series?: b
     if (x.authority_undetermined) b.undetermined++;
     if (f.tenure === 1 && x.tenure_months === null) b.tenureNull++;
     // 既知のとき診断キーは付かない。加齢ONで実権算定のある判断のうち true 以外を既知として数える。
-    if (f.aging === 1) (x.authority_age_unknown === true ? b.ageUnknown++ : b.ageKnown++);
+    if (f.aging === 1) {
+      if (x.authority_age_unknown === true) b.ageUnknown++;
+      else {
+        b.ageKnown++;
+        if (x.reason === 'invade') b.knownInvade++;
+        if (x.authority_undetermined) b.knownUndetermined++;
+      }
+    }
     if (opts.series) {
       const mo = monthly.get(d.month_index);
       series.push({
@@ -135,7 +144,7 @@ function runSaito(kind: WorldKind, bases: string[], f: Flags, opts: { series?: b
     ageUnknownMonths: sum('ageUnknown'), ageKnownMonths: sum('ageKnown'),
     authorityDecisionMonths: sum('decisionMonths'), minoEnd: e.state.regions.mino.controller,
     ...(opts.series ? { series } : {}),
-    ...(opts.keepSig ? { _sig: signature(e, successionMonth ?? END + 1) } : {}),
+    ...(opts.keepSig ? { _sig: signature(e, successionMonth ?? END) } : {}),
   };
 }
 
@@ -166,7 +175,7 @@ function runM3() {
   const preSuccessionAgreement = P3.map((P) => {
     const on = runSaito('uniform-settled', BASES2, { P, aging: 0, tenure: 1 }, { keepSig: true });
     const a = off._sig!, b = on._sig!;
-    return { P, compared: a.length, identical: a.length === b.length && a.every((x, k) => x === b[k]),
+    return { P, period: `${fmt(START)}..1562-04（継承月の判断を含む）`, compared: a.length, identical: a.length === b.length && a.every((x, k) => x === b[k]),
       postSuccessionLaunchesOff: off.launchedOwari, postSuccessionLaunchesOn: on.launchedOwari };
   });
   const sens: Flags[] = [];
@@ -202,16 +211,18 @@ function runM1() {
   const cfg = configOf({ P: 15, aging: 1, tenure: 1 });
   const e = new IncidentEngine(national, { amplitude: 0, worldSeed: 0, config: cfg });
   e.run();
-  let known = 0, unknown = 0, tenureNull = 0, tenureKnown = 0;
+  let known = 0, unknown = 0, tenureNull = 0, tenureKnown = 0, knownInvade = 0, knownUndetermined = 0, unknownInvade = 0, unknownUndetermined = 0;
   for (const d of e.decisionLog) for (const x of d.factions) {
     if (!x.authority) continue;
-    x.authority_age_unknown === true ? unknown++ : known++;
+    const inv = x.reason === 'invade' ? 1 : 0, und = x.authority_undetermined ? 1 : 0;
+    if (x.authority_age_unknown === true) { unknown++; unknownInvade += inv; unknownUndetermined += und; }
+    else { known++; knownInvade += inv; knownUndetermined += und; }
     x.tenure_months === null ? tenureNull++ : tenureKnown++;
   }
   const heads = Object.values(national.factions).filter((f) => f.exists && f.status === 'active' && !(f as { stub?: unknown }).stub && f.head);
   return {
     runs: out,
-    ageKnownNational: { decisionsKnown: known, decisionsUnknown: unknown, tenureNullDecisions: tenureNull, tenureKnownDecisions: tenureKnown,
+    ageKnownNational: { decisionsKnown: known, decisionsUnknown: unknown, knownInvade, knownUndetermined, unknownInvade, unknownUndetermined, tenureNullDecisions: tenureNull, tenureKnownDecisions: tenureKnown,
       initialHeadBirthKnown: `${heads.filter((f) => national.persons[f.head!].birth_month != null).length}/${heads.length}` },
   };
 }
@@ -334,16 +345,15 @@ function runM4() {
 function runM5(amps: number[]) {
   const cases: { world: WorldKind; f: Flags }[] = [
     { world: 'as-is', f: { P: null, aging: 0, tenure: 0 } },
-    { world: 'as-is', f: { P: 15, aging: 0, tenure: 0 } },
-    { world: 'as-is', f: { P: 15, aging: 1, tenure: 1 } },
-    { world: 'uniform-settled', f: { P: 15, aging: 0, tenure: 1 } },
-    { world: 'uniform-settled', f: { P: 15, aging: 1, tenure: 1 } },
+    ...FLAG_COMBOS.map(([aging, tenure]) => ({ world: 'as-is' as WorldKind, f: { P: 15, aging, tenure } })),
+    ...FLAG_COMBOS.map(([aging, tenure]) => ({ world: 'uniform-settled' as WorldKind, f: { P: 15, aging, tenure } })),
   ];
   const out: unknown[] = [];
   for (const amp of amps) for (const [s0, s1] of [[0, 9], [10, 19]]) for (const c of cases) {
     const cfg = configOf(c.f);
     const agg = { yoshitatsuOwari: 0, tatsuokiOwari: 0, saitoLaunches: 0, minoSaito: 0, minoOda: 0, odaTookMinoRuns: 0,
-      headBattleDeaths: 0, saitoHeadBattleDeaths: 0, undeterminedMonths: 0, ageKnown: 0, ageUnknown: 0 };
+      headBattleDeaths: 0, saitoHeadBattleDeaths: 0, undeterminedMonths: 0, ageKnown: 0, ageUnknown: 0,
+      knownInvade: 0, knownUndetermined: 0, unknownInvade: 0, unknownUndetermined: 0 };
     for (let seed = s0; seed <= s1; seed++) {
       const e = new IncidentEngine(makeWorld(c.world, BASES2, cfg), { amplitude: amp, worldSeed: seed, config: cfg });
       let odaTook = false;
@@ -372,7 +382,11 @@ function runM5(amps: number[]) {
         const x = d.factions.find((y) => y.faction === 'saito');
         if (!x?.authority) continue;
         if (x.authority_undetermined) agg.undeterminedMonths++;
-        if (c.f.aging === 1) (x.authority_age_unknown === true ? agg.ageUnknown++ : agg.ageKnown++);
+        if (c.f.aging === 1) {
+          const inv = x.reason === 'invade' ? 1 : 0, und = x.authority_undetermined ? 1 : 0;
+          if (x.authority_age_unknown === true) { agg.ageUnknown++; agg.unknownInvade += inv; agg.unknownUndetermined += und; }
+          else { agg.ageKnown++; agg.knownInvade += inv; agg.knownUndetermined += und; }
+        }
       }
     }
     out.push({ amplitude: amp, seeds: `${s0}-${s1}`, world: c.world, config: label(c.f), ...agg });
