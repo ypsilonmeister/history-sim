@@ -215,6 +215,9 @@ export class IncidentConfig {
       // 辺の通行可能性と目標価値対コスト（Issue #136、§11-50）。既定はすべて無効。
       PROVISIONAL_VACANCY_CLOSED: 1,
       ROUTE_PASSAGE_ENABLED: 0,
+      // 豪雪の辺の季節閉鎖（Issue #223）。既定は無効。
+      SNOW_CLOSURE_ENABLED: 0,
+      SNOW_CLOSURE_MONTHS: [11, 12, 1, 2, 3],
       ROUTE_TROOP_CAP: { highway: null, mountain_road: 600, trail: 250, no_route: 0, unknown: null },
       ROUTE_SUPPLY_PERCENT: { highway: 100, mountain_road: 140, trail: 200, unknown: 115 },
       ROUTE_HOLD_PERCENT: { highway: 100, mountain_road: 100, trail: 100, unknown: 100 },
@@ -285,6 +288,14 @@ export class IncidentConfig {
     }
     if (this.ROUTE_PASSAGE_ENABLED !== 0 && this.ROUTE_PASSAGE_ENABLED !== 1) {
       throw new IncidentValueError('ROUTE_PASSAGE_ENABLED must be 0 or 1');
+    }
+    if (this.SNOW_CLOSURE_ENABLED !== 0 && this.SNOW_CLOSURE_ENABLED !== 1) {
+      throw new IncidentValueError('SNOW_CLOSURE_ENABLED must be 0 or 1');
+    }
+    if (!Array.isArray(this.SNOW_CLOSURE_MONTHS)
+      || this.SNOW_CLOSURE_MONTHS.some((m) => !Number.isInteger(m) || m < 1 || m > 12)
+      || new Set(this.SNOW_CLOSURE_MONTHS).size !== this.SNOW_CLOSURE_MONTHS.length) {
+      throw new IncidentValueError('SNOW_CLOSURE_MONTHS must be distinct integers in 1..12');
     }
     validateRouteTables(this);
     for (const key of ['TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT'] as const) {

@@ -4192,6 +4192,9 @@
         "omi_south",
         "echizen"
       ],
+      "snow_edges": [
+        "echizen"
+      ],
       "terrain": "plain",
       "crossings": {
         "echizen": "pass"
@@ -4231,6 +4234,9 @@
       "neighbors": [
         "omi_north",
         "wakasa"
+      ],
+      "snow_edges": [
+        "omi_north"
       ],
       "terrain": "hill",
       "crossings": {

@@ -3,7 +3,7 @@
  * 実行できない予定は理由を記録して見送り、再試行しない。
  */
 import { abortCampaign } from './forces.ts';
-import { crossingSupplyPercent, routeClosed, routeTroops } from './terrain.ts';
+import { crossingSupplyPercent, routeClosed, routeTroops, snowClosed } from './terrain.ts';
 import type { Context } from './processes.ts';
 import { compareStr, compareTuple, floorDiv, req } from './pycompat.ts';
 import { abortCampaignsBetween, canAct, reconcileInfiltrations, relationKind, setPairRelation } from './repertoire.ts';
@@ -114,6 +114,7 @@ function invasion(ctx: Context, fid: string, entry: Entry<'invade'>): ScheduledI
   const origin = req(state.regions, entry.origin);
   if (!req(origin, 'neighbors').includes(entry.target)) return 'not_adjacent';
   if (routeClosed(cfg, state.regions, entry.origin, entry.target)) return 'no_passable_route';
+  if (snowClosed(cfg, state.regions, entry.origin, entry.target, ctx.month_index)) return 'snow_closed';
   const head = state.factions[fid].head!;
   // 指定の指揮官が未出生・死亡・離籍・幼少なら当主が率いる
   const named = entry.commander !== undefined && Object.hasOwn(state.persons, entry.commander)
