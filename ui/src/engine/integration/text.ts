@@ -5,7 +5,7 @@ import { WORLD } from './world.ts';
 const REGIONS: Record<string, string> = {
   kiyosu:'清洲',iwakura:'岩倉',nagoya:'那古野',suemori:'末森',shobata:'勝幡',inuyama:'犬山',narumi:'鳴海',ogawa:'緒川',
   suruga: '駿河', mikawa: '三河', owari: '尾張', mino: '美濃',
-  kai: '甲斐', shinano_south: '南信濃', shinano_north: '北信濃', echigo: '越後', kozuke_west: '西上野', kozuke_north: '北上野', kozuke_east: '東上野', sagami: '相模',
+  kai: '甲斐', shinano_south: '南信濃', shinano_north: '北信濃', echigo: '越後', kozuke: '上野', kozuke_west: '西上野', kozuke_north: '北上野', kozuke_east: '東上野', sagami: '相模',
   settsu_akutagawa: '芥川周辺', yamato_shigisan: '信貴山周辺',
   noto_nanao: '七尾周辺', etchu_matsukura: '松倉周辺',
   ise_south: '多気谷', shima_tashiro: '田城周辺',
