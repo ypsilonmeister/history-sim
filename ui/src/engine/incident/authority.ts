@@ -1,5 +1,6 @@
 import type { ConfigValues, Incident, Person, State, StateDiff } from './types.ts';
-import { IncidentValueError, safeInt } from './pycompat.ts';
+import { IncidentValueError, floorDiv, safeInt } from './pycompat.ts';
+import { ageGripPercent, personAgeMonths } from './aging.ts';
 import {
   activeCampaigns,
   effectiveAuthority,
@@ -10,10 +11,19 @@ import {
 import { type Context, distributeFaction, killPerson, resolveDeathsAndSuccession, retireFaction } from './processes.ts';
 import { setPairRelation } from './repertoire.ts';
 
-const grip = (leader?: Person) =>
-  !leader || leader.minor ? 0 : Math.floor((leader.stats.leadership + leader.stats.politics) / 2);
+/**
+ * 掌握。cfg と month を渡し AGING_ENABLED=1 のときだけ、平均の後に加齢係数を掛けて切り捨てる。
+ * それ以外は従来の (統率+政治)/2 とビット単位で一致する。
+ */
+const grip = (leader?: Person, month?: number, cfg?: ConfigValues) => {
+  if (!leader || leader.minor) return 0;
+  const base = floorDiv(safeInt(leader.stats.leadership + leader.stats.politics), 2);
+  if (!cfg || cfg.AGING_ENABLED !== 1 || month === undefined) return base;
+  return floorDiv(safeInt(base * ageGripPercent(personAgeMonths(leader, month), cfg)), 100);
+};
 
-const rawPower = (troops: number, leader?: Person) => safeInt(troops * (100 + grip(leader)));
+const rawPower = (troops: number, leader?: Person, month?: number, cfg?: ConfigValues) =>
+  safeInt(troops * (100 + grip(leader, month, cfg)));
 
 /** 家の内外で同じ式を使い、割合を求めるまで丸めない。 */
 export function power(troops: number, leader?: Person) {
@@ -87,35 +97,58 @@ export function internalShare(s: State, fid: string, pid: string): [number, numb
   return [fraction(a, b + unknown), fraction(a + unknown, b)];
 }
 
+export interface HouseAuthorityDetail {
+  bounds: { lower: number; upper: number };
+  /** AGING_ENABLED=1 のとき、算定に入った人物（当主・帰属兵を持つ家臣・帰属不明兵の寄せ先）に生年月の欠測があれば true。 */
+  ageUnknown: boolean;
+}
+
 /** 侵攻判断者の実権の両端（§11-41）。upper は帰属不明を本人へ、lower は掌握最大の成人家臣へ寄せる。 */
-export function houseAuthority(
+export function houseAuthorityDetail(
   s: State,
   cfg: ConfigValues,
   fid: string,
-): { lower: number; upper: number } | null {
+  month?: number,
+): HouseAuthorityDetail | null {
+  const aging = cfg.AGING_ENABLED === 1;
+  if (aging && month === undefined) throw new IncidentValueError('houseAuthority requires month when AGING_ENABLED=1');
   const maker = invasionDecisionMaker(s, fid);
   if (!maker) return null;
   const { self, vassals, unknown } = allocateFactionTroops(s, fid, maker, cfg.ATTESTED_BASE_PERCENT);
   let vassalPower = 0;
+  let ageUnknown = false;
+  const noBirth = (p?: Person) => p !== undefined && (p.birth_month ?? null) === null;
   for (const [pid, troops100] of Object.entries(vassals)) {
-    vassalPower = safeInt(vassalPower + rawPower(troops100, s.persons[pid]));
+    vassalPower = safeInt(vassalPower + rawPower(troops100, s.persons[pid], month, cfg));
+    if (aging && noBirth(s.persons[pid])) ageUnknown = true;
   }
   const me = s.persons[maker];
+  if (aging && noBirth(me)) ageUnknown = true;
   let best: Person | undefined;
   let bestGrip = -1;
   for (const [pid, p] of Object.entries(s.persons)) {
     if (pid !== maker && p.alive && p.faction === fid && !p.minor) {
-      const g = grip(p);
+      const g = grip(p, month, cfg);
       if (g > bestGrip) {
         bestGrip = g;
         best = p;
       }
     }
   }
-  const lower = share(rawPower(self, me), safeInt(vassalPower + rawPower(unknown, best)));
-  const upper = share(rawPower(safeInt(self + unknown), me), vassalPower);
+  if (aging && unknown > 0 && noBirth(best)) ageUnknown = true;
+  const lower = share(rawPower(self, me, month, cfg), safeInt(vassalPower + rawPower(unknown, best, month, cfg)));
+  const upper = share(rawPower(safeInt(self + unknown), me, month, cfg), vassalPower);
   if (lower === null || upper === null) return null;
-  return { lower, upper };
+  return { bounds: { lower, upper }, ageUnknown };
+}
+
+export function houseAuthority(
+  s: State,
+  cfg: ConfigValues,
+  fid: string,
+  month?: number,
+): { lower: number; upper: number } | null {
+  return houseAuthorityDetail(s, cfg, fid, month)?.bounds ?? null;
 }
 
 export function rebellionBase(s: State, cfg: ConfigValues, fid: string, pid: string) {

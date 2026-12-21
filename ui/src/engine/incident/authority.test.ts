@@ -21,6 +21,7 @@ import {
   internalShare,
   rebellionBase,
   houseAuthority,
+  houseAuthorityDetail,
 } from './authority.ts';
 import { infiltrationAuthority, resolveInfiltrations, evaluateIntents, resolveRebellions } from './repertoire.ts';
 
@@ -719,5 +720,109 @@ describe('§11-41 家中の実権と同意の項（Issue #63）', () => {
     const shifted = timeShiftedWorld(base, 100);
     const restoredTime = restoreMonths(run(shifted.world), 100);
     expect(restoredTime).toStrictEqual(orig);
+  });
+});
+
+describe('加齢・在位期間の試行（Issue #63、既定OFF）', () => {
+  const m0 = 1560 * 12 + 5;
+  const base = () => {
+    const s = consentFixture();
+    s.regions.r1.resource_bases = ['a-v1', 'a-v2'];
+    return s;
+  };
+  const on = (o: Partial<ConfigValues> = {}) =>
+    new IncidentConfig({ HOUSE_CONSENT_ENABLED: 1, ATTESTED_BASE_PERCENT: 20, ...o });
+  const bornAt = (ageMonths: number) => m0 - ageMonths;
+
+  it('AGING_ENABLED=0 では month を渡しても従来と一致し、=1 で month 省略は例外', () => {
+    const s = base();
+    expect(houseAuthority(s, on(), 'alpha', m0)).toEqual({ lower: 0, upper: 61 });
+    expect(() => houseAuthority(s, on({ AGING_ENABLED: 1 }), 'alpha')).toThrow(IncidentValueError);
+  });
+
+  it('AGING=1: 年齢が全員欠測なら従来と同値で ageUnknown、壮年なら従来と同値で既知', () => {
+    const s = base();
+    const d = houseAuthorityDetail(s, on({ AGING_ENABLED: 1 }), 'alpha', m0)!;
+    expect(d.bounds).toEqual({ lower: 0, upper: 61 });
+    expect(d.ageUnknown).toBe(true);
+    for (const pid of ['a-head', 'a-v1', 'a-v2', 'a-v3']) s.persons[pid].birth_month = bornAt(40 * 12);
+    const known = houseAuthorityDetail(s, on({ AGING_ENABLED: 1 }), 'alpha', m0)!;
+    expect(known.bounds).toEqual({ lower: 0, upper: 61 });
+    expect(known.ageUnknown).toBe(false);
+  });
+
+  it('AGING=1: 若い当主は平均後に係数を掛けて切り捨てた掌握で上端が下がる（手計算一致）', () => {
+    const s = base();
+    for (const pid of ['a-v1', 'a-v2', 'a-v3']) s.persons[pid].birth_month = bornAt(40 * 12);
+    s.persons['a-head'].birth_month = bornAt(20 * 12); // 係数80%。grip = floor(70*80/100) = 56
+    // upper = floor(100 * 60000*156 / (60000*156 + 6400000)) = 59
+    expect(houseAuthorityDetail(s, on({ AGING_ENABLED: 1 }), 'alpha', m0)!.bounds.upper).toBe(59);
+    // 未成年は加齢係数に関わらず grip=0
+    s.persons['a-head'].minor = true;
+    expect(houseAuthority(s, on({ AGING_ENABLED: 1 }), 'alpha', m0)!.upper).toBe(48);
+  });
+
+  it('AGING=1: 家臣の若さで下端の寄せ先が変わり得て、欠測の best は ageUnknown', () => {
+    const s = base();
+    for (const pid of ['a-head', 'a-v1', 'a-v2']) s.persons[pid].birth_month = bornAt(40 * 12);
+    // a-v3 は欠測だが best(a-v1, grip 80) ではない。vassals は既知なので false
+    expect(houseAuthorityDetail(s, on({ AGING_ENABLED: 1 }), 'alpha', m0)!.ageUnknown).toBe(false);
+    // 当主だけ欠測なら true
+    delete s.persons['a-head'].birth_month;
+    expect(houseAuthorityDetail(s, on({ AGING_ENABLED: 1 }), 'alpha', m0)!.ageUnknown).toBe(true);
+  });
+
+  const consentAt = (cfg: ConfigValues, mutate?: (s: State) => void) => {
+    const s = base();
+    mutate?.(s);
+    const evals: InvasionEvaluation[] = [];
+    const [, trace] = evaluateDecisions(s, cfg, new PurposeRNG(0), 0, m0, undefined, (ev) => evals.push(ev));
+    return { consent: evals[0].terms.consent, entry: trace.find((t) => t.faction === 'alpha')! };
+  };
+
+  it('TENURE=1: 在位0か月で全減点、定着後は0、中間は線形、欠測は100%', () => {
+    const full = consentAt(on());
+    expect(full.consent).toBeLessThan(0);
+    const raw = -full.consent;
+    const at = (months: number | null, o: Partial<ConfigValues> = {}) =>
+      consentAt(on({ TENURE_AUTHORITY_ENABLED: 1, ...o }), (s) => {
+        if (months !== null) (s.factions.alpha as unknown as Record<string, unknown>).leadership_head_changed_month = m0 - months;
+      });
+    expect(at(0).consent).toBe(full.consent);
+    expect(at(30).consent).toBe(-Math.floor((raw * 50) / 100));
+    expect(at(60).consent).toBe(0);
+    expect(at(60, { TENURE_SETTLED_PERCENT: 50 }).consent).toBe(-Math.floor((raw * 50) / 100));
+    expect(at(null).consent).toBe(full.consent);
+    expect(at(null).entry.tenure_months).toBeNull();
+    expect(at(30).entry.tenure_months).toBe(30);
+    expect(at(30).entry.tenure_consent_percent).toBe(50);
+  });
+
+  it('TENURE=1 は authority_undetermined の判定にも同じ調整済み同意項を使う', () => {
+    // 定着後は同意項が上下端とも0になり、未確定は立たない
+    const settled = consentAt(on({ TENURE_AUTHORITY_ENABLED: 1 }), (s) => {
+      (s.factions.alpha as unknown as Record<string, unknown>).leadership_head_changed_month = m0 - 100;
+    });
+    expect(settled.entry.authority_undetermined).toBeUndefined();
+  });
+
+  it('HOUSE_CONSENT=0 なら新フラグが1でも判断ログは全OFFと同一、診断キーも付かない', () => {
+    const run = (o: Partial<ConfigValues>) => {
+      const s = base();
+      s.persons['a-head'].birth_month = bornAt(20 * 12);
+      (s.factions.alpha as unknown as Record<string, unknown>).leadership_head_changed_month = m0 - 5;
+      return evaluateDecisions(s, new IncidentConfig(o), new PurposeRNG(0), 0, m0)[1];
+    };
+    const off = run({});
+    expect(run({ AGING_ENABLED: 1, TENURE_AUTHORITY_ENABLED: 1 })).toEqual(off);
+    expect(JSON.stringify(off)).not.toContain('tenure_');
+    expect(JSON.stringify(off)).not.toContain('age_unknown');
+  });
+
+  it('HOUSE_CONSENT=1・新フラグ0 の判断ログに診断キーは付かない', () => {
+    const { entry } = consentAt(on());
+    expect(entry.authority_age_unknown).toBeUndefined();
+    expect(entry.tenure_months).toBeUndefined();
+    expect(entry.tenure_consent_percent).toBeUndefined();
   });
 });
