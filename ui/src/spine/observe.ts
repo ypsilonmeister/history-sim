@@ -1,5 +1,5 @@
 import { worlds } from '../data/worlds.ts';
-import { IncidentConfig } from '../engine/incident/index.ts';
+import { IncidentConfig, type State } from '../engine/incident/index.ts';
 import { checkReferenceFacts } from '../engine/integration/referenceFacts.ts';
 import { runWithNaming, type IntegrationResult } from '../engine/integration/runner.ts';
 import { assignTargets, type Assignment } from '../engine/integration/trace.ts';
@@ -38,13 +38,30 @@ export function observe(run: IntegrationResult, assignments: Record<string, Assi
   };
 }
 
-export function runNational(layerC: boolean) {
-  const { world, registry, traceTargets, reference } = worlds().national_1560;
+export function runNationalDetailed(
+  layerC: boolean,
+  layerA = false,
+  world: State = worlds().national_1560.world,
+) {
+  const { registry, traceTargets, reference } = worlds().national_1560;
   const run = runWithNaming(world, {
     registry, worldSeed: 0, amplitude: 0, captureEveryMonth: true,
-    ...(layerC ? {} : { config: new IncidentConfig({ PROVISIONAL_VACANCY_CLOSED: 0 }) }),
+    config: new IncidentConfig({
+      PROVISIONAL_VACANCY_CLOSED: layerC ? 1 : 0,
+      ROUTE_PASSAGE_ENABLED: layerA ? 1 : 0,
+      TARGET_RESOURCE_WEIGHT: 0,
+      TARGET_POSITION_WEIGHT: 0,
+      TARGET_COST_WEIGHT: 0,
+    }),
   });
   // runWithNaming は既定で不変条件違反を送出する。
   const facts = checkReferenceFacts(run.chronicle, reference, m => run.timeline.getStateAtMonth(m));
-  return observe(run, assignTargets(run, traceTargets), facts);
+  return {
+    observation: observe(run, assignTargets(run, traceTargets), facts),
+    decisionLog: run.decisionLog,
+  };
+}
+
+export function runNational(layerC: boolean, layerA = false): SpineObservation {
+  return runNationalDetailed(layerC, layerA).observation;
 }
