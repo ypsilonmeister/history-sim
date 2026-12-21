@@ -105,6 +105,8 @@ describe('全国版のデータ整合', () => {
         };
         if (id === 'imagawa-yoshimoto') expected = { ...value, role: 'de_facto_leader' };
         if (id === 'imagawa-ujizane') expected = { ...value, role: 'head' };
+        // 龍興は全国版で heir に揃える（Issue #78 の裁定）
+        if (id === 'saito-tatsuoki') expected = { ...value, role: 'heir' };
         expect(world[section][id], id).toEqual(expected);
       }
     }
