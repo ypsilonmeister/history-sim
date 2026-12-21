@@ -7,7 +7,7 @@ import {
   compareStr, compareTuple, deepEqual, floorDiv, IncidentValueError, pyJson, req, safeInt, sortedKeys,
 } from './pycompat.ts';
 import {
-  battlefieldDefense, crossingSupplyPercent, isClosedVacancy, routeClosed, routeHoldPercent, routeOf, routeTroops,
+  battlefieldDefense, crossingSupplyPercent, edgeClosed, isClosedVacancy, routeClosed, snowClosed, routeHoldPercent, routeOf, routeTroops,
   marchSupplyNeed,
 } from './terrain.ts';
 import { attritionCost, refAppraisedKokudaka, targetCostTerm, targetValueTerm } from './targetValue.ts';
@@ -136,6 +136,11 @@ export class Context {
   capacityProbe?: (event: CapacityProbeEvent) => void;
   stubFrontRejectionProbe?: (month: number, attacker: string, origin: string, target: string) => void;
   invasionDecisionProbe?: (candidate: InvasionEvaluation) => void;
+  /**
+   * 豪雪閉鎖の発火を判定時点で数える計測用フック（Issue #223）。candidate: 層A通過後に豪雪だけで外れた侵攻候補、
+   * scheduled / launch: 予定・起動の却下、supply_cut: 出発地は健在なのに豪雪だけで補給線が切れた占領中の作戦。
+   */
+  snowClosureProbe?: (kind: 'candidate' | 'scheduled' | 'launch' | 'supply_cut', month: number, faction: string, origin: string, target: string) => void;
   decisionProbe?: (event: DecisionProbeEvent) => void;
   campaignEnded?: (id: string, month: number) => void;
   pending_deaths: [string, string, Incident][] = [];
@@ -239,14 +244,14 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
  * 脅威床（reserveFloor）と背後の脅威（rearTerm）が共有する。
  * read: regions, relations
  */
-function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string, targetId: string): number {
+function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string, targetId: string, monthIdx?: number): number {
   const other = req(state.regions, n);
   if (other.controller === null || other.occupier !== null) return 0;
   const hostile = state.relations.some((rel) =>
     (rel.kind === 'war' || rel.kind === 'hostile') && rel.between.includes(fid) && rel.between.includes(other.controller!));
   if (!hostile) return 0;
   const raw = floorDiv(other.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100);
-  if (routeClosed(cfg, state.regions, n, targetId)) return 0;
+  if (edgeClosed(cfg, state.regions, n, targetId, monthIdx)) return 0;
   return routeTroops(cfg, state.regions, n, targetId, raw);
 }
 
@@ -258,7 +263,7 @@ function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string, ta
  * read: regions
  */
 export function concentrationShares(
-  state: State, cfg: ConfigValues, fid: string, originId: string,
+  state: State, cfg: ConfigValues, fid: string, originId: string, monthIdx?: number,
 ): [string, number][] {
   const origin = req(state.regions, originId);
   const share = (r: Region) => floorDiv(safeInt(r.mobilizable_troops) * cfg.COMMIT_RATIO_PERCENT, 100);
@@ -267,6 +272,7 @@ export function concentrationShares(
     for (const n of [...req(origin, 'neighbors')].sort(compareStr)) {
       if (n === originId) continue;
       const r = req(state.regions, n);
+      if (monthIdx !== undefined && snowClosed(cfg, state.regions, originId, n, monthIdx)) continue;
       if (r.controller === fid && r.occupier === null) out.push([n, share(r)]);
     }
   }
@@ -278,14 +284,14 @@ export function concentrationShares(
  * 勝算の項と同じ物差し（優位 × 100 / (守り + 100)）で測る。複数の敵は重ねず、最大だけを取る。
  * read: regions, relations
  */
-export function rearTerm(state: State, cfg: ConfigValues, fid: string, originId: string, targetId: string, troops: number): number {
+export function rearTerm(state: State, cfg: ConfigValues, fid: string, originId: string, targetId: string, troops: number, monthIdx?: number): number {
   if (cfg.REAR_THREAT_PERCENT === 0) return 0;
   const origin = req(state.regions, originId);
   const home = safeInt(origin.garrison + (origin.mobilizable_troops - troops));
   let threat = 0;
   for (const n of req(origin, 'neighbors')) {
     if (n === targetId) continue;
-    threat = Math.max(threat, enemyLaunch(state, cfg, fid, n, originId));
+    threat = Math.max(threat, enemyLaunch(state, cfg, fid, n, originId, monthIdx));
   }
   const pressure = floorDiv(Math.max(0, threat - home) * 100, home + 100);
   return 0 - floorDiv(pressure * cfg.REAR_THREAT_PERCENT, 100);
@@ -535,7 +541,10 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
       remaining = safeInt(need - (taken - lost));
     }
   }
-  c.supply_line_ok = origin.controller === c.attacker && origin.occupier === null;
+  const originHeld = origin.controller === c.attacker && origin.occupier === null;
+  const snowCut = snowClosed(cfg, regions, originId, c.target, ctx.month_index);
+  if (originHeld && snowCut) ctx.snowClosureProbe?.('supply_cut', ctx.month_index, c.attacker, originId, c.target);
+  c.supply_line_ok = originHeld && !snowCut;
   if (c.supply_line_ok) {
     const stores = [
       [origin as unknown as Record<string, number>, 'supply_stock'],
@@ -604,7 +613,7 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe'],
   stubFrontRejectionProbe?: Context['stubFrontRejectionProbe'], appraisedRef?: number | null,
-  decisionProbe?: Context['decisionProbe']): [AnyIntent[], DecisionEntry[]] {
+  decisionProbe?: Context['decisionProbe'], snowClosureProbe?: Context['snowClosureProbe']): [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
   const ref = appraisedRef !== undefined ? appraisedRef : refAppraisedKokudaka(regions);
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
@@ -668,7 +677,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     for (const originId of sortedKeys(regions)) {
       const origin = regions[originId];
       if (origin.controller !== fid || origin.occupier !== null) continue;
-      const shares = concentrationShares(snapshot, cfg, fid, originId);
+      const shares = concentrationShares(snapshot, cfg, fid, originId, month);
       const baseTroops = shares.reduce((sum, [, v]) => safeInt(sum + v), 0);
       const originShare = shares[0][1];
       if (baseTroops < cfg.MIN_INVASION_TROOPS || origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY) continue;
@@ -677,7 +686,10 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const holder = target.occupier !== null ? target.occupier : target.controller;
         if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
         if (isClosedVacancy(cfg, target)) continue;
-        if (routeClosed(cfg, regions, originId, targetId)) continue;
+        if (edgeClosed(cfg, regions, originId, targetId, month)) {
+          if (!routeClosed(cfg, regions, originId, targetId)) snowClosureProbe?.('candidate', month, fid, originId, targetId);
+          continue;
+        }
         if (heldByStubFront(snapshot, fid, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1, cfg.FRONT_NEGLIGIBLE_PERCENT)) {
           stubFrontRejectionProbe?.(month, fid, originId, targetId);
           continue;
@@ -699,12 +711,12 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         }
         const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
         const motives = invasionMotives(snapshot, cfg, month, fid, holder, targetId);
-        const val = targetValueTerm(snapshot, cfg, fid, targetId, ref);
+        const val = targetValueTerm(snapshot, cfg, fid, targetId, ref, month);
         const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
         const terms = {
           nominal: nominal(snapshot, cfg, month, fid, holder).score,
           strength: estimate.strength, leader: leaderScore, consent: consentScore, ...motives,
-          rear: rearTerm(snapshot, cfg, fid, originId, targetId, Math.min(troops, originShare)),
+          rear: rearTerm(snapshot, cfg, fid, originId, targetId, Math.min(troops, originShare), month),
           pretext: pretextTerm(snapshot, cfg, month, fid, holder),
           value: val.value,
           cost: safeInt(cost.cost + attritionCost(estimate.effVisible, estimate.attack, cfg.TARGET_ATTRITION_WEIGHT)),
@@ -1842,7 +1854,12 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       reject(intent, 'no_passable_route');
       continue;
     }
-    const launchShares = concentrationShares(state, cfg, fid, intent.origin_region);
+    if (snowClosed(cfg, state.regions, intent.origin_region, intent.target_region, ctx.month_index)) {
+      ctx.snowClosureProbe?.('launch', ctx.month_index, fid, intent.origin_region, intent.target_region);
+      reject(intent, 'snow_closed');
+      continue;
+    }
+    const launchShares = concentrationShares(state, cfg, fid, intent.origin_region, ctx.month_index);
     const launchCap = cfg.CONCENTRATION === 1
       ? launchShares.reduce((sum, [, v]) => safeInt(sum + v), 0)
       : origin.mobilizable_troops;
@@ -2004,6 +2021,7 @@ export function commanderDeathRisk(
   lost: number,
   routeOrigin: string | null = null,
   isDefender = false,
+  monthIdx?: number,
 ): number {
   const regions = state.regions;
   const target = req(regions, regionId);
@@ -2019,7 +2037,7 @@ export function commanderDeathRisk(
   }
   const hasRoute = ownFaction !== null && req(target, 'neighbors').some((n) => {
     const neighbor = req(regions, n);
-    return neighbor.controller === ownFaction && neighbor.occupier === null && !routeClosed(cfg, regions, regionId, n);
+    return neighbor.controller === ownFaction && neighbor.occupier === null && !edgeClosed(cfg, regions, regionId, n, monthIdx);
   });
   if (!hasRoute) {
     risk = floorDiv(safeInt(risk * cfg.NO_ROUTE_RISK_PERCENT), 100);
@@ -2061,7 +2079,7 @@ export function evaluateCommanderCasualty(
   if (initial - lost === 0) return 'wipeout';
   if (!isLoser) return null;
   const cfg = ctx.config;
-  let risk = commanderDeathRisk(ctx.state, cfg, regionId, ownFaction, ownStats, enemyStats, initial, lost, routeOrigin, isDefender);
+  let risk = commanderDeathRisk(ctx.state, cfg, regionId, ownFaction, ownStats, enemyStats, initial, lost, routeOrigin, isDefender, ctx.month_index);
   if (ctx.amplitude) {
     const [roll, trace] = ctx.rng.roll('battle_casualty', `${cid}:${pid}`);
     rngTraces.push(trace);
@@ -2229,9 +2247,9 @@ function resolveMarching(ctx: Context, cid: string): void {
     if (ctx.resourceProbe) ctx.resourceProbe({
       kind: 'battle_resources', rid, campaign: cid, deployed, attackerLosses: atkLosses, defenderLosses: defLosses,
       atkPower, atkEff, defEff,
-      attackerRisk: commanderDeathRisk(state, cfg, rid, attacker, a, d, atkInitial, atkLosses, c.origin),
+      attackerRisk: commanderDeathRisk(state, cfg, rid, attacker, a, d, atkInitial, atkLosses, c.origin, false, ctx.month_index),
       attackerRiskUncorrected: commanderDeathRisk(state, { ...cfg, ORDERLY_RETREAT_PERCENT: 100 } as ConfigValues,
-        rid, attacker, a, d, atkInitial, atkLosses, c.origin),
+        rid, attacker, a, d, atkInitial, atkLosses, c.origin, false, ctx.month_index),
       attackerInitial: atkInitial, attackerLeadership: req(a, 'leadership'),
       marchCost: need, carried: c.supply_carried, reverseEdge: target.neighbors.includes(c.origin),
       safeOrigin: state.regions[c.origin].controller === attacker && state.regions[c.origin].occupier === null,

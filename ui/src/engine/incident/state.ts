@@ -185,6 +185,7 @@ export function canonicalStateHash(state: object): string {
   for (const region of Object.values(data.regions ?? {})) {
     region.neighbors = [...req(region, 'neighbors')].sort(compareStr);
     if (region.resource_bases) region.resource_bases = [...region.resource_bases].sort(compareStr);
+    if (region.snow_edges) region.snow_edges = [...region.snow_edges].sort(compareStr);
   }
   // 予定の記述順は意味を持たない
   for (const f of Object.values(data.factions ?? {})) {
@@ -311,6 +312,20 @@ export function validateInvariants(state: State): void {
         : normalizeCrossingValue(backRaw, `regions.${nid}.crossings.${rid}`);
       if (fwd.obstacle !== back.obstacle || fwd.route !== back.route) {
         throw new IncidentValueError(`asymmetric crossing between ${rid} and ${nid}`);
+      }
+    }
+    if (r.snow_edges !== undefined) {
+      if (!Array.isArray(r.snow_edges)) throw new IncidentValueError(`regions.${rid}.snow_edges must be an array`);
+      if (new Set(r.snow_edges).size !== r.snow_edges.length) {
+        throw new IncidentValueError(`regions.${rid}.snow_edges has duplicates`);
+      }
+      for (const nid of r.snow_edges) {
+        if (typeof nid !== 'string' || !req(r, 'neighbors').includes(nid)) {
+          throw new IncidentValueError(`regions.${rid}.snow_edges.${String(nid)} is not a neighbor`);
+        }
+        if (regions[nid]?.snow_edges?.includes(rid) !== true) {
+          throw new IncidentValueError(`asymmetric snow_edges between ${rid} and ${nid}`);
+        }
       }
     }
     for (const field of ['controller', 'occupier'] as const) {

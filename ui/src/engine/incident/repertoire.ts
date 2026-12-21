@@ -8,7 +8,7 @@ import { nominal, afterConquest, rebellionBase, factionPower, share } from './au
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import { applyGrudge, isHeirCandidate, isSlighted } from './loyalty.ts';
 import { addWarGrievance, askingFactions, derivedRequest, invasionMotives, type Context, killPerson, markHeadChange, reconcileAbdication, recordAuthorityTransfer, resolveDeathsAndSuccession, type Rng } from './processes.ts';
-import { isClosedVacancy, routeClosed } from './terrain.ts';
+import { edgeClosed, isClosedVacancy } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
   ACTIVE_PHASES, activeCampaigns, activeInfiltrations, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed,
@@ -1053,7 +1053,7 @@ function withdrawFrom(ctx: Context, diffs: StateDiff[], rid: string, owner: stri
   const r = req(regions, rid);
   const refuge = [...req(r, 'neighbors')].sort(compareStr).find((n) => {
     const neighbor = req(regions, n);
-    return neighbor.controller === owner && neighbor.occupier === null && !routeClosed(ctx.config, regions, rid, n);
+    return neighbor.controller === owner && neighbor.occupier === null && !edgeClosed(ctx.config, regions, rid, n, ctx.month_index);
   });
   if (refuge !== undefined) {
     ctx.set(diffs, 'regions', refuge, 'garrison', safeInt(regions[refuge].garrison + r.garrison - kept));
