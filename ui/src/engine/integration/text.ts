@@ -13,6 +13,12 @@ const REGIONS: Record<string, string> = {
   tosa_okou: '岡豊周辺', tosa_motoyama: '本山周辺', tosa_aki: '安芸城周辺', tosa_nakamura: '中村周辺',
   iyo_yuzuki: '湯築周辺', iyo_kurose: '黒瀬周辺', iyo_jizogatake: '地蔵嶽周辺',
   sanuki_amagiri: '天霧周辺', sanuki_sogo: '十河周辺', awa_shozui: '勝瑞周辺',
+  tamba: '丹波', harima: '播磨', bizen: '備前', aki: '安芸', suo: '周防', nagato: '長門', izumo: '出雲',
+  bingo: '備後', iwami: '石見', hoki: '伯耆', inaba: '因幡', bitchu: '備中', tosa: '土佐', iyo: '伊予',
+  awa: '阿波', sanuki: '讃岐', awaji: '淡路', satsuma: '薩摩', oosumi: '大隅', hyuga: '日向', buzen: '豊前',
+  bungo: '豊後', chikuzen: '筑前', chikugo: '筑後', hizen: '肥前', higo: '肥後', mutsu: '陸奥', dewa: '出羽',
+  etchu: '越中', noto: '能登', kaga: '加賀', hida: '飛騨', hitachi: '常陸', shimotsuke: '下野',
+  shimousa: '下総', kazusa: '上総', awa_boso: '安房', musashi: '武蔵',
 };
 const FACTION_NAMES: Record<string, string> = {
   oda_yamato:'清洲織田',oda_ise:'岩倉織田',shiba:'斯波',mizuno:'水野',
