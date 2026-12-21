@@ -91,7 +91,7 @@ export interface CapacityProbeEvent {
 export interface InvasionEvaluation extends InvasionCandidate {
   estimate: ReturnType<typeof estimateInvasion>;
   net?: number;
-  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment', number>;
+  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment' | 'nominal', number> & { continuity?: number };
   threshold: number;
   reason: 'below_threshold' | 'lower_priority' | 'selected' | 'no_relation_no_motive';
   mainMotive: string;
@@ -606,6 +606,26 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
 
 // ---------------------------------------------------------------- Stage 2
 
+/** #225 終了済みも含む実出兵を経路ごとに数え、継続先は勢力単位で共有する。 */
+function continuingFronts(snapshot: State, cfg: ConfigValues, month: number) {
+  const counts = new Map<string, number>();
+  const fronts = new Map<string, Set<string>>();
+  for (const { attacker, origin, target, launch_month } of Object.values(snapshot.campaigns)) {
+    const age = month - launch_month;
+    if (age < 1 || age > cfg.FRONT_CONTINUITY_MONTHS) continue;
+    const key = JSON.stringify([attacker, origin, target]);
+    const count = (counts.get(key) ?? 0) + 1;
+    counts.set(key, count);
+    if (count !== cfg.FRONT_CONTINUITY_MIN_LAUNCHES) continue;
+    const region = snapshot.regions[target];
+    const holder = region.occupier ?? region.controller;
+    if (holder === null || holder === attacker) continue;
+    if (!fronts.has(attacker)) fronts.set(attacker, new Set());
+    fronts.get(attacker)!.add(target);
+  }
+  return fronts;
+}
+
 /**
  * read: 月次の判断用スナップショット / write: なし。
  * rng は呼び出し側が渡す複製で、通し番号の更新は呼び出し側が反映する。
@@ -619,6 +639,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
   const ref = appraisedRef !== undefined ? appraisedRef : refAppraisedKokudaka(regions);
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
   const trace: DecisionEntry[] = [];
+  const fronts = cfg.FRONT_CONTINUITY_PENALTY > 0 ? continuingFronts(snapshot, cfg, month) : undefined;
 
   for (const fid of sortedKeys(factions)) {
     const f = factions[fid];
@@ -678,6 +699,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     // [passRank (0=passes, 1=fails), -rankScore, target, origin, troops, supply, thresholdScore, totalScore, resourceUnknown]
     const candidates: [number, number, string, string, number, number, number, number, boolean][] = [];
     const evaluations: InvasionEvaluation[] = [];
+    const destinations = fronts?.get(fid);
     const noiseByTarget = new Map<string, number>();
     const rngTraces: RngTrace[] = [];
     for (const originId of sortedKeys(regions)) {
@@ -719,7 +741,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const motives = invasionMotives(snapshot, cfg, month, fid, holder, targetId);
         const val = targetValueTerm(snapshot, cfg, fid, targetId, ref, month);
         const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
-        const terms = {
+        const terms: InvasionEvaluation['terms'] = {
           nominal: nominal(snapshot, cfg, month, fid, holder).score,
           strength: estimate.strength, leader: leaderScore, consent: consentScore, ...motives,
           rear: rearTerm(snapshot, cfg, fid, originId, targetId, Math.min(troops, originShare), month),
@@ -728,6 +750,11 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
           cost: safeInt(cost.cost + attritionCost(estimate.effVisible, estimate.attack, cfg.TARGET_ATTRITION_WEIGHT)),
           noise: noiseByTarget.get(targetId)!, burden: -penalty, adjustment: 0,
         };
+        if (destinations && !destinations.has(targetId) && holder !== null
+          && terms.request <= 0 && terms.justification <= 0 && terms.nominal <= 0
+          && repertoire.relationKind(snapshot, fid, holder) === null) {
+          terms.continuity = -cfg.FRONT_CONTINUITY_PENALTY;
+        }
         const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
         const candidate = {
           month, attacker: fid, defender: holder, target: targetId, origin: originId,
