@@ -68,6 +68,9 @@ function Flag({ faction, ghost = false, state }: { faction: string; ghost?: bool
   );
 }
 
+/** 占領の完了月数。設定は固定値なので、描画ごとに IncidentConfig を作らない。 */
+const CONSOLIDATION_MONTHS = new IncidentConfig().CONSOLIDATION_MONTHS;
+
 const PHASES: Record<string, string> = { marching: '進軍中', occupying: '占領中', retreating: '撤退中' };
 
 interface Arrow {
@@ -142,7 +145,6 @@ export function IncidentMap(p: IncidentMapProps) {
   const uid = useId().replace(/:/g, '');
   const height = geo.viewportHeight;
   const { svgRef, dragging, moved, unit, svgHeight } = usePanZoom(view, geo, p.focus ? undefined : p.onView);
-  const months = new IncidentConfig().CONSOLIDATION_MONTHS;
   const { cx, cy, k } = p.focus && svgHeight ? eventView(geo, view, p.focus, unit, svgHeight) : view;
   const ghostOpacity = layers.ghost ? GHOST_LEVELS[p.ghostLevel ?? '標準'] : 0;
   const dim = (same: boolean) => (p.diffOnly && same ? 0.3 : 1);
@@ -309,7 +311,7 @@ export function IncidentMap(p: IncidentMapProps) {
           const [dx, dy] = site.marker ? [site.marker[0] - x, site.marker[1] - y] : [0, 0];
           const select = () => p.onSelect?.({ kind: 'region', id });
           const displaced = dx !== 0 || dy !== 0;
-          const progress = Math.min(r.occupation_months, months);
+          const progress = Math.min(r.occupation_months, CONSOLIDATION_MONTHS);
           const was = ghost.regions[id]?.controller;
           const differs = was !== r.controller;
           return (
@@ -352,10 +354,10 @@ export function IncidentMap(p: IncidentMapProps) {
                 <g className="occupation">
                   <g transform="translate(-34 0)"><Flag faction={r.occupier} state={state} /></g>
                   <rect x="-50" y="42" width="100" height="8" fill="#f2ead9" stroke="#2a2119" />
-                  <rect x="-50" y="42" width={(100 * progress) / months} height="8" fill={factionMeta(r.occupier, state).main} />
+                  <rect x="-50" y="42" width={(100 * progress) / CONSOLIDATION_MONTHS} height="8" fill={factionMeta(r.occupier, state).main} />
                   <g className="chip" transform="translate(0 62)">
                     <rect x="-66" y="-10" width="132" height="20" rx="3" />
-                    <text textAnchor="middle" y="4">{factionLabel(r.occupier, state)}の占領 {progress}/{months}</text>
+                    <text textAnchor="middle" y="4">{factionLabel(r.occupier, state)}の占領 {progress}/{CONSOLIDATION_MONTHS}</text>
                   </g>
                 </g>
               )}

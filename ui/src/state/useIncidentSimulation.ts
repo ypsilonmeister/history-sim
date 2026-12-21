@@ -14,20 +14,40 @@ export const SPEEDS = { ゆっくり: 1400, 標準: 700, 速い: 250 } as const;
 export type Speed = keyof typeof SPEEDS;
 
 const runIn = (def: WorldDef, s: IncidentSettings): IntegrationResult =>
-  runWithNaming(def.world, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions, registry: def.registry });
+  runWithNaming(def.world, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions, registry: def.registry,
+    // UI は状態ハッシュを読まない。毎月の SHA-256 を省く
+    captureStateHashes: false });
+
+interface WorldState {
+  settings: IncidentSettings;
+  run: IntegrationResult;
+  /** 無介入の結果。手入れが 0 件なら run と同一参照。 */
+  baseline: IntegrationResult;
+}
+
+/** 無介入の結果を、再実行せずに済むなら再利用して返す。 */
+const baselineFor = (
+  prev: WorldState | null,
+  next: IncidentSettings,
+  result: IntegrationResult,
+  run: (s: IncidentSettings) => IntegrationResult,
+): IntegrationResult => {
+  if (next.interventions.length === 0) return result;
+  if (prev && prev.settings.worldSeed === next.worldSeed && prev.settings.amplitude === next.amplitude) return prev.baseline;
+  return run({ worldSeed: next.worldSeed, amplitude: next.amplitude, interventions: [] });
+};
 
 /** def が変わる場合は呼び出し側で key を変えて作り直す（世界ごとに状態を持ち越さない）。 */
 export function useIncidentSimulation(def: WorldDef, start?: { settings: IncidentSettings; notice: string }) {
   const run = useCallback((s: IncidentSettings) => runIn(def, s), [def]);
-  const [world, setWorld] = useState(() => {
+  const [world, setWorld] = useState<WorldState>(() => {
     const settings: IncidentSettings = start?.settings ?? { worldSeed: 0, amplitude: 0, interventions: [] };
-    return { settings, run: run(settings) };
+    const result = run(settings);
+    return { settings, run: result, baseline: baselineFor(null, settings, result, run) };
   });
-  const { settings } = world;
+  const { settings, baseline } = world;
   const current = world.run;
   const { first, last } = current;
-  const baseline = useMemo(() => run({ worldSeed: settings.worldSeed, amplitude: settings.amplitude, interventions: [] }),
-    [run, settings.worldSeed, settings.amplitude]);
   /** first - 1 は開始前。 */
   const [viewMonth, setViewMonth] = useState(first - 1);
   const [playing, setPlaying] = useState(false);
@@ -74,7 +94,7 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
   const apply = (next: IncidentSettings): IntegrationResult | null => {
     try {
       const result = run(next);
-      setWorld({ settings: next, run: result });
+      setWorld({ settings: next, run: result, baseline: baselineFor(world, next, result, run) });
       setPlaying(false);
       setEnding(false);
       setCutIns([]);
