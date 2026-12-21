@@ -138,6 +138,8 @@ describe('--parity の正規化と対照テスト（V2）', () => {
 
   it('terms の value・cost は +0 のときだけ除かれ、非0や -0 は失敗する', () => {
     expect(normalizeTermsForParity({ strength: 50, value: 0, cost: 0 })).toEqual({ strength: 50 });
+    expect(normalizeTermsForParity({ value: 0, cost: 0 }, true)).toEqual({ value: 0, cost: 0 });
+    expect(() => normalizeTermsForParity({ value: 0, cost: -0 }, true)).toThrow();
     expect(() => normalizeTermsForParity({ strength: 50, value: 1, cost: 0 })).toThrow();
     expect(() => normalizeTermsForParity({ strength: 50, value: 0, cost: -1 })).toThrow();
     expect(() => normalizeTermsForParity({ strength: 50, value: -0, cost: 0 })).toThrow();

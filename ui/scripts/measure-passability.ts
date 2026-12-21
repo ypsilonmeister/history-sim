@@ -2,6 +2,7 @@
  * Issue #136 の検証（--parity / --golden-parity）と計測。
  *
  * 使い方:
+ *   #222 では両方に --attrition を付ける（新しい重みだけを除外）。
  *   node scripts/run-ts.mjs scripts/measure-passability.ts --parity <base_root> <cand_root>
  *   node scripts/run-ts.mjs scripts/measure-passability.ts --golden-parity [--base <rev>]
  */
@@ -45,6 +46,8 @@ export const ADDED_CONFIG_DEFAULTS: Record<string, unknown> = {
   TARGET_COST_WEIGHT: 0,
   TARGET_VALUE_IN_THRESHOLD: 1,
 };
+
+const ATTRITION_DEFAULTS = { TARGET_ATTRITION_WEIGHT: 0 };
 
 const PARITY_WORLDS = [
   ['national', 'data/national/world_1560.json'],
@@ -99,8 +102,8 @@ export function stripAddedConfigKeys(
   return copy;
 }
 
-/** terms の value・cost は +0 であることを確かめてから除く（-0 や非0はエラー）。 */
-export function normalizeTermsForParity(terms: Record<string, number>): Record<string, number> {
+/** terms の value・cost は +0 を検査し、#136 の比較に限り除く（-0 や非0はエラー）。 */
+export function normalizeTermsForParity(terms: Record<string, number>, keep = false): Record<string, number> {
   const copy: Record<string, number> = { ...terms };
   for (const key of ['value', 'cost'] as const) {
     if (Object.hasOwn(copy, key)) {
@@ -108,7 +111,7 @@ export function normalizeTermsForParity(terms: Record<string, number>): Record<s
       if (v !== 0 || Object.is(v, -0)) {
         throw new Error(`terms.${key} must be +0 when disabled, got ${Object.is(v, -0) ? '-0' : v}`);
       }
-      delete copy[key];
+      if (!keep) delete copy[key];
     }
   }
   return copy;
@@ -138,7 +141,7 @@ export function normalizeWorldRun(
   if (res.eval_terms !== undefined) {
     out.eval_terms = res.eval_terms.map((e) => ({
       ...e,
-      terms: normalizeTermsForParity(e.terms),
+      terms: normalizeTermsForParity(e.terms, Object.hasOwn(addedDefaults, 'TARGET_ATTRITION_WEIGHT')),
     }));
   }
   return out;
@@ -260,6 +263,7 @@ async function runParityShard(
   candRoot: string,
   shardIndex: number,
   shardTotal: number,
+  defaults: Record<string, unknown>,
   baseDigests?: Record<string, string>,
 ): Promise<{
   worldChecked: number;
@@ -304,7 +308,7 @@ async function runParityShard(
             };
           };
           try {
-            const c = normalizeWorldRun(runOne(cand.incident, candWorld), ADDED_CONFIG_DEFAULTS, !sameTree);
+            const c = normalizeWorldRun(runOne(cand.incident, candWorld), defaults, !sameTree);
             if (baseDigests) {
               const got = digest(c);
               const exp = baseDigests[cacheKey];
@@ -312,7 +316,7 @@ async function runParityShard(
                 mismatches.push({ scope: 'world', name, reason: `digest mismatch vs cached base (${got} != ${exp})` });
               }
             } else {
-              const b = normalizeWorldRun(runOne(base!.incident, baseWorld), ADDED_CONFIG_DEFAULTS, false);
+              const b = normalizeWorldRun(runOne(base!.incident, baseWorld), defaults, false);
               recordedBaseDigests[cacheKey] = digest(b);
               if (!compareNormalized(b, c)) {
                 const fields = ['config', 'chronicle', 'decision_log', 'rng_counters', 'state', 'eval_terms']
@@ -345,7 +349,7 @@ async function runParityShard(
         continue;
       }
       try {
-        const c = normalizeFixtureRun(cand.incidentRuns.run(cc), ADDED_CONFIG_DEFAULTS, !sameTree);
+        const c = normalizeFixtureRun(cand.incidentRuns.run(cc), defaults, !sameTree);
         if (baseDigests) {
           const got = digest(c);
           const exp = baseDigests[cacheKey];
@@ -353,7 +357,7 @@ async function runParityShard(
             mismatches.push({ scope: 'fixture_runs', name, reason: `digest mismatch vs cached base (${got} != ${exp})` });
           }
         } else {
-          const b = normalizeFixtureRun(base!.incidentRuns.run(baseRuns![i]), ADDED_CONFIG_DEFAULTS, false);
+          const b = normalizeFixtureRun(base!.incidentRuns.run(baseRuns![i]), defaults, false);
           recordedBaseDigests[cacheKey] = digest(b);
           if (!compareNormalized(b, c)) {
             const fields = ['months', 'error', 'chronicle', 'decision_log', 'rng_counters', 'next_incident_seq', 'snapshot']
@@ -374,7 +378,7 @@ async function runParityShard(
   }
 }
 
-async function runParity(baseRoot: string, candRoot: string, jobs: number, shardArg?: string, baseCachePath?: string): Promise<void> {
+async function runParity(baseRoot: string, candRoot: string, jobs: number, defaults: Record<string, unknown>, shardArg?: string, baseCachePath?: string): Promise<void> {
   const existingCache = baseCachePath && existsSync(baseCachePath)
     ? JSON.parse(readFileSync(baseCachePath, 'utf-8')) as { baseRoot: string; digests: Record<string, string> }
     : null;
@@ -383,7 +387,7 @@ async function runParity(baseRoot: string, candRoot: string, jobs: number, shard
 
   if (shardArg) {
     const [idx, total] = shardArg.split('/').map(Number);
-    const res = await runParityShard(baseRoot, candRoot, idx, total, baseDigests);
+    const res = await runParityShard(baseRoot, candRoot, idx, total, defaults, baseDigests);
     console.log(JSON.stringify(res));
     return;
   }
@@ -392,7 +396,7 @@ async function runParity(baseRoot: string, candRoot: string, jobs: number, shard
   const mismatches: { scope: string; name: string; reason: string }[] = [];
   const mergedBaseDigests: Record<string, string> = {};
   if (jobs <= 1) {
-    const res = await runParityShard(baseRoot, candRoot, 0, 1, baseDigests);
+    const res = await runParityShard(baseRoot, candRoot, 0, 1, defaults, baseDigests);
     worldChecked = res.worldChecked;
     runsChecked = res.runsChecked;
     mismatches.push(...res.mismatches);
@@ -406,6 +410,7 @@ async function runParity(baseRoot: string, candRoot: string, jobs: number, shard
     }>((res, rej) => {
       const args = [resolve(UI_ROOT, 'scripts/run-ts.mjs'), resolve(UI_ROOT, 'scripts/measure-passability.ts'),
         '--parity', baseRoot, candRoot, '--shard', `${idx}/${jobs}`];
+      if (defaults === ATTRITION_DEFAULTS) args.push('--attrition');
       if (baseCachePath && baseDigests) args.push('--base-cache', baseCachePath);
       const child = spawn(process.execPath, args, { cwd: UI_ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
       let out = '';
@@ -447,7 +452,7 @@ async function runParity(baseRoot: string, candRoot: string, jobs: number, shard
   if (mismatches.length > 0) process.exitCode = 1;
 }
 
-function runGoldenParity(baseRev: string): void {
+function runGoldenParity(baseRev: string, defaults: Record<string, unknown>): void {
   const raw = execFileSync('git', ['show', `${baseRev}:ui/src/engine/golden/golden.json`], {
     cwd: REPO_ROOT,
     encoding: 'utf-8',
@@ -463,13 +468,13 @@ function runGoldenParity(baseRev: string): void {
       incident_sweep: GROUPS.incident_sweep,
     },
     expectedGolden.groups,
-    ADDED_CONFIG_DEFAULTS,
+    defaults,
   );
   const summary = {
     mode: 'golden-parity',
     baseRev,
     expectedRuleVersion: expectedGolden.rule_version,
-    addedConfigKeys: Object.keys(ADDED_CONFIG_DEFAULTS),
+    addedConfigKeys: Object.keys(defaults),
     ok: result.ok,
     groups: Object.fromEntries(Object.entries(result.groups).map(([k, v]) => [k, {
       expectedCount: v.expectedCount,
@@ -962,6 +967,7 @@ export async function main(argv: string[]): Promise<void> {
     args: argv,
     allowPositionals: true,
     options: {
+      attrition: { type: 'boolean' },
       parity: { type: 'boolean', default: false },
       'golden-parity': { type: 'boolean', default: false },
       m1: { type: 'boolean', default: false },
@@ -975,12 +981,13 @@ export async function main(argv: string[]): Promise<void> {
       out: { type: 'string' },
     },
   });
+  const defaults = values.attrition ? ATTRITION_DEFAULTS : ADDED_CONFIG_DEFAULTS;
   if (values.parity) {
     const [baseRoot, candRoot] = positionals;
     if (!baseRoot || !candRoot) throw new Error('usage: --parity <base_root> <cand_root>');
-    await runParity(baseRoot, candRoot, Number(values.jobs), values.shard, values['base-cache']);
+    await runParity(baseRoot, candRoot, Number(values.jobs), defaults, values.shard, values['base-cache']);
   } else if (values['golden-parity']) {
-    runGoldenParity(values.base);
+    runGoldenParity(values.base, defaults);
   } else if (values.m1) {
     await runBatchExperiments('m1', Number(values.jobs), values.out, values.shard);
   } else if (values.m2) {
