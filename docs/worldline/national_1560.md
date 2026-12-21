@@ -15,7 +15,7 @@
   - data/national/patterns.json: cf8884c2f9a9
   - data/patterns/s0_patterns.json: 91f7b5e901a3
   - ui/src/data/worlds.ts: 5a0f148d6821
-  - ui/src/engine/**/*.ts（*.test.ts を除く）: 3df5a7d02673
+  - ui/src/engine/**/*.ts（*.test.ts を除く）: aa2a0808274c
 
 ## 期末の要約（シード0）
 
@@ -41,44 +41,44 @@
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) | 若狭武田 (wakasa-takeda) |
 | 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) | 三好 (miyoshi) |
 | 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) | 三好 (miyoshi) |
-| tamba | 空白 | 空白 |
-| harima | 空白 | 空白 |
-| bizen | 空白 | 空白 |
-| aki | 毛利（仮） (mori) | 毛利（仮） (mori) |
-| suo | 毛利（仮） (mori) | 毛利（仮） (mori) |
-| nagato | 毛利（仮） (mori) | 毛利（仮） (mori) |
-| izumo | 尼子（仮） (amago) | 尼子（仮） (amago) |
-| bingo | 空白 | 空白 |
-| iwami | 空白 | 空白 |
-| hoki | 空白 | 空白 |
-| inaba | 空白 | 空白 |
-| bitchu | 空白 | 空白 |
-| tosa | 空白 | 空白 |
-| iyo | 空白 | 空白 |
-| awa | 空白 | 空白 |
-| sanuki | 空白 | 空白 |
-| awaji | 空白 | 空白 |
-| satsuma | 空白 | 空白 |
-| oosumi | 空白 | 空白 |
-| hyuga | 空白 | 空白 |
-| buzen | 空白 | 空白 |
-| bungo | 空白 | 空白 |
-| chikuzen | 空白 | 空白 |
-| chikugo | 空白 | 空白 |
-| hizen | 空白 | 空白 |
-| higo | 空白 | 空白 |
-| mutsu | 空白 | 空白 |
-| dewa | 空白 | 空白 |
-| etchu | 空白 | 空白 |
-| noto | 空白 | 空白 |
-| kaga | 空白 | 空白 |
-| hida | 空白 | 空白 |
-| hitachi | 空白 | 空白 |
-| shimotsuke | 空白 | 空白 |
-| shimousa | 空白 | 空白 |
-| kazusa | 空白 | 空白 |
-| awa_boso | 空白 | 空白 |
-| musashi | 空白 | 空白 |
+| 丹波 (tamba) | 空白 | 空白 |
+| 播磨 (harima) | 空白 | 空白 |
+| 備前 (bizen) | 空白 | 空白 |
+| 安芸 (aki) | 毛利（仮） (mori) | 毛利（仮） (mori) |
+| 周防 (suo) | 毛利（仮） (mori) | 毛利（仮） (mori) |
+| 長門 (nagato) | 毛利（仮） (mori) | 毛利（仮） (mori) |
+| 出雲 (izumo) | 尼子（仮） (amago) | 尼子（仮） (amago) |
+| 備後 (bingo) | 空白 | 空白 |
+| 石見 (iwami) | 空白 | 空白 |
+| 伯耆 (hoki) | 空白 | 空白 |
+| 因幡 (inaba) | 空白 | 空白 |
+| 備中 (bitchu) | 空白 | 空白 |
+| 土佐 (tosa) | 空白 | 空白 |
+| 伊予 (iyo) | 空白 | 空白 |
+| 阿波 (awa) | 空白 | 空白 |
+| 讃岐 (sanuki) | 空白 | 空白 |
+| 淡路 (awaji) | 空白 | 空白 |
+| 薩摩 (satsuma) | 空白 | 空白 |
+| 大隅 (oosumi) | 空白 | 空白 |
+| 日向 (hyuga) | 空白 | 空白 |
+| 豊前 (buzen) | 空白 | 空白 |
+| 豊後 (bungo) | 空白 | 空白 |
+| 筑前 (chikuzen) | 空白 | 空白 |
+| 筑後 (chikugo) | 空白 | 空白 |
+| 肥前 (hizen) | 空白 | 空白 |
+| 肥後 (higo) | 空白 | 空白 |
+| 陸奥 (mutsu) | 空白 | 空白 |
+| 出羽 (dewa) | 空白 | 空白 |
+| 越中 (etchu) | 空白 | 空白 |
+| 能登 (noto) | 空白 | 空白 |
+| 加賀 (kaga) | 空白 | 空白 |
+| 飛騨 (hida) | 空白 | 空白 |
+| 常陸 (hitachi) | 空白 | 空白 |
+| 下野 (shimotsuke) | 空白 | 空白 |
+| 下総 (shimousa) | 空白 | 空白 |
+| 上総 (kazusa) | 空白 | 空白 |
+| 安房 (awa_boso) | 空白 | 空白 |
+| 武蔵 (musashi) | 空白 | 空白 |
 | 岡豊周辺 (tosa_okou) | 長宗我部（仮） (chosokabe) | 長宗我部（仮） (chosokabe) |
 | 本山周辺 (tosa_motoyama) | 本山（仮） (motoyama) | 本山（仮） (motoyama) |
 | 安芸城周辺 (tosa_aki) | 安芸（仮） (aki-tosa) | 安芸（仮） (aki-tosa) |
@@ -171,44 +171,44 @@
 - 若狭 (wakasa): 1560-05〜1573-12 若狭武田 (wakasa-takeda)
 - 芥川周辺 (settsu_akutagawa): 1560-05〜1573-12 三好 (miyoshi)
 - 信貴山周辺 (yamato_shigisan): 1560-05〜1573-12 三好 (miyoshi)
-- tamba: 1560-05〜1573-12 空白
-- harima: 1560-05〜1573-12 空白
-- bizen: 1560-05〜1573-12 空白
-- aki: 1560-05〜1573-12 毛利（仮） (mori)
-- suo: 1560-05〜1573-12 毛利（仮） (mori)
-- nagato: 1560-05〜1573-12 毛利（仮） (mori)
-- izumo: 1560-05〜1573-12 尼子（仮） (amago)
-- bingo: 1560-05〜1573-12 空白
-- iwami: 1560-05〜1573-12 空白
-- hoki: 1560-05〜1573-12 空白
-- inaba: 1560-05〜1573-12 空白
-- bitchu: 1560-05〜1573-12 空白
-- tosa: 1560-05〜1573-12 空白
-- iyo: 1560-05〜1573-12 空白
-- awa: 1560-05〜1573-12 空白
-- sanuki: 1560-05〜1573-12 空白
-- awaji: 1560-05〜1573-12 空白
-- satsuma: 1560-05〜1573-12 空白
-- oosumi: 1560-05〜1573-12 空白
-- hyuga: 1560-05〜1573-12 空白
-- buzen: 1560-05〜1573-12 空白
-- bungo: 1560-05〜1573-12 空白
-- chikuzen: 1560-05〜1573-12 空白
-- chikugo: 1560-05〜1573-12 空白
-- hizen: 1560-05〜1573-12 空白
-- higo: 1560-05〜1573-12 空白
-- mutsu: 1560-05〜1573-12 空白
-- dewa: 1560-05〜1573-12 空白
-- etchu: 1560-05〜1573-12 空白
-- noto: 1560-05〜1573-12 空白
-- kaga: 1560-05〜1573-12 空白
-- hida: 1560-05〜1573-12 空白
-- hitachi: 1560-05〜1573-12 空白
-- shimotsuke: 1560-05〜1573-12 空白
-- shimousa: 1560-05〜1573-12 空白
-- kazusa: 1560-05〜1573-12 空白
-- awa_boso: 1560-05〜1573-12 空白
-- musashi: 1560-05〜1573-12 空白
+- 丹波 (tamba): 1560-05〜1573-12 空白
+- 播磨 (harima): 1560-05〜1573-12 空白
+- 備前 (bizen): 1560-05〜1573-12 空白
+- 安芸 (aki): 1560-05〜1573-12 毛利（仮） (mori)
+- 周防 (suo): 1560-05〜1573-12 毛利（仮） (mori)
+- 長門 (nagato): 1560-05〜1573-12 毛利（仮） (mori)
+- 出雲 (izumo): 1560-05〜1573-12 尼子（仮） (amago)
+- 備後 (bingo): 1560-05〜1573-12 空白
+- 石見 (iwami): 1560-05〜1573-12 空白
+- 伯耆 (hoki): 1560-05〜1573-12 空白
+- 因幡 (inaba): 1560-05〜1573-12 空白
+- 備中 (bitchu): 1560-05〜1573-12 空白
+- 土佐 (tosa): 1560-05〜1573-12 空白
+- 伊予 (iyo): 1560-05〜1573-12 空白
+- 阿波 (awa): 1560-05〜1573-12 空白
+- 讃岐 (sanuki): 1560-05〜1573-12 空白
+- 淡路 (awaji): 1560-05〜1573-12 空白
+- 薩摩 (satsuma): 1560-05〜1573-12 空白
+- 大隅 (oosumi): 1560-05〜1573-12 空白
+- 日向 (hyuga): 1560-05〜1573-12 空白
+- 豊前 (buzen): 1560-05〜1573-12 空白
+- 豊後 (bungo): 1560-05〜1573-12 空白
+- 筑前 (chikuzen): 1560-05〜1573-12 空白
+- 筑後 (chikugo): 1560-05〜1573-12 空白
+- 肥前 (hizen): 1560-05〜1573-12 空白
+- 肥後 (higo): 1560-05〜1573-12 空白
+- 陸奥 (mutsu): 1560-05〜1573-12 空白
+- 出羽 (dewa): 1560-05〜1573-12 空白
+- 越中 (etchu): 1560-05〜1573-12 空白
+- 能登 (noto): 1560-05〜1573-12 空白
+- 加賀 (kaga): 1560-05〜1573-12 空白
+- 飛騨 (hida): 1560-05〜1573-12 空白
+- 常陸 (hitachi): 1560-05〜1573-12 空白
+- 下野 (shimotsuke): 1560-05〜1573-12 空白
+- 下総 (shimousa): 1560-05〜1573-12 空白
+- 上総 (kazusa): 1560-05〜1573-12 空白
+- 安房 (awa_boso): 1560-05〜1573-12 空白
+- 武蔵 (musashi): 1560-05〜1573-12 空白
 - 岡豊周辺 (tosa_okou): 1560-05〜1573-12 長宗我部（仮） (chosokabe)
 - 本山周辺 (tosa_motoyama): 1560-05〜1573-12 本山（仮） (motoyama)
 - 安芸城周辺 (tosa_aki): 1560-05〜1573-12 安芸（仮） (aki-tosa)
@@ -520,44 +520,44 @@
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) 20/20 |
 | 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) 20/20 |
 | 信貴山周辺 (yamato_shigisan) | 三好 (miyoshi) 20/20 |
-| tamba | 空白 20/20 |
-| harima | 空白 20/20 |
-| bizen | 空白 20/20 |
-| aki | 毛利（仮） (mori) 20/20 |
-| suo | 毛利（仮） (mori) 20/20 |
-| nagato | 毛利（仮） (mori) 20/20 |
-| izumo | 尼子（仮） (amago) 20/20 |
-| bingo | 空白 20/20 |
-| iwami | 空白 20/20 |
-| hoki | 空白 20/20 |
-| inaba | 空白 20/20 |
-| bitchu | 空白 20/20 |
-| tosa | 空白 20/20 |
-| iyo | 空白 20/20 |
-| awa | 空白 20/20 |
-| sanuki | 空白 20/20 |
-| awaji | 空白 20/20 |
-| satsuma | 空白 20/20 |
-| oosumi | 空白 20/20 |
-| hyuga | 空白 20/20 |
-| buzen | 空白 20/20 |
-| bungo | 空白 20/20 |
-| chikuzen | 空白 20/20 |
-| chikugo | 空白 20/20 |
-| hizen | 空白 20/20 |
-| higo | 空白 20/20 |
-| mutsu | 空白 20/20 |
-| dewa | 空白 20/20 |
-| etchu | 空白 20/20 |
-| noto | 空白 20/20 |
-| kaga | 空白 20/20 |
-| hida | 空白 20/20 |
-| hitachi | 空白 20/20 |
-| shimotsuke | 空白 20/20 |
-| shimousa | 空白 20/20 |
-| kazusa | 空白 20/20 |
-| awa_boso | 空白 20/20 |
-| musashi | 空白 20/20 |
+| 丹波 (tamba) | 空白 20/20 |
+| 播磨 (harima) | 空白 20/20 |
+| 備前 (bizen) | 空白 20/20 |
+| 安芸 (aki) | 毛利（仮） (mori) 20/20 |
+| 周防 (suo) | 毛利（仮） (mori) 20/20 |
+| 長門 (nagato) | 毛利（仮） (mori) 20/20 |
+| 出雲 (izumo) | 尼子（仮） (amago) 20/20 |
+| 備後 (bingo) | 空白 20/20 |
+| 石見 (iwami) | 空白 20/20 |
+| 伯耆 (hoki) | 空白 20/20 |
+| 因幡 (inaba) | 空白 20/20 |
+| 備中 (bitchu) | 空白 20/20 |
+| 土佐 (tosa) | 空白 20/20 |
+| 伊予 (iyo) | 空白 20/20 |
+| 阿波 (awa) | 空白 20/20 |
+| 讃岐 (sanuki) | 空白 20/20 |
+| 淡路 (awaji) | 空白 20/20 |
+| 薩摩 (satsuma) | 空白 20/20 |
+| 大隅 (oosumi) | 空白 20/20 |
+| 日向 (hyuga) | 空白 20/20 |
+| 豊前 (buzen) | 空白 20/20 |
+| 豊後 (bungo) | 空白 20/20 |
+| 筑前 (chikuzen) | 空白 20/20 |
+| 筑後 (chikugo) | 空白 20/20 |
+| 肥前 (hizen) | 空白 20/20 |
+| 肥後 (higo) | 空白 20/20 |
+| 陸奥 (mutsu) | 空白 20/20 |
+| 出羽 (dewa) | 空白 20/20 |
+| 越中 (etchu) | 空白 20/20 |
+| 能登 (noto) | 空白 20/20 |
+| 加賀 (kaga) | 空白 20/20 |
+| 飛騨 (hida) | 空白 20/20 |
+| 常陸 (hitachi) | 空白 20/20 |
+| 下野 (shimotsuke) | 空白 20/20 |
+| 下総 (shimousa) | 空白 20/20 |
+| 上総 (kazusa) | 空白 20/20 |
+| 安房 (awa_boso) | 空白 20/20 |
+| 武蔵 (musashi) | 空白 20/20 |
 | 岡豊周辺 (tosa_okou) | 長宗我部（仮） (chosokabe) 20/20 |
 | 本山周辺 (tosa_motoyama) | 本山（仮） (motoyama) 20/20 |
 | 安芸城周辺 (tosa_aki) | 安芸（仮） (aki-tosa) 20/20 |

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { factionFullLabel, factionLabel } from './text.ts';
+import world1560 from '@data/national/world_1560.json';
+import { factionFullLabel, factionLabel, regionLabel } from './text.ts';
 
 const m = (y: number, mo: number) => y * 12 + mo;
 const state = (head: string, month: number | null, withLineage = true) => ({
@@ -26,5 +27,23 @@ describe('名跡継承による勢力の表示名（STR-02、§11-33）', () => 
   it('lineage や current_month が無い状態（標本の要約など）は静的な名前（切替なし）', () => {
     expect(factionLabel('uesugi', state('uesugi-kenshin', m(1562, 1), false))).toBe('越後長尾（仮）');
     expect(factionLabel('uesugi', state('uesugi-kenshin', null))).toBe('越後長尾（仮）');
+  });
+});
+
+describe('地域名ラベル（regionLabel）', () => {
+  it('world_1560.json の全 70 地域が重複のない日本語ラベル（漢字を含む）に解決される', () => {
+    const ids = Object.keys(world1560.regions);
+    expect(ids).toHaveLength(70);
+    const labels = ids.map((id) => regionLabel(id));
+    for (const [i, id] of ids.entries()) {
+      expect(labels[i], id).not.toBe(id);
+      expect(labels[i], id).not.toBe('所在不明');
+      expect(labels[i], id).toMatch(/\p{Script=Han}/u);
+    }
+    expect(new Set(labels).size).toBe(ids.length);
+  });
+  it('混同しやすい awa と awa_boso を正しく区別する', () => {
+    expect(regionLabel('awa')).toBe('阿波');
+    expect(regionLabel('awa_boso')).toBe('安房');
   });
 });
