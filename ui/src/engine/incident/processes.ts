@@ -97,6 +97,25 @@ export interface InvasionEvaluation extends InvasionCandidate {
   resource_unknown?: true;
 }
 
+/** 同盟・調略・浸透の判断の計測（Issue #227）。状態・年代記・乱数には触れない。 */
+export interface DecisionProbeEvent {
+  kind: 'alliance' | 'intrigue' | 'infiltration';
+  month: number;
+  actor: string;
+  /** 評価した候補の数。門（gate）で止まった場合は0。 */
+  candidates: number;
+  targetKind?: 'faction' | 'person' | 'region';
+  target?: string;
+  /** 最良候補の点。候補が無い場合は持たない。 */
+  score?: number;
+  /** 次点の点。候補が2件以上ある場合だけ持つ。 */
+  secondScore?: number;
+  threshold: number;
+  selected: boolean;
+  /** 候補の評価以前に止まった理由。 */
+  gate?: string;
+}
+
 export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births' | 'infiltrations';
 
 /** 過程が共有する実行文脈。状態の書込みは set() を通して差分を記録する。 */
@@ -117,6 +136,7 @@ export class Context {
   capacityProbe?: (event: CapacityProbeEvent) => void;
   stubFrontRejectionProbe?: (month: number, attacker: string, origin: string, target: string) => void;
   invasionDecisionProbe?: (candidate: InvasionEvaluation) => void;
+  decisionProbe?: (event: DecisionProbeEvent) => void;
   campaignEnded?: (id: string, month: number) => void;
   pending_deaths: [string, string, Incident][] = [];
 
@@ -583,7 +603,8 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
  */
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe'],
-  stubFrontRejectionProbe?: Context['stubFrontRejectionProbe'], appraisedRef?: number | null): [AnyIntent[], DecisionEntry[]] {
+  stubFrontRejectionProbe?: Context['stubFrontRejectionProbe'], appraisedRef?: number | null,
+  decisionProbe?: Context['decisionProbe']): [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
   const ref = appraisedRef !== undefined ? appraisedRef : refAppraisedKokudaka(regions);
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
@@ -762,7 +783,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     }
     trace.push(entry);
   }
-  return [[...intents, ...repertoire.evaluateIntents(snapshot, cfg, rng, amplitude, month)], trace];
+  return [[...intents, ...repertoire.evaluateIntents(snapshot, cfg, rng, amplitude, month, decisionProbe)], trace];
 }
 
 /** 指揮官補正（100 + 統率 + 武勇/2 + 知略/2）。合戦解決と侵攻評価で共有する。 */

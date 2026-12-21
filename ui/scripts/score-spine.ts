@@ -21,7 +21,7 @@ export function main(args: string[]) {
     [name, fileURLToPath(new URL(`../../data/national/${name}`, import.meta.url))])));
   const config = configOverrides(values.config ?? '{}');
   const results = { version: RULE_VERSION, hashes, ...(values.config ? { config } : {}),
-    on: score(runNational(true, config)), off: score(runNational(false, config)) };
+    on: score(runNational(true, false, config)), off: score(runNational(false, false, config)) };
   const markdown = report(results);
   if (values.out === undefined) process.stdout.write(markdown);
   else write(values.out, markdown);

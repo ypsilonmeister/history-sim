@@ -73,7 +73,7 @@ export function main(args: string[]) {
     if (ids.length && !ids.includes(id)) continue;
     if (!nationalOnly) console.log(JSON.stringify({ id, owari: measureControls(options) }));
     if (owariOnly) continue;
-    const { summary, rows } = score(runNational(true, options));
+    const { summary, rows } = score(runNational(true, false, options));
     console.log(JSON.stringify({ id, options, summary, fdm: rows.map(r => r.fdm ?? r.status) }));
     const config = new IncidentConfig(options);
     for (const amp of [0, 10, 20, 40])

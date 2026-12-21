@@ -300,7 +300,7 @@ export function advanceInfiltrationUpkeep(ctx: Context): void {
 
 /** read: 月次の判断用スナップショット / write: なし。 */
 export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
-  month: number): RepertoireIntent[] {
+  month: number, probe?: Context['decisionProbe']): RepertoireIntent[] {
   const intents: RepertoireIntent[] = [];
   // スナップショットは評価の間変わらないので、勢力ごとの兵力・敵・隣接をこの呼び出しの間だけ控える
   const motives = newMotiveCache();
@@ -308,9 +308,9 @@ export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, am
     if (isStub(snapshot, fid) || !canAct(snapshot, fid)) continue;
     // 乱数の消費順は 同盟 → 調略 → 浸透
     for (const intent of [
-      proposeAlliance(snapshot, cfg, rng, amplitude, fid, month, motives),
-      planIntrigue(snapshot, cfg, rng, amplitude, fid, month, motives),
-      planInfiltration(snapshot, cfg, rng, amplitude, fid, month),
+      proposeAlliance(snapshot, cfg, rng, amplitude, fid, month, motives, probe),
+      planIntrigue(snapshot, cfg, rng, amplitude, fid, month, motives, probe),
+      planInfiltration(snapshot, cfg, rng, amplitude, fid, month, probe),
       planVassalIndependence(snapshot, cfg, fid, month),
     ]) {
       if (intent) intents.push(intent);
@@ -387,8 +387,14 @@ function isSettling(state: State, cfg: ConfigValues, fid: string, month: number)
 }
 
 function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, a: string, month: number,
-  memo: MotiveCache = newMotiveCache()): AllianceProposalIntent | null {
-  if (isSettling(state, cfg, a, month) || isCollapsed(state, a)) return null;
+  memo: MotiveCache = newMotiveCache(), probe?: Context['decisionProbe']): AllianceProposalIntent | null {
+  if (isSettling(state, cfg, a, month) || isCollapsed(state, a)) {
+    probe?.({
+      kind: 'alliance', month, actor: a, candidates: 0, threshold: cfg.ALLIANCE_PROPOSE_THRESHOLD,
+      selected: false, gate: isSettling(state, cfg, a, month) ? 'settling' : 'collapsed',
+    });
+    return null;
+  }
   const candidates: [number, string][] = [];
   memo.active ??= activeCampaigns(state);
   memo.factionIds ??= sortedKeys(state.factions);
@@ -401,6 +407,17 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
     candidates.push([safeInt(-score), b]);
   }
   const top = best(candidates);
+  if (probe) {
+    const second = candidates.length > 1 ? -[...candidates].sort(compareTuple)[1][0] : undefined;
+    probe({
+      kind: 'alliance', month, actor: a, candidates: candidates.length,
+      ...(top ? { targetKind: 'faction' as const, target: top[1], score: safeInt(-top[0]) } : {}),
+      ...(second !== undefined ? { secondScore: second } : {}),
+      threshold: cfg.ALLIANCE_PROPOSE_THRESHOLD,
+      selected: top !== null && -top[0] >= cfg.ALLIANCE_PROPOSE_THRESHOLD,
+      ...(top === null ? { gate: 'no_candidates' } : {}),
+    });
+  }
   if (top === null || -top[0] < cfg.ALLIANCE_PROPOSE_THRESHOLD) return null;
   return {
     kind: 'alliance', proposer_id: a, deciding_head_id: state.factions[a].head!, target_id: top[1],
@@ -409,9 +426,13 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
 }
 
 function planIntrigue(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string, month:number,
-  memo: MotiveCache = newMotiveCache()): IntrigueIntent | null {
+  memo: MotiveCache = newMotiveCache(), probe?: Context['decisionProbe']): IntrigueIntent | null {
   const faction = state.factions[actor];
   if (faction.treasury_supply < cfg.INTRIGUE_MIN_TREASURY || faction.exhaustion >= cfg.MAX_EXHAUSTION_FOR_COVERT) {
+    probe?.({
+      kind: 'intrigue', month, actor, candidates: 0, threshold: cfg.INTRIGUE_THRESHOLD, selected: false,
+      gate: faction.treasury_supply < cfg.INTRIGUE_MIN_TREASURY ? 'insufficient_treasury' : 'exhaustion',
+    });
     return null;
   }
   const intellect = headStat(cfg, state, actor, 'intellect');
@@ -444,6 +465,17 @@ function planIntrigue(state: State, cfg: ConfigValues, rng: Rng, amplitude: numb
   }
 
   const top = best(candidates);
+  if (probe) {
+    const second = candidates.length > 1 ? -[...candidates].sort(compareTuple)[1][0] : undefined;
+    probe({
+      kind: 'intrigue', month, actor, candidates: candidates.length,
+      ...(top ? { targetKind: top[1], target: top[2], score: safeInt(-top[0]) } : {}),
+      ...(second !== undefined ? { secondScore: second } : {}),
+      threshold: cfg.INTRIGUE_THRESHOLD,
+      selected: top !== null && -top[0] >= cfg.INTRIGUE_THRESHOLD,
+      ...(top === null ? { gate: 'no_candidates' } : {}),
+    });
+  }
   if (top === null || -top[0] < cfg.INTRIGUE_THRESHOLD) return null;
   return {
     kind: 'intrigue', actor_id: actor, deciding_head_id: faction.head!, target_kind: top[1], target_id: top[2],
@@ -501,10 +533,15 @@ export function infiltrationMotive(state: State, cfg: ConfigValues, month: numbe
   return safeInt(derived + request + justification);
 }
 
-function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string, month:number):
+function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string, month:number,
+  probe?: Context['decisionProbe']):
   InfiltrationIntent | null {
   const faction = state.factions[actor];
   if (faction.exhaustion >= cfg.MAX_EXHAUSTION_FOR_COVERT || faction.treasury_supply < cfg.INFILTRATION_MIN_TREASURY) {
+    probe?.({
+      kind: 'infiltration', month, actor, candidates: 0, threshold: cfg.INFILTRATION_THRESHOLD, selected: false,
+      gate: faction.exhaustion >= cfg.MAX_EXHAUSTION_FOR_COVERT ? 'exhaustion' : 'insufficient_treasury',
+    });
     return null;
   }
   const persons = state.persons;
@@ -515,7 +552,13 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
     }
   }
   const chosen = best(agents);
-  if (chosen === null) return null;
+  if (chosen === null) {
+    probe?.({
+      kind: 'infiltration', month, actor, candidates: 0, threshold: cfg.INFILTRATION_THRESHOLD,
+      selected: false, gate: 'no_agent',
+    });
+    return null;
+  }
   const agent = chosen[2];
   const base = safeInt(persons[agent].stats.intellect
     + floorDiv(headStat(cfg, state, actor, 'intellect'), 2)
@@ -532,6 +575,17 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
     candidates.push([safeInt(-score), rid]);
   }
   const top = best(candidates);
+  if (probe) {
+    const second = candidates.length > 1 ? -[...candidates].sort(compareTuple)[1][0] : undefined;
+    probe({
+      kind: 'infiltration', month, actor, candidates: candidates.length,
+      ...(top ? { targetKind: 'region' as const, target: top[1], score: safeInt(-top[0]) } : {}),
+      ...(second !== undefined ? { secondScore: second } : {}),
+      threshold: cfg.INFILTRATION_THRESHOLD,
+      selected: top !== null && -top[0] >= cfg.INFILTRATION_THRESHOLD,
+      ...(top === null ? { gate: 'no_candidates' } : {}),
+    });
+  }
   if (top === null || -top[0] < cfg.INFILTRATION_THRESHOLD) return null;
   const {cause} = nominal(state,cfg,month,actor,state.regions[top[1]].controller);
   return {
