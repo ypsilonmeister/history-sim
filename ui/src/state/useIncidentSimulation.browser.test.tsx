@@ -1,0 +1,108 @@
+/** 実行回数とベースラインの共有（L3）。世界の結果は見ず、呼び出し回数・オプション・参照だけを検証する。 */
+import { flushSync } from 'react-dom';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { toIndex } from '../engine/integration/runner.ts';
+import { OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
+import { useIncidentSimulation, type IncidentSimulation } from './useIncidentSimulation.ts';
+import type { IncidentSettings } from './specimens.ts';
+
+const spy = vi.hoisted(() => ({ calls: [] as { interventions: number; captureStateHashes?: boolean }[] }));
+vi.mock('../engine/integration/runner.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../engine/integration/runner.ts')>();
+  return {
+    ...actual,
+    runWithNaming: (...args: Parameters<typeof actual.runWithNaming>) => {
+      spy.calls.push({ interventions: args[1]?.interventions?.length ?? 0, captureStateHashes: args[1]?.captureStateHashes });
+      return actual.runWithNaming(...args);
+    },
+  };
+});
+
+const def = OKEHAZAMA_SHORT();
+const FIRST = toIndex(def.world.period.start);
+const kill = (person_id: string) => ({ kind: 'kill_person' as const, person_id });
+
+let root: Root;
+let host: HTMLElement;
+let sim: IncidentSimulation;
+
+function Probe({ start }: { start?: { settings: IncidentSettings; notice: string } }) {
+  sim = useIncidentSimulation(def, start);
+  return null;
+}
+const mount = (start?: { settings: IncidentSettings; notice: string }) => flushSync(() => root.render(<Probe start={start} />));
+/** 直前の呼び出しからの実行回数を数える。 */
+const count = (act: () => void) => {
+  const before = spy.calls.length;
+  flushSync(act);
+  return spy.calls.slice(before);
+};
+
+beforeEach(() => {
+  spy.calls = [];
+  host = document.body.appendChild(document.createElement('div'));
+  root = createRoot(host);
+});
+afterEach(() => {
+  root.unmount();
+  host.remove();
+});
+
+describe('useIncidentSimulation の実行回数', () => {
+  it('介入 0 件の初期表示は 1 回だけ実行し、baseline を共有する。状態ハッシュは取らない', () => {
+    mount();
+    expect(spy.calls).toStrictEqual([{ interventions: 0, captureStateHashes: false }]);
+    expect(sim.baseline).toBe(sim.run);
+  });
+
+  it('介入ありで始めると 2 回実行し、baseline は別の結果になる', () => {
+    mount({ settings: { worldSeed: 0, amplitude: 0, interventions: [{ month_index: FIRST, ...kill('imagawa-ujizane') }] }, notice: '' });
+    expect(spy.calls).toStrictEqual([
+      { interventions: 1, captureStateHashes: false },
+      { interventions: 0, captureStateHashes: false },
+    ]);
+    expect(sim.baseline).not.toBe(sim.run);
+  });
+
+  it('手入れの追加・増減では baseline を再実行しない', () => {
+    mount();
+    const initial = sim.run;
+    flushSync(() => sim.goTo(FIRST - 1));
+    expect(count(() => sim.intervene(kill('imagawa-ujizane')))).toStrictEqual([{ interventions: 1, captureStateHashes: false }]);
+    expect(sim.baseline).toBe(initial);
+    expect(sim.baseline).not.toBe(sim.run);
+    flushSync(() => sim.goTo(FIRST - 1));
+    expect(count(() => sim.intervene(kill('oda-nobunaga')))).toHaveLength(1);
+    expect(sim.settings.interventions).toHaveLength(2);
+    expect(sim.baseline).toBe(initial);
+    expect(count(() => sim.removeIntervention(0))).toHaveLength(1);
+    expect(sim.baseline).toBe(initial);
+  });
+
+  it('手入れを全部消すと 1 回の実行で baseline が current と同じになる', () => {
+    mount();
+    flushSync(() => sim.goTo(FIRST - 1));
+    flushSync(() => sim.intervene(kill('imagawa-ujizane')));
+    expect(count(() => sim.removeIntervention(null))).toStrictEqual([{ interventions: 0, captureStateHashes: false }]);
+    expect(sim.baseline).toBe(sim.run);
+  });
+
+  it('別シードで手入れなしに再開すると 1 回だけ実行し、baseline を共有する', () => {
+    mount();
+    expect(count(() => sim.restart({ worldSeed: 1, amplitude: 0, interventions: [] }, ''))).toStrictEqual([{ interventions: 0, captureStateHashes: false }]);
+    expect(sim.baseline).toBe(sim.run);
+  });
+
+  it('別シードで手入れありに再開すると 2 回実行し、baseline を新条件で更新する', () => {
+    mount();
+    const initial = sim.baseline;
+    const calls = count(() => sim.restart({ worldSeed: 1, amplitude: 0, interventions: [{ month_index: FIRST, ...kill('imagawa-ujizane') }] }, ''));
+    expect(calls).toStrictEqual([
+      { interventions: 1, captureStateHashes: false },
+      { interventions: 0, captureStateHashes: false },
+    ]);
+    expect(sim.baseline).not.toBe(initial);
+    expect(sim.baseline).not.toBe(sim.run);
+  });
+});
