@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { IncidentEngine, IncidentConfig, type State } from '../engine/incident/index.ts';
+import { initial, owariRunner } from './owariRun.ts';
 import { evaluate, exchangeResources } from '../engine/integration/projection.ts';
 import {
   anonymizedWorld,
@@ -8,13 +8,8 @@ import {
   restoreIds,
   stripDisplay,
 } from '../engine/integration/transforms.ts';
-import world from '@data/owari/world_1552.json';
 
-const initial = world as unknown as State;
-function run(s = initial, worldSeed = 0, enabled = 1, amplitude = 0) {
-  const e = new IncidentEngine(s, { worldSeed, amplitude, config: new IncidentConfig({ LORD_KILL_ENABLED: enabled }) });
-  return { state: e.run(), events: e.chronicle };
-}
+const run = owariRunner();
 describe('尾張掌握 S-1', () => {
   const base = run();
   const result = evaluate(base.state, base.events);

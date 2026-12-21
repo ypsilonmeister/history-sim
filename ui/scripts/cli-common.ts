@@ -1,9 +1,17 @@
 /** CLI の共通部品。ファイル I/O はここと各 CLI だけで行う（src/engine は node:* に依存しない）。 */
+import type { ConfigValues } from '../src/engine/incident/types.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fixed4, pyJsonIndent, type FloatKeys } from '../src/engine/integration/pyformat.ts';
+
+export function configOverrides(text: string): Partial<ConfigValues> {
+  const options = JSON.parse(text);
+  if (!options || typeof options !== 'object' || Array.isArray(options))
+    throw new Error('--config expects a JSON object');
+  return options;
+}
 
 const data = (path: string) => fileURLToPath(new URL(`../../data/${path}`, import.meta.url));
 export const DEFAULT_WORLD = data('integration/okehazama_world.json');
