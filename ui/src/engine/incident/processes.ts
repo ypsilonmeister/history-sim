@@ -1,4 +1,5 @@
-import { clearNominal, afterConquest, houseAuthority, nominal } from './authority.ts';
+import { clearNominal, afterConquest, houseAuthorityDetail, nominal } from './authority.ts';
+import { tenureConsentPercent, tenureMonths } from './aging.ts';
 /** 月次の閉ループを構成する過程（§11-1）。各関数の doc コメントが read/write の契約。 */
 import { abortCampaign, clearOccupation, closeCampaign, disperse, returnCampaignForces } from './forces.ts';
 import * as lineage from './lineage.ts';
@@ -685,9 +686,14 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     );
     const over = factionTotalTroops(snapshot, fid) > f.maintainable_troops;
     const penalty = safeInt(f.exhaustion + (over ? cfg.OVER_CAPACITY_SCORE_PENALTY : 0));
-    const authority = cfg.HOUSE_CONSENT_ENABLED === 1 ? houseAuthority(snapshot, cfg, fid) : null;
-    const consentFor = (sharePercent: number) =>
-      safeInt(0 - floorDiv(safeInt(leaderScore * safeInt(100 - sharePercent)), 100));
+    const authorityDetail = cfg.HOUSE_CONSENT_ENABLED === 1 ? houseAuthorityDetail(snapshot, cfg, fid, month) : null;
+    const authority = authorityDetail?.bounds ?? null;
+    const tenure = authority && cfg.TENURE_AUTHORITY_ENABLED === 1 ? tenureMonths(f, month) : null;
+    const tenurePct = authority && cfg.TENURE_AUTHORITY_ENABLED === 1 ? tenureConsentPercent(tenure, cfg) : 100;
+    const consentFor = (sharePercent: number) => {
+      const raw = floorDiv(safeInt(leaderScore * safeInt(100 - sharePercent)), 100);
+      return safeInt(0 - floorDiv(safeInt(raw * tenurePct), 100));
+    };
     const consentScore = authority ? consentFor(authority.upper) : 0;
 
     // [passRank (0=passes, 1=fails), -rankScore, target, origin, troops, supply, thresholdScore, totalScore, resourceUnknown]
@@ -782,7 +788,14 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     }
 
     const entry: DecisionEntry = { faction: fid, rng_traces: rngTraces };
-    if (authority) entry.authority = authority;
+    if (authority) {
+      entry.authority = authority;
+      if (cfg.AGING_ENABLED === 1 && authorityDetail!.ageUnknown) entry.authority_age_unknown = true;
+      if (cfg.TENURE_AUTHORITY_ENABLED === 1) {
+        entry.tenure_months = tenure;
+        entry.tenure_consent_percent = tenurePct;
+      }
+    }
     const best = candidates.length
       ? [...candidates].sort((a, b) => compareTuple([a[0], a[1], a[2], a[3]], [b[0], b[1], b[2], b[3]]))[0]
       : null;

@@ -400,6 +400,11 @@ export interface DecisionEntry {
   target?: string;
   authority?: { lower: number; upper: number };
   authority_undetermined?: boolean;
+  /** HOUSE_CONSENT_ENABLED=1 かつ AGING_ENABLED=1 のとき、年齢欠測の人物が掌握の算定に入っていれば true。 */
+  authority_age_unknown?: true;
+  /** HOUSE_CONSENT_ENABLED=1 かつ TENURE_AUTHORITY_ENABLED=1 のとき、在位月数（null は履歴の欠測）。 */
+  tenure_months?: number | null;
+  tenure_consent_percent?: number;
   /** 層A 有効時、選ばれた出兵の辺の格が欠測（unknown）なら true（§11-50）。 */
   route_unknown?: true;
   /** 層B の資源重みが正のとき、選ばれた目標に appraised_kokudaka が無ければ true（§11-50）。 */
@@ -426,6 +431,23 @@ export interface ConfigValues {
   HOUSE_CONSENT_ENABLED: number;
   /** 確認できた1拠点が握る、その地域の兵の割合（0〜100の整数。§11-41）。 */
   ATTESTED_BASE_PERCENT: number;
+  /** 0/1。1 なら houseAuthority の掌握（grip）に加齢の山型補正を掛ける（Issue #63 試行、既定OFF）。 */
+  AGING_ENABLED: number;
+  /** 成人年齢時点の係数（%）。 */
+  AGING_YOUTH_PERCENT: number;
+  /** 壮年プラトーの開始・終了年齢（歳）。 */
+  AGING_PRIME_START_AGE: number;
+  AGING_PRIME_END_AGE: number;
+  /** 衰退開始から下限へ達するまでの年数。 */
+  AGING_DECLINE_SPAN_YEARS: number;
+  /** 晩年の下限係数（%）。 */
+  AGING_FLOOR_PERCENT: number;
+  /** 0/1。1 なら HOUSE_CONSENT_ENABLED=1 の同意項に在位減衰係数を掛ける（Issue #63 試行、既定OFF）。 */
+  TENURE_AUTHORITY_ENABLED: number;
+  /** 同意抵抗が定着値へ減衰しきるまでの在位月数。 */
+  TENURE_MATURE_MONTHS: number;
+  /** 定着後の同意項係数（%）。0 なら定着後は同意減点なし。 */
+  TENURE_SETTLED_PERCENT: number;
   REGION_SUPPLY_SHARE_PERCENT: number;
   MOBILIZATION_RATE_PERMILLE: number;
   TROOPS_PER_SUPPLY: number;

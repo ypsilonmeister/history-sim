@@ -169,6 +169,16 @@ export class IncidentConfig {
       // 家中の実権と侵攻の同意（§11-41）。既定は無効。
       HOUSE_CONSENT_ENABLED: 0,
       ATTESTED_BASE_PERCENT: 15,
+      // 加齢・在位期間の試行（Issue #63）。既定は無効。
+      AGING_ENABLED: 0,
+      AGING_YOUTH_PERCENT: 70,
+      AGING_PRIME_START_AGE: 30,
+      AGING_PRIME_END_AGE: 55,
+      AGING_DECLINE_SPAN_YEARS: 25,
+      AGING_FLOOR_PERCENT: 50,
+      TENURE_AUTHORITY_ENABLED: 0,
+      TENURE_MATURE_MONTHS: 60,
+      TENURE_SETTLED_PERCENT: 0,
       REBELLION_MAX_LOYALTY: 35,
       REBELLION_MIN_AMBITION: 50,
       REBELLION_SUCCESS_MARGIN: 10,
@@ -293,6 +303,22 @@ export class IncidentConfig {
     if (!Number.isInteger(this.ATTESTED_BASE_PERCENT) || this.ATTESTED_BASE_PERCENT < 0 || this.ATTESTED_BASE_PERCENT > 100) {
       throw new IncidentValueError('ATTESTED_BASE_PERCENT must be an integer in 0..100');
     }
+    for (const key of ['AGING_ENABLED', 'TENURE_AUTHORITY_ENABLED'] as const) {
+      if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
+    }
+    const intIn = (key: keyof ConfigValues, lo: number, hi: number) => {
+      const v = this[key] as number;
+      if (!Number.isInteger(v) || v < lo || v > hi) {
+        throw new IncidentValueError(`${key} must be an integer in ${lo}..${hi}`);
+      }
+    };
+    intIn('AGING_YOUTH_PERCENT', 0, 100);
+    intIn('AGING_PRIME_START_AGE', this.ADULT_AGE, 120);
+    intIn('AGING_PRIME_END_AGE', this.AGING_PRIME_START_AGE, 120);
+    intIn('AGING_DECLINE_SPAN_YEARS', 1, 100);
+    intIn('AGING_FLOOR_PERCENT', 0, 100);
+    intIn('TENURE_MATURE_MONTHS', 1, 1200);
+    intIn('TENURE_SETTLED_PERCENT', 0, 100);
     if (this.PROVISIONAL_VACANCY_CLOSED !== 0 && this.PROVISIONAL_VACANCY_CLOSED !== 1) {
       throw new IncidentValueError('PROVISIONAL_VACANCY_CLOSED must be 0 or 1');
     }
