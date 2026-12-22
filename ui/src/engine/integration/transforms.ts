@@ -133,6 +133,11 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(o, 'regions', 'target');
     fields(o, 'persons', 'commander');
   }
+  for (const g of out.strategic_goals ?? []) {
+    fields(g, 'factions', 'faction');
+    fields(g, 'regions', 'target');
+    fields(g, 'persons', 'decided_by');
+  }
   for (const m of out.invasion_motives ?? []) {
     fields(m, 'factions', 'attacker', 'defender', 'requester');
     fields(m, 'regions', 'target');
@@ -203,6 +208,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [out.defense_observations ?? [], ['month_index']],
     [out.invasion_motives ?? [], ['start_month', 'expires_month']],
     [out.war_grievances ?? [], ['month_index']],
+    [out.strategic_goals ?? [], ['since_month']],
     [Object.values<Rec>(out.factions).flatMap((f) => f.stub?.schedule ?? []), ['month_index']],
   ];
   for (const [records, keys] of targets) {
@@ -230,7 +236,7 @@ const shiftGeneratedId = (id: string, offset: number): string =>
   id.replace(/(?<![\p{L}\p{N}_])(inc|cmp|inf)-(\d+)-/gu, (_, p, n) => `${p}-${Number(n) + offset}-`);
 
 const MONTH_KEYS = [
-  'month_index', 'birth_month', 'died_month', 'pardoned_month', 'extinct_month', 'launch_month', 'head_changed_month', 'authority_transferred_month',
+  'month_index', 'since_month', 'birth_month', 'died_month', 'pardoned_month', 'extinct_month', 'launch_month', 'head_changed_month', 'authority_transferred_month',
   'leadership_head_changed_month', 'independent_since_month', 'start_month', 'first_month', 'last_month', 'expires_month', 'from', 'to',
 ];
 

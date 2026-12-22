@@ -250,6 +250,16 @@ export interface WarGrievance {
   points: number;
 }
 
+/** 勢力の攻略目標（§11-74）。 */
+export interface StrategicGoal {
+  faction: string;
+  target: string;
+  /** 優先度を最後に計算した判断者。 */
+  decided_by: string;
+  /** 継続を数え始めた月。判断者の交替で数え直す。 */
+  since_month: number;
+}
+
 export interface State {
   period: { start: When; end: When };
   factions: Record<string, Faction>;
@@ -265,6 +275,8 @@ export interface State {
   defense_observations?: DefenseObservation[];
   invasion_motives?: InvasionMotive[];
   war_grievances?: WarGrievance[];
+  /** 勢力ID順、1勢力に高々1件。目標維持が無効ならキーを持たない。 */
+  strategic_goals?: StrategicGoal[];
   meta?: unknown;
   flags?: unknown;
 }
@@ -490,6 +502,8 @@ export interface ConfigValues {
   FRONT_CONTINUITY_PENALTY: number;
   FRONT_CONTINUITY_MONTHS: number;
   FRONT_CONTINUITY_MIN_LAUNCHES: number;
+  /** 0/1。1 なら勢力ごとの攻略目標を保持し、領土拡張の侵攻を目標に限る（§11-74、Issue #238）。 */
+  STRATEGIC_GOAL_ENABLED: number;
   /** 敗軍の指揮官の戦死危険度を掌握の度合いで和らげる係数（1〜100、100 = 補正なし。§11-35） */
   ORDERLY_RETREAT_PERCENT: number;
   /** 0/1。1 なら脅威床で敵地域の投入兵を、接する自領の数で割る（§11-35） */

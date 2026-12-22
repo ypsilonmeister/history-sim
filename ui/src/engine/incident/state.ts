@@ -275,6 +275,14 @@ export function validateInvariants(state: State): void {
     }
     if (f.nominal_cause) require(exists(f.nominal_cause.against) && Number.isSafeInteger(f.nominal_cause.expires_month), 'invalid cause');
   }
+  const goalFactions = new Set<string>();
+  for (const g of state.strategic_goals ?? []) {
+    require(Object.hasOwn(factions, g.faction) && Object.hasOwn(regions, g.target)
+      && Object.hasOwn(persons, g.decided_by) && Number.isSafeInteger(g.since_month),
+    'invalid strategic goal ' + g.faction);
+    require(!goalFactions.has(g.faction), 'duplicate strategic goal ' + g.faction);
+    goalFactions.add(g.faction);
+  }
   for (const [rid, r] of Object.entries(regions)) {
     if (r.controller) require(!isNominalHouse(state, r.controller), 'nominal domain '+rid);
     const holder=r.resource_holder;

@@ -215,6 +215,8 @@ export class IncidentConfig {
       FRONT_CONTINUITY_PENALTY: 0,
       FRONT_CONTINUITY_MONTHS: 24,
       FRONT_CONTINUITY_MIN_LAUNCHES: 2,
+      // 攻略目標の維持（§11-74、Issue #238）。1 なら領土拡張の侵攻を保持する1地域に限る。既定は無効。
+      STRATEGIC_GOAL_ENABLED: 0,
       ORDERLY_RETREAT_PERCENT: 90,
       RESERVE_THREAT_SHARED: 0,
       FRONT_SUPPRESSION_GENERAL: 1,
@@ -370,7 +372,7 @@ export class IncidentConfig {
     for (const key of [
       'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
       'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'CONCENTRATION',
-      'MORTALITY_AGE_INIT',
+      'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED',
     ] as const) {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
@@ -461,6 +463,7 @@ export class IncidentEngine {
     this.config = config ?? new IncidentConfig();
     this.state = structuredClone(state);
     this.state.infiltrations ??= {};
+    if (this.config.STRATEGIC_GOAL_ENABLED !== 1) delete this.state.strategic_goals;
     for (const faction of Object.values(this.state.factions)) {
       if (faction.leadership_head_changed_month === undefined) {
         faction.leadership_head_changed_month = faction.head_changed_month ?? null;
@@ -508,10 +511,11 @@ export class IncidentEngine {
     validateInvariants(this.state);
 
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
-    const [intents, trace] = processes.evaluateDecisions(
+    const [intents, trace, goals] = processes.evaluateDecisions(
       structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore,
       ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe, ctx.appraisedRef, ctx.decisionProbe,
-      ctx.snowClosureProbe, ctx.marginProbe);
+      ctx.snowClosureProbe, ctx.marginProbe, ctx.strategyProbe);
+    if (goals) this.state.strategic_goals = goals;
     ctx.rng.counters = scratch.counters;
     this.decisionLog.push({ month_index: idx, factions: trace });
 

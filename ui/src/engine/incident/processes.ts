@@ -13,6 +13,10 @@ import {
 } from './terrain.ts';
 import { attritionCost, refAppraisedKokudaka, targetCostTerm, targetValueTerm } from './targetValue.ts';
 import * as repertoire from './repertoire.ts';
+import {
+  advanceGoal, idleKind, rankGoalCandidates, releaseReason,
+  type GoalCandidate, type MeansKind, type MeansRecord, type StrategyProbeEvent,
+} from './strategicGoal.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
   abdicationHead, activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isCollapsed, isFriendly,
@@ -22,7 +26,7 @@ import {
 import type {
   AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefenseObservation, DefectionIntent, Incident, InfiltrationIntent,
   Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, Relation, RetainerPressurePair, RngTrace, ScheduledIntent, State,
-  StateDiff, VassalIndependenceIntent,
+  StateDiff, StrategicGoal, VassalIndependenceIntent,
 } from './types.ts';
 
 export interface Rng {
@@ -93,7 +97,7 @@ export interface InvasionEvaluation extends InvasionCandidate {
   net?: number;
   terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment' | 'nominal', number> & { continuity?: number };
   threshold: number;
-  reason: 'below_threshold' | 'lower_priority' | 'selected' | 'no_relation_no_motive';
+  reason: 'below_threshold' | 'lower_priority' | 'selected' | 'no_relation_no_motive' | 'not_goal';
   mainMotive: string;
   resource_unknown?: true;
 }
@@ -163,6 +167,8 @@ export class Context {
   snowClosureProbe?: (kind: 'candidate' | 'scheduled' | 'launch' | 'supply_cut', month: number, faction: string, origin: string, target: string) => void;
   decisionProbe?: (event: DecisionProbeEvent) => void;
   marginProbe?: (event: MarginProbeEvent) => void;
+  /** 勢力・月ごとの戦略判断の計測（Issue #238）。状態・年代記・乱数・判断ログには触れない。 */
+  strategyProbe?: (event: StrategyProbeEvent) => void;
   campaignEnded?: (id: string, month: number) => void;
   pending_deaths: [string, string, Incident][] = [];
 
@@ -649,22 +655,52 @@ function continuingFronts(snapshot: State, cfg: ConfigValues, month: number) {
 /**
  * read: 月次の判断用スナップショット / write: なし。
  * rng は呼び出し側が渡す複製で、通し番号の更新は呼び出し側が反映する。
- * 戻り値は (intents, trace)。
+ * 戻り値は (intents, trace, goals)。goals は STRATEGIC_GOAL_ENABLED が 1 のときだけ持つ（§11-74）。
  */
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe'],
   stubFrontRejectionProbe?: Context['stubFrontRejectionProbe'], appraisedRef?: number | null,
   decisionProbe?: Context['decisionProbe'], snowClosureProbe?: Context['snowClosureProbe'],
-  marginProbe?: Context['marginProbe']): [AnyIntent[], DecisionEntry[]] {
+  marginProbe?: Context['marginProbe'],
+  strategyProbe?: Context['strategyProbe']): [AnyIntent[], DecisionEntry[], StrategicGoal[] | undefined] {
   const { factions, persons, regions } = snapshot;
   const ref = appraisedRef !== undefined ? appraisedRef : refAppraisedKokudaka(regions);
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
   const trace: DecisionEntry[] = [];
   const fronts = cfg.FRONT_CONTINUITY_PENALTY > 0 ? continuingFronts(snapshot, cfg, month) : undefined;
+  const goalsEnabled = cfg.STRATEGIC_GOAL_ENABLED === 1;
+  const goals: StrategicGoal[] = [];
+  // イベントは他の手段の評価が終わってから、勢力ID順に出す
+  type Pending = Omit<StrategyProbeEvent, 'means' | 'chosen' | 'idle'> & { invasion: MeansRecord };
+  const pending: Pending[] = [];
 
   for (const fid of sortedKeys(factions)) {
     const f = factions[fid];
     const head = invasionDecisionMaker(snapshot, fid);
+    let goal: StrategicGoal | null = null;
+    let ended: StrategyProbeEvent['ended'] = null;
+    if (goalsEnabled) {
+      goal = snapshot.strategic_goals?.find((g) => g.faction === fid) ?? null;
+      const release = goal && releaseReason(snapshot, goal);
+      if (release) {
+        ended = { target: goal!.target, reason: release };
+        goal = null;
+      }
+    }
+    const observed = strategyProbe !== undefined && f.exists && !isNominalHouse(snapshot, fid) && !isStub(snapshot, fid);
+    const goalView = (g: StrategicGoal | null) =>
+      (g ? { target: g.target, decided_by: g.decided_by, since_month: g.since_month } : null);
+    /** 侵攻の門で評価に入れない月。目標は保ち、選択も計算し直しもしない。 */
+    const skip = (gate: string) => {
+      if (goal) goals.push(goal);
+      if (!observed) return;
+      pending.push({
+        month, faction: fid, maker: head, goal: goalView(goal),
+        status: !goalsEnabled ? 'disabled' : goal ? 'continued' : 'none',
+        ended, recalculated: false, priority: null, leader: null, blocked: goal ? [gate] : [],
+        invasion: { state: 'gated', gate },
+      });
+    };
     let reason: string | null = null;
     if (!f.exists) reason = 'extinct';
     else if (isNominalHouse(snapshot, fid)) reason = 'nominal_house';
@@ -685,6 +721,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     }
     if (reason) {
       trace.push({ faction: fid, reason });
+      skip(reason);
       continue;
     }
 
@@ -694,6 +731,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       const free = freeCommanders(snapshot, fid);
       if (!free.length) {
         trace.push({ faction: fid, reason: 'no_available_commander' });
+        skip('no_available_commander');
         continue;
       }
       commander = free[0];
@@ -727,6 +765,42 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     const destinations = fronts?.get(fid);
     const noiseByTarget = new Map<string, number>();
     const rngTraces: RngTrace[] = [];
+    const scoreCandidate = (originId: string, targetId: string, holder: string | null, troops: number,
+      supply: number, originShare: number, noise: number) => {
+    const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
+    const motives = invasionMotives(snapshot, cfg, month, fid, holder, targetId);
+    const val = targetValueTerm(snapshot, cfg, fid, targetId, ref, month);
+    const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
+    const terms: InvasionEvaluation['terms'] = {
+      nominal: nominal(snapshot, cfg, month, fid, holder).score,
+      strength: estimate.strength, leader: leaderScore, consent: consentScore, ...motives,
+      rear: rearTerm(snapshot, cfg, fid, originId, targetId, Math.min(troops, originShare), month),
+      pretext: pretextTerm(snapshot, cfg, month, fid, holder),
+      value: val.value,
+      cost: safeInt(cost.cost + attritionCost(estimate.effVisible, estimate.attack, cfg.TARGET_ATTRITION_WEIGHT)),
+      noise, burden: -penalty, adjustment: 0,
+    };
+    if (destinations && !destinations.has(targetId) && holder !== null
+      && terms.request <= 0 && terms.justification <= 0 && terms.nominal <= 0
+      && repertoire.relationKind(snapshot, fid, holder) === null) {
+      terms.continuity = -cfg.FRONT_CONTINUITY_PENALTY;
+    }
+    const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
+      return { estimate, terms, val, score };
+    };
+    const thresholdOf = (total: number, valueScore: number, costScore: number) =>
+      (cfg.TARGET_VALUE_IN_THRESHOLD === 1 ? total : safeInt(safeInt(total - valueScore) - costScore));
+    /** §11-71 関係ゲート: 関係のない相手には、動機（名分・要請・大義）が無ければ攻めない */
+    const relationGated = (holder: string | null, terms: InvasionEvaluation['terms']) =>
+      cfg.RELATION_GATE === 1 && holder !== null && repertoire.relationKind(snapshot, fid, holder) === null
+      && safeInt(terms.nominal + terms.request + terms.justification) <= 0;
+    const goalCandidates: GoalCandidate[] = [];
+    /** 地域ごとの、出兵の候補にならなかった理由（計測の blocked）。 */
+    const blockers = new Map<string, Set<string>>();
+    const block = (targetId: string, why: string) => {
+      if (!blockers.has(targetId)) blockers.set(targetId, new Set());
+      blockers.get(targetId)!.add(why);
+    };
     for (const originId of sortedKeys(regions)) {
       const origin = regions[originId];
       if (origin.controller !== fid || origin.occupier !== null) continue;
@@ -770,43 +844,24 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
           }
           noiseByTarget.set(targetId, noise);
         }
-        const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
-        const motives = invasionMotives(snapshot, cfg, month, fid, holder, targetId);
-        const val = targetValueTerm(snapshot, cfg, fid, targetId, ref, month);
-        const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
-        const terms: InvasionEvaluation['terms'] = {
-          nominal: nominal(snapshot, cfg, month, fid, holder).score,
-          strength: estimate.strength, leader: leaderScore, consent: consentScore, ...motives,
-          rear: rearTerm(snapshot, cfg, fid, originId, targetId, Math.min(troops, originShare), month),
-          pretext: pretextTerm(snapshot, cfg, month, fid, holder),
-          value: val.value,
-          cost: safeInt(cost.cost + attritionCost(estimate.effVisible, estimate.attack, cfg.TARGET_ATTRITION_WEIGHT)),
-          noise: noiseByTarget.get(targetId)!, burden: -penalty, adjustment: 0,
-        };
-        if (destinations && !destinations.has(targetId) && holder !== null
-          && terms.request <= 0 && terms.justification <= 0 && terms.nominal <= 0
-          && repertoire.relationKind(snapshot, fid, holder) === null) {
-          terms.continuity = -cfg.FRONT_CONTINUITY_PENALTY;
-        }
-        const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
+        const { estimate, terms, val, score } = scoreCandidate(
+          originId, targetId, holder, troops, supply, originShare, noiseByTarget.get(targetId)!);
         const candidate = {
           month, attacker: fid, defender: holder, target: targetId, origin: originId,
           troops, supply, exhaustion: f.exhaustion, score,
         };
         terms.adjustment = invasionScore?.(candidate) ?? 0;
         const total = safeInt(score + terms.adjustment);
-        const thresholdScore = cfg.TARGET_VALUE_IN_THRESHOLD === 1
-          ? total
-          : safeInt(safeInt(total - val.value) - terms.cost);
+        const thresholdScore = thresholdOf(total, val.value, terms.cost);
         const passes = thresholdScore >= cfg.INVASION_THRESHOLD;
         const rankScore = cfg.TARGET_VALUE_IN_THRESHOLD === 1 ? total : (passes ? total : thresholdScore);
-        // §11-71 関係ゲート: 関係のない相手には、動機（名分・要請・大義）が無ければ攻めない
-        const gated = cfg.RELATION_GATE === 1 && holder !== null
-          && repertoire.relationKind(snapshot, fid, holder) === null
-          && safeInt(terms.nominal + terms.request + terms.justification) <= 0;
+        const gated = relationGated(holder, terms);
         if (!gated) {
           candidates.push([passes ? 0 : 1, safeInt(-rankScore), targetId, originId, troops, supply, thresholdScore, total, val.resourceUnknown]);
-        }
+          if (target.controller !== fid) {
+            goalCandidates.push({ target: targetId, origin: originId, passes, short: false, score: rankScore, terms });
+          }
+        } else block(targetId, 'relation_gate');
         if (probe) {
           const mainMotive = (['strength', 'leader', 'request', 'justification', 'value'] as const)
             .reduce((best, term) => terms[term] > terms[best] ? term : best);
@@ -820,6 +875,63 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       }
     }
 
+    // 第2巡（§11-74）: 兵・兵糧の不足だけで上の候補から落ちた組を採点する。乱数・フック・プローブに触れない
+    if (goalsEnabled || observed) {
+      for (const originId of sortedKeys(regions)) {
+        const origin = regions[originId];
+        if (origin.controller !== fid || origin.occupier !== null) continue;
+        const shares = concentrationShares(snapshot, cfg, fid, originId, month);
+        const baseTroops = shares.reduce((sum, [, v]) => safeInt(sum + v), 0);
+        for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
+          const target = req(regions, targetId);
+          const holder = target.occupier !== null ? target.occupier : target.controller;
+          if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
+          if (isClosedVacancy(cfg, target) || edgeClosed(cfg, regions, originId, targetId, month)) {
+            block(targetId, 'closed');
+            continue;
+          }
+          if (heldByStubFront(snapshot, fid, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1, cfg.FRONT_NEGLIGIBLE_PERCENT)) {
+            block(targetId, 'front_suppressed');
+            continue;
+          }
+          if (Object.hasOwn(snapshot.campaigns, `cmp-${month}-${fid}-${targetId}`)) continue;
+          const troops = routeTroops(cfg, regions, originId, targetId, baseTroops);
+          const supply = launchSupply(cfg, origin.supply_stock, troops,
+            crossingSupplyPercent(cfg, regions, originId, targetId));
+          const fewTroops = baseTroops < cfg.MIN_INVASION_TROOPS || troops < cfg.MIN_INVASION_TROOPS;
+          const fewSupply = origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY || supply < cfg.MIN_LAUNCH_SUPPLY;
+          if (!fewTroops && !fewSupply) continue;
+          if (fewTroops) block(targetId, 'insufficient_troops');
+          if (fewSupply) block(targetId, 'insufficient_supply');
+          // 無主の地域は既存の候補に入るものだけを対象にする
+          if (target.controller === fid || target.controller === null) continue;
+          const { terms, val, score } = scoreCandidate(originId, targetId, holder, troops, supply, shares[0][1], 0);
+          if (relationGated(holder, terms)) {
+            block(targetId, 'relation_gate');
+            continue;
+          }
+          goalCandidates.push({
+            target: targetId, origin: originId, passes: false, short: true, terms,
+            score: cfg.TARGET_VALUE_IN_THRESHOLD === 1 ? score : thresholdOf(score, val.value, terms.cost),
+          });
+        }
+      }
+    }
+
+    const ranked = rankGoalCandidates(goalCandidates);
+    let status: StrategyProbeEvent['status'] = 'disabled';
+    let recalculated = false;
+    if (goalsEnabled) {
+      const step = advanceGoal(snapshot, fid, goal, ranked, head!, month);
+      ({ goal, status, recalculated } = step);
+      if (step.replaced !== null) ended = { target: step.replaced, reason: 'maker_changed' };
+      if (goal) goals.push(goal);
+    }
+    // 目標の地域と、占領された自領の奪回だけに絞る
+    const allows = (targetId: string) => !goalsEnabled || targetId === goal?.target
+      || (regions[targetId].controller === fid && regions[targetId].occupier !== null);
+    const allowed = candidates.filter((c) => allows(c[2]));
+
     const entry: DecisionEntry = { faction: fid, rng_traces: rngTraces };
     if (authority) {
       entry.authority = authority;
@@ -829,8 +941,8 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         entry.tenure_consent_percent = tenurePct;
       }
     }
-    const best = candidates.length
-      ? [...candidates].sort((a, b) => compareTuple([a[0], a[1], a[2], a[3]], [b[0], b[1], b[2], b[3]]))[0]
+    const best = allowed.length
+      ? [...allowed].sort((a, b) => compareTuple([a[0], a[1], a[2], a[3]], [b[0], b[1], b[2], b[3]]))[0]
       : null;
     if (best === null) {
       entry.reason = 'no_candidate';
@@ -860,7 +972,25 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         });
       }
     }
+    if (observed) {
+      let blocked: string[] = [];
+      if (goal && regions[goal.target].occupier === fid) blocked = ['self_occupied'];
+      else if (goal && !candidates.some((c) => c[2] === goal!.target)) {
+        blocked = [...blockers.get(goal.target) ?? []].sort(compareStr);
+      }
+      pending.push({
+        month, faction: fid, maker: head, goal: goalView(goal), status, ended, recalculated,
+        priority: ranked.find((c) => c.target === goal?.target) ?? null,
+        leader: ranked.length ? { target: ranked[0].target, score: ranked[0].score } : null,
+        blocked,
+        invasion: best === null ? { state: 'no_candidates' } : {
+          state: entry.reason === 'invade' ? 'chosen' : 'declined',
+          target: best[2], score: best[6], threshold: cfg.INVASION_THRESHOLD,
+        },
+      });
+    }
     for (const evaluation of evaluations) {
+      if (!allows(evaluation.target) && evaluation.reason !== 'no_relation_no_motive') evaluation.reason = 'not_goal';
       if (entry.reason === 'invade' && entry.origin === evaluation.origin && entry.target === evaluation.target) {
         evaluation.reason = 'selected';
       }
@@ -868,7 +998,30 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     }
     trace.push(entry);
   }
-  return [[...intents, ...repertoire.evaluateIntents(snapshot, cfg, rng, amplitude, month, decisionProbe)], trace];
+  const others = new Map<string, Partial<Record<MeansKind, MeansRecord>>>();
+  const relay: Context['decisionProbe'] = strategyProbe && ((event) => {
+    if (!others.has(event.actor)) others.set(event.actor, {});
+    others.get(event.actor)![event.kind] = {
+      state: event.selected ? 'chosen' : event.gate === 'no_candidates' ? 'no_candidates'
+        : event.gate ? 'gated' : 'declined',
+      ...(event.target ? { target: event.target } : {}),
+      ...(event.score !== undefined ? { score: event.score } : {}),
+      threshold: event.threshold,
+      ...(event.gate && event.gate !== 'no_candidates' ? { gate: event.gate } : {}),
+    };
+    decisionProbe?.(event);
+  });
+  const rest = repertoire.evaluateIntents(snapshot, cfg, rng, amplitude, month, relay ?? decisionProbe);
+  for (const { invasion, ...event } of pending) {
+    const found = others.get(event.faction) ?? {};
+    const of = (kind: MeansKind): MeansRecord => found[kind] ?? { state: 'gated', gate: 'cannot_act' };
+    const means = { invasion, alliance: of('alliance'), intrigue: of('intrigue'), infiltration: of('infiltration') };
+    strategyProbe!({
+      ...event, means, idle: idleKind(means),
+      chosen: (Object.keys(means) as MeansKind[]).filter((kind) => means[kind].state === 'chosen'),
+    });
+  }
+  return [[...intents, ...rest], trace, goalsEnabled ? goals : undefined];
 }
 
 /** 指揮官補正（100 + 統率 + 武勇/2 + 知略/2）。合戦解決と侵攻評価で共有する。 */

@@ -2,7 +2,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import owariWorld from '@data/owari/world_1552.json';
 import { worlds } from '../src/data/worlds.ts';
-import { IncidentConfig, IncidentEngine, RULE_VERSION, type State } from '../src/engine/incident/index.ts';
+import { IncidentConfig, IncidentEngine, RULE_VERSION, type ConfigValues, type State } from '../src/engine/incident/index.ts';
 import { evaluate, exchangeResources } from '../src/engine/integration/projection.ts';
 import { checkReferenceFacts } from '../src/engine/integration/referenceFacts.ts';
 import { runWithNaming } from '../src/engine/integration/runner.ts';
@@ -19,17 +19,12 @@ const settings = (penalty: number) => ({
   FRONT_CONTINUITY_PENALTY: penalty, FRONT_CONTINUITY_MONTHS: 24, FRONT_CONTINUITY_MIN_LAUNCHES: 2,
 });
 
-function national(penalty: number) {
+/** 全国版の振幅0の1走行と背骨の集計。measure-strategy.ts（#238）と共用する。 */
+export function national(overrides: Partial<ConfigValues>, configureEngine?: (engine: IncidentEngine) => void) {
   const { world, registry, traceTargets, reference } = worlds().national_1560;
-  let applications = 0;
   const run = runWithNaming(world, {
     registry, worldSeed: 0, amplitude: 0, captureEveryMonth: true,
-    config: new IncidentConfig(settings(penalty)),
-    configureEngine(engine) {
-      engine.ctx.invasionDecisionProbe = ev => {
-        if (ev.terms.continuity !== undefined) applications++;
-      };
-    },
+    config: new IncidentConfig(overrides), configureEngine,
   });
   const facts = checkReferenceFacts(run.chronicle, reference, m => run.timeline.getStateAtMonth(m));
   const assignments = assignTargets(run, traceTargets);
@@ -46,10 +41,10 @@ function national(penalty: number) {
   const battles = attacks.filter(i => i.kind === 'battle');
   const count = (result: string) => battles.filter(i => i.outcome.battle_outcome === result).length;
   const death = run.chronicle.find(i => i.kind === 'person_died' && i.roles.person === 'oda-nobunaga');
-  return {
+  const report = {
     summary, statuses: Object.fromEntries(rows.map(r => [r.id, r.status])),
     targets: Object.values(assignments).filter(a => a.passed).length, totalTargets: Object.keys(assignments).length,
-    applications, battles: run.chronicle.filter(i => i.kind === 'battle').length,
+    battles: run.chronicle.filter(i => i.kind === 'battle').length,
     suruga: { firstTakeda: date(firstTakeda), final: observation.controller('suruga', run.last) },
     omi: {
       launches: attacks.filter(i => i.kind === 'invasion_launched').length, battles: battles.length,
@@ -59,6 +54,18 @@ function national(penalty: number) {
     nobunaga: { alive: observation.alive('oda-nobunaga', run.last), death: date(death?.month_index),
       reason: death?.outcome.reason },
   };
+  return { report, run, observation, facts, assignments };
+}
+
+function frontNational(penalty: number) {
+  let applications = 0;
+  const { report } = national(settings(penalty), engine => {
+    engine.ctx.invasionDecisionProbe = ev => {
+      if (ev.terms.continuity !== undefined) applications++;
+    };
+  });
+  const { summary, statuses, targets, totalTargets, ...rest } = report;
+  return { summary, statuses, targets, totalTargets, applications, ...rest };
 }
 
 function owari(penalty: number) {
@@ -108,6 +115,6 @@ function owari(penalty: number) {
 
 export function main() {
   for (const penalty of [0, 10, 20, 40]) {
-    console.log(JSON.stringify({ version: RULE_VERSION, ...settings(penalty), national: national(penalty), owari: owari(penalty) }));
+    console.log(JSON.stringify({ version: RULE_VERSION, ...settings(penalty), national: frontNational(penalty), owari: owari(penalty) }));
   }
 }
