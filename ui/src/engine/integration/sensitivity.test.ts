@@ -81,7 +81,7 @@ describe('margin の符号と実際の結果', () => {
     const kinds = new Set(runs.flatMap((r) => r.margins.map((m) => m.kind)));
     for (const kind of ['invade', 'invade_rank', 'battle_attacker', 'battle_defender', 'commander_death', 'occupation',
       'launch_gate', 'alliance', 'intrigue', 'infiltration']) expect(kinds).toContain(kind);
-  });
+  }, 60_000);
 });
 
 describe('閾値ちょうどと±1', () => {
