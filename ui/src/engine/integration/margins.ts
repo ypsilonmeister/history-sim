@@ -56,7 +56,7 @@ function rankScore(e: InvasionEvaluation, cfg: IncidentConfig): { pass: number; 
 function invasionRanks(evaluations: InvasionEvaluation[], cfg: IncidentConfig): MarginRecord[] {
   const groups = new Map<string, InvasionEvaluation[]>();
   for (const e of evaluations) {
-    if (e.reason === 'no_relation_no_motive') continue;
+    if (e.reason === 'no_relation_no_motive' || e.reason === 'not_goal') continue;
     const key = JSON.stringify([e.month, e.attacker]);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(e);
@@ -154,7 +154,7 @@ export function marginCollector(): MarginCollector {
         evaluations.push(e);
         probed.push({
           kind: 'invade', item: 'threshold', month: e.month, faction: e.attacker, origin: e.origin, target: e.target,
-          value: rankScore(e, cfg).margin, ...(e.reason === 'no_relation_no_motive' ? { reason: e.reason } : {}),
+          value: rankScore(e, cfg).margin, ...(e.reason === 'no_relation_no_motive' || e.reason === 'not_goal' ? { reason: e.reason } : {}),
         });
       };
       ctx.decisionProbe = (e) => {
