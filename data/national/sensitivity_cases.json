@@ -1,0 +1,24 @@
+{
+  "schema": "history-sim.sensitivity-cases/1",
+  "world": "national_1560",
+  "start": [1560, 5],
+  "end": [1562, 12],
+  "seed": 0,
+  "amplitude": 0,
+  "steps": [-2, -1, 0, 1, 2],
+  "cases": [
+    {"id": "S01", "label": "信長 統率", "input": {"type": "stat", "person": "oda-nobunaga", "stat": "leadership"}, "step": 5, "watch": {"kind": "commander_death", "month": [1560, 5], "person": "imagawa-yoshimoto"}, "expected": "+", "prior_observation": "national"},
+    {"id": "S02", "label": "信長 統率（幅2）", "input": {"type": "stat", "person": "oda-nobunaga", "stat": "leadership"}, "step": 2, "watch": {"kind": "commander_death", "month": [1560, 5], "person": "imagawa-yoshimoto"}, "expected": "+", "prior_observation": "vertical_only"},
+    {"id": "S03", "label": "信長 武勇", "input": {"type": "stat", "person": "oda-nobunaga", "stat": "valor"}, "step": 5, "watch": {"kind": "commander_death", "month": [1560, 5], "person": "imagawa-yoshimoto"}, "expected": "+", "prior_observation": "vertical_only"},
+    {"id": "S04", "label": "信長 知略", "input": {"type": "stat", "person": "oda-nobunaga", "stat": "intellect"}, "step": 5, "watch": {"kind": "commander_death", "month": [1560, 5], "person": "imagawa-yoshimoto"}, "expected": "+", "prior_observation": "vertical_only"},
+    {"id": "S05", "label": "義元 統率", "input": {"type": "stat", "person": "imagawa-yoshimoto", "stat": "leadership"}, "step": 5, "watch": {"kind": "commander_death", "month": [1560, 5], "person": "imagawa-yoshimoto"}, "expected": "-", "prior_observation": "national"},
+    {"id": "S06", "label": "義元 知略", "input": {"type": "stat", "person": "imagawa-yoshimoto", "stat": "intellect"}, "step": 5, "watch": {"kind": "commander_death", "month": [1560, 5], "person": "imagawa-yoshimoto"}, "expected": "-", "prior_observation": "vertical_only"},
+    {"id": "S07", "label": "戦死閾値", "input": {"type": "config", "key": "COMMANDER_DEATH_RISK"}, "step": 25, "watch": {"kind": "commander_death", "month": [1560, 5], "person": "imagawa-yoshimoto"}, "expected": "-", "prior_observation": "national"},
+    {"id": "S08", "label": "基礎損耗率", "input": {"type": "config", "key": "BASE_LOSS_PERMILLE"}, "step": 10, "watch": {"kind": "commander_death", "month": [1560, 5], "person": "imagawa-yoshimoto"}, "expected": "+", "prior_observation": "vertical_only"},
+    {"id": "S09", "label": "統率1あたりの掌握兵数", "input": {"type": "config", "key": "COMMAND_TROOPS_PER_LEADERSHIP"}, "step": 1, "watch": {"kind": "commander_death", "month": [1560, 5], "person": "imagawa-yoshimoto"}, "expected": "-", "prior_observation": "vertical_only"},
+    {"id": "S10", "label": "侵攻閾値", "input": {"type": "config", "key": "INVASION_THRESHOLD"}, "step": 5, "watch": {"kind": "invade", "month": [1560, 5], "faction": "imagawa", "target": "owari"}, "expected": "-", "prior_observation": "national"},
+    {"id": "S11", "label": "謙信 統率", "input": {"type": "stat", "person": "uesugi-kenshin", "stat": "leadership"}, "step": 5, "watch": {"kind": "battle_attacker", "month": [1561, 10], "faction": "uesugi"}, "expected": "+", "prior_observation": "none"},
+    {"id": "S12", "label": "信玄 武勇", "input": {"type": "stat", "person": "takeda-harunobu", "stat": "valor"}, "step": 5, "watch": {"kind": "battle_attacker", "month": [1561, 10], "faction": "uesugi"}, "expected": "-", "prior_observation": "none"},
+    {"id": "C01", "label": "島津貴久 統率（対照）", "input": {"type": "stat", "person": "shimazu-takahisa", "stat": "leadership"}, "step": 5, "watch": {"kind": "*", "month": [1560, 5]}, "expected": "0", "prior_observation": "none"}
+  ]
+}

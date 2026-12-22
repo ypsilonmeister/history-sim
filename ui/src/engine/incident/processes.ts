@@ -98,6 +98,25 @@ export interface InvasionEvaluation extends InvasionCandidate {
   resource_unknown?: true;
 }
 
+/**
+ * 判定の閾値までの符号付き距離の通知（Issue #133、§11-73）。margin >= 0 が「成立」。
+ * 既存のプローブと年代記から取れない判定だけを通知し、状態・年代記・乱数・判断ログには触れない。
+ */
+export interface MarginProbeEvent {
+  kind: 'launch_gate' | 'commander_death' | 'occupation';
+  /** どの門・条件か。 */
+  item: string;
+  month: number;
+  faction: string | null;
+  /** 値を持たない場合（全滅）は null で、reason に理由を置く。 */
+  value: number | null;
+  reason?: string;
+  person?: string;
+  origin?: string;
+  target?: string;
+  campaign?: string;
+}
+
 /** 同盟・調略・浸透の判断の計測（Issue #227）。状態・年代記・乱数には触れない。 */
 export interface DecisionProbeEvent {
   kind: 'alliance' | 'intrigue' | 'infiltration';
@@ -143,6 +162,7 @@ export class Context {
    */
   snowClosureProbe?: (kind: 'candidate' | 'scheduled' | 'launch' | 'supply_cut', month: number, faction: string, origin: string, target: string) => void;
   decisionProbe?: (event: DecisionProbeEvent) => void;
+  marginProbe?: (event: MarginProbeEvent) => void;
   campaignEnded?: (id: string, month: number) => void;
   pending_deaths: [string, string, Incident][] = [];
 
@@ -634,7 +654,8 @@ function continuingFronts(snapshot: State, cfg: ConfigValues, month: number) {
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe'],
   stubFrontRejectionProbe?: Context['stubFrontRejectionProbe'], appraisedRef?: number | null,
-  decisionProbe?: Context['decisionProbe'], snowClosureProbe?: Context['snowClosureProbe']): [AnyIntent[], DecisionEntry[]] {
+  decisionProbe?: Context['decisionProbe'], snowClosureProbe?: Context['snowClosureProbe'],
+  marginProbe?: Context['marginProbe']): [AnyIntent[], DecisionEntry[]] {
   const { factions, persons, regions } = snapshot;
   const ref = appraisedRef !== undefined ? appraisedRef : refAppraisedKokudaka(regions);
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
@@ -658,6 +679,10 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     else if (persons[head].minor) reason = 'minor_head';
     else if (f.exhaustion >= cfg.MAX_EXHAUSTION_FOR_INVASION) reason = 'exhausted';
     else if (f.maintainable_troops < cfg.MIN_INVASION_TROOPS) reason = 'cannot_maintain_army';
+    if (reason === null || reason === 'cannot_maintain_army') {
+      marginProbe?.({ kind: 'launch_gate', item: 'maintainable_troops', month, faction: fid,
+        value: f.maintainable_troops - cfg.MIN_INVASION_TROOPS });
+    }
     if (reason) {
       trace.push({ faction: fid, reason });
       continue;
@@ -708,6 +733,10 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       const shares = concentrationShares(snapshot, cfg, fid, originId, month);
       const baseTroops = shares.reduce((sum, [, v]) => safeInt(sum + v), 0);
       const originShare = shares[0][1];
+      marginProbe?.({ kind: 'launch_gate', item: 'origin_troops', month, faction: fid, origin: originId,
+        value: baseTroops - cfg.MIN_INVASION_TROOPS });
+      marginProbe?.({ kind: 'launch_gate', item: 'origin_supply', month, faction: fid, origin: originId,
+        value: origin.supply_stock - cfg.MIN_LAUNCH_SUPPLY });
       if (baseTroops < cfg.MIN_INVASION_TROOPS || origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY) continue;
       for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
         const target = req(regions, targetId);
@@ -724,9 +753,13 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         }
         if (Object.hasOwn(snapshot.campaigns, `cmp-${month}-${fid}-${targetId}`)) continue;
         const troops = routeTroops(cfg, regions, originId, targetId, baseTroops);
+        marginProbe?.({ kind: 'launch_gate', item: 'route_troops', month, faction: fid, origin: originId,
+          target: targetId, value: troops - cfg.MIN_INVASION_TROOPS });
         if (troops < cfg.MIN_INVASION_TROOPS) continue;
         const crossing = crossingSupplyPercent(cfg, regions, originId, targetId);
         const supply = launchSupply(cfg, origin.supply_stock, troops, crossing);
+        marginProbe?.({ kind: 'launch_gate', item: 'route_supply', month, faction: fid, origin: originId,
+          target: targetId, value: supply - cfg.MIN_LAUNCH_SUPPLY });
         if (supply < cfg.MIN_LAUNCH_SUPPLY) continue;
         if (!noiseByTarget.has(targetId)) {
           let noise = 0;
@@ -1910,6 +1943,10 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     const supply = Math.min(safeInt(intent.supply_requested), origin.supply_stock);
     ctx.resourceProbe?.({ kind: 'launch_resources', rid: intent.origin_region, target: intent.target_region,
       schedule: intent.scheduled, troops, supply, minTroops: cfg.MIN_INVASION_TROOPS, minSupply: cfg.MIN_LAUNCH_SUPPLY }, state);
+    ctx.marginProbe?.({ kind: 'launch_gate', item: 'launch_troops', month: ctx.month_index, faction: fid,
+      origin: intent.origin_region, target: intent.target_region, value: troops - cfg.MIN_INVASION_TROOPS });
+    ctx.marginProbe?.({ kind: 'launch_gate', item: 'launch_supply', month: ctx.month_index, faction: fid,
+      origin: intent.origin_region, target: intent.target_region, value: supply - cfg.MIN_LAUNCH_SUPPLY });
     if (troops < cfg.MIN_INVASION_TROOPS || supply < cfg.MIN_LAUNCH_SUPPLY) {
       reject(intent, 'insufficient_resources');
       continue;
@@ -2116,7 +2153,11 @@ export function evaluateCommanderCasualty(
   isDefender = false,
 ): string | null {
   if (pid === null) return null;
-  if (initial - lost === 0) return 'wipeout';
+  if (initial - lost === 0) {
+    ctx.marginProbe?.({ kind: 'commander_death', item: 'risk', month: ctx.month_index, faction: ownFaction,
+      person: pid, target: regionId, campaign: cid, value: null, reason: 'wipeout' });
+    return 'wipeout';
+  }
   if (!isLoser) return null;
   const cfg = ctx.config;
   let risk = commanderDeathRisk(ctx.state, cfg, regionId, ownFaction, ownStats, enemyStats, initial, lost, routeOrigin, isDefender, ctx.month_index);
@@ -2126,6 +2167,8 @@ export function evaluateCommanderCasualty(
     const jitter = floorDiv(safeInt(safeInt(500 - roll) * ctx.amplitude), cfg.CASUALTY_JITTER_DIVISOR);
     risk = safeInt(risk + jitter);
   }
+  ctx.marginProbe?.({ kind: 'commander_death', item: 'risk', month: ctx.month_index, faction: ownFaction,
+    person: pid, target: regionId, campaign: cid, value: risk - cfg.COMMANDER_DEATH_RISK });
   return risk >= cfg.COMMANDER_DEATH_RISK ? 'battle' : null;
 }
 
@@ -2375,6 +2418,13 @@ function resolveMarching(ctx: Context, cid: string): void {
     && (objective === 'failed_garrison_held' || objective === 'failed_insufficient_force_or_supply')) {
     ctx.set(diffs, 'factions', attacker, 'exhaustion',
       Math.min(100, safeInt(req(state.factions, attacker).exhaustion + cfg.FAILED_OBJECTIVE_EXHAUSTION)));
+  }
+  // 占領の3条件は、攻撃側が勝ち作戦が続いている場合だけ判定される
+  if (ctx.marginProbe && c.phase !== 'aborted' && battleOutcome === 'attacker_victory') {
+    const at = { kind: 'occupation' as const, month: ctx.month_index, faction: attacker, target: rid, campaign: cid };
+    ctx.marginProbe({ ...at, item: 'residual_garrison', value: cfg.MAX_RESIDUAL_GARRISON_FOR_OCCUPATION - defenderRemaining });
+    ctx.marginProbe({ ...at, item: 'occupation_troops', value: c.troops_active - cfg.MIN_OCCUPATION_GARRISON });
+    ctx.marginProbe({ ...at, item: 'occupation_supply', value: c.supply_carried - cfg.MIN_OCCUPATION_SUPPLY });
   }
   c.objective_outcome = objective;
   record.outcome = {

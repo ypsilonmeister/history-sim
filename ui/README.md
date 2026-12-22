@@ -12,6 +12,7 @@ npm run test:all   # typecheck + test + test:ui + test:integration + data:py
 npm run data:py    # Python のデータ検証（validate.py と tests.test_resources）
 npm run gates      # 4軸ゲートの実測（例: -- --seeds 20:120 --deaths --out-md gates.md。--check で不合格なら終了コード 1）
 npm run fit        # パラメータのフィッティング
+npm run sensitivity # 感度の観測（判定ごとの margin。合否には使わない。§11-73）
 npm run golden     # golden の更新（-- --check でずれを検出）
 npm run build      # 型チェックして dist/ へ静的出力
 npm run preview    # dist/ を配信
