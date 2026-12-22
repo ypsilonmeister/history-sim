@@ -27,7 +27,7 @@ function fixture() {
     omi_north: ['azai', m(1573, 8), 'oda'], echizen: ['asakura', m(1573, 8), 'oda'],
   };
   const held: Record<string, string> = { owari: 'oda', kai: 'takeda', echigo: 'uesugi' };
-  const deaths: Record<string, number> = { [person]: death, 'takeda-harunobu': m(1573, 4) };
+  const deaths: Record<string, number> = { [person]: death, 'takeda-harunobu': m(1573, 4), 'oda-nobunaga': last + 1 };
   const heads: Record<string, string> = { miyoshi: person, takeda: 'takeda-harunobu' };
   const chronicle = Object.entries(transfers).map(([id, [defender, when, attacker]]) =>
     incident('control_changed', when, { attacker, defender }, id));
@@ -62,8 +62,18 @@ function fixture() {
 
 it('合成例で全件成立。一般則の病死や無侵攻の保持にも入力の印を付けない', () => {
   const result = score(fixture().o);
-  expect(result.summary).toEqual({ passed: 12, required: 6, optional: 6, input: 0, failed: 0, truncated: 0, unknown: 0 });
+  expect(result.summary).toEqual({ passed: 13, required: 6, optional: 7, input: 0, failed: 0, truncated: 0, unknown: 0 });
   expect(result.rows.every(r => !r.signals.length && !r.inputs.length && r.fdm === null)).toBe(true);
+});
+
+it('期末生存: 期末まで生きていれば合格、途中で死ねば死亡月を FDM として不合格', () => {
+  const aliveCase = fixture();
+  expect(aliveCase.row(13)).toMatchObject({ status: full, month: last, offset: 0 });
+  const deadCase = fixture();
+  deadCase.deaths['oda-nobunaga'] = m(1570, 8);
+  const r = deadCase.row(13);
+  expect(r).toMatchObject({ status: '不合格', month: null, fdm: m(1570, 8) });
+  expect(r.reasons).toEqual([{ month: m(1570, 8), reason: '期末まで生存せず' }]);
 });
 
 describe('支配と順序', () => {
