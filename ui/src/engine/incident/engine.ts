@@ -511,7 +511,7 @@ export class IncidentEngine {
     const [intents, trace] = processes.evaluateDecisions(
       structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore,
       ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe, ctx.appraisedRef, ctx.decisionProbe,
-      ctx.snowClosureProbe);
+      ctx.snowClosureProbe, ctx.marginProbe);
     ctx.rng.counters = scratch.counters;
     this.decisionLog.push({ month_index: idx, factions: trace });
 
