@@ -6,8 +6,11 @@ const range = ([a, b]: number[]) => a === b ? date(a) : `${date(a)}〜${date(b)}
 const list = (entries: string[]) => entries.join('、') || '—';
 const number = (r: Row) => r.id.slice(-2);
 
-function summary({ summary: s }: Score) {
-  return `発生による合格 ${s.passed} / 12（必須 ${s.required} / 6・任意 ${s.optional} / 6）。`
+function summary(result: Score) {
+  const s = result.summary;
+  const total = result.rows.length;
+  const requiredTotal = result.rows.filter(r => r.required).length;
+  return `発生による合格 ${s.passed} / ${total}（必須 ${s.required} / ${requiredTotal}・任意 ${s.optional} / ${total - requiredTotal}）。`
     + `不合格 ${s.failed}、入力による一致 ${s.input}、打ち切り未達 ${s.truncated}、測れない ${s.unknown}`;
 }
 
@@ -43,7 +46,7 @@ function section(condition: string, result: Score) {
 
 export function report({ version, hashes, on, off }: { version: string; hashes: Record<string, string>; on: Score; off: Score }) {
   return [
-    '## 背骨12項目の測定結果', '',
+    '## 背骨13項目の測定結果', '',
     `national_1560、振幅0、シード0、介入なし、層Cの各条件で1回。期間は ${range([on.first, on.last])}（wareki_month）。`,
     `RULE_VERSION は ${version}。入力の SHA-256 先頭12桁は ${Object.entries(hashes).map(([name, h]) => name + ' ' + h.slice(0, 12)).join('、')}。`, '',
     '既定の ON を現状点とする。FDM は失敗項目の最初の乖離月。ずれは史実の基準月からの差で、期間内は0。', '',

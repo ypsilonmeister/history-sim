@@ -13,6 +13,7 @@ type Item = {
     | { kind: 'region_hold'; params: { holders: Record<string, string> } }
     | { kind: 'relation_turn'; params: { pair: string[] } }
     | { kind: 'head_change'; params: { faction: string; person: string } }
+    | { kind: 'person_alive'; params: { person: string } }
   ))
 );
 
@@ -326,6 +327,17 @@ function scoreItem(o: SpineObservation, item: Item, previous: Row[], invasions: 
     case 'head_change':
       headChange(o, e, item.params.faction, item.params.person);
       break;
+    case 'person_alive': {
+      const person = item.params.person;
+      if (o.alive(person, o.last)) {
+        e.month = o.last;
+      } else {
+        let d = o.first;
+        while (d <= o.last && o.alive(person, d)) d++;
+        e.fail(d, '期末まで生存せず');
+      }
+      break;
+    }
   }
 
   for (const s of e.signals) {
@@ -337,7 +349,7 @@ function scoreItem(o: SpineObservation, item: Item, previous: Row[], invasions: 
   const missing = month === null && kind !== 'region_hold' && kind !== 'event';
   if (missing && !e.unknown && window[1] <= o.last) e.failed = true;
   if (inWindow === false) e.fail(month!, '窓外');
-  if (kind !== 'event' && kind !== 'region_hold' && (missing || offset !== 0)) {
+  if (kind !== 'event' && kind !== 'region_hold' && kind !== 'person_alive' && (missing || offset !== 0)) {
     const early = month !== null && month < anchor[0];
     const limit = anchor[1] + 1 > o.last;
     const reason = early ? '史実より早い移行' : limit ? '観測限界' : missing ? '移行なし' : '史実より遅い移行';
