@@ -130,7 +130,8 @@ export function render(file: CaseFile, report: Report): string {
   const lines = [
     '## 実行条件', '',
     `- 世界: \`${k.world}\`、\`RULE_VERSION\` \`${k.rule_version}\`、期間 ${k.period}、シード ${k.seed}、振幅 ${k.amplitude}、介入なし`,
-    ...Object.entries(k.fingerprints).map(([name, hash]) => `- 入力 \`${name}\`: \`${hash}\``),
+    // 分割して書き出した JSON はキーが並べ替わるので、出力順はキー順に固定する
+    ...Object.entries(k.fingerprints).sort(([x], [y]) => compareStr(x, y)).map(([name, hash]) => `- 入力 \`${name}\`: \`${hash}\``),
     '', '## ケース×5点の注目 margin', '',
     '† は注目する人物がその月までに死んだ点。C01 の欄は「基準点と違う記録の数/その月の記録数」。', '',
     ...table(['ID', '入力', '一段', '予想', '既見', '−2', '−1', '0', '+1', '+2', '符号の反転'], report.results.map((r) => {

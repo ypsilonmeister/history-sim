@@ -199,6 +199,12 @@ describe('組の判別', () => {
     expect(comparePoints(quiet, run(0, [marched, later], 'a')).verdict).toBe('explained_via_state');
   });
 
+  it('領地の喪失による勢力の崩壊は、支配を書いた出来事から遡る', () => {
+    const lost = { ...taken({ campaign_id: 'c' }), gone: ['b'] };
+    expect(comparePoints(quiet, lost).major.map((m) => [m.type, m.reached]))
+      .toEqual([['controller', 'causal'], ['gone', 'causal']]);
+  });
+
   it('閾値越えに届く辺が無ければ cliff_candidate', () => {
     expect(comparePoints(quiet, taken({})).verdict).toBe('cliff_candidate');
   });

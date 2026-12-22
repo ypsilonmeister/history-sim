@@ -258,13 +258,18 @@ function walks(run: Incident[], nodes: Set<number>, seeds: number[], crossings: 
   return false;
 }
 
-/** 大変化の出来事（走行内で最後にそれを書いたもの）。 */
+/**
+ * 大変化の出来事（走行内で最後にそれを書いたもの）。勢力の崩壊は領地を失うことで起き、
+ * factions の欄に書かれないので、その勢力が支配を得失した出来事も含める。
+ */
 function seedsOf(run: Incident[], change: MajorChange): number[] {
   const found = run.flatMap((e, i) => {
     if (change.type === 'head_death') return e.kind === 'person_died' && e.roles.person === change.id ? [i] : [];
-    const paths = change.type === 'controller' ? [`regions.${change.id}.controller`]
-      : [`factions.${change.id}.exists`, `factions.${change.id}.status`];
-    return e.state_diffs.some((d) => paths.includes(d.path)) ? [i] : [];
+    const hit = (d: Incident['state_diffs'][number]) => (change.type === 'controller'
+      ? d.path === `regions.${change.id}.controller`
+      : d.path === `factions.${change.id}.exists` || d.path === `factions.${change.id}.status`
+        || (d.path.endsWith('.controller') && (d.before === change.id || d.after === change.id)));
+    return e.state_diffs.some(hit) ? [i] : [];
   });
   return found.slice(-1);
 }
