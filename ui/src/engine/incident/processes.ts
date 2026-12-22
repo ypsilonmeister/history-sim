@@ -655,7 +655,7 @@ function continuingFronts(snapshot: State, cfg: ConfigValues, month: number) {
 /**
  * read: 月次の判断用スナップショット / write: なし。
  * rng は呼び出し側が渡す複製で、通し番号の更新は呼び出し側が反映する。
- * 戻り値は (intents, trace, goals)。goals は STRATEGIC_GOAL_ENABLED が 1 のときだけ持つ（§11-74）。
+ * 戻り値は (intents, trace, goals)。goals は STRATEGIC_GOAL_ENABLED が 1 のときだけ持つ（§11-75）。
  */
 export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe'],
@@ -875,7 +875,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       }
     }
 
-    // 第2巡（§11-74）: 兵・兵糧の不足だけで上の候補から落ちた組を採点する。乱数・フック・プローブに触れない
+    // 第2巡（§11-75）: 兵・兵糧の不足だけで上の候補から落ちた組を採点する。乱数・フック・プローブに触れない
     if (goalsEnabled || observed) {
       for (const originId of sortedKeys(regions)) {
         const origin = regions[originId];

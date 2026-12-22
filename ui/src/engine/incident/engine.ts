@@ -215,7 +215,7 @@ export class IncidentConfig {
       FRONT_CONTINUITY_PENALTY: 0,
       FRONT_CONTINUITY_MONTHS: 24,
       FRONT_CONTINUITY_MIN_LAUNCHES: 2,
-      // 攻略目標の維持（§11-74、Issue #238）。1 なら領土拡張の侵攻を保持する1地域に限る。既定は無効。
+      // 攻略目標の維持（§11-75、Issue #238）。1 なら領土拡張の侵攻を保持する1地域に限る。既定は無効。
       STRATEGIC_GOAL_ENABLED: 0,
       ORDERLY_RETREAT_PERCENT: 90,
       RESERVE_THREAT_SHARED: 0,

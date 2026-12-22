@@ -82,6 +82,12 @@
       "params": { "region": "echizen", "from": "asakura", "to": "oda" },
       "anchor": ["1573-08", "1573-08"], "tolerance_months": 12,
       "sources": [{"row": "A09", "verdict": "adopt_with_note"}, {"row": "C09", "verdict": "adopt_with_note"}]
+    },
+    {
+      "id": "spine-13", "label": "織田信長の期末生存", "required": false, "kind": "person_alive",
+      "params": { "person": "oda-nobunaga" },
+      "anchor": ["1573-12", "1573-12"], "tolerance_months": 0,
+      "sources": [{"note": "ゆうや裁定（2026-12-22、Issue #239）。本能寺の変（1582）の前提として信長の期末生存を背骨に数える。必須にはしない"}]
     }
   ],
   "negative_signals": {

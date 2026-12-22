@@ -5,9 +5,9 @@ import targets from '@data/national/trace_targets.json';
 import reference from '@data/national/reference.json';
 import { windows } from './score.ts';
 
-it('かなめ案の12項目を前提順に並べ、保留・格下げを除く', () => {
+it('背骨項目を前提順に並べ、保留・格下げを除く（13項目目は2026-12-22裁定で追加）', () => {
   const ids = data.items.map(i => i.id);
-  expect(ids).toEqual(Array.from({ length: 12 }, (_, i) => 'spine-' + String(i + 1).padStart(2, '0')));
+  expect(ids).toEqual(Array.from({ length: 13 }, (_, i) => 'spine-' + String(i + 1).padStart(2, '0')));
   expect(data.items.filter(i => i.required).map(i => i.id.slice(-2))).toEqual(['04', '06', '07', '08', '11', '12']);
   const excluded = ['A12', 'A15', 'A16', 'A17', 'A18', 'B02', 'B03', 'B16', 'B17', 'B18'];
   for (const [index, item] of data.items.entries()) {
@@ -55,6 +55,6 @@ it('窓は両端を含み、史実の基準は合否の窓、exact は観測窓�
     expect(window[0] <= anchor[0] && anchor[1] <= window[1]).toBe(true);
     if (item.kind === 'event') {
       expect(observation![0] <= window[0] && window[1] <= observation![1]).toBe(true);
-    } else expect(item.tolerance_months).toBe(Number(item.id.slice(-2)) <= 4 ? 0 : 12);
+    } else expect(item.tolerance_months).toBe(item.kind === 'person_alive' ? 0 : Number(item.id.slice(-2)) <= 4 ? 0 : 12);
   }
 });

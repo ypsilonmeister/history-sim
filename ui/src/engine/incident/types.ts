@@ -250,7 +250,7 @@ export interface WarGrievance {
   points: number;
 }
 
-/** 勢力の攻略目標（§11-74）。 */
+/** 勢力の攻略目標（§11-75）。 */
 export interface StrategicGoal {
   faction: string;
   target: string;
@@ -502,7 +502,7 @@ export interface ConfigValues {
   FRONT_CONTINUITY_PENALTY: number;
   FRONT_CONTINUITY_MONTHS: number;
   FRONT_CONTINUITY_MIN_LAUNCHES: number;
-  /** 0/1。1 なら勢力ごとの攻略目標を保持し、領土拡張の侵攻を目標に限る（§11-74、Issue #238）。 */
+  /** 0/1。1 なら勢力ごとの攻略目標を保持し、領土拡張の侵攻を目標に限る（§11-75、Issue #238）。 */
   STRATEGIC_GOAL_ENABLED: number;
   /** 敗軍の指揮官の戦死危険度を掌握の度合いで和らげる係数（1〜100、100 = 補正なし。§11-35） */
   ORDERLY_RETREAT_PERCENT: number;

@@ -1,5 +1,5 @@
 /**
- * 攻略目標の維持（Issue #238、DESIGN_11 §11-74）の純関数と、戦略判断の計測イベント。
+ * 攻略目標の維持（Issue #238、DESIGN_11 §11-75）の純関数と、戦略判断の計測イベント。
  * 状態・乱数・年代記には触れない。候補の採点は evaluateDecisions が行う。
  */
 import { compareStr, compareTuple } from './pycompat.ts';
