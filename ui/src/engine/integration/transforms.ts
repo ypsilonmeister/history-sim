@@ -138,6 +138,10 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(g, 'regions', 'target');
     fields(g, 'persons', 'decided_by');
   }
+  for (const f of out.means_failures ?? []) {
+    fields(f, 'factions', 'faction', 'against');
+    fields(f, `${f.target_kind}s` as Kind, 'target');
+  }
   for (const m of out.invasion_motives ?? []) {
     fields(m, 'factions', 'attacker', 'defender', 'requester');
     fields(m, 'regions', 'target');
@@ -209,6 +213,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [out.invasion_motives ?? [], ['start_month', 'expires_month']],
     [out.war_grievances ?? [], ['month_index']],
     [out.strategic_goals ?? [], ['since_month']],
+    [out.means_failures ?? [], ['month_index']],
     [Object.values<Rec>(out.factions).flatMap((f) => f.stub?.schedule ?? []), ['month_index']],
   ];
   for (const [records, keys] of targets) {
