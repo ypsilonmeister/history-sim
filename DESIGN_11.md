@@ -907,3 +907,33 @@ W-170（下書き）・W-180（検証）・2026-12-14最終チェック判定（
 - 実行前の予想のうち、場面の M0・M1、撃退が失敗点0の条件より減ること、浸透の開始が減ること、尾張の4項目が戻らないことは、そのとおりになった。「侵攻＋浸透の重複月の多くは侵攻が勝つ」は、月ごとの対応を数えていないので確かめていない
 
 結論: 既定は0のまま。採用はオーナー裁定に残す。測定の範囲では、背骨・必須・尾張のどれも現行と目標維持のみを上回らない。
+### §11-77 エンジンの層の並びと、判断の評価の読み取り専用の契約（2026-12-24、Issue #211）
+
+世界の結果は変えない（RULE_VERSION は e4-0.29 のまま）。
+
+層の並び（`ui/src/engine/incident/`）。下の行が上の行を import する。型だけの import を含めて循環を置かない（`moduleGraph.test.ts` が固定する）。
+
+```
+types / pycompat
+rng, terrain, probes
+targetValue
+context
+lineage
+state
+aging, forces, relations, reconcile, strategicGoal
+authority
+loyalty, succession
+nominalAuthority, repertoire
+schedule
+processes
+engine
+```
+
+判断の評価の契約:
+
+- `stepMonth` は状態を複製せず `evaluateDecisions` に渡す。反映は評価の後なので、同じ月の判断は全勢力が同じ盤面を見る
+- `evaluateDecisions` と `evaluateIntents` は渡された状態を書き換えない
+- 戻り値と、評価に渡す計測フックの値は、状態とオブジェクトを共有しない。継続した攻略目標・仮勢力の予定・`nominal_cause`・守備の観測は写して渡す。状態の中のオブジェクトを持つ項目を足すときは、写しと `evaluateDecisions.readonly.test.ts` の人工世界も足す
+- 状態そのものを引数で渡す計測フック（`resourceProbe`・`invasionProbe`）は対象外で、受け取った側が書き換えない約束のまま
+
+不変条件の検査（`validateInvariants`）は月5回のまま残す。壊した段階を特定する役目があり、すべてなくしても短縮は約9%（全国版、2026-12-24 の実測）にとどまる。本番だけ検査を切る設定も置かない。

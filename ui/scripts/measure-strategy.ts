@@ -5,8 +5,7 @@ import {
   type Incident,
 } from '../src/engine/incident/index.ts';
 import { isRelated } from '../src/engine/incident/meansChoice.ts';
-import type { InvasionEvaluation } from '../src/engine/incident/processes.ts';
-import type { MeansRecord, StrategyProbeEvent } from '../src/engine/incident/strategicGoal.ts';
+import type { InvasionEvaluation, MeansRecord, StrategyProbeEvent } from '../src/engine/incident/probes.ts';
 import { monthLabel } from '../src/engine/integration/text.ts';
 import { goalEndScene, repulseScene, successionScene, waitScene } from '../src/test-fixtures/strategyScenes.ts';
 import { START } from '../src/test-fixtures/twoSides.ts';

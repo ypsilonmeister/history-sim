@@ -4,66 +4,8 @@
  */
 import { compareStr, compareTuple } from './pycompat.ts';
 import { isFriendly } from './state.ts';
-import type { MeansValue } from './meansChoice.ts';
-import type { InvasionEvaluation } from './processes.ts';
+import type { GoalReleaseReason, GoalCandidate, MeansKind, MeansRecord, StrategyProbeEvent } from './probes.ts';
 import type { State, StrategicGoal } from './types.ts';
-
-export type GoalReleaseReason = 'achieved' | 'friendly' | 'adjacency_lost';
-
-/** 目標になりうる（出発地, 地域）の採点。 */
-export interface GoalCandidate {
-  target: string;
-  origin: string;
-  /** 閾値を通るか。兵・兵糧が不足する組は必ず通らない。 */
-  passes: boolean;
-  short: boolean;
-  /** 侵攻の順位に使う点。 */
-  score: number;
-  terms: InvasionEvaluation['terms'];
-}
-
-export type MeansKind = 'invasion' | 'alliance' | 'intrigue' | 'infiltration';
-
-export interface MeansRecord {
-  /** chosen: 意図が作られた / declined: 閾値未満 / no_candidates: 候補0件 / gated: 評価前に停止 */
-  state: 'chosen' | 'declined' | 'no_candidates' | 'gated' | 'outbid' | 'not_worth';
-  target?: string;
-  score?: number;
-  threshold?: number;
-  gate?: string;
-  /** 目標についての比較の結果（§11-76）。関係する候補が比較に入った手段だけが持つ。 */
-  comparison?: MeansComparison;
-}
-
-/** その手段で評価点が最大の、目標に関係する候補。 */
-export type MeansComparison = MeansValue & { target: string; result: 'won' | 'outbid' | 'not_worth' };
-
-/** 勢力・月ごとの判断（読み取り専用）。 */
-export interface StrategyProbeEvent {
-  month: number;
-  faction: string;
-  maker: string | null;
-  goal: Omit<StrategicGoal, 'faction'> | null;
-  status: 'disabled' | 'none' | 'selected' | 'continued';
-  ended: { target: string; reason: GoalReleaseReason | 'maker_changed' } | null;
-  recalculated: boolean;
-  priority: GoalCandidate | null;
-  leader: { target: string; score: number } | null;
-  /** 目標へ出兵できない理由。出兵できるか、目標がなければ空。 */
-  blocked: string[];
-  means: Record<MeansKind, MeansRecord>;
-  chosen: MeansKind[];
-  idle: 'waited' | 'no_candidates' | 'gated' | null;
-  /** 以下は手段の比較（§11-76）が有効なときだけ持つ。 */
-  comparisonGoal?: string | null;
-  goalSource?: 'held' | 'monthly' | 'none';
-  selected?: { means: MeansKind; target: string } | null;
-  waitReason?: 'not_worth' | 'no_candidates';
-  /** 目標に関係する候補が勝ったために出さなかった、関係しない首位。 */
-  displaced?: { means: MeansKind; target: string; score: number }[];
-  /** 失敗補正がなければ、選ばれる1件か待機の別が変わっていた。 */
-  failureChanged?: boolean;
-}
 
 /** 目標を解除する理由。上から最初に当たったもの。 */
 export function releaseReason(state: State, goal: StrategicGoal): GoalReleaseReason | null {

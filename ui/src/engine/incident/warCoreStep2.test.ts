@@ -1,8 +1,9 @@
 /** 戦争コア Step 2（§11-35、Issue #71）: 背後の脅威・名分差・秩序ある退却・脅威床の分配。 */
 import { describe, expect, it } from 'vitest';
 import { IncidentConfig, IncidentEngine, IncidentValueError, type State } from './index.ts';
+import * as probes from './probes.ts';
 import * as processes from './processes.ts';
-import type { ResourceProbeEvent } from './processes.ts';
+import type { ResourceProbeEvent } from './probes.ts';
 import { faction, person, region, START, twoSides } from '../../test-fixtures/twoSides.ts';
 
 /**
@@ -68,7 +69,7 @@ describe('背後の脅威 rear', () => {
     s.regions.t.mobilizable_troops = 300;
     s.factions.a.maintainable_troops = 10000;
     s.regions.o.supply_stock = 5000;
-    const evals: processes.InvasionEvaluation[] = [];
+    const evals: probes.InvasionEvaluation[] = [];
     const engine = new IncidentEngine(s, { config: cfgOf({ REAR_THREAT_PERCENT: 77 }) });
     processes.evaluateDecisions(engine.state, engine.ctx.config, engine.ctx.rng, 0, START, undefined, (e) => evals.push(e));
     const ev = evals.find((e) => e.target === 't');

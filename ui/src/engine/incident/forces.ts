@@ -1,5 +1,5 @@
-/** 作戦と占領の後始末。processes と repertoire の双方が使う（engine/incident/forces.py の移植）。 */
-import type { Context } from './processes.ts';
+/** 作戦と占領の後始末。processes・repertoire・succession などが使う（engine/incident/forces.py の移植）。 */
+import type { Context } from './context.ts';
 import { req, safeInt, sortedKeys } from './pycompat.ts';
 import { ACTIVE_PHASES } from './state.ts';
 import type { StateDiff } from './types.ts';

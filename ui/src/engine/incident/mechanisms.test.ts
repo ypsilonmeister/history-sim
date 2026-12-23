@@ -6,7 +6,11 @@ import { closeCampaign, returnCampaignForces } from './forces';
 import {
   IncidentConfig, IncidentEngine, validateInvariants, type ConfigValues, type InvasionIntent, type Intervention, type RebellionIntent, type State,
 } from './index';
+import * as succession from './succession';
+import * as relations from './relations';
+import * as probes from './probes';
 import * as processes from './processes';
+import * as reconcile from './reconcile';
 import * as repertoire from './repertoire';
 import { PurposeRNG } from './rng';
 import { advanceLoyalty } from './loyalty';
@@ -189,7 +193,7 @@ describe('従属勢力の自立', () => {
   it('兵は残す守備隊と隣の宗主領に分かれ、合計は変わらない', () => {
     const engine = new IncidentEngine(vassalWorld());
     engine.ctx.month_index = START;
-    processes.markHeadChange(engine.ctx, [], 'lord', 'synthetic-head-change');
+    succession.markHeadChange(engine.ctx, [], 'lord', 'synthetic-head-change');
     const total = () => Object.values(engine.state.regions)
       .reduce((sum, r) => sum + r.garrison + r.mobilizable_troops, 0);
     const before = total();
@@ -372,7 +376,7 @@ describe('自立後の外交の待機', () => {
     state.regions.rw = region('w', []);
     const engine = new IncidentEngine(state, { config: new IncidentConfig({ ALLIANCE_ACCEPT_THRESHOLD: -1000 }) });
     engine.ctx.month_index = START;
-    processes.markHeadChange(engine.ctx, [], 'lord', 'synthetic-head-change');
+    succession.markHeadChange(engine.ctx, [], 'lord', 'synthetic-head-change');
     processes.resolveConflictsAndLaunch(engine.ctx, [
       { kind: 'alliance', proposer_id: proposer, deciding_head_id: `head_${proposer}`, target_id: target,
         priority_score: 100 },
@@ -390,7 +394,7 @@ describe('自立後の外交の待機', () => {
     state.regions.rw = region('w', ['home']);
     const engine = new IncidentEngine(state, { config: new IncidentConfig({ ALLIANCE_ACCEPT_THRESHOLD: -1000 }) });
     engine.ctx.month_index = START;
-    processes.markHeadChange(engine.ctx, [], 'lord', 'synthetic-head-change');
+    succession.markHeadChange(engine.ctx, [], 'lord', 'synthetic-head-change');
     processes.resolveConflictsAndLaunch(engine.ctx, [
       { kind: 'alliance', proposer_id: 'w', deciding_head_id: 'head_w', target_id: 'lord', priority_score: 100 },
       { kind: 'vassal_independence', faction_id: 'v', overlord_id: 'lord', deciding_head_id: 'head_v',
@@ -1407,7 +1411,7 @@ describe('実権と家督（Issue #74）', () => {
       { kind: 'justification', target: 'r2', attacker: 'a', defender: 'b', start_month: START, source: 'test' },
     ];
     const cfg = new IncidentConfig({ MOTIVE_REQUEST_POINTS: 60, MOTIVE_JUSTIFICATION_POINTS: 30, MOTIVE_MONTHS: 6 });
-    const at = (month: number) => processes.invasionMotives(state, cfg, month, 'a', 'b', 'r2');
+    const at = (month: number) => relations.invasionMotives(state, cfg, month, 'a', 'b', 'r2');
     expect(at(START)).toEqual({ request: 60, justification: 30 });
     expect(at(START + 3)).toEqual({ request: 30, justification: 30 });
     expect(at(START + 6)).toEqual({ request: 0, justification: 0 });
@@ -1423,7 +1427,7 @@ describe('実権と家督（Issue #74）', () => {
     };
     const cfg = new IncidentConfig({ DERIVED_REQUEST_POINTS: 80 });
     const ask = (state: ReturnType<typeof twoSides>, config = cfg, holder: string | null = 'b') =>
-      processes.derivedRequest(state, config, 'a', holder, 'r2');
+      relations.derivedRequest(state, config, 'a', holder, 'r2');
     expect(ask(world())).toBe(80);
     expect(ask(world(), new IncidentConfig({ DERIVED_REQUEST_POINTS: 0 }))).toBe(0);
     expect(ask(world(), cfg, null)).toBe(0);
@@ -1441,9 +1445,9 @@ describe('実権と家督（Issue #74）', () => {
       state.persons.head_c = person('c');
       state.relations = [{ between: ['a', 'b'], kind: 'hostile' }];
       const engine = new IncidentEngine(state, { config: new IncidentConfig({ DERIVED_REQUEST_POINTS: points }) });
-      const diffs: Parameters<typeof repertoire.acceptPatron>[1] = [];
-      repertoire.acceptPatron(engine.ctx, diffs, 'a', 'b', 'r2');
-      return { kind: repertoire.relationKind(engine.state, 'a', 'c'), overlord: engine.state.factions.c.overlord };
+      const diffs: Parameters<typeof relations.acceptPatron>[1] = [];
+      relations.acceptPatron(engine.ctx, diffs, 'a', 'b', 'r2');
+      return { kind: relations.relationKind(engine.state, 'a', 'c'), overlord: engine.state.factions.c.overlord };
     };
     expect(run(80)).toEqual({ kind: 'subordinate', overlord: 'a' });
     expect(run(0)).toEqual({ kind: null, overlord: undefined });
@@ -1599,9 +1603,9 @@ describe('生前譲渡（Issue #85）', () => {
         f.heirs = ['other'];
       }
       ctx.month_index++;
-      const death = processes.killPerson(ctx, 'heir', null, 'intervention');
-      if (mode === 'both-die') processes.killPerson(ctx, 'head_a', null, 'intervention');
-      processes.resolveDeathsAndSuccession(ctx);
+      const death = succession.killPerson(ctx, 'heir', null, 'intervention');
+      if (mode === 'both-die') succession.killPerson(ctx, 'head_a', null, 'intervention');
+      succession.resolveDeathsAndSuccession(ctx);
       const [change] = ofKind(engine, mode === 'both-die' ? 'succession_unknown' : 'succession');
       const successor = mode === 'ordinary' ? 'other' : mode === 'both-die' ? null : 'head_a';
       expect(f).toMatchObject({ head: successor, status: successor ? 'active' : 'regency',
@@ -1668,8 +1672,8 @@ describe('生前譲渡（Issue #85）', () => {
     expect(() => IncidentEngine.fromSnapshot({ ...saved, rule_version: 'e4-0.12' })).toThrow(/rule_version/);
     for (const run of [engine, restored]) {
       run.run(START + 2, START + 2);
-      const death = processes.killPerson(run.ctx, 'heir', 'battle', 'battle');
-      processes.resolveDeathsAndSuccession(run.ctx);
+      const death = succession.killPerson(run.ctx, 'heir', 'battle', 'battle');
+      succession.resolveDeathsAndSuccession(run.ctx);
       expect(death.state_diffs).toContainEqual(expect.objectContaining({ path: 'factions.a.abdication_progress', after: null }));
       expect(run.toSnapshot().state.factions.a.abdication_progress).toBeNull();
       expect(run.rngCounters['abdication:a']).toBe(1);
@@ -1698,7 +1702,7 @@ describe('譲渡候補の月内失効', () => {
     processes.resolveAbdications(ctx);
     expect(f.abdication_progress).toBeNull();
     state.relations = [{ between: ['a', 'b'], kind: 'alliance' }];
-    repertoire.reconcileInfiltrations(ctx, started.incident_id);
+    reconcile.reconcileInfiltrations(ctx, started.incident_id);
     expect(ofKind(engine, 'infiltration_aborted')).toHaveLength(1);
     expect(f.abdication_progress).toBeNull();
     ctx.month_index++;
@@ -1744,7 +1748,7 @@ describe('譲渡候補の月内失効', () => {
     processes.resolveAbdications(ctx);
     expect(state.factions.a.abdication_progress?.successor).toBe('backup');
     state.relations = [{ between: ['a', 'b'], kind: 'alliance' }];
-    repertoire.reconcileInfiltrations(ctx);
+    reconcile.reconcileInfiltrations(ctx);
     expect(ofKind(engine, 'infiltration_aborted')[0].state_diffs)
       .toContainEqual(expect.objectContaining({ path: 'factions.a.abdication_progress', after: null }));
     expect(state.factions.a.abdication_progress).toBeNull();
@@ -2125,7 +2129,7 @@ describe('侵攻判断の守備情報（Issue #71）', () => {
     state.factions.a.maintainable_troops = 4000;
     const cfg = new IncidentConfig({ INVASION_INTELLECT_NOISE: true, COMMIT_RATIO_PERCENT: 50 });
     const engine = new IncidentEngine(state, { config: cfg, worldSeed: 5 });
-    const candidates: processes.InvasionEvaluation[] = [];
+    const candidates: probes.InvasionEvaluation[] = [];
     const [, traces] = processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 40, START, undefined,
       c => candidates.push(c));
     expect(candidates.map(c => c.origin)).toEqual(['r1', 'r3']);
@@ -2161,7 +2165,7 @@ describe('侵攻判断の守備情報（Issue #71）', () => {
     ];
     const cfg = new IncidentConfig({ INVASION_THRESHOLD: 260 - delta, COMMIT_RATIO_PERCENT: 50 });
     const engine = new IncidentEngine(state, { config: cfg });
-    const candidates: processes.InvasionEvaluation[] = [];
+    const candidates: probes.InvasionEvaluation[] = [];
     processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 0, START, undefined, c => candidates.push(c));
     expect(candidates).toHaveLength(1);
     const [entry] = candidates;
@@ -2170,7 +2174,7 @@ describe('侵攻判断の守備情報（Issue #71）', () => {
     expect(entry.score - entry.threshold).toBe(delta);
     expect(entry.reason).toBe(delta < 0 ? 'below_threshold' : 'selected');
     expect(engine.rngCounters).toEqual({});
-    expect(processes.invasionMotives(state, cfg, START + 2, 'a', 'b', 'r2')).toEqual({ request: 0, justification: 0 });
+    expect(relations.invasionMotives(state, cfg, START + 2, 'a', 'b', 'r2')).toEqual({ request: 0, justification: 0 });
   });
 
   it('即時動員を半分にしても残りは予備に残り、最初の観測は保存・再開・分岐に引き継がれる', () => {
@@ -2221,13 +2225,13 @@ describe('侵攻判断の守備情報（Issue #71）', () => {
       config: new IncidentConfig({ WAR_GRIEVANCE_EVENT_POINTS: 5, WAR_GRIEVANCE_CAP: 8 }),
     });
     engine.ctx.month_index = START;
-    processes.addWarGrievance(engine.ctx, 'a', 'b');
-    processes.addWarGrievance(engine.ctx, 'a', 'b');
-    expect(processes.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
-    expect(processes.warGrievance(engine.state, START + 3, 'a', 'b')).toBe(5);
-    expect(processes.warGrievance(engine.state, START + 3, 'b', 'a')).toBe(0);
+    relations.addWarGrievance(engine.ctx, 'a', 'b');
+    relations.addWarGrievance(engine.ctx, 'a', 'b');
+    expect(relations.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
+    expect(relations.warGrievance(engine.state, START + 3, 'a', 'b')).toBe(5);
+    expect(relations.warGrievance(engine.state, START + 3, 'b', 'a')).toBe(0);
     engine.ctx.month_index = START + 8;
-    processes.expireWarGrievances(engine.ctx);
+    relations.expireWarGrievances(engine.ctx);
     expect(engine.state.war_grievances).toEqual([]);
   });
 
@@ -2239,22 +2243,22 @@ describe('侵攻判断の守備情報（Issue #71）', () => {
       return engine;
     };
     const engine = make(8);
-    repertoire.setPairRelation(engine.ctx, [], 'a', 'b', 'hostile');
-    expect(processes.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
-    expect(processes.warGrievance(engine.state, START, 'b', 'a')).toBe(8);
-    repertoire.setPairRelation(engine.ctx, [], 'a', 'b', 'hostile');
-    expect(processes.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
+    relations.setPairRelation(engine.ctx, [], 'a', 'b', 'hostile');
+    expect(relations.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
+    expect(relations.warGrievance(engine.state, START, 'b', 'a')).toBe(8);
+    relations.setPairRelation(engine.ctx, [], 'a', 'b', 'hostile');
+    expect(relations.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
     // 交戦への変更・解消では増えない
-    repertoire.setPairRelation(engine.ctx, [], 'a', 'b', 'war');
-    expect(processes.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
+    relations.setPairRelation(engine.ctx, [], 'a', 'b', 'war');
+    expect(relations.warGrievance(engine.state, START, 'a', 'b')).toBe(8);
     const off = make(0);
-    repertoire.setPairRelation(off.ctx, [], 'a', 'b', 'hostile');
+    relations.setPairRelation(off.ctx, [], 'a', 'b', 'hostile');
     expect(off.state.war_grievances ?? []).toEqual([]);
     // 初期データの hostile（遺恨なし）は、遺恨のぶん名分差が引かれる
     const cold = make(8);
     cold.state.relations.push({ between: ['a', 'b'], kind: 'hostile' });
     expect(processes.pretextTerm(cold.state, cold.ctx.config, START, 'a', 'b')).toBe(-8);
-    repertoire.setPairRelation(cold.ctx, [], 'a', 'b', 'hostile');
+    relations.setPairRelation(cold.ctx, [], 'a', 'b', 'hostile');
     expect(processes.pretextTerm(cold.state, cold.ctx.config, START, 'a', 'b')).toBe(-8);
   });
 });
@@ -2368,7 +2372,7 @@ describe('家臣団による生前継承（Issue #103）', () => {
         ctx.set(null, 'persons', 'head_a', 'active_campaign_id', 'campaign');
       } else {
         const target = mode.startsWith('heir') ? 'heir' : 'r_a';
-        if (mode.endsWith('dies')) processes.killPerson(ctx, target, null, 'intervention');
+        if (mode.endsWith('dies')) succession.killPerson(ctx, target, null, 'intervention');
         else ctx.set(null, 'persons', target, 'faction', 'b');
       }
       processes.resolveAbdications(ctx);
@@ -2499,7 +2503,7 @@ describe('崩壊勢力の同盟解消', () => {
     const keptLand = new IncidentEngine(collapseWorld({ rb2: region('b', [], { garrison: 500, mobilizable_troops: 0 }) }));
     keptLand.stepMonth(START);
     expect(isCollapsed(keptLand.state, 'b')).toBe(false);
-    expect(repertoire.relationKind(keptLand.state, 'b', 'c')).toBe('alliance');
+    expect(relations.relationKind(keptLand.state, 'b', 'c')).toBe('alliance');
     expect(ofKind(keptLand, 'relation_changed')).toStrictEqual([]);
 
     const withCampaign = collapseWorld({ rx: region('d', ['rb'], { garrison: 0, mobilizable_troops: 0 }) });
@@ -2517,7 +2521,7 @@ describe('崩壊勢力の同盟解消', () => {
     eng.stepMonth(START);
     expect(eng.state.regions.rb.controller).toBe('a');
     expect(isCollapsed(eng.state, 'b')).toBe(false);
-    expect(repertoire.relationKind(eng.state, 'b', 'c')).toBe('alliance');
+    expect(relations.relationKind(eng.state, 'b', 'c')).toBe('alliance');
     expect(ofKind(eng, 'relation_changed')).toStrictEqual([]);
   });
 
@@ -2536,7 +2540,7 @@ describe('崩壊勢力の同盟解消', () => {
     const engine = new IncidentEngine(state);
     engine.stepMonth(START);
     expect(engine.state.regions.rb.controller).toBe('a');
-    expect(repertoire.relationKind(engine.state, 'b', 'c')).toBeNull();
+    expect(relations.relationKind(engine.state, 'b', 'c')).toBeNull();
     const [dissolved] = ofKind(engine, 'relation_changed');
     const [lost] = ofKind(engine, 'control_changed');
     expect(dissolved).toMatchObject({
@@ -2615,7 +2619,7 @@ describe('崩壊勢力の同盟解消', () => {
     const engine = new IncidentEngine(state);
     engine.ctx.month_index = START;
     repertoire.dissolveCollapsedAlliances(engine.ctx);
-    expect(repertoire.relationKind(engine.state, 'host', 'nom')).toBe('alliance');
+    expect(relations.relationKind(engine.state, 'host', 'nom')).toBe('alliance');
     expect(ofKind(engine, 'relation_changed')).toStrictEqual([]);
   });
 
@@ -2636,7 +2640,7 @@ describe('崩壊勢力の同盟解消', () => {
         interventions: [{ month_index: START, kind: 'set_relation', between, relation: 'alliance' }],
       });
       engine.stepMonth(START);
-      expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('war');
+      expect(relations.relationKind(engine.state, 'a', 'b')).toBe('war');
       expect(ofKind(engine, 'intent_rejected')).toContainEqual(expect.objectContaining({
         roles: { faction: 'b', factions: ['a', 'b'] },
         outcome: { kind: 'intervention', reason: 'collapsed', intervention: 'set_relation' },
@@ -2648,7 +2652,7 @@ describe('崩壊勢力の同盟解消', () => {
       interventions: [{ month_index: START, kind: 'set_relation', between: ['a', 'b'], relation: 'alliance' }],
     });
     ok.stepMonth(START);
-    expect(repertoire.relationKind(ok.state, 'a', 'b')).toBe('alliance');
+    expect(relations.relationKind(ok.state, 'a', 'b')).toBe('alliance');
   });
 
   it('無領の翌月に最後の作戦が撤退して解消する場合も撤退へリンクし、履歴なし再開でも一致する', () => {
@@ -2703,7 +2707,7 @@ describe('崩壊勢力の同盟解消', () => {
     whole.stepMonth(START);
     expect(whole.state.regions.rb.controller).toBe('a');
     expect(isCollapsed(whole.state, 'b')).toBe(false);
-    expect(repertoire.relationKind(whole.state, 'b', 'c')).toBe('alliance');
+    expect(relations.relationKind(whole.state, 'b', 'c')).toBe('alliance');
     const resumed = IncidentEngine.fromSnapshot(JSON.parse(JSON.stringify(whole.toSnapshot(false))));
     whole.stepMonth(START + 1);
     resumed.stepMonth(START + 1);
@@ -2755,7 +2759,7 @@ describe('交戦の関係化（§11-60）', () => {
     const engine = setup(null, 1);
     clash(engine, START, 'c1');
     expect(ofKind(engine, 'battle')).toHaveLength(1);
-    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBeNull();
+    expect(relations.relationKind(engine.state, 'a', 'b')).toBeNull();
   });
 
   it('窓の内に繰り返し交戦すると hostile が立つ', () => {
@@ -2763,7 +2767,7 @@ describe('交戦の関係化（§11-60）', () => {
     clash(engine, START, 'c1');
     clash(engine, START + 1, 'c2');
     expect(ofKind(engine, 'battle')).toHaveLength(2);
-    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('hostile');
+    expect(relations.relationKind(engine.state, 'a', 'b')).toBe('hostile');
     validateInvariants(engine.state);
   });
 
@@ -2772,7 +2776,7 @@ describe('交戦の関係化（§11-60）', () => {
     clash(engine, START, 'c1');
     clash(engine, START + 13, 'c2');
     expect(ofKind(engine, 'battle')).toHaveLength(2);
-    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBeNull();
+    expect(relations.relationKind(engine.state, 'a', 'b')).toBeNull();
   });
 
   it('既定（導出なし）では繰り返し交戦しても関係は生まれない', () => {
@@ -2780,7 +2784,7 @@ describe('交戦の関係化（§11-60）', () => {
     clash(engine, START, 'c1');
     clash(engine, START + 1, 'c2');
     expect(ofKind(engine, 'battle')).toHaveLength(2);
-    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBeNull();
+    expect(relations.relationKind(engine.state, 'a', 'b')).toBeNull();
   });
 
   it('既存の war は繰り返し交戦しても格下げしない', () => {
@@ -2788,7 +2792,7 @@ describe('交戦の関係化（§11-60）', () => {
     clash(engine, START, 'c1');
     clash(engine, START + 1, 'c2');
     expect(ofKind(engine, 'battle')).toHaveLength(2);
-    expect(repertoire.relationKind(engine.state, 'a', 'b')).toBe('war');
+    expect(relations.relationKind(engine.state, 'a', 'b')).toBe('war');
   });
 });
 
@@ -3099,7 +3103,7 @@ describe('関係ゲート（§11-71、Issue #203）', () => {
   };
   const evaluate = (state: State, cfg: IncidentConfig) => {
     const engine = new IncidentEngine(state, { config: cfg });
-    const candidates: processes.InvasionEvaluation[] = [];
+    const candidates: probes.InvasionEvaluation[] = [];
     const [intents] = processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 0, START, undefined,
       (c) => candidates.push(c));
     return { engine, candidates, intents };

@@ -10,7 +10,7 @@ import { canonicalStateHash, monthIndex, type State } from '../src/engine/incide
 import { runWithNaming, type IntegrationResult } from '../src/engine/integration/runner';
 import { buildRegistry, mergePatternData } from '../src/engine/naming/index';
 import { intList, readJson } from './cli-common';
-import { relationKind } from '../src/engine/incident/repertoire';
+import { relationKind } from '../src/engine/incident/relations';
 
 const COMMON_END = monthIndex(1567, 12);
 

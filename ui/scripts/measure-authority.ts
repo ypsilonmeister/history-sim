@@ -18,7 +18,8 @@ import {
   IncidentConfig, IncidentEngine, PurposeRNG, canonicalStateHash, monthIndex, type State,
 } from '../src/engine/incident/index.ts';
 import { houseAuthority } from '../src/engine/incident/authority.ts';
-import { evaluateDecisions, type InvasionEvaluation } from '../src/engine/incident/processes.ts';
+import { evaluateDecisions } from '../src/engine/incident/processes.ts';
+import { type InvasionEvaluation } from '../src/engine/incident/probes.ts';
 import { evaluateFourAxes, mergeEvalCases, parseNamingEvalCases } from '../src/engine/integration/gates.ts';
 import { evaluate as evaluateOwari, exchangeResources } from '../src/engine/integration/projection.ts';
 import { validateReference } from '../src/engine/integration/referenceFacts.ts';

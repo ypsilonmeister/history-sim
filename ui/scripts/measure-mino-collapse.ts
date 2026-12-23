@@ -5,6 +5,9 @@ import world from '../../data/national/world_1560.json';
 import { IncidentEngine, monthIndex, type State } from '../src/engine/incident/index';
 import { RULE_VERSION } from '../src/engine/incident/rng';
 import { isCloseKin, isRetainer, isSlighted, advanceLoyalty } from '../src/engine/incident/loyalty';
+import * as context from '../src/engine/incident/context';
+import * as relations from '../src/engine/incident/relations';
+import * as succession from '../src/engine/incident/succession';
 import * as processes from '../src/engine/incident/processes';
 import * as repertoire from '../src/engine/incident/repertoire';
 import { compareStr, compareTuple } from '../src/engine/incident/pycompat';
@@ -31,7 +34,7 @@ function recipients(state: State, origin: string, owned: string[]) {
     const f = state.factions[fid];
     const p = f.head ? state.persons[f.head] : null;
     const active = f.exists && f.status === 'active' && !!p?.alive && !isStub(state, fid);
-    const war = repertoire.relationKind(state, origin, fid) === 'war';
+    const war = relations.relationKind(state, origin, fid) === 'war';
     const adjacent = [...new Set(owned.flatMap((rid) => state.regions[rid].neighbors))]
       .filter((rid) => state.regions[rid].controller === fid);
     const available = adjacent.filter((rid) => state.regions[rid].occupier === null);
@@ -125,11 +128,11 @@ function measure(state: State, amplitude: number, worldSeed: number, emit: (row:
     }
     // stepMonth の判断直前までをコピーで再現。基準走行の乱数カウンタは共有しない。
     const rng = () => new PurposeRNG(worldSeed, { ...engine.rngCounters });
-    const ctx = new processes.Context(structuredClone(engine.state), cfg, rng(), amplitude, [],
+    const ctx = new context.Context(structuredClone(engine.state), cfg, rng(), amplitude, [],
       engine.ctx.next_incident_seq);
     ctx.month_index = month;
     processes.expireDefenseObservations(ctx);
-    processes.expireWarGrievances(ctx);
+    relations.expireWarGrievances(ctx);
     processes.advanceEconomyAndSupply(ctx);
     repertoire.advanceInfiltrationUpkeep(ctx);
     advanceLoyalty(ctx);
@@ -217,11 +220,11 @@ function measure(state: State, amplitude: number, worldSeed: number, emit: (row:
 
     processes.applyInterventions(ctx, []);
     processes.advanceMortality(ctx);
-    processes.resolveDeathsAndSuccession(ctx);
+    succession.resolveDeathsAndSuccession(ctx);
     processes.resolveBirthsAndRegencies(ctx);
     processes.resolveAbdications(ctx);
     // 同月の継承や死亡を反映し、受け皿と対象地域を解決直前に再検査する。
-    const shadow = new processes.Context(structuredClone(ctx.state), cfg, ctx.rng, amplitude, [], ctx.next_incident_seq);
+    const shadow = new context.Context(structuredClone(ctx.state), cfg, ctx.rng, amplitude, [], ctx.next_incident_seq);
     shadow.month_index = month;
     const qualified = plans.filter((plan) => {
       const fid = plan.origin_faction_id;
