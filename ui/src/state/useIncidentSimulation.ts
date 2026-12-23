@@ -15,6 +15,9 @@ import { upsertIntervention } from './interventions.ts';
 export const SPEEDS = { ゆっくり: 1400, 標準: 700, 速い: 250, 超速い: 100 } as const;
 export type Speed = keyof typeof SPEEDS;
 
+/** カットインを出さない条件（#246）: 手動の無効化、または超速い（割り込みで止めない）。 */
+export const cutInsSuppressed = (speed: Speed, muted: boolean): boolean => muted || speed === '超速い';
+
 const runIn = (def: WorldDef, s: IncidentSettings): IntegrationResult =>
   runWithNaming(def.world, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions, registry: def.registry,
     // 実験機構の上書き（#242）。無いときは既定の IncidentConfig のまま
@@ -57,6 +60,8 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
   const [viewMonth, setViewMonth] = useState(first - 1);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>('標準');
+  const [cutInsMuted, setCutInsMuted] = useState(false);
+  const suppressCutIns = cutInsSuppressed(speed, cutInsMuted);
   const [ending, setEnding] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(start ? { text: start.notice } : null);
   /** 表示待ちのカットイン。空になるまで再生も結末も待つ。 */
@@ -72,12 +77,17 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
     setEnding(next === last);
   }, [first, last]);
 
-  /** 月を1つ進め、その月のカットインを出す（再生と「次の月」）。 */
+  /** 月を1つ進め、その月のカットインを出す（再生と「次の月」）。抑制中は出さない。 */
   const advance = useCallback(() => {
     if (viewMonth >= last) return;
-    setCutIns(cardsOf(current, viewMonth + 1));
+    setCutIns(suppressCutIns ? [] : cardsOf(current, viewMonth + 1));
     goTo(viewMonth + 1);
-  }, [current, viewMonth, last, goTo, cardsOf]);
+  }, [current, viewMonth, last, goTo, cardsOf, suppressCutIns]);
+
+  // 抑制が有効になったら、表示待ちのカットインも消して再生を止めない（#246）
+  useEffect(() => {
+    if (suppressCutIns && cutIns.length) setCutIns([]);
+  }, [suppressCutIns, cutIns.length]);
 
   const waiting = cutIns.length > 0;
   useEffect(() => {
@@ -156,6 +166,7 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
 
   return {
     settings, run: current, baseline, state, viewMonth, targetMonth, playing, speed, setSpeed,
+    cutInsMuted, setCutInsMuted,
     ending: ending && !waiting,
     cutIn: cutIns[0] ?? null,
     dismissCutIn: useCallback(() => setCutIns((q) => q.slice(1)), []),

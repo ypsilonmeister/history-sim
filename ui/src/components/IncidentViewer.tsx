@@ -219,6 +219,12 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
                 onChange={(e) => setLessMotion(e.target.checked)} /> モーション軽減
             </label>
           </p>
+          <p>
+            <label>
+              <input type="checkbox" checked={sim.cutInsMuted}
+                onChange={(e) => sim.setCutInsMuted(e.target.checked)} /> カットインなし（超速いでは自動で出ません）
+            </label>
+          </p>
         </Modal>
       )}
       {panel?.kind === 'specimens' && (
