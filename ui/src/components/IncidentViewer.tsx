@@ -5,7 +5,7 @@ import { factionFullLabel, factionLabel, factionStatusLabel, personLabel, region
 import type { WorldDef, WorldSource } from '../data/worlds.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
 import { describeInterventions, makeIncidentSpecimen, type IncidentSettings, type IncidentSpecimen } from '../state/specimens.ts';
-import { activeMechanismLabels, MECHANISM_SWITCHES, mechanismField, overridesFromForm } from '../state/mechanismSwitches.ts';
+import { activeMechanismLabels, MECHANISM_GROUPS, MECHANISM_SWITCHES, mechanismField, overridesFromForm } from '../state/mechanismSwitches.ts';
 import { useIncidentSimulation } from '../state/useIncidentSimulation.ts';
 import { useMedia } from '../state/useMedia';
 import { IncidentCutIn } from './incident/CutIn';
@@ -186,19 +186,29 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
               </select>
             </label>
             <label>振幅 <input name="amplitude" type="number" min={0} max={500} step={1} required defaultValue={settings.amplitude} /></label>
-            <fieldset>
+            <fieldset className="mech">
               <legend>実験機構（既定OFF）</legend>
-              {MECHANISM_SWITCHES.map((sw) => sw.kind === 'flag' ? (
-                <label key={sw.key}>
-                  <input type="checkbox" name={mechanismField(sw.key)} defaultChecked={!!settings.configOverrides?.[sw.key]} />
-                  {sw.label} <small>{sw.note}</small>
-                </label>
-              ) : (
-                <label key={sw.key}>{sw.label}
-                  <input type="number" name={mechanismField(sw.key)} min={0} step={1}
-                    defaultValue={settings.configOverrides?.[sw.key] ?? 0} />
-                  <small>{sw.note}</small>
-                </label>
+              {MECHANISM_GROUPS.map((group) => (
+                <div className="mech-group" key={group}>
+                  <h4>{group}</h4>
+                  {MECHANISM_SWITCHES.filter((sw) => sw.group === group).map((sw) => (
+                    <div className="mech-row" key={sw.key}>
+                      {sw.kind === 'flag' ? (
+                        <label className="mech-main">
+                          <input type="checkbox" name={mechanismField(sw.key)} defaultChecked={!!settings.configOverrides?.[sw.key]} />
+                          <span>{sw.label}</span>
+                        </label>
+                      ) : (
+                        <label className="mech-main">
+                          <span>{sw.label}</span>
+                          <input type="number" name={mechanismField(sw.key)} min={0} step={1}
+                            defaultValue={settings.configOverrides?.[sw.key] ?? 0} />
+                        </label>
+                      )}
+                      <p className="mech-note">{sw.note}</p>
+                    </div>
+                  ))}
+                </div>
               ))}
             </fieldset>
             <button type="submit">再実行</button>

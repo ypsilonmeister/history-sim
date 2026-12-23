@@ -12,7 +12,7 @@ import type { WorldDef } from '../data/worlds.ts';
 import { describeInterventions, type IncidentSettings } from './specimens.ts';
 import { upsertIntervention } from './interventions.ts';
 
-export const SPEEDS = { ゆっくり: 1400, 標準: 700, 速い: 250 } as const;
+export const SPEEDS = { ゆっくり: 1400, 標準: 700, 速い: 250, 超速い: 100 } as const;
 export type Speed = keyof typeof SPEEDS;
 
 const runIn = (def: WorldDef, s: IncidentSettings): IntegrationResult =>
