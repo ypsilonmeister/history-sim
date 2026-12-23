@@ -4,6 +4,7 @@
  */
 import { compareStr, compareTuple } from './pycompat.ts';
 import { isFriendly } from './state.ts';
+import type { MeansValue } from './meansChoice.ts';
 import type { InvasionEvaluation } from './processes.ts';
 import type { State, StrategicGoal } from './types.ts';
 
@@ -25,12 +26,17 @@ export type MeansKind = 'invasion' | 'alliance' | 'intrigue' | 'infiltration';
 
 export interface MeansRecord {
   /** chosen: 意図が作られた / declined: 閾値未満 / no_candidates: 候補0件 / gated: 評価前に停止 */
-  state: 'chosen' | 'declined' | 'no_candidates' | 'gated';
+  state: 'chosen' | 'declined' | 'no_candidates' | 'gated' | 'outbid' | 'not_worth';
   target?: string;
   score?: number;
   threshold?: number;
   gate?: string;
+  /** 目標についての比較の結果（§11-76）。関係する候補が比較に入った手段だけが持つ。 */
+  comparison?: MeansComparison;
 }
+
+/** その手段で評価点が最大の、目標に関係する候補。 */
+export type MeansComparison = MeansValue & { target: string; result: 'won' | 'outbid' | 'not_worth' };
 
 /** 勢力・月ごとの判断（読み取り専用）。 */
 export interface StrategyProbeEvent {
@@ -48,6 +54,15 @@ export interface StrategyProbeEvent {
   means: Record<MeansKind, MeansRecord>;
   chosen: MeansKind[];
   idle: 'waited' | 'no_candidates' | 'gated' | null;
+  /** 以下は手段の比較（§11-76）が有効なときだけ持つ。 */
+  comparisonGoal?: string | null;
+  goalSource?: 'held' | 'monthly' | 'none';
+  selected?: { means: MeansKind; target: string } | null;
+  waitReason?: 'not_worth' | 'no_candidates';
+  /** 目標に関係する候補が勝ったために出さなかった、関係しない首位。 */
+  displaced?: { means: MeansKind; target: string; score: number }[];
+  /** 失敗補正がなければ、選ばれる1件か待機の別が変わっていた。 */
+  failureChanged?: boolean;
 }
 
 /** 目標を解除する理由。上から最初に当たったもの。 */
@@ -103,6 +118,6 @@ export function advanceGoal(state: State, fid: string, goal: StrategicGoal | nul
 export function idleKind(means: Record<MeansKind, MeansRecord>): StrategyProbeEvent['idle'] {
   const states = Object.values(means).map((m) => m.state);
   if (states.includes('chosen')) return null;
-  if (states.includes('declined')) return 'waited';
+  if (states.some((s) => s === 'declined' || s === 'outbid' || s === 'not_worth')) return 'waited';
   return states.includes('no_candidates') ? 'no_candidates' : 'gated';
 }

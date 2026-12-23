@@ -3,7 +3,7 @@
  * すべて整数演算（floorDiv）で、期待純価値の拡張（§5-4）でも使い回せる独立した純関数として置く。
  */
 import { floorDiv, req, safeInt } from './pycompat.ts';
-import { crossingSupplyPercent, edgeClosed, marchSupplyNeed, routeHoldPercent } from './terrain.ts';
+import { crossingSupplyPercent, edgeClosed, marchSupplyNeed, occupationMonthlySupply } from './terrain.ts';
 import type { ConfigValues, Region, State } from './types.ts';
 
 const noNegZero = (n: number): number => (n === 0 ? 0 : n);
@@ -141,9 +141,8 @@ export function holdSupplyDelta(
   targetId: string,
   troops: number,
 ): number {
-  const holdPct = routeHoldPercent(cfg, regions, originId, targetId);
   const baseMonthly = Math.max(1, floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS, 100));
-  const holdMonthly = holdPct === 100 ? baseMonthly : floorDiv(baseMonthly * holdPct, 100);
+  const holdMonthly = occupationMonthlySupply(cfg, regions, originId, targetId, troops);
   const months = Math.max(1, safeInt(cfg.CONSOLIDATION_MONTHS - 1));
   return noNegZero(safeInt(safeInt(holdMonthly - baseMonthly) * months));
 }
