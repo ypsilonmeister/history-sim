@@ -2,7 +2,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { cutInsFor, type CutInCard } from '../adapter/incidentView.ts';
 import { successionCutInsFor, type SuccessionCutIn } from '../adapter/successionView.ts';
-import type { Intervention } from '../engine/incident/index.ts';
+import { IncidentConfig, type Intervention } from '../engine/incident/index.ts';
+import type { ConfigValues } from '../engine/incident/types.ts';
+import { sameOverrides } from './mechanismSwitches.ts';
 import { diffChronicles, diffSummaries, highlightIncidents, summarizeState } from '../engine/integration/compare.ts';
 import { runWithNaming, type IntegrationResult } from '../engine/integration/runner.ts';
 import { monthLabel } from '../engine/integration/text.ts';
@@ -15,6 +17,8 @@ export type Speed = keyof typeof SPEEDS;
 
 const runIn = (def: WorldDef, s: IncidentSettings): IntegrationResult =>
   runWithNaming(def.world, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions, registry: def.registry,
+    // 実験機構の上書き（#242）。無いときは既定の IncidentConfig のまま
+    config: s.configOverrides ? new IncidentConfig(s.configOverrides as Partial<ConfigValues>) : undefined,
     // UI は状態ハッシュを読まない。毎月の SHA-256 を省く
     captureStateHashes: false });
 
@@ -33,8 +37,9 @@ const baselineFor = (
   run: (s: IncidentSettings) => IntegrationResult,
 ): IntegrationResult => {
   if (next.interventions.length === 0) return result;
-  if (prev && prev.settings.worldSeed === next.worldSeed && prev.settings.amplitude === next.amplitude) return prev.baseline;
-  return run({ worldSeed: next.worldSeed, amplitude: next.amplitude, interventions: [] });
+  if (prev && prev.settings.worldSeed === next.worldSeed && prev.settings.amplitude === next.amplitude
+    && sameOverrides(prev.settings.configOverrides, next.configOverrides)) return prev.baseline;
+  return run({ worldSeed: next.worldSeed, amplitude: next.amplitude, interventions: [], configOverrides: next.configOverrides });
 };
 
 /** def が変わる場合は呼び出し側で key を変えて作り直す（世界ごとに状態を持ち越さない）。 */
