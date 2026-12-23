@@ -30,7 +30,7 @@ npm run fit                       # パラメータのフィッティング
 
 ```sh
 python3 data/pilot/validate.py
-python3 -m unittest tests.test_resources
+python3 -m unittest tests.test_resources tests.test_map_paths
 ```
 
 ## ディレクトリ

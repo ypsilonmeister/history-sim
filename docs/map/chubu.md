@@ -6,17 +6,34 @@
 
 Python 3.12 とリポジトリ直下から実行する。固定入力の入手先と SHA-256 は [manifest.json](../../scripts/map/chubu/manifest.json) にある。通常の UI ビルド、閲覧、SVG の再生成は地理データ配信サービスに接続しない。
 
+出力は2ファイル。`chubu-shapes.json`（地域の塗り。全国シートにも再投影する）と `chubu-terrain.json`（海岸・河川・山地。「中部」シートを開いたときだけ読み込む）。
+
 ```sh
 python3.12 -m venv /tmp/history-sim-map
 /tmp/history-sim-map/bin/pip install -r scripts/map/chubu/requirements.txt
-/tmp/history-sim-map/bin/python scripts/generate-chubu-map.py --output /tmp/chubu-a.json
-/tmp/history-sim-map/bin/python scripts/generate-chubu-map.py --output /tmp/chubu-b.json
-cmp /tmp/chubu-a.json /tmp/chubu-b.json
-cmp /tmp/chubu-a.json ui/src/data/generated/chubu-basemap.json
+/tmp/history-sim-map/bin/python scripts/generate-chubu-map.py --output-dir /tmp/chubu-a
+/tmp/history-sim-map/bin/python scripts/generate-chubu-map.py --output-dir /tmp/chubu-b
+for f in chubu-shapes.json chubu-terrain.json; do
+  cmp /tmp/chubu-a/$f /tmp/chubu-b/$f
+  cmp /tmp/chubu-a/$f ui/src/data/generated/$f
+done
 /tmp/history-sim-map/bin/python scripts/map/chubu/test_geometry.py
 ```
 
-既定の出力先は `ui/src/data/generated/chubu-basemap.json`。生成時に SHA-256、量子化後の隣接グラフ、峠・河川の根拠、地点の所属、200 KiB / gzip 60 KiB の上限を検査する。Python と依存は固定版を使う。
+手元に Python 3.12 がない場合は、Docker の `python:3.12-slim` が固定環境になる（全国シートの生成器も同じ環境で動く）。
+
+```sh
+mkdir -p /tmp/map-out
+docker run --rm -v "$PWD":/repo:ro -v /tmp/map-out:/out -w /repo -e PYTHONDONTWRITEBYTECODE=1 python:3.12-slim sh -c '
+  apt-get update -qq && apt-get install -y -qq libexpat1
+  pip install -q -r scripts/map/chubu/requirements.txt
+  python scripts/generate-chubu-map.py --output-dir /out
+  python scripts/map/national/generate.py --output /out/national-basemap.json'
+```
+
+既定の出力先は `ui/src/data/generated`。生成時に SHA-256、量子化後の隣接グラフ、峠・河川の根拠、地点の所属、2ファイル合計で 200 KiB / gzip 60 KiB の上限を検査する。Python と依存は固定版を使う。
+
+地形のパスは [svg_paths.py](../../scripts/map/svg_paths.py) で相対座標（`M…l…z`）にする。0.1 単位の格子上の整数差分なので無損失。`chubu-shapes.json` は、UI が座標の組を拾って全国シートへ再投影するため、絶対座標のまま出力する。
 
 ## 地形の入力を再抽出する
 
@@ -34,7 +51,7 @@ map_python=/tmp/history-sim-map/bin/python
 "$map_python" scripts/map/chubu/prepare.py land /path/to/ne_10m_land.zip /tmp/chubu-inputs/land.json
 "$map_python" scripts/map/chubu/prepare.py rivers /path/to/japan-140101.osm.pbf /tmp/chubu-inputs/rivers.json
 "$map_python" scripts/map/chubu/prepare.py dem /path/to/granule-directory /tmp/chubu-inputs/elevation.npz
-"$map_python" scripts/generate-chubu-map.py --input-dir /tmp/chubu-inputs --output /tmp/chubu-a.json
+"$map_python" scripts/generate-chubu-map.py --input-dir /tmp/chubu-inputs --output-dir /tmp/chubu-a
 ```
 
 ## 描画データ

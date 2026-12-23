@@ -9,17 +9,24 @@ npm test           # 速い層: L1 エンジン(golden 含む) + L2 データ検
 npm run test:ui    # L3 UI（Chromium。state fixture の部品テストと、短い fixture 世界での <App /> の操作）
 npm run test:integration  # L4 統合: 実データの全走行・世界の結果・4軸ゲートの合否（node のみ。ブラウザは使わない）
 npm run test:all   # typecheck + test + test:ui + test:integration + data:py
-npm run data:py    # Python のデータ検証（validate.py と tests.test_resources）
+npm run data:py    # Python の検証（validate.py、tests.test_resources、tests.test_map_paths）
 npm run gates      # 4軸ゲートの実測（例: -- --seeds 20:120 --deaths --out-md gates.md。--check で不合格なら終了コード 1）
 npm run fit        # パラメータのフィッティング
 npm run sensitivity # 感度の観測（判定ごとの margin。合否には使わない。§11-73）
 npm run golden     # golden の更新（-- --check でずれを検出）
 npm run build      # 型チェックして dist/ へ静的出力
+npm run bundle:check # 初回ロードの分割と転送量の上限を検査（CI）
 npm run preview    # dist/ を配信
 ```
 
 - `src/engine/` は UI に依存しないエンジンの**正本**（DESIGN.md §12）。Python の `engine/` は凍結した参照実装で、更新しない。
 - `src/engine/incident/` は発生型エンジン。詳しくは「発生型エンジン」の節。
+
+## 読み込みの分割
+
+世界ごとのデータと「中部」シートの地形は、必要になったときに動的 import で読み込む（`src/data/worldSource.ts`）。`main.tsx` から届くモジュールは `src/data/worlds.ts`（全世界を静的に束ねる、テストと CLI 用の窓口）を import しない。世界を足すときは `worldCatalog.ts`・`worlds/`・`worldSource.ts`・`worlds.ts` と `scripts/check-bundle.mjs` の配置表を更新する。
+
+時間の計測は `node scripts/measure-load.mjs <dist> [<比較する dist>] --runs 5`（CI では動かさない）。計測値と判断の理由は [docs/LOADING_156.md](../docs/LOADING_156.md)。
 
 ## 発生型ビューア
 

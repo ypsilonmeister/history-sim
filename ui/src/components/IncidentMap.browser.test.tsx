@@ -11,7 +11,8 @@ import type { Incident, State } from '../engine/incident/index.ts';
 import projections from '../../../data/national/map_projection.json';
 import coordinates from '../../../data/national/map_sites.json';
 import { OKEHAZAMA_GEO, sitePoint } from '../data/geography';
-import { CHUBU_GEO, NATIONAL_GEO } from '../data/geography.national.ts';
+import { CHUBU_GEO } from '../data/geography.chubu.ts';
+import { NATIONAL_GEO } from '../data/geography.national.ts';
 import { INITIAL_STATE as WORLD } from '../test-fixtures/uiState.ts';
 import { fixtureSource, NATIONAL_SHORT, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
 import { IncidentMap } from './StrategicMap';
@@ -221,7 +222,11 @@ describe('地図カメラ', () => {
       await page.viewport(width, height);
       const def = geo === OKEHAZAMA_GEO ? OKEHAZAMA_SHORT() : NATIONAL_SHORT();
       root.render(<IncidentViewer worlds={fixtureSource(def)} />);
-      if (geo === CHUBU_GEO) await page.getByRole('button', { name: '中部', exact: true }).click();
+      if (geo === CHUBU_GEO) {
+        const chubu = page.getByRole('button', { name: '中部', exact: true });
+        await chubu.click();
+        await expect.element(chubu).toHaveAttribute('aria-pressed', 'true');
+      }
       await page.getByRole('button', { name: '次の月' }).click();
       await expect.poll(() => host.querySelector('.cutin[data-focused]')).toBeTruthy();
       const camera = host.querySelector<SVGGElement>('.camera')!;

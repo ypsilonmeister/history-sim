@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { validateInvariants } from '../engine/incident/index.ts';
 import { makeIncidentSpecimen, compareWorlds } from '../state/specimens.ts';
 import { staleVersions } from '../components/WorldCompareModal';
-import { getWorld, worldIds, worlds } from '../data/worlds.ts';
+import { getWorld, lookupWorld, worldIds, worlds } from '../data/worlds.ts';
 import { runWithNaming } from './realRuns.ts';
 
 describe('世界の選択', () => {
@@ -33,15 +33,15 @@ describe('標本の世界', () => {
     const nat = make('national_1560');
     const pilot = make('okehazama_world');
     expect(nat.replay.worldId).toBe('national_1560');
-    expect(staleVersions(nat)).toEqual([]);
-    expect(staleVersions(pilot)).toEqual([]);
-    expect(staleVersions({ ...nat, replay: { ...nat.replay, registryVersion: 'old' } })[0]).toMatch(/命名パターンの版/);
-    expect(staleVersions({ ...nat, replay: { ...nat.replay, worldId: 'nowhere' } })[0]).toMatch(/未知の世界/);
+    expect(staleVersions(nat, lookupWorld)).toEqual([]);
+    expect(staleVersions(pilot, lookupWorld)).toEqual([]);
+    expect(staleVersions({ ...nat, replay: { ...nat.replay, registryVersion: 'old' } }, lookupWorld)[0]).toMatch(/命名パターンの版/);
+    expect(staleVersions({ ...nat, replay: { ...nat.replay, worldId: 'nowhere' } }, lookupWorld)[0]).toMatch(/未知の世界/);
   });
 
   it('比較表に上杉・北条の内部 ID が出ない', () => {
     const nat = make('national_1560');
-    const result = compareWorlds(nat, nat);
+    const result = compareWorlds(nat, nat, lookupWorld);
     const all = Object.values(result).flat().map((r) => `${r.label} ${r.left} ${r.right}`).join('\n');
     expect(all).not.toMatch(/uesugi|hojo/);
     // 標本の要約は系譜と月を持たないので静的な名前（越後長尾）に落ちる。1561-04 以降も切り替わらない（§11-33 で許容）

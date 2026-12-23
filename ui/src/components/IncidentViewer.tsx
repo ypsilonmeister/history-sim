@@ -1,8 +1,10 @@
 import { cutInPoint } from '../adapter/incidentView';
-import { CHUBU_GEO } from '../data/geography.national';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { factionFullLabel, factionLabel, factionStatusLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
-import type { WorldDef, WorldSource } from '../data/worlds.ts';
+import type { GeoSet } from '../data/geography.ts';
+import type { WorldDef, WorldSource } from '../data/worldDef.ts';
+import { loadChubuGeo } from '../data/worldSource.ts';
+import { useWorldLookup } from '../state/useWorldLookup.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
 import { describeInterventions, makeIncidentSpecimen, type IncidentSettings, type IncidentSpecimen } from '../state/specimens.ts';
 import { activeMechanismLabels, MECHANISM_GROUPS, MECHANISM_SWITCHES, mechanismField, overridesFromForm } from '../state/mechanismSwitches.ts';
@@ -27,24 +29,74 @@ type Panel =
   | { kind: 'specimens' }
   | { kind: 'compare'; left?: string };
 
+type Start = { settings: IncidentSettings; notice: string };
+type LoadChubu = typeof loadChubuGeo;
+
+/** 同期のシミュレーションが始まる前に、描画の機会を1回挟む。 */
+function Computing({ onReady }: { onReady: () => void }) {
+  useEffect(() => {
+    let timer = 0;
+    const frame = requestAnimationFrame(() => { timer = window.setTimeout(onReady); });
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+  }, []);
+  return <p className="boot" role="status">世界を計算しています…</p>;
+}
+
 /**
  * 世界の切り替えは、中身を作り直して行う（selection・focus・view・panel・手入れなどを
  * 持ち越さない）。別の世界の標本を復元するときは、その条件を持って作り直す。
+ * 読み込みが終わるまでは元の世界を載せたままにし、失敗しても手入れと表示月を失わない。
  */
-export function IncidentViewer({ worlds }: { worlds: WorldSource }) {
-  const [current, setCurrent] = useState<{
-    id: string; seq: number; start?: { settings: IncidentSettings; notice: string };
-  }>(() => ({ id: worlds.initialId(), seq: 0 }));
-  const def = worlds.get(current.id)!;
+export function IncidentViewer({ worlds, loadChubu = loadChubuGeo }: { worlds: WorldSource; loadChubu?: LoadChubu }) {
+  const [initialId] = useState(() => worlds.initialId());
+  const [current, setCurrent] = useState<{ def: WorldDef; seq: number; start?: Start; computing?: boolean } | null>(() => {
+    const def = worlds.get(initialId);
+    return def ? { def, seq: 0 } : null;
+  });
+  const [failure, setFailure] = useState<string | null>(null);
+  /** 連続で切り替えたときは、最後の要求だけを採用する */
+  const latest = useRef(0);
+
+  useEffect(() => {
+    if (current) return;
+    worlds.load(initialId).then(
+      (def) => setCurrent({ def, seq: 0, computing: true }),
+      (error: unknown) => setFailure(error instanceof Error ? error.message : String(error)),
+    );
+  }, []);
+
+  if (!current) {
+    return failure === null ? <p className="boot" role="status">読み込んでいます…</p> : (
+      <div className="boot" role="alert">
+        <p>世界のデータを読み込めませんでした（{failure}）</p>
+        <button type="button" onClick={() => location.reload()}>再読み込み</button>
+      </div>
+    );
+  }
+  if (current.computing) {
+    return <Computing key={current.seq} onReady={() => setCurrent((c) => c && { ...c, computing: false })} />;
+  }
+  /** 読み込みに失敗したら reject する。後から別の要求が出ていれば何もしない。 */
+  const switchWorld = async (id: string, start: Start) => {
+    const request = ++latest.current;
+    try {
+      const def = await worlds.load(id);
+      if (request === latest.current) setCurrent((c) => ({ def, seq: c!.seq + 1, start, computing: true }));
+    } catch (error) {
+      if (request === latest.current) throw error;
+    }
+  };
   return (
-    <IncidentWorldView worlds={worlds} key={`${current.id}-${current.seq}`} def={def} start={current.start}
-      onWorld={(id, start) => setCurrent((c) => ({ id, seq: c.seq + 1, start }))} />
+    <IncidentWorldView worlds={worlds} loadChubu={loadChubu} key={`${current.def.id}-${current.seq}`} def={current.def}
+      start={current.start} onWorld={switchWorld} onStay={() => { latest.current += 1; }} />
   );
 }
 
-function IncidentWorldView({ worlds, def, start, onWorld }: {
-  worlds: WorldSource; def: WorldDef; start?: { settings: IncidentSettings; notice: string };
-  onWorld: (id: string, start?: { settings: IncidentSettings; notice: string }) => void;
+function IncidentWorldView({ worlds, loadChubu, def, start, onWorld, onStay }: {
+  worlds: WorldSource; loadChubu: LoadChubu; def: WorldDef; start?: Start;
+  onWorld: (id: string, start: Start) => Promise<void>;
+  /** 今の世界を選び直したので、読み込み中の切り替えを捨てる */
+  onStay: () => void;
 }) {
   const sim = useIncidentSimulation(def, start);
   const { run, baseline, settings, state, viewMonth } = sim;
@@ -59,7 +111,10 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
   const [sheet, setSheet] = useState(false);
   const [mapSheet, setMapSheet] = useState<'national' | 'chubu'>('national');
   const hasMapSheets = def.geo.overview === true;
-  const geo = hasMapSheets && mapSheet === 'chubu' ? CHUBU_GEO : def.geo;
+  const [chubuGeo, setChubuGeo] = useState<GeoSet | null>(null);
+  const [chubuBusy, setChubuBusy] = useState(false);
+  const sheetRequest = useRef(0);
+  const geo = hasMapSheets && mapSheet === 'chubu' && chubuGeo ? chubuGeo : def.geo;
   const eventPoint = sim.cutIn && sim.cutIn.type !== 'succession' ? cutInPoint(sim.cutIn, geo) : null;
   const defaultView = fullView(geo);
   const [views, setViews] = useState<Partial<Record<typeof mapSheet, View>>>({});
@@ -71,6 +126,33 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
   const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
   const [lessMotion, setLessMotion] = useState(false);
   const reducedMotion = lessMotion || systemReduced;
+
+  const { lookup, loading } = useWorldLookup(worlds, def, specimens,
+    panel?.kind === 'specimens' || panel?.kind === 'compare');
+
+  const selectSheet = (next: typeof mapSheet) => {
+    const request = ++sheetRequest.current;
+    setChubuBusy(false);
+    if (next === 'national' || chubuGeo) { setMapSheet(next); return; }
+    setChubuBusy(true);
+    loadChubu().then((loaded) => {
+      if (request !== sheetRequest.current) return;
+      setChubuGeo(loaded);
+      setChubuBusy(false);
+      setMapSheet(next);
+    }, () => {
+      if (request !== sheetRequest.current) return;
+      setChubuBusy(false);
+      sim.notify('中部の地図を読み込めませんでした。繰り返し失敗するときは、ページを再読み込みしてください', true);
+    });
+  };
+
+  const switchWorld = (id: string, next: Start) => {
+    const name = worlds.label(id) ?? id;
+    sim.notify(`${name}を読み込んでいます…`);
+    onWorld(id, next).catch(() => sim.notify(
+      `${name}を読み込めませんでした。今の世界のままです。繰り返し失敗するときは、ページを再読み込みしてください`, true));
+  };
 
   const reload = () => listSpecimens().then(setSpecimens);
   useEffect(() => { void reload(); }, []);
@@ -123,7 +205,7 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
           ghost={sim.baselineState} ghostEvents={monthEvents(baseline.chronicle)} ghostLevel={ghostLevel}
           diffOnly={diffOnly} layers={layers} view={view} onView={setView} selection={selection} onSelect={open}
           onRelation={(between) => open({ kind: 'faction', id: between[0] })} />
-        <MapOverlayControls mapSheet={hasMapSheets ? mapSheet : undefined} onMapSheet={setMapSheet} view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
+        <MapOverlayControls mapSheet={hasMapSheets ? mapSheet : undefined} onMapSheet={selectSheet} chubuBusy={chubuBusy} view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
           onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
           note={geo.note} attribution={geo.attribution} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
         {sim.cutIn && <IncidentCutIn focused={!!eventPoint} key={sim.cutIn.key} card={sim.cutIn}
@@ -171,18 +253,20 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
             const active = activeMechanismLabels(next);
             const suffix = active.length ? `（実験機構: ${active.join('、')}）` : '';
             const world = String(data.get('world'));
-            if (world !== def.id && worlds.get(world)) {
+            if (world !== def.id && worlds.ids().includes(world)) {
               // 手入れは世界の人物・地域に結びつくので、別の世界へは持ち込まない
-              onWorld(world, { settings: { ...next, interventions: [] }, notice: `${worlds.get(world)!.label}に切り替えました${suffix}` });
+              switchWorld(world, { settings: { ...next, interventions: [] }, notice: `${worlds.label(world)}に切り替えました${suffix}` });
+              setPanel(null);
               return;
             }
+            onStay();
             sim.restart(next, `世界の設定を変えて最初から実行しました${suffix}`);
             setPanel(null);
           }}>
             <label>seed <input name="seed" type="number" min={0} step={1} required defaultValue={settings.worldSeed} /></label>
             <label>世界
               <select name="world" defaultValue={def.id}>
-                {worlds.ids().map((id) => <option key={id} value={id}>{worlds.get(id)!.label}</option>)}
+                {worlds.ids().map((id) => <option key={id} value={id}>{worlds.label(id)}</option>)}
               </select>
             </label>
             <label>振幅 <input name="amplitude" type="number" min={0} max={500} step={1} required defaultValue={settings.amplitude} /></label>
@@ -229,26 +313,26 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
       )}
       {panel?.kind === 'specimens' && (
         <IncidentSpecimenBoxModal specimens={specimens}
-          persistent={isPersistent()} onClose={() => setPanel((p) => (p?.kind === 'specimens' ? null : p))}
+          persistent={isPersistent()} lookup={lookup} loading={loading} onClose={() => setPanel((p) => (p?.kind === 'specimens' ? null : p))}
           onDelete={(id) => void deleteSpecimen(id).then(reload)}
           onCompare={(s) => setPanel({ kind: 'compare', left: s.id })}
           onRestore={(s) => {
             const { worldSeed, amplitude, interventions, worldId, configOverrides } = s.replay;
             const settings = { worldSeed, amplitude, interventions, configOverrides };
             const notice = `標本「${s.title}」の条件で再実行しました`;
+            setPanel(null);
             if (worldId === def.id) {
+              onStay();
               sim.restart(settings, notice);
-              setPanel(null);
-            } else if (worlds.get(worldId)) {
-              onWorld(worldId, { settings, notice });
+            } else if (worlds.ids().includes(worldId)) {
+              switchWorld(worldId, { settings, notice });
             } else {
-              setPanel(null);
               sim.notify(`標本「${s.title}」の世界「${worldId}」を開けないため、何も変えませんでした`, true);
             }
           }} />
       )}
       {panel?.kind === 'compare' && (
-        <WorldCompareModal choices={choices()} initialLeft={panel.left}
+        <WorldCompareModal choices={choices()} initialLeft={panel.left} lookup={lookup} label={worlds.label} loading={loading}
           onClose={() => setPanel(null)} />
       )}
       {sim.ending && !panel && (

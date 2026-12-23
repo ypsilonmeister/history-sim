@@ -6,7 +6,8 @@ import type { When } from '../engine/incident/index.ts';
 import type { State } from '../engine/incident/index.ts';
 import { toIndex } from '../engine/integration/runner.ts';
 import { WORLD_ID } from '../engine/integration/world.ts';
-import { getWorld, type WorldDef, type WorldSource } from '../data/worlds.ts';
+import type { WorldDef, WorldSource } from '../data/worldDef.ts';
+import { getWorld } from '../data/worlds.ts';
 
 /** L3 で走らせる世界の最大月数。これを超える fixture は作れない。 */
 export const MAX_FIXTURE_MONTHS = 3;
@@ -83,7 +84,9 @@ export function fixtureSource(...defs: WorldDef[]): WorldSource {
   const byId = new Map(defs.map((d) => [d.id, d]));
   return {
     ids: () => [...byId.keys()],
+    label: (id) => byId.get(id)?.label,
     get: (id) => byId.get(id),
+    load: (id) => (byId.has(id) ? Promise.resolve(byId.get(id)!) : Promise.reject(new Error(`未知の世界: ${id}`))),
     initialId: () => defs[0].id,
   };
 }
