@@ -445,7 +445,10 @@ function continuingFronts(snapshot: State, cfg: ConfigValues, month: number) {
 }
 
 /**
- * read: 月次の判断用スナップショット / write: なし。
+ * read: 読み取り専用の状態 / write: なし。
+ * 渡された状態を書き換えず、戻り値と計測フックに渡す値は状態とオブジェクトを共有しない（§11-76）。
+ * 状態の中のオブジェクトを持つ項目を意図や計測イベントに足すときは写して渡し、
+ * evaluateDecisions.readonly.test.ts に人工世界を足す。
  * rng は呼び出し側が渡す複製で、通し番号の更新は呼び出し側が反映する。
  * 戻り値は (intents, trace, goals)。goals は STRATEGIC_GOAL_ENABLED が 1 のときだけ持つ（§11-75）。
  */
@@ -484,7 +487,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       (g ? { target: g.target, decided_by: g.decided_by, since_month: g.since_month } : null);
     /** 侵攻の門で評価に入れない月。目標は保ち、選択も計算し直しもしない。 */
     const skip = (gate: string) => {
-      if (goal) goals.push(goal);
+      if (goal) goals.push({ ...goal });
       if (!observed) return;
       pending.push({
         month, faction: fid, maker: head, goal: goalView(goal),
@@ -500,7 +503,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       // 仮勢力は野望を評価せず乱数も引かない。当月の予定をそのまま渡す
       reason = 'stub';
       for (const entry of f.stub!.schedule) {
-        if (entry.month_index === month) intents.push({ kind: 'scheduled', faction_id: fid, entry });
+        if (entry.month_index === month) intents.push({ kind: 'scheduled', faction_id: fid, entry: { ...entry } });
       }
     } else if (req(f, 'status') !== 'active') reason = f.status;
     else if (head === null || !req(persons, head).alive) reason = 'no_living_head';
@@ -717,7 +720,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       const step = advanceGoal(snapshot, fid, goal, ranked, head!, month);
       ({ goal, status, recalculated } = step);
       if (step.replaced !== null) ended = { target: step.replaced, reason: 'maker_changed' };
-      if (goal) goals.push(goal);
+      if (goal) goals.push({ ...goal });
     }
     // 目標の地域と、占領された自領の奪回だけに絞る
     const allows = (targetId: string) => !goalsEnabled || targetId === goal?.target
@@ -752,7 +755,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const target = regions[targetId];
         const { cause } = nominal(snapshot, cfg, month, fid, target.occupier ?? target.controller);
         intents.push({
-          ...(cause ? {nominal_cause: cause} : {}),
+          ...(cause ? {nominal_cause: { ...cause }} : {}),
           attacker_id: fid, deciding_head_id: head!, commander_id: commander, origin_region: originId,
           target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: total,
         });
@@ -881,7 +884,9 @@ export function estimateInvasion(state: State, cfg: ConfigValues, month: number,
   )
     ? floorDiv(troops * cfg.NO_SUPPLY_POWER_PERCENT, 100) : troops;
   const strength = floorDiv(floorDiv(attack * 100, Math.max(1, effVisible + 100)) * cfg.INVASION_STRENGTH_PERCENT, 100);
-  return { attack, visible, effVisible, strength, observation, levyPercent, commanderDelta, terrain };
+  return {
+    attack, visible, effVisible, strength, observation: observation && { ...observation }, levyPercent, commanderDelta, terrain,
+  };
 }
 
 export function battlePowers(cfg: ConfigValues, input: {

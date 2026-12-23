@@ -515,7 +515,7 @@ export class IncidentEngine {
 
     const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
     const [intents, trace, goals] = processes.evaluateDecisions(
-      structuredClone(this.state), this.config, scratch, this.amplitude, idx, ctx.invasionScore,
+      this.state, this.config, scratch, this.amplitude, idx, ctx.invasionScore,
       ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe, ctx.appraisedRef, ctx.decisionProbe,
       ctx.snowClosureProbe, ctx.marginProbe, ctx.strategyProbe);
     if (goals) this.state.strategic_goals = goals;

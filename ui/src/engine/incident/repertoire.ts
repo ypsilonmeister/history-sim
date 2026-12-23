@@ -3,7 +3,7 @@ import { afterConquest } from './succession.ts';
 /**
  * E4 の行動レパートリー: 調略・離反・同盟打診・浸透（engine/incident/repertoire.py の移植）。
  *
- * evaluateIntents は月初スナップショットを読むだけで、書き込みは resolve* が最新状態を
+ * evaluateIntents は状態を読むだけで、書き込みは resolve* が最新状態を
  * 再検証してから行う（§11-5）。数値はすべて IncidentConfig の仮値。
  */
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
@@ -199,11 +199,14 @@ export function advanceInfiltrationUpkeep(ctx: Context): void {
 
 // ---------------------------------------------------------------- Stage 2
 
-/** read: 月次の判断用スナップショット / write: なし。 */
+/**
+ * read: 読み取り専用の状態 / write: なし。
+ * 渡された状態を書き換えず、戻り値と計測フックに渡す値は状態とオブジェクトを共有しない（§11-76）。
+ */
 export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number, probe?: Context['decisionProbe']): RepertoireIntent[] {
   const intents: RepertoireIntent[] = [];
-  // スナップショットは評価の間変わらないので、勢力ごとの兵力・敵・隣接をこの呼び出しの間だけ控える
+  // 状態は評価の間変わらないので、勢力ごとの兵力・敵・隣接をこの呼び出しの間だけ控える
   const motives = newMotiveCache();
   for (const fid of sortedKeys(snapshot.factions)) {
     if (isStub(snapshot, fid) || !canAct(snapshot, fid)) continue;
@@ -490,7 +493,7 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
   if (top === null || -top[0] < cfg.INFILTRATION_THRESHOLD) return null;
   const {cause} = nominal(state,cfg,month,actor,state.regions[top[1]].controller);
   return {
-    ...(cause ? {nominal_cause:cause} : {}),
+    ...(cause ? {nominal_cause:{ ...cause }} : {}),
     kind: 'infiltration', actor_id: actor, deciding_head_id: faction.head!, agent_id: agent, target_region: top[1],
     priority_score: safeInt(-top[0]),
   };

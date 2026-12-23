@@ -1,6 +1,6 @@
 import { evaluateDecisions } from './processes.ts';
 import { killPerson } from './succession.ts';
-import { type InvasionEvaluation } from './probes.ts';
+import type { InvasionEvaluation } from './probes.ts';
 import { describe, expect, it } from 'vitest';
 import world from '@data/owari/world_1552.json';
 import sources from '@data/owari/sources/owari.json';
