@@ -14,6 +14,7 @@ from national_inputs import ARC_MINUTE, CONFIG, HERE, ROOT, sha
 
 sys.path.insert(0, str(HERE.parent))
 from geometry import GRID, project as project_geometry, reduced, relief_faces, svg
+from svg_paths import relative
 
 
 def read(path):
@@ -38,11 +39,11 @@ def generate(inputs, output):
         clipped = project(shape(row["geometry"])).intersection(land, grid_size=GRID)
         if clipped.length >= 1:
             rivers.append({"id": row["id"], "name": row["name"],
-                           "d": svg(reduced(clipped, 1.5).intersection(land, grid_size=GRID))})
+                           "d": relative(svg(reduced(clipped, 1.5).intersection(land, grid_size=GRID)))})
     matrix = Affine.scale(CONFIG["lonUnit"] * ARC_MINUTE, CONFIG["latUnit"] * ARC_MINUTE)
     with np.load(inputs / "elevation.npz") as grid:
         hills, _, _ = relief_faces(grid["elevation"], land, matrix, 2)
-    payload = {"land": svg(land), "rivers": rivers, "hills": svg(hills)}
+    payload = {"land": relative(svg(land)), "rivers": rivers, "hills": relative(svg(hills))}
     data = (json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
     compressed = len(gzip.compress(data, mtime=0))
     if len(data) > 400 * 1024 or compressed > 120 * 1024:

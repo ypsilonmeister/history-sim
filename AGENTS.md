@@ -43,7 +43,7 @@
 ## 世界線レコード
 
 - `docs/worldline/national_1560.md` は全国版の手入れ0（振幅0・介入なし・シード0、集計はシード0..19）の結果を記録した生成物です。手で編集しません
-- `data/` の世界データ、`ui/src/engine/` のエンジン、`ui/src/data/worlds.ts`（読むデータ・レジストリ・factLabels の組み立て）、`ui/scripts/worldline-record.ts` のいずれかを変える PR では、`cd ui && npm run worldline` で再生成し、差分をそのPRに含めます。これはチェーンの受け入れ条件です
+- `data/` の世界データ、`ui/src/engine/` のエンジン、`ui/src/data/` の `worlds.ts`・`worldDef.ts`・`worldCatalog.ts`・`worlds/*.ts`（読むデータ・レジストリ・factLabels の組み立て）、`ui/scripts/worldline-record.ts` のいずれかを変える PR では、`cd ui && npm run worldline` で再生成し、差分をそのPRに含めます。これはチェーンの受け入れ条件です
 - 差分が出た場合は、PR 本文の「検証したこと」に主要な変化（支配・当主・トレース・参照事実）を要約します
 - 再生成が最新かは `npm run worldline -- --check` で確認できます
 

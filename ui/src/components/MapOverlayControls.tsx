@@ -8,6 +8,8 @@ const ZOOMS = [['広域', 0.85], ['標準', 1], ['近接', 1.85]] as const;
 export function MapOverlayControls(p: {
   mapSheet?: 'national' | 'chubu';
   onMapSheet?: (sheet: 'national' | 'chubu') => void;
+  /** 中部シートを読み込んでいる間は true（aria-pressed は表示中のシートを示す） */
+  chubuBusy?: boolean;
   view: View; defaultView: View; onView: (v: View) => void; layers: Layers; onLayers: (l: Layers) => void;
   diffOnly: boolean; onDiffOnly: (v: boolean) => void; ghost: GhostLevel; onGhost: (g: GhostLevel) => void;
   /** ゴーストが指すもの（レイヤー名と凡例）。 */
@@ -26,6 +28,7 @@ export function MapOverlayControls(p: {
           <div className="segmented" role="group" aria-label="地図シート">
             {([['national', '全国'], ['chubu', '中部']] as const).map(([sheet, label]) => (
               <button key={sheet} type="button" aria-pressed={p.mapSheet === sheet}
+                aria-busy={(sheet === 'chubu' && p.chubuBusy) || undefined}
                 onClick={() => p.onMapSheet?.(sheet)}>{label}</button>
             ))}
           </div>

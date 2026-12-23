@@ -15,6 +15,7 @@ from shapely.geometry import LineString, Point, box, shape
 from shapely.ops import linemerge, nearest_points, polygonize, substring
 
 from map.geometry import GRID, parts, project as project_geometry, quantize, reduced, relief_faces, svg, xy as project_xy
+from map.svg_paths import relative
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "map/chubu"))
 from prepare import BOUNDS, CONFIG, DX, DY, NORTH, RIVERS, ROOT, HERE, WEST, sha, write_json
@@ -305,7 +306,7 @@ def territory(land, rivers, ridges, features):
     return displayed, area
 
 
-def generate(input_dir, output):
+def generate(input_dir, output_dir):
     manifest = read(HERE / "manifest.json")
     for name, digest in manifest["inputs"].items():
         if sha(input_dir / name) != digest:
@@ -315,30 +316,36 @@ def generate(input_dir, output):
     with np.load(input_dir / "elevation.npz") as grid:
         hills, ridges, marks = terrain(grid["elevation"], land)
     faces, land = territory(land, rivers, ridges, read(HERE / "territory.geojson")["features"])
-    payload = {
-        "land": svg(land),
-        "rivers": [{"name": RIVERS[id][0], "d": svg(line)} for id, line in sorted(rivers.items())],
-        "mountains": [{"name": name} for name, _ in MOUNTAINS.values()],
-        "hills": svg(hills),
-        "ridges": [{"name": name, "d": svg(line)} for name, line in sorted(marks.items())],
-        "shapes": {id: svg(face) for id, face in faces.items()},
+    # shapes は絶対座標のまま。geography.national.ts が座標の組を拾って全国シートへ再投影する。
+    outputs = {
+        "chubu-shapes.json": {id: svg(face) for id, face in faces.items()},
+        "chubu-terrain.json": {
+            "land": relative(svg(land)),
+            "rivers": [{"name": RIVERS[id][0], "d": relative(svg(line))} for id, line in sorted(rivers.items())],
+            "mountains": [{"name": name} for name, _ in MOUNTAINS.values()],
+            "hills": relative(svg(hills)),
+            "ridges": [{"name": name, "d": relative(svg(line))} for name, line in sorted(marks.items())],
+        },
     }
-    data = (json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
-    compressed_size = len(gzip.compress(data, mtime=0))
-    if len(data) > 200 * 1024 or compressed_size > 60 * 1024:
-        raise ValueError(f"Map exceeds size budget: {len(data)} bytes / {compressed_size} gzip")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_bytes(data)
-    print(f"{output}: {len(data)} bytes / {compressed_size} gzip")
+    data = {name: (json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+            for name, payload in outputs.items()}
+    size = sum(map(len, data.values()))
+    compressed_size = sum(len(gzip.compress(blob, mtime=0)) for blob in data.values())
+    if size > 200 * 1024 or compressed_size > 60 * 1024:
+        raise ValueError(f"Map exceeds size budget: {size} bytes / {compressed_size} gzip")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for name, blob in data.items():
+        (output_dir / name).write_bytes(blob)
+        print(f"{output_dir / name}: {len(blob)} bytes / {len(gzip.compress(blob, mtime=0))} gzip")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-dir", type=Path, default=HERE / "inputs")
-    parser.add_argument("--output", type=Path, default=ROOT / "ui/src/data/generated/chubu-basemap.json")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "ui/src/data/generated")
     args = parser.parse_args()
     try:
-        generate(args.input_dir, args.output)
+        generate(args.input_dir, args.output_dir)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 
