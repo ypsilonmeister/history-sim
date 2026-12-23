@@ -1,4 +1,4 @@
-/** エンジンの層に循環がないことを固定する（Issue #211、DESIGN_11 §11-76）。型だけの import も数える。 */
+/** エンジンの層に循環がないことを固定する（Issue #211、DESIGN_11 §11-77）。型だけの import も数える。 */
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

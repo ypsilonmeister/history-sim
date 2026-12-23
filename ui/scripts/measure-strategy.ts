@@ -1,10 +1,11 @@
-// #238: node scripts/run-ts.mjs scripts/measure-strategy.ts <current|goal|observe|both> <scenes|national|owari>
+// #238・#248: node scripts/run-ts.mjs scripts/measure-strategy.ts <condition> <scenes|national|owari>
 import { isDeepStrictEqual } from 'node:util';
 import {
   canonicalStateHash, IncidentConfig, IncidentEngine, RULE_VERSION, type ConfigValues,
+  type Incident,
 } from '../src/engine/incident/index.ts';
-import type { InvasionEvaluation } from '../src/engine/incident/probes.ts';
-import type { StrategyProbeEvent } from '../src/engine/incident/probes.ts';
+import { isRelated } from '../src/engine/incident/meansChoice.ts';
+import type { InvasionEvaluation, MeansRecord, StrategyProbeEvent } from '../src/engine/incident/probes.ts';
 import { monthLabel } from '../src/engine/integration/text.ts';
 import { goalEndScene, repulseScene, successionScene, waitScene } from '../src/test-fixtures/strategyScenes.ts';
 import { START } from '../src/test-fixtures/twoSides.ts';
@@ -16,6 +17,14 @@ const CONDITIONS: Record<string, Partial<ConfigValues>> = {
   goal: { STRATEGIC_GOAL_ENABLED: 1, INVASION_MEMORY_MONTHS: 0 },
   observe: { STRATEGIC_GOAL_ENABLED: 0, INVASION_MEMORY_MONTHS: 12 },
   both: { STRATEGIC_GOAL_ENABLED: 1, INVASION_MEMORY_MONTHS: 12 },
+  // #248（§11-76）。守備の観測は全条件で切る
+  ...Object.fromEntries(([
+    ['means', 0, 50], ['goal_means', 1, 50], ['means_nofail', 0, 0], ['goal_means_nofail', 1, 0],
+    ['goal_means_p25', 1, 25], ['goal_means_p100', 1, 100],
+  ] as const).map(([name, goals, points]) => [name, {
+    STRATEGIC_GOAL_ENABLED: goals, INVASION_MEMORY_MONTHS: 0,
+    MEANS_COMPARISON_ENABLED: 1, MEANS_FAILURE_POINTS: points,
+  }])),
 };
 
 // ---------------------------------------------------------------- 段階2の場面
@@ -73,6 +82,11 @@ function scenes(overrides: Partial<ConfigValues>) {
         recalculated: e.recalculated || undefined,
         invasion: invasion.state === 'gated' ? invasion.gate : `${invasion.state}:${invasion.target ?? '-'}:${invasion.score ?? '-'}`,
         chosen: e.chosen, idle: e.idle ?? undefined, blocked: e.blocked.length ? e.blocked : undefined,
+        ...(e.selected !== undefined ? {
+          selected: e.selected ? `${e.selected.means}:${e.selected.target}` : e.waitReason,
+          values: Object.fromEntries(Object.entries(e.means).flatMap(([k, m]) =>
+            (m.comparison ? [[k, `${m.comparison.value}${m.comparison.failure ? ` (失敗-${m.comparison.failure})` : ''}`]] : []))),
+        } : {}),
         // 目標維持が無効の条件は目標を持たないので、判定しない
         verdict: !check || !overrides.STRATEGIC_GOAL_ENABLED ? '対象外' : check(e) ? '沿う' : '沿わない',
       };
@@ -89,11 +103,68 @@ const tally = (keys: string[]) => keys.reduce<Record<string, number>>(
 function observedNational(overrides: Partial<ConfigValues>) {
   const events: StrategyProbeEvent[] = [];
   const evaluations: InvasionEvaluation[] = [];
+  /** 目標に関係する命令を2つ以上出した勢力・月と、進行中の浸透先への侵攻。解決前の状態で数える。 */
+  const orders = { doubled: [] as string[], infiltrationOverlap: 0 };
   const measured = national(overrides, (engine) => {
-    engine.ctx.strategyProbe = (e) => { events.push(e); };
+    engine.ctx.strategyProbe = (e) => {
+      events.push(e);
+      const { state } = engine;
+      const invaded = e.chosen.includes('invasion') ? e.means.invasion.target! : null;
+      if (invaded && Object.values(state.infiltrations ?? {}).some((i) =>
+        i.phase === 'active' && i.actor === e.faction && i.target_region === invaded)) orders.infiltrationOverlap++;
+      const goal = e.comparisonGoal;
+      if (!goal) return;
+      const related = e.chosen.filter((means) => {
+        const target = e.means[means].target!;
+        const kind = means === 'alliance' ? 'faction' : Object.hasOwn(state.persons, target) ? 'person' : 'region';
+        const r = state.regions[target];
+        if (means === 'invasion' && r.controller === e.faction && r.occupier !== null) return false;
+        return isRelated(state, e.faction, goal, { means, kind, target });
+      });
+      if (related.length > 1) orders.doubled.push(`${monthLabel(e.month)} ${e.faction} ${related.join('+')}`);
+    };
     engine.ctx.invasionDecisionProbe = (e) => { evaluations.push(e); };
   });
-  return { ...measured, events, evaluations };
+  return { ...measured, events, evaluations, orders };
+}
+
+const KINDS = ['invasion', 'alliance', 'intrigue', 'infiltration'] as const;
+
+function meansStats(events: StrategyProbeEvent[], chronicle: Incident[]) {
+  const count = (pick: (e: StrategyProbeEvent) => boolean) => events.filter(pick).length;
+  const byKind = (state: MeansRecord['state']) =>
+    Object.fromEntries(KINDS.map((k) => [k, count((e) => e.means[k].state === state)]));
+  const results = (result: string) =>
+    Object.fromEntries(KINDS.map((k) => [k, count((e) => e.means[k].comparison?.result === result)]));
+  const factions = [...new Set(events.map((e) => e.faction))];
+  const waitOnly = factions.filter((f) => events.every((e) => e.faction !== f || e.chosen.length === 0));
+  const at = new Map(events.map((e) => [`${e.month}:${e.faction}`, e]));
+  const afterRepulse: string[] = [];
+  for (const i of chronicle) {
+    if (i.kind !== 'retreat' || i.outcome.objective_outcome !== 'repulsed') continue;
+    for (let d = 1; d <= 3; d++) {
+      const e = at.get(`${i.month_index + d}:${i.roles.attacker}`);
+      if (!e) continue;
+      afterRepulse.push(e.chosen.includes('invasion')
+        ? (e.means.invasion.target === i.region_id ? 'same_invasion' : 'other_region_invasion')
+        : e.chosen.length ? 'other_means' : 'wait');
+    }
+  }
+  return {
+    chosen: byKind('chosen'),
+    outbid: results('outbid'),
+    notWorth: results('not_worth'),
+    selected: tally(events.flatMap((e) => (e.selected ? [e.selected.means] : []))),
+    goalWait: tally(events.flatMap((e) => (e.comparisonGoal && e.waitReason ? [e.waitReason] : []))),
+    goalSource: tally(events.flatMap((e) => (e.goalSource ? [e.goalSource] : []))),
+    gatedWithHeldGoal: count((e) => e.goalSource === 'held' && e.means.invasion.state === 'gated'),
+    displaced: tally(events.flatMap((e) => (e.displaced ?? []).map((d) => d.means))),
+    waitOnlyFactions: { count: waitOnly.length, of: factions.length },
+    failureApplied: events.reduce((n, e) =>
+      n + Object.values(e.means).filter((m) => (m.comparison?.failure ?? 0) > 0).length, 0),
+    failureChanged: count((e) => e.failureChanged === true),
+    afterRepulse: tally(afterRepulse),
+  };
 }
 
 const choiceOf = (e: StrategyProbeEvent) => e.chosen.map((k) => `${k}:${e.means[k].target}`).join(',');
@@ -175,6 +246,10 @@ function nationalReport(overrides: Partial<ConfigValues>) {
     repeats: Object.entries(repeats).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5),
     omiNorth: north,
     goals: goalStats(it.events, it.evaluations, last),
+    means: meansStats(it.events, chronicle),
+    orders: { doubled: it.orders.doubled.length, samples: it.orders.doubled.slice(0, 5),
+      infiltrationOverlap: it.orders.infiltrationOverlap },
+    occupations: chronicle.filter((i) => i.outcome.objective_outcome === 'occupied' && i.kind === 'battle').length,
   };
 }
 
@@ -186,7 +261,7 @@ export function main([condition, face]: string[]) {
     owari: () => measureControls(overrides),
   };
   if (!overrides || !faces[face]) {
-    throw new Error('usage: measure-strategy.ts <current|goal|observe|both> <scenes|national|owari>');
+    throw new Error(`usage: measure-strategy.ts <${Object.keys(CONDITIONS).join('|')}> <scenes|national|owari>`);
   }
   console.log(JSON.stringify({ version: RULE_VERSION, condition, face, config: overrides, result: faces[face]() }));
 }

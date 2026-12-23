@@ -9,24 +9,27 @@ import * as lineage from './lineage.ts';
 import { applyBattleLoyalty, membersOf } from './loyalty.ts';
 import { compareStr, compareTuple, floorDiv, IncidentValueError, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
-  battlefieldDefense, crossingSupplyPercent, edgeClosed, isClosedVacancy, routeClosed, snowClosed, routeHoldPercent,
-  routeOf, routeTroops, marchSupplyNeed,
+  battlefieldDefense, crossingSupplyPercent, edgeClosed, isClosedVacancy, routeClosed, snowClosed,
+  occupationMonthlySupply, routeOf, routeTroops, marchSupplyNeed,
 } from './terrain.ts';
+import { isRelated, type MeansOffer, offerValue, rankOffers } from './meansChoice.ts';
+import { recordMeansFailure } from './meansFailures.ts';
 import { attritionCost, refAppraisedKokudaka, targetCostTerm, targetValueTerm } from './targetValue.ts';
 import * as repertoire from './repertoire.ts';
 import { advanceGoal, idleKind, rankGoalCandidates, releaseReason } from './strategicGoal.ts';
 import {
-  type GoalCandidate, type MeansKind, type MeansRecord, type StrategyProbeEvent, type InvasionEvaluation,
-  type InvasionEstimate,
+  type GoalCandidate, type MeansKind, type MeansComparison, type MeansRecord, type StrategyProbeEvent,
+  type InvasionEvaluation, type InvasionEstimate,
 } from './probes.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
   activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isCollapsed,
   isFriendly, effectiveAuthority, heldByStubFront, invasionDecisionMaker, InvariantViolationError, isNominalHouse,
+  observationMonthsLeft,
   isStub, VALID_RELATION_KINDS,
 } from './state.ts';
 import type {
-  AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefenseObservation, DefectionIntent, Incident,
+  AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefectionIntent, Incident,
   InfiltrationIntent, Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, RngTrace,
   ScheduledIntent, State, StrategicGoal, VassalIndependenceIntent,
 } from './types.ts';
@@ -338,9 +341,7 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
   const origin = req(regions, originId);
   const target = req(regions, req(c, 'target'));
   const faction = req(factions, c.attacker);
-  const baseNeed = Math.max(1, floorDiv(c.troops_active * cfg.SUPPLY_PER_100_TROOPS, 100));
-  const holdPct = routeHoldPercent(cfg, regions, originId, c.target);
-  const need = holdPct === 100 ? baseNeed : floorDiv(baseNeed * holdPct, 100);
+  const need = occupationMonthlySupply(cfg, regions, originId, c.target, c.troops_active);
   let remaining = need;
   let foraged = 0;
   let lost = 0;
@@ -446,7 +447,7 @@ function continuingFronts(snapshot: State, cfg: ConfigValues, month: number) {
 
 /**
  * read: 読み取り専用の状態 / write: なし。
- * 渡された状態を書き換えず、戻り値と計測フックに渡す値は状態とオブジェクトを共有しない（§11-76）。
+ * 渡された状態を書き換えず、戻り値と計測フックに渡す値は状態とオブジェクトを共有しない（§11-77）。
  * 状態の中のオブジェクトを持つ項目を意図や計測イベントに足すときは写して渡し、
  * evaluateDecisions.readonly.test.ts に人工世界を足す。
  * rng は呼び出し側が渡す複製で、通し番号の更新は呼び出し側が反映する。
@@ -464,7 +465,12 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
   const trace: DecisionEntry[] = [];
   const fronts = cfg.FRONT_CONTINUITY_PENALTY > 0 ? continuingFronts(snapshot, cfg, month) : undefined;
   const goalsEnabled = cfg.STRATEGIC_GOAL_ENABLED === 1;
+  const comparisonEnabled = cfg.MEANS_COMPARISON_ENABLED === 1;
   const goals: StrategicGoal[] = [];
+  // 手段の比較（§11-76）の入力。比較は全手段の採点の後に行う
+  const comparing = new Map<string, Comparing>();
+  const withdrawn = new Set<InvasionIntent | ScheduledIntent>();
+  const deferred: (() => void)[] = [];
   // イベントは他の手段の評価が終わってから、勢力ID順に出す
   type Pending = Omit<StrategyProbeEvent, 'means' | 'chosen' | 'idle'> & { invasion: MeansRecord };
   const pending: Pending[] = [];
@@ -488,6 +494,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     /** 侵攻の門で評価に入れない月。目標は保ち、選択も計算し直しもしない。 */
     const skip = (gate: string) => {
       if (goal) goals.push({ ...goal });
+      if (comparisonEnabled) comparing.set(fid, { goal: goal?.target ?? null, source: goal ? 'held' : 'none' });
       if (!observed) return;
       pending.push({
         month, faction: fid, maker: head, goal: goalView(goal),
@@ -671,7 +678,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     }
 
     // 第2巡（§11-75）: 兵・兵糧の不足だけで上の候補から落ちた組を採点する。乱数・フック・プローブに触れない
-    if (goalsEnabled || observed) {
+    if (goalsEnabled || comparisonEnabled || observed) {
       for (const originId of sortedKeys(regions)) {
         const origin = regions[originId];
         if (origin.controller !== fid || origin.occupier !== null) continue;
@@ -739,6 +746,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     const best = allowed.length
       ? [...allowed].sort((a, b) => compareTuple([a[0], a[1], a[2], a[3]], [b[0], b[1], b[2], b[3]]))[0]
       : null;
+    let intent: InvasionIntent | null = null;
     if (best === null) {
       entry.reason = 'no_candidate';
     } else {
@@ -754,11 +762,12 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       } else {
         const target = regions[targetId];
         const { cause } = nominal(snapshot, cfg, month, fid, target.occupier ?? target.controller);
-        intents.push({
+        intent = {
           ...(cause ? {nominal_cause: { ...cause }} : {}),
           attacker_id: fid, deciding_head_id: head!, commander_id: commander, origin_region: originId,
           target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: total,
-        });
+        };
+        intents.push(intent);
         const routeUnknown = cfg.ROUTE_PASSAGE_ENABLED === 1 && routeOf(regions, originId, targetId) === 'unknown';
         Object.assign(entry, {
           reason: 'invade', score: total, origin: originId, target: targetId,
@@ -767,13 +776,14 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         });
       }
     }
+    let pendingEvent: Pending | null = null;
     if (observed) {
       let blocked: string[] = [];
       if (goal && regions[goal.target].occupier === fid) blocked = ['self_occupied'];
       else if (goal && !candidates.some((c) => c[2] === goal!.target)) {
         blocked = [...blockers.get(goal.target) ?? []].sort(compareStr);
       }
-      pending.push({
+      pendingEvent = {
         month, faction: fid, maker: head, goal: goalView(goal), status, ended, recalculated,
         priority: ranked.find((c) => c.target === goal?.target) ?? null,
         leader: ranked.length ? { target: ranked[0].target, score: ranked[0].score } : null,
@@ -782,18 +792,52 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
           state: entry.reason === 'invade' ? 'chosen' : 'declined',
           target: best[2], score: best[6], threshold: cfg.INVASION_THRESHOLD,
         },
-      });
+      };
+      pending.push(pendingEvent);
     }
-    for (const evaluation of evaluations) {
-      if (!allows(evaluation.target) && evaluation.reason !== 'no_relation_no_motive') evaluation.reason = 'not_goal';
-      if (entry.reason === 'invade' && entry.origin === evaluation.origin && entry.target === evaluation.target) {
-        evaluation.reason = 'selected';
+    const emitEvaluations = () => {
+      for (const evaluation of evaluations) {
+        if (!allows(evaluation.target) && evaluation.reason !== 'no_relation_no_motive') evaluation.reason = 'not_goal';
+        if (entry.origin === evaluation.origin && entry.target === evaluation.target) {
+          if (entry.reason === 'invade') evaluation.reason = 'selected';
+          else if (entry.reason === 'outbid' || entry.reason === 'not_worth') evaluation.reason = entry.reason;
+        }
+        probe?.(evaluation);
       }
-      probe?.(evaluation);
+    };
+    if (!comparisonEnabled) emitEvaluations();
+    else {
+      // 目標維持が無効なら、その月の首位を目標にする（保存しない）
+      const target = goalsEnabled ? goal?.target ?? null : ranked[0]?.target ?? null;
+      const comparison: Comparing = {
+        goal: target, source: target === null ? 'none' : goalsEnabled ? 'held' : 'monthly',
+      };
+      comparing.set(fid, comparison);
+      deferred.push(emitEvaluations);
+      if (intent && best) {
+        const [, , targetId, originId, troops, supply, , total] = best;
+        const r = regions[targetId];
+        const { attack, effVisible } = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
+        const issued = intent;
+        comparison.invasion = {
+          offer: {
+            means: 'invasion', kind: 'region', target: targetId, score: total, agent: originId,
+            force: { troops, attack, effVisible },
+          },
+          // 占領された自領の奪回は比較の外
+          recapture: r.controller === fid && r.occupier !== null,
+          withdraw: (result) => {
+            withdrawn.add(issued);
+            entry.reason = result;
+            if (pendingEvent) pendingEvent.invasion.state = result;
+          },
+        };
+      }
     }
     trace.push(entry);
   }
   const others = new Map<string, Partial<Record<MeansKind, MeansRecord>>>();
+  const outcomes = new Map<string, ComparisonOutcome>();
   const relay: Context['decisionProbe'] = strategyProbe && ((event) => {
     if (!others.has(event.actor)) others.set(event.actor, {});
     others.get(event.actor)![event.kind] = {
@@ -804,19 +848,120 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       threshold: event.threshold,
       ...(event.gate && event.gate !== 'no_candidates' ? { gate: event.gate } : {}),
     };
+    if (event.compared) others.get(event.actor)![event.kind]!.state = event.compared;
     decisionProbe?.(event);
   });
-  const rest = repertoire.evaluateIntents(snapshot, cfg, rng, amplitude, month, relay ?? decisionProbe);
+  const compare = (fid: string, plans: repertoire.MeansPlan[]) => {
+    const outcome = compareMeans(snapshot, cfg, month, fid, comparing.get(fid) ?? { goal: null, source: 'none' }, plans);
+    outcomes.set(fid, outcome);
+    return outcome.issue;
+  };
+  const rest = repertoire.evaluateIntents(snapshot, cfg, rng, amplitude, month, relay ?? decisionProbe,
+    comparisonEnabled ? compare : undefined);
+  // 当主が幼少などで侵攻だけを評価する勢力は、ここで比べる
+  for (const fid of comparing.keys()) {
+    if (!outcomes.has(fid)) compare(fid, []);
+  }
+  for (const emit of deferred) emit();
   for (const { invasion, ...event } of pending) {
     const found = others.get(event.faction) ?? {};
     const of = (kind: MeansKind): MeansRecord => found[kind] ?? { state: 'gated', gate: 'cannot_act' };
     const means = { invasion, alliance: of('alliance'), intrigue: of('intrigue'), infiltration: of('infiltration') };
+    const outcome = outcomes.get(event.faction);
+    if (outcome) {
+      for (const [kind, comparison] of Object.entries(outcome.records)) means[kind as MeansKind].comparison = comparison;
+    }
     strategyProbe!({
+      ...(outcome ? outcome.summary : {}),
       ...event, means, idle: idleKind(means),
       chosen: (Object.keys(means) as MeansKind[]).filter((kind) => means[kind].state === 'chosen'),
     });
   }
-  return [[...intents, ...rest], trace, goalsEnabled ? goals : undefined];
+  return [[...intents.filter((i) => !withdrawn.has(i)), ...rest], trace, goalsEnabled ? goals : undefined];
+}
+
+interface Comparing {
+  goal: string | null;
+  source: 'held' | 'monthly' | 'none';
+  invasion?: { offer: MeansOffer; recapture: boolean; withdraw: (result: 'outbid' | 'not_worth') => void };
+}
+
+interface ComparisonOutcome {
+  /** 同盟・調略・浸透で出す命令。 */
+  issue: Map<repertoire.MeansPlan['kind'], repertoire.PlanIssue>;
+  records: Partial<Record<MeansKind, MeansComparison>>;
+  summary: Pick<StrategyProbeEvent,
+    'comparisonGoal' | 'goalSource' | 'selected' | 'waitReason' | 'displaced' | 'failureChanged'>;
+}
+
+/**
+ * 1勢力の手段の比較（§11-76）。目標に関係し閾値を通る候補を評価点で比べ、1点以上の最大の1件だけを出す。
+ * 目標に関係しない手段は従来どおり。侵攻を出さない場合は withdraw で取り下げる。
+ */
+function compareMeans(state: State, cfg: ConfigValues, month: number, fid: string, comparing: Comparing,
+  plans: repertoire.MeansPlan[]): ComparisonOutcome {
+  const { goal, invasion } = comparing;
+  const related = (offer: Pick<MeansOffer, 'means' | 'kind' | 'target'>) =>
+    goal !== null && isRelated(state, fid, goal, offer);
+  const offers: MeansOffer[] = [];
+  if (invasion && !invasion.recapture && related(invasion.offer)) offers.push(invasion.offer);
+  for (const plan of plans) {
+    for (const c of plan.ranked) {
+      const offer: MeansOffer = { means: plan.kind, kind: c.kind, target: c.target, score: c.score, agent: plan.agent };
+      if (c.score >= plan.threshold && related(offer)) offers.push(offer);
+    }
+  }
+  const ranked = rankOffers(offers.map((o) => ({ ...o, detail: offerValue(state, cfg, month, fid, o) })));
+  const winner = ranked.length && ranked[0].detail.value > 0 ? ranked[0] : null;
+  // 失敗補正がなければ別の結果になったか（計測用）
+  const [unpenalized] = rankOffers(ranked.map((o) =>
+    ({ ...o, detail: { ...o.detail, value: o.detail.value + o.detail.failure } })));
+  const failureChanged = (unpenalized && unpenalized.detail.value > 0
+    ? `${unpenalized.means}:${unpenalized.target}:${unpenalized.agent}` : null)
+    !== (winner ? `${winner.means}:${winner.target}:${winner.agent}` : null);
+
+  const records: ComparisonOutcome['records'] = {};
+  for (const offer of ranked) {
+    if (records[offer.means] && offer !== winner) continue;
+    records[offer.means] = {
+      target: offer.target, ...offer.detail,
+      result: offer === winner ? 'won' : offer.detail.value > 0 ? 'outbid' : 'not_worth',
+    };
+  }
+  const resultOf = (means: MeansKind) => {
+    const found = records[means];
+    return found && found.result !== 'won' ? found.result : undefined;
+  };
+  const lost = resultOf('invasion');
+  if (lost) invasion!.withdraw(lost);
+
+  const issue: ComparisonOutcome['issue'] = new Map();
+  let displaced: NonNullable<StrategyProbeEvent['displaced']> | undefined;
+  for (const plan of plans) {
+    const top = plan.ranked[0];
+    const passing = plan.ranked.filter((c) => c.score >= plan.threshold);
+    if (winner && winner.means === plan.kind) {
+      issue.set(plan.kind, { chosen: passing.find((c) => c.kind === winner.kind && c.target === winner.target)! });
+      if (top.score >= plan.threshold && !related({ means: plan.kind, kind: top.kind, target: top.target })) {
+        displaced = [...displaced ?? [], { means: plan.kind, target: top.target, score: top.score }];
+      }
+      continue;
+    }
+    const other = passing.find((c) => !related({ means: plan.kind, kind: c.kind, target: c.target })) ?? null;
+    const compared = other ? undefined : resultOf(plan.kind);
+    issue.set(plan.kind, { chosen: other, ...(compared ? { compared } : {}) });
+  }
+  return {
+    issue,
+    records,
+    summary: {
+      comparisonGoal: goal, goalSource: comparing.source,
+      selected: winner ? { means: winner.means, target: winner.target } : null,
+      ...(winner ? {} : { waitReason: ranked.length ? 'not_worth' as const : 'no_candidates' as const }),
+      ...(displaced ? { displaced } : {}),
+      ...(failureChanged ? { failureChanged } : {}),
+    },
+  };
 }
 
 /** 指揮官補正（100 + 統率 + 武勇/2 + 知略/2）。合戦解決と侵攻評価で共有する。 */
@@ -834,10 +979,6 @@ export function invasionNoise(roll: number, amplitude: number, intellect: number
   return safeInt(whole * scale + floorDiv(remainder * scale, 500000));
 }
 
-function observationMonthsLeft(observation: DefenseObservation, cfg: ConfigValues, month: number): number {
-  const age = month - observation.month_index;
-  return age < 0 ? 0 : Math.max(0, cfg.INVASION_MEMORY_MONTHS - age);
-}
 
 export function expireDefenseObservations(ctx: Context): void {
   if (!ctx.state.defense_observations) return;
@@ -1872,6 +2013,17 @@ function resolveMarching(ctx: Context, cid: string): void {
     battle_outcome: battleOutcome, objective_outcome: objective,
     attacker_losses: atkLosses, defender_losses: defLosses,
   };
+
+  // 手段の失敗（§11-76）。占領解除より前に書き、相手が替われば続く set() が消す。
+  // 奪回の失敗と、戦闘中に持ち主が替わった相手は記録しない
+  const defenseFailed = ['repulsed', 'stalemate_withdrawal', 'failed_garrison_held'].includes(objective)
+    || (objective === 'aborted_commander_died' && battleOutcome === 'defender_victory');
+  if ((defenseFailed || objective === 'failed_insufficient_force_or_supply') && !liberation && holder === defFaction) {
+    recordMeansFailure(ctx, {
+      faction: attacker, means: 'invasion', target_kind: 'region', target: rid, against: defFaction,
+      cause: defenseFailed ? 'defense' : 'other',
+    });
+  }
 
   // 先客の占領軍: 追い落とされたか、守りきれない兵数なら撤退
   if (occCid !== null && state.campaigns[occCid].phase === 'occupying') {

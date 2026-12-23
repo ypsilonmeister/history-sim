@@ -114,6 +114,10 @@ export class Context {
       && this.state.defense_observations) {
       this.state.defense_observations = this.state.defense_observations.filter((o) => o.target !== key);
     }
+    if (section === 'regions' && (field === 'controller' || field === 'occupier')
+      && this.state.means_failures) {
+      this.state.means_failures = this.state.means_failures.filter((f) => f.target_kind !== 'region' || f.target !== key);
+    }
     if (diffs !== null) diffs.push({ path: `${section}.${key}.${field}`, before, after: value });
     if (section === 'persons' && (field === 'faction' || (field === 'alive' && value === false))) {
       this.set(diffs, 'persons', key, 'retainer_pressure_profile', null);

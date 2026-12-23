@@ -2,7 +2,8 @@
 import { compareStr, compareTuple, IncidentValueError, pyJson, req, safeInt, sha256Strict, sortedKeys } from './pycompat.ts';
 import { VALID_MEMBERSHIP_KINDS } from './lineage.ts';
 import { normalizeCrossingValue } from './terrain.ts';
-import type { Campaign, Faction, Infiltration, Person, State } from './types.ts';
+import type {
+  DefenseObservation, Campaign, ConfigValues, Faction, Infiltration, Person, State } from './types.ts';
 
 export const ACTIVE_PHASES: readonly string[] = ['marching', 'occupying', 'retreating'];
 export const TERMINAL_PHASES: readonly string[] = ['completed', 'retreated', 'aborted'];
@@ -283,6 +284,23 @@ export function validateInvariants(state: State): void {
     require(!goalFactions.has(g.faction), 'duplicate strategic goal ' + g.faction);
     goalFactions.add(g.faction);
   }
+  // 月中にも走るので構造だけを検査する（相手の存続・生存・所属は月初の掃除が扱う）
+  const failureKeys = new Set<string>();
+  const targets = { region: regions, person: persons, faction: factions };
+  const kinds: Record<string, string[]> = {
+    invasion: ['region'], infiltration: ['region'], alliance: ['faction'], intrigue: ['person', 'region'],
+  };
+  for (const f of state.means_failures ?? []) {
+    const label = 'invalid means failure ' + f.faction;
+    require(Object.hasOwn(kinds, f.means) && kinds[f.means].includes(f.target_kind)
+      && (f.cause === 'other' || (f.cause === 'defense' && f.means === 'invasion')), label);
+    require(Object.hasOwn(factions, f.faction) && Object.hasOwn(targets[f.target_kind], f.target)
+      && (f.against === null ? f.target_kind === 'region' : Object.hasOwn(factions, f.against))
+      && Number.isSafeInteger(f.month_index) && Number.isSafeInteger(f.points) && f.points >= 1 && f.points <= 100, label);
+    const key = JSON.stringify([f.faction, f.means, f.target_kind, f.target, f.against, f.cause]);
+    require(!failureKeys.has(key), 'duplicate means failure ' + f.faction);
+    failureKeys.add(key);
+  }
   for (const [rid, r] of Object.entries(regions)) {
     if (r.controller) require(!isNominalHouse(state, r.controller), 'nominal domain '+rid);
     const holder=r.resource_holder;
@@ -508,4 +526,10 @@ export function validateInvariants(state: State): void {
   for (const child of sortedKeys(parentage)) {
     if ((color.get(child) ?? 0) === 0) checkCycle(child);
   }
+}
+
+/** 守備の観測（§11-35）があと何か月有効か。 */
+export function observationMonthsLeft(observation: DefenseObservation, cfg: ConfigValues, month: number): number {
+  const age = month - observation.month_index;
+  return age < 0 ? 0 : Math.max(0, cfg.INVASION_MEMORY_MONTHS - age);
 }

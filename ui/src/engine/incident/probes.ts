@@ -67,7 +67,7 @@ export interface InvasionEvaluation extends InvasionCandidate {
   net?: number;
   terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment' | 'nominal', number> & { continuity?: number };
   threshold: number;
-  reason: 'below_threshold' | 'lower_priority' | 'selected' | 'no_relation_no_motive' | 'not_goal';
+  reason: 'below_threshold' | 'lower_priority' | 'selected' | 'no_relation_no_motive' | 'not_goal' | 'outbid' | 'not_worth';
   mainMotive: string;
   resource_unknown?: true;
 }
@@ -108,6 +108,8 @@ export interface DecisionProbeEvent {
   selected: boolean;
   /** 候補の評価以前に止まった理由。 */
   gate?: string;
+  /** 閾値を通った候補を、手段の比較（§11-76）で出さなかった理由。 */
+  compared?: 'outbid' | 'not_worth';
 }
 
 export type GoalReleaseReason = 'achieved' | 'friendly' | 'adjacency_lost';
@@ -126,13 +128,30 @@ export interface GoalCandidate {
 
 export type MeansKind = 'invasion' | 'alliance' | 'intrigue' | 'infiltration';
 
+/** 手段の評価点の内訳。value = floor(contribution × prospect / 100) − cost − risk − failure。 */
+export interface MeansValue {
+  contribution: number;
+  prospect: number;
+  cost: number;
+  risk: number;
+  failure: number;
+  /** 守備の観測が有効なため引かなかった、守備力が原因の失敗補正。 */
+  excused: number;
+  value: number;
+}
+
+/** その手段で評価点が最大の、目標に関係する候補。 */
+export type MeansComparison = MeansValue & { target: string; result: 'won' | 'outbid' | 'not_worth' };
+
 export interface MeansRecord {
   /** chosen: 意図が作られた / declined: 閾値未満 / no_candidates: 候補0件 / gated: 評価前に停止 */
-  state: 'chosen' | 'declined' | 'no_candidates' | 'gated';
+  state: 'chosen' | 'declined' | 'no_candidates' | 'gated' | 'outbid' | 'not_worth';
   target?: string;
   score?: number;
   threshold?: number;
   gate?: string;
+  /** 目標についての比較の結果（§11-76）。関係する候補が比較に入った手段だけが持つ。 */
+  comparison?: MeansComparison;
 }
 
 /** 勢力・月ごとの判断（読み取り専用）。 */
@@ -151,4 +170,13 @@ export interface StrategyProbeEvent {
   means: Record<MeansKind, MeansRecord>;
   chosen: MeansKind[];
   idle: 'waited' | 'no_candidates' | 'gated' | null;
+  /** 以下は手段の比較（§11-76）が有効なときだけ持つ。 */
+  comparisonGoal?: string | null;
+  goalSource?: 'held' | 'monthly' | 'none';
+  selected?: { means: MeansKind; target: string } | null;
+  waitReason?: 'not_worth' | 'no_candidates';
+  /** 目標に関係する候補が勝ったために出さなかった、関係しない首位。 */
+  displaced?: { means: MeansKind; target: string; score: number }[];
+  /** 失敗補正がなければ、選ばれる1件か待機の別が変わっていた。 */
+  failureChanged?: boolean;
 }

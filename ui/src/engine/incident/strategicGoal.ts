@@ -60,6 +60,6 @@ export function advanceGoal(state: State, fid: string, goal: StrategicGoal | nul
 export function idleKind(means: Record<MeansKind, MeansRecord>): StrategyProbeEvent['idle'] {
   const states = Object.values(means).map((m) => m.state);
   if (states.includes('chosen')) return null;
-  if (states.includes('declined')) return 'waited';
+  if (states.some((s) => s === 'declined' || s === 'outbid' || s === 'not_worth')) return 'waited';
   return states.includes('no_candidates') ? 'no_candidates' : 'gated';
 }

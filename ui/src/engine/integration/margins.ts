@@ -154,14 +154,15 @@ export function marginCollector(): MarginCollector {
         evaluations.push(e);
         probed.push({
           kind: 'invade', item: 'threshold', month: e.month, faction: e.attacker, origin: e.origin, target: e.target,
-          value: rankScore(e, cfg).margin, ...(e.reason === 'no_relation_no_motive' || e.reason === 'not_goal' ? { reason: e.reason } : {}),
+          value: rankScore(e, cfg).margin,
+          ...(['no_relation_no_motive', 'not_goal', 'outbid', 'not_worth'].includes(e.reason ?? '') ? { reason: e.reason } : {}),
         });
       };
       ctx.decisionProbe = (e) => {
         probed.push({
           kind: e.kind, item: 'start', month: e.month, faction: e.actor,
           value: e.score === undefined ? null : e.score - e.threshold,
-          ...(e.gate ? { reason: e.gate } : {}), ...(e.target ? { choice: e.target } : {}),
+          ...(e.gate ? { reason: e.gate } : e.compared ? { reason: e.compared } : {}), ...(e.target ? { choice: e.target } : {}),
         });
       };
       ctx.invasionProbe = (event) => {
