@@ -168,3 +168,16 @@ export function isClosedVacancy(cfg: ConfigValues, r: Region): boolean {
 export function marchSupplyNeed(cfg: ConfigValues, troops: number, crossPercent: number): number {
   return Math.max(1, floorDiv(floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS, 100) * crossPercent, 100));
 }
+
+/** 占領中の月の維持に要る兵糧。占領の維持、目標評価の費用、手段の評価点で同じ式を使う。 */
+export function occupationMonthlySupply(
+  cfg: ConfigValues,
+  regions: Record<string, Region>,
+  originId: string,
+  targetId: string,
+  troops: number,
+): number {
+  const base = Math.max(1, floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS, 100));
+  const holdPct = routeHoldPercent(cfg, regions, originId, targetId);
+  return holdPct === 100 ? base : floorDiv(base * holdPct, 100);
+}

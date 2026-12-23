@@ -20,7 +20,7 @@
   - ui/src/data/worlds/national.ts: 81a3bba904f9
   - ui/src/data/worlds/okehazama.ts: bfae5fe6f330
   - ui/src/data/worlds/owari.ts: 0480c929e7d9
-  - ui/src/engine/**/*.ts（*.test.ts を除く）: 260a829aa37a
+  - ui/src/engine/**/*.ts（*.test.ts を除く）: 249f0552b480
 
 ## 期末の要約（シード0）
 

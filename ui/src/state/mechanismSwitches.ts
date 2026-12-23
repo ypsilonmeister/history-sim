@@ -14,6 +14,8 @@ export interface MechanismSwitch {
 
 export const MECHANISM_SWITCHES: MechanismSwitch[] = [
   { key: 'STRATEGIC_GOAL_ENABLED', label: '目標維持（段階3a）', kind: 'flag', group: '戦略と観測', note: '全国 7/13・信長が生存。尾張 S-1 は悪化（#238）' },
+  { key: 'MEANS_COMPARISON_ENABLED', label: '手段の比較と排他化（段階3b）', kind: 'flag', group: '戦略と観測', note: '目標に関係する手段を評価点で比べ、月1件に絞る（#248）' },
+  { key: 'MEANS_FAILURE_POINTS', label: '手段の失敗補正（点）', kind: 'number', group: '戦略と観測', measured: 50, note: '比較が有効なときだけ効く。測定値 50（#248）' },
   { key: 'INVASION_MEMORY_MONTHS', label: '守備の観測更新（か月）', kind: 'number', group: '戦略と観測', measured: 12, note: '12 か月で全国 5/13（#238・#234）' },
   { key: 'FRONT_CONTINUITY_PENALTY', label: '戦線継続の重み', kind: 'number', group: '戦略と観測', measured: 20, note: '背骨は保つが尾張 B5 が早まる（#225）' },
   { key: 'TARGET_RESOURCE_WEIGHT', label: '層B 資源の重み', kind: 'number', group: '目標の選定', measured: 25, note: '25 で全国 3/12（#222）' },

@@ -260,6 +260,20 @@ export interface StrategicGoal {
   since_month: number;
 }
 
+/** 手段の失敗の記録（§11-76）。キーは points と month_index 以外の6欄。 */
+export interface MeansFailure {
+  faction: string;
+  means: 'invasion' | 'alliance' | 'intrigue' | 'infiltration';
+  target_kind: 'region' | 'person' | 'faction';
+  target: string;
+  /** 失敗した時点の相手勢力。無主の地域は null。 */
+  against: string | null;
+  /** defense は守備力が原因（侵攻だけ）。 */
+  cause: 'defense' | 'other';
+  month_index: number;
+  points: number;
+}
+
 export interface State {
   period: { start: When; end: When };
   factions: Record<string, Faction>;
@@ -277,6 +291,8 @@ export interface State {
   war_grievances?: WarGrievance[];
   /** 勢力ID順、1勢力に高々1件。目標維持が無効ならキーを持たない。 */
   strategic_goals?: StrategicGoal[];
+  /** 記録した順。手段の比較が無効か失敗点が0ならキーを持たない（§11-76）。 */
+  means_failures?: MeansFailure[];
   meta?: unknown;
   flags?: unknown;
 }
@@ -504,6 +520,14 @@ export interface ConfigValues {
   FRONT_CONTINUITY_MIN_LAUNCHES: number;
   /** 0/1。1 なら勢力ごとの攻略目標を保持し、領土拡張の侵攻を目標に限る（§11-75、Issue #238）。 */
   STRATEGIC_GOAL_ENABLED: number;
+  /** 0/1。1 なら目標に関係する手段を評価点で比べ、1件だけ出す（§11-76、Issue #248）。 */
+  MEANS_COMPARISON_ENABLED: number;
+  /** 手段の失敗1回で評価点から引く点（0〜100、0 = 失敗補正なし）。 */
+  MEANS_FAILURE_POINTS: number;
+  /** 失敗補正が直線的に消えるまでの月数（1以上）。 */
+  MEANS_FAILURE_MONTHS: number;
+  /** 同盟の目的への貢献（0〜100）。 */
+  MEANS_ALLIANCE_CONTRIBUTION: number;
   /** 敗軍の指揮官の戦死危険度を掌握の度合いで和らげる係数（1〜100、100 = 補正なし。§11-35） */
   ORDERLY_RETREAT_PERCENT: number;
   /** 0/1。1 なら脅威床で敵地域の投入兵を、接する自領の数で割る（§11-35） */
