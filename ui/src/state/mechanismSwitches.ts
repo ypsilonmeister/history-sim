@@ -1,0 +1,56 @@
+/** 設定モーダルから切り替える実験機構の一覧（Issue #242）。
+ * 対象は既定がすべて 0（現行挙動）のキーに限る。ここに無いキーは UI から触らない。 */
+import type { IncidentSettings } from './specimens.ts';
+
+export interface MechanismSwitch {
+  key: string;
+  label: string;
+  kind: 'flag' | 'number';
+  /** 測定で使った代表値（数値入力の初期ヒントにだけ使う）。 */
+  measured?: number;
+  note: string;
+}
+
+export const MECHANISM_SWITCHES: MechanismSwitch[] = [
+  { key: 'STRATEGIC_GOAL_ENABLED', label: '目標維持（段階3a）', kind: 'flag', note: '全国 7/13・信長が生存。尾張 S-1 は悪化（#238）' },
+  { key: 'INVASION_MEMORY_MONTHS', label: '守備の観測更新（か月）', kind: 'number', measured: 12, note: '12 か月で全国 5/13（#238・#234）' },
+  { key: 'FRONT_CONTINUITY_PENALTY', label: '戦線継続の重み', kind: 'number', measured: 20, note: '背骨は保つが尾張 B5 が早まる（#225）' },
+  { key: 'TARGET_RESOURCE_WEIGHT', label: '層B 資源の重み', kind: 'number', measured: 25, note: '25 で全国 3/12（#222）' },
+  { key: 'TARGET_ATTRITION_WEIGHT', label: '層B 損耗の重み', kind: 'number', measured: 25, note: '25 で全国 4/12（#222）' },
+  { key: 'SNOW_CLOSURE_ENABLED', label: '豪雪の辺閉鎖', kind: 'flag', note: '登録済みの辺は越前〜北近江のみ。全国 5/12（#223）' },
+  { key: 'RELATION_GATE', label: '関係ゲート（§11-71）', kind: 'flag', note: '測定のうえ採用見送り' },
+  { key: 'AFFINITY_ENABLED', label: '友好度（§11-70）', kind: 'flag', note: '段階1のみ。段階2は未実装' },
+  { key: 'ROUTE_PASSAGE_ENABLED', label: '層A 通行', kind: 'flag', note: 'ON/OFF で差なしを実測（#221）' },
+  { key: 'HOUSE_CONSENT_ENABLED', label: '同意項', kind: 'flag', note: '単独では不発（#63）' },
+  { key: 'AGING_ENABLED', label: '加齢モデル', kind: 'flag', note: '在位モデルと併せて評価（#231）' },
+  { key: 'TENURE_AUTHORITY_ENABLED', label: '在位モデル', kind: 'flag', note: '龍興期の尾張侵攻は起きず（#231）' },
+  { key: 'FAILED_OBJECTIVE_EXHAUSTION', label: '失敗目標の疲弊（§11-66）', kind: 'number', note: '尾張 S-1 が壊れるため採用見送り' },
+  { key: 'CONCENTRATION', label: '集中（§11-68）', kind: 'number', note: '全国 2/12 のため採用見送り' },
+];
+
+export const mechanismField = (key: string) => `mech:${key}`;
+
+/** フォームの値から、既定（すべて 0）と異なるものだけを取り出す。空なら undefined。 */
+export function overridesFromForm(data: FormData): Record<string, number> | undefined {
+  const out: Record<string, number> = {};
+  for (const sw of MECHANISM_SWITCHES) {
+    const raw = data.get(mechanismField(sw.key));
+    const value = sw.kind === 'flag' ? (raw ? 1 : 0) : Number(raw ?? 0);
+    if (Number.isFinite(value) && value !== 0) out[sw.key] = value;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** 有効になっている機構の表示名（数値は値つき）。 */
+export function activeMechanismLabels(settings: IncidentSettings): string[] {
+  const overrides = settings.configOverrides ?? {};
+  return MECHANISM_SWITCHES
+    .filter((sw) => overrides[sw.key])
+    .map((sw) => (sw.kind === 'number' ? `${sw.label} ${overrides[sw.key]}` : sw.label));
+}
+
+export function sameOverrides(a?: Record<string, number>, b?: Record<string, number>): boolean {
+  const ka = Object.keys(a ?? {});
+  const kb = Object.keys(b ?? {});
+  return ka.length === kb.length && ka.every((k) => a![k] === b![k]);
+}

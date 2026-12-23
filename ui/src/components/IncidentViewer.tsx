@@ -5,6 +5,7 @@ import { factionFullLabel, factionLabel, factionStatusLabel, personLabel, region
 import type { WorldDef, WorldSource } from '../data/worlds.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
 import { describeInterventions, makeIncidentSpecimen, type IncidentSettings, type IncidentSpecimen } from '../state/specimens.ts';
+import { activeMechanismLabels, MECHANISM_SWITCHES, mechanismField, overridesFromForm } from '../state/mechanismSwitches.ts';
 import { useIncidentSimulation } from '../state/useIncidentSimulation.ts';
 import { useMedia } from '../state/useMedia';
 import { IncidentCutIn } from './incident/CutIn';
@@ -165,14 +166,17 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
           <form className="form" onSubmit={(e) => {
             e.preventDefault();
             const data = new FormData(e.currentTarget);
-            const next = { ...settings, worldSeed: Number(data.get('seed')), amplitude: Number(data.get('amplitude')) };
+            const next = { ...settings, worldSeed: Number(data.get('seed')), amplitude: Number(data.get('amplitude')),
+              configOverrides: overridesFromForm(data) };
+            const active = activeMechanismLabels(next);
+            const suffix = active.length ? `（実験機構: ${active.join('、')}）` : '';
             const world = String(data.get('world'));
             if (world !== def.id && worlds.get(world)) {
               // 手入れは世界の人物・地域に結びつくので、別の世界へは持ち込まない
-              onWorld(world, { settings: { ...next, interventions: [] }, notice: `${worlds.get(world)!.label}に切り替えました` });
+              onWorld(world, { settings: { ...next, interventions: [] }, notice: `${worlds.get(world)!.label}に切り替えました${suffix}` });
               return;
             }
-            sim.restart(next, '世界の設定を変えて最初から実行しました');
+            sim.restart(next, `世界の設定を変えて最初から実行しました${suffix}`);
             setPanel(null);
           }}>
             <label>seed <input name="seed" type="number" min={0} step={1} required defaultValue={settings.worldSeed} /></label>
@@ -182,6 +186,21 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
               </select>
             </label>
             <label>振幅 <input name="amplitude" type="number" min={0} max={500} step={1} required defaultValue={settings.amplitude} /></label>
+            <fieldset>
+              <legend>実験機構（既定OFF）</legend>
+              {MECHANISM_SWITCHES.map((sw) => sw.kind === 'flag' ? (
+                <label key={sw.key}>
+                  <input type="checkbox" name={mechanismField(sw.key)} defaultChecked={!!settings.configOverrides?.[sw.key]} />
+                  {sw.label} <small>{sw.note}</small>
+                </label>
+              ) : (
+                <label key={sw.key}>{sw.label}
+                  <input type="number" name={mechanismField(sw.key)} min={0} step={1}
+                    defaultValue={settings.configOverrides?.[sw.key] ?? 0} />
+                  <small>{sw.note}</small>
+                </label>
+              ))}
+            </fieldset>
             <button type="submit">再実行</button>
           </form>
           <p>
@@ -198,8 +217,8 @@ function IncidentWorldView({ worlds, def, start, onWorld }: {
           onDelete={(id) => void deleteSpecimen(id).then(reload)}
           onCompare={(s) => setPanel({ kind: 'compare', left: s.id })}
           onRestore={(s) => {
-            const { worldSeed, amplitude, interventions, worldId } = s.replay;
-            const settings = { worldSeed, amplitude, interventions };
+            const { worldSeed, amplitude, interventions, worldId, configOverrides } = s.replay;
+            const settings = { worldSeed, amplitude, interventions, configOverrides };
             const notice = `標本「${s.title}」の条件で再実行しました`;
             if (worldId === def.id) {
               sim.restart(settings, notice);

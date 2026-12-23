@@ -22,6 +22,8 @@ export interface IncidentSpecimen {
     worldId: string;
     worldSeed: number;
     amplitude: number;
+    /** 実験機構の上書き（#242）。無い標本は既定のまま再現する。 */
+    configOverrides?: Record<string, number>;
     ruleVersion: string;
     registryVersion: string;
     interventions: Intervention[];
@@ -45,7 +47,7 @@ export interface IncidentSpecimen {
   finalSummary: FinalSummary;
 }
 
-export type IncidentSettings = Pick<IncidentSpecimen['replay'], 'worldSeed' | 'amplitude' | 'interventions'>;
+export type IncidentSettings = Pick<IncidentSpecimen['replay'], 'worldSeed' | 'amplitude' | 'interventions' | 'configOverrides'>;
 
 /** 手入れの表記。変更前の値は年代記の差分から引く。 */
 export function describeInterventions(chronicle: Incident[], state: State, interventions: Intervention[]) {
