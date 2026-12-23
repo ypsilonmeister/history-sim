@@ -1,10 +1,13 @@
-import { resolveNominalAuthority } from './authority.ts';
+import { resolveNominalAuthority } from './nominalAuthority.ts';
 /**
  * 月次ループの進行、年代記、保存と再開。
  * 入力は現在の世界状態と介入だけで、史実パターン・未来の時系列・発生日は受け取らない（§11-6）。
  */
 import * as lineage from './lineage.ts';
 import { advanceLoyalty } from './loyalty.ts';
+import * as context from './context.ts';
+import * as relations from './relations.ts';
+import * as succession from './succession.ts';
 import * as processes from './processes.ts';
 import * as repertoire from './repertoire.ts';
 import { IncidentValueError, req } from './pycompat.ts';
@@ -452,7 +455,7 @@ export class IncidentEngine {
   readonly interventions: Intervention[];
   currentMonth: number | null = null; // 最後に処理した月
   decisionLog: DecisionLogEntry[] = [];
-  readonly ctx: processes.Context;
+  readonly ctx: context.Context;
 
   constructor(state: State, options: EngineOptions = {}) {
     const { worldSeed = 0, amplitude = 0, interventions, config, minorRefMonth = null } = options;
@@ -483,7 +486,7 @@ export class IncidentEngine {
     this.worldSeed = worldSeed;
     this.amplitude = amplitude;
     this.interventions = structuredClone(interventions ?? []);
-    this.ctx = new processes.Context(this.state, this.config, rng, amplitude, [], 1, refAppraisedKokudaka(this.state.regions));
+    this.ctx = new context.Context(this.state, this.config, rng, amplitude, [], 1, refAppraisedKokudaka(this.state.regions));
   }
 
   get chronicle(): Incident[] {
@@ -504,7 +507,7 @@ export class IncidentEngine {
     for (const [id,f] of Object.entries(ctx.state.factions))
       if (f.nominal_cause && f.nominal_cause.expires_month <= idx) ctx.set(null,'factions',id,'nominal_cause',null);
     processes.expireDefenseObservations(ctx);
-    processes.expireWarGrievances(ctx);
+    relations.expireWarGrievances(ctx);
     processes.advanceEconomyAndSupply(ctx);
     repertoire.advanceInfiltrationUpkeep(ctx);
     advanceLoyalty(ctx);
@@ -522,7 +525,7 @@ export class IncidentEngine {
     // 介入で死んだ当主・指揮官は直後の後始末で整合するため、この間は検査しない
     processes.applyInterventions(ctx, this.interventions);
     processes.advanceMortality(ctx);
-    processes.resolveDeathsAndSuccession(ctx);
+    succession.resolveDeathsAndSuccession(ctx);
     validateInvariants(this.state);
 
     processes.resolveBirthsAndRegencies(ctx);

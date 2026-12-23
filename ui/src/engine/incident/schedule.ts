@@ -4,9 +4,11 @@
  */
 import { abortCampaign } from './forces.ts';
 import { crossingSupplyPercent, routeClosed, routeTroops, snowClosed } from './terrain.ts';
-import type { Context } from './processes.ts';
+import type { Context } from './context.ts';
 import { compareStr, compareTuple, floorDiv, req } from './pycompat.ts';
-import { abortCampaignsBetween, canAct, reconcileInfiltrations, relationKind, setPairRelation } from './repertoire.ts';
+import { abortCampaignsBetween, canAct } from './repertoire.ts';
+import { reconcileInfiltrations } from './reconcile.ts';
+import { relationKind, setPairRelation } from './relations.ts';
 import { activeCampaigns, isCollapsed, isFriendly, isStub } from './state.ts';
 import type {
   AllianceProposalIntent, ConfigValues, InvasionIntent, ScheduledIntent, ScheduleEntry,

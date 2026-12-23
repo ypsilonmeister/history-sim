@@ -1,5 +1,5 @@
 /** 系譜（血統・家所属・婚姻関係・幼少・継承資格・出生）と系譜データ合成（DESIGN.md §11-7）。 */
-import type { Context } from './processes.ts';
+import type { Context } from './context.ts';
 import { IncidentValueError, req, safeInt, sortedKeys } from './pycompat.ts';
 import type { Birth, Person, State } from './types.ts';
 

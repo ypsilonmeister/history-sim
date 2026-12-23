@@ -7,7 +7,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { worlds } from '../src/data/worlds.ts';
-import type { DecisionProbeEvent, InvasionEvaluation } from '../src/engine/incident/processes.ts';
+import type { DecisionProbeEvent, InvasionEvaluation } from '../src/engine/incident/probes.ts';
 import { runWithNaming } from '../src/engine/integration/runner.ts';
 
 const DIST_BUCKETS: [string, (d: number) => boolean][] = [

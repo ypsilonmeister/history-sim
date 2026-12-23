@@ -4,51 +4,8 @@
  */
 import { compareStr, compareTuple } from './pycompat.ts';
 import { isFriendly } from './state.ts';
-import type { InvasionEvaluation } from './processes.ts';
+import type { GoalReleaseReason, GoalCandidate, MeansKind, MeansRecord, StrategyProbeEvent } from './probes.ts';
 import type { State, StrategicGoal } from './types.ts';
-
-export type GoalReleaseReason = 'achieved' | 'friendly' | 'adjacency_lost';
-
-/** 目標になりうる（出発地, 地域）の採点。 */
-export interface GoalCandidate {
-  target: string;
-  origin: string;
-  /** 閾値を通るか。兵・兵糧が不足する組は必ず通らない。 */
-  passes: boolean;
-  short: boolean;
-  /** 侵攻の順位に使う点。 */
-  score: number;
-  terms: InvasionEvaluation['terms'];
-}
-
-export type MeansKind = 'invasion' | 'alliance' | 'intrigue' | 'infiltration';
-
-export interface MeansRecord {
-  /** chosen: 意図が作られた / declined: 閾値未満 / no_candidates: 候補0件 / gated: 評価前に停止 */
-  state: 'chosen' | 'declined' | 'no_candidates' | 'gated';
-  target?: string;
-  score?: number;
-  threshold?: number;
-  gate?: string;
-}
-
-/** 勢力・月ごとの判断（読み取り専用）。 */
-export interface StrategyProbeEvent {
-  month: number;
-  faction: string;
-  maker: string | null;
-  goal: Omit<StrategicGoal, 'faction'> | null;
-  status: 'disabled' | 'none' | 'selected' | 'continued';
-  ended: { target: string; reason: GoalReleaseReason | 'maker_changed' } | null;
-  recalculated: boolean;
-  priority: GoalCandidate | null;
-  leader: { target: string; score: number } | null;
-  /** 目標へ出兵できない理由。出兵できるか、目標がなければ空。 */
-  blocked: string[];
-  means: Record<MeansKind, MeansRecord>;
-  chosen: MeansKind[];
-  idle: 'waited' | 'no_candidates' | 'gated' | null;
-}
 
 /** 目標を解除する理由。上から最初に当たったもの。 */
 export function releaseReason(state: State, goal: StrategicGoal): GoalReleaseReason | null {

@@ -1,0 +1,137 @@
+/** 過程が共有する実行文脈と、状態の書込み。 */
+import type { RngTrace, Incident, State, ConfigValues, StateDiff, RetainerPressurePair } from './types.ts';
+import type {
+  CapacityProbeEvent, DecisionProbeEvent, EconomyProbeEvent, InvasionCandidate, InvasionEvaluation, MarginProbeEvent,
+  ProbeEvent, ResourceProbeEvent, StrategyProbeEvent,
+} from './probes.ts';
+import { refAppraisedKokudaka } from './targetValue.ts';
+import { req, deepEqual, sortedKeys } from './pycompat.ts';
+
+export interface Rng {
+  counters: Record<string, number>;
+  roll(purpose: string, scopeId: string): [number, RngTrace];
+}
+
+export interface EmitArgs {
+  campaignId?: string | null;
+  regionId?: string | null;
+  roles?: Incident['roles'];
+  causalLinks?: (string | null | undefined)[];
+  preStateRef?: Record<string, unknown>;
+  outcome?: Record<string, unknown>;
+}
+
+export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births' | 'infiltrations';
+
+/** 過程が共有する実行文脈。状態の書込みは set() を通して差分を記録する。 */
+export class Context {
+  state: State;
+  config: ConfigValues;
+  rng: Rng;
+  amplitude: number;
+  chronicle: Incident[];
+  next_incident_seq: number;
+  appraisedRef: number | null;
+  month_index = null as unknown as number;
+  invasionProbe?: (event: ProbeEvent, state: State) => void;
+  invasionScore?: (candidate: InvasionCandidate) => number;
+  /** 計測用の任意フック。状態・年代記・乱数には触れない（Issue #98）。 */
+  resourceProbe?: (event: ResourceProbeEvent, state: State) => void;
+  economyProbe?: (event: EconomyProbeEvent) => void;
+  capacityProbe?: (event: CapacityProbeEvent) => void;
+  stubFrontRejectionProbe?: (month: number, attacker: string, origin: string, target: string) => void;
+  invasionDecisionProbe?: (candidate: InvasionEvaluation) => void;
+  /**
+   * 豪雪閉鎖の発火を判定時点で数える計測用フック（Issue #223）。candidate: 層A通過後に豪雪だけで外れた侵攻候補、
+   * scheduled / launch: 予定・起動の却下、supply_cut: 出発地は健在なのに豪雪だけで補給線が切れた占領中の作戦。
+   */
+  snowClosureProbe?: (kind: 'candidate' | 'scheduled' | 'launch' | 'supply_cut', month: number, faction: string, origin: string, target: string) => void;
+  decisionProbe?: (event: DecisionProbeEvent) => void;
+  marginProbe?: (event: MarginProbeEvent) => void;
+  /** 勢力・月ごとの戦略判断の計測（Issue #238）。状態・年代記・乱数・判断ログには触れない。 */
+  strategyProbe?: (event: StrategyProbeEvent) => void;
+  campaignEnded?: (id: string, month: number) => void;
+  pending_deaths: [string, string, Incident][] = [];
+
+  constructor(state: State, config: ConfigValues, rng: Rng, amplitude: number, chronicle: Incident[],
+    nextIncidentSeq = 1, appraisedRef?: number | null) {
+    this.state = state;
+    this.config = config;
+    this.rng = rng;
+    this.amplitude = amplitude;
+    this.chronicle = chronicle;
+    this.next_incident_seq = nextIncidentSeq;
+    this.appraisedRef = appraisedRef !== undefined ? appraisedRef : refAppraisedKokudaka(state.regions);
+  }
+
+  emit(kind: string, args: EmitArgs = {}): Incident {
+    const record: Incident = {
+      incident_id: `inc-${this.month_index}-${String(this.next_incident_seq).padStart(4, '0')}`,
+      kind,
+      month_index: this.month_index,
+      campaign_id: args.campaignId ?? null,
+      region_id: args.regionId ?? null,
+      roles: args.roles ?? {},
+      causal_links: (args.causalLinks ?? []).filter((link): link is string => !!link),
+      pre_state_ref: args.preStateRef ?? {},
+      outcome: args.outcome ?? {},
+      state_diffs: [],
+      rng_traces: [],
+    };
+    this.next_incident_seq += 1;
+    this.chronicle.push(record);
+    return record;
+  }
+
+  /** diffs が null の場合は記録しない。 */
+  set(diffs: StateDiff[] | null, section: Section, key: string, field: string, value: unknown): void {
+    const entities = req(this.state, section) as Record<string, object>;
+    const target = req(entities, key) as Record<string, unknown>;
+    const before = Object.hasOwn(target, field) ? target[field] : null;
+    if (deepEqual(before, value)) return;
+    target[field] = value;
+    if (section === 'regions' && field === 'controller'
+      && Array.isArray(target.resource_bases) && target.resource_bases.length > 0) {
+      this.set(diffs, 'regions', key, 'resource_bases', []);
+    }
+    if (section === 'regions' && field === 'controller' && !Object.hasOwn(target, 'resource_bases')
+      && Object.values(this.state.regions).some((r) => Object.hasOwn(r, 'resource_holder'))) {
+      this.set(diffs, 'regions', key, 'resource_holder', value === null ? null : { kind: 'head' });
+    }
+    const relinquished = section === 'persons' && (field === 'faction' || (field === 'alive' && !value))
+      ? key : section === 'factions' && field === 'head' ? value : null;
+    if (relinquished) {
+      for (const [id, r] of Object.entries(this.state.regions)) {
+        if (r.resource_holder?.kind === 'person' && r.resource_holder.person === relinquished) {
+          this.set(diffs, 'regions', id, 'resource_holder', { kind: 'head' });
+        }
+        if (r.resource_bases?.includes(relinquished as string)) {
+          this.set(diffs, 'regions', id, 'resource_bases', r.resource_bases.filter((p) => p !== relinquished));
+        }
+      }
+    }
+    if (section === 'regions' && (field === 'controller' || field === 'occupier')
+      && this.state.defense_observations) {
+      this.state.defense_observations = this.state.defense_observations.filter((o) => o.target !== key);
+    }
+    if (diffs !== null) diffs.push({ path: `${section}.${key}.${field}`, before, after: value });
+    if (section === 'persons' && (field === 'faction' || (field === 'alive' && value === false))) {
+      this.set(diffs, 'persons', key, 'retainer_pressure_profile', null);
+      clearRetainerSupport(this, diffs, (pair) => pair.head === key || pair.successor === key);
+    }
+    if (section === 'factions' && field === 'head') {
+      this.set(diffs, 'factions', key, 'retainer_pressure_progress', null);
+      clearRetainerSupport(this, diffs, (pair, faction) => faction === key && pair.head !== value);
+    }
+  }
+}
+
+function clearRetainerSupport(ctx: Context, diffs: StateDiff[] | null,
+  invalid: (pair: RetainerPressurePair, faction: string) => boolean): void {
+  for (const pid of sortedKeys(ctx.state.persons)) {
+    const profile = ctx.state.persons[pid].retainer_pressure_profile;
+    if (profile?.support && invalid(profile.support, profile.faction)) {
+      ctx.set(diffs, 'persons', pid, 'retainer_pressure_profile', { ...profile, support: null });
+    }
+  }
+}

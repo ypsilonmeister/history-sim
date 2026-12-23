@@ -6,7 +6,10 @@ import {
   monthIndex, PurposeRNG, RNG_SALT, RULE_VERSION, validateInvariants,
   type AnyIntent, type ConfigValues, type GenealogyDoc, type Intervention, type State,
 } from '../incident/index.ts';
+import * as context from '../incident/context.ts';
+import * as succession from '../incident/succession.ts';
 import * as processes from '../incident/processes.ts';
+import * as reconcile from '../incident/reconcile.ts';
 import * as repertoire from '../incident/repertoire.ts';
 
 export interface RunCase {
@@ -88,7 +91,7 @@ export function run(c: RunCase): any {
 }
 
 /** 戦闘の振れを0、指揮官の死亡判定を必ず成立させる。 */
-const fixedRng = (): processes.Rng => ({
+const fixedRng = (): context.Rng => ({
   counters: {},
   roll(purpose, scopeId) {
     const value = purpose === 'battle' ? 500 : 0;
@@ -101,13 +104,13 @@ function applyOp(engine: IncidentEngine, op: Op): void {
   const ops: Record<string, () => void> = {
     economy: () => processes.advanceEconomyAndSupply(ctx),
     interventions: () => processes.applyInterventions(ctx, engine.interventions),
-    kill: () => processes.killPerson(ctx, op.person!, null, 'intervention'),
-    deaths: () => processes.resolveDeathsAndSuccession(ctx),
+    kill: () => succession.killPerson(ctx, op.person!, null, 'intervention'),
+    deaths: () => succession.resolveDeathsAndSuccession(ctx),
     births: () => processes.resolveBirthsAndRegencies(ctx),
     launch: () => processes.resolveConflictsAndLaunch(ctx, op.intents!),
     fight: () => processes.resolveCampaignsAndBattles(ctx),
     infiltration_upkeep: () => repertoire.advanceInfiltrationUpkeep(ctx),
-    reconcile_infiltrations: () => repertoire.reconcileInfiltrations(ctx),
+    reconcile_infiltrations: () => reconcile.reconcileInfiltrations(ctx),
     patch: () => {
       const [section, key, field] = op.path!;
       (engine.state as any)[section][key][field] = op.value;

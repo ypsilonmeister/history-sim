@@ -1,249 +1,41 @@
-import { clearNominal, afterConquest, houseAuthorityDetail, nominal } from './authority.ts';
+import { houseAuthorityDetail, nominal } from './authority.ts';
+import {
+  killPerson, type Target, resolveFactions, markHeadChange, transferControl, resolveDeathsAndSuccession,
+} from './succession.ts';
 import { tenureConsentPercent, tenureMonths } from './aging.ts';
 /** 月次の閉ループを構成する過程（§11-1）。各関数の doc コメントが read/write の契約。 */
-import { abortCampaign, clearOccupation, closeCampaign, disperse, returnCampaignForces } from './forces.ts';
+import { abortCampaign, clearOccupation, closeCampaign, returnCampaignForces } from './forces.ts';
 import * as lineage from './lineage.ts';
 import { applyBattleLoyalty, membersOf } from './loyalty.ts';
+import { compareStr, compareTuple, floorDiv, IncidentValueError, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
-  compareStr, compareTuple, deepEqual, floorDiv, IncidentValueError, pyJson, req, safeInt, sortedKeys,
-} from './pycompat.ts';
-import {
-  battlefieldDefense, crossingSupplyPercent, edgeClosed, isClosedVacancy, routeClosed, snowClosed, routeHoldPercent, routeOf, routeTroops,
-  marchSupplyNeed,
+  battlefieldDefense, crossingSupplyPercent, edgeClosed, isClosedVacancy, routeClosed, snowClosed, routeHoldPercent,
+  routeOf, routeTroops, marchSupplyNeed,
 } from './terrain.ts';
 import { attritionCost, refAppraisedKokudaka, targetCostTerm, targetValueTerm } from './targetValue.ts';
 import * as repertoire from './repertoire.ts';
+import { advanceGoal, idleKind, rankGoalCandidates, releaseReason } from './strategicGoal.ts';
 import {
-  advanceGoal, idleKind, rankGoalCandidates, releaseReason,
-  type GoalCandidate, type MeansKind, type MeansRecord, type StrategyProbeEvent,
-} from './strategicGoal.ts';
+  type GoalCandidate, type MeansKind, type MeansRecord, type StrategyProbeEvent, type InvasionEvaluation,
+  type InvasionEstimate,
+} from './probes.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
-  abdicationHead, activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isCollapsed, isFriendly,
-  effectiveAuthority, heldByStubFront, invasionDecisionMaker,
-  InvariantViolationError, isNominalHouse, isStub, VALID_RELATION_KINDS,
+  activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isCollapsed,
+  isFriendly, effectiveAuthority, heldByStubFront, invasionDecisionMaker, InvariantViolationError, isNominalHouse,
+  isStub, VALID_RELATION_KINDS,
 } from './state.ts';
 import type {
-  AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefenseObservation, DefectionIntent, Incident, InfiltrationIntent,
-  Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, Relation, RetainerPressurePair, RngTrace, ScheduledIntent, State,
-  StateDiff, StrategicGoal, VassalIndependenceIntent,
+  AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefenseObservation, DefectionIntent, Incident,
+  InfiltrationIntent, Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, RngTrace,
+  ScheduledIntent, State, StrategicGoal, VassalIndependenceIntent,
 } from './types.ts';
-
-export interface Rng {
-  counters: Record<string, number>;
-  roll(purpose: string, scopeId: string): [number, RngTrace];
-}
-
-interface EmitArgs {
-  campaignId?: string | null;
-  regionId?: string | null;
-  roles?: Incident['roles'];
-  causalLinks?: (string | null | undefined)[];
-  preStateRef?: Record<string, unknown>;
-  outcome?: Record<string, unknown>;
-}
-
-type ProbeEvent =
-  | { kind: 'launch'; record: Incident }
-  | { kind: 'battle_power'; record: Incident; atkPower: number; defEff: number;
-      atkEff: number; unvariedOutcome: string; deployed: number; levyAvailable: number }
-  | { kind: 'death'; record: Incident };
-
-export interface InvasionCandidate {
-  month: number;
-  attacker: string;
-  defender: string | null;
-  target: string;
-  origin: string;
-  troops: number;
-  supply: number;
-  exhaustion: number;
-  score: number;
-}
-
-export type ResourceProbeEvent =
-  | { kind: 'recruitment'; rid: string; field: number; headroom: number; supplyLimit: number;
-      monthlyLimit: number; overCapacity: boolean }
-  | { kind: 'recruited'; rid: string; amount: number }
-  | { kind: 'disbanded'; rid: string; mobile: number; garrison: number; garrisonSurplus: number; garrisonBelowFloor: number }
-  | { kind: 'levy_return'; rid: string; deployed: number; levyLoss: number; returned: number }
-  | { kind: 'garrison_transfer'; rid: string; amount: number }
-  | { kind: 'reserve_release'; rid: string; populationFloor: number; threatFloor: number; floor: number; amount: number }
-  | { kind: 'launch_resources'; rid: string; target: string; schedule: string | undefined;
-      troops: number; supply: number; minTroops: number; minSupply: number }
-  | { kind: 'battle_resources'; rid: string; campaign: string; deployed: number; attackerLosses: number;
-      defenderLosses: number; atkPower: number; atkEff: number; defEff: number; attackerRisk: number;
-      /** 秩序ある退却の補正を掛ける前の危険度（§11-35）と、補正の入力 */
-      attackerRiskUncorrected: number; attackerInitial: number; attackerLeadership: number;
-      marchCost: number; carried: number; reverseEdge: boolean; safeOrigin: boolean };
-
-export type EconomyProbeEvent =
-  | { kind: 'recovery'; month: number; rid: string; before: number; after: number }
-  | { kind: 'production'; month: number; rid: string; controller: string | null; amount: number;
-    regionShare: number; treasuryShare: number }
-  | { kind: 'upkeep'; month: number; cid: string; faction: string; origin: string; target: string; need: number;
-    foraged: number; lost: number; fromOrigin: number; fromTreasury: number; exhausted: boolean };
-
-export interface CapacityProbeEvent {
-  month: number;
-  faction: string;
-  total: number;
-  maintainable: number;
-  regions: { rid: string; popCeiling: number; upkeep: number }[];
-}
-
-export interface InvasionEvaluation extends InvasionCandidate {
-  estimate: ReturnType<typeof estimateInvasion>;
-  net?: number;
-  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment' | 'nominal', number> & { continuity?: number };
-  threshold: number;
-  reason: 'below_threshold' | 'lower_priority' | 'selected' | 'no_relation_no_motive' | 'not_goal';
-  mainMotive: string;
-  resource_unknown?: true;
-}
-
-/**
- * 判定の閾値までの符号付き距離の通知（Issue #133、§11-73）。margin >= 0 が「成立」。
- * 既存のプローブと年代記から取れない判定だけを通知し、状態・年代記・乱数・判断ログには触れない。
- */
-export interface MarginProbeEvent {
-  kind: 'launch_gate' | 'commander_death' | 'occupation';
-  /** どの門・条件か。 */
-  item: string;
-  month: number;
-  faction: string | null;
-  /** 値を持たない場合（全滅）は null で、reason に理由を置く。 */
-  value: number | null;
-  reason?: string;
-  person?: string;
-  origin?: string;
-  target?: string;
-  campaign?: string;
-}
-
-/** 同盟・調略・浸透の判断の計測（Issue #227）。状態・年代記・乱数には触れない。 */
-export interface DecisionProbeEvent {
-  kind: 'alliance' | 'intrigue' | 'infiltration';
-  month: number;
-  actor: string;
-  /** 評価した候補の数。門（gate）で止まった場合は0。 */
-  candidates: number;
-  targetKind?: 'faction' | 'person' | 'region';
-  target?: string;
-  /** 最良候補の点。候補が無い場合は持たない。 */
-  score?: number;
-  /** 次点の点。候補が2件以上ある場合だけ持つ。 */
-  secondScore?: number;
-  threshold: number;
-  selected: boolean;
-  /** 候補の評価以前に止まった理由。 */
-  gate?: string;
-}
-
-export type Section = 'factions' | 'persons' | 'regions' | 'campaigns' | 'births' | 'infiltrations';
-
-/** 過程が共有する実行文脈。状態の書込みは set() を通して差分を記録する。 */
-export class Context {
-  state: State;
-  config: ConfigValues;
-  rng: Rng;
-  amplitude: number;
-  chronicle: Incident[];
-  next_incident_seq: number;
-  appraisedRef: number | null;
-  month_index = null as unknown as number;
-  invasionProbe?: (event: ProbeEvent, state: State) => void;
-  invasionScore?: (candidate: InvasionCandidate) => number;
-  /** 計測用の任意フック。状態・年代記・乱数には触れない（Issue #98）。 */
-  resourceProbe?: (event: ResourceProbeEvent, state: State) => void;
-  economyProbe?: (event: EconomyProbeEvent) => void;
-  capacityProbe?: (event: CapacityProbeEvent) => void;
-  stubFrontRejectionProbe?: (month: number, attacker: string, origin: string, target: string) => void;
-  invasionDecisionProbe?: (candidate: InvasionEvaluation) => void;
-  /**
-   * 豪雪閉鎖の発火を判定時点で数える計測用フック（Issue #223）。candidate: 層A通過後に豪雪だけで外れた侵攻候補、
-   * scheduled / launch: 予定・起動の却下、supply_cut: 出発地は健在なのに豪雪だけで補給線が切れた占領中の作戦。
-   */
-  snowClosureProbe?: (kind: 'candidate' | 'scheduled' | 'launch' | 'supply_cut', month: number, faction: string, origin: string, target: string) => void;
-  decisionProbe?: (event: DecisionProbeEvent) => void;
-  marginProbe?: (event: MarginProbeEvent) => void;
-  /** 勢力・月ごとの戦略判断の計測（Issue #238）。状態・年代記・乱数・判断ログには触れない。 */
-  strategyProbe?: (event: StrategyProbeEvent) => void;
-  campaignEnded?: (id: string, month: number) => void;
-  pending_deaths: [string, string, Incident][] = [];
-
-  constructor(state: State, config: ConfigValues, rng: Rng, amplitude: number, chronicle: Incident[],
-    nextIncidentSeq = 1, appraisedRef?: number | null) {
-    this.state = state;
-    this.config = config;
-    this.rng = rng;
-    this.amplitude = amplitude;
-    this.chronicle = chronicle;
-    this.next_incident_seq = nextIncidentSeq;
-    this.appraisedRef = appraisedRef !== undefined ? appraisedRef : refAppraisedKokudaka(state.regions);
-  }
-
-  emit(kind: string, args: EmitArgs = {}): Incident {
-    const record: Incident = {
-      incident_id: `inc-${this.month_index}-${String(this.next_incident_seq).padStart(4, '0')}`,
-      kind,
-      month_index: this.month_index,
-      campaign_id: args.campaignId ?? null,
-      region_id: args.regionId ?? null,
-      roles: args.roles ?? {},
-      causal_links: (args.causalLinks ?? []).filter((link): link is string => !!link),
-      pre_state_ref: args.preStateRef ?? {},
-      outcome: args.outcome ?? {},
-      state_diffs: [],
-      rng_traces: [],
-    };
-    this.next_incident_seq += 1;
-    this.chronicle.push(record);
-    return record;
-  }
-
-  /** diffs が null の場合は記録しない。 */
-  set(diffs: StateDiff[] | null, section: Section, key: string, field: string, value: unknown): void {
-    const entities = req(this.state, section) as Record<string, object>;
-    const target = req(entities, key) as Record<string, unknown>;
-    const before = Object.hasOwn(target, field) ? target[field] : null;
-    if (deepEqual(before, value)) return;
-    target[field] = value;
-    if (section === 'regions' && field === 'controller'
-      && Array.isArray(target.resource_bases) && target.resource_bases.length > 0) {
-      this.set(diffs, 'regions', key, 'resource_bases', []);
-    }
-    if (section === 'regions' && field === 'controller' && !Object.hasOwn(target, 'resource_bases')
-      && Object.values(this.state.regions).some((r) => Object.hasOwn(r, 'resource_holder'))) {
-      this.set(diffs, 'regions', key, 'resource_holder', value === null ? null : { kind: 'head' });
-    }
-    const relinquished = section === 'persons' && (field === 'faction' || (field === 'alive' && !value))
-      ? key : section === 'factions' && field === 'head' ? value : null;
-    if (relinquished) {
-      for (const [id, r] of Object.entries(this.state.regions)) {
-        if (r.resource_holder?.kind === 'person' && r.resource_holder.person === relinquished) {
-          this.set(diffs, 'regions', id, 'resource_holder', { kind: 'head' });
-        }
-        if (r.resource_bases?.includes(relinquished as string)) {
-          this.set(diffs, 'regions', id, 'resource_bases', r.resource_bases.filter((p) => p !== relinquished));
-        }
-      }
-    }
-    if (section === 'regions' && (field === 'controller' || field === 'occupier')
-      && this.state.defense_observations) {
-      this.state.defense_observations = this.state.defense_observations.filter((o) => o.target !== key);
-    }
-    if (diffs !== null) diffs.push({ path: `${section}.${key}.${field}`, before, after: value });
-    if (section === 'persons' && (field === 'faction' || (field === 'alive' && value === false))) {
-      this.set(diffs, 'persons', key, 'retainer_pressure_profile', null);
-      clearRetainerSupport(this, diffs, (pair) => pair.head === key || pair.successor === key);
-    }
-    if (section === 'factions' && field === 'head') {
-      this.set(diffs, 'factions', key, 'retainer_pressure_progress', null);
-      clearRetainerSupport(this, diffs, (pair, faction) => faction === key && pair.head !== value);
-    }
-  }
-}
+import { Context, type EmitArgs, type Rng, type Section } from './context.ts';
+import { warGrievance, invasionMotives, relationKind, addWarGrievance, setPairRelation } from './relations.ts';
+import {
+  reconcileInfiltrations, isCurrentAbdicationPair, reconcileFactionRetainerPressure, currentRetainerPressure,
+  availableAbdicationHead, abdicationCandidates, retainerPressure,
+} from './reconcile.ts';
 
 function retreat(ctx: Context, cid: string, phase: string, cause: string | null | undefined,
   objective: string | null = null): void {
@@ -782,7 +574,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     };
     if (destinations && !destinations.has(targetId) && holder !== null
       && terms.request <= 0 && terms.justification <= 0 && terms.nominal <= 0
-      && repertoire.relationKind(snapshot, fid, holder) === null) {
+      && relationKind(snapshot, fid, holder) === null) {
       terms.continuity = -cfg.FRONT_CONTINUITY_PENALTY;
     }
     const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
@@ -792,7 +584,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       (cfg.TARGET_VALUE_IN_THRESHOLD === 1 ? total : safeInt(safeInt(total - valueScore) - costScore));
     /** §11-71 関係ゲート: 関係のない相手には、動機（名分・要請・大義）が無ければ攻めない */
     const relationGated = (holder: string | null, terms: InvasionEvaluation['terms']) =>
-      cfg.RELATION_GATE === 1 && holder !== null && repertoire.relationKind(snapshot, fid, holder) === null
+      cfg.RELATION_GATE === 1 && holder !== null && relationKind(snapshot, fid, holder) === null
       && safeInt(terms.nominal + terms.request + terms.justification) <= 0;
     const goalCandidates: GoalCandidate[] = [];
     /** 地域ごとの、出兵の候補にならなかった理由（計測の blocked）。 */
@@ -1039,71 +831,6 @@ export function invasionNoise(roll: number, amplitude: number, intellect: number
   return safeInt(whole * scale + floorDiv(remainder * scale, 500000));
 }
 
-export function invasionMotives(state: State, cfg: ConfigValues, month: number, attacker: string,
-  defender: string | null, target: string): { request: number; justification: number } {
-  const terms = { request: 0, justification: 0 };
-  for (const motive of state.invasion_motives ?? []) {
-    const expires = motive.expires_month ?? motive.start_month + cfg.MOTIVE_MONTHS;
-    if (!motive.source || motive.attacker !== attacker || motive.defender !== defender
-      || (motive.target !== undefined && motive.target !== target)
-      || month < motive.start_month || month >= expires
-      || (motive.kind === 'request' && !state.factions[motive.requester]?.exists)) continue;
-    const points = motive.kind === 'request'
-      ? floorDiv((motive.points ?? cfg.MOTIVE_REQUEST_POINTS) * (expires - month), expires - motive.start_month)
-      : safeInt(motive.points ?? cfg.MOTIVE_JUSTIFICATION_POINTS);
-    terms[motive.kind] = safeInt(terms[motive.kind] + points);
-  }
-  return terms;
-}
-
-/**
- * 本拠 `target` を保持者 `holder` に押さえられ、`attacker` にその回復を求める勢力（§11-57）。
- * `attacker` が保持者と戦争・敵対しているときだけ求め、保持者と友好（従属を含む）の勢力は求めない。
- * read: factions, relations
- */
-export function askingFactions(state: State, attacker: string, holder: string | null, target: string): string[] {
-  if (holder === null || holder === attacker) return [];
-  if (!state.relations.some((r) => (r.kind === 'war' || r.kind === 'hostile')
-    && r.between.includes(attacker) && r.between.includes(holder))) return [];
-  return sortedKeys(state.factions).filter((fid) => {
-    const f = state.factions[fid];
-    return f.exists && f.home_region === target && fid !== holder && fid !== attacker
-      && !isFriendly(state, fid, holder);
-  });
-}
-
-/**
- * 状態から導く要請の点。内応の評価だけに足す。本拠を追われた勢力の旧臣は内応の手づるになるが、
- * 公然の出兵の理由にはしない。期間を持たず、条件が続く間は同じ点を返す。複数の勢力が求めても点は重ねない。
- */
-export function derivedRequest(state: State, cfg: ConfigValues, attacker: string,
-  holder: string | null, target: string): number {
-  if (cfg.DERIVED_REQUEST_POINTS === 0) return 0;
-  return askingFactions(state, attacker, holder, target).length ? cfg.DERIVED_REQUEST_POINTS : 0;
-}
-
-/** 公開の対立から生じる、戦争を終える判断の負担。月に1点ずつ失う。 */
-export function warGrievance(state: State, month: number, actor: string, opponent: string): number {
-  const entry = state.war_grievances?.find((g) => g.actor === actor && g.opponent === opponent);
-  return entry ? Math.max(0, entry.points - Math.max(0, month - entry.month_index)) : 0;
-}
-
-export function expireWarGrievances(ctx: Context): void {
-  const { state, month_index: month } = ctx;
-  if (!state.war_grievances) return;
-  state.war_grievances = state.war_grievances.filter((g) => state.factions[g.actor]?.exists
-    && state.factions[g.opponent]?.exists && g.points > month - g.month_index);
-}
-
-export function addWarGrievance(ctx: Context, actor: string, opponent: string): void {
-  const { state, month_index: month, config: cfg } = ctx;
-  if (actor === opponent || cfg.WAR_GRIEVANCE_EVENT_POINTS <= 0) return;
-  const points = Math.min(cfg.WAR_GRIEVANCE_CAP,
-    safeInt(warGrievance(state, month, actor, opponent) + cfg.WAR_GRIEVANCE_EVENT_POINTS));
-  const others = (state.war_grievances ?? []).filter((g) => g.actor !== actor || g.opponent !== opponent);
-  state.war_grievances = [...others, { actor, opponent, month_index: month, points }];
-}
-
 function observationMonthsLeft(observation: DefenseObservation, cfg: ConfigValues, month: number): number {
   const age = month - observation.month_index;
   return age < 0 ? 0 : Math.max(0, cfg.INVASION_MEMORY_MONTHS - age);
@@ -1119,7 +846,7 @@ export function expireDefenseObservations(ctx: Context): void {
 }
 
 export function estimateInvasion(state: State, cfg: ConfigValues, month: number, attacker: string,
-  origin: string, targetId: string, troops: number, supply: number) {
+  origin: string, targetId: string, troops: number, supply: number): InvasionEstimate {
   const target = req(state.regions, targetId);
   const holder = target.occupier ?? target.controller;
   const occupation = target.occupying_campaign_id === null
@@ -1305,32 +1032,15 @@ function applySetRelation(ctx: Context, iv: Intervention): void {
     }
   }
   const record = ctx.emit('intervention', { roles: { factions: pair } });
-  if (relation === 'war' && repertoire.relationKind(ctx.state, a, b) !== 'war') {
+  if (relation === 'war' && relationKind(ctx.state, a, b) !== 'war') {
     addWarGrievance(ctx, a, b);
     addWarGrievance(ctx, b, a);
   }
-  repertoire.setPairRelation(ctx, record.state_diffs, a, b, relation);
+  setPairRelation(ctx, record.state_diffs, a, b, relation);
   if (relation !== null && FRIENDLY_KINDS.includes(relation)) {
     repertoire.abortCampaignsBetween(ctx, a, b, record.incident_id);
-    repertoire.reconcileInfiltrations(ctx, record.incident_id);
+    reconcileInfiltrations(ctx, record.incident_id);
   }
-}
-
-/** 死亡を記録する。後始末は resolveDeathsAndSuccession が行う。 */
-export function killPerson(ctx: Context, pid: string, cause: string | null, reason: string): Incident {
-  const record = ctx.emit('person_died', {
-    roles: { person: pid, faction: req(req(ctx.state.persons, pid), 'faction') },
-    causalLinks: [cause],
-    outcome: { reason },
-  });
-  ctx.invasionProbe?.({ kind: 'death', record }, ctx.state);
-  ctx.set(record.state_diffs, 'persons', pid, 'alive', false);
-  ctx.set(record.state_diffs, 'persons', pid, 'died_month', ctx.month_index);
-  ctx.set(record.state_diffs, 'persons', pid, 'death_incident_id', record.incident_id);
-  const fid = ctx.state.persons[pid].faction;
-  if (fid !== null) reconcileAbdication(ctx, fid, record.state_diffs);
-  ctx.pending_deaths.push([pid, record.incident_id, record]);
-  return record;
 }
 
 // ---------------------------------------------------------------- 自然死
@@ -1402,54 +1112,6 @@ export function advanceMortality(ctx: Context): void {
 // ---------------------------------------------------------------- Stage 4
 
 /**
- * read: persons, factions, regions, campaigns, lineage, births, relations
- * write: factions.{head,status,exists,treasury_supply,regency_incident_id,
- * extinct_month,extinct_incident_id}, persons.{role,faction,active_campaign_id},
- * regions.{controller,occupier,occupying_campaign_id,occupation_months,garrison,
- * mobilizable_troops,supply_stock}, campaigns.{phase,troops_active,supply_carried},
- * relations
- */
-export function resolveDeathsAndSuccession(ctx: Context): void {
-  const state = ctx.state;
-  const deaths = ctx.pending_deaths;
-  ctx.pending_deaths = [];
-  if (!deaths.length) return;
-
-  for (const [pid, , deathRecord] of deaths) {
-    const isHead = Object.values(state.factions).some((f) => f.head === pid);
-    ctx.set(deathRecord.state_diffs, 'persons', pid, 'role', isHead ? 'former_head' : 'deceased');
-  }
-
-  // 継承より先に、死者が指揮する作戦をすべて止める（作戦ID順で入力順に依らない）
-  const deadMap = new Map<string | null, string>(deaths.map(([pid, deathId]) => [pid, deathId]));
-  for (const [cid, c] of activeCampaigns(state)) {
-    if (deadMap.has(c.commander)) abortCampaign(ctx, cid, deadMap.get(c.commander)!);
-  }
-  for (const [pid, , deathRecord] of deaths) {
-    ctx.set(deathRecord.state_diffs, 'persons', pid, 'active_campaign_id', null);
-  }
-
-  const targets = new Map<string, Target>();
-  for (const fid of sortedKeys(state.factions)) {
-    const f = state.factions[fid];
-    const authority = f.de_facto_leader;
-    const causeId = authority == null ? undefined : deadMap.get(authority);
-    if (causeId !== undefined) {
-      const head = f.head;
-      if (f.exists && f.status === 'active' && head !== null && state.persons[head].alive) {
-        recordAuthorityTransfer(ctx, fid, authority!, head, causeId);
-      } else {
-        const death = deaths.find(([pid]) => pid === authority)![2];
-        ctx.set(death.state_diffs, 'factions', fid, 'de_facto_leader', null);
-      }
-    }
-    if (f.exists && deadMap.has(f.head)) targets.set(fid, { mode: 'head_died', causeId: deadMap.get(f.head)! });
-  }
-  if (targets.size) resolveFactions(ctx, targets);
-  repertoire.reconcileInfiltrations(ctx);
-}
-
-/**
  * read: births, lineage, persons, factions, regions, campaigns, relations
  * write: births.*, persons.*, lineage.*, factions.*, regions.*, campaigns.*, relations
  */
@@ -1460,36 +1122,6 @@ export function resolveBirthsAndRegencies(ctx: Context): void {
     if (f.exists && req(f, 'status') === 'regency') targets.set(fid, { mode: 'regency_reeval', causeId: null });
   }
   if (targets.size) resolveFactions(ctx, targets, bornThisMonth);
-}
-
-export function recordAuthorityTransfer(ctx: Context, fid: string, predecessor: string, successor: string,
-  causeId: string): void {
-  const transfer = ctx.emit('authority_transferred', {
-    roles: { faction: fid, predecessor, successor }, causalLinks: [causeId],
-  });
-  ctx.set(transfer.state_diffs, 'factions', fid, 'de_facto_leader', null);
-  ctx.set(transfer.state_diffs, 'factions', fid, 'authority_transferred_month', ctx.month_index);
-  ctx.set(transfer.state_diffs, 'factions', fid, 'authority_transfer_incident_id', transfer.incident_id);
-}
-
-function abdicationCandidates(state: State, fid: string, month: number) {
-  return lineage.evaluateHeirs(state, fid, month, (pid) => {
-    if (pid === state.factions[fid].head) return 'current_head';
-    return isActiveInfiltrationAgent(state, pid) ? 'active_infiltration_agent' : null;
-  });
-}
-
-function isCurrentAbdicationPair(state: State, fid: string, month: number): boolean {
-  const progress = state.factions[fid].abdication_progress!;
-  return progress.head === abdicationHead(state, fid)
-    && progress.successor === abdicationCandidates(state, fid, month)[0];
-}
-
-export function reconcileAbdication(ctx: Context, fid: string, diffs: StateDiff[] | null): void {
-  reconcileFactionRetainerPressure(ctx, fid, diffs);
-  if (ctx.state.factions[fid].abdication_progress && !isCurrentAbdicationPair(ctx.state, fid, ctx.month_index)) {
-    ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
-  }
 }
 
 export function validateAbdicationProgress(state: State, month: number): void {
@@ -1503,62 +1135,8 @@ export function validateAbdicationProgress(state: State, month: number): void {
   }
 }
 
-function clearRetainerSupport(ctx: Context, diffs: StateDiff[] | null,
-  invalid: (pair: RetainerPressurePair, faction: string) => boolean): void {
-  for (const pid of sortedKeys(ctx.state.persons)) {
-    const profile = ctx.state.persons[pid].retainer_pressure_profile;
-    if (profile?.support && invalid(profile.support, profile.faction)) {
-      ctx.set(diffs, 'persons', pid, 'retainer_pressure_profile', { ...profile, support: null });
-    }
-  }
-}
-
 // basis=model, evidence_type=unverified, confidence=possible
 const RETAINER_PRESSURE_MONTHS = 2;
-const MIN_SUPPORTERS = 2;
-const MIN_SUPPORT_INFLUENCE = 4;
-
-function availableAbdicationHead(state: State, fid: string): string | null {
-  const head = abdicationHead(state, fid);
-  return head !== null && effectiveAuthority(state, fid) === null
-    && state.persons[head].active_campaign_id === null && !isActiveInfiltrationAgent(state, head) ? head : null;
-}
-
-function retainerPressure(state: State, fid: string, head: string, successor: string) {
-  const faction = state.factions[fid];
-  const supporters: { person: string; influence: number }[] = [];
-  let totalInfluence = 0;
-  let supportInfluence = 0;
-  for (const pid of sortedKeys(state.persons)) {
-    const person = state.persons[pid];
-    if (!person.alive || person.minor || person.faction !== fid || pid === head
-      || pid === faction.de_facto_leader || faction.heirs?.includes(pid)) continue;
-    const profile = person.retainer_pressure_profile;
-    const influence = profile?.independent_authority ? 2 : 1;
-    totalInfluence += influence;
-    if (profile?.support?.head !== head || profile.support.successor !== successor) continue;
-    supporters.push({ person: pid, influence });
-    supportInfluence += influence;
-  }
-  // 人数の下限は影響力のモデル値を変更しても維持する。
-  if (supporters.length < MIN_SUPPORTERS || supportInfluence < MIN_SUPPORT_INFLUENCE
-    || 2 * supportInfluence <= totalInfluence) return null;
-  return { supporters, support_influence: supportInfluence, total_influence: totalInfluence };
-}
-
-function currentRetainerPressure(state: State, fid: string, pair: RetainerPressurePair, month: number) {
-  return pair.head === availableAbdicationHead(state, fid)
-    && pair.successor === abdicationCandidates(state, fid, month)[0]
-    && retainerPressure(state, fid, pair.head, pair.successor) !== null;
-}
-
-function reconcileFactionRetainerPressure(ctx: Context, fid: string, diffs: StateDiff[] | null): void {
-  const { state, month_index: month } = ctx;
-  const progress = state.factions[fid].retainer_pressure_progress;
-  if (progress && !currentRetainerPressure(state, fid, progress, month)) {
-    ctx.set(diffs, 'factions', fid, 'retainer_pressure_progress', null);
-  }
-}
 
 export function reconcileRetainerPressure(ctx: Context): void {
   for (const fid of sortedKeys(ctx.state.factions)) reconcileFactionRetainerPressure(ctx, fid, null);
@@ -1653,301 +1231,6 @@ function applyAbdication(ctx: Context, fid: string, head: string, successor: str
   ctx.set(diffs, 'factions', fid, 'de_facto_leader', head);
   ctx.set(diffs, 'factions', fid, 'heirs', ctx.state.factions[fid].heirs!.filter((pid) => pid !== successor));
   markHeadChange(ctx, diffs, fid, record.incident_id, false);
-}
-
-interface Target {
-  mode: 'head_died' | 'regency_reeval';
-  causeId: string | null;
-}
-
-interface Plan {
-  action: 'succeed' | 'regency_unknown' | 'regency_pending_birth' | 'stay_regency' | 'extinct';
-  successor: string | null;
-  candidates: lineage.HeirCandidate[];
-  pending: string[] | null;
-}
-
-function incOrder(incId: unknown): [number, number] | null {
-  if (typeof incId !== 'string') return null;
-  const parts = incId.split('-');
-  const isInt = (s: string | undefined): s is string => s !== undefined && /^\d+$/.test(s);
-  return isInt(parts[1]) && isInt(parts[2]) ? [Number(parts[1]), Number(parts[2])] : null;
-}
-
-/** 家督履歴を更新し、指導者交代を伴うときは自立・忠誠判定向けの履歴にも記録する。 */
-export function markHeadChange(ctx: Context, diffs: StateDiff[], fid: string, incidentId: string, leadershipChanged = true): void {
-  if (ctx.state.factions[fid].de_facto_leader != null && effectiveAuthority(ctx.state, fid) === null) {
-    ctx.set(diffs, 'factions', fid, 'de_facto_leader', null);
-  }
-  ctx.set(diffs, 'factions', fid, 'head_changed_month', ctx.month_index);
-  ctx.set(diffs, 'factions', fid, 'head_change_incident_id', incidentId);
-  if (leadershipChanged) {
-    ctx.set(diffs, 'factions', fid, 'leadership_head_changed_month', ctx.month_index);
-    ctx.set(diffs, 'factions', fid, 'leadership_head_change_incident_id', incidentId);
-  }
-  ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
-  ctx.set(diffs, 'factions', fid, 'favored_heir', null);
-}
-
-/** 対象勢力を 4 段階（判定 → 継承・摂政 → 断絶1段 → 断絶2段）で一括処理する。 */
-function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMonth?: Map<string, string>): void {
-  const state = ctx.state;
-  const fids = [...targets.keys()].sort(compareStr);
-
-  // 1. 判定（状態を変えない）
-  const plans = new Map<string, Plan>();
-  for (const fid of fids) {
-    const f = state.factions[fid];
-    const { mode } = targets.get(fid)!;
-    const [heir, candidates] = lineage.evaluateHeirs(state, fid, ctx.month_index);
-    const successor = heir ?? (mode === 'head_died' ? effectiveAuthority(state, fid) : null);
-    if (successor !== null) {
-      plans.set(fid, { action: 'succeed', successor, candidates, pending: null });
-      continue;
-    }
-    const hs = req(f, 'heir_status');
-    if (hs === 'partial' || hs === 'unknown') {
-      const action = mode === 'head_died' ? 'regency_unknown' : 'stay_regency';
-      plans.set(fid, { action, successor: null, candidates, pending: null });
-    } else {
-      const pending = lineage.pregnantHeirs(state, fid, ctx.month_index, ctx.config.GESTATION_MONTHS);
-      if (pending.length) {
-        const action = mode === 'head_died' ? 'regency_pending_birth' : 'stay_regency';
-        plans.set(fid, { action, successor: null, candidates, pending });
-      } else {
-        plans.set(fid, { action: 'extinct', successor: null, candidates, pending: null });
-      }
-    }
-  }
-
-  // 2. 継承と摂政を fid 順に反映
-  const extinctFids: string[] = [];
-  for (const fid of fids) {
-    const { action, successor, candidates, pending } = plans.get(fid)!;
-    const f = state.factions[fid];
-    const { mode, causeId } = targets.get(fid)!;
-
-    if (action === 'succeed') {
-      let roles: Incident['roles'];
-      let links: (string | null)[];
-      if (mode === 'head_died') {
-        roles = { faction: fid, predecessor: f.head, successor };
-        links = [causeId];
-      } else {
-        roles = { faction: fid, predecessor: null, successor };
-        links = [];
-        if (bornThisMonth?.has(successor!)) links.push(bornThisMonth.get(successor!)!);
-        if (f.regency_incident_id) links.push(f.regency_incident_id);
-      }
-      const record = ctx.emit('succession', { roles, causalLinks: links, outcome: { candidates } });
-      const diffs = record.state_diffs;
-      ctx.set(diffs, 'factions', fid, 'head', successor);
-      ctx.set(diffs, 'factions', fid, 'status', 'active');
-      ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
-      ctx.set(diffs, 'persons', successor!, 'role', 'head');
-      markHeadChange(ctx, diffs, fid, record.incident_id);
-    } else if (action === 'regency_unknown' || action === 'regency_pending_birth') {
-      const unknown = action === 'regency_unknown';
-      const record = ctx.emit(unknown ? 'succession_unknown' : 'succession_pending_birth', {
-        roles: { faction: fid, predecessor: f.head },
-        causalLinks: [causeId],
-        outcome: unknown ? { reason: 'heirs_unknown', candidates } : { pending, candidates },
-      });
-      const diffs = record.state_diffs;
-      ctx.set(diffs, 'factions', fid, 'head', null);
-      ctx.set(diffs, 'factions', fid, 'status', 'regency');
-      ctx.set(diffs, 'factions', fid, 'regency_incident_id', record.incident_id);
-      // 摂政が続く間の再判定（stay_regency）は交代に数えない
-      markHeadChange(ctx, diffs, fid, record.incident_id);
-    } else if (action === 'extinct') {
-      extinctFids.push(fid);
-    }
-  }
-
-  if (!extinctFids.length) {
-    repertoire.reconcileInfiltrations(ctx);
-    return;
-  }
-
-  // 3. 断絶の第 1 段: exists=false、作戦中止、占領解除
-  const extinctRecords = new Map<string, Incident>();
-  for (const fid of extinctFids) {
-    const f = state.factions[fid];
-    const { mode, causeId } = targets.get(fid)!;
-    let roles: Incident['roles'];
-    let links: (string | null)[];
-    if (mode === 'head_died') {
-      roles = { faction: fid, predecessor: f.head };
-      links = [causeId];
-    } else {
-      roles = { faction: fid, predecessor: null };
-      const regencyId = f.regency_incident_id;
-      const regencyOrd = regencyId ? incOrder(regencyId) : null;
-      links = regencyId ? [regencyId] : [];
-      const births = state.births ?? {};
-      for (const bid of sortedKeys(births)) {
-        const b = births[bid];
-        const cid = b.cancel_incident_id;
-        if (req(b, 'status') === 'cancelled' && b.heir_to === fid && cid) {
-          const cidOrd = incOrder(cid);
-          if (regencyOrd === null || cidOrd === null || compareTuple(cidOrd, regencyOrd) >= 0) {
-            if (!links.includes(cid)) links.push(cid);
-          }
-        }
-      }
-    }
-
-    const record = ctx.emit('faction_extinct', { roles, causalLinks: links });
-    extinctRecords.set(fid, record);
-    clearNominal(ctx, record.state_diffs, fid);
-    retireFaction(ctx, fid, record, causeId);
-  }
-
-  // 4. 断絶の第 2 段: 吸収先決定、地域・物資・人物・relations の処分
-  for (const fid of extinctFids) {
-    const f = state.factions[fid];
-    const record = extinctRecords.get(fid)!;
-    const { candidates } = plans.get(fid)!;
-    const transferCause = targets.get(fid)!.causeId || record.incident_id;
-
-    let absorbedBy: string | null = null;
-    for (const cand of f.absorbers ?? []) {
-      if (cand !== fid && Object.hasOwn(state.factions, cand) && state.factions[cand].exists) {
-        absorbedBy = cand;
-        break;
-      }
-    }
-
-    distributeFaction(ctx, fid, record, absorbedBy, transferCause, candidates);
-  }
-  repertoire.reconcileInfiltrations(ctx);
-}
-
-export function retireFaction(ctx: Context, fid: string, record: Incident, causeId: string | null): void {
-  const { state } = ctx;
-  const f = state.factions[fid];
-  const diffs = record.state_diffs;
-  ctx.set(diffs, 'factions', fid, 'exists', false);
-  if (f.de_facto_leader != null) ctx.set(diffs, 'factions', fid, 'de_facto_leader', null);
-  ctx.set(diffs, 'factions', fid, 'status', 'extinct');
-  ctx.set(diffs, 'factions', fid, 'head', null);
-  ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
-  ctx.set(diffs, 'factions', fid, 'extinct_month', ctx.month_index);
-  ctx.set(diffs, 'factions', fid, 'extinct_incident_id', record.incident_id);
-  ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
-  ctx.set(diffs, 'factions', fid, 'favored_heir', null);
-
-  const abortCause = causeId || record.incident_id;
-  for (const [cid, c] of activeCampaigns(state)) {
-    if (c.attacker === fid) abortCampaign(ctx, cid, abortCause);
-  }
-  for (const rid of sortedKeys(state.regions)) {
-    if (state.regions[rid].occupier === fid) clearOccupation(ctx, diffs, rid);
-  }
-}
-
-export function distributeFaction(ctx: Context, fid: string, record: Incident, absorbedBy: string | null,
-  transferCause: string, candidates: unknown): void {
-  const { state } = ctx;
-  const f = state.factions[fid];
-  const diffs = record.state_diffs;
-  const regionsOutcome: Record<string, { disposition: string; controller: string | null }> = {};
-  for (const rid of sortedKeys(state.regions)) {
-    const r = state.regions[rid];
-    if (r.controller !== fid) continue;
-    if (r.occupier !== null) {
-      const newOwner = r.occupier;
-      // 断絶処理の途中なので、浸透の整合は末尾でまとめて取る
-      transferControl(ctx, r.occupying_campaign_id!, transferCause, false);
-      regionsOutcome[rid] = { disposition: 'occupied', controller: newOwner };
-    } else if (absorbedBy !== null) {
-      ctx.set(diffs, 'regions', rid, 'controller', absorbedBy);
-      regionsOutcome[rid] = { disposition: 'absorbed', controller: absorbedBy };
-    } else {
-      disperse(diffs, 'regions', rid, 'garrison', r.garrison);
-      disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
-      ctx.set(diffs, 'regions', rid, 'controller', null);
-      ctx.set(diffs, 'regions', rid, 'garrison', 0);
-      ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
-      regionsOutcome[rid] = { disposition: 'fragmented', controller: null };
-    }
-  }
-
-  if (absorbedBy !== null) {
-    const treasury = f.treasury_supply;
-    if (treasury > 0) {
-      ctx.set(diffs, 'factions', absorbedBy, 'treasury_supply',
-        safeInt(state.factions[absorbedBy].treasury_supply + treasury));
-      ctx.set(diffs, 'factions', fid, 'treasury_supply', 0);
-    }
-  }
-
-  for (const pid of sortedKeys(state.persons)) {
-    const p = state.persons[pid];
-    if (p.alive && p.faction === fid) {
-      ctx.set(diffs, 'persons', pid, 'faction', absorbedBy);
-      ctx.set(diffs, 'persons', pid, 'role', 'retainer');
-      ctx.set(diffs, 'persons', pid, 'active_campaign_id', null);
-    }
-  }
-
-  if (absorbedBy !== null) reconcileAbdication(ctx, absorbedBy, diffs);
-
-  const removed: Relation[] = [];
-  const kept: Relation[] = [];
-  for (const rel of req(state, 'relations')) {
-    if (req(rel, 'between').includes(fid)) removed.push({ ...rel, between: [...rel.between].sort(compareStr) });
-    else kept.push(rel);
-  }
-  if (removed.length) {
-    const key = (rel: Relation) => pyJson(rel, { compact: true, ensureAscii: false });
-    removed.sort((a, b) => compareStr(key(a), key(b)));
-    state.relations = kept;
-    for (const rel of removed) diffs.push({ path: 'relations', before: rel, after: null });
-  }
-
-  record.outcome = {
-    disposition: absorbedBy !== null ? 'absorbed' : 'fragmented',
-    absorbed_by: absorbedBy,
-    regions: regionsOutcome,
-    candidates,
-  };
-  for (const pid of sortedKeys(state.persons)) {
-    if (state.persons[pid].subverted_by === fid) ctx.set(diffs, 'persons', pid, 'subverted_by', null);
-  }
-  // 断絶した勢力の従属関係は、どちら側でも解く
-  ctx.set(diffs, 'factions', fid, 'overlord', null);
-  for (const other of sortedKeys(state.factions)) {
-    if (state.factions[other].overlord === fid) ctx.set(diffs, 'factions', other, 'overlord', null);
-  }
-}
-
-/** 占領軍を守備隊にして支配を確定する。旧支配者の兵は離散し、現地の物資は残る。 */
-function transferControl(ctx: Context, cid: string, cause: string | null | undefined, reconcile = true): void {
-  const state = ctx.state;
-  const c = req(state.campaigns, cid);
-  const rid = req(c, 'target');
-  const r = req(state.regions, rid);
-  const record = ctx.emit('control_changed', {
-    campaignId: cid,
-    regionId: rid,
-    roles: { attacker: c.attacker, defender: r.controller, attacker_commander: c.commander },
-    causalLinks: [cause],
-    preStateRef: { controller: r.controller, occupier: r.occupier },
-    outcome: { controller: c.attacker },
-  });
-  const diffs = record.state_diffs;
-  repertoire.acceptPatron(ctx, diffs, c.attacker, r.controller, rid);
-  disperse(diffs, 'regions', rid, 'garrison', r.garrison);
-  disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
-  ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
-  ctx.set(diffs, 'regions', rid, 'controller', c.attacker);
-  clearOccupation(ctx, diffs, rid);
-  ctx.set(diffs, 'regions', rid, 'garrison', c.troops_active);
-  ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
-  closeCampaign(ctx, diffs, cid, 'completed');
-  if (reconcile) afterConquest(ctx, record);
-  if (reconcile) repertoire.reconcileInfiltrations(ctx, record.incident_id);
 }
 
 // ---------------------------------------------------------------- Stage 5
@@ -2390,13 +1673,13 @@ function resolveMarching(ctx: Context, cid: string): void {
   // 敵対は反復から生まれる（Issue #183）: 窓の内に MIN_BATTLES 回交戦した組に限る。
   // 1回だけの移行期の交戦（松平×織田 1560-11）で立てると、翌月に成立する同盟が潰れる
   if (cfg.BATTLE_HOSTILE_DERIVATION > 0 && defFaction !== null && defFaction !== attacker
-    && repertoire.relationKind(state, attacker, defFaction) === null) {
+    && relationKind(state, attacker, defFaction) === null) {
     const since = ctx.month_index - cfg.BATTLE_HOSTILE_WINDOW_MONTHS;
     const battles = ctx.chronicle.filter((e) => e.kind === 'battle' && e.month_index > since
       && ((e.roles.attacker === attacker && e.roles.defender === defFaction)
         || (e.roles.attacker === defFaction && e.roles.defender === attacker))).length;
     if (battles >= cfg.BATTLE_HOSTILE_MIN_BATTLES) {
-      repertoire.setPairRelation(ctx, diffs, attacker, defFaction, 'hostile');
+      setPairRelation(ctx, diffs, attacker, defFaction, 'hostile');
     }
   }
   // 友好度の蓄積（§11-70、Issue #201 第1段）: 交戦で下がり、守備側と交戦したことのある
@@ -2598,7 +1881,7 @@ function resolveMarching(ctx: Context, cid: string): void {
     ctx.set(diffs, 'regions', rid, 'occupying_campaign_id', cid);
     ctx.set(diffs, 'regions', rid, 'occupation_months', 1);
     ctx.set(diffs, 'campaigns', cid, 'phase', 'occupying');
-    repertoire.reconcileInfiltrations(ctx, battleId);
+    reconcileInfiltrations(ctx, battleId);
   } else if (objective === 'liberated') {
     ctx.set(diffs, 'regions', rid, 'garrison', safeInt(target.garrison + c.troops_active));
     ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(target.supply_stock + c.supply_carried));

@@ -2,7 +2,7 @@
 import { measureControls } from './measure-owari.ts';
 import national from '@data/national/world_1560.json';
 import { IncidentConfig, IncidentEngine, monthIndex, type State, type ConfigValues } from '../src/engine/incident/index.ts';
-import type { InvasionEvaluation } from '../src/engine/incident/processes.ts';
+import type { InvasionEvaluation } from '../src/engine/incident/probes.ts';
 import { attritionCost } from '../src/engine/incident/targetValue.ts';
 import { runNational } from '../src/spine/observe.ts';
 import { score } from '../src/spine/score.ts';

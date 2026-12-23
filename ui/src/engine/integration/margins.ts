@@ -4,7 +4,7 @@
  * 種類が違えば単位も違うので、合算も大小比較もしない。合否には使わない。
  */
 import type { IncidentConfig, IncidentEngine, Incident } from '../incident/index.ts';
-import type { InvasionEvaluation } from '../incident/processes.ts';
+import type { InvasionEvaluation } from '../incident/probes.ts';
 import { compareStr, floorDiv } from '../incident/pycompat.ts';
 
 export interface MarginRecord {

@@ -4,7 +4,7 @@ import { rebellionBase } from './authority.ts';
  * 乱数は使わない。関係の状態は当主×家臣の値1つで、人物どうしのグラフは持たない。
  */
 import * as lineage from './lineage.ts';
-import type { Context } from './processes.ts';
+import type { Context } from './context.ts';
 import { req, safeInt, sortedKeys } from './pycompat.ts';
 import { isFactionHead, isStub, latestLeadershipChange, loyaltyOf } from './state.ts';
 import type { State, StateDiff } from './types.ts';

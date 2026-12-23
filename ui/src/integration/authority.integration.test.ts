@@ -7,7 +7,8 @@ import okehazamaData from '@data/integration/okehazama_world.json';
 import {
   IncidentConfig, IncidentEngine, PurposeRNG, canonicalStateHash, monthIndex, type State,
 } from '../engine/incident/index.ts';
-import { evaluateDecisions, type InvasionEvaluation } from '../engine/incident/processes.ts';
+import { evaluateDecisions } from '../engine/incident/processes.ts';
+import { type InvasionEvaluation } from '../engine/incident/probes.ts';
 import {
   anonymizedWorld, restoreIds, restoreMonths, stripDisplay, timeShiftedWorld,
 } from '../engine/integration/transforms.ts';

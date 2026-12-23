@@ -12,8 +12,9 @@ import {
   canonicalStateHash, IncidentConfig, IncidentEngine, IncidentValueError, InvariantViolationError, PurposeRNG,
   validateInvariants, type ConfigValues, type Intervention, type Snapshot, type State,
 } from './index.ts';
-import { evaluateDecisions, type DecisionProbeEvent, type InvasionEvaluation } from './processes.ts';
-import type { StrategyProbeEvent } from './strategicGoal.ts';
+import { evaluateDecisions } from './processes.ts';
+import { type DecisionProbeEvent, type InvasionEvaluation } from './probes.ts';
+import type { StrategyProbeEvent } from './probes.ts';
 
 const M = 40;
 const ON: Partial<ConfigValues> = { STRATEGIC_GOAL_ENABLED: 1 };
