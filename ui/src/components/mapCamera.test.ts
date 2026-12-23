@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { OKEHAZAMA_GEO } from '../data/geography';
 import { CHUBU_GEO } from '../data/geography.chubu';
-import { NATIONAL_GEO } from '../data/geography.national';
+import { NATIONAL_GEO } from '../data/geography.regions';
 import { clampZoom, eventView, maxZoom, zoomAt } from './mapCamera';
 
 const view = { cx: 130, cy: 70, k: 2 };

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { factionFullLabel, factionLabel, factionStatusLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
 import type { GeoSet } from '../data/geography.ts';
 import type { WorldDef, WorldSource } from '../data/worldDef.ts';
-import { loadChubuGeo } from '../data/worldSource.ts';
+import { loadChubuGeo, loadNationalGeo } from '../data/worldSource.ts';
 import { useWorldLookup } from '../state/useWorldLookup.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
 import { describeInterventions, makeIncidentSpecimen, type IncidentSettings, type IncidentSpecimen } from '../state/specimens.ts';
@@ -31,6 +31,7 @@ type Panel =
 
 type Start = { settings: IncidentSettings; notice: string };
 type LoadChubu = typeof loadChubuGeo;
+type LoadNational = typeof loadNationalGeo;
 
 /** 同期のシミュレーションが始まる前に、描画の機会を1回挟む。 */
 function Computing({ onReady }: { onReady: () => void }) {
@@ -47,7 +48,9 @@ function Computing({ onReady }: { onReady: () => void }) {
  * 持ち越さない）。別の世界の標本を復元するときは、その条件を持って作り直す。
  * 読み込みが終わるまでは元の世界を載せたままにし、失敗しても手入れと表示月を失わない。
  */
-export function IncidentViewer({ worlds, loadChubu = loadChubuGeo }: { worlds: WorldSource; loadChubu?: LoadChubu }) {
+export function IncidentViewer({ worlds, loadChubu = loadChubuGeo, loadNational = loadNationalGeo }: {
+  worlds: WorldSource; loadChubu?: LoadChubu; loadNational?: LoadNational;
+}) {
   const [initialId] = useState(() => worlds.initialId());
   const [current, setCurrent] = useState<{ def: WorldDef; seq: number; start?: Start; computing?: boolean } | null>(() => {
     const def = worlds.get(initialId);
@@ -87,13 +90,13 @@ export function IncidentViewer({ worlds, loadChubu = loadChubuGeo }: { worlds: W
     }
   };
   return (
-    <IncidentWorldView worlds={worlds} loadChubu={loadChubu} key={`${current.def.id}-${current.seq}`} def={current.def}
+    <IncidentWorldView worlds={worlds} loadChubu={loadChubu} loadNational={loadNational} key={`${current.def.id}-${current.seq}`} def={current.def}
       start={current.start} onWorld={switchWorld} onStay={() => { latest.current += 1; }} />
   );
 }
 
-function IncidentWorldView({ worlds, loadChubu, def, start, onWorld, onStay }: {
-  worlds: WorldSource; loadChubu: LoadChubu; def: WorldDef; start?: Start;
+function IncidentWorldView({ worlds, loadChubu, loadNational, def, start, onWorld, onStay }: {
+  worlds: WorldSource; loadChubu: LoadChubu; loadNational: LoadNational; def: WorldDef; start?: Start;
   onWorld: (id: string, start: Start) => Promise<void>;
   /** 今の世界を選び直したので、読み込み中の切り替えを捨てる */
   onStay: () => void;
@@ -114,7 +117,14 @@ function IncidentWorldView({ worlds, loadChubu, def, start, onWorld, onStay }: {
   const [chubuGeo, setChubuGeo] = useState<GeoSet | null>(null);
   const [chubuBusy, setChubuBusy] = useState(false);
   const sheetRequest = useRef(0);
-  const geo = hasMapSheets && mapSheet === 'chubu' && chubuGeo ? chubuGeo : def.geo;
+  /** 全国シートは、国の面と境界線が届くまで陸と拠点だけで表示する */
+  const [nationalGeo, setNationalGeo] = useState<GeoSet | null>(null);
+  useEffect(() => {
+    if (!hasMapSheets) return;
+    loadNational().then(setNationalGeo, () => sim.notify(
+      '国の境界を読み込めませんでした。ページを再読み込みしてください', true));
+  }, []);
+  const geo = hasMapSheets && mapSheet === 'chubu' && chubuGeo ? chubuGeo : nationalGeo ?? def.geo;
   const eventPoint = sim.cutIn && sim.cutIn.type !== 'succession' ? cutInPoint(sim.cutIn, geo) : null;
   const defaultView = fullView(geo);
   const [views, setViews] = useState<Partial<Record<typeof mapSheet, View>>>({});

@@ -12,7 +12,7 @@ import projections from '../../../data/national/map_projection.json';
 import coordinates from '../../../data/national/map_sites.json';
 import { OKEHAZAMA_GEO, sitePoint } from '../data/geography';
 import { CHUBU_GEO } from '../data/geography.chubu.ts';
-import { NATIONAL_GEO } from '../data/geography.national.ts';
+import { NATIONAL_GEO } from '../data/geography.regions.ts';
 import { INITIAL_STATE as WORLD } from '../test-fixtures/uiState.ts';
 import { fixtureSource, NATIONAL_SHORT, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
 import { IncidentMap } from './StrategicMap';

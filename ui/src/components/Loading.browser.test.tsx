@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { App } from '../App';
 import { CHUBU_GEO } from '../data/geography.chubu.ts';
+import { NATIONAL_GEO } from '../data/geography.regions.ts';
 import type { GeoSet } from '../data/geography.ts';
 import type { WorldDef, WorldSource } from '../data/worldDef.ts';
 import { runWithNaming } from '../engine/integration/runner.ts';
@@ -127,6 +128,26 @@ describe('世界の切り替え', () => {
     await arrive(NATIONAL);
     await button('設定').click();
     await expect.element(page.getByRole('combobox', { name: '世界', exact: true })).toHaveValue(THIRD.id);
+  });
+});
+
+describe('全国の国の面の読み込み', () => {
+  it('届くまでは面も境界線もない地図を出し、届いたら境界線を描く', async () => {
+    const requests: Deferred<GeoSet>[] = [];
+    const loadNational = () => new Promise<GeoSet>((resolve, reject) => { requests.push({ resolve, reject }); });
+    root.render(<App worlds={lazySource([NATIONAL], [NATIONAL]).source} loadNational={loadNational} />);
+    await expect.element(button('設定')).toBeVisible();
+    await expect.poll(() => requests.length).toBe(1);
+    expect(host.querySelector('[data-region="musashi"]')).not.toBeNull();
+    expect(host.querySelector('[data-border]')).toBeNull();
+    requests[0].resolve(NATIONAL_GEO);
+    await expect.poll(() => host.querySelectorAll('[data-border]').length).toBeGreaterThan(0);
+  });
+
+  it('失敗は通知する', async () => {
+    const loadNational = () => Promise.reject(new Error('offline'));
+    root.render(<App worlds={lazySource([NATIONAL], [NATIONAL]).source} loadNational={loadNational} />);
+    await expect.poll(text).toContain('国の境界を読み込めませんでした');
   });
 });
 

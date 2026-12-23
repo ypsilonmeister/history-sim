@@ -5,7 +5,7 @@ import { } from '../components/WorldCompareModal';
 import projections from '@data/national/map_projection.json';
 import { makeProjector } from './geography.ts';
 import { CHUBU_GEO } from './geography.chubu.ts';
-import { NATIONAL_GEO } from './geography.national.ts';
+import { NATIONAL_GEO } from './geography.regions.ts';
 import regions from './generated/national-regions.json';
 import { FACTIONS } from './metadata.ts';
 import { DEFAULT_WORLD_ID, getWorld, initialWorldId, localizeDeviation } from './worlds.ts';

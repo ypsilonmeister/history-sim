@@ -160,8 +160,7 @@ describe('全国版の表示', () => {
     const map = () => host.querySelector<SVGSVGElement>('svg.map')!;
     // 武蔵と下総はどちらも支配者がいない
     for (const id of ['musashi', 'shimousa']) expect(map().querySelector(`[data-territory="${id}"]`), id).toBeNull();
-    const border = map().querySelector('[data-border="musashi~shimousa"]')!;
-    expect(border).not.toBeNull();
+    await expect.poll(() => map().querySelector('[data-border="musashi~shimousa"]')).not.toBeNull();
     for (const path of map().querySelectorAll('[data-border]')) expect(getComputedStyle(path).strokeDasharray).toBe('none');
     const legend = host.querySelector('.legend')!;
     expect(legend.textContent).toContain('境界は1920年の郡界を束ねて推定した国境');

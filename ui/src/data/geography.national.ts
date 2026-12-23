@@ -1,10 +1,9 @@
-import { makeProjector, makeSite, path, type GeoBorder, type GeoSet, type Point, type Site } from './geography.ts';
+import { makeProjector, makeSite, path, type GeoSet, type Point, type Site } from './geography.ts';
 import projections from '../../../data/national/map_projection.json';
 import coordinates from '../../../data/national/map_sites.json';
 import chubuShapes from './generated/chubu-shapes.json';
 import world from '../../../data/national/world_1560.json';
 import nationalMap from './generated/national-basemap.json';
-import nationalRegions from './generated/national-regions.json';
 
 const projection = projections.chubu;
 const { north, west, latUnit, lonUnit } = projection;
@@ -278,7 +277,8 @@ const localMarks = Object.fromEntries(LOCAL_SITES.map((id) => {
 }));
 
 const overviewVia = (...ids: string[]) => path(ids.map((id) => overviewSites[id].marker!));
-export const NATIONAL_GEO: GeoSet = {
+/** 全国シートから国の面と境界線を除いた定義。それらは geography.regions.ts が足す（全国版の読み込みに含めない）。 */
+export const NATIONAL_BASE: GeoSet = {
   ...CHUBU_BASE,
   width: overview.width,
   viewportHeight: overview.height,
@@ -287,8 +287,9 @@ export const NATIONAL_GEO: GeoSet = {
   rivers: nationalMap.rivers,
   mountains: [],
   terrainPaths: { hills: nationalMap.hills, ridges: [] },
-  shapes: { ...nationalRegions.shapes, ...localMarks },
-  borders: nationalRegions.borders as GeoBorder[],
+  shapes: localMarks,
+  // 空でも境界線を持つシートとして扱う（面の並び順に塗り、面ごとの輪郭を描かない）。
+  borders: [],
   sites: overviewSites,
   places: PLACES.map(({ id }) => overviewSites[id]),
   provinces: [],
