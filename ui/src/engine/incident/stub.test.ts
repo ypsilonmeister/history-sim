@@ -6,6 +6,8 @@ import {
   canonicalStateHash, IncidentConfig, IncidentEngine, IncidentValueError, validateInvariants,
   type Incident, type Intervention, type Person, type Region, type ScheduleEntry, type State,
 } from './index';
+import * as reconcile from './reconcile';
+import * as relations from './relations';
 import * as repertoire from './repertoire';
 import * as processes from './processes';
 import { PurposeRNG } from './rng';
@@ -465,7 +467,7 @@ describe('S7: 実勢力は仮勢力に外交・調略・浸透・寝返りをし
     const engine = new IncidentEngine(state);
     engine.ctx.month_index = START;
     engine.state.regions.b1.controller = 's';
-    repertoire.reconcileInfiltrations(engine.ctx);
+    reconcile.reconcileInfiltrations(engine.ctx);
     expect(outcomes(engine.chronicle)).toStrictEqual([{ infiltration_id: 'i1', reason: 'target_stub', progress: 40 }]);
     expect(engine.state.infiltrations!.i1).toMatchObject({ phase: 'aborted', target_faction: 'b' });
     validateInvariants(engine.state);
@@ -832,7 +834,7 @@ describe('S13: 仮勢力どうしの同盟予定でも崩壊勢力は見送る�
     ['相手が崩壊', 't'],
   ] as const)('%sすると交戦が残り、予定 ID と collapsed の見送りを記録する', (_label, side) => {
     const engine = play(twoStubs(side), 1);
-    expect(repertoire.relationKind(engine.state, 's', 't')).toBe('war');
+    expect(relations.relationKind(engine.state, 's', 't')).toBe('war');
     expect(ofKind(engine, 'relation_changed')).toStrictEqual([]);
     expect(ofKind(engine, 'intent_rejected')).toStrictEqual([expect.objectContaining({
       roles: { faction: 's', factions: ['s', 't'] },
@@ -842,7 +844,7 @@ describe('S13: 仮勢力どうしの同盟予定でも崩壊勢力は見送る�
 
   it('対照: 双方に領地があれば従来どおり即時に同盟が成立する', () => {
     const engine = play(twoStubs(null), 1);
-    expect(repertoire.relationKind(engine.state, 's', 't')).toBe('alliance');
+    expect(relations.relationKind(engine.state, 's', 't')).toBe('alliance');
     expect(ofKind(engine, 'relation_changed')).toHaveLength(1);
     expect(ofKind(engine, 'intent_rejected')).toStrictEqual([]);
   });

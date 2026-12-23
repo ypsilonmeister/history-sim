@@ -15,7 +15,7 @@ import {
 } from '../src/engine/incident/index.ts';
 import { computeMinor } from '../src/engine/incident/lineage.ts';
 import { RULE_VERSION } from '../src/engine/incident/rng.ts';
-import type { InvasionEvaluation } from '../src/engine/incident/processes.ts';
+import type { InvasionEvaluation } from '../src/engine/incident/probes.ts';
 import { evaluate as evaluateOwari, exchangeResources } from '../src/engine/integration/projection.ts';
 import { anonymizedWorld, restoreIds, restoreMonths, stripDisplay, timeShiftedWorld } from '../src/engine/integration/transforms.ts';
 import { runNational } from '../src/spine/observe.ts';

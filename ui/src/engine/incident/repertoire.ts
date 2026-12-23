@@ -1,14 +1,18 @@
-import { nominal, afterConquest, rebellionBase, factionPower, share } from './authority.ts';
+import { nominal, rebellionBase, factionPower, share } from './authority.ts';
+import { afterConquest } from './succession.ts';
 /**
  * E4 の行動レパートリー: 調略・離反・同盟打診・浸透（engine/incident/repertoire.py の移植）。
  *
- * evaluateIntents は月初スナップショットを読むだけで、書き込みは resolve* が最新状態を
+ * evaluateIntents は状態を読むだけで、書き込みは resolve* が最新状態を
  * 再検証してから行う（§11-5）。数値はすべて IncidentConfig の仮値。
  */
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import { applyGrudge, isHeirCandidate, isSlighted } from './loyalty.ts';
-import { addWarGrievance, askingFactions, derivedRequest, invasionMotives, type Context, killPerson, markHeadChange, reconcileAbdication, recordAuthorityTransfer, resolveDeathsAndSuccession, type Rng } from './processes.ts';
-import { recordMeansFailure } from './meansChoice.ts';
+import { derivedRequest, invasionMotives, relationKind, setPairRelation, samePair, acceptPatron } from './relations.ts';
+import type { Context, Rng } from './context.ts';
+import { killPerson, markHeadChange, recordAuthorityTransfer, resolveDeathsAndSuccession } from './succession.ts';
+import { reconcileAbdication, abortInfiltration, adjacentToOwn, reconcileInfiltrations } from './reconcile.ts';
+import { recordMeansFailure } from './meansFailures.ts';
 import { edgeClosed, isClosedVacancy } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
@@ -18,8 +22,9 @@ import {
   effectiveAuthority, latestLeadershipChange,
 } from './state.ts';
 import type {
-  AllianceProposalIntent, Campaign, ConfigValues, DefectionIntent, Faction, Incident, Infiltration, InfiltrationIntent,
-  IntrigueIntent, InvasionIntent, Membership, RebellionIntent, RepertoireIntent, RngTrace, State, StateDiff, VassalIndependenceIntent,
+  AllianceProposalIntent, Campaign, ConfigValues, DefectionIntent, Faction, Incident, Infiltration,
+  InfiltrationIntent, IntrigueIntent, InvasionIntent, Membership, RebellionIntent, RepertoireIntent, RngTrace, State,
+  StateDiff, VassalIndependenceIntent,
 } from './types.ts';
 
 const ENEMY_KINDS: readonly (string | null)[] = ['war', 'hostile'];
@@ -52,35 +57,7 @@ export function headStat(cfg: ConfigValues, state: State, fid: string | null, st
   return cfg.REGENCY_DEFAULT_STAT;
 }
 
-/** set(between) == {a, b}。 */
-function samePair(between: string[], a: string, b: string): boolean {
-  return between.includes(a) && between.includes(b) && between.every((x) => x === a || x === b);
-}
-
-export function relationKind(state: State, a: string, b: string): string | null {
-  const rel = req(state, 'relations').find((r) => samePair(req(r, 'between'), a, b));
-  return rel ? req(rel, 'kind') : null;
-}
-
 const isHostile = (state: State, a: string, b: string) => relationKind(state, a, b) === 'hostile';
-
-/** ペア {a, b} の関係を kind の 1 件に置き換える（null なら削除）。 */
-export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: string, kind: string | null): void {
-  const state = ctx.state;
-  const old = req(state, 'relations').filter((rel) => samePair(rel.between, a, b));
-  if (kind === null ? old.length === 0 : old.length === 1 && old[0].kind === kind) return;
-  const pair = [...new Set([a, b])].sort(compareStr);
-  const created = kind === null ? null : { between: pair, kind };
-  state.relations = state.relations.filter((rel) => !samePair(rel.between, a, b));
-  if (created !== null) state.relations.push(created);
-  // 新しく敵対した組には遺恨が生じる（Issue #71。WAR_GRIEVANCE_EVENT_POINTS が 0 なら何もしない）。
-  if (kind === 'hostile' && !old.some((rel) => rel.kind === 'hostile')) {
-    addWarGrievance(ctx, a, b);
-    addWarGrievance(ctx, b, a);
-  }
-  const before = old.length ? { ...old[0], between: [...pair] } : null;
-  diffs.push({ path: 'relations', before, after: created ? { between: [...pair], kind } : null });
-}
 
 /** 友好度（§11-70、Issue #201 第1段）のペアキー。 */
 export function affinityKey(a: string, b: string): string {
@@ -163,21 +140,6 @@ export function advanceAffinity(ctx: Context): void {
   }
 }
 
-/**
- * 回復を求められた勢力がその本拠を取ったら、求めた勢力はそこに従属する（§11-59）。
- * すでに宗主を持つ勢力は変えない。支配が移る前の盤面で呼ぶ。
- * write: relations, factions.*.overlord
- */
-export function acceptPatron(ctx: Context, diffs: StateDiff[], patron: string, holder: string | null,
-  rid: string): void {
-  if (ctx.config.DERIVED_REQUEST_POINTS === 0) return;
-  for (const fid of askingFactions(ctx.state, patron, holder, rid)) {
-    if ((ctx.state.factions[fid].overlord ?? null) !== null) continue;
-    setPairRelation(ctx, diffs, fid, patron, 'subordinate');
-    ctx.set(diffs, 'factions', fid, 'overlord', patron);
-  }
-}
-
 /** 相手の支配・占領地域へ向けて進軍中または占領中の作戦 ID。 */
 function campaignsBetween(state: State, a: string, b: string,
   active: [string, Campaign][] = activeCampaigns(state)): string[] {
@@ -204,11 +166,6 @@ export function canAct(state: State, fid: string): boolean {
   return req(head, 'alive') && !head.minor;
 }
 
-function adjacentToOwn(state: State, fid: string, rid: string): boolean {
-  return Object.values(state.regions).some(
-    (r) => r.controller === fid && r.occupier === null && req(r, 'neighbors').includes(rid));
-}
-
 function isFreeAgent(state: State, pid: string, fid: string): boolean {
   const p = req(state.persons, pid);
   return req(p, 'alive') && p.faction === fid && !p.minor && !NON_AGENT_ROLES.includes(req(p, 'role'))
@@ -229,63 +186,7 @@ function reject(ctx: Context, kind: string, reason: string, roles: Incident['rol
   ctx.emit('intent_rejected', { regionId, roles, outcome: { kind, reason } });
 }
 
-// ---------------------------------------------------------------- 浸透の整合
-
-function infiltrationAbortReason(state: State, i: Infiltration): string | null {
-  const { actor, agent, target_region: rid } = i;
-  const p = req(state.persons, agent);
-  if (!req(state.factions, actor).exists) return 'actor_extinct';
-  if (!req(p, 'alive')) return 'agent_dead';
-  if (p.faction !== actor) return 'agent_defected';
-  if (NON_AGENT_ROLES.includes(req(p, 'role')) || isFactionHead(state, agent)) return 'agent_became_head';
-  if (p.active_campaign_id !== null || p.minor) return 'agent_unavailable';
-  const r = req(state.regions, rid);
-  if (r.controller === actor) return 'target_owned';
-  if (isStub(state, r.controller)) return 'target_stub';
-  if (r.controller !== null && isFriendly(state, actor, r.controller)) return 'allied_with_target';
-  if (r.occupier !== null && isFriendly(state, actor, r.occupier)) return 'occupied_by_ally';
-  if (!adjacentToOwn(state, actor, rid)) return 'not_adjacent';
-  return null;
-}
-
-function abortInfiltration(ctx: Context, iid: string, reason: string, cause: string | null = null): void {
-  const i = req(ctx.state.infiltrations!, iid);
-  const record = ctx.emit('infiltration_aborted', {
-    regionId: i.target_region,
-    roles: { actor: i.actor, agent: i.agent, target_faction: i.target_faction },
-    causalLinks: [cause, i.last_incident_id],
-    outcome: { infiltration_id: iid, reason, progress: i.progress },
-  });
-  ctx.set(record.state_diffs, 'infiltrations', iid, 'phase', 'aborted');
-  reconcileAbdication(ctx, i.actor, record.state_diffs);
-  ctx.set(record.state_diffs, 'infiltrations', iid, 'last_incident_id', record.incident_id);
-}
-
-/** 支配・関係・人物の変化を進行中の浸透へ反映する。何度呼んでもよい。 */
-export function reconcileInfiltrations(ctx: Context, cause: string | null = null): void {
-  const state = ctx.state;
-  for (const [iid, i] of activeInfiltrations(state)) {
-    const reason = infiltrationAbortReason(state, i);
-    if (reason) {
-      const death = reason === 'agent_dead' ? state.persons[i.agent].death_incident_id ?? null : null;
-      abortInfiltration(ctx, iid, reason, cause || death);
-      continue;
-    }
-    const holder = state.regions[i.target_region].controller;
-    if (holder !== i.target_faction) {
-      const record = ctx.emit('infiltration_retargeted', {
-        regionId: i.target_region,
-        roles: { actor: i.actor, agent: i.agent, target_faction: holder },
-        causalLinks: [cause, i.last_incident_id],
-        outcome: { infiltration_id: iid },
-      });
-      const diffs = record.state_diffs;
-      ctx.set(diffs, 'infiltrations', iid, 'target_faction', holder);
-      ctx.set(diffs, 'infiltrations', iid, 'progress', floorDiv(i.progress, 2));
-      ctx.set(diffs, 'infiltrations', iid, 'last_incident_id', record.incident_id);
-    }
-  }
-}
+// ---------------------------------------------------------------- 浸透の維持
 
 /** read: infiltrations, factions / write: factions.treasury_supply, infiltrations.phase */
 export function advanceInfiltrationUpkeep(ctx: Context): void {
@@ -350,13 +251,14 @@ function issue(plan: MeansPlan, month: number, { chosen, compared }: PlanIssue,
 
 /**
  * read: 月次の判断用スナップショット / write: なし。
+ * 渡された状態を書き換えず、戻り値と計測フックに渡す値は状態とオブジェクトを共有しない（§11-77）。
  * compare があれば、同盟・調略・浸透の採点を渡して出す命令を受け取る（§11-76）。
  */
 export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number, probe?: Context['decisionProbe'],
   compare?: (fid: string, plans: MeansPlan[]) => Map<MeansPlan['kind'], PlanIssue>): RepertoireIntent[] {
   const intents: RepertoireIntent[] = [];
-  // スナップショットは評価の間変わらないので、勢力ごとの兵力・敵・隣接をこの呼び出しの間だけ控える
+  // 状態は評価の間変わらないので、勢力ごとの兵力・敵・隣接をこの呼び出しの間だけ控える
   const motives = newMotiveCache();
   for (const fid of sortedKeys(snapshot.factions)) {
     if (isStub(snapshot, fid) || !canAct(snapshot, fid)) continue;
@@ -623,7 +525,7 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
     intent: (c) => {
       const { cause } = nominal(state, cfg, month, actor, state.regions[c.target].controller);
       return {
-        ...(cause ? { nominal_cause: cause } : {}),
+        ...(cause ? { nominal_cause: { ...cause } } : {}),
         kind: 'infiltration', actor_id: actor, deciding_head_id: faction.head!, agent_id: agent,
         target_region: c.target, priority_score: c.score,
       };

@@ -2,22 +2,14 @@
  * 手段の比較・排他化と失敗補正（Issue #248、DESIGN_11 §11-76）。人工世界のみ。
  * 振幅0は乱数を引かないので1回の走行で調べる（Issue #162）。
  */
-import { describe, expect, it } from 'vitest';
-import { goalEndScene, repulseScene, successionScene, waitScene, type StrategyScene } from '../../test-fixtures/strategyScenes.ts';
-import { faction, person, region, START, twoSides } from '../../test-fixtures/twoSides.ts';
 import {
-  anonymizedWorld, restoreIds, restoreMonths, stripDisplay, timeShiftedWorld,
-} from '../integration/transforms.ts';
-import {
-  canonicalStateHash, IncidentConfig, IncidentEngine, IncidentValueError, InvariantViolationError, PurposeRNG,
-  validateInvariants, type ConfigValues, type Intervention, type Snapshot, type State,
-} from './index.ts';
-import {
-  expireMeansFailures, offerValue, rankOffers, recordMeansFailure, remainingPoints, type MeansOffer, type Valued,
+  describe, expect, it } from 'vitest'; import { goalEndScene, repulseScene, successionScene, waitScene, type StrategyScene } from '../../test-fixtures/strategyScenes.ts'; import { faction, person, region, START, twoSides } from '../../test-fixtures/twoSides.ts'; import {   anonymizedWorld, restoreIds, restoreMonths, stripDisplay, timeShiftedWorld, } from '../integration/transforms.ts'; import {   canonicalStateHash, IncidentConfig, IncidentEngine, IncidentValueError, InvariantViolationError, PurposeRNG, validateInvariants, type ConfigValues, type Intervention, type Snapshot, type State, } from './index.ts'; import {   offerValue, rankOffers, type MeansOffer, type Valued,
 } from './meansChoice.ts';
-import { Context, evaluateDecisions, type DecisionProbeEvent, type InvasionEvaluation } from './processes.ts';
+import { expireMeansFailures, recordMeansFailure, remainingPoints } from './meansFailures.ts';
+import { evaluateDecisions } from './processes.ts';
+import { Context } from './context.ts';
+import type { DecisionProbeEvent, InvasionEvaluation, StrategyProbeEvent } from './probes.ts';
 import { resolveAlliances, resolveInfiltrations, resolveIntrigues } from './repertoire.ts';
-import type { StrategyProbeEvent } from './strategicGoal.ts';
 import type { AllianceProposalIntent, MeansFailure } from './types.ts';
 
 const M = 40;

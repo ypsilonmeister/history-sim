@@ -7,6 +7,7 @@ import {
   IncidentConfig, IncidentEngine, IncidentValueError, validateInvariants,
   type InvasionIntent, type Region, type State,
 } from './index';
+import * as probes from './probes';
 import * as processes from './processes';
 import {
   attritionCost, holdSupplyDelta, hostileBorderCount, marchSupplyDelta, positionIndex,
@@ -78,7 +79,7 @@ describe('層B: 目標の価値と費用（V7）', () => {
     expect(ref).toBe(200000);
 
     const cfg = new IncidentConfig({ TARGET_RESOURCE_WEIGHT: 25, INVASION_THRESHOLD: -999 });
-    const evals: processes.InvasionEvaluation[] = [];
+    const evals: probes.InvasionEvaluation[] = [];
     const engine = new IncidentEngine(w, { config: cfg });
     processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 0, START, undefined, (ev) => evals.push(ev), undefined, ref);
 
@@ -256,7 +257,7 @@ describe('層B: 目標の価値と費用（V7）', () => {
     wRank.regions.r1.neighbors = ['r_a_poor', 'r_b_rich', 'r_hard'];
 
     const evalWith = (cfg: IncidentConfig) => {
-      const evs: processes.InvasionEvaluation[] = [];
+      const evs: probes.InvasionEvaluation[] = [];
       const eng = new IncidentEngine(structuredClone(wRank), { config: cfg });
       const [intents] = processes.evaluateDecisions(eng.state, cfg, eng.ctx.rng, 0, START, undefined, (ev) => evs.push(ev));
       const passed = evs.filter((e) => e.attacker === 'a' && e.reason !== 'below_threshold').map((e) => e.target).sort();
@@ -425,7 +426,7 @@ describe('層B 守備比の費用（#222）', () => {
         TARGET_POSITION_WEIGHT: position, TARGET_ATTRITION_WEIGHT: weight,
         TARGET_VALUE_IN_THRESHOLD: mode, INVASION_THRESHOLD: threshold });
       const e = new IncidentEngine(world, { config });
-      const rows: processes.InvasionEvaluation[] = [];
+      const rows: probes.InvasionEvaluation[] = [];
       processes.evaluateDecisions(e.state, config, e.ctx.rng, 0, START,
         c => c.target === 'pocket' ? rival - c.score + Math.floor(position / 10) : 0,
         row => { if (row.attacker === 'a') rows.push(row); });

@@ -6,7 +6,7 @@ import { appendFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { worlds } from '../src/data/worlds.ts';
 import { IncidentConfig } from '../src/engine/incident/index.ts';
-import type { CapacityProbeEvent, EconomyProbeEvent } from '../src/engine/incident/processes.ts';
+import type { CapacityProbeEvent, EconomyProbeEvent } from '../src/engine/incident/probes.ts';
 import { RULE_VERSION } from '../src/engine/incident/rng.ts';
 import { checkpointScores, matchReferenceFacts } from '../src/engine/integration/referenceFacts.ts';
 import { assignTargets } from '../src/engine/integration/trace.ts';

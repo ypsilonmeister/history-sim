@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { worlds } from '../src/data/worlds.ts';
 import { canonicalStateHash, monthIndex, RULE_VERSION, type IncidentEngine, type State } from '../src/engine/incident/index.ts';
-import type { InvasionCandidate } from '../src/engine/incident/processes.ts';
+import type { InvasionCandidate } from '../src/engine/incident/probes.ts';
 import { invasionHistory, nonScheduled } from '../src/engine/integration/invasions.ts';
 import { checkReferenceFacts } from '../src/engine/integration/referenceFacts.ts';
 import { runWithNaming } from '../src/engine/integration/runner.ts';

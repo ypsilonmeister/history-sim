@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { faction, person, twoSides } from '../../test-fixtures/twoSides.ts';
 import { IncidentConfig, IncidentEngine, IncidentValueError, type ConfigValues } from './index.ts';
-import { evaluateDecisions, type InvasionEvaluation } from './processes.ts';
+import { evaluateDecisions } from './processes.ts';
+import { type InvasionEvaluation } from './probes.ts';
 
 const month = 40;
 function world(ages = [1, 24]) {

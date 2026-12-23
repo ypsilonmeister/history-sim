@@ -1,4 +1,6 @@
-import { killPerson, evaluateDecisions, type InvasionEvaluation } from './processes.ts';
+import { evaluateDecisions } from './processes.ts';
+import { killPerson } from './succession.ts';
+import type { InvasionEvaluation } from './probes.ts';
 import { describe, expect, it } from 'vitest';
 import world from '@data/owari/world_1552.json';
 import sources from '@data/owari/sources/owari.json';
@@ -12,17 +14,9 @@ import {
   canonicalStateHash, validateInvariants, type State, type ConfigValues,
 } from './index.ts';
 import {
-  resolveNominalAuthority,
-  factionPower,
-  protectionGain,
-  nominal,
-  power,
-  share,
-  internalShare,
-  rebellionBase,
-  houseAuthority,
-  houseAuthorityDetail,
+  factionPower, protectionGain, nominal, power, share, internalShare, rebellionBase, houseAuthority, houseAuthorityDetail,
 } from './authority.ts';
+import { resolveNominalAuthority } from './nominalAuthority.ts';
 import { infiltrationAuthority, resolveInfiltrations, evaluateIntents, resolveRebellions } from './repertoire.ts';
 
 const start = 18628;

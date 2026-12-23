@@ -2,7 +2,8 @@
 import { compareStr, compareTuple, IncidentValueError, pyJson, req, safeInt, sha256Strict, sortedKeys } from './pycompat.ts';
 import { VALID_MEMBERSHIP_KINDS } from './lineage.ts';
 import { normalizeCrossingValue } from './terrain.ts';
-import type { Campaign, Faction, Infiltration, Person, State } from './types.ts';
+import type {
+  DefenseObservation, Campaign, ConfigValues, Faction, Infiltration, Person, State } from './types.ts';
 
 export const ACTIVE_PHASES: readonly string[] = ['marching', 'occupying', 'retreating'];
 export const TERMINAL_PHASES: readonly string[] = ['completed', 'retreated', 'aborted'];
@@ -525,4 +526,10 @@ export function validateInvariants(state: State): void {
   for (const child of sortedKeys(parentage)) {
     if ((color.get(child) ?? 0) === 0) checkCycle(child);
   }
+}
+
+/** 守備の観測（§11-35）があと何か月有効か。 */
+export function observationMonthsLeft(observation: DefenseObservation, cfg: ConfigValues, month: number): number {
+  const age = month - observation.month_index;
+  return age < 0 ? 0 : Math.max(0, cfg.INVASION_MEMORY_MONTHS - age);
 }

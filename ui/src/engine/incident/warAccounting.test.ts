@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { IncidentConfig, IncidentEngine, IncidentValueError, type State } from './index.ts';
 import * as processes from './processes.ts';
-import type { ResourceProbeEvent } from './processes.ts';
+import type { ResourceProbeEvent } from './probes.ts';
 import { START, twoSides } from '../../test-fixtures/twoSides.ts';
 
 /** a が r1 から r2（b の本領）へ向けて行軍中。r2 の守備は常備 garrison と招集可能 mobilizable。 */

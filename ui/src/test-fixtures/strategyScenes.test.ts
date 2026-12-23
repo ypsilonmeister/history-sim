@@ -7,7 +7,7 @@ import {
   canonicalStateHash, IncidentConfig, IncidentEngine, validateInvariants,
   type ConfigValues, type Snapshot,
 } from '../engine/incident/index.ts';
-import type { DecisionProbeEvent, InvasionEvaluation } from '../engine/incident/processes.ts';
+import type { DecisionProbeEvent, InvasionEvaluation } from '../engine/incident/probes.ts';
 import { invasionDecisionMaker } from '../engine/incident/state.ts';
 import { goalEndScene, repulseScene, successionScene, waitScene, type StrategyScene } from './strategyScenes.ts';
 import { START } from './twoSides.ts';
