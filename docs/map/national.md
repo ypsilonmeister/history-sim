@@ -17,7 +17,7 @@ python3.12 -m venv /tmp/history-sim-map
 cmp /tmp/national-map.json ui/src/data/generated/national-basemap.json
 ```
 
-生成は固定入力のハッシュと陸域上の地点を検査し、400 KiB / gzip 120 KiB を上限にする。固定入力は `scripts/map/national/inputs/` に格納されており、オフラインでも生成できる。UI は生成済みの JSON を使う。
+生成は固定入力のハッシュと陸域上の地点を検査し、400 KiB / gzip 120 KiB を上限にする。固定入力は `scripts/map/national/inputs/` に格納されており、オフラインでも生成できる。UI は生成済みの JSON を使う。パスは [svg_paths.py](../../scripts/map/svg_paths.py) で相対座標にする（無損失）。固定環境の Docker の手順は [chubu.md](chubu.md) にある。
 
 ## 勢力の塗りと境界
 

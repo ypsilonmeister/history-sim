@@ -5,7 +5,7 @@ import {
   diffChronicles, diffSummaries, highlightIncidents, historyDeviations,
   interventionEffect, REFERENCE, summarizeState, WORLD,
 } from '../engine/integration/index.ts';
-import { getWorld } from '../data/worlds.ts';
+import { getWorld, lookupWorld } from '../data/worlds.ts';
 import { checkReferenceFacts } from '../engine/integration/referenceFacts.ts';
 import { runWithNaming } from './realRuns.ts';
 import {
@@ -136,11 +136,11 @@ describe('ダイジェスト・標本・比較', () => {
     expect(specimen.finalSummary.factionStatuses.saito.exists).toBe(true);
 
     const base = makeIncidentSpecimen(baseline, { worldSeed: 0, amplitude: 0, interventions: [] }, registry);
-    const comparison = compareWorlds(base, specimen);
+    const comparison = compareWorlds(base, specimen, lookupWorld);
     expect(comparison.regions.find((r) => r.id === 'owari')!.differs).toBe(true);
     expect(comparison.regions.find((r) => r.id === 'mino')!.differs).toBe(false);
     expect(comparison.chronicle.some((r) => r.differs)).toBe(true);
-    const same = compareWorlds(base, base);
+    const same = compareWorlds(base, base, lookupWorld);
     expect([...same.chronicle, ...same.regions, ...same.persons, ...same.factions].some((r) => r.differs)).toBe(false);
   });
 });
@@ -166,7 +166,7 @@ describe('E4 の表示（独立勢力・関係の手入れ）', () => {
     expect(titles.some((t) => t.includes('調略') && t.includes('今川氏真'))).toBe(false);
     const specimen = makeIncidentSpecimen(current, { worldSeed: 0, amplitude: 0, interventions: INDEPENDENCE }, registry);
     const base = makeIncidentSpecimen(baseline, { worldSeed: 0, amplitude: 0, interventions: [] }, registry);
-    const comparison = compareWorlds(base, specimen);
+    const comparison = compareWorlds(base, specimen, lookupWorld);
     expect(comparison.factions.find((r) => r.id === ID)!.label).toBe('今川氏真方');
     const shown = [
       ...titles,

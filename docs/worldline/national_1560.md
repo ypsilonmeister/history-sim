@@ -14,7 +14,12 @@
   - data/national/trace_targets.json: 3650898263c1
   - data/national/patterns.json: cf8884c2f9a9
   - data/patterns/s0_patterns.json: 91f7b5e901a3
-  - ui/src/data/worlds.ts: 5a0f148d6821
+  - ui/src/data/worlds.ts: f0be27a8836a
+  - ui/src/data/worldDef.ts: 9905ab240195
+  - ui/src/data/worldCatalog.ts: f4ffeee27255
+  - ui/src/data/worlds/national.ts: 81a3bba904f9
+  - ui/src/data/worlds/okehazama.ts: bfae5fe6f330
+  - ui/src/data/worlds/owari.ts: 0480c929e7d9
   - ui/src/engine/**/*.ts（*.test.ts を除く）: 260a829aa37a
 
 ## 期末の要約（シード0）

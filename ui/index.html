@@ -6,9 +6,13 @@
     <meta name="theme-color" content="#11141c" />
     <link rel="icon" href="data:," />
     <title>戦国箱庭 — 永禄の世界線</title>
+    <style>/* CSS の到着前から待ち画面が読める色にする */
+      body { background: #11141c; color: #ece6d8; }
+      .boot { margin: 0; padding: 40dvh 16px 0; text-align: center; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><p class="boot" role="status">読み込んでいます…</p></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

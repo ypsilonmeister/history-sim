@@ -1,5 +1,5 @@
 /** 家督交替（生前譲渡・死去継承）のカットインの表示モデルと文面を作る純関数（React に依存しない）。 */
-import type { WorldDef } from '../data/worlds.ts';
+import type { WorldDef } from '../data/worldDef.ts';
 import { isStub, type Incident, type State } from '../engine/incident/index.ts';
 import { acceptedMatches } from '../engine/integration/compare.ts';
 import { checkReferenceFacts, matchingAbdications, type Reference } from '../engine/integration/referenceFacts.ts';

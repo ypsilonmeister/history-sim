@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CHUBU_GEO, NATIONAL_GEO } from './geography.national';
+import { CHUBU_GEO } from './geography.chubu';
+import { NATIONAL_GEO } from './geography.national';
 import { worlds } from './worlds';
 import { EVENT_PLACES, SITES } from './geography';
 
