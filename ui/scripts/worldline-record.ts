@@ -24,6 +24,8 @@ const DEFAULT_OUT = join(ROOT, `docs/worldline/${WORLD_ID}.md`);
 const INPUTS = [
   'data/national/world_1560.json', 'data/national/reference.json', 'data/national/trace_targets.json',
   'data/national/patterns.json', 'data/patterns/s0_patterns.json', 'ui/src/data/worlds.ts',
+  'ui/src/data/worldDef.ts', 'ui/src/data/worldCatalog.ts',
+  'ui/src/data/worlds/national.ts', 'ui/src/data/worlds/okehazama.ts', 'ui/src/data/worlds/owari.ts',
 ];
 const ENGINE = 'ui/src/engine';
 

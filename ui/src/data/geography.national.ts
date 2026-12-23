@@ -1,7 +1,7 @@
 import { makeProjector, makeSite, path, type GeoBorder, type GeoSet, type Point, type Site } from './geography.ts';
 import projections from '../../../data/national/map_projection.json';
 import coordinates from '../../../data/national/map_sites.json';
-import map from './generated/chubu-basemap.json';
+import chubuShapes from './generated/chubu-shapes.json';
 import world from '../../../data/national/world_1560.json';
 import nationalMap from './generated/national-basemap.json';
 import nationalRegions from './generated/national-regions.json';
@@ -78,16 +78,13 @@ const SHIKOKU_LOCAL_SITES = [
 const CHUBU_SITES = Object.fromEntries([...CASTLES, ...PLACES].map((s) => [s.id, s]));
 const via = (...ids: string[]) => path(ids.map((id) => CHUBU_SITES[id].marker));
 
-export const CHUBU_GEO: GeoSet = {
+/** 中部シートから地形の4項目を除いた定義。地形は geography.chubu.ts が足す（全国版の読み込みに含めない）。 */
+export const CHUBU_BASE: Omit<GeoSet, 'land' | 'rivers' | 'mountains' | 'terrainPaths'> = {
   id: 'national_1560',
   width: projection.width,
   viewportHeight: projection.viewportHeight,
   sites: CHUBU_SITES,
   places: PLACES,
-  land: map.land,
-  rivers: map.rivers,
-  mountains: map.mountains,
-  terrainPaths: { hills: map.hills, ridges: map.ridges },
   plains: [],
   provinces: [
     { name: '尾張', at: at(35.28, 137.05) },
@@ -111,7 +108,7 @@ export const CHUBU_GEO: GeoSet = {
   ],
   // 全国版の実行区画を現行ビューポート内の概略図形で表示する。
   shapes: {
-    ...map.shapes,
+    ...chubuShapes,
     settsu_akutagawa: area([[34.92, 135.60], [34.91, 135.73], [34.85, 135.75], [34.83, 135.60]]),
     yamato_shigisan: area([[34.67, 135.62], [34.66, 135.74], [34.58, 135.75], [34.56, 135.63]]),
     noto_nanao: area([[37.06, 136.91], [37.06, 137.04], [36.98, 137.04], [36.98, 136.91]]),
@@ -260,7 +257,7 @@ const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([
   const held = Object.entries(world.regions).find(([, region]) => region.controller === id);
   const region = held ? held[0] : (faction as { home_region?: string }).home_region!;
   if (held) return [id, { at: overviewSites[held[0]].marker!, region }];
-  const chubu = CHUBU_GEO.anchors[id];
+  const chubu = CHUBU_BASE.anchors[id];
   if (chubu) return [id, { at: fromChubu(chubu.at), region }];
   const hq = LANDLESS_HQ_SITES[id];
   if (hq) {
@@ -268,7 +265,7 @@ const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([
     const [dx, dy] = LANDLESS_ANCHOR_OFFSETS[id] ?? [0, 0];
     return [id, { at: [x + dx, y + dy] as Point, region: LANDLESS_HQ_REGIONS[id] ?? region }];
   }
-  return [id, { at: fromChubu(CHUBU_GEO.anchors[id].at), region }];
+  return [id, { at: fromChubu(CHUBU_BASE.anchors[id].at), region }];
 }));
 
 // 局地拠点は一国や郡の支配を示さないので、面ではなく実座標を中心とする印を置く（境界線は引かない）。
@@ -282,7 +279,7 @@ const localMarks = Object.fromEntries(LOCAL_SITES.map((id) => {
 
 const overviewVia = (...ids: string[]) => path(ids.map((id) => overviewSites[id].marker!));
 export const NATIONAL_GEO: GeoSet = {
-  ...CHUBU_GEO,
+  ...CHUBU_BASE,
   width: overview.width,
   viewportHeight: overview.height,
   overview: true,

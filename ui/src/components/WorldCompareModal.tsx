@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { RULE_VERSION } from '../engine/incident/index.ts';
 import { compareWorlds, type CompareRow, type IncidentSpecimen } from '../state/specimens.ts';
-import { getWorld } from '../data/worlds.ts';
+import type { WorldLookup } from '../data/worldDef.ts';
 import { Modal } from './Modal';
 
 /** 命名パターンの版は、標本が作られた世界の現在の版と比べる（表示中の世界ではなく）。 */
-export const staleVersions = (s: IncidentSpecimen) => {
-  const world = getWorld(s.replay.worldId);
+export const staleVersions = (s: IncidentSpecimen, lookup: WorldLookup): string[] => {
+  const found = lookup(s.replay.worldId);
   return [
-  !world && `未知の世界「${s.replay.worldId}」の標本です`,
-  s.replay.ruleVersion !== RULE_VERSION && `規則の版が違います（標本 ${s.replay.ruleVersion}／現在 ${RULE_VERSION}）`,
-  world && s.replay.registryVersion !== world.registryVersion
-    && `命名パターンの版が違います（標本 ${s.replay.registryVersion}／現在 ${world.registryVersion}）`,
-].filter(Boolean) as string[];
+    found.status === 'unknown' && `未知の世界「${s.replay.worldId}」の標本です`,
+    s.replay.ruleVersion !== RULE_VERSION && `規則の版が違います（標本 ${s.replay.ruleVersion}／現在 ${RULE_VERSION}）`,
+    found.status === 'unavailable' && `世界「${found.label}」のデータを読み込めず、命名パターンの版を確認できません`,
+    found.status === 'ready' && s.replay.registryVersion !== found.def.registryVersion
+      && `命名パターンの版が違います（標本 ${s.replay.registryVersion}／現在 ${found.def.registryVersion}）`,
+  ].filter(Boolean) as string[];
 };
 
 function Table({ title, rows, left, right }: { title: string; rows: CompareRow[]; left: string; right: string }) {
@@ -37,8 +38,9 @@ function Table({ title, rows, left, right }: { title: string; rows: CompareRow[]
 }
 
 /** choices の先頭2件（現在と無介入）に、保存済み標本が続く。別の世界どうしは比べられない。 */
-export function WorldCompareModal({ choices, initialLeft, onClose }: {
+export function WorldCompareModal({ choices, initialLeft, lookup, label, loading, onClose }: {
   choices: IncidentSpecimen[]; initialLeft?: string; onClose: () => void;
+  lookup: WorldLookup; label: (id: string) => string | undefined; loading: boolean;
 }) {
   const [leftId, setLeft] = useState(initialLeft ?? choices[0].id);
   const left = choices.find((c) => c.id === leftId) ?? choices[0];
@@ -48,8 +50,10 @@ export function WorldCompareModal({ choices, initialLeft, onClose }: {
   const picked = choices.find((c) => c.id === rightId);
   // 左を替えて別世界になった右は、同じ世界の標本へ寄せる
   const right = picked && comparable(picked) ? picked : firstOther ?? left;
-  const result = compareWorlds(left, right);
-  const stale = [left, right].flatMap((s) => staleVersions(s).map((w) => `${s.title}: ${w}`));
+  // 読み込めなかった世界は勢力名を引けないので、表を出さない（内部 ID を画面に出さない）
+  const unavailable = lookup(left.replay.worldId).status === 'unavailable';
+  const result = loading || unavailable ? null : compareWorlds(left, right, lookup);
+  const stale = loading ? [] : [left, right].flatMap((s) => staleVersions(s, lookup).map((w) => `${s.title}: ${w}`));
   const blocked = choices.some((c) => !comparable(c));
   const picker = (label: string, value: string, set: (v: string) => void, only?: (c: IncidentSpecimen) => boolean) => (
     <label>{label}{' '}
@@ -61,13 +65,19 @@ export function WorldCompareModal({ choices, initialLeft, onClose }: {
   return (
     <Modal title="世界線の比較" onClose={onClose} className="iv-wide">
       <div className="row">{picker('左', left.id, setLeft)}{picker('右', right.id, setRight, comparable)}</div>
-      {blocked && <p className="note">別の世界（{getWorld(left.replay.worldId)?.label ?? left.replay.worldId}以外）の標本は右に選べません</p>}
+      {blocked && <p className="note">別の世界（{label(left.replay.worldId) ?? left.replay.worldId}以外）の標本は右に選べません</p>}
       {right === left && <p className="note">同じ世界の比べる相手がありません</p>}
-      {stale.map((w) => <p key={w} className="notice warning">{w}</p>)}
-      <Table title="年代記" rows={result.chronicle} left={left.title} right={right.title} />
-      <Table title="最終勢力図" rows={result.regions} left={left.title} right={right.title} />
-      <Table title="主要人物の生死" rows={result.persons} left={left.title} right={right.title} />
-      <Table title="勢力の断絶" rows={result.factions} left={left.title} right={right.title} />
+      {loading && <p role="status">読み込んでいます…</p>}
+      {[...new Set(stale)].map((w) => <p key={w} className="notice warning">{w}</p>)}
+      {!loading && unavailable && <p><button type="button" onClick={() => location.reload()}>再読み込み</button></p>}
+      {result && (
+        <>
+          <Table title="年代記" rows={result.chronicle} left={left.title} right={right.title} />
+          <Table title="最終勢力図" rows={result.regions} left={left.title} right={right.title} />
+          <Table title="主要人物の生死" rows={result.persons} left={left.title} right={right.title} />
+          <Table title="勢力の断絶" rows={result.factions} left={left.title} right={right.title} />
+        </>
+      )}
     </Modal>
   );
 }

@@ -7,7 +7,7 @@ import type { IntegrationResult } from '../engine/integration/runner.ts';
 import { compareStr } from '../engine/incident/pycompat.ts';
 import { factionFullLabel, factionLabel, formatDiff, incidentTitle, interventionLabel, monthLabel, regionLabel } from '../engine/integration/text.ts';
 import { WORLD_ID } from '../engine/integration/world.ts';
-import { getWorld } from '../data/worlds.ts';
+import type { WorldLookup } from '../data/worldDef.ts';
 import type { MatchStatus, PatternRegistry, ResolutionState } from '../engine/naming/index.ts';
 
 export const INCIDENT_SPECIMEN_SCHEMA = 2;
@@ -110,11 +110,13 @@ export interface CompareRow {
 }
 
 /** 標本の世界の仮勢力・人物名を引ける形（上杉・北条などを内部 ID のまま出さない）。 */
-export const namesOf = (s: IncidentSpecimen) =>
-  ({ persons: s.finalSummary.personStatuses, factions: getWorld(s.replay.worldId)?.world.factions });
+export const namesOf = (s: IncidentSpecimen, lookup: WorldLookup) => {
+  const found = lookup(s.replay.worldId);
+  return { persons: s.finalSummary.personStatuses, factions: found.status === 'ready' ? found.def.world.factions : undefined };
+};
 
 /** 年代記・勢力図・生死と断絶を、左右の標本で1行1対象に並べる。 */
-export function compareWorlds(a: IncidentSpecimen, b: IncidentSpecimen) {
+export function compareWorlds(a: IncidentSpecimen, b: IncidentSpecimen, lookup: WorldLookup) {
   const row = (id: string, label: string, left: string, right: string): CompareRow =>
     ({ id, label, left, right, differs: left !== right });
   const union = (x: string[], y: string[]) => [...new Set([...x, ...y])];
@@ -122,7 +124,7 @@ export function compareWorlds(a: IncidentSpecimen, b: IncidentSpecimen) {
   const named = (s: IncidentSpecimen, id: string) => s.namedEvents
     .filter((e) => e.patternId === id && e.resolutionState === 'accepted')
     .map((e) => `${monthLabel(e.monthIndex)} ${e.displayName}${e.diffs.length
-      ? `［${e.diffs.map((d) => formatDiff(d.expected, d.observed, namesOf(s))).join('、')}］` : ''}`).join(' / ') || '未発生';
+      ? `［${e.diffs.map((d) => formatDiff(d.expected, d.observed, namesOf(s, lookup))).join('、')}］` : ''}`).join(' / ') || '未発生';
   const patterns = union(a.namedEvents.map((e) => e.patternId), b.namedEvents.map((e) => e.patternId)).sort();
   const unnamed = (s: IncidentSpecimen) => new Map(s.unnamedMajorIncidents.map((i) => [i.matchKey, i]));
   const [ua, ub] = [unnamed(a), unnamed(b)];
@@ -141,7 +143,7 @@ export function compareWorlds(a: IncidentSpecimen, b: IncidentSpecimen) {
   // 独立勢力の名前は人物名から作る
   const people = {
     persons: { ...a.finalSummary.personStatuses, ...b.finalSummary.personStatuses },
-    factions: { ...namesOf(b).factions, ...namesOf(a).factions },
+    factions: { ...namesOf(b, lookup).factions, ...namesOf(a, lookup).factions },
   };
 
   return {

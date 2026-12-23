@@ -17,7 +17,7 @@ python3.12 -m venv /tmp/history-sim-map
 cmp /tmp/national-map.json ui/src/data/generated/national-basemap.json
 ```
 
-生成は固定入力のハッシュと陸域上の地点を検査し、400 KiB / gzip 120 KiB を上限にする。固定入力は `scripts/map/national/inputs/` に格納されており、オフラインでも生成できる。UI は生成済みの JSON を使う。
+生成は固定入力のハッシュと陸域上の地点を検査し、400 KiB / gzip 120 KiB を上限にする。固定入力は `scripts/map/national/inputs/` に格納されており、オフラインでも生成できる。UI は生成済みの JSON を使う。パスは [svg_paths.py](../../scripts/map/svg_paths.py) で相対座標にする（無損失）。固定環境の Docker の手順は [chubu.md](chubu.md) にある。
 
 ## 勢力の塗りと境界
 
@@ -70,7 +70,7 @@ cmp /tmp/national-regions.json ui/src/data/generated/national-regions.json
 (cd scripts/map/national && /tmp/history-sim-map/bin/python test_regions.py)
 ```
 
-生成の順序は、郡を地域と国に束ねる → 一つの線分網で対象の陸を埋める → 共有線を両側で同時に簡略化する（許容値1.5単位、海岸線は動かさない） → 境界線を取り出す → 塗りの面だけを海へ8単位広げる。境界線を海へ広げる前の面から取るので、海峡をまたぐ境界はできない。上限は `national-regions.json` が 256 KiB / gzip 80 KiB、`boundaries.json.gz` が 3 MiB。
+生成の順序は、郡を地域と国に束ねる → 一つの線分網で対象の陸を埋める → 共有線を両側で同時に簡略化する（許容値1.5単位、海岸線は動かさない） → 境界線を取り出す → 塗りの面だけを海へ8単位広げる。境界線を海へ広げる前の面から取るので、海峡をまたぐ境界はできない。上限は `national-regions.json` が 256 KiB / gzip 80 KiB、`boundaries.json.gz` が 3 MiB。面と境界線のパスは下地と同じ相対座標（`scripts/map/svg_paths.py`）で書く。`national-regions.json` は全国版の JS に入るので、[初回ロードの上限](../LOADING_156.md)（`npm run bundle:check`）にも数えられる。2026-12-24 の計測は入口＋全国版が gzip 257,050 B で、上限の 240,000 B を超える。
 
 生成器は、対応表の網羅、面の重なりと未充填（0.05%以下）、境界線が内陸で途切れないこと、地点の所属、移動グラフとの差、海への拡張が他の面の陸に出ないこと（陸の0.001%以下）、容量を検査し、違反したら出力しない。拡張のはみ出しは、埋めた面の和に対して測る。面の海岸は描く海岸線と格子の丸めの分だけ違い、その細い帯はどの面の陸でもない。
 

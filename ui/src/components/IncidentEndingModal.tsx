@@ -1,7 +1,7 @@
 import { historyDeviations, interventionEffect } from '../engine/integration/digest.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
 import { factionFullLabel, factionLabel, factionStatusLabel, incidentTitle, monthLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
-import { localizeDeviation, type WorldDef } from '../data/worlds.ts';
+import { localizeDeviation, type WorldDef } from '../data/worldDef.ts';
 import { Modal } from './Modal';
 
 export function IncidentEndingModal({ run, baseline, def, interventions, savedNote, onSave, onCompare, onReplay, onClose }: {

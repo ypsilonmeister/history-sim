@@ -20,6 +20,7 @@ from national_inputs import CONFIG, HERE, ROOT, sha
 
 sys.path.insert(0, str(HERE.parent))
 from geometry import GRID, project as project_geometry, reduced, svg
+from svg_paths import relative
 
 TOLERANCE = 1.5       # border simplification, the same as rivers and hills
 SEA_REACH = 8         # how far fills extend into the sea (clipped by the land again when drawn)
@@ -320,9 +321,9 @@ def generate(inputs, output):
 
     parent = {i: spec.get("parent", i) for i, spec in {**table["regions"], **table["neutral"]}.items()}
     payload = {
-        "shapes": {i: svg(wide[ids.index(i)]) for i in table["regions"]},
+        "shapes": {i: relative(svg(wide[ids.index(i)])) for i in table["regions"]},
         "neutral": {i: spec["name"] for i, spec in table["neutral"].items()},
-        "borders": [{"a": a, "b": b, "kind": "division" if parent[a] == parent[b] else "province", "d": svg(line)}
+        "borders": [{"a": a, "b": b, "kind": "division" if parent[a] == parent[b] else "province", "d": relative(svg(line))}
                     for (a, b), line in borders.items() if a in table["regions"] or b in table["regions"]],
     }
     data = (json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")

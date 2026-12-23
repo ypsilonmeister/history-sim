@@ -147,6 +147,7 @@ describe('全国版の表示', () => {
     }
     // 中部シートに切り替えると四国の10拠点は出ない
     await button('中部').click();
+    await expect.element(button('中部')).toHaveAttribute('aria-pressed', 'true');
     const chubuMap = host.querySelector<SVGSVGElement>('svg.map')!;
     for (const [id] of shikokuExpected) {
       expect(chubuMap.querySelector(`[data-region="${id}"]`), id).toBeNull();

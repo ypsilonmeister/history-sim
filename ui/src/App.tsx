@@ -1,6 +1,9 @@
-import { defaultWorldSource, type WorldSource } from './data/worlds.ts';
+import type { WorldSource } from './data/worldDef.ts';
+import { defaultWorldSource, type loadChubuGeo } from './data/worldSource.ts';
 import { IncidentViewer } from './components/IncidentViewer';
 
-export function App({ worlds = defaultWorldSource }: { worlds?: WorldSource }) {
-  return <IncidentViewer worlds={worlds} />;
+export function App({ worlds = defaultWorldSource, loadChubu }: {
+  worlds?: WorldSource; loadChubu?: typeof loadChubuGeo;
+}) {
+  return <IncidentViewer worlds={worlds} loadChubu={loadChubu} />;
 }
