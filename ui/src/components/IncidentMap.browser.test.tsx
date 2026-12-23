@@ -117,6 +117,16 @@ describe('発生型ビューア', () => {
     expect(host.querySelector('.infiltration')?.getAttribute('transform')).toBe(`translate(${x} ${y + 84})`);
   });
 
+  it('局地拠点の印は、国の面が後から支配されても面より後に描く（Issue #134）', async () => {
+    const state = structuredClone(NATIONAL_SHORT().world);
+    state.regions.tosa.controller = 'mori';
+    root.render(<IncidentMap state={state} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]} />);
+    await expect.poll(() => host.querySelector('[data-territory="tosa_okou"]')).not.toBeNull();
+    const face = host.querySelector('[data-territory="tosa"]')!;
+    const mark = host.querySelector('[data-territory="tosa_okou"]')!;
+    expect(face.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('第四次川中島: 上杉の作戦の矢印の題が、勢力名と出発地・目標になる', async () => {
     const def = NATIONAL_SHORT();
     const state = { ...def.world, campaigns: { c1: camp('uesugi', 'echigo', 'shinano_north', 'marching') } } as unknown as State;

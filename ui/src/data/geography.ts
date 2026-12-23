@@ -160,6 +160,9 @@ export const GUJO_EDGE: Point = [projectGeo(35.52, 136.96)[0], 16];
 
 export interface GeoMountain { name: string; at: Point; rx: number; ry: number }
 
+/** 隣り合う2つの面の共有境界。province は国境、division は国の内側のゲーム用の分割線。 */
+export interface GeoBorder { a: string; b: string; kind: 'province' | 'division'; d: string }
+
 /** 世界ごとの地図（座標・地形・街道・勢力圏・地図外の注記）。 */
 export interface GeoSet {
   width: number;
@@ -177,6 +180,8 @@ export interface GeoSet {
   roads: { name: string; d: string }[];
   /** 地域 id → 勢力圏の輪郭 */
   shapes: Record<string, string>;
+  /** 支配に関係なく引く境界線。これを持つシートは、面ごとの輪郭を描かない。 */
+  borders?: GeoBorder[];
   anchors: Record<string, FactionAnchor>;
   /** 地図外の注記（北端の矢印印）と、枠で示す地図外の領域 */
   edgeNotes: { at: Point; text: string }[];

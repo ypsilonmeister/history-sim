@@ -5,6 +5,7 @@ import { } from '../components/WorldCompareModal';
 import projections from '@data/national/map_projection.json';
 import { makeProjector } from './geography.ts';
 import { CHUBU_GEO, NATIONAL_GEO } from './geography.national.ts';
+import regions from './generated/national-regions.json';
 import { FACTIONS } from './metadata.ts';
 import { DEFAULT_WORLD_ID, getWorld, initialWorldId, localizeDeviation } from './worlds.ts';
 
@@ -45,6 +46,34 @@ describe('全国版の地図', () => {
 
   it('全地域に領域の面がある', () => {
     for (const id of Object.keys(national().world.regions)) expect(NATIONAL_GEO.shapes[id], id).toBeDefined();
+  });
+
+  const LOCAL = ['settsu_akutagawa', 'yamato_shigisan', 'noto_nanao', 'etchu_matsukura', 'tosa_okou', 'tosa_motoyama',
+    'tosa_aki', 'tosa_nakamura', 'iyo_yuzuki', 'iyo_kurose', 'iyo_jizogatake', 'sanuki_amagiri', 'sanuki_sogo', 'awa_shozui'];
+  const NEUTRAL = ['yamashiro', 'kawachi', 'izumi', 'settsu', 'yamato', 'iga', 'kii', 'izu', 'tango', 'tajima',
+    'mimasaka', 'oki', 'sado', 'iki', 'tsushima', 'ise_north'];
+
+  it('面は生成した56地域と局地拠点14件で、世界の地域と過不足なく一致し、印が後に並ぶ', () => {
+    const ids = Object.keys(national().world.regions);
+    expect(Object.keys(regions.shapes)).toHaveLength(56);
+    expect([...Object.keys(regions.shapes), ...LOCAL].sort()).toEqual([...ids].sort());
+    expect(Object.keys(NATIONAL_GEO.shapes).sort()).toEqual([...ids].sort());
+    expect(Object.keys(NATIONAL_GEO.shapes).slice(-LOCAL.length).sort()).toEqual([...LOCAL].sort());
+  });
+
+  it('境界線の両端は面のある地域か地域のない国で、淡路以外の全地域が線を持つ', () => {
+    const ids = Object.keys(national().world.regions);
+    const faces = ids.filter((id) => !LOCAL.includes(id));
+    const neutral = Object.keys(regions.neutral);
+    expect(neutral.sort()).toEqual([...NEUTRAL].sort());
+    expect(neutral.filter((id) => ids.includes(id))).toEqual([]);
+    for (const { a, b } of NATIONAL_GEO.borders!) {
+      for (const end of [a, b]) expect([...faces, ...neutral], `${a}~${b}`).toContain(end);
+      expect(neutral.includes(a) && neutral.includes(b), `${a}~${b}`).toBe(false);
+    }
+    const bordered = new Set(NATIONAL_GEO.borders!.flatMap(({ a, b }) => [a, b]));
+    expect(faces.filter((id) => !bordered.has(id))).toEqual(['awaji']);
+    expect(CHUBU_GEO.borders).toBeUndefined();
   });
 
   it('拠点の表示位置は全ペア48以上離れ、地図の範囲内', () => {
