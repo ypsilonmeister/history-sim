@@ -1,0 +1,29 @@
+{
+  "min_shared_units": 1.0,
+  "edge_without_contact": [
+    {"a": "kozuke_east", "b": "sagami", "reason": "間に武蔵がある。中部シートは相模の面を武蔵まで伸ばして上野と接続していた"},
+    {"a": "kozuke_west", "b": "sagami", "reason": "間に武蔵がある。中部シートは相模の面を武蔵まで伸ばして上野と接続していた"}
+  ],
+  "contact_without_edge": [
+    {"a": "bingo", "b": "iyo", "reason": "N03 では陸で接しない。瀬戸内の島が下地の粗い海岸線の上でつながり、約1 kmの接触になる"},
+    {"a": "bizen", "b": "sanuki", "reason": "瀬戸内の島（直島諸島の北）で県境が陸上を通る。移動経路ではない"},
+    {"a": "echizen", "b": "hida", "reason": "CODH の共有境界が 8 km 未満で、§11-36 が辺にしなかった組"},
+    {"a": "echizen", "b": "kaga", "reason": "§11-36 で意図して外した辺（足すと振幅0の結果が変わる）"},
+    {"a": "echizen", "b": "mino", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"},
+    {"a": "echizen", "b": "omi_south", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"},
+    {"a": "hida", "b": "shinano_north", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"},
+    {"a": "hida", "b": "shinano_south", "reason": "§11-36 で意図して外した辺（足すと振幅0の結果が変わる）"},
+    {"a": "hyuga", "b": "satsuma", "reason": "CODH の共有境界が 8 km 未満で、§11-36 が辺にしなかった組"},
+    {"a": "ise_south", "b": "shima_tashiro", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"},
+    {"a": "kai", "b": "musashi", "reason": "§11-36 で意図して外した辺（足すと振幅0の結果が変わる）"},
+    {"a": "kozuke_north", "b": "shinano_north", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"},
+    {"a": "kozuke_north", "b": "shinano_south", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"},
+    {"a": "mikawa", "b": "mino", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"},
+    {"a": "mino", "b": "omi_north", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"},
+    {"a": "musashi", "b": "shimotsuke", "reason": "CODH の共有境界が 8 km 未満で、§11-36 が辺にしなかった組"},
+    {"a": "musashi", "b": "shinano_south", "reason": "§11-36 で意図して外した辺（足すと振幅0の結果が変わる）"},
+    {"a": "omi_south", "b": "tamba", "reason": "CODH の共有境界が 8 km 未満で、§11-36 が辺にしなかった組"},
+    {"a": "omi_south", "b": "wakasa", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"},
+    {"a": "shinano_south", "b": "suruga", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"}
+  ]
+}

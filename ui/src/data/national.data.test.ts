@@ -31,7 +31,7 @@ import takeda from '@data/national/sources/takeda.json';
 import tanba from '@data/national/sources/tanba.json';
 import terrain from '@data/national/sources/terrain.json';
 import { CHUBU_GEO } from './geography.chubu';
-import { NATIONAL_GEO } from './geography.national';
+import { NATIONAL_GEO } from './geography.regions';
 import { makeProjector } from './geography';
 import { factionAnchor } from '../adapter/incidentView';
 import mapSites from '@data/national/map_sites.json';

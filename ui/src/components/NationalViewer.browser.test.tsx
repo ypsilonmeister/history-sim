@@ -154,6 +154,29 @@ describe('全国版の表示', () => {
     }
   });
 
+  it('支配者のいない地域の境界も描き、「勢力」の表示を切ると消える。破線はなく、中部シートには境界線の層がない（Issue #134）', async () => {
+    mount();
+    await expect.element(button('設定')).toBeInTheDocument();
+    const map = () => host.querySelector<SVGSVGElement>('svg.map')!;
+    // 武蔵と下総はどちらも支配者がいない
+    for (const id of ['musashi', 'shimousa']) expect(map().querySelector(`[data-territory="${id}"]`), id).toBeNull();
+    await expect.poll(() => map().querySelector('[data-border="musashi~shimousa"]')).not.toBeNull();
+    for (const path of map().querySelectorAll('[data-border]')) expect(getComputedStyle(path).strokeDasharray).toBe('none');
+    const legend = host.querySelector('.legend')!;
+    expect(legend.textContent).toContain('境界は1920年の郡界を束ねて推定した国境');
+    expect(legend.textContent).not.toContain('暫定表示');
+    expect(legend.querySelector('a[href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html"]')!.textContent)
+      .toContain('国土数値情報');
+    expect(legend.querySelector('a[href="https://nlftp.mlit.go.jp/ksj/other/agreement_02.html"]')).not.toBeNull();
+    await page.getByText('表示', { exact: true }).click();
+    await page.getByRole('checkbox', { name: '勢力圏' }).click();
+    await expect.poll(() => map().querySelectorAll('[data-border]').length).toBe(0);
+    await page.getByRole('checkbox', { name: '勢力圏' }).click();
+    await expect.poll(() => map().querySelectorAll('[data-border]').length).toBeGreaterThan(0);
+    await button('中部').click();
+    await expect.poll(() => map().querySelectorAll('[data-border]').length).toBe(0);
+  });
+
   it('「再生」で最初の月から自動で進み、カットインが自動で閉じて続き、最後の月に結末が出る（英語 ID が出ない）', async () => {
     mount();
     await expect.element(button('設定')).toBeInTheDocument();

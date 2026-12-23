@@ -1,4 +1,4 @@
-/** アプリ用の世界の窓口。世界ごとのデータと中部の地形は、必要になったときに読み込む（Issue #156）。 */
+/** アプリ用の世界の窓口。世界ごとのデータ、全国の国の面、中部の地形は、必要になったときに読み込む（Issue #156）。 */
 import type { GeoSet } from './geography.ts';
 import { initialWorldId, worldIds, worldLabel, type WorldId } from './worldCatalog.ts';
 import type { WorldDef, WorldSource } from './worldDef.ts';
@@ -8,7 +8,11 @@ export type WorldLoaders = Record<WorldId, () => Promise<WorldDef>>;
 const LOADERS: WorldLoaders = {
   okehazama_world: () => import('./worlds/okehazama.ts').then((m) => m.okehazamaWorld()),
   owari_1552: () => import('./worlds/owari.ts').then((m) => m.owariWorld()),
-  national_1560: () => import('./worlds/national.ts').then((m) => m.nationalWorld()),
+  national_1560: () => {
+    // 国の面は世界と並行して取りに行くが、待たない（失敗の通知はビューアが出す）。
+    void loadNationalGeo().catch(() => {});
+    return import('./worlds/national.ts').then((m) => m.nationalWorld());
+  },
 };
 
 export function createWorldSource(loaders: WorldLoaders): WorldSource {
@@ -36,5 +40,7 @@ export function createWorldSource(loaders: WorldLoaders): WorldSource {
 }
 
 export const defaultWorldSource: WorldSource = createWorldSource(LOADERS);
+
+export const loadNationalGeo = (): Promise<GeoSet> => import('./geography.regions.ts').then((m) => m.NATIONAL_GEO);
 
 export const loadChubuGeo = (): Promise<GeoSet> => import('./geography.chubu.ts').then((m) => m.CHUBU_GEO);

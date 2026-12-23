@@ -151,6 +151,9 @@ export function IncidentMap(p: IncidentMapProps) {
   const button = (label: string, pick: () => void) =>
     ({ role: 'button', tabIndex: 0, 'aria-label': label, onClick: () => !moved() && pick(), onKeyDown: activate(pick) });
 
+  // 境界線を持つシートは面の並び順に塗る（局地拠点の印が最後）。ほかのシートは地域の順。
+  const shapeOrder = Object.keys(geo.borders ? geo.shapes : state.regions);
+
   // 両端の拠点が表示中のシートにある作戦を描く。
   const arrows = campaignArrows(state, monthEvents).filter((a) => geo.sites[a.origin] && geo.sites[a.target]);
   const current = new Set(arrows.map(arrowKey));
@@ -298,24 +301,33 @@ export function IncidentMap(p: IncidentMapProps) {
 
         {layers.territory && (
           <g aria-hidden="true" clipPath={`url(#${uid}-land)`}>
-            {Object.entries(state.regions).map(([id, r]) => {
-              if (!geo.shapes[id] || !r.controller) return null;
+            {shapeOrder.map((id) => {
+              const r = state.regions[id];
+              if (!geo.shapes[id] || !r?.controller) return null;
               const meta = factionMeta(r.controller, state);
               return (
-                <path key={id} d={geo.shapes[id]} fillRule="evenodd" fill={meta.main} fillOpacity="0.5"
-                  stroke={meta.main} strokeOpacity="0.55" strokeWidth="1.2"
+                <path key={id} data-territory={id} d={geo.shapes[id]} fillRule="evenodd" fill={meta.main} fillOpacity="0.5"
+                  stroke={geo.borders ? undefined : meta.main} strokeOpacity="0.55" strokeWidth="1.2"
                   opacity={dim(ghost.regions[id]?.controller === r.controller)} />
               );
             })}
           </g>
         )}
 
+        {layers.territory && geo.borders && (
+          <g aria-hidden="true" clipPath={`url(#${uid}-land)`}>
+            {geo.borders.map((b) => (
+              <path key={`${b.a}~${b.b}`} data-border={`${b.a}~${b.b}`} className={`region-border ${b.kind}`} d={b.d} />
+            ))}
+          </g>
+        )}
+
         {ghostOpacity > 0 && (
           <g opacity={ghostOpacity} aria-hidden="true" className="ghost-layer">
             <g clipPath={geo.terrainPaths ? `url(#${uid}-land)` : undefined}>
-              {Object.entries(state.regions)
-                .filter(([id, r]) => geo.shapes[id] && ghost.regions[id]?.controller !== r.controller)
-                .map(([id]) => <path key={id} className="ghost-area" d={geo.shapes[id]} fillRule="evenodd" fill={`url(#${uid}-ghost)`} />)}
+              {shapeOrder
+                .filter((id) => geo.shapes[id] && state.regions[id] && ghost.regions[id]?.controller !== state.regions[id].controller)
+                .map((id) => <path key={id} className="ghost-area" d={geo.shapes[id]} fillRule="evenodd" fill={`url(#${uid}-ghost)`} />)}
             </g>
             {ghostArrows.map((a, i, all) => (
               <path key={a.key} className="march ghost-march" d={arrowShape(geo, a, i, all).d} markerEnd={`url(#${uid}-march)`} />

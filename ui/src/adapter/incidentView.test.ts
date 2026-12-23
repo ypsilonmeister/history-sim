@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE_LABELS } from '../data/metadata.ts';
 import { CHUBU_GEO } from '../data/geography.chubu';
-import { NATIONAL_GEO } from '../data/geography.national';
+import { NATIONAL_GEO } from '../data/geography.regions';
 import { OWARI_GEO } from '../data/geography.owari';
 import { OKEHAZAMA_GEO, FACTION_ANCHOR, SITES } from '../data/geography.ts';
 import { getWorld } from '../data/worlds.ts';

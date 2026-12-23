@@ -267,30 +267,18 @@ const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([
   return [id, { at: fromChubu(CHUBU_BASE.anchors[id].at), region }];
 }));
 
-// 中部の既存面は全国シートへ再投影する。
-const overviewDetailShapes = Object.fromEntries(
-  Object.entries(CHUBU_BASE.shapes).map(([id, d]) => [
-    id,
-    d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) =>
-      fromChubu([Number(x), Number(y)])
-        .map((value) => value.toFixed(1)).join(' ')),
-  ]),
-);
-
-// #130 と同じ大きさの暫定面を、全国シートの実座標を中心に置く。四国の局地拠点には小さな面を置く。
-const provisionalShapes = Object.fromEntries([
-  ...PROVINCE_SITES.map(({ id }) => {
-    const [x, y] = overviewSites[id].marker!;
-    return [id, `M${x - 20} ${y - 14}L${x + 20} ${y - 14}L${x + 20} ${y + 14}L${x - 20} ${y + 14}Z`];
-  }),
-  ...SHIKOKU_LOCAL_SITES.map(({ id }) => {
-    const [x, y] = overviewSites[id].marker!;
-    return [id, `M${x - 12} ${y - 9}L${x + 12} ${y - 9}L${x + 12} ${y + 9}L${x - 12} ${y + 9}Z`];
-  }),
-]);
+// 局地拠点は一国や郡の支配を示さないので、面ではなく実座標を中心とする印を置く（境界線は引かない）。
+const LOCAL_SITES = ['settsu_akutagawa', 'yamato_shigisan', 'noto_nanao', 'etchu_matsukura',
+  ...SHIKOKU_LOCAL_SITES.map(({ id }) => id)];
+// 国の面が後から支配されても印が隠れないよう、印は面の後ろに並べる（塗りはこの順に描く）。
+const localMarks = Object.fromEntries(LOCAL_SITES.map((id) => {
+  const [x, y] = overviewSites[id].marker!;
+  return [id, `M${x - 12} ${y - 9}L${x + 12} ${y - 9}L${x + 12} ${y + 9}L${x - 12} ${y + 9}Z`];
+}));
 
 const overviewVia = (...ids: string[]) => path(ids.map((id) => overviewSites[id].marker!));
-export const NATIONAL_GEO: GeoSet = {
+/** 全国シートから国の面と境界線を除いた定義。それらは geography.regions.ts が足す（全国版の読み込みに含めない）。 */
+export const NATIONAL_BASE: GeoSet = {
   ...CHUBU_BASE,
   width: overview.width,
   viewportHeight: overview.height,
@@ -299,7 +287,9 @@ export const NATIONAL_GEO: GeoSet = {
   rivers: nationalMap.rivers,
   mountains: [],
   terrainPaths: { hills: nationalMap.hills, ridges: [] },
-  shapes: { ...overviewDetailShapes, ...provisionalShapes },
+  shapes: localMarks,
+  // 空でも境界線を持つシートとして扱う（面の並び順に塗り、面ごとの輪郭を描かない）。
+  borders: [],
   sites: overviewSites,
   places: PLACES.map(({ id }) => overviewSites[id]),
   provinces: [],
@@ -315,8 +305,11 @@ export const NATIONAL_GEO: GeoSet = {
   attribution: [
     { name: 'Natural Earth', url: 'https://www.naturalearthdata.com/' },
     { name: 'NOAA ETOPO 2022', url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model' },
+    { name: '「国土数値情報（行政区域データ・大正9年）」（国土交通省）を加工して作成',
+      url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html' },
+    { name: '国土数値情報の利用規約', url: 'https://nlftp.mlit.go.jp/ksj/other/agreement_02.html' },
   ],
-  note: '現代の地形を使用。追加38地域の四角い塗りは暫定表示。地域間の移動は世界データの隣接で決まる。',
+  note: '現代の地形を使用。境界は1920年の郡界を束ねて推定した国境。細い線は国の内側のゲーム用の区分。地域間の移動は世界データの隣接で決まる。',
 };
 
 export type { Point };

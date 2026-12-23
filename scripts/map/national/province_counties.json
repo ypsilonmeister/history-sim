@@ -1,0 +1,894 @@
+{
+ "meta": {
+  "basis": "inference",
+  "source": "国土数値情報 N03 大正9年（1920-01-01時点）の郡・市",
+  "note": "郡の国への割り当て。1920年の郡界で1560年の国境を代用する。既定値はなく、全郡・市を1回ずつ書く。郡をまたぐ例外だけ町村で指定する。"
+ },
+ "excluded": [
+  {
+   "pref": "13",
+   "county": "小笠原島庁",
+   "reason": "全国シートの範囲外"
+  }
+ ],
+ "water": ["所属未定", ""],
+ "provinces": {
+  "aki": {
+   "34": ["佐伯郡", "呉市", "安佐郡", "安芸郡", "山県郡", "広島市", "豊田郡", "賀茂郡", "高田郡"]
+  },
+  "awa": {
+   "36": ["三好郡", "勝浦郡", "名東郡", "名西郡", "徳島市", "板野郡", "海部郡", "美馬郡", "那賀郡", "阿波郡", "麻植郡"]
+  },
+  "awa_boso": {
+   "12": ["安房郡"]
+  },
+  "awaji": {
+   "28": ["三原郡", "津名郡"]
+  },
+  "bingo": {
+   "34": ["世羅郡", "双三郡", "尾道市", "御調郡", "比婆郡", "沼隈郡", "深安郡", "甲奴郡", "神石郡", "福山市", "芦品郡"]
+  },
+  "bitchu": {
+   "33": ["上房郡", "吉備郡", "小田郡", "川上郡", "後月郡", "浅口郡", "都窪郡", "阿哲郡"]
+  },
+  "bizen": {
+   "33": ["上道郡", "児島郡", "和気郡", "岡山市", "御津郡", "赤磐郡", "邑久郡"]
+  },
+  "bungo": {
+   "44": ["北海部郡", "南海部郡", "大分市", "大分郡", "大野郡", "日田郡", "東国東郡", "玖珠郡", "直入郡", "西国東郡", "速見郡"]
+  },
+  "buzen": {
+   "40": ["京都郡", "企救郡", "小倉市", "田川郡", "築上郡", "門司市"],
+   "44": ["下毛郡", "宇佐郡"]
+  },
+  "chikugo": {
+   "40": ["三井郡", "三池郡", "三潴郡", "久留米市", "八女郡", "大牟田市", "山門郡", "浮羽郡"]
+  },
+  "chikuzen": {
+   "40": ["八幡市", "嘉穂郡", "宗像郡", "早良郡", "朝倉郡", "福岡市", "筑紫郡", "糟屋郡", "糸島郡", "若松市", "遠賀郡", "鞍手郡"]
+  },
+  "dewa": {
+   "05": ["仙北郡", "北秋田郡", "南秋田郡", "山本郡", "平鹿郡", "河辺郡", "由利郡", "秋田市", "雄勝郡"],
+   "06": ["北村山郡", "南村山郡", "南置賜郡", "山形市", "最上郡", "東村山郡", "東田川郡", "東置賜郡", "米沢市", "西村山郡", "西田川郡", "西置賜郡", "飽海郡"]
+  },
+  "echigo": {
+   "15": ["三島郡", "中蒲原郡", "中頸城郡", "中魚沼郡", "刈羽郡", "北蒲原郡", "北魚沼郡", "南蒲原郡", "南魚沼郡", "古志郡", "岩船郡", "新潟市", "東蒲原郡", "東頸城郡", "西蒲原郡", "西頸城郡", "長岡市", "高田市"]
+  },
+  "echizen": {
+   "18": ["丹生郡", "今立郡", "南條郡", "吉田郡", "坂井郡", "大野郡", "敦賀郡", "福井市", "足羽郡"]
+  },
+  "etchu": {
+   "16": ["上新川郡", "下新川郡", "中新川郡", "婦負郡", "富山市", "射水郡", "東砺波郡", "氷見郡", "西砺波郡", "高岡市"]
+  },
+  "harima": {
+   "28": ["佐用郡", "加古郡", "加東郡", "加西郡", "印南郡", "多可郡", "姫路市", "宍粟郡", "揖保郡", "明石市", "明石郡", "神崎郡", "美嚢郡", "赤穂郡", "飾磨郡"]
+  },
+  "hida": {
+   "21": ["吉城郡", "大野郡", "益田郡"]
+  },
+  "higo": {
+   "43": ["上益城郡", "下益城郡", "八代郡", "天草郡", "宇土郡", "熊本市", "玉名郡", "球磨郡", "菊池郡", "葦北郡", "阿蘇郡", "飽託郡", "鹿本郡"]
+  },
+  "hitachi": {
+   "08": ["久慈郡", "多賀郡", "新治郡", "東茨城郡", "水戸市", "真壁郡", "稲敷郡", "筑波郡", "行方郡", "西茨城郡", "那珂郡", "鹿島郡"]
+  },
+  "hizen": {
+   "41": ["三養基郡", "佐賀市", "佐賀郡", "小城郡", "東松浦郡", "杵島郡", "神埼郡", "藤津郡", "西松浦郡"],
+   "42": ["佐世保市", "北松浦郡", "北高来郡", "南松浦郡", "南高来郡", "東彼杵郡", "西彼杵郡", "長崎市"]
+  },
+  "hoki": {
+   "31": ["日野郡", "東伯郡", "西伯郡"]
+  },
+  "hyuga": {
+   "45": ["児湯郡", "北諸県郡", "南那珂郡", "宮崎郡", "東臼杵郡", "東諸県郡", "西臼杵郡", "西諸県郡"]
+  },
+  "iga": {
+   "24": ["名賀郡", "阿山郡"]
+  },
+  "iki": {
+   "42": ["壱岐郡"]
+  },
+  "inaba": {
+   "31": ["八頭郡", "岩美郡", "気高郡", "鳥取市"]
+  },
+  "ise": {
+   "24": ["一志郡", "三重郡", "員弁郡", "四日市市", "多気郡", "宇治山田市", "安濃郡", "度会郡", "桑名郡", "河芸郡", "津市", "鈴鹿郡", "飯南郡"]
+  },
+  "iwami": {
+   "32": ["安濃郡", "美濃郡", "邇摩郡", "邑智郡", "那賀郡", "鹿足郡"]
+  },
+  "iyo": {
+   "38": ["上浮穴郡", "伊予郡", "北宇和郡", "南宇和郡", "周桑郡", "喜多郡", "宇摩郡", "新居郡", "東宇和郡", "松山市", "温泉郡", "西宇和郡", "越智郡"]
+  },
+  "izu": {
+   "13": ["八丈島庁", "大島島庁"],
+   "22": ["田方郡", "賀茂郡"]
+  },
+  "izumi": {
+   "27": ["堺市", "泉北郡", "泉南郡"]
+  },
+  "izumo": {
+   "32": ["仁多郡", "八束郡", "大原郡", "松江市", "簸川郡", "能義郡", "飯石郡"]
+  },
+  "kaga": {
+   "17": ["江沼郡", "河北郡", "石川郡", "能美郡", "金沢市"]
+  },
+  "kai": {
+   "19": ["中巨摩郡", "北巨摩郡", "北都留郡", "南巨摩郡", "南都留郡", "東八代郡", "東山梨郡", "甲府市", "西八代郡", "西山梨郡"]
+  },
+  "kawachi": {
+   "27": ["中河内郡", "北河内郡", "南河内郡"]
+  },
+  "kazusa": {
+   "12": ["君津郡", "夷隅郡", "山武郡", "市原郡", "長生郡"]
+  },
+  "kii": {
+   "24": ["北牟婁郡", "南牟婁郡"],
+   "30": ["伊都郡", "和歌山市", "日高郡", "有田郡", "東牟婁郡", "海草郡", "西牟婁郡", "那賀郡"]
+  },
+  "kozuke": {
+   "10": ["佐波郡", "利根郡", "前橋市", "勢多郡", "北甘楽郡", "吾妻郡", "多野郡", "山田郡", "新田郡", "碓氷郡", "群馬郡", "邑楽郡", "高崎市"]
+  },
+  "mikawa": {
+   "23": ["八名郡", "北設楽郡", "南設楽郡", "宝飯郡", "岡崎市", "幡豆郡", "東加茂郡", "渥美郡", "碧海郡", "西加茂郡", "豊橋市", "額田郡"]
+  },
+  "mimasaka": {
+   "33": ["久米郡", "勝田郡", "真庭郡", "苫田郡", "英田郡"]
+  },
+  "mino": {
+   "21": ["不破郡", "加茂郡", "可児郡", "土岐郡", "大垣市", "安八郡", "山県郡", "岐阜市", "恵那郡", "揖斐郡", "本巣郡", "武儀郡", "海津郡", "稲葉郡", "羽島郡", "郡上郡", "養老郡"]
+  },
+  "musashi": {
+   "11": ["児玉郡", "入間郡", "北埼玉郡", "北葛飾郡", "北足立郡", "南埼玉郡", "大里郡", "比企郡", "秩父郡"],
+   "13": ["八王子市", "北多摩郡", "北豊島郡", "南多摩郡", "南葛飾郡", "南足立郡", "東京市", "荏原郡", "西多摩郡", "豊多摩郡"],
+   "14": ["久良岐郡", "横浜市", "橘樹郡", "都筑郡"]
+  },
+  "mutsu": {
+   "02": ["三戸郡", "上北郡", "下北郡", "中津軽郡", "北津軽郡", "南津軽郡", "弘前市", "東津軽郡", "西津軽郡", "青森市"],
+   "03": ["上閉伊郡", "下閉伊郡", "九戸郡", "二戸郡", "和賀郡", "岩手郡", "東磐井郡", "気仙郡", "江刺郡", "盛岡市", "稗貫郡", "紫波郡", "胆沢郡", "西磐井郡"],
+   "04": ["亘理郡", "仙台市", "伊具郡", "刈田郡", "加美郡", "名取郡", "宮城郡", "志田郡", "本吉郡", "柴田郡", "栗原郡", "桃生郡", "牡鹿郡", "玉造郡", "登米郡", "遠田郡", "黒川郡"],
+   "05": ["鹿角郡"],
+   "07": ["伊達郡", "信夫郡", "北会津郡", "南会津郡", "双葉郡", "大沼郡", "安積郡", "安達郡", "岩瀬郡", "東白川郡", "河沼郡", "田村郡", "相馬郡", "石城郡", "石川郡", "福島市", "耶麻郡", "若松市", "西白河郡"]
+  },
+  "nagato": {
+   "35": ["下関市", "厚狭郡", "大津郡", "美祢郡", "豊浦郡", "阿武郡"]
+  },
+  "noto": {
+   "17": ["珠洲郡", "羽咋郡", "鳳至郡", "鹿島郡"]
+  },
+  "oki": {
+   "32": ["周吉郡", "海士郡", "知夫郡", "穏地郡", "隠岐島司"]
+  },
+  "omi": {
+   "25": ["伊香郡", "坂田郡", "大津市", "愛知郡", "東浅井郡", "栗太郡", "滋賀郡", "犬上郡", "甲賀郡", "神崎郡", "蒲生郡", "野洲郡", "高島郡"]
+  },
+  "oosumi": {
+   "46": ["囎唹郡", "大島郡", "姶良郡", "熊毛郡", "肝属郡"]
+  },
+  "owari": {
+   "23": ["中島郡", "丹羽郡", "名古屋市", "愛知郡", "東春日井郡", "海部郡", "知多郡", "葉栗郡", "西春日井郡"]
+  },
+  "sado": {
+   "15": ["佐渡郡"]
+  },
+  "sagami": {
+   "14": ["三浦郡", "中郡", "愛甲郡", "横須賀市", "津久井郡", "足柄上郡", "足柄下郡", "鎌倉郡", "高座郡"]
+  },
+  "sanuki": {
+   "37": ["三豊郡", "丸亀市", "仲多度郡", "大川郡", "小豆郡", "木田郡", "綾歌郡", "香川郡", "高松市"]
+  },
+  "satsuma": {
+   "46": ["伊佐郡", "出水郡", "川辺郡", "揖宿郡", "日置郡", "薩摩郡", "鹿児島市", "鹿児島郡"]
+  },
+  "settsu": {
+   "27": ["三島郡", "大阪市", "東成郡", "西成郡", "豊能郡"],
+   "28": ["尼崎市", "川辺郡", "有馬郡", "武庫郡", "神戸市"]
+  },
+  "shima": {
+   "24": ["志摩郡"]
+  },
+  "shimotsuke": {
+   "09": ["上都賀郡", "下都賀郡", "塩谷郡", "宇都宮市", "安蘇郡", "河内郡", "芳賀郡", "足利郡", "那須郡"]
+  },
+  "shimousa": {
+   "08": ["北相馬郡", "猿島郡", "結城郡"],
+   "12": ["匝瑳郡", "千葉郡", "印旛郡", "東葛飾郡", "海上郡", "香取郡"]
+  },
+  "shinano": {
+   "20": ["上伊那郡", "上水内郡", "上田市", "上高井郡", "下伊那郡", "下水内郡", "下高井郡", "北佐久郡", "北安曇郡", "南佐久郡", "南安曇郡", "埴科郡", "小県郡", "更級郡", "東筑摩郡", "松本市", "西筑摩郡", "諏訪郡", "長野市"]
+  },
+  "suo": {
+   "35": ["佐波郡", "吉敷郡", "大島郡", "熊毛郡", "玖珂郡", "都濃郡"]
+  },
+  "suruga": {
+   "22": ["安倍郡", "富士郡", "庵原郡", "志太郡", "静岡市", "駿東郡"]
+  },
+  "tajima": {
+   "28": ["出石郡", "城崎郡", "朝来郡", "美方郡", "養父郡"]
+  },
+  "tamba": {
+   "26": ["何鹿郡", "北桑田郡", "南桑田郡", "天田郡", "船井郡"],
+   "28": ["多紀郡", "氷上郡"]
+  },
+  "tango": {
+   "26": ["与謝郡", "中郡", "加佐郡", "熊野郡", "竹野郡"]
+  },
+  "tosa": {
+   "39": ["吾川郡", "土佐郡", "安芸郡", "幡多郡", "長岡郡", "香美郡", "高岡郡", "高知市"]
+  },
+  "totomi": {
+   "22": ["周智郡", "小笠郡", "引佐郡", "榛原郡", "浜名郡", "浜松市", "磐田郡"]
+  },
+  "tsushima": {
+   "42": ["上県郡", "下県郡"]
+  },
+  "wakasa": {
+   "18": ["三方郡", "大飯郡", "遠敷郡"]
+  },
+  "yamashiro": {
+   "26": ["久世郡", "乙訓郡", "京都市", "宇治郡", "愛宕郡", "相楽郡", "紀伊郡", "綴喜郡", "葛野郡"]
+  },
+  "yamato": {
+   "29": ["北葛城郡", "南葛城郡", "吉野郡", "奈良市", "宇智郡", "宇陀郡", "山辺郡", "添上郡", "生駒郡", "磯城郡", "高市郡"]
+  }
+ },
+ "exceptions": [
+  {
+   "pref": "46",
+   "county": "囎唹郡",
+   "town": "志布志町",
+   "province": "hyuga",
+   "reason": "旧日向国諸県郡（南諸県郡）。1896年に大隅国の囎唹郡へ編入された",
+   "source": [
+    {
+     "title": "日本歴史地名大系「南諸県郡」（コトバンク）",
+     "url": "https://kotobank.jp/word/%E5%8D%97%E8%AB%B8%E7%9C%8C%E9%83%A1-3106462",
+     "accessed": "2026-12-24",
+     "quote": "郡域は現曾於郡志布志町・有明町・松山町・大崎町と大隅町の一部（荒谷・月野地区）"
+    },
+    {
+     "title": "明治29年法律第55号（法令全書 明治29年。条文は gayou.org の翻刻で確認）",
+     "url": "https://gayou.org/boundaries/sgn/moderntimes/introduction.html",
+     "accessed": "2026-12-24",
+     "quote": "鹿兒島縣日向國南諸縣郡及同縣大隅國東囎唹郡ヲ廢シ其ノ區域ヲ以テ囎唹郡ヲ置キ大隅國ニ屬ス"
+    }
+   ]
+  },
+  {
+   "pref": "46",
+   "county": "囎唹郡",
+   "town": "西志布志村",
+   "province": "hyuga",
+   "reason": "旧日向国諸県郡（南諸県郡）。1896年に大隅国の囎唹郡へ編入された",
+   "source": [
+    {
+     "title": "日本歴史地名大系「南諸県郡」（コトバンク）",
+     "url": "https://kotobank.jp/word/%E5%8D%97%E8%AB%B8%E7%9C%8C%E9%83%A1-3106462",
+     "accessed": "2026-12-24",
+     "quote": "郡域は現曾於郡志布志町・有明町・松山町・大崎町と大隅町の一部（荒谷・月野地区）"
+    },
+    {
+     "title": "明治29年法律第55号（法令全書 明治29年。条文は gayou.org の翻刻で確認）",
+     "url": "https://gayou.org/boundaries/sgn/moderntimes/introduction.html",
+     "accessed": "2026-12-24",
+     "quote": "鹿兒島縣日向國南諸縣郡及同縣大隅國東囎唹郡ヲ廢シ其ノ區域ヲ以テ囎唹郡ヲ置キ大隅國ニ屬ス"
+    }
+   ]
+  },
+  {
+   "pref": "46",
+   "county": "囎唹郡",
+   "town": "大崎村",
+   "province": "hyuga",
+   "reason": "旧日向国諸県郡（南諸県郡）。1896年に大隅国の囎唹郡へ編入された",
+   "source": [
+    {
+     "title": "日本歴史地名大系「南諸県郡」（コトバンク）",
+     "url": "https://kotobank.jp/word/%E5%8D%97%E8%AB%B8%E7%9C%8C%E9%83%A1-3106462",
+     "accessed": "2026-12-24",
+     "quote": "郡域は現曾於郡志布志町・有明町・松山町・大崎町と大隅町の一部（荒谷・月野地区）"
+    },
+    {
+     "title": "明治29年法律第55号（法令全書 明治29年。条文は gayou.org の翻刻で確認）",
+     "url": "https://gayou.org/boundaries/sgn/moderntimes/introduction.html",
+     "accessed": "2026-12-24",
+     "quote": "鹿兒島縣日向國南諸縣郡及同縣大隅國東囎唹郡ヲ廢シ其ノ區域ヲ以テ囎唹郡ヲ置キ大隅國ニ屬ス"
+    }
+   ]
+  },
+  {
+   "pref": "46",
+   "county": "囎唹郡",
+   "town": "野方村",
+   "province": "hyuga",
+   "reason": "旧日向国諸県郡（南諸県郡）。1896年に大隅国の囎唹郡へ編入された",
+   "source": [
+    {
+     "title": "日本歴史地名大系「南諸県郡」（コトバンク）",
+     "url": "https://kotobank.jp/word/%E5%8D%97%E8%AB%B8%E7%9C%8C%E9%83%A1-3106462",
+     "accessed": "2026-12-24",
+     "quote": "郡域は現曾於郡志布志町・有明町・松山町・大崎町と大隅町の一部（荒谷・月野地区）"
+    },
+    {
+     "title": "明治29年法律第55号（法令全書 明治29年。条文は gayou.org の翻刻で確認）",
+     "url": "https://gayou.org/boundaries/sgn/moderntimes/introduction.html",
+     "accessed": "2026-12-24",
+     "quote": "鹿兒島縣日向國南諸縣郡及同縣大隅國東囎唹郡ヲ廢シ其ノ區域ヲ以テ囎唹郡ヲ置キ大隅國ニ屬ス"
+    }
+   ]
+  },
+  {
+   "pref": "46",
+   "county": "囎唹郡",
+   "town": "松山村",
+   "province": "hyuga",
+   "reason": "旧日向国諸県郡（南諸県郡）。1896年に大隅国の囎唹郡へ編入された",
+   "source": [
+    {
+     "title": "日本歴史地名大系「南諸県郡」（コトバンク）",
+     "url": "https://kotobank.jp/word/%E5%8D%97%E8%AB%B8%E7%9C%8C%E9%83%A1-3106462",
+     "accessed": "2026-12-24",
+     "quote": "郡域は現曾於郡志布志町・有明町・松山町・大崎町と大隅町の一部（荒谷・月野地区）"
+    },
+    {
+     "title": "明治29年法律第55号（法令全書 明治29年。条文は gayou.org の翻刻で確認）",
+     "url": "https://gayou.org/boundaries/sgn/moderntimes/introduction.html",
+     "accessed": "2026-12-24",
+     "quote": "鹿兒島縣日向國南諸縣郡及同縣大隅國東囎唹郡ヲ廢シ其ノ區域ヲ以テ囎唹郡ヲ置キ大隅國ニ屬ス"
+    }
+   ]
+  },
+  {
+   "pref": "46",
+   "county": "囎唹郡",
+   "town": "月野村",
+   "province": "hyuga",
+   "reason": "旧日向国諸県郡（南諸県郡）。1896年に大隅国の囎唹郡へ編入された",
+   "source": [
+    {
+     "title": "日本歴史地名大系「南諸県郡」（コトバンク）",
+     "url": "https://kotobank.jp/word/%E5%8D%97%E8%AB%B8%E7%9C%8C%E9%83%A1-3106462",
+     "accessed": "2026-12-24",
+     "quote": "郡域は現曾於郡志布志町・有明町・松山町・大崎町と大隅町の一部（荒谷・月野地区）"
+    },
+    {
+     "title": "明治29年法律第55号（法令全書 明治29年。条文は gayou.org の翻刻で確認）",
+     "url": "https://gayou.org/boundaries/sgn/moderntimes/introduction.html",
+     "accessed": "2026-12-24",
+     "quote": "鹿兒島縣日向國南諸縣郡及同縣大隅國東囎唹郡ヲ廢シ其ノ區域ヲ以テ囎唹郡ヲ置キ大隅國ニ屬ス"
+    }
+   ]
+  },
+  {
+   "pref": "46",
+   "county": "伊佐郡",
+   "town": "菱刈村",
+   "province": "oosumi",
+   "reason": "旧大隅国菱刈郡。1896年の法律で薩摩国伊佐郡へ編入された",
+   "source": [
+    {
+     "title": "伊佐市「伊佐市概要」",
+     "url": "https://www.city.isa.kagoshima.jp/politics/about/gaiyou",
+     "accessed": "2026-12-24",
+     "quote": "大隅国菱刈郡が創設された…明治22年の市町村制実施により菱刈村と太良村…太良村は東太良村と西太良村に分割"
+    }
+   ]
+  },
+  {
+   "pref": "46",
+   "county": "伊佐郡",
+   "town": "東太良村",
+   "province": "oosumi",
+   "reason": "旧大隅国菱刈郡。1896年の法律で薩摩国伊佐郡へ編入された",
+   "source": [
+    {
+     "title": "伊佐市「伊佐市概要」",
+     "url": "https://www.city.isa.kagoshima.jp/politics/about/gaiyou",
+     "accessed": "2026-12-24",
+     "quote": "大隅国菱刈郡が創設された…明治22年の市町村制実施により菱刈村と太良村…太良村は東太良村と西太良村に分割"
+    }
+   ]
+  },
+  {
+   "pref": "46",
+   "county": "伊佐郡",
+   "town": "西太良村",
+   "province": "oosumi",
+   "reason": "旧大隅国菱刈郡。1896年の法律で薩摩国伊佐郡へ編入された",
+   "source": [
+    {
+     "title": "伊佐市「伊佐市概要」",
+     "url": "https://www.city.isa.kagoshima.jp/politics/about/gaiyou",
+     "accessed": "2026-12-24",
+     "quote": "大隅国菱刈郡が創設された…明治22年の市町村制実施により菱刈村と太良村…太良村は東太良村と西太良村に分割"
+    }
+   ]
+  },
+  {
+   "pref": "46",
+   "county": "鹿児島郡",
+   "town": "東桜島村",
+   "province": "oosumi",
+   "reason": "旧大隅国大隅郡（桜島）",
+   "source": [
+    {
+     "title": "鹿児島市史 第一編 地誌（鹿児島市）",
+     "url": "https://www.city.kagoshima.lg.jp/kikakuzaisei/kikaku/seisaku-s/shise/shokai/shishi/documents/2012510162524_2.pdf",
+     "accessed": "2026-12-24",
+     "quote": "明治22年までは大隅国大隅郡（北大隅郡）桜島郷と呼ばれていた"
+    }
+   ]
+  },
+  {
+   "pref": "46",
+   "county": "鹿児島郡",
+   "town": "西桜島村",
+   "province": "oosumi",
+   "reason": "旧大隅国大隅郡（桜島）",
+   "source": [
+    {
+     "title": "鹿児島市史 第一編 地誌（鹿児島市）",
+     "url": "https://www.city.kagoshima.lg.jp/kikakuzaisei/kikaku/seisaku-s/shise/shokai/shishi/documents/2012510162524_2.pdf",
+     "accessed": "2026-12-24",
+     "quote": "明治22年までは大隅国大隅郡（北大隅郡）桜島郷と呼ばれていた"
+    }
+   ]
+  },
+  {
+   "pref": "46",
+   "county": "大島郡",
+   "town": "十島村",
+   "province": "satsuma",
+   "reason": "旧川辺郡の十島",
+   "source": [
+    {
+     "title": "十島村「沿革」",
+     "url": "https://www.tokara.jp/resource/pdf/sonsei.pdf",
+     "accessed": "2026-12-24",
+     "quote": "明治30年 十島村は川辺郡から分離され、大島郡十島となった（川辺郡は薩摩国）"
+    }
+   ]
+  },
+  {
+   "pref": "11",
+   "county": "北葛飾郡",
+   "town": "南桜井村",
+   "province": "shimousa",
+   "reason": "旧中葛飾郡（下総国葛飾郡の江戸川以西）",
+   "source": [
+    {
+     "title": "春日部市「第1章 春日部市の概要」",
+     "url": "https://www.city.kasukabe.lg.jp/material/files/group/66/03_regplan_ch01.pdf",
+     "accessed": "2026-12-24",
+     "quote": "中川（庄内古川）の東側が下総国葛飾郡…明治8年に江戸川西側の庄和地域を含む43か村が千葉県から埼玉県に移管"
+    }
+   ]
+  },
+  {
+   "pref": "11",
+   "county": "北葛飾郡",
+   "town": "川辺村",
+   "province": "shimousa",
+   "reason": "旧中葛飾郡（下総国葛飾郡の江戸川以西）",
+   "source": [
+    {
+     "title": "春日部市「第1章 春日部市の概要」",
+     "url": "https://www.city.kasukabe.lg.jp/material/files/group/66/03_regplan_ch01.pdf",
+     "accessed": "2026-12-24",
+     "quote": "中川（庄内古川）の東側が下総国葛飾郡…明治8年に江戸川西側の庄和地域を含む43か村が千葉県から埼玉県に移管"
+    }
+   ]
+  },
+  {
+   "pref": "11",
+   "county": "北葛飾郡",
+   "town": "富多村",
+   "province": "shimousa",
+   "reason": "旧中葛飾郡（下総国葛飾郡の江戸川以西）",
+   "source": [
+    {
+     "title": "春日部市「第1章 春日部市の概要」",
+     "url": "https://www.city.kasukabe.lg.jp/material/files/group/66/03_regplan_ch01.pdf",
+     "accessed": "2026-12-24",
+     "quote": "中川（庄内古川）の東側が下総国葛飾郡…明治8年に江戸川西側の庄和地域を含む43か村が千葉県から埼玉県に移管"
+    }
+   ]
+  },
+  {
+   "pref": "11",
+   "county": "北葛飾郡",
+   "town": "宝珠花村",
+   "province": "shimousa",
+   "reason": "旧中葛飾郡（下総国葛飾郡の江戸川以西）",
+   "source": [
+    {
+     "title": "春日部市「第1章 春日部市の概要」",
+     "url": "https://www.city.kasukabe.lg.jp/material/files/group/66/03_regplan_ch01.pdf",
+     "accessed": "2026-12-24",
+     "quote": "中川（庄内古川）の東側が下総国葛飾郡…明治8年に江戸川西側の庄和地域を含む43か村が千葉県から埼玉県に移管"
+    }
+   ]
+  },
+  {
+   "pref": "11",
+   "county": "北葛飾郡",
+   "town": "桜井村",
+   "province": "shimousa",
+   "reason": "旧中葛飾郡。中川（庄内古川）の東側",
+   "source": [
+    {
+     "title": "春日部市「第1章 春日部市の概要」",
+     "url": "https://www.city.kasukabe.lg.jp/material/files/group/66/03_regplan_ch01.pdf",
+     "accessed": "2026-12-24",
+     "quote": "中川（庄内古川）の東側が下総国葛飾郡…明治8年に江戸川西側の庄和地域を含む43か村が千葉県から埼玉県に移管"
+    }
+   ]
+  },
+  {
+   "pref": "11",
+   "county": "北葛飾郡",
+   "town": "金杉村",
+   "province": "shimousa",
+   "reason": "旧下総国庄内領",
+   "source": [
+    {
+     "title": "松伏町「松伏町の歴史概要」",
+     "url": "https://www.town.matsubushi.lg.jp/0000000600.html",
+     "accessed": "2026-12-24",
+     "quote": "金杉村、築比地村、魚沼村の3ヶ村は下総国庄内領"
+    }
+   ]
+  },
+  {
+   "pref": "11",
+   "county": "北葛飾郡",
+   "town": "豊岡村",
+   "province": "shimousa",
+   "reason": "旧中葛飾郡。中島・花島・槙野地は下総国のまま残った",
+   "source": [
+    {
+     "title": "幸手市「『下河辺』と『板碑』から考える中世の幸手」",
+     "url": "https://www.city.satte.lg.jp/kurashi_tetsuduki/shisetsukensaku_yoyaku/4/4/12528.html",
+     "accessed": "2026-12-24",
+     "quote": "西関宿・中島・花島・槙野地・細野を除く市域の大半が武蔵国へと所属変更される"
+    }
+   ]
+  }
+ ],
+ "regions": {
+  "suruga": {
+   "provinces": ["suruga", "totomi"],
+   "basis": "inference"
+  },
+  "mikawa": {
+   "provinces": ["mikawa"],
+   "basis": "inference"
+  },
+  "owari": {
+   "provinces": ["owari"],
+   "basis": "inference"
+  },
+  "mino": {
+   "provinces": ["mino"],
+   "basis": "inference"
+  },
+  "kai": {
+   "provinces": ["kai"],
+   "basis": "inference"
+  },
+  "shinano_south": {
+   "parent": "shinano",
+   "counties": {
+    "20": ["諏訪郡", "上伊那郡", "下伊那郡", "西筑摩郡", "北佐久郡", "南佐久郡"]
+   },
+   "basis": "model"
+  },
+  "shinano_north": {
+   "parent": "shinano",
+   "counties": {
+    "20": ["上水内郡", "下水内郡", "上高井郡", "下高井郡", "更級郡", "埴科郡", "小県郡", "北安曇郡", "南安曇郡", "東筑摩郡", "長野市", "上田市", "松本市"]
+   },
+   "basis": "model"
+  },
+  "echigo": {
+   "provinces": ["echigo"],
+   "basis": "inference"
+  },
+  "kozuke_west": {
+   "parent": "kozuke",
+   "counties": {
+    "10": ["碓氷郡", "群馬郡", "北甘楽郡", "多野郡", "高崎市"]
+   },
+   "basis": "model"
+  },
+  "kozuke_north": {
+   "parent": "kozuke",
+   "counties": {
+    "10": ["利根郡", "吾妻郡", "勢多郡", "前橋市"]
+   },
+   "basis": "model"
+  },
+  "kozuke_east": {
+   "parent": "kozuke",
+   "counties": {
+    "10": ["新田郡", "山田郡", "邑楽郡", "佐波郡"]
+   },
+   "basis": "model"
+  },
+  "sagami": {
+   "provinces": ["sagami"],
+   "basis": "inference"
+  },
+  "ise_south": {
+   "parent": "ise",
+   "counties": {
+    "24": ["一志郡", "飯南郡", "多気郡", "度会郡", "宇治山田市"]
+   },
+   "basis": "inference"
+  },
+  "shima_tashiro": {
+   "provinces": ["shima"],
+   "basis": "inference"
+  },
+  "omi_north": {
+   "parent": "omi",
+   "counties": {
+    "25": ["伊香郡", "東浅井郡", "坂田郡"]
+   },
+   "basis": "model"
+  },
+  "omi_south": {
+   "parent": "omi",
+   "counties": {
+    "25": ["大津市", "愛知郡", "栗太郡", "滋賀郡", "犬上郡", "甲賀郡", "神崎郡", "蒲生郡", "野洲郡", "高島郡"]
+   },
+   "basis": "model"
+  },
+  "echizen": {
+   "provinces": ["echizen"],
+   "basis": "inference"
+  },
+  "wakasa": {
+   "provinces": ["wakasa"],
+   "basis": "inference"
+  },
+  "tamba": {
+   "provinces": ["tamba"],
+   "basis": "inference"
+  },
+  "harima": {
+   "provinces": ["harima"],
+   "basis": "inference"
+  },
+  "bizen": {
+   "provinces": ["bizen"],
+   "basis": "inference"
+  },
+  "aki": {
+   "provinces": ["aki"],
+   "basis": "inference"
+  },
+  "suo": {
+   "provinces": ["suo"],
+   "basis": "inference"
+  },
+  "nagato": {
+   "provinces": ["nagato"],
+   "basis": "inference"
+  },
+  "izumo": {
+   "provinces": ["izumo"],
+   "basis": "inference"
+  },
+  "bingo": {
+   "provinces": ["bingo"],
+   "basis": "inference"
+  },
+  "iwami": {
+   "provinces": ["iwami"],
+   "basis": "inference"
+  },
+  "hoki": {
+   "provinces": ["hoki"],
+   "basis": "inference"
+  },
+  "inaba": {
+   "provinces": ["inaba"],
+   "basis": "inference"
+  },
+  "bitchu": {
+   "provinces": ["bitchu"],
+   "basis": "inference"
+  },
+  "tosa": {
+   "provinces": ["tosa"],
+   "basis": "inference"
+  },
+  "iyo": {
+   "provinces": ["iyo"],
+   "basis": "inference"
+  },
+  "awa": {
+   "provinces": ["awa"],
+   "basis": "inference"
+  },
+  "sanuki": {
+   "provinces": ["sanuki"],
+   "basis": "inference"
+  },
+  "awaji": {
+   "provinces": ["awaji"],
+   "basis": "inference"
+  },
+  "satsuma": {
+   "provinces": ["satsuma"],
+   "basis": "inference"
+  },
+  "oosumi": {
+   "provinces": ["oosumi"],
+   "basis": "inference"
+  },
+  "hyuga": {
+   "provinces": ["hyuga"],
+   "basis": "inference"
+  },
+  "buzen": {
+   "provinces": ["buzen"],
+   "basis": "inference"
+  },
+  "bungo": {
+   "provinces": ["bungo"],
+   "basis": "inference"
+  },
+  "chikuzen": {
+   "provinces": ["chikuzen"],
+   "basis": "inference"
+  },
+  "chikugo": {
+   "provinces": ["chikugo"],
+   "basis": "inference"
+  },
+  "hizen": {
+   "provinces": ["hizen"],
+   "basis": "inference"
+  },
+  "higo": {
+   "provinces": ["higo"],
+   "basis": "inference"
+  },
+  "mutsu": {
+   "provinces": ["mutsu"],
+   "basis": "inference"
+  },
+  "dewa": {
+   "provinces": ["dewa"],
+   "basis": "inference"
+  },
+  "etchu": {
+   "provinces": ["etchu"],
+   "basis": "inference"
+  },
+  "noto": {
+   "provinces": ["noto"],
+   "basis": "inference"
+  },
+  "kaga": {
+   "provinces": ["kaga"],
+   "basis": "inference"
+  },
+  "hida": {
+   "provinces": ["hida"],
+   "basis": "inference"
+  },
+  "hitachi": {
+   "provinces": ["hitachi"],
+   "basis": "inference"
+  },
+  "shimotsuke": {
+   "provinces": ["shimotsuke"],
+   "basis": "inference"
+  },
+  "shimousa": {
+   "provinces": ["shimousa"],
+   "basis": "inference"
+  },
+  "kazusa": {
+   "provinces": ["kazusa"],
+   "basis": "inference"
+  },
+  "awa_boso": {
+   "provinces": ["awa_boso"],
+   "basis": "inference"
+  },
+  "musashi": {
+   "provinces": ["musashi"],
+   "basis": "inference"
+  }
+ },
+ "neutral": {
+  "yamashiro": {
+   "name": "山城",
+   "provinces": ["yamashiro"]
+  },
+  "kawachi": {
+   "name": "河内",
+   "provinces": ["kawachi"]
+  },
+  "izumi": {
+   "name": "和泉",
+   "provinces": ["izumi"]
+  },
+  "settsu": {
+   "name": "摂津",
+   "provinces": ["settsu"]
+  },
+  "yamato": {
+   "name": "大和",
+   "provinces": ["yamato"]
+  },
+  "iga": {
+   "name": "伊賀",
+   "provinces": ["iga"]
+  },
+  "kii": {
+   "name": "紀伊",
+   "provinces": ["kii"]
+  },
+  "izu": {
+   "name": "伊豆",
+   "provinces": ["izu"]
+  },
+  "tango": {
+   "name": "丹後",
+   "provinces": ["tango"]
+  },
+  "tajima": {
+   "name": "但馬",
+   "provinces": ["tajima"]
+  },
+  "mimasaka": {
+   "name": "美作",
+   "provinces": ["mimasaka"]
+  },
+  "oki": {
+   "name": "隠岐",
+   "provinces": ["oki"]
+  },
+  "sado": {
+   "name": "佐渡",
+   "provinces": ["sado"]
+  },
+  "iki": {
+   "name": "壱岐",
+   "provinces": ["iki"]
+  },
+  "tsushima": {
+   "name": "対馬",
+   "provinces": ["tsushima"]
+  },
+  "ise_north": {
+   "name": "北伊勢",
+   "parent": "ise",
+   "counties": {
+    "24": ["三重郡", "員弁郡", "四日市市", "安濃郡", "桑名郡", "河芸郡", "津市", "鈴鹿郡"]
+   },
+   "basis": "model"
+  }
+ },
+ "local_sites": {
+  "settsu_akutagawa": "settsu",
+  "yamato_shigisan": "yamato",
+  "noto_nanao": "noto",
+  "etchu_matsukura": "etchu",
+  "tosa_okou": "tosa",
+  "tosa_motoyama": "tosa",
+  "tosa_aki": "tosa",
+  "tosa_nakamura": "tosa",
+  "iyo_yuzuki": "iyo",
+  "iyo_kurose": "iyo",
+  "iyo_jizogatake": "iyo",
+  "sanuki_amagiri": "sanuki",
+  "sanuki_sogo": "sanuki",
+  "awa_shozui": "awa"
+ }
+}

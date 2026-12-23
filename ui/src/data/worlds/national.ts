@@ -7,7 +7,7 @@ import type { State } from '../../engine/incident/index.ts';
 import { validateReference, type Reference } from '../../engine/integration/referenceFacts.ts';
 import { parseTraceTargets } from '../../engine/integration/trace.ts';
 import { buildRegistry, mergePatternData } from '../../engine/naming/index.ts';
-import { NATIONAL_GEO } from '../geography.national.ts';
+import { NATIONAL_BASE } from '../geography.national.ts';
 import { WORLD_LABELS } from '../worldCatalog.ts';
 import { BASE_FACT_LABELS, type WorldDef } from '../worldDef.ts';
 
@@ -20,7 +20,7 @@ export const nationalWorld = (): WorldDef => (cache ??= (() => {
     id: 'national_1560', label: WORLD_LABELS.national_1560, world: nationalWorldData as unknown as State,
     reference: validateReference(structuredClone(nationalReference) as unknown as Reference),
     registry, traceTargets: parseTraceTargets(nationalTargets),
-    registryVersion: registry.registry_version, geo: NATIONAL_GEO, defaultFocus: 'takeda',
+    registryVersion: registry.registry_version, geo: NATIONAL_BASE, defaultFocus: 'takeda',
     factLabels: { ...BASE_FACT_LABELS, kitabatake_tomofusa_abdication_with_authority_in_1562: '1562年に具房への家督譲渡と具教の実権維持がそろわなかった',
       ujizane_received_imagawa_authority: '義元の戦死に続く今川氏真への実権移行が起きなかった',
       uesugi_attacked_takeda_at_kawanakajima: '上杉が川中島で武田を攻めなかった' },

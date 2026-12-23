@@ -43,6 +43,7 @@ const sets = {
   全国版: national,
   尾張版: lazy('尾張版', 'ui/src/data/worlds/owari.ts', [entry]),
   中部: lazy('中部', 'ui/src/data/geography.chubu.ts', [entry, national]),
+  国の面: lazy('国の面', 'ui/src/data/geography.regions.ts', [entry, national]),
 };
 
 const EXPECTED = {
@@ -51,6 +52,7 @@ const EXPECTED = {
     'ui/src/data/generated/national-basemap.json', 'ui/src/data/generated/chubu-shapes.json',
   ],
   中部: ['ui/src/data/generated/chubu-terrain.json'],
+  国の面: ['ui/src/data/generated/national-regions.json'],
   尾張版: ['world_1552', 'patterns', 'reference', 'trace_targets'].map((n) => `data/owari/${n}.json`),
   入口: ['data/integration/okehazama_world.json', 'data/patterns/s0_patterns.json', 'data/national/map_projection.json'],
 };
@@ -76,7 +78,7 @@ for (const [name, size, limit] of sizes) {
   console.log(`${name}: ${size} B（gzip、上限 ${limit}）`);
   if (size > limit) failures.push(`${name}: ${size} B が上限 ${limit} B を超えています`);
 }
-for (const name of ['尾張版', '中部']) console.log(`${name}の追加分: ${gzip(sets[name])} B（gzip）`);
+for (const name of ['尾張版', '中部', '国の面']) console.log(`${name}の追加分: ${gzip(sets[name])} B（gzip）`);
 if (failures.length) {
   console.error(failures.join('\n'));
   process.exitCode = 1;
