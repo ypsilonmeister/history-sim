@@ -388,5 +388,21 @@
       "id": "S15",
       "url": "https://online.bunka.go.jp/db/heritages/detail/662070"
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [],
+    "births_unknown": [],
+    "head_succession": [],
+    "head_succession_unknown": [
+      {
+        "faction": "oda",
+        "person": "oda-nobunaga",
+        "head_changed_month": "不明",
+        "reason": "父信秀の没年が1551年と1552年で食い違う。"
+      }
+    ]
+  }
 }

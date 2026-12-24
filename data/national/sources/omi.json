@@ -701,6 +701,33 @@
       "access": "viewed",
       "evidence_type": "compiled",
       "note": "久政の子、1545年生、1560年野良田合戦。"
+    },
+    {
+      "id": "I254-omi-wakasa",
+      "title": "事典 武田義統（コトバンク・デジタル版 日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E6%AD%A6%E7%94%B0%E7%BE%A9%E7%B5%B1-1088699",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「1526－1567」「大永6年生まれ」を確認。"
+    },
+    {
+      "id": "I254-omi-asakura",
+      "title": "『福井県史』通史編2 中世 朝倉義景",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-02-02-03.htm",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "天文17年3月22日の孝景の急死後、義景が家督を継承したことを確認。"
+    },
+    {
+      "id": "I254-omi-azai",
+      "title": "長浜市教育委員会「史跡小谷城跡保存管理計画」",
+      "url": "https://www.city.nagahama.lg.jp/cmsfiles/contents/0000000/285/20140523-151329.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「天文11年正月6日に亮政は卒去、跡目を継いだ久政」を確認。同書年表には本願寺が香奠を田屋明政に遣わした記事もある。"
     }
   ],
   "records": [
@@ -1404,7 +1431,8 @@
         "E1",
         "E2",
         "E3",
-        "W171-WAKASA-RULE"
+        "W171-WAKASA-RULE",
+        "I254-omi-wakasa"
       ],
       "verdict": "adopted_with_note",
       "note": "甲斐武田と別勢力。1558頃家督継承、父との併存を検証。 1526年説は Wikipedia 依拠を含むため実行用には置かない。",
@@ -1415,8 +1443,11 @@
       "life_history": {
         "birth_note": "1526",
         "death_note": "1567",
-        "death_year": 1567
-      }
+        "death_year": 1567,
+        "birth_year": 1526
+      },
+      "month_assumed": true,
+      "issue254_note": "Issue #254（2026-12-24）: 1526年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "wakasa-takeda-nobutoyo",
@@ -2913,5 +2944,69 @@
       "controller_candidate": "wakasa-takeda",
       "quantities": {}
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [
+      {
+        "person": "wakasa-takeda-yoshimune",
+        "birth_month": 18313,
+        "month_assumed": true,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "I254-omi-wakasa"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1526年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      }
+    ],
+    "births_unknown": [
+      {
+        "person": "azai-hisamasa",
+        "birth": "不明",
+        "reason": "事典は生年不詳。1526年はWikipedia・個人サイトのみ。長浜市の年表は没時49歳とするなど値が定まらない。"
+      }
+    ],
+    "head_succession": [
+      {
+        "faction": "asakura",
+        "person": "asakura-yoshikage",
+        "head_changed_month": 18579,
+        "label": "1548-03",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "I254-omi-asakura"
+        ],
+        "basis": "天文17年3月22日の父の急死後に継承。"
+      },
+      {
+        "faction": "azai",
+        "person": "azai-hisamasa",
+        "head_changed_month": 18505,
+        "label": "1542-01",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "I254-omi-azai"
+        ],
+        "basis": "天文11年正月の亮政の死去後に継承。田屋明政との継承争いの説がある。"
+      }
+    ],
+    "head_succession_unknown": [
+      {
+        "faction": "rokkaku",
+        "person": "rokkaku-yoshiharu",
+        "head_changed_month": "不明",
+        "reason": "事典は1557年末とするのみで月の記載がない。"
+      },
+      {
+        "faction": "wakasa-takeda",
+        "person": "wakasa-takeda-yoshimune",
+        "head_changed_month": "不明",
+        "reason": "1556〜1558年の内紛を経た継承で月が定まらない。"
+      }
+    ]
+  }
 }

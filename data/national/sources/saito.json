@@ -176,6 +176,15 @@
       "evidence_type": "compiled",
       "access": "viewed",
       "checked_on": "2026-12-09"
+    },
+    {
+      "id": "I254-saito-saito",
+      "title": "福井県立図書館「信長時代の徳山氏と越前」",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/tosyo/file/614791.pdf",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「天文23年3月に隠居して家督を長男の利尚（義龍）に譲る」を確認。"
     }
   ],
   "records": [
@@ -1480,5 +1489,33 @@
       "name": "府内城（候補）",
       "parent_region": "mino"
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [],
+    "births_unknown": [
+      {
+        "person": "saito-yoshitatsu",
+        "birth": "不明",
+        "reason": "1527年（岐阜市）と1529年（研究者の説）が食い違う。§11-22の裁定どおりどちらも選ばない。"
+      }
+    ],
+    "head_succession": [
+      {
+        "faction": "saito",
+        "person": "saito-yoshitatsu",
+        "head_changed_month": 18651,
+        "label": "1554-03",
+        "evidence_type": "compiled",
+        "confidence": "probable",
+        "source_ids": [
+          "I254-saito-saito"
+        ],
+        "basis": "天文23年3月の家督譲渡。"
+      }
+    ],
+    "head_succession_unknown": []
+  }
 }
