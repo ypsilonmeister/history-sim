@@ -485,6 +485,60 @@
       "access": "viewed",
       "note": "",
       "checked_on": "2026-12-09"
+    },
+    {
+      "id": "I264-kuno-city",
+      "title": "小田原市「北条幻庵屋敷跡」",
+      "url": "https://www.city.odawara.kanagawa.jp/kanko/corridor/historical_site/p10026.html",
+      "note": "久野に屋敷跡があり土塁・築山が残る。在住の年は記さない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-kuno-klnet",
+      "title": "神奈川県立図書館「北条幻庵覚書」解題",
+      "url": "https://www.klnet.pref.kanagawa.jp/uploads/2020/12/034houjougenanoboegaki.pdf",
+      "note": "「小田原の久野に屋敷を構え、その系統は久野北条氏と呼ばれる」。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-tsukui-city",
+      "title": "相模原市教育委員会「相模原市文化財保存活用地域計画（案）」",
+      "url": "https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/034/228/03.pdf",
+      "note": "内藤氏が五代にわたり津久井城主として津久井領を治める。公開されているのは案の版。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-tsukui-park",
+      "title": "県立津久井湖城山公園「津久井城について」",
+      "url": "https://www.kanagawa-park.or.jp/tsukuikoshiroyama/history.html",
+      "note": "城主内藤氏。根小屋の「御屋敷跡」は内藤氏の居館跡とされる。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-tamanawa-koshigaya",
+      "title": "越谷市デジタルアーカイブ（市史）北条氏繁の岩付領支配",
+      "url": "https://adeac.jp/koshigaya-city-digital-archives/texthtml/d000010/mp000010-100010/ht001290",
+      "note": "綱成を相模玉縄城主とし、所領役帳に左衛門太夫として現れるとする。康成（氏繁）は永禄4年3月以前に城主または綱成の城代。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-tamanawa-kaigi",
+      "title": "玉縄城址まちづくり会議 連続歴史セミナー冊子（2018、鎌倉市教育委員会後援）",
+      "url": "https://tamanawajo.jp/wp-content/uploads/2019/06/bb8de4ad075f38aee184d15933253f28.pdf",
+      "note": "綱成を3代とし、為昌の死後は「玉縄城代」として領内を差配したとする。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
     }
   ],
   "records": [
@@ -2858,6 +2912,115 @@
       "world_paths": [
         "regions.sagami"
       ]
+    },
+    {
+      "id": "sagami:hojo-genan",
+      "kind": "resource_base",
+      "region": "sagami",
+      "person": "hojo-genan",
+      "castle_id": "kuno",
+      "claim_id": "I264-R-hojo-genan",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "source_ids": [
+        "I264-kuno-city",
+        "I264-kuno-klnet"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "久野の屋敷と、その系統を久野北条氏と呼ぶことは市と県立図書館の解説で確認できる。1560年当月の在住は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。",
+      "share_basis": "model"
+    },
+    {
+      "id": "sagami:hojo-tsunashige",
+      "kind": "resource_base",
+      "region": "sagami",
+      "person": "hojo-tsunashige",
+      "castle_id": "tamanawa",
+      "claim_id": "I264-R-hojo-tsunashige",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "source_ids": [
+        "I264-tamanawa-koshigaya",
+        "I264-tamanawa-kaigi"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "玉縄北条家の本拠。綱成を玉縄城主とする市史の記述を採る。為昌死後は城代とする記述もあり、城主か城代かは割れる。H-R04 の綱成・康成の在任分担は未確定のままで、家の本拠として当時の家督の綱成に1件だけ置く。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。",
+      "share_basis": "model"
+    },
+    {
+      "id": "sagami:naito-tsunahide",
+      "kind": "resource_base",
+      "region": "sagami",
+      "person": "naito-tsunahide",
+      "castle_id": "tsukui",
+      "claim_id": "I264-R-naito-tsunahide",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "source_ids": [
+        "I264-tsukui-city",
+        "I264-tsukui-park",
+        "W153-S33"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "内藤氏が津久井城主として津久井領を治めたことは市と県立公園の解説で確認できる。役帳の内藤左近将監を綱秀とする比定は H-P24 の研究論文（原文未照合）に依る。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。",
+      "share_basis": "model"
+    },
+    {
+      "id": "sagami:matsuda-norihide",
+      "kind": "resource_base",
+      "region": "sagami",
+      "person": "matsuda-norihide",
+      "claim_id": "I264-R-matsuda-norihide",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W153-YAKUCHO-43"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264",
+      "note": "役帳の解題で苅野庄などの知行は確認できるが、知行は拠点（城館）ではない。松田氏の自前の城館が1560年前後にあることを示す公的な解説を確認していないので置かない。"
+    },
+    {
+      "id": "sagami:hojo-yasushige",
+      "kind": "resource_base",
+      "region": "sagami",
+      "person": "hojo-yasushige",
+      "castle_id": "tamanawa",
+      "claim_id": "I264-R-hojo-yasushige",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "I264-tamanawa-koshigaya"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264",
+      "note": "玉縄は父綱成と同じ家の本拠で、1つの本拠を2人に数えない。"
+    },
+    {
+      "id": "hojo-bases-outside",
+      "kind": "base_survey",
+      "claim_id": "I264-hojo-bases-outside",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable",
+      "in_world": false,
+      "review": "ISSUE-264",
+      "note": "北条の支配地域は相模と北上野だけ。氏照（由井・滝山）、江戸衆の遠山・富永・太田康資は拠点が支配外の地域になるので置かない。北上野の沼田城は北条康元の在番（預かり）で、置かない。その他の奉行・側近（太田豊後守・関兵部丞・松田筑前守・狩野泰光）は自前の拠点を調べていない。"
     }
   ],
   "issue254": {

@@ -16,7 +16,8 @@
     "tanba_note": "丹波・播磨・備前・摂津北部（単位5、Issue #89、2026-12-14）: 最終チェック139件（採用55・注記つき採用51・格下げ1・保留32）を sources/tanba.json に記録し、world には内藤宗勝（naito-sokatsu、miyoshi・lord）の1名のみを追加した。荒木村重は STR-01（1560-05の直接奉公先未確定）、浦上宗景・宇喜多直家・天神山城は STR-02（17仮勢力IDの一括保留）により未配置。丹波・播磨・備前の3地域は無支配の仮置きを維持する。設計・実測は DESIGN_11.md §11-44・docs/TANBA_89.md。",
     "ou_note": "奥羽データの統合（Issue #94、W-168・W-178・2026-12-14最終チェック判定153件＝採用83・注記つき採用21・格下げ5・保留44）: 伊達・最上・蘆名・田村・相馬・南部・檜山安東・小野寺の8勢力を仮勢力（stub、予定空、支配地域なし）として置き、当主8名・伊達輝宗・最上義光・伊達稙宗・中野宗時・遠藤基信の13名を配置した。本拠の区画（地域）と home_region は置かず、陸奥・出羽は無支配のまま変えない。本拠の城8件は地図（map_sites.json）と台帳（sources/ou.json の castles）にだけ記録する（九州と同じ形）。生年は稙宗・晴宗・基信・義光・盛氏の5名だけ（月不明は1月仮置き、義光のみ月確認済み）。親子は3組（稙宗→晴宗、晴宗→輝宗、義守→義光）、外交関係は0件。伊達政宗（1567年生）は置かない。裁定リスト10件（家督移譲年・義光の元服と相続年・為信の就任の窓・白河の続柄・生年補完・九戸・大崎・葛西・二階堂・戸沢と大宝寺）は対象の属性だけを外し、保留・格下げは sources/ou.json に残した。能力値は W-168 の提案値（model）。",
     "azai_thin_note": "浅井の薄い肉入れ（Issue #264 工程2の試作）: 磯野員昌・今井定清（lord）と百々内蔵介（retainer）を足し、北近江の resource_bases に磯野（磯山城）と今井（箕浦）を置いた。能力値は人物の評価ではなく、追加前の仮勢力を除く同じ role の人物の中央値（端数切り捨て）。1560年5月当月の在城は未照合。赤尾・海北・雨森・阿閉・遠藤・堀は保留。出典と判定は sources/omi.json の review: ISSUE-264。",
-    "tokai_thin_note": "今川・織田・松平の薄い肉入れ（Issue #264 工程2）: 駿河に葛山氏元・朝比奈泰朝・井伊直盛・新野親矩、三河に鵜殿長照、尾張に柴田勝家・林秀貞の resource_bases を置いた。松平には家臣5名（酒井忠次・石川数正・石川家成・鳥居元忠・大久保忠世）を足した。能力値は浅井の試作と同じ retainer の中央値。1560年5月当月の在城・所在は未照合。天野景泰の犬居城と佐久間信盛の山崎城は保留。出典と判定は sources/imagawa.json・oda.json・matsudaira.json の review: ISSUE-264。"
+    "tokai_thin_note": "今川・織田・松平の薄い肉入れ（Issue #264 工程2）: 駿河に葛山氏元・朝比奈泰朝・井伊直盛・新野親矩、三河に鵜殿長照、尾張に柴田勝家・林秀貞の resource_bases を置いた。松平には家臣5名（酒井忠次・石川数正・石川家成・鳥居元忠・大久保忠世）を足した。能力値は浅井の試作と同じ retainer の中央値。1560年5月当月の在城・所在は未照合。天野景泰の犬居城と佐久間信盛の山崎城は保留。出典と判定は sources/imagawa.json・oda.json・matsudaira.json の review: ISSUE-264。",
+    "hojo_ise_thin_note": "北条・北畠・九鬼の薄い肉入れ（Issue #264 工程2）: 相模の resource_bases に北条幻庵（久野）・北条綱成（玉縄）・内藤綱秀（津久井）、南伊勢に木造具政（木造）を置いた。人物と能力値は足していない。九鬼は拠点・家臣とも出典を確認できず追加なし。1560年当月の在城は未照合。出典と判定は sources/hojo.json・sources/ise.json の review: ISSUE-264。"
   },
   "period": {
     "start": [
@@ -4323,7 +4324,12 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "appraised_kokudaka": 194204
+      "appraised_kokudaka": 194204,
+      "resource_bases": [
+        "hojo-genan",
+        "hojo-tsunashige",
+        "naito-tsunahide"
+      ]
     },
     "ise_south": {
       "controller": "kitabatake",
@@ -4337,7 +4343,10 @@
       "devastation": 0,
       "garrison": 0,
       "mobilizable_troops": 0,
-      "supply_stock": 0
+      "supply_stock": 0,
+      "resource_bases": [
+        "kozukuri-tomomasa"
+      ]
     },
     "shima_tashiro": {
       "controller": "kuki",
