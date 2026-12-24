@@ -566,6 +566,8 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     const evaluations: InvasionEvaluation[] = [];
     const destinations = fronts?.get(fid);
     const noiseByTarget = new Map<string, number>();
+    /** 同盟相手の候補（出発地>対象）の抑止の量。 */
+    const reluctanceOf = new Map<string, number>();
     const rngTraces: RngTrace[] = [];
     const scoreCandidate = (originId: string, targetId: string, holder: string | null, troops: number,
       supply: number, originShare: number, noise: number) => {
@@ -587,6 +589,11 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       && relationKind(snapshot, fid, holder) === null) {
       terms.continuity = -cfg.FRONT_CONTINUITY_PENALTY;
     }
+    // 第1巡で友好の相手が残るのは、破棄できる同盟相手だけ（§11-79）
+    if (holder !== null && isFriendly(snapshot, fid, holder)) {
+      const bond = Math.max(0, repertoire.allianceScore(snapshot, cfg, fid, holder));
+      terms.alliance = 0 - floorDiv(safeInt(bond * cfg.ALLIANCE_BREAK_RELUCTANCE_PERCENT), 100);
+    }
     const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
       return { estimate, terms, val, score };
     };
@@ -596,6 +603,12 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     const relationGated = (holder: string | null, terms: InvasionEvaluation['terms']) =>
       cfg.RELATION_GATE === 1 && holder !== null && relationKind(snapshot, fid, holder) === null
       && safeInt(terms.nominal + terms.request + terms.justification) <= 0;
+    /**
+     * 同盟を破る候補に入れてよい相手（§11-79）。目標維持の下では、同盟相手が占領した自領の
+     * 奪回が目標の外でも通るので、入口で止める。
+     */
+    const breakable = (holder: string) => cfg.ALLIANCE_BREAK_ENABLED === 1 && cfg.STRATEGIC_GOAL_ENABLED !== 1
+      && relationKind(snapshot, fid, holder) === 'alliance' && !isStub(snapshot, fid) && !isStub(snapshot, holder);
     const goalCandidates: GoalCandidate[] = [];
     /** 地域ごとの、出兵の候補にならなかった理由（計測の blocked）。 */
     const blockers = new Map<string, Set<string>>();
@@ -617,7 +630,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
         const target = req(regions, targetId);
         const holder = target.occupier !== null ? target.occupier : target.controller;
-        if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
+        if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder) && !breakable(holder))) continue;
         if (isClosedVacancy(cfg, target)) continue;
         if (edgeClosed(cfg, regions, originId, targetId, month)) {
           if (!routeClosed(cfg, regions, originId, targetId)) snowClosureProbe?.('candidate', month, fid, originId, targetId);
@@ -648,6 +661,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         }
         const { estimate, terms, val, score } = scoreCandidate(
           originId, targetId, holder, troops, supply, originShare, noiseByTarget.get(targetId)!);
+        if (terms.alliance !== undefined) reluctanceOf.set(`${originId}>${targetId}`, 0 - terms.alliance);
         const candidate = {
           month, attacker: fid, defender: holder, target: targetId, origin: originId,
           troops, supply, exhaustion: f.exhaustion, score,
@@ -761,8 +775,11 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         Object.assign(entry, { reason: 'below_threshold', score: thresholdScore });
       } else {
         const target = regions[targetId];
-        const { cause } = nominal(snapshot, cfg, month, fid, target.occupier ?? target.controller);
+        const holder = target.occupier ?? target.controller;
+        const { cause } = nominal(snapshot, cfg, month, fid, holder);
         intent = {
+          ...(holder !== null && isFriendly(snapshot, fid, holder)
+            ? { breaks_alliance: { with: holder, reluctance: reluctanceOf.get(`${originId}>${targetId}`)! } } : {}),
           ...(cause ? {nominal_cause: { ...cause }} : {}),
           attacker_id: fid, deciding_head_id: head!, commander_id: commander, origin_region: originId,
           target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: total,
@@ -1469,7 +1486,10 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
 
     const target = req(state.regions, intent.target_region);
     const holder = target.occupier !== null ? target.occupier : target.controller;
-    if (holder === fid || (holder !== null && isFriendly(state, fid, holder))) {
+    // 破るのは判断の対象にした相手との同盟だけ。保持者が別の友好勢力に替わっていれば見送る（§11-79）
+    const breaking = intent.breaks_alliance !== undefined && holder === intent.breaks_alliance.with
+      && relationKind(state, fid, holder) === 'alliance' ? intent.breaks_alliance : null;
+    if (holder === fid || (!breaking && holder !== null && isFriendly(state, fid, holder))) {
       reject(intent, 'target_already_friendly_or_owned');
       continue;
     }
@@ -1534,8 +1554,23 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       continue;
     }
 
+    // 出陣の検査をすべて通ってから破る。出陣できなければ同盟は残る
+    let broken: string | null = null;
+    if (breaking) {
+      const pair = [fid, breaking.with].sort(compareStr);
+      const breach = ctx.emit('alliance_broken', {
+        regionId: intent.target_region,
+        roles: { faction: fid, factions: pair },
+        outcome: { target: intent.target_region, score: intent.priority_score, reluctance: breaking.reluctance },
+      });
+      setPairRelation(ctx, breach.state_diffs, pair[0], pair[1], 'hostile');
+      repertoire.addAffinity(ctx, breach.state_diffs, pair[0], pair[1], -cfg.AFFINITY_DISSOLUTION_LOSS);
+      broken = breach.incident_id;
+    }
+
     const record = ctx.emit('invasion_launched', {
-      causalLinks: [intent.nominal_cause?.against === holder ? intent.nominal_cause?.incident_id : null],
+      causalLinks: [intent.nominal_cause?.against === holder ? intent.nominal_cause?.incident_id : null,
+        ...(broken ? [broken] : [])],
       campaignId: cid,
       regionId: intent.target_region,
       roles: { attacker: fid, attacker_commander: commanderId },

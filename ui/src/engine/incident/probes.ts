@@ -65,7 +65,7 @@ export interface CapacityProbeEvent {
 export interface InvasionEvaluation extends InvasionCandidate {
   estimate: InvasionEstimate;
   net?: number;
-  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment' | 'nominal', number> & { continuity?: number };
+  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment' | 'nominal', number> & { continuity?: number; alliance?: number };
   threshold: number;
   reason: 'below_threshold' | 'lower_priority' | 'selected' | 'no_relation_no_motive' | 'not_goal' | 'outbid' | 'not_worth';
   mainMotive: string;
