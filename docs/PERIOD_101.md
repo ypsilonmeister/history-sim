@@ -7,7 +7,7 @@
 - `data/national/world_1560.json`: `period.end` を `[1567,12]` → `[1573,12]`（92 → 164か月）。1568-01〜1573-12 は観測値で、受け入れ線は置かない。
 - `data/national/reference.json`: `final_state.month = [1567,12]`。期末の参照事実は、実行の最終月ではなくこの月の状態で採点する（信玄は1573年4月没、今川は1569年に駿河を失うため、延長のまま最終月で採るとデータが史実の参照にならない）。`month` が実行範囲外ならエラー（`scoringState`）。`month` を持たない桶狭間の統合用世界は従来どおり。
 - `data/national/trace_targets.json`: 姉川・浅井朝倉滅亡は `excluded`（観察目標）のまま、`reason` から「実行期間外」を外し、残る欠落（連合軍の援軍、織田の美濃攻略の経路、滅亡のモデル上の定義）に書き換えた。
-- 4軸ゲートの統合テストは世界の `period.end` を 1567-12 に切って走らせる。`testTimeout` は上げていない。`diagnose-azai.ts` は実行を 1567-12 に切る。
+- 4軸ゲートの統合テストは世界の `period.end` を 1567-12 に切って走らせる。`testTimeout` は上げていない。`diagnose-azai.ts` は実行を 1567-12 に切る（`cf3bbb0` 時点の記述。このスクリプトは #105 で削除した）。
 
 ## 段1の照合（`compare-worlds.ts --period101`）
 

@@ -53,6 +53,8 @@ export class IncidentConfig {
       MAX_LOSS_PERMILLE: 650,
       DEFEAT_EXHAUSTION_GAIN: 20,
       BATTLE_DEVASTATION: 10,
+      // 撃退された攻撃の荒廃の軽減（百分率、§11-83、Issue #105）。既定は無効
+      REPULSED_DEVASTATION_RELIEF_PERCENT: 0,
       // 侵攻判断の当主能力の重み（百分率）、合戦の優勢比（110 = 1.1倍）
       LEADER_WEIGHT_AMBITION: 40,
       LEADER_WEIGHT_LEADERSHIP: 30,
@@ -346,6 +348,7 @@ export class IncidentConfig {
     intIn('AGING_FLOOR_PERCENT', 0, 100);
     intIn('TENURE_MATURE_MONTHS', 1, 1200);
     intIn('TENURE_SETTLED_PERCENT', 0, 100);
+    intIn('REPULSED_DEVASTATION_RELIEF_PERCENT', 0, 100);
     if (this.PROVISIONAL_VACANCY_CLOSED !== 0 && this.PROVISIONAL_VACANCY_CLOSED !== 1) {
       throw new IncidentValueError('PROVISIONAL_VACANCY_CLOSED must be 0 or 1');
     }
