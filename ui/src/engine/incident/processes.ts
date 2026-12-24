@@ -1849,6 +1849,12 @@ export function evaluateCommanderCasualty(
   return risk >= cfg.COMMANDER_DEATH_RISK ? 'battle' : null;
 }
 
+/** 合戦1回の荒廃の増分（§11-83）。守備側が勝った合戦だけ軽くする。 */
+export function battleDevastation(cfg: ConfigValues, battleOutcome: string): number {
+  if (battleOutcome !== 'defender_victory') return cfg.BATTLE_DEVASTATION;
+  return floorDiv(safeInt(cfg.BATTLE_DEVASTATION * (100 - cfg.REPULSED_DEVASTATION_RELIEF_PERCENT)), 100);
+}
+
 function resolveMarching(ctx: Context, cid: string): void {
   const { state, config: cfg } = ctx;
   const persons = state.persons;
@@ -2031,7 +2037,7 @@ function resolveMarching(ctx: Context, cid: string): void {
     // 敗死の後始末で兵が戻る前の値を、占領判定に使う
     defenderRemaining = safeInt(defTroops - defLosses);
     ctx.set(diffs, 'regions', rid, 'devastation',
-      Math.min(100, safeInt(target.devastation + cfg.BATTLE_DEVASTATION)));
+      Math.min(100, safeInt(target.devastation + battleDevastation(cfg, battleOutcome))));
 
     const gain = cfg.DEFEAT_EXHAUSTION_GAIN;
     const gains: [string | null, number][] = battleOutcome === 'attacker_victory' ? [[defFaction, gain]]

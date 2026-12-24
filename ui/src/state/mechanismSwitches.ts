@@ -35,6 +35,7 @@ export const MECHANISM_SWITCHES: MechanismSwitch[] = [
   { key: 'ROUTE_PASSAGE_ENABLED', label: '層A 通行', kind: 'flag', group: '目標の選定', note: 'ON/OFF で差なしを実測（#221）' },
   { key: 'HOUSE_CONSENT_ENABLED', label: '同意項', kind: 'flag', group: '環境と家', note: '単独では不発（#63）' },
   { key: 'VASSAL_LEVY_WITHHELD_PERCENT', label: '家臣の兵の不参加（%）', kind: 'number', group: '環境と家', measured: 100, max: 100, note: '遠征の編成から外す割合。効くのは拠点の記録がある家だけ（#63）' },
+  { key: 'REPULSED_DEVASTATION_RELIEF_PERCENT', label: '撃退時の荒廃軽減（%）', kind: 'number', group: '環境と家', measured: 50, note: '0〜100。50 で浅井が北近江を保つが、尾張 S-1 は悪化（#105）' },
   { key: 'AGING_ENABLED', label: '加齢モデル', kind: 'flag', group: '環境と家', note: '在位モデルと併せて評価（#231）' },
   { key: 'TENURE_AUTHORITY_ENABLED', label: '在位モデル', kind: 'flag', group: '環境と家', note: '龍興期の尾張侵攻は起きず（#231）' },
   { key: 'RETAINER_BURDEN_ENABLED', label: '家臣団の負担（§11-84）', kind: 'flag', group: '環境と家', note: '浅井が長政に交替。背骨は変わらず、北近江の喪失は早まる（#103）' },
