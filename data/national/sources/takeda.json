@@ -304,6 +304,15 @@
       "evidence_type": "compiled",
       "access": "viewed",
       "checked_on": "2026-12-09"
+    },
+    {
+      "id": "I254-takeda-takeda2",
+      "title": "甲府市 年表",
+      "url": "https://www.city.kofu.yamanashi.jp/daisuki/rekishi/nenpyo.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "天文10年6月の家督相続を確認。"
     }
   ],
   "records": [
@@ -1776,5 +1785,28 @@
       "parent_region": "kai",
       "note": "初期データに入れない判断は妥当"
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [],
+    "births_unknown": [],
+    "head_succession": [
+      {
+        "faction": "takeda",
+        "person": "takeda-harunobu",
+        "head_changed_month": 18498,
+        "label": "1541-06",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "S01",
+          "I254-takeda-takeda2"
+        ],
+        "basis": "公的資料が天文10年6月の家督相続を記す。"
+      }
+    ],
+    "head_succession_unknown": []
+  }
 }
