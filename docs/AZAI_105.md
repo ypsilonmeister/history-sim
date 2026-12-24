@@ -160,7 +160,7 @@ node scripts/run-ts.mjs scripts/diagnose-azai.ts /absolute/path/to/results
 
 ## 現行版の診断と荒廃軽減の試行（2026-12-24）
 
-基準は `f33db18`（`e4-0.29`）の全国版。特記が無ければ振幅0・シード0、1560-05〜1573-12 の164か月。値はすべてモデルの出力（`basis=model`）で、史実の数値ではない。main の `49ba4cb`（#160・#249・#67 の後）を取り込んだ版でも、診断の基準条件、全国の軽減0・25・50・75、尾張の軽減0・50は同じ値になる。ほかの条件はこの版では測り直していない。
+基準は `f33db18`（`e4-0.29`）の全国版。特記が無ければ振幅0・シード0、1560-05〜1573-12 の164か月。値はすべてモデルの出力（`basis=model`）で、史実の数値ではない。main の `3d6e853`（#160・#249・#67・#103 の後）を取り込んだ版でも、診断の基準条件、全国の軽減0・25・50・75、尾張の軽減0・50は同じ値になる。ほかの条件はこの版では測り直していない。
 
 ### 再現
 
@@ -173,7 +173,7 @@ node scripts/run-ts.mjs scripts/measure-azai.ts owari 50
 node scripts/run-ts.mjs scripts/measure-azai.ts spread 50 0:5    # 振幅20
 node scripts/run-ts.mjs scripts/measure-azai.ts combine 50       # #71 との併用（探索）
 node scripts/run-ts.mjs scripts/measure-azai.ts digest
-node scripts/run-ts.mjs scripts/measure-azai.ts golden-parity 49ba4cb
+node scripts/run-ts.mjs scripts/measure-azai.ts golden-parity 3d6e853
 ```
 
 ### 浅井が北近江を失うまで
@@ -265,7 +265,7 @@ node scripts/run-ts.mjs scripts/measure-azai.ts golden-parity 49ba4cb
 
 ### 既定を50に変えた場合に落ちるテスト
 
-採用の材料として、`f33db18` を基準にした写しで既定値だけを50に変えて流した（コミットしていない。期待値は変えていない）。`49ba4cb` で増えたテストは含まない。
+採用の材料として、`f33db18` を基準にした写しで既定値だけを50に変えて流した（コミットしていない。期待値は変えていない）。後から取り込んだ main で増えたテストは含まない。
 
 高速層（`npm test`、1,473件中144件が失敗）:
 
