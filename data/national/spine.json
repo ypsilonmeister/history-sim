@@ -3,7 +3,7 @@
     "issue": 176,
     "calendar": "wareki_month",
     "period_end": "1573-12",
-    "source": "#161 W-434 最終チェック判定（2026-12-17）、かなめの12項目（W-525）、なぎの負例と入力・発生の区別（W-524）、みおの層C差分（W-523）",
+    "source": "#161 W-434 最終チェック判定（2026-12-17）、かなめの12項目（W-525）、なぎの負例と入力・発生の区別（W-524）、みおの層C差分（W-523）。spine-14〜24 は #265 の候補コメント（第1弾、オーナー裁定）",
     "note": "計測専用。エンジンの入力にしない。窓の両端を含む。#161 の保留9件と格下げの B03 は使わない。"
   },
   "items": [
@@ -88,13 +88,81 @@
       "params": { "person": "oda-nobunaga" },
       "anchor": ["1573-12", "1573-12"], "tolerance_months": 0,
       "sources": [{"note": "ゆうや裁定（2026-12-22、Issue #239）。本能寺の変（1582）の前提として信長の期末生存を背骨に数える。必須にはしない"}]
+    },
+    {
+      "id": "spine-14", "label": "尼子晴久の死と継承", "required": false, "kind": "head_change",
+      "params": { "faction": "amago", "person": "amago-haruhisa" },
+      "anchor": ["1560-12", "1560-12"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "西国A"}]
+    },
+    {
+      "id": "spine-15", "label": "長宗我部国親の死と継承", "required": false, "kind": "head_change",
+      "params": { "faction": "chosokabe", "person": "chosokabe-kunichika" },
+      "anchor": ["1560-06", "1560-06"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "西国A"}]
+    },
+    {
+      "id": "spine-16", "label": "毛利隆元の死と継承", "required": false, "kind": "head_change",
+      "params": { "faction": "mori", "person": "mori-takamoto" },
+      "anchor": ["1563-08", "1563-08"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "西国A"}]
+    },
+    {
+      "id": "spine-17", "label": "斎藤義龍の死と継承", "required": false, "kind": "head_change",
+      "params": { "faction": "saito", "person": "saito-yoshitatsu" },
+      "anchor": ["1561-05", "1561-05"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "転機T04"}]
+    },
+    {
+      "id": "spine-18", "label": "西上野 長野→武田", "required": false, "kind": "region_transition",
+      "params": { "region": "kozuke_west", "from": "nagano-minowa", "to": "takeda" },
+      "anchor": ["1566-09", "1566-09"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "関東K1"}]
+    },
+    {
+      "id": "spine-19", "label": "北上野 北条→上杉", "required": false, "kind": "region_transition",
+      "params": { "region": "kozuke_north", "from": "hojo", "to": "uesugi" },
+      "anchor": ["1560-09", "1560-09"], "tolerance_months": 3,
+      "sources": [{"issue": 265, "candidate": "関東K2"}]
+    },
+    {
+      "id": "spine-20", "label": "摂津芥川 三好→織田", "required": false, "kind": "region_transition",
+      "params": { "region": "settsu_akutagawa", "from": "miyoshi", "to": "oda" },
+      "anchor": ["1568-09", "1568-09"], "tolerance_months": 12, "after": "spine-07",
+      "sources": [{"issue": 265, "candidate": "幕府K01"}]
+    },
+    {
+      "id": "spine-21", "label": "甲相同盟の破綻", "required": true, "kind": "relation_turn",
+      "params": { "pair": ["takeda", "hojo"]},
+      "anchor": ["1568-12", "1568-12"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "関東K3"}]
+    },
+    {
+      "id": "spine-22", "label": "武田と織田の敵対", "required": false, "kind": "relation_turn",
+      "params": { "pair": ["takeda", "oda"]},
+      "anchor": ["1572-10", "1572-10"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "転機T05"}]
+    },
+    {
+      "id": "spine-23", "label": "織田と北畠の敵対", "required": false, "kind": "relation_turn",
+      "params": { "pair": ["oda", "kitabatake"]},
+      "anchor": ["1569-08", "1569-08"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "転機T07"}]
+    },
+    {
+      "id": "spine-24", "label": "阿波・讃岐の三好の存続", "required": false, "kind": "region_hold",
+      "params": { "holders": { "awa_shozui": "miyoshi", "sanuki_sogo": "miyoshi" } },
+      "anchor": ["1560-05", "1573-12"], "tolerance_months": 0,
+      "sources": [{"issue": 265, "candidate": "幕府K03"}]
     }
   ],
   "negative_signals": {
     "allowed": {
       "owari": ["oda"], "kai": ["takeda"], "echigo": ["uesugi"],
       "mikawa": ["imagawa", "matsudaira"], "mino": ["saito", "oda"], "omi_south": ["rokkaku", "oda"],
-      "suruga": ["imagawa", "takeda"], "omi_north": ["azai", "oda"], "echizen": ["asakura", "oda"]
+      "suruga": ["imagawa", "takeda"], "omi_north": ["azai", "oda"], "echizen": ["asakura", "oda"],
+      "kozuke_west": ["nagano-minowa", "takeda"], "kozuke_north": ["hojo", "uesugi"], "settsu_akutagawa": ["miyoshi", "oda"],
+      "awa_shozui": ["miyoshi"], "sanuki_sogo": ["miyoshi"]
     },
     "repeat": { "window_months": 24, "launches": 3, "hold_months": 12, "returns": 2 }
   }

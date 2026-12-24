@@ -5,10 +5,10 @@ import targets from '@data/national/trace_targets.json';
 import reference from '@data/national/reference.json';
 import { windows } from './score.ts';
 
-it('背骨項目を前提順に並べ、保留・格下げを除く（13項目目は2026-12-22裁定で追加）', () => {
+it('背骨項目を前提順に並べ、保留・格下げを除く（13項目目は2026-12-22裁定、14〜24は #265 第1弾の裁定で追加）', () => {
   const ids = data.items.map(i => i.id);
-  expect(ids).toEqual(Array.from({ length: 13 }, (_, i) => 'spine-' + String(i + 1).padStart(2, '0')));
-  expect(data.items.filter(i => i.required).map(i => i.id.slice(-2))).toEqual(['04', '06', '07', '08', '11', '12']);
+  expect(ids).toEqual(Array.from({ length: 24 }, (_, i) => 'spine-' + String(i + 1).padStart(2, '0')));
+  expect(data.items.filter(i => i.required).map(i => i.id.slice(-2))).toEqual(['04', '06', '07', '08', '11', '12', '21']);
   const excluded = ['A12', 'A15', 'A16', 'A17', 'A18', 'B02', 'B03', 'B16', 'B17', 'B18'];
   for (const [index, item] of data.items.entries()) {
     if (item.after) expect(ids.slice(0, index)).toContain(item.after);
@@ -43,6 +43,11 @@ it('対象の地域・勢力・人物・照合目標が実在し、N1 の範囲�
   expect(data.negative_signals.allowed).toEqual(allowed);
 });
 
+// 許容幅の既定は±12。期間・通期の項目は0、北上野は越山の直後に限る±3（#265）。
+const tolerances: Record<string, number> = {
+  'spine-02': 0, 'spine-04': 0, 'spine-13': 0, 'spine-19': 3, 'spine-24': 0,
+};
+
 it('窓は両端を含み、史実の基準は合否の窓、exact は観測窓に収まる', () => {
   for (const item of data.items) {
     for (const bounds of [item.anchor, item.exact_window, item.observation_window]) {
@@ -55,6 +60,6 @@ it('窓は両端を含み、史実の基準は合否の窓、exact は観測窓�
     expect(window[0] <= anchor[0] && anchor[1] <= window[1]).toBe(true);
     if (item.kind === 'event') {
       expect(observation![0] <= window[0] && window[1] <= observation![1]).toBe(true);
-    } else expect(item.tolerance_months).toBe(item.kind === 'person_alive' ? 0 : Number(item.id.slice(-2)) <= 4 ? 0 : 12);
+    } else expect(item.tolerance_months).toBe(tolerances[item.id] ?? 12);
   }
 });

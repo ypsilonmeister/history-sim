@@ -25,10 +25,17 @@ function fixture() {
     mikawa: ['imagawa', first + 1, 'matsudaira'], mino: ['saito', mino, 'oda'],
     omi_south: ['rokkaku', south, 'oda'], suruga: ['imagawa', m(1568, 12), 'takeda'],
     omi_north: ['azai', m(1573, 8), 'oda'], echizen: ['asakura', m(1573, 8), 'oda'],
+    kozuke_west: ['nagano-minowa', m(1566, 9), 'takeda'], kozuke_north: ['hojo', m(1560, 9), 'uesugi'],
+    settsu_akutagawa: ['miyoshi', south + 1, 'oda'],
   };
-  const held: Record<string, string> = { owari: 'oda', kai: 'takeda', echigo: 'uesugi' };
-  const deaths: Record<string, number> = { [person]: death, 'takeda-harunobu': m(1573, 4), 'oda-nobunaga': last + 1 };
-  const heads: Record<string, string> = { miyoshi: person, takeda: 'takeda-harunobu' };
+  const held: Record<string, string> = {
+    owari: 'oda', kai: 'takeda', echigo: 'uesugi', awa_shozui: 'miyoshi', sanuki_sogo: 'miyoshi',
+  };
+  const deaths: Record<string, number> = { [person]: death, 'takeda-harunobu': m(1573, 4), 'oda-nobunaga': last + 1,
+    'amago-haruhisa': m(1560, 12), 'chosokabe-kunichika': m(1560, 6), 'mori-takamoto': m(1563, 8),
+    'saito-yoshitatsu': m(1561, 5) };
+  const heads: Record<string, string> = { miyoshi: person, takeda: 'takeda-harunobu', amago: 'amago-haruhisa',
+    chosokabe: 'chosokabe-kunichika', mori: 'mori-takamoto', saito: 'saito-yoshitatsu' };
   const chronicle = Object.entries(transfers).map(([id, [defender, when, attacker]]) =>
     incident('control_changed', when, { attacker, defender }, id));
   for (const [faction, predecessor] of Object.entries(heads)) {
@@ -46,7 +53,12 @@ function fixture() {
     factionExists: () => true,
     alive: (id, t) => t < deaths[id],
     head: (id, t) => t < deaths[heads[id]] ? heads[id] : 'heir',
-    relation: (a, b, t) => [a, b].includes('azai') && t >= turn ? 'war' : null,
+    relation: (a, b, t) => {
+      if ([a, b].includes('azai')) return t >= turn ? 'war' : null;
+      if (a === 'takeda' && b === 'hojo') return t >= m(1568, 12) ? 'hostile' : 'alliance';
+      if (a === 'takeda' && b === 'oda') return t >= m(1572, 10) ? 'war' : null;
+      return a === 'oda' && b === 'kitabatake' && t >= m(1569, 8) ? 'war' : null;
+    },
     trace: id => ({ month: id.includes('1560') ? first : m(1561, 10), incident_ids: [], scheduled_dependency: false }),
     referenceFact: () => true,
   };
@@ -62,7 +74,7 @@ function fixture() {
 
 it('合成例で全件成立。一般則の病死や無侵攻の保持にも入力の印を付けない', () => {
   const result = score(fixture().o);
-  expect(result.summary).toEqual({ passed: 13, required: 6, optional: 7, input: 0, failed: 0, truncated: 0, unknown: 0 });
+  expect(result.summary).toEqual({ passed: 24, required: 7, optional: 17, input: 0, failed: 0, truncated: 0, unknown: 0 });
   expect(result.rows.every(r => !r.signals.length && !r.inputs.length && r.fdm === null)).toBe(true);
 });
 
@@ -264,6 +276,12 @@ describe('合戦・外交の証拠', () => {
     expect(row(9).status).toBe(full);
     conflict.month_index = turn - 13;
     expect(row(9).fdm).toBe(turn - 13);
+  });
+
+  it('初期同盟のある組は、同盟を敵対に数えず最初の敵対で判定する', () => {
+    expect(fixture().row(21)).toMatchObject({
+      status: full, month: m(1568, 12), notes: ['初期は同盟。最初の敵対で判定'],
+    });
   });
 
   it('該当する予定外交だけに印を付ける', () => {

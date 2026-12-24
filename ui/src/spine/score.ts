@@ -210,7 +210,8 @@ function relationChange(o: SpineObservation, a: string, b: string, m: number, re
 }
 
 function hostility(o: SpineObservation, e: Evidence, [a, b]: string[]) {
-  e.notes.push('初期同盟がないため最初の敵対で判定');
+  e.notes.push(o.relation(a, b, o.first - 1) === 'alliance'
+    ? '初期は同盟。最初の敵対で判定' : '初期同盟がないため最初の敵対で判定');
   const conflict = o.chronicle.find(i => ['battle', 'control_changed'].includes(i.kind)
     && ((i.roles.attacker === a && i.roles.defender === b) || (i.roles.attacker === b && i.roles.defender === a)));
   for (let m = o.first; m <= o.last; m++) {
