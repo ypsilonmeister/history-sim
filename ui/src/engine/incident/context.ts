@@ -1,7 +1,7 @@
 /** 過程が共有する実行文脈と、状態の書込み。 */
 import type { RngTrace, Incident, State, ConfigValues, StateDiff, RetainerPressurePair } from './types.ts';
 import type {
-  CapacityProbeEvent, DecisionProbeEvent, EconomyProbeEvent, InvasionCandidate, InvasionEvaluation, MarginProbeEvent,
+  AllianceProbeEvent, CapacityProbeEvent, DecisionProbeEvent, EconomyProbeEvent, InvasionCandidate, InvasionEvaluation, MarginProbeEvent,
   ProbeEvent, ResourceProbeEvent, StrategyProbeEvent,
 } from './probes.ts';
 import { refAppraisedKokudaka } from './targetValue.ts';
@@ -47,6 +47,8 @@ export class Context {
    */
   snowClosureProbe?: (kind: 'candidate' | 'scheduled' | 'launch' | 'supply_cut', month: number, faction: string, origin: string, target: string) => void;
   decisionProbe?: (event: DecisionProbeEvent) => void;
+  /** 同盟の承諾判定の内訳（§11-86）。状態・年代記・乱数には触れない。 */
+  allianceProbe?: (event: AllianceProbeEvent) => void;
   marginProbe?: (event: MarginProbeEvent) => void;
   /** 勢力・月ごとの戦略判断の計測（Issue #238）。状態・年代記・乱数・判断ログには触れない。 */
   strategyProbe?: (event: StrategyProbeEvent) => void;
@@ -125,6 +127,7 @@ export class Context {
     }
     if (section === 'factions' && field === 'head') {
       this.set(diffs, 'factions', key, 'retainer_pressure_progress', null);
+      this.set(diffs, 'factions', key, 'retainer_burden_progress', null);
       clearRetainerSupport(this, diffs, (pair, faction) => faction === key && pair.head !== value);
     }
   }

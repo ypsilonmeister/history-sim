@@ -2,7 +2,7 @@
 
 - 範囲: [2026-12-24 の論点コメント](https://github.com/ypsilonmeister/history-sim/issues/63#issuecomment-8022184014)に従い、用途を1つに絞った既定無効の試行実装と測定まで。**採否・既定値の変更・史実データの追加はしない**
 - 規則: [DESIGN_11.md](../DESIGN_11.md) §11-85
-- 版: `RULE_VERSION = e4-0.29`。比較の基準は `99cfa18`
+- 版: `RULE_VERSION = e4-0.29`。比較の基準は `99cfa18`。`3d6e853`（PR #260 まで）を取り込んだ後に全条件を測り直し、出力はハッシュを含めて一致した
 - 条件: 振幅0・シード0。全国版は `national_1560` の全期間、尾張は S-1（`owari_1552`）。尾張の C1 だけは振幅10・20・40×20シードを含む
 - 再現: `ui/` で `node scripts/run-ts.mjs scripts/measure-cohesion.ts M0 M1 …`（条件ごとに1行の JSON。斎藤の月ごとの最高点、出兵、美濃の支配の推移、直轄比率の範囲、家ごとの拠点を含む）
 
@@ -103,8 +103,8 @@ M0・M1・M2-25・M2-50 のすべてで、A1〜B5 の10項目が成立し、C2�
 ## 4. 突き合わせの方法と既定の非干渉
 
 - **M4・M7 と M0**: 年代記・判断ログ・最終状態のハッシュが一致する。比較では、拠点の持ち主が死んだときの `regions.*.resource_bases` の差分行、地域の `resource_bases`、判断ログの `cohesion` キーを除く。この3つは条件の違いそのもの
-- **既定0と `99cfa18`**: 全国版・尾張・桶狭間の年代記・判断ログ・状態のハッシュを `ui/src/integration/authority.integration.test.ts` の既存の基準値と照合する
-- **golden**: 再生成の前に、`VASSAL_LEVY_WITHHELD_PERCENT` の既定値と範囲の検証を一時的に外して `npm run golden -- --check` を実行し、`99cfa18` の `golden.json`（8群・1872件）と `fixtures.json` が最新のままであることを確認した。その後に戻して再生成した。再生成で変わるのは、設定キーが1つ増えたことによるダイジェストだけ
+- **既定0と取り込み元**: 全国版・尾張・桶狭間の年代記・判断ログ・状態のハッシュを `ui/src/integration/authority.integration.test.ts` の既存の基準値と照合する
+- **golden**: 再生成の前に、`VASSAL_LEVY_WITHHELD_PERCENT` の既定値と範囲の検証を一時的に外して `npm run golden -- --check` を実行し、取り込み元の `golden.json`（8群・1872件）と `fixtures.json` が最新のままであることを確認した（`99cfa18` と `3d6e853` の両方で実施）。その後に戻して再生成した。再生成で変わるのは、設定キーが1つ増えたことによるダイジェストだけ
 - **世界線レコード**: 差はエンジンの入力指紋の1行だけ
 
 ## 5. 用途を選んだ経緯（否定結果を含む）

@@ -110,6 +110,7 @@ export const KIND_LABELS: Record<string, string> = {
   person_born: '誕生', birth_cancelled: '出生の取り消し',
   succession_unknown: '後継不明', succession_pending_birth: '出生待ちの摂政',
   alliance_formed: '同盟成立', alliance_rejected: '同盟不成立', alliance_dissolved: '同盟解消',
+  alliance_broken: '盟約破棄', faction_dispersed: '勢力離散',
   defection_succeeded: '離反', defection_failed: '離反未遂',
   intrigue_succeeded: '調略成功', intrigue_failed: '調略失敗', intrigue_exposed: '調略発覚',
   infiltration_started: '浸透開始', infiltration_progressed: '浸透進展', infiltration_stalled: '浸透停滞',
@@ -166,7 +167,7 @@ export const FIELD_LABELS: Record<string, string> = {
   head_change_incident_id: '当主交代の記録', independent_since_month: '自立の月',
   mortality_load: '病の積算', mortality_limit: '寿命の限度', favored_heir: '寵愛する後継',
   leadership_head_changed_month: '指導者交代の月', leadership_head_change_incident_id: '指導者交代の記録',
-  abdication_progress: '生前譲渡の進捗', de_facto_leader: '実権者', authority_transferred_month: '実権移行の月',
+  abdication_progress: '生前譲渡の進捗', retainer_burden_progress: '家臣団の負担の積算', de_facto_leader: '実権者', authority_transferred_month: '実権移行の月',
   authority_transfer_incident_id: '実権移行の記録',
   head: '当主', heirs: '後継候補',
 };
@@ -198,6 +199,8 @@ export function incidentTitle(incident: Incident, named: Named): string {
       return `${person('person')}の${REASON_LABELS[String(outcome.reason)] ?? '死亡'}`;
     case 'faction_extinct':
       return `${factionFullLabel(role('faction'), state)}の断絶`;
+    case 'faction_dispersed':
+      return `${factionFullLabel(role('faction'), state)}の離散`;
     case 'lord_killed': return `${faction('host')}の主殺し（${person('head')}）`;
     case 'nominal_restrained': return `${faction('host')}が主殺しを思いとどまる`;
     case 'nominal_refuge': return `${faction('faction')}が${faction('host')}に寄寓`;
@@ -222,7 +225,8 @@ export function incidentTitle(incident: Incident, named: Named): string {
       return `${faction('attacker')}の現地調達（${region}・調達 ${outcome.foraged}・損失 ${outcome.lost}）`;
     case 'alliance_formed':
     case 'alliance_rejected':
-    case 'alliance_dissolved': {
+    case 'alliance_dissolved':
+    case 'alliance_broken': {
       const pair = incident.roles.factions;
       const names = Array.isArray(pair) ? pair.map((f) => factionLabel(f, state)).join('と') : '不明';
       return `${names}の${KIND_LABELS[kind]}`;
@@ -293,6 +297,10 @@ function valueLabel(field: string, value: unknown, state: Named): string {
     case 'abdication_progress': {
       const { load, limit } = value as NonNullable<State['factions'][string]['abdication_progress']>;
       return `${load} / ${limit}`;
+    }
+    case 'retainer_burden_progress': {
+      const { load } = value as NonNullable<State['factions'][string]['retainer_burden_progress']>;
+      return `${load} / 100`; // 限度は定数（§11-84）
     }
     case 'role': return ROLE_LABELS[s] ?? s;
     case 'phase': return PHASE_LABELS[s] ?? s;

@@ -83,6 +83,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(f, 'persons', 'head', 'de_facto_leader', 'favored_heir');
     fields(f, 'houses', 'house');
     if (f.abdication_progress) fields(f.abdication_progress, 'persons', 'head', 'successor');
+    if (f.retainer_burden_progress) fields(f.retainer_burden_progress, 'persons', 'head', 'successor');
     if (f.retainer_pressure_progress) fields(f.retainer_pressure_progress, 'persons', 'head', 'successor');
     fields(f, 'factions', 'nominal_superior');
     if (f.nominal_house) {
@@ -141,6 +142,10 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
   for (const f of out.means_failures ?? []) {
     fields(f, 'factions', 'faction', 'against');
     fields(f, `${f.target_kind}s` as Kind, 'target');
+  }
+  for (const r of out.alliance_refusals ?? []) {
+    fields(r, 'factions', 'proposer', 'target');
+    fields(r, 'persons', 'target_head');
   }
   for (const m of out.invasion_motives ?? []) {
     fields(m, 'factions', 'attacker', 'defender', 'requester');

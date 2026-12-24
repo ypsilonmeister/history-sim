@@ -89,7 +89,7 @@ function measure(name: string) {
         saitoScores.set(ev.month, { score: ev.score, target: ev.target, head: e.state.factions.saito.head });
       }
     };
-  }, world);
+  }, 0, 0, world);
 
   // 直轄比率は判断ログに頼らず直接呼ぶ（不参加0と未成年の当主の月も含める）
   const cohesion: Record<string, Range> = {};

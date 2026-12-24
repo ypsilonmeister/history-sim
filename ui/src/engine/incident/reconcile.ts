@@ -1,12 +1,12 @@
 /** 盤面の変化を、進行中の譲渡圧と浸透へ反映する整合処理。 */
 import * as lineage from './lineage.ts';
-import type { State, StateDiff, RetainerPressurePair, Infiltration } from './types.ts';
+import type { ConfigValues, State, StateDiff, RetainerPressurePair, Infiltration } from './types.ts';
 import {
-  isActiveInfiltrationAgent, abdicationHead, effectiveAuthority, NON_AGENT_ROLES, isFactionHead, isStub, isFriendly,
+  activeCampaigns, isActiveInfiltrationAgent, abdicationHead, effectiveAuthority, NON_AGENT_ROLES, isFactionHead, isStub, isFriendly,
   activeInfiltrations,
 } from './state.ts';
 import type { Context } from './context.ts';
-import { sortedKeys, req, floorDiv } from './pycompat.ts';
+import { sortedKeys, req, floorDiv, safeInt } from './pycompat.ts';
 
 export function abdicationCandidates(state: State, fid: string, month: number) {
   return lineage.evaluateHeirs(state, fid, month, (pid) => {
@@ -21,8 +21,52 @@ export function isCurrentAbdicationPair(state: State, fid: string, month: number
     && progress.successor === abdicationCandidates(state, fid, month)[0];
 }
 
+/** 当主か後継第1位が積算を始めた組と違えば false。指揮中・潜入中の当主は組を保つ（§11-84）。 */
+export function isCurrentBurdenPair(state: State, fid: string, month: number): boolean {
+  const progress = state.factions[fid].retainer_burden_progress!;
+  return progress.head === abdicationHead(state, fid)
+    && progress.successor === abdicationCandidates(state, fid, month)[0];
+}
+
+export function reconcileRetainerBurden(ctx: Context, fid: string, diffs: StateDiff[] | null): void {
+  if (ctx.state.factions[fid].retainer_burden_progress && !isCurrentBurdenPair(ctx.state, fid, ctx.month_index)) {
+    ctx.set(diffs, 'factions', fid, 'retainer_burden_progress', null);
+  }
+}
+
+/**
+ * 名のない家臣団が握る所領の荒廃（0〜100。§11-84、basis=model）。兵で重み付けし、丸めは最後の1回だけ。
+ * 掌握の振り分け（authority.ts）と違い、支配外の出発地を持つ作戦の兵は数えない。
+ */
+export function retainerBurden(state: State, cfg: ConfigValues, fid: string, head: string): number {
+  let total = 0;
+  let weighted = 0; // Σ 兵 × 家臣団の割合（%の100倍） × 荒廃
+  const add = (rid: string, troops: number) => {
+    const r = state.regions[rid];
+    if (r.controller !== fid || troops === 0) return;
+    const holder = r.resource_holder;
+    let q100: number;
+    if (holder) {
+      q100 = holder.kind === 'head' || holder.person === head ? 0 : 10000;
+    } else {
+      const bases = cfg.ATTESTED_BASE_PERCENT > 0 ? r.resource_bases ?? [] : [];
+      const vassals = bases.filter((pid) => pid !== head).length;
+      q100 = vassals * cfg.ATTESTED_BASE_PERCENT * 100
+        + (100 - bases.length * cfg.ATTESTED_BASE_PERCENT) * cfg.RETAINER_BURDEN_UNATTESTED_PERCENT;
+    }
+    total = safeInt(total + troops);
+    weighted = safeInt(weighted + safeInt(safeInt(troops * q100) * r.devastation));
+  };
+  for (const [rid, r] of Object.entries(state.regions)) add(rid, safeInt(r.garrison + r.mobilizable_troops));
+  for (const [, c] of activeCampaigns(state)) {
+    if (c.attacker === fid) add(c.origin, c.troops_active);
+  }
+  return total === 0 ? 0 : floorDiv(weighted, safeInt(10000 * total));
+}
+
 export function reconcileAbdication(ctx: Context, fid: string, diffs: StateDiff[] | null): void {
   reconcileFactionRetainerPressure(ctx, fid, diffs);
+  reconcileRetainerBurden(ctx, fid, diffs);
   if (ctx.state.factions[fid].abdication_progress && !isCurrentAbdicationPair(ctx.state, fid, ctx.month_index)) {
     ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
   }
