@@ -46,7 +46,7 @@ function section(condition: string, result: Score) {
 
 export function report({ version, hashes, on, off }: { version: string; hashes: Record<string, string>; on: Score; off: Score }) {
   return [
-    '## 背骨13項目の測定結果', '',
+    `## 背骨${on.rows.length}項目の測定結果`, '',
     `national_1560、振幅0、シード0、介入なし、層Cの各条件で1回。期間は ${range([on.first, on.last])}（wareki_month）。`,
     `RULE_VERSION は ${version}。入力の SHA-256 先頭12桁は ${Object.entries(hashes).map(([name, h]) => name + ' ' + h.slice(0, 12)).join('、')}。`, '',
     '既定の ON を現状点とする。FDM は失敗項目の最初の乖離月。ずれは史実の基準月からの差で、期間内は0。', '',
