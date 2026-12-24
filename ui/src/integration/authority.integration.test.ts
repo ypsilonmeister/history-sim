@@ -208,8 +208,10 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     // 尾張・桶狭間: 入力が変わっていないため 04ad4df の値のまま。
     // 全国版は Issue #254 が当主の生年月と継承月を加えて入力が変わったため、エンジンを変えずに（main 9a1f753 と同一）
     //   新しい入力で採り直した。9a1f753 の入力では 483db42733e3ad57:ab0cbdfc8b54c684:785125b06f18d079。
+    // 全国版は §11-88 で TERRAIN_DEFENSE.mountain の既定を 30→20 にしたため採り直した。mountain=30 を指定すると
+    //   9b166094752d768d:f1fc9078398abb91:980b5c8b0042d247 に一致する。尾張・桶狭間は両方の値で同じ。
     const baseline: Record<string, string> = {
-      national_1560: '9b166094752d768d:f1fc9078398abb91:980b5c8b0042d247',
+      national_1560: 'e04f04f2e49d9010:84913d7943bfa603:80412db9aeeaf02b',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };
