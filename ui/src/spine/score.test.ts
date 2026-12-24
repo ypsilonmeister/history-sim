@@ -117,14 +117,19 @@ describe('支配と順序', () => {
     expect(row(6).reasons).toContainEqual({ month: mino, reason: '直接でない移行' });
   });
 
-  it('同月の移行を認めず、さらに早い N1 があれば残す', () => {
+  it('前提と同月の移行は認め、前月は順序違反。さらに早い N1 があれば残す', () => {
     const { o, move, row } = fixture();
-    move('omi_south', mino);
-    expect(row(7).fdm).toBe(mino);
+    move('mino', south);
+    move('settsu_akutagawa', south);
+    expect(row(7)).toMatchObject({ status: full, month: south });
+    expect(row(20)).toMatchObject({ status: full, month: south });
+    move('omi_south', south - 1);
+    expect(row(7)).toMatchObject({ status: '不合格', fdm: south - 1 });
+    expect(row(7).reasons).toContainEqual({ month: south - 1, reason: '順序違反' });
     const base = o.controller;
     o.controller = (id, t) => id === 'omi_south' && t === first ? 'azai' : base(id, t);
     expect(row(7).fdm).toBe(first);
-    expect(row(7).reasons).toContainEqual({ month: mino, reason: '順序違反' });
+    expect(row(7).reasons).toContainEqual({ month: south - 1, reason: '順序違反' });
   });
 
   it('前提未達の月を継承する。前提の入力一致は達成扱い', () => {
