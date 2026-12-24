@@ -19,10 +19,12 @@ const settings = (penalty: number) => ({
   FRONT_CONTINUITY_PENALTY: penalty, FRONT_CONTINUITY_MONTHS: 24, FRONT_CONTINUITY_MIN_LAUNCHES: 2,
 });
 
-/** 全国版の1走行（既定は振幅0・シード0）と背骨の集計。measure-strategy.ts（#238）・measure-odds.ts（#71）と共用する。 */
+/** 全国版の1走行（既定は振幅0・シード0）と背骨の集計。measure-strategy.ts（#238）・measure-odds.ts（#71）・measure-cohesion.ts（#63）と共用する。 */
 export function national(overrides: Partial<ConfigValues>, configureEngine?: (engine: IncidentEngine) => void,
-  amplitude = 0, worldSeed = 0) {
-  const { world, registry, traceTargets, reference } = worlds().national_1560;
+  amplitude = 0, worldSeed = 0, initialWorld?: State) {
+  const def = worlds().national_1560;
+  const { registry, traceTargets, reference } = def;
+  const world = initialWorld ?? def.world;
   const run = runWithNaming(world, {
     registry, worldSeed, amplitude, captureEveryMonth: true,
     config: new IncidentConfig(overrides), configureEngine,

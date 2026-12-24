@@ -178,6 +178,8 @@ export class IncidentConfig {
       // 家中の実権と侵攻の同意（§11-41）。既定は無効。
       HOUSE_CONSENT_ENABLED: 0,
       ATTESTED_BASE_PERCENT: 15,
+      // 家臣の兵のうち当主の遠征に出ない割合（§11-85、Issue #63）。既定 0 は無効。
+      VASSAL_LEVY_WITHHELD_PERCENT: 0,
       // 加齢・在位期間の試行（Issue #63）。既定は無効。
       AGING_ENABLED: 0,
       AGING_YOUTH_PERCENT: 70,
@@ -331,6 +333,10 @@ export class IncidentConfig {
     }
     if (!Number.isInteger(this.ATTESTED_BASE_PERCENT) || this.ATTESTED_BASE_PERCENT < 0 || this.ATTESTED_BASE_PERCENT > 100) {
       throw new IncidentValueError('ATTESTED_BASE_PERCENT must be an integer in 0..100');
+    }
+    const withheld = this.VASSAL_LEVY_WITHHELD_PERCENT;
+    if (!Number.isInteger(withheld) || withheld < 0 || withheld > 100) {
+      throw new IncidentValueError('VASSAL_LEVY_WITHHELD_PERCENT must be an integer in 0..100');
     }
     for (const key of ['AGING_ENABLED', 'TENURE_AUTHORITY_ENABLED'] as const) {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);

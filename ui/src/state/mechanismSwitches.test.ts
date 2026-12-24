@@ -37,6 +37,13 @@ describe('実験機構スイッチ（#242）', () => {
     expect(activeMechanismLabels({ worldSeed: 0, amplitude: 0, interventions: [] })).toEqual([]);
   });
 
+  it('家臣の兵の不参加の上限は、エンジンが受け付ける 100 と一致する', () => {
+    const sw = MECHANISM_SWITCHES.find((x) => x.key === 'VASSAL_LEVY_WITHHELD_PERCENT')!;
+    expect(sw.max).toBe(100);
+    expect(() => new IncidentConfig({ VASSAL_LEVY_WITHHELD_PERCENT: 100 })).not.toThrow();
+    expect(() => new IncidentConfig({ VASSAL_LEVY_WITHHELD_PERCENT: 101 })).toThrow();
+  });
+
   it('sameOverrides はキーと値の集合で比べる', () => {
     expect(sameOverrides(undefined, undefined)).toBe(true);
     expect(sameOverrides({ A: 1 }, { A: 1 })).toBe(true);

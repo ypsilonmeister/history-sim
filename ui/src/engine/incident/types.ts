@@ -451,6 +451,8 @@ export interface DecisionEntry {
   /** HOUSE_CONSENT_ENABLED=1 かつ TENURE_AUTHORITY_ENABLED=1 のとき、在位月数（null は履歴の欠測）。 */
   tenure_months?: number | null;
   tenure_consent_percent?: number;
+  /** VASSAL_LEVY_WITHHELD_PERCENT>0 のとき、侵攻の候補を評価した記録に付く直轄比率（%。§11-85）。 */
+  cohesion?: { lower: number; upper: number };
   /** 層A 有効時、選ばれた出兵の辺の格が欠測（unknown）なら true（§11-50）。 */
   route_unknown?: true;
   /** 層B の資源重みが正のとき、選ばれた目標に appraised_kokudaka が無ければ true（§11-50）。 */
@@ -481,6 +483,8 @@ export interface ConfigValues {
   RETAINER_BURDEN_UNATTESTED_PERCENT: number;
   /** 確認できた1拠点が握る、その地域の兵の割合（0〜100の整数。§11-41）。 */
   ATTESTED_BASE_PERCENT: number;
+  /** 家臣の兵と分かっている分のうち、遠征の編成から外す割合（0〜100の整数。§11-85）。 */
+  VASSAL_LEVY_WITHHELD_PERCENT: number;
   /** 0/1。1 なら houseAuthority の掌握（grip）に加齢の山型補正を掛ける（Issue #63 試行、既定OFF）。 */
   AGING_ENABLED: number;
   /** 成人年齢時点の係数（%）。 */

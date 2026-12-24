@@ -1,7 +1,7 @@
-import type { ConfigValues, Person, State, StateDiff } from './types.ts';
+import type { ConfigValues, Person, Region, State, StateDiff } from './types.ts';
 import { IncidentValueError, floorDiv, safeInt } from './pycompat.ts';
 import { ageGripPercent, personAgeMonths } from './aging.ts';
-import { activeCampaigns, isNominalHouse, factionTotalTroops, invasionDecisionMaker } from './state.ts';
+import { activeCampaigns, isNominalHouse, isStub, factionTotalTroops, invasionDecisionMaker } from './state.ts';
 import type { Context } from './context.ts';
 
 /**
@@ -30,6 +30,35 @@ export function factionPower(s: State, id: string) {
   return power(factionTotalTroops(s, id), leader ? s.persons[leader] : undefined);
 }
 
+/**
+ * 支配地域の兵の帰属を百分率で返す。「本人」「家臣ごと」と、残りの「帰属不明」。
+ * 記録は resource_holder を優先し、無ければ basePercent が正のとき resource_bases を読む。
+ */
+function regionHoldings(
+  r: Region,
+  rid: string,
+  principal: string,
+  basePercent: number,
+): { self: number; vassals: [string, number][]; unknown: number } {
+  const holder = r.resource_holder;
+  if (holder) {
+    return holder.kind === 'head' || holder.person === principal
+      ? { self: 100, vassals: [], unknown: 0 }
+      : { self: 0, vassals: [[holder.person, 100]], unknown: 0 };
+  }
+  const bases = basePercent > 0 ? r.resource_bases : undefined;
+  if (!bases || bases.length === 0) return { self: 0, vassals: [], unknown: 100 };
+  const totalPercent = safeInt(bases.length * basePercent);
+  if (totalPercent > 100) throw new IncidentValueError(`regions.${rid}.resource_bases exceeds 100%`);
+  let self = 0;
+  const vassals: [string, number][] = [];
+  for (const pid of bases) {
+    if (pid === principal) self = safeInt(self + basePercent);
+    else vassals.push([pid, basePercent]);
+  }
+  return { self, vassals, unknown: safeInt(100 - totalPercent) };
+}
+
 /** 勢力の兵（支配地域と出兵中の作戦）を100倍した整数で「本人」「家臣ごと」「帰属不明」へ振り分ける。 */
 function allocateFactionTroops(
   s: State,
@@ -47,26 +76,12 @@ function allocateFactionTroops(
       unknown = safeInt(unknown + safeInt(troops * 100));
       return;
     }
-    const holder = r.resource_holder;
-    if (holder) {
-      const scaled = safeInt(troops * 100);
-      if (holder.kind === 'head' || holder.person === principal) self = safeInt(self + scaled);
-      else vassals[holder.person] = safeInt((vassals[holder.person] ?? 0) + scaled);
-      return;
+    const held = regionHoldings(r, rid, principal, basePercent);
+    self = safeInt(self + safeInt(troops * held.self));
+    for (const [pid, percent] of held.vassals) {
+      vassals[pid] = safeInt((vassals[pid] ?? 0) + safeInt(troops * percent));
     }
-    const bases = basePercent > 0 ? r.resource_bases : undefined;
-    if (bases && bases.length > 0) {
-      const totalPercent = safeInt(bases.length * basePercent);
-      if (totalPercent > 100) throw new IncidentValueError(`regions.${rid}.resource_bases exceeds 100%`);
-      const each = safeInt(troops * basePercent);
-      for (const pid of bases) {
-        if (pid === principal) self = safeInt(self + each);
-        else vassals[pid] = safeInt((vassals[pid] ?? 0) + each);
-      }
-      unknown = safeInt(unknown + safeInt(troops * safeInt(100 - totalPercent)));
-      return;
-    }
-    unknown = safeInt(unknown + safeInt(troops * 100));
+    unknown = safeInt(unknown + safeInt(troops * held.unknown));
   };
   for (const [rid, r] of Object.entries(s.regions)) {
     if (r.controller === fid) add(rid, safeInt(r.garrison + r.mobilizable_troops));
@@ -75,6 +90,43 @@ function allocateFactionTroops(
     if (c.attacker === fid) add(c.origin, c.troops_active);
   }
   return { self, vassals, unknown };
+}
+
+/**
+ * その地域の兵のうち、家臣のものと分かっている割合（0〜100の整数。§11-85）。
+ * 判断者がいなければ 0。記録の無い兵は家臣のものと数えない（欠測であって「直轄」の主張ではない）。
+ */
+export function vassalPercent(rid: string, r: Region, principal: string | null, cfg: ConfigValues): number {
+  if (principal === null) return 0;
+  return regionHoldings(r, rid, principal, cfg.ATTESTED_BASE_PERCENT)
+    .vassals.reduce((sum, [, percent]) => safeInt(sum + percent), 0);
+}
+
+/**
+ * 遠征の編成に出せる兵（§11-85）。家臣の兵と分かっている分の VASSAL_LEVY_WITHHELD_PERCENT% を外す。
+ * 0（既定）と仮勢力では何も引かない。
+ */
+export function expeditionTroops(
+  s: State, cfg: ConfigValues, fid: string, rid: string, troops: number,
+): number {
+  const withheld = cfg.VASSAL_LEVY_WITHHELD_PERCENT;
+  if (withheld === 0 || isStub(s, fid)) return troops;
+  const percent = vassalPercent(rid, s.regions[rid], invasionDecisionMaker(s, fid), cfg);
+  return floorDiv(safeInt(troops * safeInt(10000 - percent * withheld)), 10000);
+}
+
+/**
+ * 勢力全体の直轄比率（%、切り捨て。§11-85）。兵数だけで計算し、能力値は掛けない。
+ * upper は帰属不明を当主側に、lower は家臣側に入れる。記録と計測にだけ使い、判断には使わない。
+ */
+export function houseCohesion(s: State, cfg: ConfigValues, fid: string): { lower: number; upper: number } | null {
+  const maker = invasionDecisionMaker(s, fid);
+  if (!maker) return null;
+  const { self, vassals, unknown } = allocateFactionTroops(s, fid, maker, cfg.ATTESTED_BASE_PERCENT);
+  const vassal = Object.values(vassals).reduce((sum, v) => safeInt(sum + v), 0);
+  const total = safeInt(safeInt(self + unknown) + vassal);
+  if (total === 0) return null;
+  return { lower: share(self, safeInt(total - self))!, upper: share(safeInt(self + unknown), vassal)! };
 }
 
 /** 未帰属の兵を相手側、自分側に全て寄せた両端を返す。 */

@@ -99,4 +99,18 @@ describe('発生型ビューア', () => {
     expect(`${factionFullLabel(id, def.world)}: ${factionStatusLabel(def.world, id)}`).toBe(`${name}: 存続`);
     expect(text()).not.toMatch(/fac_ind_|\[object|undefined/);
   });
+
+  it('家臣の兵の不参加は101を送信せず、100で再実行する', async () => {
+    await button('設定').click();
+    const field = page.getByRole('spinbutton', { name: '家臣の兵の不参加（%）' });
+    await expect.element(field).toHaveAttribute('max', '100');
+    await field.fill('101');
+    await button('再実行').click();
+    // 標準の検証で送信されず、設定は開いたまま
+    await expect.element(field).toBeVisible();
+    expect(text()).not.toContain('実験機構: 家臣の兵の不参加');
+    await field.fill('100');
+    await button('再実行').click();
+    await expect.poll(text).toContain('実験機構: 家臣の兵の不参加（%） 100');
+  });
 });
