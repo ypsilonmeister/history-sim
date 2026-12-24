@@ -37,6 +37,12 @@ export const isCollapsed = (state: State, fid: string): boolean =>
   && !Object.values(state.regions).some((r) => r.controller === fid)
   && !activeCampaigns(state).some(([, c]) => c.attacker === fid);
 
+/** 無領のまま数えている勢力（§11-79）。月の途中で領地・作戦・宗主を得た変化も拾う。 */
+export const isAdrift = (state: State, fid: string): boolean => {
+  const f = req(state.factions, fid);
+  return (f.landless?.since_month ?? null) !== null && isCollapsed(state, fid) && !f.overlord;
+};
+
 /** [campaign_id, campaign] を ID 順で返す（呼び出し時点の一覧。要素は生きた参照）。 */
 export function activeCampaigns(state: State): [string, Campaign][] {
   // 終わった作戦は期間とともに増え続けるので、絞り込んでから並べる（並びは全件を並べてから絞るのと同じ）
@@ -275,6 +281,13 @@ export function validateInvariants(state: State): void {
         && !!factions[n.pending_refuge.against] && !!n.pending_refuge.incident_id, 'invalid pending refuge');
     }
     if (f.nominal_cause) require(exists(f.nominal_cause.against) && Number.isSafeInteger(f.nominal_cause.expires_month), 'invalid cause');
+  }
+  for (const [id, f] of Object.entries(factions)) {
+    const l = f.landless;
+    if (!l) continue;
+    require(f.exists && !f.stub && !f.nominal_house && Object.hasOwn(regions, l.region)
+      && typeof l.incident_id === 'string' && l.incident_id !== ''
+      && (l.since_month === null || Number.isSafeInteger(l.since_month)), 'invalid landless ' + id);
   }
   const goalFactions = new Set<string>();
   for (const g of state.strategic_goals ?? []) {
