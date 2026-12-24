@@ -143,6 +143,10 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(f, 'factions', 'faction', 'against');
     fields(f, `${f.target_kind}s` as Kind, 'target');
   }
+  for (const r of out.alliance_refusals ?? []) {
+    fields(r, 'factions', 'proposer', 'target');
+    fields(r, 'persons', 'target_head');
+  }
   for (const m of out.invasion_motives ?? []) {
     fields(m, 'factions', 'attacker', 'defender', 'requester');
     fields(m, 'regions', 'target');

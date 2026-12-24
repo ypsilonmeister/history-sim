@@ -267,6 +267,7 @@ export function retireFaction(ctx: Context, fid: string, record: Incident, cause
   ctx.set(diffs, 'factions', fid, 'extinct_incident_id', record.incident_id);
   ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
   ctx.set(diffs, 'factions', fid, 'favored_heir', null);
+  if (f.landless) ctx.set(diffs, 'factions', fid, 'landless', null);
 
   const abortCause = causeId || record.incident_id;
   for (const [cid, c] of activeCampaigns(state)) {

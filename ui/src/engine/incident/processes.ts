@@ -567,10 +567,12 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     const evaluations: InvasionEvaluation[] = [];
     const destinations = fronts?.get(fid);
     const noiseByTarget = new Map<string, number>();
+    /** 同盟相手の候補（出発地>対象）の抑止の量。 */
+    const reluctanceOf = new Map<string, number>();
     const rngTraces: RngTrace[] = [];
     const scoreCandidate = (originId: string, targetId: string, holder: string | null, troops: number,
       supply: number, originShare: number, noise: number) => {
-    const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
+    const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply, commander);
     const motives = invasionMotives(snapshot, cfg, month, fid, holder, targetId);
     const val = targetValueTerm(snapshot, cfg, fid, targetId, ref, month);
     const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
@@ -588,6 +590,12 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       && relationKind(snapshot, fid, holder) === null) {
       terms.continuity = -cfg.FRONT_CONTINUITY_PENALTY;
     }
+    // 第1巡で友好の相手が残るのは、破棄できる同盟相手だけ（§11-79）
+    if (holder !== null && isFriendly(snapshot, fid, holder)) {
+      const bond = Math.max(0, repertoire.allianceScore(snapshot, cfg, fid, holder));
+      terms.alliance = 0 - floorDiv(safeInt(bond * cfg.ALLIANCE_BREAK_RELUCTANCE_PERCENT), 100);
+    }
+    if (cfg.INVASION_ODDS_ENABLED === 1 && cfg.INVASION_ODDS_LEVEL !== 0) terms.level = cfg.INVASION_ODDS_LEVEL;
     const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
       return { estimate, terms, val, score };
     };
@@ -597,6 +605,12 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     const relationGated = (holder: string | null, terms: InvasionEvaluation['terms']) =>
       cfg.RELATION_GATE === 1 && holder !== null && relationKind(snapshot, fid, holder) === null
       && safeInt(terms.nominal + terms.request + terms.justification) <= 0;
+    /**
+     * 同盟を破る候補に入れてよい相手（§11-79）。目標維持の下では、同盟相手が占領した自領の
+     * 奪回が目標の外でも通るので、入口で止める。
+     */
+    const breakable = (holder: string) => cfg.ALLIANCE_BREAK_ENABLED === 1 && cfg.STRATEGIC_GOAL_ENABLED !== 1
+      && relationKind(snapshot, fid, holder) === 'alliance' && !isStub(snapshot, fid) && !isStub(snapshot, holder);
     const goalCandidates: GoalCandidate[] = [];
     /** 地域ごとの、出兵の候補にならなかった理由（計測の blocked）。 */
     const blockers = new Map<string, Set<string>>();
@@ -618,7 +632,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
         const target = req(regions, targetId);
         const holder = target.occupier !== null ? target.occupier : target.controller;
-        if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
+        if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder) && !breakable(holder))) continue;
         if (isClosedVacancy(cfg, target)) continue;
         if (edgeClosed(cfg, regions, originId, targetId, month)) {
           if (!routeClosed(cfg, regions, originId, targetId)) snowClosureProbe?.('candidate', month, fid, originId, targetId);
@@ -649,6 +663,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         }
         const { estimate, terms, val, score } = scoreCandidate(
           originId, targetId, holder, troops, supply, originShare, noiseByTarget.get(targetId)!);
+        if (terms.alliance !== undefined) reluctanceOf.set(`${originId}>${targetId}`, 0 - terms.alliance);
         const candidate = {
           month, attacker: fid, defender: holder, target: targetId, origin: originId,
           troops, supply, exhaustion: f.exhaustion, score,
@@ -762,8 +777,11 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         Object.assign(entry, { reason: 'below_threshold', score: thresholdScore });
       } else {
         const target = regions[targetId];
-        const { cause } = nominal(snapshot, cfg, month, fid, target.occupier ?? target.controller);
+        const holder = target.occupier ?? target.controller;
+        const { cause } = nominal(snapshot, cfg, month, fid, holder);
         intent = {
+          ...(holder !== null && isFriendly(snapshot, fid, holder)
+            ? { breaks_alliance: { with: holder, reluctance: reluctanceOf.get(`${originId}>${targetId}`)! } } : {}),
           ...(cause ? {nominal_cause: { ...cause }} : {}),
           attacker_id: fid, deciding_head_id: head!, commander_id: commander, origin_region: originId,
           target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: total,
@@ -818,7 +836,8 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       if (intent && best) {
         const [, , targetId, originId, troops, supply, , total] = best;
         const r = regions[targetId];
-        const { attack, effVisible } = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
+        const { attack, effVisible } = estimateInvasion(
+          snapshot, cfg, month, fid, originId, targetId, troops, supply, commander);
         const issued = intent;
         comparison.invasion = {
           offer: {
@@ -990,17 +1009,25 @@ export function expireDefenseObservations(ctx: Context): void {
   });
 }
 
+/**
+ * 侵攻の判断に使う攻守の見積もり。INVASION_ODDS_ENABLED なら、合戦と同じ動員と守将、出兵する指揮官を
+ * 見込む（§11-81）。掌握限度は入れない。守備の観測と初接触の割引は、同じ守備を二重に数えるので使わない。
+ */
 export function estimateInvasion(state: State, cfg: ConfigValues, month: number, attacker: string,
-  origin: string, targetId: string, troops: number, supply: number): InvasionEstimate {
+  origin: string, targetId: string, troops: number, supply: number, commanderId?: string): InvasionEstimate {
+  const odds = cfg.INVASION_ODDS_ENABLED === 1;
+  if (odds && commanderId === undefined) {
+    throw new IncidentValueError('estimateInvasion needs the commander when INVASION_ODDS_ENABLED is 1');
+  }
   const target = req(state.regions, targetId);
   const holder = target.occupier ?? target.controller;
   const occupation = target.occupying_campaign_id === null
     ? null : req(state.campaigns, target.occupying_campaign_id);
-  const observation = (state.defense_observations ?? []).find((o) =>
+  const observation = odds ? undefined : (state.defense_observations ?? []).find((o) =>
     o.attacker === attacker && o.target === targetId && o.defender === holder
     && observationMonthsLeft(o, cfg, month) > 0);
   const left = observation ? observationMonthsLeft(observation, cfg, month) : 0;
-  const initial = cfg.INVASION_FIRST_CONTACT_PERCENT;
+  const initial = odds ? cfg.DEFENDER_IMMEDIATE_LEVY_PERCENT : cfg.INVASION_FIRST_CONTACT_PERCENT;
   const levyPercent = observation ? initial + floorDiv(
     ((observation.levyAvailable === 0 ? 0
       : Math.min(100, floorDiv(observation.deployed * 100, observation.levyAvailable))) - initial) * left,
@@ -1013,8 +1040,15 @@ export function estimateInvasion(state: State, cfg: ConfigValues, month: number,
   const available = commander && holder && (occupation?.commander === commander
     ? state.persons[commander]?.alive && state.persons[commander].faction === holder
     : freeCommanders(state, holder).includes(commander));
-  const commanderDelta = observation && available
+  const modifierOf = (id: string) => commanderModifier(req(req(state.persons, id), 'stats'));
+  let commanderDelta = observation && available
     ? floorDiv((observation.modifier - garrisonMod) * left, cfg.INVASION_MEMORY_MONTHS) : 0;
+  if (odds) {
+    const defender = occupation ? occupation.commander : expectedDefender(state, cfg, holder, visible);
+    commanderDelta = defender === null ? 0 : safeInt(modifierOf(defender) - garrisonMod);
+  }
+  const attackerModifier = odds ? modifierOf(commanderId!) : undefined;
+  const force = attackerModifier === undefined ? troops : floorDiv(safeInt(troops * attackerModifier), garrisonMod);
   const terrain = floorDiv(
     battlefieldDefense(cfg, state.regions, origin, targetId) * cfg.TERRAIN_EVAL_PERCENT, 100,
   );
@@ -1024,10 +1058,11 @@ export function estimateInvasion(state: State, cfg: ConfigValues, month: number,
   const attack = cfg.INVASION_ATTACK_SUPPLY_EVAL && supply < marchSupplyNeed(
     cfg, troops, crossingSupplyPercent(cfg, state.regions, origin, targetId),
   )
-    ? floorDiv(troops * cfg.NO_SUPPLY_POWER_PERCENT, 100) : troops;
+    ? floorDiv(force * cfg.NO_SUPPLY_POWER_PERCENT, 100) : force;
   const strength = floorDiv(floorDiv(attack * 100, Math.max(1, effVisible + 100)) * cfg.INVASION_STRENGTH_PERCENT, 100);
   return {
     attack, visible, effVisible, strength, observation: observation && { ...observation }, levyPercent, commanderDelta, terrain,
+    ...(attackerModifier === undefined ? {} : { attackerModifier }),
   };
 }
 
@@ -1505,7 +1540,10 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
 
     const target = req(state.regions, intent.target_region);
     const holder = target.occupier !== null ? target.occupier : target.controller;
-    if (holder === fid || (holder !== null && isFriendly(state, fid, holder))) {
+    // 破るのは判断の対象にした相手との同盟だけ。保持者が別の友好勢力に替わっていれば見送る（§11-79）
+    const breaking = intent.breaks_alliance !== undefined && holder === intent.breaks_alliance.with
+      && relationKind(state, fid, holder) === 'alliance' ? intent.breaks_alliance : null;
+    if (holder === fid || (!breaking && holder !== null && isFriendly(state, fid, holder))) {
       reject(intent, 'target_already_friendly_or_owned');
       continue;
     }
@@ -1570,8 +1608,23 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       continue;
     }
 
+    // 出陣の検査をすべて通ってから破る。出陣できなければ同盟は残る
+    let broken: string | null = null;
+    if (breaking) {
+      const pair = [fid, breaking.with].sort(compareStr);
+      const breach = ctx.emit('alliance_broken', {
+        regionId: intent.target_region,
+        roles: { faction: fid, factions: pair },
+        outcome: { target: intent.target_region, score: intent.priority_score, reluctance: breaking.reluctance },
+      });
+      setPairRelation(ctx, breach.state_diffs, pair[0], pair[1], 'hostile');
+      repertoire.addAffinity(ctx, breach.state_diffs, pair[0], pair[1], -cfg.AFFINITY_DISSOLUTION_LOSS);
+      broken = breach.incident_id;
+    }
+
     const record = ctx.emit('invasion_launched', {
-      causalLinks: [intent.nominal_cause?.against === holder ? intent.nominal_cause?.incident_id : null],
+      causalLinks: [intent.nominal_cause?.against === holder ? intent.nominal_cause?.incident_id : null,
+        ...(broken ? [broken] : [])],
       campaignId: cid,
       regionId: intent.target_region,
       roles: { attacker: fid, attacker_commander: commanderId },
