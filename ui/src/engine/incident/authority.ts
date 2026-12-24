@@ -1,7 +1,7 @@
 import type { ConfigValues, Person, Region, State, StateDiff } from './types.ts';
 import { IncidentValueError, floorDiv, safeInt } from './pycompat.ts';
 import { ageGripPercent, personAgeMonths } from './aging.ts';
-import { activeCampaigns, isNominalHouse, isStub, factionTotalTroops, invasionDecisionMaker } from './state.ts';
+import { activeCampaigns, campaignSplit, isNominalHouse, isStub, factionTotalTroops, invasionDecisionMaker } from './state.ts';
 import type { Context } from './context.ts';
 
 /**
@@ -87,7 +87,8 @@ function allocateFactionTroops(
     if (r.controller === fid) add(rid, safeInt(r.garrison + r.mobilizable_troops));
   }
   for (const [, c] of activeCampaigns(s)) {
-    if (c.attacker === fid) add(c.origin, c.troops_active);
+    if (c.attacker !== fid) continue;
+    for (const [rid, troops] of campaignSplit(c, c.troops_active)) add(rid, troops);
   }
   return { self, vassals, unknown };
 }

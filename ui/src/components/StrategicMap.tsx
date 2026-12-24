@@ -71,7 +71,7 @@ function Flag({ faction, ghost = false, state }: { faction: string; ghost?: bool
 /** 占領の完了月数。設定は固定値なので、描画ごとに IncidentConfig を作らない。 */
 const CONSOLIDATION_MONTHS = new IncidentConfig().CONSOLIDATION_MONTHS;
 
-const PHASES: Record<string, string> = { marching: '進軍中', occupying: '占領中', retreating: '撤退中' };
+const PHASES: Record<string, string> = { marching: '進軍中', occupying: '占領中', besieging: '攻囲中', retreating: '撤退中' };
 
 interface Arrow {
   key: string;
@@ -96,7 +96,7 @@ function campaignArrows(state: State, monthEvents: Incident[]): Arrow[] {
     if (!back && i.kind !== 'invasion_launched') return [];
     const c = state.campaigns[i.campaign_id!];
     // 月末状態の矢印が同じ向きに出る作戦は足さない（占領中も往路）
-    if (!c || (back ? c.phase === 'retreating' : c.phase === 'marching' || c.phase === 'occupying')) return [];
+    if (!c || (back ? c.phase === 'retreating' : c.phase === 'marching' || c.phase === 'occupying' || c.phase === 'besieging')) return [];
     const troops = back ? i.pre_state_ref.attacker_troops : i.outcome.troops;
     return [{
       key: i.incident_id, attacker: c.attacker, origin: c.origin, target: c.target, back,
