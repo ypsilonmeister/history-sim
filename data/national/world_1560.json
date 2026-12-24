@@ -69,6 +69,7 @@
       "exists": true,
       "status": "active",
       "head": "saito-yoshitatsu",
+      "head_changed_month": 18651,
       "heir_status": "known",
       "heirs": [
         "saito-tatsuoki"
@@ -82,6 +83,7 @@
       "exists": true,
       "status": "active",
       "head": "takeda-harunobu",
+      "head_changed_month": 18498,
       "heir_status": "known",
       "heirs": [
         "takeda-yoshinobu"
@@ -95,6 +97,7 @@
       "exists": true,
       "status": "active",
       "head": "uesugi-kenshin",
+      "head_changed_month": 18588,
       "heir_status": "unknown",
       "heirs": [],
       "house": "nagao-fuchu-house",
@@ -106,6 +109,7 @@
       "exists": true,
       "status": "active",
       "head": "hojo-ujimasa",
+      "head_changed_month": 18720,
       "heir_status": "partial",
       "heirs": [],
       "house": "hojo-house",
@@ -142,6 +146,7 @@
     "azai": {
       "exists": true,
       "head": "azai-hisamasa",
+      "head_changed_month": 18505,
       "status": "active",
       "house": "azai-house",
       "heirs": [
@@ -155,6 +160,7 @@
     "asakura": {
       "exists": true,
       "head": "asakura-yoshikage",
+      "head_changed_month": 18579,
       "status": "active",
       "house": "asakura-house",
       "heirs": [],
@@ -274,6 +280,7 @@
       "exists": true,
       "status": "active",
       "head": "hongo-tokihisa",
+      "head_changed_month": 18554,
       "heir_status": "unknown",
       "heirs": [],
       "house": "hongo-house",
@@ -306,6 +313,7 @@
       "exists": true,
       "status": "active",
       "head": "sagara-yoshihi",
+      "head_changed_month": 18668,
       "heir_status": "unknown",
       "heirs": [],
       "house": "sagara-house",
@@ -322,6 +330,7 @@
       "exists": true,
       "status": "active",
       "head": "otomo-yoshishige",
+      "head_changed_month": 18602,
       "heir_status": "unknown",
       "heirs": [],
       "house": "otomo-house",
@@ -564,6 +573,7 @@
       "exists": true,
       "status": "active",
       "head": "satake-yoshiaki",
+      "head_changed_month": 18544,
       "heir_status": "known",
       "heirs": [
         "satake-yoshishige"
@@ -600,6 +610,7 @@
       "exists": true,
       "status": "active",
       "head": "yuki-harutomo",
+      "head_changed_month": 18716,
       "heir_status": "unknown",
       "heirs": [],
       "house": "yuki-house",
@@ -617,6 +628,7 @@
       "exists": true,
       "status": "active",
       "head": "nasu-suketane",
+      "head_changed_month": 18613,
       "heir_status": "unknown",
       "heirs": [],
       "house": "nasu-house",
@@ -634,6 +646,7 @@
       "exists": true,
       "status": "active",
       "head": "chiba-tanetomi",
+      "head_changed_month": 18692,
       "heir_status": "known",
       "heirs": [
         "chiba-kunitane"
@@ -740,6 +753,7 @@
       "exists": true,
       "status": "active",
       "head": "date-harumune",
+      "head_changed_month": 18585,
       "heir_status": "known",
       "heirs": [
         "date-terumune"
@@ -808,6 +822,7 @@
       "exists": true,
       "status": "active",
       "head": "soma-moritane",
+      "head_changed_month": 18590,
       "heir_status": "unknown",
       "heirs": [],
       "house": "soma-house",
@@ -2490,7 +2505,8 @@
         "loyalty": 77,
         "ambition": 67
       },
-      "active_campaign_id": null
+      "active_campaign_id": null,
+      "birth_month": 18313
     },
     "wakasa-takeda-nobutoyo": {
       "name": "武田信豊",
@@ -2817,7 +2833,8 @@
         "politics": 67,
         "loyalty": 66,
         "ambition": 70
-      }
+      },
+      "birth_month": 18133
     },
     "sagara-yoshihi": {
       "name": "相良義陽",
@@ -2927,7 +2944,8 @@
         "politics": 74,
         "loyalty": 68,
         "ambition": 56
-      }
+      },
+      "birth_month": 18397
     },
     "matsura-takanobu": {
       "name": "松浦隆信",
@@ -2942,7 +2960,8 @@
         "politics": 75,
         "loyalty": 69,
         "ambition": 62
-      }
+      },
+      "birth_month": 18349
     },
     "chosokabe-kunichika": {
       "name": "長宗我部国親",
@@ -2958,7 +2977,8 @@
         "loyalty": 77,
         "ambition": 69
       },
-      "health": "frail"
+      "health": "frail",
+      "birth_month": 18049
     },
     "chosokabe-motochika": {
       "name": "長宗我部元親",
@@ -3018,7 +3038,8 @@
         "politics": 71,
         "loyalty": 68,
         "ambition": 54
-      }
+      },
+      "birth_month": 18517
     },
     "kono-michinobu-sakyo": {
       "name": "河野通宣",
@@ -3215,7 +3236,8 @@
         "politics": 82,
         "loyalty": 75,
         "ambition": 65
-      }
+      },
+      "birth_month": 18380
     },
     "satake-yoshishige": {
       "name": "佐竹義重",
@@ -3246,7 +3268,8 @@
         "politics": 67,
         "loyalty": 65,
         "ambition": 58
-      }
+      },
+      "birth_month": 18409
     },
     "yuki-harutomo": {
       "name": "結城晴朝",
@@ -3261,7 +3284,8 @@
         "politics": 66,
         "loyalty": 68,
         "ambition": 55
-      }
+      },
+      "birth_month": 18416
     },
     "nasu-suketane": {
       "name": "那須資胤",
@@ -3307,7 +3331,8 @@
         "politics": 75,
         "loyalty": 68,
         "ambition": 58
-      }
+      },
+      "birth_month": 18325
     },
     "chiba-kunitane": {
       "name": "千葉邦胤",
@@ -3338,7 +3363,8 @@
         "politics": 71,
         "loyalty": 78,
         "ambition": 49
-      }
+      },
+      "birth_month": 17989
     },
     "nagano-narimori": {
       "name": "長野業盛",
@@ -3369,7 +3395,8 @@
         "politics": 73,
         "loyalty": 63,
         "ambition": 58
-      }
+      },
+      "birth_month": 18073
     },
     "numata-akiyasu": {
       "name": "沼田顕泰",
@@ -3399,7 +3426,8 @@
         "politics": 77,
         "loyalty": 68,
         "ambition": 59
-      }
+      },
+      "birth_month": 18265
     },
     "narita-nagayasu": {
       "name": "成田長泰",
@@ -3584,7 +3612,8 @@
         "politics": 72,
         "loyalty": 69,
         "ambition": 62
-      }
+      },
+      "birth_month": 18349
     },
     "nanbu-harumasa": {
       "name": "南部晴政",
@@ -3599,7 +3628,8 @@
         "politics": 74,
         "loyalty": 71,
         "ambition": 65
-      }
+      },
+      "birth_month": 18205
     },
     "ando-chikasue": {
       "name": "安東愛季",
@@ -3614,7 +3644,8 @@
         "politics": 80,
         "loyalty": 70,
         "ambition": 66
-      }
+      },
+      "birth_month": 18469
     },
     "onodera-terumichi": {
       "name": "小野寺輝道",
@@ -3629,7 +3660,8 @@
         "politics": 73,
         "loyalty": 68,
         "ambition": 59
-      }
+      },
+      "birth_month": 18409
     },
     "hojo-ujiteru": {
       "alive": true,

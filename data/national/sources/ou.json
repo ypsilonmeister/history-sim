@@ -703,6 +703,42 @@
       "access": "viewed",
       "checked_on": "2026-12-15",
       "note": "2026-12-15 に奥羽8家の本拠の所在地（丸の内・霞城町・追手町・平沢・小高古城・梅内城ノ下・檜山・浅舞沼下）の緯度経度を照合。字・町単位の代表点で、城跡の厳密な位置ではない。"
+    },
+    {
+      "id": "I254-ou-soma",
+      "title": "事典 相馬盛胤（コトバンク・日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E7%9B%B8%E9%A6%AC%E7%9B%9B%E8%83%A4-1085903",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「享禄2年生まれ」（1529）「天文18年家督をつぐ」を確認。"
+    },
+    {
+      "id": "I254-ou-nanbu",
+      "title": "青森県南部町「南部藩発祥の地」年表",
+      "url": "https://www.town.aomori-nanbu.lg.jp/page/1842.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「1517年 永正14年 24代南部晴政生まれる」を確認。"
+    },
+    {
+      "id": "I254-ou-onodera",
+      "title": "横手市「横手市の歴史文化の特徴」",
+      "url": "https://www.city.yokote.lg.jp/_res/projects/default_project/_page_/001/005/314/07-02.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「小野寺輝道（1534-1597）」を確認。"
+    },
+    {
+      "id": "I254-ou-soma_f",
+      "title": "事典 相馬顕胤（コトバンク・日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E7%9B%B8%E9%A6%AC%E9%A1%95%E8%83%A4-1085868",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「天文18年2月2日死去」を確認。"
     }
   ],
   "placement": {
@@ -1850,20 +1886,26 @@
       },
       "source_ids": [
         "W168-S06",
-        "W168-S26"
+        "W168-S26",
+        "I254-ou-soma"
       ],
       "role_basis": "draft",
       "draft_disposition": "candidate",
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1529,
         "death_year": null,
         "unverified_birth_year": null,
-        "birth_month": null,
-        "month_assumed": null
+        "birth_month": 18349,
+        "month_assumed": true
       },
       "note": "南相馬市公式で15代相馬盛胤（1578頃義胤へ譲位）を確認。生没年未確定のため注記つき採用。",
-      "draft_note": "義胤の父、伊達との領境対立。個人名同名の先代と別。"
+      "draft_note": "義胤の父、伊達との領境対立。個人名同名の先代と別。",
+      "birth_source_ids": [
+        "I254-ou-soma"
+      ],
+      "birth_disposition": "world",
+      "issue254_note": "Issue #254（2026-12-24）: 1529年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "soma-yoshitane",
@@ -2195,20 +2237,26 @@
       "source_ids": [
         "W168-S08",
         "W168-S31",
-        "W178-S01"
+        "W178-S01",
+        "I254-ou-nanbu"
       ],
       "role_basis": "draft",
       "draft_disposition": "candidate",
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1517,
         "death_year": null,
         "unverified_birth_year": null,
-        "birth_month": null,
-        "month_assumed": null
+        "birth_month": 18205,
+        "month_assumed": true
       },
       "note": "岩手県公式『九戸政実とは』・三戸町公式で南部24代当主・晴政を確認。1560-05時点の三戸宗家当主だが生没年・系譜異説ありのため注記つき採用。",
-      "draft_note": "三戸宗家、北奥の有力者。領主連合の統率と支配面積は別。"
+      "draft_note": "三戸宗家、北奥の有力者。領主連合の統率と支配面積は別。",
+      "birth_source_ids": [
+        "I254-ou-nanbu"
+      ],
+      "birth_disposition": "world",
+      "issue254_note": "Issue #254（2026-12-24）: 1517年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "nanbu-takanobu",
@@ -2476,13 +2524,13 @@
         "birth_year": 1539,
         "death_year": 1587,
         "unverified_birth_year": null,
-        "birth_month": null,
-        "month_assumed": null
+        "birth_month": 18469,
+        "month_assumed": true
       },
       "birth_disposition": "world",
       "note": "東北大学図書館秋田家史料で1539–1587（檜山安東当主）を確認（JSON生没年へ補完可）。ただし1553家督説・湊安東統合時期が未確定のため注記つき採用。",
       "draft_note": "檜山本拠、湊との関係・交易。1553継承説は抜粋、統合を早めない。",
-      "birth_note": "最終チェック §3 では世界に置ける生年だが、Issue #94 の裁定5（生年補完の実施確認）が済むまで世界に置かない。値（1539）は life_history にだけ残す。"
+      "issue254_note": "Issue #254（2026-12-24）: 1539年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "ando-shigesue",
@@ -2554,20 +2602,26 @@
       },
       "source_ids": [
         "W168-S21",
-        "W168-S22"
+        "W168-S22",
+        "I254-ou-onodera"
       ],
       "role_basis": "draft",
       "draft_disposition": "candidate",
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1534,
         "death_year": null,
         "unverified_birth_year": null,
-        "birth_month": null,
-        "month_assumed": null
+        "birth_month": 18409,
+        "month_assumed": true
       },
       "note": "横手市公開講座PDF（竹井英文）で弘治2（1556）年足利義輝偏諱・遠江守拝領・1560時点の沼館城主を確認。横手移転を後年とする境界も妥当。",
-      "draft_note": "1556偏諱、領主連合。横手移転は後年候補、初期沼館。"
+      "draft_note": "1556偏諱、領主連合。横手移転は後年候補、初期沼館。",
+      "birth_source_ids": [
+        "I254-ou-onodera"
+      ],
+      "birth_disposition": "world",
+      "issue254_note": "Issue #254（2026-12-24）: 1534年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "tozawa-michimori",
@@ -7621,5 +7675,129 @@
       "target": "sources",
       "note": "W-178 が『能代市』として挙げた愛季の出典（W178-S09）は接続できず cited_only。愛季の生年は東北大学附属図書館（W178-S08、viewed）で確認した。"
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [
+      {
+        "person": "soma-moritane",
+        "birth_month": 18349,
+        "month_assumed": true,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "I254-ou-soma"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1529年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "nanbu-harumasa",
+        "birth_month": 18205,
+        "month_assumed": true,
+        "evidence_type": "official_secondary",
+        "source_ids": [
+          "I254-ou-nanbu"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1517年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "onodera-terumichi",
+        "birth_month": 18409,
+        "month_assumed": true,
+        "evidence_type": "official_secondary",
+        "source_ids": [
+          "I254-ou-onodera"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1534年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "ando-chikasue",
+        "birth_month": 18469,
+        "month_assumed": true,
+        "evidence_type": "official_secondary",
+        "source_ids": [
+          "W178-S08"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1539年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      }
+    ],
+    "births_unknown": [
+      {
+        "person": "mogami-yoshimori",
+        "birth": "不明",
+        "reason": "1521年はWikipedia・個人サイト・地域ポータルのみ。"
+      },
+      {
+        "person": "tamura-takaaki",
+        "birth": "不明",
+        "reason": "生年の記載を確認できない。"
+      }
+    ],
+    "head_succession": [
+      {
+        "faction": "date",
+        "person": "date-harumune",
+        "head_changed_month": 18585,
+        "label": "1548-09",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "W168-S01"
+        ],
+        "basis": "天文17年9月の和睦で家督を譲渡。"
+      },
+      {
+        "faction": "soma",
+        "person": "soma-moritane",
+        "head_changed_month": 18590,
+        "label": "1549-02",
+        "evidence_type": "compiled",
+        "confidence": "probable",
+        "source_ids": [
+          "I254-ou-soma",
+          "I254-ou-soma_f"
+        ],
+        "basis": "天文18年の継承、月は父の没日による。"
+      }
+    ],
+    "head_succession_unknown": [
+      {
+        "faction": "mogami",
+        "person": "mogami-yoshimori",
+        "head_changed_month": "不明",
+        "reason": "出典で分かるのは大永2年（1522）まで。月を確認できない。"
+      },
+      {
+        "faction": "ashina",
+        "person": "ashina-moriuji",
+        "head_changed_month": "不明",
+        "reason": "家督譲渡が1541年と1544年で食い違う。"
+      },
+      {
+        "faction": "tamura",
+        "person": "tamura-takaaki",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "nanbu",
+        "person": "nanbu-harumasa",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "ando-hiyama",
+        "person": "ando-chikasue",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "onodera",
+        "person": "onodera-terumichi",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      }
+    ]
+  }
 }

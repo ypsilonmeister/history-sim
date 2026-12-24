@@ -6075,5 +6075,38 @@
         ]
       }
     }
+  },
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [],
+    "births_unknown": [
+      {
+        "person": "hatakeyama-yoshitsuna",
+        "birth": "不明",
+        "reason": "事典は生年不詳。"
+      },
+      {
+        "person": "shiina-yasutane",
+        "birth": "不明",
+        "reason": "生年の記載を確認できない。"
+      }
+    ],
+    "head_succession": [],
+    "head_succession_unknown": [
+      {
+        "faction": "hatakeyama-noto",
+        "person": "hatakeyama-yoshitsuna",
+        "head_changed_month": "不明",
+        "reason": "1551年説と1552年初説があり、月が定まらない。"
+      },
+      {
+        "faction": "shiina",
+        "person": "shiina-yasutane",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      }
+    ]
   }
 }

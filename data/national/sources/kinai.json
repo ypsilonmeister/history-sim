@@ -812,5 +812,21 @@
       "kind": "claim",
       "id": "W159-ARAKI-1578"
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [],
+    "births_unknown": [],
+    "head_succession": [],
+    "head_succession_unknown": [
+      {
+        "faction": "miyoshi",
+        "person": "miyoshi-nagayoshi",
+        "head_changed_month": "不明",
+        "reason": "継承年が1532年（山川 日本史小辞典ほか）と1533年（ブリタニカ）で食い違う。"
+      }
+    ]
+  }
 }

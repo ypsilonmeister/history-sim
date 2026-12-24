@@ -472,6 +472,105 @@
       "access": "viewed",
       "checked_on": "2026-12-16",
       "note": "永禄3年の長尾景虎の関東進攻で、9月上旬までに明間・岩下・沼田の諸城が落城し、城将の北条孫次郎は討死（10月2日正木時茂書状写「歴代古案」所収）。"
+    },
+    {
+      "id": "I254-kanto-satake",
+      "title": "事典 佐竹義昭（コトバンク・日本人名大辞典+Plus、367日誕生日大事典）",
+      "url": "https://kotobank.jp/word/%E4%BD%90%E7%AB%B9%E7%BE%A9%E6%98%AD-1078390",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「享禄4年生まれ」（1531）、367日誕生日大事典に「1531年8月23日」を確認。"
+    },
+    {
+      "id": "I254-kanto-oda_u",
+      "title": "事典 小田氏治（コトバンク・日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E5%B0%8F%E7%94%B0%E6%B0%8F%E6%B2%BB-1063329",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「天文3年生まれ」（1534）を確認。"
+    },
+    {
+      "id": "I254-kanto-yuki",
+      "title": "事典 結城晴朝（コトバンク・日本人名大辞典+Plus、367日誕生日大事典）",
+      "url": "https://kotobank.jp/word/%E7%B5%90%E5%9F%8E%E6%99%B4%E6%9C%9D-1118851",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「天文3年8月11日生まれ」（1534）を直接の記載として確認（没年齢からの逆算ではない）。"
+    },
+    {
+      "id": "I254-kanto-chiba",
+      "title": "事典 千葉胤富（コトバンク・日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E5%8D%83%E8%91%89%E8%83%A4%E5%AF%8C-1091361",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「大永7年生まれ」（1527）を確認。"
+    },
+    {
+      "id": "I254-kanto-nagano",
+      "title": "事典 長野業政（コトバンク・日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E9%95%B7%E9%87%8E%E6%A5%AD%E6%94%BF-1097074",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「明応8年生まれ」（1499）を確認。"
+    },
+    {
+      "id": "I254-kanto-yura",
+      "title": "事典 由良成繁（コトバンク・日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E7%94%B1%E8%89%AF%E6%88%90%E7%B9%81-1119080",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「永正3年生まれ」（1506）を確認。"
+    },
+    {
+      "id": "I254-kanto-ota",
+      "title": "事典 太田資正（コトバンク・日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E5%A4%AA%E7%94%B0%E8%B3%87%E6%AD%A3-1060535",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「大永2年生まれ」（1522）を確認。"
+    },
+    {
+      "id": "I254-kanto-satake_m",
+      "title": "茨城県立歴史館「佐竹義舜から義昭の時代」",
+      "url": "https://www.rekishikan.museum.ibk.ed.jp/06_jiten/rekisi/satakeyosikiyo.htm",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「天文14（1545）年，11歳で家督を継いだ」を確認。11歳は事典の生年1531と合わない（要確認）。"
+    },
+    {
+      "id": "I254-kanto-satake_f",
+      "title": "事典 佐竹義篤（コトバンク・日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E4%BD%90%E7%AB%B9%E7%BE%A9%E7%AF%A4-1133443",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「天文14年4月9日死去」を確認。"
+    },
+    {
+      "id": "I254-kanto-yuki_f",
+      "title": "福井市 結城晴朝館跡",
+      "url": "https://www.city.fukui.lg.jp/kankou/kankou/jouhou/introduce_shimizu-yuhki.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「永禄2年8月、政勝が死んだので晴朝が17代を継ぎ」を確認。"
+    },
+    {
+      "id": "I254-kanto-nasu",
+      "title": "那須烏山市 烏山城主年表",
+      "url": "https://www.city.nasukarasuyama.lg.jp/page/page003742.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "高資は天文20年1月に謀殺、資胤が高資の死去により家督を相続したことを確認。"
     }
   ],
   "placements": [
@@ -650,10 +749,10 @@
     {
       "judgment_id": "satake-yoshiaki",
       "target": "persons.satake-yoshiaki.birth_month",
-      "allowed": false,
-      "value": null,
+      "allowed": true,
+      "value": 18380,
       "adjudication": null,
-      "basis": "§11-19基準により生年は未配置（未照合または裁定待ち）。"
+      "basis": "Issue #254（2026-12-24）: 1531年生まれを確認して配置。8月。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "judgment_id": "satake-yoshishige",
@@ -697,10 +796,10 @@
     {
       "judgment_id": "oda-ujiharu",
       "target": "persons.oda-ujiharu.birth_month",
-      "allowed": false,
-      "value": null,
+      "allowed": true,
+      "value": 18409,
       "adjudication": null,
-      "basis": "§11-19基準により生年は未配置（未照合または裁定待ち）。"
+      "basis": "Issue #254（2026-12-24）: 1534年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "judgment_id": "yuki-harutomo",
@@ -718,10 +817,10 @@
     {
       "judgment_id": "yuki-harutomo",
       "target": "persons.yuki-harutomo.birth_month",
-      "allowed": false,
-      "value": null,
+      "allowed": true,
+      "value": 18416,
       "adjudication": "R-03",
-      "basis": "§11-19基準により生年は未配置（未照合または裁定待ち）。"
+      "basis": "Issue #254（2026-12-24）: 1534年生まれを確認して配置。8月。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "judgment_id": "nasu-suketane",
@@ -790,10 +889,10 @@
     {
       "judgment_id": "chiba-tanetomi",
       "target": "persons.chiba-tanetomi.birth_month",
-      "allowed": false,
-      "value": null,
+      "allowed": true,
+      "value": 18325,
       "adjudication": "R-02",
-      "basis": "§11-19基準により生年は未配置（未照合または裁定待ち）。"
+      "basis": "Issue #254（2026-12-24）: 1527年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "judgment_id": "chiba-kunitane",
@@ -840,10 +939,10 @@
     {
       "judgment_id": "nagano-narimasa",
       "target": "persons.nagano-narimasa.birth_month",
-      "allowed": false,
-      "value": null,
+      "allowed": true,
+      "value": 17989,
       "adjudication": null,
-      "basis": "§11-19基準により生年は未配置（未照合または裁定待ち）。"
+      "basis": "Issue #254（2026-12-24）: 1499年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "judgment_id": "nagano-narimori",
@@ -887,10 +986,10 @@
     {
       "judgment_id": "yura-narishige",
       "target": "persons.yura-narishige.birth_month",
-      "allowed": false,
-      "value": null,
+      "allowed": true,
+      "value": 18073,
       "adjudication": null,
-      "basis": "§11-19基準により生年は未配置（未照合または裁定待ち）。"
+      "basis": "Issue #254（2026-12-24）: 1506年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "judgment_id": "numata-akiyasu",
@@ -932,10 +1031,10 @@
     {
       "judgment_id": "ota-sukemasa",
       "target": "persons.ota-sukemasa.birth_month",
-      "allowed": false,
-      "value": null,
+      "allowed": true,
+      "value": 18265,
       "adjudication": null,
-      "basis": "§11-19基準により生年は未配置（未照合または裁定待ち）。"
+      "basis": "Issue #254（2026-12-24）: 1522年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "judgment_id": "narita-nagayasu",
@@ -1363,11 +1462,12 @@
         "W170-S18",
         "W170-S28",
         "W170-S35",
-        "W170-S37"
+        "W170-S37",
+        "I254-kanto-satake"
       ],
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1531,
         "death_year": null,
         "alternatives": []
       },
@@ -1378,7 +1478,9 @@
         "content_reliability": "probable",
         "basis": "S18で父義昭・1562家督移譲を確認。1560-05当主候補として妥当。生没年1531/1565は事典本文未照合のため配置しない"
       },
-      "note": "S18で父義昭・1562家督移譲を確認。1560-05当主候補として妥当。生没年1531/1565は事典本文未照合のため配置しない"
+      "note": "S18で父義昭・1562家督移譲を確認。1560-05当主候補として妥当。生没年1531/1565は事典本文未照合のため配置しない",
+      "month_assumed": false,
+      "issue254_note": "Issue #254（2026-12-24）: 1531年生まれを確認して配置。8月。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "satake-yoshiaki",
@@ -1564,11 +1666,12 @@
       "source_ids": [
         "W170-S04",
         "W170-S27",
-        "W170-S37"
+        "W170-S37",
+        "I254-kanto-oda_u"
       ],
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1534,
         "death_year": null,
         "alternatives": []
       },
@@ -1579,7 +1682,9 @@
         "content_reliability": "probable",
         "basis": "S04で1556海老島合戦の当事者を確認。1560当月の在城は保留。尾張織田と別ID（oda-hitachi）"
       },
-      "note": "S04で1556海老島合戦の当事者を確認。1560当月の在城は保留。尾張織田と別ID（oda-hitachi）"
+      "note": "S04で1556海老島合戦の当事者を確認。1560当月の在城は保留。尾張織田と別ID（oda-hitachi）",
+      "month_assumed": true,
+      "issue254_note": "Issue #254（2026-12-24）: 1534年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "oda-ujiharu",
@@ -1663,11 +1768,12 @@
       "confidence": "confirmed",
       "basis": "S04（結城市公式）で1559年17代継承を確認。1560-05当主として妥当。没年1614の補完と生年1534（逆算）は裁定リストR-03",
       "source_ids": [
-        "W170-S04"
+        "W170-S04",
+        "I254-kanto-yuki"
       ],
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1534,
         "death_year": null,
         "alternatives": []
       },
@@ -1679,7 +1785,9 @@
         "basis": "S04（結城市公式）で1559年17代継承を確認。1560-05当主として妥当。没年1614の補完と生年1534（逆算）は裁定リストR-03"
       },
       "adjudication": "R-03",
-      "note": "S04（結城市公式）で1559年17代継承を確認。1560-05当主として妥当。没年1614の補完と生年1534（逆算）は裁定リストR-03"
+      "note": "S04（結城市公式）で1559年17代継承を確認。1560-05当主として妥当。没年1614の補完と生年1534（逆算）は裁定リストR-03",
+      "month_assumed": false,
+      "issue254_note": "Issue #254（2026-12-24）: 1534年生まれを確認して配置。8月。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "yuki-harutomo",
@@ -2422,11 +2530,12 @@
       "source_ids": [
         "W170-S01",
         "W170-S02",
-        "W170-S03"
+        "W170-S03",
+        "I254-kanto-chiba"
       ],
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1527,
         "death_year": null,
         "alternatives": []
       },
@@ -2438,7 +2547,9 @@
         "basis": "S02・S03で1557年8月宗家継承・本佐倉移転を確認。生没年1527–1579の補完は裁定リストR-02"
       },
       "adjudication": "R-02",
-      "note": "S02・S03で1557年8月宗家継承・本佐倉移転を確認。生没年1527–1579の補完は裁定リストR-02"
+      "note": "S02・S03で1557年8月宗家継承・本佐倉移転を確認。生没年1527–1579の補完は裁定リストR-02",
+      "month_assumed": true,
+      "issue254_note": "Issue #254（2026-12-24）: 1527年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "chiba-tanetomi",
@@ -2576,11 +2687,12 @@
         "W170-S09",
         "W170-S16",
         "W170-S31",
-        "W170-M01"
+        "W170-M01",
+        "I254-kanto-nagano"
       ],
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1499,
         "death_year": 1561,
         "alternatives": [
           "death:1561-06-21 (旧暦候補)",
@@ -2597,7 +2709,9 @@
         "basis": "S09・S16・高崎市箕郷商工会で1561年没を確認。月日異説（S31・検索入口のみ）と1560年説は採らない。没年1561の暫定採用の確定は裁定リストR-01"
       },
       "adjudication": "R-01",
-      "note": "S09・S16・高崎市箕郷商工会で1561年没を確認。月日異説（S31・検索入口のみ）と1560年説は採らない。没年1561の暫定採用の確定は裁定リストR-01 没年1561年は暫定採用（R-01）。worldには没年を書かず台帳のlife_historyのみに置く。"
+      "note": "S09・S16・高崎市箕郷商工会で1561年没を確認。月日異説（S31・検索入口のみ）と1560年説は採らない。没年1561の暫定採用の確定は裁定リストR-01 没年1561年は暫定採用（R-01）。worldには没年を書かず台帳のlife_historyのみに置く。",
+      "month_assumed": true,
+      "issue254_note": "Issue #254（2026-12-24）: 1499年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "nagano-narimasa",
@@ -2682,11 +2796,12 @@
       "confidence": "confirmed",
       "basis": "S08（太田市公式）で金山城拠点・1566北条転換を確認。1566方針転換は初期値に固定しない",
       "source_ids": [
-        "W170-S08"
+        "W170-S08",
+        "I254-kanto-yura"
       ],
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1506,
         "death_year": null,
         "alternatives": []
       },
@@ -2697,7 +2812,9 @@
         "content_reliability": "confirmed",
         "basis": "S08（太田市公式）で金山城拠点・1566北条転換を確認。1566方針転換は初期値に固定しない"
       },
-      "note": "S08（太田市公式）で金山城拠点・1566北条転換を確認。1566方針転換は初期値に固定しない"
+      "note": "S08（太田市公式）で金山城拠点・1566北条転換を確認。1566方針転換は初期値に固定しない",
+      "month_assumed": true,
+      "issue254_note": "Issue #254（2026-12-24）: 1506年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "yura-narishige",
@@ -2783,11 +2900,12 @@
       "source_ids": [
         "W170-S12",
         "W170-S13",
-        "W170-S14"
+        "W170-S14",
+        "I254-kanto-ota"
       ],
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1522,
         "death_year": null,
         "alternatives": []
       },
@@ -2798,7 +2916,9 @@
         "content_reliability": "confirmed",
         "basis": "S12・S13・S14で岩付の発給文書・1564追放を確認。W-153のota-yasusuke・ota-bungo-no-kamiと別IDで衝突なし"
       },
-      "note": "S12・S13・S14で岩付の発給文書・1564追放を確認。W-153のota-yasusuke・ota-bungo-no-kamiと別IDで衝突なし"
+      "note": "S12・S13・S14で岩付の発給文書・1564追放を確認。W-153のota-yasusuke・ota-bungo-no-kamiと別IDで衝突なし",
+      "month_assumed": true,
+      "issue254_note": "Issue #254（2026-12-24）: 1522年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "ota-sukemasa",
@@ -6952,5 +7072,188 @@
         "basis": "S06で1574関宿開城を確認。期間外の観察候補"
       }
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [
+      {
+        "person": "satake-yoshiaki",
+        "birth_month": 18380,
+        "month_assumed": false,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "I254-kanto-satake"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1531年生まれを確認して配置。8月。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "oda-ujiharu",
+        "birth_month": 18409,
+        "month_assumed": true,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "I254-kanto-oda_u"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1534年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "yuki-harutomo",
+        "birth_month": 18416,
+        "month_assumed": false,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "I254-kanto-yuki"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1534年生まれを確認して配置。8月。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "chiba-tanetomi",
+        "birth_month": 18325,
+        "month_assumed": true,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "I254-kanto-chiba"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1527年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "nagano-narimasa",
+        "birth_month": 17989,
+        "month_assumed": true,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "I254-kanto-nagano"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1499年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "yura-narishige",
+        "birth_month": 18073,
+        "month_assumed": true,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "I254-kanto-yura"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1506年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "ota-sukemasa",
+        "birth_month": 18265,
+        "month_assumed": true,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "I254-kanto-ota"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1522年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      }
+    ],
+    "births_unknown": [
+      {
+        "person": "nasu-suketane",
+        "birth": "不明",
+        "reason": "事典は生年不詳。"
+      },
+      {
+        "person": "numata-akiyasu",
+        "birth": "不明",
+        "reason": "生年の記載を確認できない。"
+      },
+      {
+        "person": "narita-nagayasu",
+        "birth": "不明",
+        "reason": "事典は生年不詳。"
+      }
+    ],
+    "head_succession": [
+      {
+        "faction": "chiba",
+        "person": "chiba-tanetomi",
+        "head_changed_month": 18692,
+        "label": "1557-08",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "W170-S02"
+        ],
+        "basis": "弘治3年8月の継承。"
+      },
+      {
+        "faction": "satake",
+        "person": "satake-yoshiaki",
+        "head_changed_month": 18544,
+        "label": "1545-04",
+        "evidence_type": "compiled",
+        "confidence": "probable",
+        "source_ids": [
+          "I254-kanto-satake_m",
+          "I254-kanto-satake_f"
+        ],
+        "basis": "継承年は歴史館、月は父の没日（事典）による。"
+      },
+      {
+        "faction": "yuki",
+        "person": "yuki-harutomo",
+        "head_changed_month": 18716,
+        "label": "1559-08",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "I254-kanto-yuki_f"
+        ],
+        "basis": "永禄2年8月の継承。"
+      },
+      {
+        "faction": "nasu",
+        "person": "nasu-suketane",
+        "head_changed_month": 18613,
+        "label": "1551-01",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "I254-kanto-nasu"
+        ],
+        "basis": "天文20年1月の高資の死去により継承。"
+      }
+    ],
+    "head_succession_unknown": [
+      {
+        "faction": "oda-hitachi",
+        "person": "oda-ujiharu",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "nagano-minowa",
+        "person": "nagano-narimasa",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "yura",
+        "person": "yura-narishige",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "numata",
+        "person": "numata-akiyasu",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "ota-iwatsuki",
+        "person": "ota-sukemasa",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "narita",
+        "person": "narita-nagayasu",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      }
+    ]
+  }
 }

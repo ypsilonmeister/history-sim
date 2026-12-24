@@ -5663,5 +5663,27 @@
         "包囲・水攻め・講和の機構（死亡・勝敗の強制なし）"
       ]
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [],
+    "births_unknown": [],
+    "head_succession": [],
+    "head_succession_unknown": [
+      {
+        "faction": "mori",
+        "person": "mori-takamoto",
+        "head_changed_month": "不明",
+        "reason": "継承年が1546年と1547年で食い違う。"
+      },
+      {
+        "faction": "amago",
+        "person": "amago-haruhisa",
+        "head_changed_month": "不明",
+        "reason": "出典で分かるのは天文6年（1537）まで。月を確認できない。"
+      }
+    ]
+  }
 }

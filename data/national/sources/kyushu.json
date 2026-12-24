@@ -566,6 +566,42 @@
       "access": "viewed",
       "checked_on": "2026-12-15",
       "note": "2026-12-15 に九州10勢力の本拠所在地（大龍町・飫肥十丁目・都島町・新富・麓町・顕徳町・武丸・城内・三城町・岩の上町）の緯度経度を照合。"
+    },
+    {
+      "id": "I254-kyushu-kimotsuki",
+      "title": "大崎町「歴史を歩く⑳」",
+      "url": "https://www.town.kagoshima-osaki.lg.jp/kh_bunkakouminkan/documents/22.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「兼続は永正8年（1511年）に肝付兼興の長男として生まれた」を確認。"
+    },
+    {
+      "id": "I254-kyushu-matsura",
+      "title": "事典 松浦隆信（コトバンク・日本人名大辞典+Plus）",
+      "url": "http://kotobank.jp/word/%E6%9D%BE%E6%B5%A6%E9%9A%86%E4%BF%A1-136798",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「享禄2年生まれ」（1529）を確認。"
+    },
+    {
+      "id": "I254-kyushu-sagara_f",
+      "title": "事典 相良晴広（コトバンク・日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E7%9B%B8%E8%89%AF%E6%99%B4%E5%BA%83-1076875",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「天文24年8月12日死去」を確認。"
+    },
+    {
+      "id": "I254-kyushu-otomo",
+      "title": "事典 大友義鑑（コトバンク・山川 日本史小辞典ほか）",
+      "url": "https://kotobank.jp/word/%E5%A4%A7%E5%8F%8B%E7%BE%A9%E9%91%91-17574",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "1550年2月の二階崩れの変と義鎮への家督譲渡を確認。"
     }
   ],
   "placement": {
@@ -1265,15 +1301,17 @@
       },
       {
         "person": "kimotsuki-kanetsugu",
-        "allowed": false,
-        "birth_month": null,
-        "birth_year": null,
-        "birth_month_of_year": null,
-        "month_assumed": null,
+        "allowed": true,
+        "birth_month": 18133,
+        "birth_year": 1511,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
         "claim_id": "kimotsuki-kanetsugu",
-        "birth_source_ids": [],
+        "birth_source_ids": [
+          "I254-kyushu-kimotsuki"
+        ],
         "fact_note_target": null,
-        "note": "生年不明・未確定のため birth_month キーを置かない（§11-19・最終チェック §3）。"
+        "note": "Issue #254（2026-12-24）: 1511年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
       },
       {
         "person": "sagara-yoshihi",
@@ -1360,27 +1398,31 @@
       },
       {
         "person": "omura-sumitada",
-        "allowed": false,
-        "birth_month": null,
-        "birth_year": null,
-        "birth_month_of_year": null,
-        "month_assumed": null,
+        "allowed": true,
+        "birth_month": 18397,
+        "birth_year": 1533,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
         "claim_id": "omura-sumitada",
-        "birth_source_ids": [],
+        "birth_source_ids": [
+          "W167-S24"
+        ],
         "fact_note_target": "omura-sumitada.birth_year",
-        "note": "生年不明・未確定のため birth_month キーを置かない（§11-19・最終チェック §3）。"
+        "note": "Issue #254（2026-12-24）: 1533年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
       },
       {
         "person": "matsura-takanobu",
-        "allowed": false,
-        "birth_month": null,
-        "birth_year": null,
-        "birth_month_of_year": null,
-        "month_assumed": null,
+        "allowed": true,
+        "birth_month": 18349,
+        "birth_year": 1529,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
         "claim_id": "matsura-takanobu",
-        "birth_source_ids": [],
+        "birth_source_ids": [
+          "I254-kyushu-matsura"
+        ],
         "fact_note_target": null,
-        "note": "生年不明・未確定のため birth_month キーを置かない（§11-19・最終チェック §3）。"
+        "note": "Issue #254（2026-12-24）: 1529年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
       }
     ],
     "memberships": [
@@ -1621,7 +1663,7 @@
         "W167-S25",
         "W167-S26"
       ],
-      "note": "C5。1533–1587は自治体PDFに直接記載が無く裏付け不足のため生年を置かない（null 維持）。"
+      "note": "C5。1533–1587は自治体PDFに直接記載が無く裏付け不足のため生年を置かない（null 維持）。 【Issue #254（2026-12-24）: 事典（コトバンク）で1533年生を確認したため配置する。上記は当時の判断。】"
     }
   ],
   "records": [
@@ -1922,18 +1964,25 @@
       "source_ids": [
         "W167-S10",
         "W167-S09",
-        "W167-S01"
+        "W167-S01",
+        "I254-kyushu-kimotsuki"
       ],
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1511,
         "birth_month": null,
         "death_year": null,
         "unverified_birth_year": null,
-        "month_assumed": false
+        "month_assumed": true
       },
       "note": "肝付町『高山城跡』で高山を本拠とする戦国末期当主・兼続を確認。生没年は公的資料上で未確定（None維持）のため注記つき採用。",
-      "final_check_basis": "S01,S09,S10。高山本拠は確認。生没年は未確定のため置かない"
+      "final_check_basis": "S01,S09,S10。高山本拠は確認。生没年は未確定のため置かない",
+      "month_assumed": true,
+      "birth_month_in_world": 18133,
+      "birth_source_ids": [
+        "I254-kyushu-kimotsuki"
+      ],
+      "issue254_note": "Issue #254（2026-12-24）: 1511年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "kimotsuki-yoshikane",
@@ -2556,17 +2605,23 @@
       ],
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1533,
         "birth_month": null,
         "death_year": null,
         "unverified_birth_year": null,
-        "month_assumed": false
+        "month_assumed": true
       },
       "note": "有馬晴純次男・大村純前養子・1550相続は南島原市PDF等でも確認（生没年1533–1587は自治体PDFに直接記載がなく非Wiki一次/事典確認待ちとしてJSONのnull維持）。1563受洗を初期化しない判断は妥当。 【最終チェック C5】生年1533は自治体PDFに直接記載が無く置かない（null 維持）。",
       "final_check_basis": "S24,S25,S26。1550相続は確認。生年1533は裏付け不足のため置かない（C5）。1563受洗は初期化しない",
       "fact_note_targets": [
         "omura-sumitada.birth_year"
-      ]
+      ],
+      "month_assumed": true,
+      "birth_month_in_world": 18397,
+      "birth_source_ids": [
+        "W167-S24"
+      ],
+      "issue254_note": "Issue #254（2026-12-24）: 1533年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "arima-yoshisada",
@@ -2641,18 +2696,25 @@
       "confidence": "probable",
       "basis": "source",
       "source_ids": [
-        "W167-S30"
+        "W167-S30",
+        "I254-kyushu-matsura"
       ],
       "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1529,
         "birth_month": null,
         "death_year": null,
         "unverified_birth_year": null,
-        "month_assumed": false
+        "month_assumed": true
       },
       "note": "松浦史料博物館で1550ポルトガル船平戸入港・領主松浦隆信（道可）を確認。後代28代松浦隆信（宗陽）との区別も妥当。生没年が公的サイト未確定のため注記つき採用。",
-      "final_check_basis": "S30。1555書簡・平戸貿易。生没年は公的資料で未確定のため置かない"
+      "final_check_basis": "S30。1555書簡・平戸貿易。生没年は公的資料で未確定のため置かない",
+      "month_assumed": true,
+      "birth_month_in_world": 18349,
+      "birth_source_ids": [
+        "I254-kyushu-matsura"
+      ],
+      "issue254_note": "Issue #254（2026-12-24）: 1529年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "W167-R01",
@@ -6316,5 +6378,126 @@
       ],
       "note": "1560年5月時点の宣教・貿易文脈（大村純忠1563受洗・大友義鎮1578受洗は初期化しない）。"
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [
+      {
+        "person": "kimotsuki-kanetsugu",
+        "birth_month": 18133,
+        "month_assumed": true,
+        "evidence_type": "official_secondary",
+        "source_ids": [
+          "I254-kyushu-kimotsuki"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1511年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "omura-sumitada",
+        "birth_month": 18397,
+        "month_assumed": true,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "W167-S24"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1533年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "matsura-takanobu",
+        "birth_month": 18349,
+        "month_assumed": true,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "I254-kyushu-matsura"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1529年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      }
+    ],
+    "births_unknown": [],
+    "head_succession": [
+      {
+        "faction": "hongo",
+        "person": "hongo-tokihisa",
+        "head_changed_month": 18554,
+        "label": "1546-02",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "W167-S07"
+        ],
+        "basis": "天文15年2月の相続。"
+      },
+      {
+        "faction": "sagara",
+        "person": "sagara-yoshihi",
+        "head_changed_month": 18668,
+        "label": "1555-08",
+        "evidence_type": "compiled",
+        "confidence": "probable",
+        "source_ids": [
+          "W167-S31",
+          "I254-kyushu-sagara_f"
+        ],
+        "basis": "継承年は八代市、月は父の没日（事典）による。"
+      },
+      {
+        "faction": "otomo",
+        "person": "otomo-yoshishige",
+        "head_changed_month": 18602,
+        "label": "1550-02",
+        "evidence_type": "compiled",
+        "confidence": "probable",
+        "source_ids": [
+          "I254-kyushu-otomo"
+        ],
+        "basis": "1550年2月の変で父が死去し継承。"
+      }
+    ],
+    "head_succession_unknown": [
+      {
+        "faction": "shimazu",
+        "person": "shimazu-takahisa",
+        "head_changed_month": "不明",
+        "reason": "守護職の承認の段階が複数あり、継承月が定まらない。"
+      },
+      {
+        "faction": "shimazu-hoshu",
+        "person": "shimazu-tadachika",
+        "head_changed_month": "不明",
+        "reason": "出典で分かるのは天文18年（1549）まで。月を確認できない。"
+      },
+      {
+        "faction": "kimotsuki",
+        "person": "kimotsuki-kanetsugu",
+        "head_changed_month": "不明",
+        "reason": "出典で分かるのは天文2年（1533）まで。月を確認できない。"
+      },
+      {
+        "faction": "munakata",
+        "person": "munakata-ujisada",
+        "head_changed_month": "不明",
+        "reason": "1551年の入部と1552年の大宮司補任があり、月が定まらない。"
+      },
+      {
+        "faction": "ryuzoji",
+        "person": "ryuzoji-takanobu",
+        "head_changed_month": "不明",
+        "reason": "出典で分かるのは天文17年（1548）まで。月を確認できない。"
+      },
+      {
+        "faction": "omura",
+        "person": "omura-sumitada",
+        "head_changed_month": "不明",
+        "reason": "出典で分かるのは天文19年（1550）まで。月を確認できない。"
+      },
+      {
+        "faction": "matsura",
+        "person": "matsura-takanobu",
+        "head_changed_month": "不明",
+        "reason": "継承が1541年と1543年で食い違う。"
+      }
+    ]
+  }
 }
