@@ -18,7 +18,8 @@
     "azai_thin_note": "浅井の薄い肉入れ（Issue #264 工程2の試作）: 磯野員昌・今井定清（lord）と百々内蔵介（retainer）を足し、北近江の resource_bases に磯野（磯山城）と今井（箕浦）を置いた。能力値は人物の評価ではなく、追加前の仮勢力を除く同じ role の人物の中央値（端数切り捨て）。1560年5月当月の在城は未照合。赤尾・海北・雨森・阿閉・遠藤・堀は保留。出典と判定は sources/omi.json の review: ISSUE-264。",
     "tokai_thin_note": "今川・織田・松平の薄い肉入れ（Issue #264 工程2）: 駿河に葛山氏元・朝比奈泰朝・井伊直盛・新野親矩、三河に鵜殿長照、尾張に柴田勝家・林秀貞の resource_bases を置いた。松平には家臣5名（酒井忠次・石川数正・石川家成・鳥居元忠・大久保忠世）を足した。能力値は浅井の試作と同じ retainer の中央値。1560年5月当月の在城・所在は未照合。天野景泰の犬居城と佐久間信盛の山崎城は保留。出典と判定は sources/imagawa.json・oda.json・matsudaira.json の review: ISSUE-264。",
     "hojo_ise_thin_note": "北条・北畠・九鬼の薄い肉入れ（Issue #264 工程2）: 相模の resource_bases に北条幻庵（久野）・北条綱成（玉縄）・内藤綱秀（津久井）、南伊勢に木造具政（木造）を置いた。人物と能力値は足していない。九鬼は拠点・家臣とも出典を確認できず追加なし。1560年当月の在城は未照合。出典と判定は sources/hojo.json・sources/ise.json の review: ISSUE-264。",
-    "kinki_thin_note": "朝倉・六角・三好・能登畠山の薄い肉入れ（Issue #264 工程2）: 朝倉に堀江景忠（lord）・前波景定・河合吉統（retainer）、能登畠山に飯川光誠（retainer）を足した。拠点は越前（堀江）、南近江（蒲生定秀・後藤賢豊・進藤賢盛）、大和信貴山（松永）、阿波勝瑞（三好実休）、讃岐十河（十河一存）。能登の支配地域に置ける拠点は無い。能力値は浅井の試作と同じ雛形値。1560年5月当月の在城は未照合。出典と判定は sources/omi.json・kinai.json・shikoku.json・hokuriku.json の review: ISSUE-264-KINKI。"
+    "kinki_thin_note": "朝倉・六角・三好・能登畠山の薄い肉入れ（Issue #264 工程2）: 朝倉に堀江景忠（lord）・前波景定・河合吉統（retainer）、能登畠山に飯川光誠（retainer）を足した。拠点は越前（堀江）、南近江（蒲生定秀・後藤賢豊・進藤賢盛）、大和信貴山（松永）、阿波勝瑞（三好実休）、讃岐十河（十河一存）。能登の支配地域に置ける拠点は無い。能力値は浅井の試作と同じ雛形値。1560年5月当月の在城は未照合。出典と判定は sources/omi.json・kinai.json・shikoku.json・hokuriku.json の review: ISSUE-264-KINKI。",
+    "koshin_thin_note": "甲信越と若狭の薄い肉入れ（Issue #264 工程2）: 武田（甲斐・南信濃）、長尾（越後）、若狭武田（若狭）の resource_bases と、神前孫五郎（椎名）・山県秀政・白井勝胤（若狭武田）を足した。能力値は浅井の試作と同じ role ごとの値。神前の根拠は Wikipedia だけ。1560年5月当月の在城・在勤は未照合。出典と判定は sources/takeda.json・uesugi.json・hokuriku.json・omi.json の review: ISSUE-264。"
   },
   "period": {
     "start": [
@@ -4077,6 +4078,51 @@
         "ambition": 42
       },
       "active_campaign_id": null
+    },
+    "yamagata-hidemasa": {
+      "name": "山県秀政",
+      "alive": true,
+      "faction": "wakasa-takeda",
+      "role": "retainer",
+      "stats": {
+        "leadership": 66,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 67,
+        "loyalty": 82,
+        "ambition": 42
+      },
+      "active_campaign_id": null
+    },
+    "shirai-katsutane": {
+      "name": "白井勝胤",
+      "alive": true,
+      "faction": "wakasa-takeda",
+      "role": "retainer",
+      "stats": {
+        "leadership": 66,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 67,
+        "loyalty": 82,
+        "ambition": 42
+      },
+      "active_campaign_id": null
+    },
+    "kozaki-magogoro": {
+      "name": "神前孫五郎",
+      "alive": true,
+      "faction": "shiina",
+      "role": "retainer",
+      "stats": {
+        "leadership": 66,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 67,
+        "loyalty": 82,
+        "ambition": 42
+      },
+      "active_campaign_id": null
     }
   },
   "regions": {
@@ -4208,7 +4254,10 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "appraised_kokudaka": 227616
+      "appraised_kokudaka": 227616,
+      "resource_bases": [
+        "anayama-nobutada"
+      ]
     },
     "shinano_south": {
       "controller": "takeda",
@@ -4240,7 +4289,10 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "appraised_kokudaka": 204179
+      "appraised_kokudaka": 204179,
+      "resource_bases": [
+        "sanada-yukitsuna"
+      ]
     },
     "shinano_north": {
       "controller": "takeda",
@@ -4292,7 +4344,14 @@
           "route": "mountain_road"
         }
       },
-      "appraised_kokudaka": 390770
+      "appraised_kokudaka": 390770,
+      "resource_bases": [
+        "nagao-masakage",
+        "naoe-kagetsuna",
+        "nakajo-fujisuke",
+        "irobe-katsunaga",
+        "honjo-shigenaga"
+      ]
     },
     "kozuke_west": {
       "controller": "nagano-minowa",
@@ -4522,7 +4581,10 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "appraised_kokudaka": 85000
+      "appraised_kokudaka": 85000,
+      "resource_bases": [
+        "henmi-masatsune"
+      ]
     },
     "settsu_akutagawa": {
       "controller": "miyoshi",
@@ -5661,7 +5723,10 @@
       "horie-house": {},
       "maeba-house": {},
       "kawai-house": {},
-      "igawa-house": {}
+      "igawa-house": {},
+      "kozaki-house": {},
+      "wakasa-yamagata-house": {},
+      "wakasa-shirai-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -6806,6 +6871,27 @@
       {
         "person": "igawa-mitsunobu",
         "house": "igawa-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kozaki-magogoro",
+        "house": "kozaki-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yamagata-hidemasa",
+        "house": "wakasa-yamagata-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "shirai-katsutane",
+        "house": "wakasa-shirai-house",
         "kind": "birth",
         "from": null,
         "to": null

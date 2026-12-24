@@ -313,6 +313,22 @@
       "access": "viewed",
       "checked_on": "2026-12-24",
       "note": "天文10年6月の家督相続を確認。"
+    },
+    {
+      "id": "I264-minobu",
+      "title": "身延町誌 第三編第三章第六節 穴山氏の入部とその統治",
+      "url": "https://www.town.minobu.lg.jp/chosei/choushi/T03_C03_S06_1.htm",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-sanada",
+      "title": "平山優「真田一族の城」第4回 本原の真田氏館跡を考察する（上）",
+      "url": "https://shirobito.jp/article/326",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
     }
   ],
   "records": [
@@ -1568,6 +1584,64 @@
       ],
       "verdict": "adopted_with_note",
       "note": "1560年5月の交戦・休戦は未確定"
+    },
+    {
+      "id": "kai:anayama-nobutada",
+      "kind": "resource_base",
+      "region": "kai",
+      "person": "anayama-nobutada",
+      "castle_id": "shimoyama-yakata",
+      "claim_id": "I264-R-anayama-nobutada",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "K04",
+        "I264-minobu"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "河内領を支配する一族で下山に居た。永禄2年（1559）の信君の文書がある。父信友からの当主交代の月は未照合。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "shinano_south:sanada-yukitsuna",
+      "kind": "resource_base",
+      "region": "shinano_south",
+      "person": "sanada-yukitsuna",
+      "castle_id": "sanada-yamaga",
+      "claim_id": "I264-R-sanada-yukitsuna",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "K14",
+        "I264-sanada"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "村上義清の没落後に本領の真田を与えられ、真田郷の屋敷を造営した。幸綱は各地の在番でほとんど帰らなかったとも指摘される。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "kai:oyamada-nobushige",
+      "kind": "resource_base",
+      "region": "kai",
+      "person": "oyamada-nobushige",
+      "claim_id": "I264-R-oyamada-nobushige",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "K05"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264",
+      "note": "郡内の拠点は確認できるが、1560年5月の小山田氏当主は弥三郎信有とされ（二次まとめ）、信茂の家督は後年。信茂には拠点を置かない。"
     }
   ],
   "castles": [
@@ -1784,6 +1858,40 @@
       "name": "甲斐上野城",
       "parent_region": "kai",
       "note": "初期データに入れない判断は妥当"
+    },
+    {
+      "id": "shimoyama-yakata",
+      "kind": "castle",
+      "claim_id": "I264-C-shimoyama-yakata",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-minobu"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "穴山氏の居館。信友の下山居住が経巻奥書で確認でき、信君もここに居たとする町誌の記述による",
+      "review": "ISSUE-264",
+      "name": "下山館",
+      "parent_region": "kai",
+      "quantities": {}
+    },
+    {
+      "id": "sanada-yamaga",
+      "kind": "castle",
+      "claim_id": "I264-C-sanada-yamaga",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-sanada"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "真田本領の居館。所在する小県は、戸石城と同じく shinano_south に割り当てる",
+      "review": "ISSUE-264",
+      "name": "真田郷の居館（山家屋敷）",
+      "parent_region": "shinano_south",
+      "quantities": {}
     }
   ],
   "issue254": {

@@ -43,6 +43,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
   it('E11: 帰属が全量既知の合成対照では両端が一致し、掌握の差だけで同じ判断月の採否が分かれる', () => {
     // 力量もある龍興の世界を 1563-02 の月初判断直前まで進める
     const w = structuredClone(national);
+    // 対照は美濃の拠点だけを持つ世界で作る。他家の拠点（Issue #264）は有効時の 1563-02 までの経過を変えるため外す
+    for (const [rid, region] of Object.entries(w.regions)) if (rid !== 'mino') delete region.resource_bases;
     Object.assign(w.persons['saito-tatsuoki'].stats, {
       ambition: 90, leadership: 95, valor: 90, intellect: 90, politics: 80,
     });
@@ -221,10 +223,10 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     // 全国版は Issue #264 工程2 で相模と南伊勢に拠点（北条3・北畠1）を加えたため、エンジンを変えずに採り直した。
     //   続けて今川・織田の拠点と松平の家臣5名も入った統合入力で採り直した。変更前の入力（533ee0c）では
     //   3b4e3a2769ca34c6:84913d7943bfa603:5ba42a646858ce13。人物が増えたため判断ログも変わる。
-    // さらに朝倉・六角・三好・能登畠山の家臣4名と拠点、相模・南伊勢の拠点（北条3・北畠1）を統合した入力で採り直した。変更前の入力（1a99195）では
-    //   a716d22002178b16:acc2ef5e4087be3c:c087c2166f60f5f1。判断ログは変わらない。
+    // 全国版は Issue #264 工程2 の全担当分（東海・関東伊勢・近畿・甲信越若狭）を統合した入力で採り直した。
+    //   変更前の入力（1a99195）では a716d22002178b16:acc2ef5e4087be3c:c087c2166f60f5f1。人物が増えたため判断ログも変わる。
     const baseline: Record<string, string> = {
-      national_1560: 'e1465f68dc97d8f8:acc2ef5e4087be3c:698debf922a100fc',
+      national_1560: '7848106c43a7438f:37b6a4e8547f1460:1a2f524fea706ff9',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };
