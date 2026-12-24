@@ -507,6 +507,10 @@ export interface ConfigValues {
   INVASION_OCCUPATION_SUPPLY_EVAL: boolean;
   INVASION_LEADER_INTELLECT: boolean;
   INVASION_INTELLECT_NOISE: boolean;
+  /** 0/1。1 なら侵攻の勝算に、守備側の動員・守将と、攻撃側の指揮官を入れる（§11-81、Issue #71）。 */
+  INVASION_ODDS_ENABLED: number;
+  /** 両側の見積もりを使うときだけ侵攻の点に足す、水準の補正（0以上。§11-81）。 */
+  INVASION_ODDS_LEVEL: number;
   DEFENDER_IMMEDIATE_LEVY_PERCENT: number;
   /** 防衛臨時招集の生存分を戦闘後に出撃可能兵へ戻す百分率（0〜100、0 = 返還なし。§11-34） */
   DEFENDER_LEVY_RETURN_PERCENT: number;

@@ -9,7 +9,10 @@ export interface InvasionEstimate {
   strength: number;
   observation: DefenseObservation | undefined;
   levyPercent: number;
+  /** 見込んだ守将の補正と、既定の守将の補正の差。 */
   commanderDelta: number;
+  /** 両側の見積もり（§11-81）が有効なときだけ持つ、出兵する指揮官の補正。 */
+  attackerModifier?: number;
   terrain: number;
 }
 
@@ -65,7 +68,7 @@ export interface CapacityProbeEvent {
 export interface InvasionEvaluation extends InvasionCandidate {
   estimate: InvasionEstimate;
   net?: number;
-  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment' | 'nominal', number> & { continuity?: number; alliance?: number };
+  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment' | 'nominal', number> & { continuity?: number; alliance?: number; level?: number };
   threshold: number;
   reason: 'below_threshold' | 'lower_priority' | 'selected' | 'no_relation_no_motive' | 'not_goal' | 'outbid' | 'not_worth';
   mainMotive: string;

@@ -571,7 +571,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     const rngTraces: RngTrace[] = [];
     const scoreCandidate = (originId: string, targetId: string, holder: string | null, troops: number,
       supply: number, originShare: number, noise: number) => {
-    const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
+    const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply, commander);
     const motives = invasionMotives(snapshot, cfg, month, fid, holder, targetId);
     const val = targetValueTerm(snapshot, cfg, fid, targetId, ref, month);
     const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
@@ -594,6 +594,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       const bond = Math.max(0, repertoire.allianceScore(snapshot, cfg, fid, holder));
       terms.alliance = 0 - floorDiv(safeInt(bond * cfg.ALLIANCE_BREAK_RELUCTANCE_PERCENT), 100);
     }
+    if (cfg.INVASION_ODDS_ENABLED === 1 && cfg.INVASION_ODDS_LEVEL !== 0) terms.level = cfg.INVASION_ODDS_LEVEL;
     const score = safeInt(Object.values(terms).reduce((sum, term) => safeInt(sum + term), 0));
       return { estimate, terms, val, score };
     };
@@ -834,7 +835,8 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
       if (intent && best) {
         const [, , targetId, originId, troops, supply, , total] = best;
         const r = regions[targetId];
-        const { attack, effVisible } = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply);
+        const { attack, effVisible } = estimateInvasion(
+          snapshot, cfg, month, fid, originId, targetId, troops, supply, commander);
         const issued = intent;
         comparison.invasion = {
           offer: {
@@ -1006,17 +1008,25 @@ export function expireDefenseObservations(ctx: Context): void {
   });
 }
 
+/**
+ * 侵攻の判断に使う攻守の見積もり。INVASION_ODDS_ENABLED なら、合戦と同じ動員と守将、出兵する指揮官を
+ * 見込む（§11-81）。掌握限度は入れない。守備の観測と初接触の割引は、同じ守備を二重に数えるので使わない。
+ */
 export function estimateInvasion(state: State, cfg: ConfigValues, month: number, attacker: string,
-  origin: string, targetId: string, troops: number, supply: number): InvasionEstimate {
+  origin: string, targetId: string, troops: number, supply: number, commanderId?: string): InvasionEstimate {
+  const odds = cfg.INVASION_ODDS_ENABLED === 1;
+  if (odds && commanderId === undefined) {
+    throw new IncidentValueError('estimateInvasion needs the commander when INVASION_ODDS_ENABLED is 1');
+  }
   const target = req(state.regions, targetId);
   const holder = target.occupier ?? target.controller;
   const occupation = target.occupying_campaign_id === null
     ? null : req(state.campaigns, target.occupying_campaign_id);
-  const observation = (state.defense_observations ?? []).find((o) =>
+  const observation = odds ? undefined : (state.defense_observations ?? []).find((o) =>
     o.attacker === attacker && o.target === targetId && o.defender === holder
     && observationMonthsLeft(o, cfg, month) > 0);
   const left = observation ? observationMonthsLeft(observation, cfg, month) : 0;
-  const initial = cfg.INVASION_FIRST_CONTACT_PERCENT;
+  const initial = odds ? cfg.DEFENDER_IMMEDIATE_LEVY_PERCENT : cfg.INVASION_FIRST_CONTACT_PERCENT;
   const levyPercent = observation ? initial + floorDiv(
     ((observation.levyAvailable === 0 ? 0
       : Math.min(100, floorDiv(observation.deployed * 100, observation.levyAvailable))) - initial) * left,
@@ -1029,8 +1039,15 @@ export function estimateInvasion(state: State, cfg: ConfigValues, month: number,
   const available = commander && holder && (occupation?.commander === commander
     ? state.persons[commander]?.alive && state.persons[commander].faction === holder
     : freeCommanders(state, holder).includes(commander));
-  const commanderDelta = observation && available
+  const modifierOf = (id: string) => commanderModifier(req(req(state.persons, id), 'stats'));
+  let commanderDelta = observation && available
     ? floorDiv((observation.modifier - garrisonMod) * left, cfg.INVASION_MEMORY_MONTHS) : 0;
+  if (odds) {
+    const defender = occupation ? occupation.commander : expectedDefender(state, cfg, holder, visible);
+    commanderDelta = defender === null ? 0 : safeInt(modifierOf(defender) - garrisonMod);
+  }
+  const attackerModifier = odds ? modifierOf(commanderId!) : undefined;
+  const force = attackerModifier === undefined ? troops : floorDiv(safeInt(troops * attackerModifier), garrisonMod);
   const terrain = floorDiv(
     battlefieldDefense(cfg, state.regions, origin, targetId) * cfg.TERRAIN_EVAL_PERCENT, 100,
   );
@@ -1040,10 +1057,11 @@ export function estimateInvasion(state: State, cfg: ConfigValues, month: number,
   const attack = cfg.INVASION_ATTACK_SUPPLY_EVAL && supply < marchSupplyNeed(
     cfg, troops, crossingSupplyPercent(cfg, state.regions, origin, targetId),
   )
-    ? floorDiv(troops * cfg.NO_SUPPLY_POWER_PERCENT, 100) : troops;
+    ? floorDiv(force * cfg.NO_SUPPLY_POWER_PERCENT, 100) : force;
   const strength = floorDiv(floorDiv(attack * 100, Math.max(1, effVisible + 100)) * cfg.INVASION_STRENGTH_PERCENT, 100);
   return {
     attack, visible, effVisible, strength, observation: observation && { ...observation }, levyPercent, commanderDelta, terrain,
+    ...(attackerModifier === undefined ? {} : { attackerModifier }),
   };
 }
 
