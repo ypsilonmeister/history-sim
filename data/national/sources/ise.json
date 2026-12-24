@@ -414,6 +414,60 @@
       ],
       "evidence_type": "unverified",
       "access": "cited_only"
+    },
+    {
+      "id": "I264-kozukuri",
+      "title": "三重県史Q&A「北畠氏揺るがす兄弟合戦」",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/hakken/detail200.html",
+      "note": "1497年の条で木造城を木造氏の居城とし、分家として独立性が強いとする。1560年の状況は記さない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-hisai",
+      "title": "久居城下案内人の会「木造氏終焉の地 久居戸木めぐり」（津市サイト掲載、2014）",
+      "url": "https://www.info.city.tsu.mie.jp/_res/projects/default_project/_page_/001/008/044/43425.pdf",
+      "note": "1569年に木造具政・長政が木造城に織田軍を入れたとする。1560年の居城は記さない。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-toba-tashiro",
+      "title": "鳥羽市「田城城跡」",
+      "url": "https://www.city.toba.mie.jp/soshiki/k_shakaikyoiku/gyomu/rekishi_bunkazai/bunkazai/3/3079.html",
+      "note": "九鬼泰隆の築城と嘉隆の城主就任を記す。波切と九鬼の家臣の名は記さない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-toba-yoshitaka",
+      "title": "鳥羽市「九鬼嘉隆概要」",
+      "url": "https://www.city.toba.mie.jp/material/files/group/70/yoshitakagaiyou.pdf",
+      "note": "浄隆の死後に澄隆を後見し、のちに志摩を追われたとする。信長仕官前の居所と家臣の名は記さない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-mie-ikuma",
+      "title": "三重県史Q&A「九鬼家と家臣生熊氏の資料」",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/Q_A/detail123.html",
+      "note": "名の出る家臣は江戸期の生熊（生間）氏だけ。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-shima-jiten",
+      "title": "note「戦国志摩国人名辞典」",
+      "url": "https://note.com/sengokujitenn/n/n48e5bf60f20b",
+      "note": "検索結果の抜粋のみ。九鬼家臣の名を挙げるが、典拠が小説などで史料を示さない。",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-25"
     }
   ],
   "records": [
@@ -1395,6 +1449,90 @@
         "W155-R13"
       ],
       "quantities": {}
+    },
+    {
+      "id": "ise_south:kozukuri-tomomasa",
+      "kind": "resource_base",
+      "region": "ise_south",
+      "person": "kozukuri-tomomasa",
+      "castle_id": "kozukuri-ise",
+      "claim_id": "I264-R-kozukuri-tomomasa",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "source_ids": [
+        "I264-kozukuri",
+        "I264-hisai"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "木造城は木造氏の本拠（一志郡）。1497年と1569年の記述から1560年も同じ家の本拠と推定する。具政が戸木城へ移ったとする二次記述があり、1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。",
+      "share_basis": "model"
+    },
+    {
+      "id": "ise_south:kitabatake-harutomo",
+      "kind": "resource_base",
+      "region": "ise_south",
+      "person": "kitabatake-harutomo",
+      "claim_id": "I264-R-kitabatake-harutomo",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264",
+      "note": "晴具は当主家の先代で、家臣としての自前の拠点を示す出典が無い。多気の館は当主家の本拠なので置かない。"
+    },
+    {
+      "id": "shima_tashiro:kuki-yoshitaka",
+      "kind": "resource_base",
+      "region": "shima_tashiro",
+      "person": "kuki-yoshitaka",
+      "claim_id": "I264-R-kuki-yoshitaka",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "I264-toba-tashiro",
+        "I264-toba-yoshitaka"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264",
+      "note": "嘉隆を波切の城主とする通説は公的な解説で確認できていない。波切は shima_tashiro（田城）と別の拠点（W155-R14）で、田城は当主浄隆の城なので置かない。"
+    },
+    {
+      "id": "kitabatake-bases-outside",
+      "kind": "base_survey",
+      "claim_id": "I264-kitabatake-bases-outside",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable",
+      "in_world": false,
+      "review": "ISSUE-264",
+      "note": "長野具藤・分部光高・分部光嘉（安濃郡）、神戸友盛・関盛信（鈴鹿郡）の拠点は、北畠の支配地域 ise_south（南伊勢五郡）の外にあるので置かない。"
+    },
+    {
+      "id": "kuki-vassals",
+      "kind": "vassal_search",
+      "claim_id": "I264-kuki-vassals",
+      "basis": "source",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "source_ids": [
+        "I264-toba-tashiro",
+        "I264-toba-yoshitaka",
+        "I264-mie-ikuma",
+        "I264-shima-jiten"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264",
+      "note": "2026-12-25に鳥羽市・三重県の解説とウェブ検索を調べた範囲で、1560年前後の九鬼の家臣を実名と在勤つきで示す出典は見つからない。人物は足さず、家臣は嘉隆1名のままにする。『鳥羽市史』と豊田祥三『九鬼嘉隆と九鬼水軍』は開いていない。"
     }
   ],
   "castles": [

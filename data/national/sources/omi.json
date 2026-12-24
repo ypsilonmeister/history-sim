@@ -820,6 +820,96 @@
       "checked_on": "2026-12-25"
     },
     {
+      "id": "I264K-horie",
+      "title": "松原信之「越前国国人衆の堀江氏から朝倉氏国衆へ ―堀江氏の系譜を中心に」（若越郷土研究48巻1号）",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/tosyo/file/614720.pdf",
+      "note": "天文22年の堀江景忠の布施米銭付立、弘治元年の加賀出陣（朝倉始末記）、本庄城館を本拠とすること、永禄10年の反乱と亡命を確認。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-horie-kenshi",
+      "title": "福井県史 通史編2 中世 堀江氏の在地支配",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-3-01-03-01-03.htm",
+      "note": "堀江氏が朝倉氏の被官に組み込まれたこと、景忠が永禄10年に攻められ能登に退いたことを確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-bugyo-paper",
+      "title": "朝倉氏による越前国支配構造の確立と変容（都市文化研究27号、2025）",
+      "url": "https://omu.repo.nii.ac.jp/record/2003038/files/2025000252.pdf",
+      "note": "永禄2年4月16日の朝倉氏奉行人連署書状に景連・河合吉統・小泉長利・前波景定が署判することを翻刻で確認。名字は同論文の傍注。原文書は未閲覧。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-bugyo-kenshi",
+      "title": "福井県史 通史編2 中世 一乗谷奉行人と奏者衆",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-02-03-02.htm",
+      "note": "奉行職の家に河合・前波が含まれることを確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-ono-gunji",
+      "title": "福井県史 通史編2 中世 大野郡司",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-02-03-05.htm",
+      "note": "天文9年から16年間は一乗谷の直接支配、景鏡の郡司就任は永禄9年とする記述を確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-tsuruga",
+      "title": "松原信之「朝倉氏による敦賀郡支配の変遷（下）」（若越郷土研究49巻1号）",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/tosyo/file/614714.pdf",
+      "note": "景紀が永禄元年以後に郡司職を嫡男へ譲ったこと、知行所の今立郡川島庄へ退いたのは永禄7年の嫡男の自害の後であることを確認。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-nakano",
+      "title": "日野町 中野城跡（日野城）",
+      "url": "https://www.town.shiga-hino.lg.jp/0000004850.html",
+      "note": "蒲生定秀・賢秀・氏郷の居城となったことを確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-goto",
+      "title": "東近江市の遺跡シリーズ3「後藤館跡」",
+      "url": "https://www.city.higashiomi.shiga.jp/_res/projects/default_project/_page_/001/003/160/gotoubori.pdf",
+      "note": "六角氏の重臣後藤氏が居住した屋敷跡（中羽田町）であることを確認。賢豊の名は記されない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-konohama",
+      "title": "守山市 木浜城跡",
+      "url": "https://www.city.moriyama.lg.jp/machikankyobousai/chiikicommu/1004145/1004151/1004403/1004794/1004835.html",
+      "note": "進藤山城守の居城と伝えられること、永禄8年に焼失した記録があることを確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-ono-museum",
+      "title": "大野市歴史博物館「朝倉氏100年と大野」",
+      "url": "http://www.city.ono.fukui.jp/kosodate/bunka-rekishi/hakubutsukan/shisetsu/kikakutenlist.files/R8asakura.pdf",
+      "note": "景鏡の大野郡司就任を永禄9年の官途と結びつける解説と、郡司年表を確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
       "id": "I264-matsuura",
       "title": "松浦義則「戦国末期若狭支配の動向」福井県文書館研究紀要17、2020",
       "url": "https://www.library-archives.pref.fukui.lg.jp/bunsho/file/615600.pdf",
@@ -2724,6 +2814,263 @@
       "note": "山本山城に配されるのは「長政の時代」とあり、1560年5月（久政の代）の在城を示さない。人物も W-172 の保留のまま。"
     },
     {
+      "id": "horie-kagetada",
+      "kind": "person",
+      "claim_id": "I264K-horie-kagetada",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264K-horie",
+        "I264K-horie-kenshi"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "坂井郡の国衆。弘治元年の加賀出陣に従い、永禄10年に背くまで朝倉方にあった。弘治元年の出陣は軍記に基づく。1560年5月当月の在勤は未照合。後年の離反を初期の忠誠に反映しない。生年は不明のため置かない。",
+      "review": "ISSUE-264-KINKI",
+      "name": "堀江景忠",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "horie-kagetada",
+      "kind": "stats",
+      "claim_id": "I264K-S-horie-kagetada",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264-KINKI",
+      "note": "浅井の試作と同じ雛形値（Issue #264 の仕様の role=lord の中央値）。人物の評価ではない。"
+    },
+    {
+      "id": "horie-kagetada",
+      "kind": "membership",
+      "claim_id": "I264K-G-horie-kagetada",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264K-horie"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264-KINKI",
+      "note": "horie-house への所属（出生）。名字からの推定で、出生・家名承継の年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "maeba-kagesada",
+      "kind": "person",
+      "claim_id": "I264K-maeba-kagesada",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264K-bugyo-paper",
+        "I264K-bugyo-kenshi"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "永禄2年4月16日の奉行人連署書状に署判することを在勤の根拠とする。1560年5月当月の在勤は未照合。生年は不明のため置かない。",
+      "review": "ISSUE-264-KINKI",
+      "name": "前波景定",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "maeba-kagesada",
+      "kind": "stats",
+      "claim_id": "I264K-S-maeba-kagesada",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264-KINKI",
+      "note": "浅井の試作と同じ雛形値（Issue #264 の仕様の role=retainer の中央値）。人物の評価ではない。"
+    },
+    {
+      "id": "maeba-kagesada",
+      "kind": "membership",
+      "claim_id": "I264K-G-maeba-kagesada",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264K-bugyo-paper"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264-KINKI",
+      "note": "maeba-house への所属（出生）。名字からの推定で、出生・家名承継の年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "kawai-yoshimune",
+      "kind": "person",
+      "claim_id": "I264K-kawai-yoshimune",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264K-bugyo-paper",
+        "I264K-bugyo-kenshi"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "永禄2年4月16日の奉行人連署書状に署判することを在勤の根拠とする。1560年5月当月の在勤は未照合。生年は不明のため置かない。",
+      "review": "ISSUE-264-KINKI",
+      "name": "河合吉統",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "kawai-yoshimune",
+      "kind": "stats",
+      "claim_id": "I264K-S-kawai-yoshimune",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264-KINKI",
+      "note": "浅井の試作と同じ雛形値（Issue #264 の仕様の role=retainer の中央値）。人物の評価ではない。"
+    },
+    {
+      "id": "kawai-yoshimune",
+      "kind": "membership",
+      "claim_id": "I264K-G-kawai-yoshimune",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264K-bugyo-paper"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264-KINKI",
+      "note": "kawai-house への所属（出生）。名字からの推定で、出生・家名承継の年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "echizen:horie-kagetada",
+      "kind": "resource_base",
+      "region": "echizen",
+      "person": "horie-kagetada",
+      "castle_id": "horie-honjo",
+      "claim_id": "I264K-R-horie-kagetada",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264K-horie"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264-KINKI",
+      "note": "堀江氏の本拠の本庄城館。朝倉氏の支配下でも本庄郷に勢力を持った。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "omi_south:gamo-sadahide",
+      "kind": "resource_base",
+      "region": "omi_south",
+      "person": "gamo-sadahide",
+      "castle_id": "hino-nakano",
+      "claim_id": "I264K-R-gamo-sadahide",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264K-nakano"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264-KINKI",
+      "note": "蒲生氏の居城の中野城。賢秀も同じ城のため、定秀の1件だけを置く。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "omi_south:goto-katatoyo",
+      "kind": "resource_base",
+      "region": "omi_south",
+      "person": "goto-katatoyo",
+      "castle_id": "goto-yakata",
+      "claim_id": "I264K-R-goto-katatoyo",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264K-goto"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264-KINKI",
+      "note": "後藤氏の居館。出典は氏の名で記し、賢豊の館とする点は推定。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "omi_south:shindo-katamori",
+      "kind": "resource_base",
+      "region": "omi_south",
+      "person": "shindo-katamori",
+      "castle_id": "konohama",
+      "claim_id": "I264K-R-shindo-katamori",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264K-konohama"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264-KINKI",
+      "note": "進藤山城守の居城との伝承。山城守を賢盛とする点は推定。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "echizen:asakura-kageakira",
+      "kind": "resource_base",
+      "region": "echizen",
+      "person": "asakura-kageakira",
+      "claim_id": "I264K-R-asakura-kageakira",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264K-ono-gunji",
+        "I264K-ono-museum"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264-KINKI",
+      "note": "福井県史は景鏡の大野郡司就任を永禄9年とし、それ以前の大野郡は一乗谷の直接支配とする。1560年の本拠を示せない。亥山城は郡司の居城で、預かりの役の城にもあたる。"
+    },
+    {
+      "id": "echizen:asakura-kagenori",
+      "kind": "resource_base",
+      "region": "echizen",
+      "person": "asakura-kagenori",
+      "claim_id": "I264K-R-asakura-kagenori",
+      "evidence_type": "compiled",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264K-tsuruga"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264-KINKI",
+      "note": "敦賀郡司は預かりの役で、永禄初年には嫡男へ譲っている。知行所の川島庄へ退くのは永禄7年の後で、1560年の本拠を示せない。"
+    },
+    {
       "id": "yamagata-hidemasa",
       "kind": "person",
       "claim_id": "I264-yamagata-hidemasa",
@@ -3485,6 +3832,60 @@
       "name": "箕浦城",
       "world_region": "omi_north",
       "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "horie-honjo",
+      "kind": "castle",
+      "claim_id": "I264K-C-horie-honjo",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I264K-horie"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "堀江氏の本拠とされる館。坂井郡本庄郷。",
+      "review": "ISSUE-264-KINKI",
+      "name": "本庄城館（堀江館）",
+      "world_region": "echizen",
+      "controller_candidate": "asakura",
+      "quantities": {}
+    },
+    {
+      "id": "goto-yakata",
+      "kind": "castle",
+      "claim_id": "I264K-C-goto-yakata",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264K-goto"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "六角氏の重臣後藤氏の屋敷跡。",
+      "review": "ISSUE-264-KINKI",
+      "name": "後藤館",
+      "world_region": "omi_south",
+      "controller_candidate": "rokkaku",
+      "quantities": {}
+    },
+    {
+      "id": "konohama",
+      "kind": "castle",
+      "claim_id": "I264K-C-konohama",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264K-konohama"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "進藤氏の居城と伝えられる城。",
+      "review": "ISSUE-264-KINKI",
+      "name": "木浜城",
+      "world_region": "omi_south",
+      "controller_candidate": "rokkaku",
       "quantities": {}
     }
   ],

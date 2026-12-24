@@ -317,7 +317,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
     expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', ...SHIKOKU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
-      const { terrain: _terrain, ...region } = world.regions[id];
+      const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
         neighbors: [], population: 0, kokudaka: 0, devastation: 0, garrison: 0, mobilizable_troops: 0, supply_stock: 0 });
       expect(world.factions[controller].treasury_supply).toBe(0);
@@ -326,6 +326,27 @@ describe('伊勢・志摩（Issue #79）', () => {
       'tage-kitabatake-yakata': 'ise_south', 'kiriyama-ise': 'ise_south', 'tashiro-shima': 'shima_tashiro',
     });
     expect(patternExtra.dictionaries.geography_hierarchy).not.toHaveProperty('nakiri-shima');
+  });
+});
+
+describe('北条・北畠・九鬼の薄い肉入れ（Issue #264 工程2）', () => {
+  it('拠点は出典の採用記録と一致し、保留は世界に置かない', () => {
+    const thin = [...hojo.records, ...ise.records].filter((r: any) => r.review === 'ISSUE-264') as any[];
+    const bases = thin.filter((r) => r.kind === 'resource_base');
+    const placed = bases.filter((r) => r.verdict === 'adopted_with_note');
+    expect(placed.map((r) => `${r.region}:${r.person}`)).toEqual(['sagami', 'ise_south']
+      .flatMap((id) => world.regions[id].resource_bases.map((p: string) => `${id}:${p}`)));
+    const sites = [...hojo.records, ...ise.castles] as any[];
+    for (const r of placed) {
+      expect(r).toMatchObject({ in_world: true, basis: 'inference', share_basis: 'model' });
+      expect(r.note, r.id).toContain('1560年当月');
+      expect(sites.some((c) => c.id === r.castle_id && ['castle', 'locality', 'castle-region'].includes(c.kind)), r.castle_id).toBe(true);
+    }
+    for (const r of bases.filter((b) => b.verdict === 'held')) {
+      expect(r.in_world, r.id).toBe(false);
+      expect(world.regions[r.region].resource_bases ?? [], r.id).not.toContain(r.person);
+    }
+    expect(world.regions.shima_tashiro).not.toHaveProperty('resource_bases');
   });
 });
 
@@ -670,10 +691,11 @@ describe('近江・越前・若狭（Issue #86）', () => {
   const roster = Object.entries<any>(world.persons).filter(([, person]) => factions.includes(person.faction));
   const persons = omi.records.filter((record) => record.kind === 'person');
 
-  it('採用した19人だけを配置し、当主・実権者・生年月を裁定に合わせる', () => {
+  it('採用した人物だけを配置し、当主・実権者・生年月を裁定に合わせる', () => {
     expect(roster.map(([id]) => id).sort()).toEqual([
       'azai-hisamasa', 'azai-nagamasa', 'asakura-yoshikage', 'asakura-kageakira', 'asakura-kagenori',
       'isono-kazumasa', 'imai-sadakiyo', 'dodo-kuranosuke', // 浅井の薄い肉入れ（Issue #264 工程2）
+      'horie-kagetada', 'maeba-kagesada', 'kawai-yoshimune', // 朝倉の薄い肉入れ（同）
       'rokkaku-yoshiharu', 'rokkaku-yoshikata', 'gamo-sadahide', 'gamo-katahide', 'goto-katatoyo',
       'shindo-katamori', 'wakasa-takeda-yoshimune', 'wakasa-takeda-nobutoyo', 'henmi-masatsune',
       'yamagata-hidemasa', 'shirai-katsutane', // 若狭の薄い肉入れ（Issue #264 工程2）
@@ -800,6 +822,38 @@ describe('近江・越前・若狭（Issue #86）', () => {
       expect(precedent.verdict).toBe(faction === 'rokkaku' ? 'insufficient' : 'excluded_case');
       expect(precedent.sources.length).toBeGreaterThan(0);
       expect(Boolean(world.lineage.houses[house]?.prior_split_authority)).toBe(precedent.verdict === 'recorded');
+    }
+  });
+});
+
+describe('朝倉・六角・三好・能登畠山の薄い肉入れ（Issue #264 工程2）', () => {
+  const sidecars = [omi, kinai, shikoku, hokuriku] as any[];
+  const records = sidecars.flatMap((doc) => [...doc.records, ...(doc.castles ?? [])])
+    .filter((r: any) => r.review === 'ISSUE-264-KINKI');
+  const bases = records.filter((r) => r.kind === 'resource_base');
+  const placed = bases.filter((r) => r.in_world);
+
+  it('拠点は出典の記録と一致し、保留した人物の拠点を置かない', () => {
+    const regions = ['echizen', 'omi_south', 'yamato_shigisan', 'awa_shozui', 'sanuki_sogo', 'noto_nanao', 'settsu_akutagawa'];
+    const actual = regions.flatMap((rid) => (world.regions[rid].resource_bases ?? []).map((p: string) => `${rid}:${p}`));
+    expect(actual.sort()).toEqual(placed.map((r) => r.id).sort());
+    const castles = sidecars.flatMap((doc) => doc.castles ?? []);
+    for (const r of placed) {
+      expect(r, r.id).toMatchObject({ verdict: 'adopted_with_note', basis: 'inference', share_basis: 'model' });
+      expect(r.note, r.id).toContain('1560年当月の在城は未照合');
+      expect(castles.some((c: any) => c.id === r.castle_id), r.castle_id).toBe(true);
+    }
+    for (const r of bases.filter((b) => !b.in_world)) expect(r, r.id).toMatchObject({ verdict: 'held', confidence: null });
+  });
+
+  it('足した人物は生年を置かず、同じ role の雛形値を使う', () => {
+    const people = records.filter((r) => r.kind === 'person');
+    expect(people.map((r) => r.id).sort()).toEqual(['horie-kagetada', 'igawa-mitsunobu', 'kawai-yoshimune', 'maeba-kagesada']);
+    for (const { id } of people) {
+      expect(world.persons[id], id).not.toHaveProperty('birth_month');
+      const template = world.persons[id].role === 'lord' ? 'isono-kazumasa' : 'dodo-kuranosuke';
+      expect(world.persons[id].stats, id).toEqual(world.persons[template].stats);
+      expect(records.some((r) => r.kind === 'stats' && r.id === id && r.evidence_type === 'model'), id).toBe(true);
     }
   });
 });
@@ -1667,7 +1721,10 @@ describe('北陸・飛騨データの統合（Issue #95）', () => {
   const HOKURIKU_DATA = hokuriku as any;
   const HOKURIKU_FACTIONS = ['hatakeyama-noto', 'shiina'] as const;
   const HOKURIKU_HOUSES = ['hatakeyama-noto-house', 'shiina-house'] as const;
-  const HOKURIKU_PERSONS = ['hatakeyama-yoshitsuna', 'cho-tsugutsura', 'yusa-tsugumitsu', 'shiina-yasutane', 'kozaki-magogoro'] as const;
+  const HOKURIKU_PERSONS = [
+    'hatakeyama-yoshitsuna', 'cho-tsugutsura', 'yusa-tsugumitsu', 'shiina-yasutane',
+    'kozaki-magogoro', 'igawa-mitsunobu', // Issue #264 工程2
+  ] as const;
   const allJudged = [...HOKURIKU_DATA.records, ...HOKURIKU_DATA.castles, ...HOKURIKU_DATA.observations]
     .filter((r: any) => typeof r.judgment_id === 'string');
   const judgedById = new Map<string, any>(allJudged.map((r: any) => [r.judgment_id, r]));
@@ -1816,9 +1873,9 @@ describe('北陸・飛騨データの統合（Issue #95）', () => {
       }
       if (obs.verdict === 'held') expect(obs.confidence, obs.id).toBeNull();
     }
-    // 能力値36件は model / confidence: null（35件に Issue #264 の神前を足す）
+    // 能力値37件は model / confidence: null（W-169 の35件に Issue #264 の神前・飯川を足す）
     const statsRecs = HOKURIKU_DATA.records.filter((r: any) => r.kind === 'stats');
-    expect(statsRecs).toHaveLength(36);
+    expect(statsRecs).toHaveLength(37);
     for (const sr of statsRecs) {
       expect(sr).toMatchObject({ verdict: 'not_applicable', basis: 'model', evidence_type: 'model', confidence: null });
     }
