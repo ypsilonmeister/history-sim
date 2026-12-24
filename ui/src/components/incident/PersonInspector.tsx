@@ -6,7 +6,7 @@ import { incidentTitle, monthLabel, regionLabel, STAT_LABELS } from '../../engin
 import type { IncidentSimulation } from '../../state/useIncidentSimulation.ts';
 import { PortraitFrame } from '../PortraitFrame';
 
-const PHASES: Record<string, string> = { marching: '進軍中', occupying: '占領中', retreating: '撤退中' };
+const PHASES: Record<string, string> = { marching: '進軍中', occupying: '占領中', besieging: '攻囲中', retreating: '撤退中' };
 
 export function IncidentPersonInspector({ id, sim, onTool }: {
   id: string; sim: IncidentSimulation; onTool: (person: string) => void;

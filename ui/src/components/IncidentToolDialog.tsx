@@ -12,7 +12,7 @@ const FIELDS: Record<TargetType, string[]> = {
   faction: ['treasury_supply', 'maintainable_troops', 'exhaustion'],
   campaign: ['troops_active', 'supply_carried'],
 };
-const ACTIVE = ['marching', 'occupying', 'retreating'];
+const ACTIVE = ['marching', 'occupying', 'retreating', 'besieging'];
 
 export function IncidentToolDialog({ state, targetMonth, initial, onCommit, onClose }: {
   state: State; targetMonth: number; initial?: { person?: string; region?: string }; onCommit: (iv: Omit<Intervention, 'month_index'>) => void; onClose: () => void;

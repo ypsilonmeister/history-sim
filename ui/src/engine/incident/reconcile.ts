@@ -2,7 +2,7 @@
 import * as lineage from './lineage.ts';
 import type { ConfigValues, State, StateDiff, RetainerPressurePair, Infiltration } from './types.ts';
 import {
-  activeCampaigns, isActiveInfiltrationAgent, abdicationHead, effectiveAuthority, NON_AGENT_ROLES, isFactionHead, isStub, isFriendly,
+  activeCampaigns, campaignSplit, isActiveInfiltrationAgent, abdicationHead, effectiveAuthority, NON_AGENT_ROLES, isFactionHead, isStub, isFriendly,
   activeInfiltrations,
 } from './state.ts';
 import type { Context } from './context.ts';
@@ -59,7 +59,8 @@ export function retainerBurden(state: State, cfg: ConfigValues, fid: string, hea
   };
   for (const [rid, r] of Object.entries(state.regions)) add(rid, safeInt(r.garrison + r.mobilizable_troops));
   for (const [, c] of activeCampaigns(state)) {
-    if (c.attacker === fid) add(c.origin, c.troops_active);
+    if (c.attacker !== fid) continue;
+    for (const [rid, troops] of campaignSplit(c, c.troops_active)) add(rid, troops);
   }
   return total === 0 ? 0 : floorDiv(weighted, safeInt(10000 * total));
 }
