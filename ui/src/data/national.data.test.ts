@@ -316,7 +316,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
     expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', ...SHIKOKU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
-      const { terrain: _terrain, ...region } = world.regions[id];
+      const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
         neighbors: [], population: 0, kokudaka: 0, devastation: 0, garrison: 0, mobilizable_troops: 0, supply_stock: 0 });
       expect(world.factions[controller].treasury_supply).toBe(0);
@@ -325,6 +325,27 @@ describe('伊勢・志摩（Issue #79）', () => {
       'tage-kitabatake-yakata': 'ise_south', 'kiriyama-ise': 'ise_south', 'tashiro-shima': 'shima_tashiro',
     });
     expect(patternExtra.dictionaries.geography_hierarchy).not.toHaveProperty('nakiri-shima');
+  });
+});
+
+describe('北条・北畠・九鬼の薄い肉入れ（Issue #264 工程2）', () => {
+  it('拠点は出典の採用記録と一致し、保留は世界に置かない', () => {
+    const thin = [...hojo.records, ...ise.records].filter((r: any) => r.review === 'ISSUE-264') as any[];
+    const bases = thin.filter((r) => r.kind === 'resource_base');
+    const placed = bases.filter((r) => r.verdict === 'adopted_with_note');
+    expect(placed.map((r) => `${r.region}:${r.person}`)).toEqual(['sagami', 'ise_south']
+      .flatMap((id) => world.regions[id].resource_bases.map((p: string) => `${id}:${p}`)));
+    const sites = [...hojo.records, ...ise.castles] as any[];
+    for (const r of placed) {
+      expect(r).toMatchObject({ in_world: true, basis: 'inference', share_basis: 'model' });
+      expect(r.note, r.id).toContain('1560年当月');
+      expect(sites.some((c) => c.id === r.castle_id && ['castle', 'locality', 'castle-region'].includes(c.kind)), r.castle_id).toBe(true);
+    }
+    for (const r of bases.filter((b) => b.verdict === 'held')) {
+      expect(r.in_world, r.id).toBe(false);
+      expect(world.regions[r.region].resource_bases ?? [], r.id).not.toContain(r.person);
+    }
+    expect(world.regions.shima_tashiro).not.toHaveProperty('resource_bases');
   });
 });
 
