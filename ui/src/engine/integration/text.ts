@@ -166,7 +166,7 @@ export const FIELD_LABELS: Record<string, string> = {
   head_change_incident_id: '当主交代の記録', independent_since_month: '自立の月',
   mortality_load: '病の積算', mortality_limit: '寿命の限度', favored_heir: '寵愛する後継',
   leadership_head_changed_month: '指導者交代の月', leadership_head_change_incident_id: '指導者交代の記録',
-  abdication_progress: '生前譲渡の進捗', de_facto_leader: '実権者', authority_transferred_month: '実権移行の月',
+  abdication_progress: '生前譲渡の進捗', retainer_burden_progress: '家臣団の負担の積算', de_facto_leader: '実権者', authority_transferred_month: '実権移行の月',
   authority_transfer_incident_id: '実権移行の記録',
   head: '当主', heirs: '後継候補',
 };
@@ -293,6 +293,10 @@ function valueLabel(field: string, value: unknown, state: Named): string {
     case 'abdication_progress': {
       const { load, limit } = value as NonNullable<State['factions'][string]['abdication_progress']>;
       return `${load} / ${limit}`;
+    }
+    case 'retainer_burden_progress': {
+      const { load } = value as NonNullable<State['factions'][string]['retainer_burden_progress']>;
+      return `${load} / 100`; // 限度は定数（§11-84）
     }
     case 'role': return ROLE_LABELS[s] ?? s;
     case 'phase': return PHASE_LABELS[s] ?? s;

@@ -27,6 +27,7 @@ export const MECHANISM_SWITCHES: MechanismSwitch[] = [
   { key: 'HOUSE_CONSENT_ENABLED', label: '同意項', kind: 'flag', group: '環境と家', note: '単独では不発（#63）' },
   { key: 'AGING_ENABLED', label: '加齢モデル', kind: 'flag', group: '環境と家', note: '在位モデルと併せて評価（#231）' },
   { key: 'TENURE_AUTHORITY_ENABLED', label: '在位モデル', kind: 'flag', group: '環境と家', note: '龍興期の尾張侵攻は起きず（#231）' },
+  { key: 'RETAINER_BURDEN_ENABLED', label: '家臣団の負担（§11-84）', kind: 'flag', group: '環境と家', note: '浅井が長政に交替。背骨は変わらず、北近江の喪失は早まる（#103）' },
   { key: 'FAILED_OBJECTIVE_EXHAUSTION', label: '失敗目標の疲弊（§11-66）', kind: 'number', group: '目標の選定', note: '尾張 S-1 が壊れるため採用見送り' },
   { key: 'CONCENTRATION', label: '集中（§11-68）', kind: 'number', group: '目標の選定', note: '全国 2/12 のため採用見送り' },
 ];

@@ -219,6 +219,10 @@ export class IncidentConfig {
       FRONT_CONTINUITY_PENALTY: 0,
       FRONT_CONTINUITY_MONTHS: 24,
       FRONT_CONTINUITY_MIN_LAUNCHES: 2,
+      // 家臣団の負担による生前の家督継承（§11-84、Issue #103）。basis=model。既定は無効。
+      // 割合は、帰属の記録がない兵のうち家臣団が握るとみなす分で、全勢力共通。
+      RETAINER_BURDEN_ENABLED: 0,
+      RETAINER_BURDEN_UNATTESTED_PERCENT: 50,
       // 攻略目標の維持（§11-75、Issue #238）。1 なら領土拡張の侵攻を保持する1地域に限る。既定は無効。
       STRATEGIC_GOAL_ENABLED: 0,
       // 手段の比較・排他化と失敗補正（§11-76、Issue #248）。既定は無効。後ろの2つは比較が有効なときだけ効く
@@ -381,11 +385,11 @@ export class IncidentConfig {
     for (const key of [
       'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
       'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'CONCENTRATION',
-      'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
+      'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED', 'RETAINER_BURDEN_ENABLED',
     ] as const) {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
-    for (const key of ['MEANS_FAILURE_POINTS', 'MEANS_ALLIANCE_CONTRIBUTION'] as const) {
+    for (const key of ['MEANS_FAILURE_POINTS', 'MEANS_ALLIANCE_CONTRIBUTION', 'RETAINER_BURDEN_UNATTESTED_PERCENT'] as const) {
       if (!Number.isInteger(this[key]) || this[key] < 0 || this[key] > 100) {
         throw new IncidentValueError(`${key} must be an integer in 0..100`);
       }
@@ -483,6 +487,7 @@ export class IncidentEngine {
     if (this.config.STRATEGIC_GOAL_ENABLED !== 1) delete this.state.strategic_goals;
     if (!recordsFailures(this.config)) delete this.state.means_failures;
     for (const faction of Object.values(this.state.factions)) {
+      if (this.config.RETAINER_BURDEN_ENABLED !== 1) delete faction.retainer_burden_progress;
       if (faction.leadership_head_changed_month === undefined) {
         faction.leadership_head_changed_month = faction.head_changed_month ?? null;
         faction.leadership_head_change_incident_id = faction.head_change_incident_id ?? null;

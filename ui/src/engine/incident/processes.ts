@@ -37,7 +37,8 @@ import { Context, type EmitArgs, type Rng, type Section } from './context.ts';
 import { warGrievance, invasionMotives, relationKind, addWarGrievance, setPairRelation } from './relations.ts';
 import {
   reconcileInfiltrations, isCurrentAbdicationPair, reconcileFactionRetainerPressure, currentRetainerPressure,
-  availableAbdicationHead, abdicationCandidates, retainerPressure,
+  availableAbdicationHead, abdicationCandidates, retainerPressure, isCurrentBurdenPair, reconcileRetainerBurden,
+  retainerBurden,
 } from './reconcile.ts';
 
 function retreat(ctx: Context, cid: string, phase: string, cause: string | null | undefined,
@@ -1278,6 +1279,12 @@ export function validateAbdicationProgress(state: State, month: number): void {
         && progress.load > 0 && progress.load < progress.limit && isCurrentAbdicationPair(state, fid, month))) {
       throw new InvariantViolationError(`factions.${fid}.abdication_progress is invalid or stale`);
     }
+    const burden = f.retainer_burden_progress;
+    if (burden != null && !(typeof burden.head === 'string' && typeof burden.successor === 'string'
+        && Number.isSafeInteger(burden.load) && burden.load > 0 && burden.load < RETAINER_BURDEN_LIMIT
+        && isCurrentBurdenPair(state, fid, month))) {
+      throw new InvariantViolationError(`factions.${fid}.retainer_burden_progress is invalid or stale`);
+    }
   }
 }
 
@@ -1316,6 +1323,11 @@ export function validateRetainerPressure(state: State, processedMonth: number | 
   }
 }
 
+// basis=model, evidence_type=unverified, confidence=possible（§11-84）。
+// 限度は「全兵力を家臣団が握る家の全所領が荒廃100」で減衰を除き1か月の量（単位の正規化）。
+export const RETAINER_BURDEN_LIMIT = 100;
+const RETAINER_BURDEN_DECAY = 5;
+
 // basis=model, evidence_type=unverified, confidence=possible
 const ABDICATION_LIMIT = 10000;
 const ABDICATION_RATE = { priorSplit: [400, 500, 1000], other: [50, 50, 250] };
@@ -1327,6 +1339,7 @@ export function resolveAbdications(ctx: Context): void {
     if (f.abdication_progress && !isCurrentAbdicationPair(state, fid, month)) {
       ctx.set(null, 'factions', fid, 'abdication_progress', null);
     }
+    reconcileRetainerBurden(ctx, fid, null);
     const head = availableAbdicationHead(state, fid);
     const [successor, candidates] = head === null ? [null, []] : abdicationCandidates(state, fid, month);
     const pressure = head !== null && successor !== null ? retainerPressure(state, fid, head, successor) : null;
@@ -1345,6 +1358,9 @@ export function resolveAbdications(ctx: Context): void {
       ctx.set(null, 'factions', fid, 'retainer_pressure_progress', null);
     }
     if (head === null || successor === null) continue;
+    // 個人支持型の条件が成り立つ月は、負担型を評価せず積算を保つ。
+    if (ctx.config.RETAINER_BURDEN_ENABLED === 1 && !pressure
+      && resolveRetainerBurden(ctx, fid, head, successor, candidates)) continue;
     const predecessor = state.persons[head];
     const ageMonths = predecessor.birth_month == null ? 0 : month - predecessor.birth_month;
     const band = ageMonths < 480 ? 0 : ageMonths < 720 ? 1 : 2;
@@ -1365,6 +1381,26 @@ export function resolveAbdications(ctx: Context): void {
 
     applyAbdication(ctx, fid, head, successor, { candidates, load, limit });
   }
+}
+
+/** 負担型（§11-84）。積算が限度に達して家督を譲ったら true。乱数は使わない。 */
+function resolveRetainerBurden(ctx: Context, fid: string, head: string, successor: string,
+  candidates: lineage.HeirCandidate[]): boolean {
+  const { state } = ctx;
+  const heir = state.persons[successor];
+  const burden = retainerBurden(state, ctx.config, fid, head);
+  const preferred = !heir.minor && commanderModifier(heir.stats) > commanderModifier(state.persons[head].stats);
+  const previous = state.factions[fid].retainer_burden_progress?.load ?? 0;
+  const load = Math.max(0, safeInt(previous + (preferred ? burden : 0) - RETAINER_BURDEN_DECAY));
+  if (load < RETAINER_BURDEN_LIMIT) {
+    ctx.set(null, 'factions', fid, 'retainer_burden_progress', load > 0 ? { head, successor, load } : null);
+    return false;
+  }
+  applyAbdication(ctx, fid, head, successor, {
+    trigger: 'retainer_burden', candidates, load, burden,
+    unattested_percent: ctx.config.RETAINER_BURDEN_UNATTESTED_PERCENT,
+  });
+  return true;
 }
 
 function applyAbdication(ctx: Context, fid: string, head: string, successor: string,
