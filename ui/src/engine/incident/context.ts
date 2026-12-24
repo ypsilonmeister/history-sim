@@ -127,6 +127,7 @@ export class Context {
     }
     if (section === 'factions' && field === 'head') {
       this.set(diffs, 'factions', key, 'retainer_pressure_progress', null);
+      this.set(diffs, 'factions', key, 'retainer_burden_progress', null);
       clearRetainerSupport(this, diffs, (pair, faction) => faction === key && pair.head !== value);
     }
   }

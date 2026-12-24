@@ -74,6 +74,8 @@ export interface Faction {
   leadership_head_change_incident_id?: string | null;
   retainer_pressure_progress?: (RetainerPressurePair & { months: number; last_month: number }) | null;
   abdication_progress?: { head: string; successor: string; load: number; limit: number } | null;
+  /** 家臣団の負担の積算（§11-84）。無効時はキーを持たない。 */
+  retainer_burden_progress?: { head: string; successor: string; load: number } | null;
   heir_status: string;
   treasury_supply: number;
   maintainable_troops: number;
@@ -473,6 +475,10 @@ export interface ConfigValues {
   LORD_KILL_ENABLED: number;
   /** 0/1。1 なら当主の実権の上端から侵攻評価の同意の項を引く（§11-41）。 */
   HOUSE_CONSENT_ENABLED: number;
+  /** 0/1。1 なら家臣団の負担による生前の家督継承を有効にする（§11-84）。 */
+  RETAINER_BURDEN_ENABLED: number;
+  /** 帰属の記録がない兵のうち、家臣団が握るとみなす割合（0〜100の整数。§11-84）。 */
+  RETAINER_BURDEN_UNATTESTED_PERCENT: number;
   /** 確認できた1拠点が握る、その地域の兵の割合（0〜100の整数。§11-41）。 */
   ATTESTED_BASE_PERCENT: number;
   /** 0/1。1 なら houseAuthority の掌握（grip）に加齢の山型補正を掛ける（Issue #63 試行、既定OFF）。 */

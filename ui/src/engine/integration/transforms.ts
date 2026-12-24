@@ -83,6 +83,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(f, 'persons', 'head', 'de_facto_leader', 'favored_heir');
     fields(f, 'houses', 'house');
     if (f.abdication_progress) fields(f.abdication_progress, 'persons', 'head', 'successor');
+    if (f.retainer_burden_progress) fields(f.retainer_burden_progress, 'persons', 'head', 'successor');
     if (f.retainer_pressure_progress) fields(f.retainer_pressure_progress, 'persons', 'head', 'successor');
     fields(f, 'factions', 'nominal_superior');
     if (f.nominal_house) {
