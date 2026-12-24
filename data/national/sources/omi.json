@@ -728,6 +728,96 @@
       "access": "viewed",
       "checked_on": "2026-12-24",
       "note": "「天文11年正月6日に亮政は卒去、跡目を継いだ久政」を確認。同書年表には本願寺が香奠を田屋明政に遣わした記事もある。"
+    },
+    {
+      "id": "I264-isoyama",
+      "title": "米原市遺跡リーフレット16 磯山城跡",
+      "url": "https://www.city.maibara.lg.jp/material/files/group/47/site16.pdf",
+      "note": "「浅井家家臣の磯野員昌が、永禄4年(1561)佐和山城へ入城する以前は、この磯山城にいたことが記録にみえます」を確認。典拠の記録名は記されない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-maibara-shiro",
+      "title": "米原市教育委員会『米原の城』2018年",
+      "url": "https://www.city.maibara.lg.jp/material/files/group/47/13.pdf",
+      "note": "PDF 12ページ「定清は浅井方となり箕浦館にもどり」、15ページ（紙面14ページ）の箕浦城と今井一族のコラムを確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-futo",
+      "title": "米原市遺跡リーフレット28 太尾山城跡",
+      "url": "https://www.city.maibara.lg.jp/material/files/group/47/site28.pdf",
+      "note": "永禄4年（1561）の太尾山城攻めで今井定清が討死、中嶋宗左衛門尉を入れ置くことを確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-sawayama",
+      "title": "滋賀県 佐和山城の解説冊子",
+      "url": "https://www.pref.shiga.lg.jp/documents/2585/2042770.pdf",
+      "note": "年表の永禄2年（百々内蔵介を佐和山城の城代に命じる）と永禄4年（百々内蔵介戦死、磯野員昌を城代とする）を確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-sawayama-dig",
+      "title": "佐和山城遺跡 現地説明会資料（滋賀県教育委員会、2009年）",
+      "url": "https://www.shiga-bunkazai.jp/wp-content/uploads/site-archives/download-pdf-090726_sawayama.pdf",
+      "note": "年表の永禄2年・永禄4年の項を確認。永禄4年は磯野員昌を「城主」とする。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-harimaya",
+      "title": "武家家伝 今井氏",
+      "url": "http://www2.harimaya.com/sengoku/html/imai_omi.html",
+      "note": "検索結果の抜粋のみ。永禄3年5月に賢政が今井定清を招いたとする二次記述。",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-hikone",
+      "title": "彦根観光協会 野良田表の戦い",
+      "url": "https://www.hikoneshi.com/sightseeing/article/noradaomote-no-tatakai",
+      "note": "検索結果の抜粋のみ。内蔵助の討死を永禄3年8月とする。",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-meiji",
+      "title": "太田浩司 学位論文「戦国大名浅井氏と家臣たちの動向」内容の要旨（明治大学）",
+      "url": "https://meiji.repo.nii.ac.jp/record/2001540/files/573_ab.pdf",
+      "note": "宿老を海北・雨森・赤尾とする通説は赤尾氏以外に根拠がないこと、磯野氏・阿閉氏を上層家臣とすることを確認。論文本文は未閲覧。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-kamaha",
+      "title": "滋賀県文化財保護課 松下浩「鎌刃城・太尾山城」",
+      "url": "https://shiroexpo-shiga.jp/column/no16",
+      "note": "永禄2年以降は浅井に属する堀氏が鎌刃城主。1560年の当主名は記されない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-asahi",
+      "title": "朝日新聞 企画展「浅井長政と浅井家臣団の戦国時代」開催（2024-08-24）",
+      "url": "https://www.asahi.com/articles/ASS8R412RS8RPTJB00SM.html",
+      "note": "検索結果の抜粋のみ。赤尾清綱書状（中嶋直頼宛）と遠藤直経書状（観音寺年行事宛）の展示を伝える。書状の年代は記されない。",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-25"
     }
   ],
   "records": [
@@ -816,22 +906,30 @@
       "kind": "person",
       "claim_id": "W160-akao-kiyotsuna",
       "basis": "source",
-      "evidence_type": "unverified",
+      "evidence_type": "compiled",
       "confidence": null,
       "source_ids": [
         "A1",
         "A5",
-        "W172-S01"
+        "W172-S01",
+        "I264-meiji",
+        "I254-omi-azai",
+        "I264-asahi"
       ],
       "verdict": "held",
-      "note": "下書きU/H妥当。海赤雨三将・1573年自害の記述はWikipedia・二次解説のみ（Wikipedia根拠のため確度一段下げ）。同時代文書での諱・1560年在勤未照合。生年不明。",
-      "review": "W-172",
+      "note": "赤尾氏が宿老であったことは学位論文の要旨で確認できるが、清綱本人の1560年前後の在勤を示す日付のある出典を開けていない。1514年生まれとする説は Wikipedia 等のみ。書状の年代を確認できれば採用の候補。",
+      "review": "ISSUE-264",
       "name": "赤尾清綱",
       "in_world": false,
       "stats_basis": "model",
       "life_history": {
         "birth_note": "不明",
         "death_note": "不明"
+      },
+      "prior_review": {
+        "verdict": "held",
+        "review": "W-172",
+        "note": "下書きU/H妥当。海赤雨三将・1573年自害の記述はWikipedia・二次解説のみ（Wikipedia根拠のため確度一段下げ）。同時代文書での諱・1560年在勤未照合。生年不明。"
       }
     },
     {
@@ -839,21 +937,27 @@
       "kind": "person",
       "claim_id": "W160-kaiho-tsunachika",
       "basis": "source",
-      "evidence_type": "unverified",
+      "evidence_type": "compiled",
       "confidence": null,
       "source_ids": [
         "A1",
-        "A5"
+        "A5",
+        "I264-meiji"
       ],
       "verdict": "held",
-      "note": "下書きU/H妥当。軍記の三将像を史実化しない方針は適切。A1・A5本文未照合のため保留。生年不明。",
-      "review": "W-172",
+      "note": "宿老とする通説は根拠がないと学位論文の要旨が指摘する。",
+      "review": "ISSUE-264",
       "name": "海北綱親",
       "in_world": false,
       "stats_basis": "model",
       "life_history": {
         "birth_note": "不明",
         "death_note": "不明"
+      },
+      "prior_review": {
+        "verdict": "held",
+        "review": "W-172",
+        "note": "下書きU/H妥当。軍記の三将像を史実化しない方針は適切。A1・A5本文未照合のため保留。生年不明。"
       }
     },
     {
@@ -861,22 +965,28 @@
       "kind": "person",
       "claim_id": "W160-amenomori-kiyosada",
       "basis": "source",
-      "evidence_type": "unverified",
+      "evidence_type": "compiled",
       "confidence": null,
       "source_ids": [
         "A1",
         "A5",
-        "W172-S01"
+        "W172-S01",
+        "I264-meiji"
       ],
       "verdict": "held",
-      "note": "下書きU/H妥当。弥兵衛の諱比定と1560年在勤が一次史料未照合（Wikipediaのみ＝一段下げ）。生年不明。",
-      "review": "W-172",
+      "note": "宿老とする通説は根拠がないと学位論文の要旨が指摘する。諱にも清定の表記がある。",
+      "review": "ISSUE-264",
       "name": "雨森清貞",
       "in_world": false,
       "stats_basis": "model",
       "life_history": {
         "birth_note": "不明",
         "death_note": "不明"
+      },
+      "prior_review": {
+        "verdict": "held",
+        "review": "W-172",
+        "note": "下書きU/H妥当。弥兵衛の諱比定と1560年在勤が一次史料未照合（Wikipediaのみ＝一段下げ）。生年不明。"
       }
     },
     {
@@ -884,24 +994,33 @@
       "kind": "person",
       "claim_id": "W160-isono-kazumasa",
       "basis": "source",
-      "evidence_type": "unverified",
-      "confidence": null,
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
       "source_ids": [
         "A1",
         "A5",
         "A7",
         "W172-S02",
-        "W172-S01"
+        "W172-S01",
+        "I264-isoyama",
+        "I264-sawayama",
+        "I264-sawayama-dig",
+        "I264-meiji"
       ],
-      "verdict": "held",
-      "note": "下書きU/H妥当。1570年姉川（野村合戦）関連書状や佐和山城主としての後年活動は確認できるが、1560年5月時点の城主・支配範囲は未照合。生年不明。",
-      "review": "W-172",
+      "verdict": "adopted_with_note",
+      "note": "W-172 の保留理由（1560年5月の城主・支配範囲が未照合）のうち、在勤は永禄4年の佐和山入城より前に磯山城にいたとする米原市の解説で補った。1560年5月当月の在城は未照合。佐和山城主としての活動は1561年以降で、初期値に入れない。生年は不明のため置かない。",
+      "review": "ISSUE-264",
       "name": "磯野員昌",
-      "in_world": false,
+      "in_world": true,
       "stats_basis": "model",
       "life_history": {
         "birth_note": "不明",
         "death_note": "不明"
+      },
+      "prior_review": {
+        "verdict": "held",
+        "review": "W-172",
+        "note": "下書きU/H妥当。1570年姉川（野村合戦）関連書状や佐和山城主としての後年活動は確認できるが、1560年5月時点の城主・支配範囲は未照合。生年不明。"
       }
     },
     {
@@ -914,17 +1033,23 @@
       "source_ids": [
         "A1",
         "A5",
-        "A7"
+        "A7",
+        "I264-asahi"
       ],
       "verdict": "held",
-      "note": "下書きU/H妥当。美濃遠藤盛数とID統合しない規律は適切。A1・A5・A7本文未照合のため1560年在勤は保留。生年不明。",
-      "review": "W-172",
+      "note": "書状の伝存は報道の抜粋で分かるが、年代は不明で、1560年前後の在勤を示す出典を開けていない。美濃の遠藤盛数とは別人。",
+      "review": "ISSUE-264",
       "name": "遠藤直経",
       "in_world": false,
       "stats_basis": "model",
       "life_history": {
         "birth_note": "不明",
         "death_note": "不明"
+      },
+      "prior_review": {
+        "verdict": "held",
+        "review": "W-172",
+        "note": "下書きU/H妥当。美濃遠藤盛数とID統合しない規律は適切。A1・A5・A7本文未照合のため1560年在勤は保留。生年不明。"
       }
     },
     {
@@ -2352,6 +2477,227 @@
       "verdict": "adopted",
       "note": "全34名×6項目＝204能力値すべてにmodel（史料確度なし）を明示し、将来の離反（朝倉景鏡・逸見昌経等）や軍記の誇張（海赤雨三将）を初期忠誠・能力へ先取りしない規律を徹底しており、タグ付けとして妥当。",
       "review": "W-172"
+    },
+    {
+      "id": "imai-sadakiyo",
+      "kind": "person",
+      "claim_id": "I264-imai-sadakiyo",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I254-omi-azai",
+        "I264-maibara-shiro",
+        "I264-futo",
+        "I264-harimaya"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "箕浦の国衆。永禄2年5月25日に小谷城へ登城し賢政から甲冑を受けた（小谷城跡保存管理計画 年表、典拠は島記録所収文書）ことを在勤の根拠とする。1560年5月の招請とする二次記述もあり、浅井方となった時期には幅がある。生年は不明のため置かない。没年は記録だけにし、世界には入れない。",
+      "review": "ISSUE-264",
+      "name": "今井定清",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "1561",
+        "death_year": 1561
+      }
+    },
+    {
+      "id": "dodo-kuranosuke",
+      "kind": "person",
+      "claim_id": "I264-dodo-kuranosuke",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-sawayama",
+        "I264-sawayama-dig",
+        "I264-hikone"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "諱は不明で、通称のまま置く（表記は内蔵介・内蔵助）。永禄2年に佐和山城の城代に命じられたことを在勤の根拠とする。城代は預かりの役で本人の拠点ではないため resource_bases に置かない。生年は不明のため置かない。",
+      "review": "ISSUE-264",
+      "name": "百々内蔵介",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      },
+      "alternatives": [
+        {
+          "field": "death",
+          "value": "1560-08",
+          "source_ids": [
+            "I264-hikone"
+          ]
+        },
+        {
+          "field": "death",
+          "value": "1561",
+          "source_ids": [
+            "I264-sawayama"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hori-kamaha",
+      "kind": "person",
+      "claim_id": "I264-hori-kamaha",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "I264-kamaha",
+        "I264-maibara-shiro"
+      ],
+      "verdict": "held",
+      "note": "永禄2年以降に浅井に属した城主の家であることは確認できるが、1560年の当主名が不明。元亀元年の堀秀村を遡らせない。",
+      "review": "ISSUE-264",
+      "name": "鎌刃城の堀氏当主",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "isono-kazumasa",
+      "kind": "stats",
+      "claim_id": "I264-S-isono-kazumasa",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264",
+      "note": "追加前の世界で、仮勢力を除く role=lord の人物の各能力値の中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "isono-kazumasa",
+      "kind": "membership",
+      "claim_id": "I264-G-isono-kazumasa",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-isoyama"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "isono-house への所属（出生）。名字からの推定で、出生・家名承継の年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "imai-sadakiyo",
+      "kind": "stats",
+      "claim_id": "I264-S-imai-sadakiyo",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264",
+      "note": "追加前の世界で、仮勢力を除く role=lord の人物の各能力値の中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "imai-sadakiyo",
+      "kind": "membership",
+      "claim_id": "I264-G-imai-sadakiyo",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-maibara-shiro"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "imai-house への所属（出生）。名字からの推定で、出生・家名承継の年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "dodo-kuranosuke",
+      "kind": "stats",
+      "claim_id": "I264-S-dodo-kuranosuke",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264",
+      "note": "追加前の世界で、仮勢力を除く role=retainer の人物の各能力値の中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "dodo-kuranosuke",
+      "kind": "membership",
+      "claim_id": "I264-G-dodo-kuranosuke",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-sawayama"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "dodo-house への所属（出生）。名字からの推定で、出生・家名承継の年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "omi_north:isono-kazumasa",
+      "kind": "resource_base",
+      "region": "omi_north",
+      "person": "isono-kazumasa",
+      "castle_id": "isoyama",
+      "claim_id": "I264-R-isono-kazumasa",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-isoyama"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "永禄4年の佐和山入城より前に磯山城にいた。1560年当月の在城は未照合。松原氏の居城とする記述もあり、磯野の私領か預かりかは確定しない。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "omi_north:imai-sadakiyo",
+      "kind": "resource_base",
+      "region": "omi_north",
+      "person": "imai-sadakiyo",
+      "castle_id": "minoura",
+      "claim_id": "I264-R-imai-sadakiyo",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-maibara-shiro"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "今井氏の本拠の居館。浅井方となって箕浦館に戻った。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "omi_north:atsuchi-sadayuki",
+      "kind": "resource_base",
+      "region": "omi_north",
+      "person": "atsuchi-sadayuki",
+      "castle_id": "yamamotoyama",
+      "claim_id": "I264-R-atsuchi-sadayuki",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I254-omi-azai"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264",
+      "note": "山本山城に配されるのは「長政の時代」とあり、1560年5月（久政の代）の在城を示さない。人物も W-172 の保留のまま。"
     }
   ],
   "castles": [
@@ -2942,6 +3288,42 @@
       "name": "三方郡",
       "world_region": null,
       "controller_candidate": "wakasa-takeda",
+      "quantities": {}
+    },
+    {
+      "id": "isoyama",
+      "kind": "castle",
+      "claim_id": "I264-isoyama",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-isoyama"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "永禄4年より前の磯野員昌の在城先。北近江と南近江の境の城。1560年当月の城主は未照合。",
+      "review": "ISSUE-264",
+      "name": "磯山城",
+      "world_region": "omi_north",
+      "controller_candidate": "azai",
+      "quantities": {}
+    },
+    {
+      "id": "minoura",
+      "kind": "castle",
+      "claim_id": "I264-minoura",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-maibara-shiro"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "今井氏の居館（箕浦・新庄）。1560年当月の城主は未照合。",
+      "review": "ISSUE-264",
+      "name": "箕浦城",
+      "world_region": "omi_north",
+      "controller_candidate": "azai",
       "quantities": {}
     }
   ],

@@ -14,11 +14,15 @@ import {
 } from '../engine/integration/transforms.ts';
 
 const national = worldData as unknown as State;
+/** 全地域の拠点の記録を空にする（斎藤の美濃と、Issue #264 で足した浅井の北近江）。 */
+const clearBases = (state: State): void => {
+  for (const region of Object.values(state.regions)) delete region.resource_bases;
+};
 
 describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）', () => {
   it('E4: 拠点の記録を空にすると、有効時でも基準（無効）と年代記・状態が完全に一致する', () => {
     const emptyBases = structuredClone(national);
-    delete emptyBases.regions.mino.resource_bases;
+    clearBases(emptyBases);
 
     const base = new IncidentEngine(emptyBases, {
       amplitude: 0, worldSeed: 0, config: new IncidentConfig({ HOUSE_CONSENT_ENABLED: 0 }),
@@ -192,7 +196,7 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     expect(restoreMonths(run(shifted.world), 100)).toStrictEqual(orig);
 
     const empty = structuredClone(truncated);
-    delete empty.regions.mino.resource_bases;
+    clearBases(empty);
     const on = run(empty);
     const off = run(empty, 0);
     expect(on.events).toStrictEqual(off.events);
@@ -210,8 +214,10 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     //   新しい入力で採り直した。9a1f753 の入力では 483db42733e3ad57:ab0cbdfc8b54c684:785125b06f18d079。
     // 全国版は §11-88 で TERRAIN_DEFENSE.mountain の既定を 30→20 にしたため採り直した。mountain=30 を指定すると
     //   9b166094752d768d:f1fc9078398abb91:980b5c8b0042d247 に一致する。尾張・桶狭間は両方の値で同じ。
+    // 全国版は Issue #264 工程2 で浅井の家臣3名と北近江の拠点を加えて入力が変わったため、エンジンを変えずに採り直した。
+    //   変更前の入力（9d367ac）では e04f04f2e49d9010:84913d7943bfa603:80412db9aeeaf02b。判断ログは変わらない。
     const baseline: Record<string, string> = {
-      national_1560: 'e04f04f2e49d9010:84913d7943bfa603:80412db9aeeaf02b',
+      national_1560: '3b4e3a2769ca34c6:84913d7943bfa603:5ba42a646858ce13',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };

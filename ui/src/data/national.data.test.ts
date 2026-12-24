@@ -132,7 +132,7 @@ describe('全国版のデータ整合', () => {
 
   it('新規12地域の資源は同じ1組', () => {
     for (const id of [...NEW_REGIONS, ...OMI_REGIONS]) {
-      const { controller: _c, neighbors: _n, terrain: _t, crossings: _x, snow_edges: _s, appraised_kokudaka: _ak, ...resources } = world.regions[id];
+      const { controller: _c, neighbors: _n, terrain: _t, crossings: _x, snow_edges: _s, appraised_kokudaka: _ak, resource_bases: _rb, ...resources } = world.regions[id];
       expect(resources, id).toEqual({
         occupier: null, occupying_campaign_id: null, occupation_months: 0, population: 10000, kokudaka: 3000,
         devastation: 0, garrison: 500, mobilizable_troops: 200, supply_stock: 200,
@@ -633,15 +633,17 @@ describe('近江・越前・若狭（Issue #86）', () => {
   const roster = Object.entries<any>(world.persons).filter(([, person]) => factions.includes(person.faction));
   const persons = omi.records.filter((record) => record.kind === 'person');
 
-  it('採用した14人だけを配置し、当主・実権者・生年月を裁定に合わせる', () => {
+  it('採用した17人だけを配置し、当主・実権者・生年月を裁定に合わせる', () => {
     expect(roster.map(([id]) => id).sort()).toEqual([
       'azai-hisamasa', 'azai-nagamasa', 'asakura-yoshikage', 'asakura-kageakira', 'asakura-kagenori',
+      'isono-kazumasa', 'imai-sadakiyo', 'dodo-kuranosuke', // 浅井の薄い肉入れ（Issue #264 工程2）
       'rokkaku-yoshiharu', 'rokkaku-yoshikata', 'gamo-sadahide', 'gamo-katahide', 'goto-katatoyo',
       'shindo-katamori', 'wakasa-takeda-yoshimune', 'wakasa-takeda-nobutoyo', 'henmi-masatsune',
     ].sort());
     expect(persons.filter((p) => 'in_world' in p && p.in_world).map((p) => p.id).sort())
       .toEqual(roster.map(([id]) => id).sort());
     const held = persons.filter((p) => p.verdict === 'held');
+    // W-172 の20件から磯野を採用へ移し、Issue #264 の照合で鎌刃城の堀氏を足す
     expect(held).toHaveLength(20);
     for (const p of held) expect(world.persons[p.id], p.id).toBeUndefined();
     expect(Object.fromEntries(roster.filter(([, p]) => p.birth_month != null).map(([id, p]) => [id, p.birth_month])))
@@ -663,7 +665,9 @@ describe('近江・越前・若狭（Issue #86）', () => {
   });
 
   it('W-172 の判定集計・出典 ID・裁定を保持する', () => {
-    const reviewed = claims.filter((r) => r.review === 'W-172');
+    // Issue #264 で再照合したレコードは、W-172 の判定を prior_review に残す
+    const reviewed = claims.map((r) => ('prior_review' in r && r.prior_review ? { ...r, ...r.prior_review } : r))
+      .filter((r) => r.review === 'W-172');
     const count = (rows: typeof reviewed) => rows.reduce<Record<string, number>>((counts, r) => {
       counts[r.verdict] = (counts[r.verdict] ?? 0) + 1;
       return counts;
@@ -686,6 +690,27 @@ describe('近江・越前・若狭（Issue #86）', () => {
     expect(omi.castles.find((r) => r.id === 'rokujonomori')?.verdict).toBe('downgraded');
     expect(patternExtra.dictionaries.geography_hierarchy).not.toHaveProperty('rokujonomori');
     expect(world.regions).not.toHaveProperty('rokujonomori');
+  });
+
+  it('浅井の薄い肉入れは出典の記録と整合し、保留の拠点・生年を世界に置かない（Issue #264 工程2）', () => {
+    const thin = omi.records.filter((r) => r.review === 'ISSUE-264') as any[];
+    expect(new Set(omi.records.map((r) => `${r.kind}:${r.id}`)).size, '記録の重複').toBe(omi.records.length);
+    const bases = thin.filter((r) => r.kind === 'resource_base');
+    const placed = bases.filter((r) => r.verdict === 'adopted_with_note');
+    expect(placed.map((r) => r.person)).toEqual(world.regions.omi_north.resource_bases);
+    for (const r of placed) {
+      expect(r).toMatchObject({ in_world: true, basis: 'inference', share_basis: 'model' });
+      expect(r.note).toContain('1560年当月の在城は未照合');
+      expect(omi.castles.some((c) => c.id === r.castle_id), r.castle_id).toBe(true);
+    }
+    const people = thin.filter((r) => r.kind === 'person' && r.in_world);
+    expect(people.map((r) => r.id).sort()).toEqual(['dodo-kuranosuke', 'imai-sadakiyo', 'isono-kazumasa']);
+    for (const { id } of people) {
+      expect(world.persons[id], id).not.toHaveProperty('birth_month');
+      expect(thin.some((r) => r.kind === 'stats' && r.id === id && r.evidence_type === 'model'), id).toBe(true);
+    }
+    // 能力値は同じ role の雛形値で、人物ごとの調整をしない
+    expect(world.persons['isono-kazumasa'].stats).toEqual(world.persons['imai-sadakiyo'].stats);
   });
 
   it('内側の3辺と観察目標を登録し、先例裁定を世界に対応づける', () => {
