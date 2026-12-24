@@ -423,6 +423,33 @@
       "access": "viewed",
       "checked_on": "2026-12-24",
       "note": "「生没年 1543-85（天文12-天正13）」を確認。"
+    },
+    {
+      "id": "I264K-shozui",
+      "title": "藍住町文化財保存活用地域計画（2024）",
+      "url": "https://www.town.aizumi.lg.jp/docs/2024072200012/file_contents/chiikikeikaku.pdf",
+      "note": "三好実休が阿波の実権を握り、勝瑞を三好氏が本拠としたことを確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-shozui-bunka",
+      "title": "文化遺産オンライン 勝瑞城館跡",
+      "url": "https://online.bunka.go.jp/heritages/detail/140094",
+      "note": "三好氏の居館跡で本拠地とする解説を確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-sogo",
+      "title": "高松市 十河城跡",
+      "url": "https://www.city.takamatsu.kagawa.jp/smph/kurashi/kosodate/bunka/bunkazai/shiteibunkazai/shiseki/sogojo.html",
+      "note": "三好家から一存が十河氏の当主に入ったことを確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
     }
   ],
   "placements": [
@@ -4823,6 +4850,77 @@
         ]
       },
       "in_world": true
+    },
+    {
+      "id": "awa_shozui:miyoshi-jikkyu",
+      "kind": "resource_base",
+      "region": "awa_shozui",
+      "person": "miyoshi-jikkyu",
+      "castle_id": "shozui-yakata",
+      "claim_id": "I264K-R-miyoshi-jikkyu",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264K-shozui",
+        "I264K-shozui-bunka"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264-KINKI",
+      "note": "阿波の実権を握った実休の本拠。勝瑞は守護所でもあり、私領か守護所の掌握かは分けていない。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "sanuki_sogo:sogo-kazumasa",
+      "kind": "resource_base",
+      "region": "sanuki_sogo",
+      "person": "sogo-kazumasa",
+      "castle_id": "sogo-jo",
+      "claim_id": "I264K-R-sogo-kazumasa",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264K-sogo"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264-KINKI",
+      "note": "十河氏の当主となった一存の本拠。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "awaji:atagi-fuyuyasu",
+      "kind": "resource_base",
+      "region": "awaji",
+      "person": "atagi-fuyuyasu",
+      "claim_id": "I264K-R-atagi-fuyuyasu",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264-KINKI",
+      "note": "淡路の地域は三好の支配地域に無いため置かない。"
+    },
+    {
+      "id": "sanuki_sogo:miyoshi-yoshitsugu",
+      "kind": "resource_base",
+      "region": "sanuki_sogo",
+      "person": "miyoshi-yoshitsugu",
+      "claim_id": "I264K-R-miyoshi-yoshitsugu",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264-KINKI",
+      "note": "義継本人の拠点を示す出典が無い。"
     }
   ],
   "castles": [
@@ -5606,6 +5704,43 @@
         "W166-S27"
       ],
       "in_world": true,
+      "quantities": {}
+    },
+    {
+      "id": "shozui-yakata",
+      "kind": "castle",
+      "claim_id": "I264K-C-shozui-yakata",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264K-shozui",
+        "I264K-shozui-bunka"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "三好氏の居館。現存の勝瑞城跡の濠と土塁は後年のもの。",
+      "review": "ISSUE-264-KINKI",
+      "name": "勝瑞城館",
+      "world_region": "awa_shozui",
+      "controller_candidate": "miyoshi",
+      "quantities": {}
+    },
+    {
+      "id": "sogo-jo",
+      "kind": "castle",
+      "claim_id": "I264K-C-sogo-jo",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "I264K-sogo"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "十河氏の居城。",
+      "review": "ISSUE-264-KINKI",
+      "name": "十河城",
+      "world_region": "sanuki_sogo",
+      "controller_candidate": "miyoshi",
       "quantities": {}
     }
   ],

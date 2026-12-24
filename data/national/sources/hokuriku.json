@@ -437,6 +437,24 @@
       "evidence_type": "official_secondary",
       "checked_on": "2026-12-15",
       "note": "DOI: 10.24484/sitereports.13661。鹿熊ホーエン遺跡（松倉城塁群・富山県魚津市鹿熊）世界測地系 北緯36°45′37.7″（36.760472）、東経137°25′53.2″（137.431444）。参考: 立山黒部ジオパーク公式の松倉城跡座標は 36.755238, 137.437616。"
+    },
+    {
+      "id": "I264K-kawana",
+      "title": "川名俊「能登畠山氏の権力編成と遊佐氏」",
+      "url": "https://ocu-omu.repo.nii.ac.jp/record/2003477/files/13484508-24-25.pdf",
+      "note": "永禄2年末の乱の収束後、飯川光誠が遊佐続光・長続連とともに年寄衆として意思決定に参与したと推定すること、遊佐氏の基盤が珠洲郡であることを確認。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-anamizu",
+      "title": "コトバンク 穴水城（日本の城がわかる事典）",
+      "url": "https://kotobank.jp/word/%E7%A9%B4%E6%B0%B4%E5%9F%8E-179667",
+      "note": "検索結果の抜粋のみ。穴水城が長氏の居城であること。",
+      "evidence_type": "unverified",
+      "access": "cited_only",
+      "checked_on": "2026-12-25"
     }
   ],
   "placements": [
@@ -3790,6 +3808,89 @@
       ],
       "in_world": true,
       "note": "椎名氏。当主は椎名康胤、代表拠点は etchu_matsukura（R06 に基づく推定、当月占有未確定）。"
+    },
+    {
+      "id": "igawa-mitsunobu",
+      "kind": "person",
+      "claim_id": "I264K-igawa-mitsunobu",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264K-kawana"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "義綱の側近で、永禄2年末の乱の収束後に年寄衆として権力に参与した。姓は飯河とも書く。生年は不明のため置かない。",
+      "review": "ISSUE-264-KINKI",
+      "name": "飯川光誠",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "igawa-mitsunobu",
+      "kind": "stats",
+      "claim_id": "I264K-S-igawa-mitsunobu",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable",
+      "review": "ISSUE-264-KINKI",
+      "note": "浅井の試作と同じ雛形値（Issue #264 の仕様の role=retainer の中央値）。人物の評価ではない。"
+    },
+    {
+      "id": "igawa-mitsunobu",
+      "kind": "membership",
+      "claim_id": "I264K-G-igawa-mitsunobu",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264K-kawana"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264-KINKI",
+      "note": "igawa-house への所属（出生）。名字からの推定で、出生・家名承継の年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "noto_nanao:cho-tsugutsura",
+      "kind": "resource_base",
+      "region": "noto_nanao",
+      "person": "cho-tsugutsura",
+      "claim_id": "I264K-R-cho-tsugutsura",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264K-anamizu"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264-KINKI",
+      "note": "長氏の居城は鳳至郡の穴水城で、開始時の支配地域（七尾城の局地拠点）の外にある。"
+    },
+    {
+      "id": "noto_nanao:yusa-tsugumitsu",
+      "kind": "resource_base",
+      "region": "noto_nanao",
+      "person": "yusa-tsugumitsu",
+      "claim_id": "I264K-R-yusa-tsugumitsu",
+      "evidence_type": "compiled",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264K-kawana"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264-KINKI",
+      "note": "遊佐氏の基盤は珠洲郡で、開始時の支配地域（七尾城の局地拠点）の外にある。"
     }
   ],
   "castles": [
