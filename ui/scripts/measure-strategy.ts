@@ -29,6 +29,8 @@ export const CONDITIONS: Record<string, Partial<ConfigValues>> = {
   ...Object.fromEntries(([
     ['odds_level', 1, 14, 120], ['odds', 1, 0, 120], ['level_down', 0, 0, 134], ['level_up', 0, 0, 106],
     ['band_118', 0, 0, 118], ['band_119', 0, 0, 119], ['band_121', 0, 0, 121], ['band_122', 0, 0, 122],
+    // 探索: 世界データの変更（#254）の後に導出し直した補正
+    ['odds_level_12', 1, 12, 120],
   ] as const).map(([name, enabled, level, threshold]) => [name, {
     INVASION_ODDS_ENABLED: enabled, INVASION_ODDS_LEVEL: level, INVASION_THRESHOLD: threshold,
   }])),

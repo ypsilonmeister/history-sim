@@ -17,7 +17,7 @@ export const MECHANISM_SWITCHES: MechanismSwitch[] = [
   { key: 'MEANS_COMPARISON_ENABLED', label: '手段の比較と排他化（段階3b）', kind: 'flag', group: '戦略と観測', note: '目標に関係する手段を評価点で比べ、月1件に絞る（#248）' },
   { key: 'MEANS_FAILURE_POINTS', label: '手段の失敗補正（点）', kind: 'number', group: '戦略と観測', measured: 50, note: '比較が有効なときだけ効く。測定値 50（#248）' },
   { key: 'INVASION_MEMORY_MONTHS', label: '守備の観測更新（か月）', kind: 'number', group: '戦略と観測', measured: 12, note: '12 か月で全国 5/13（#238・#234）' },
-  { key: 'INVASION_ODDS_ENABLED', label: '両側の見積もり', kind: 'flag', group: '戦略と観測', note: '侵攻の勝算に守備側の動員・守将と攻撃側の指揮官を入れる。水準の補正 14 と組で使う（#71）' },
+  { key: 'INVASION_ODDS_ENABLED', label: '両側の見積もり', kind: 'flag', group: '戦略と観測', note: '侵攻の勝算に守備側の動員・守将と攻撃側の指揮官を入れる。水準の補正 14 と組で使う。その組で全国 4/13・尾張は保つ（#71）' },
   { key: 'INVASION_ODDS_LEVEL', label: '両側の見積もりの水準の補正（点）', kind: 'number', group: '戦略と観測', measured: 14, note: '両側の見積もりが有効なときだけ効く。測定値 14（#71）' },
   { key: 'FRONT_CONTINUITY_PENALTY', label: '戦線継続の重み', kind: 'number', group: '戦略と観測', measured: 20, note: '背骨は保つが尾張 B5 が早まる（#225）' },
   { key: 'TARGET_RESOURCE_WEIGHT', label: '層B 資源の重み', kind: 'number', group: '目標の選定', measured: 25, note: '25 で全国 3/12（#222）' },
