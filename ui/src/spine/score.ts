@@ -363,7 +363,7 @@ function scoreItem(o: SpineObservation, item: Item, previous: Row[], invasions: 
       e.unknown = true;
       notes.push('前提を測れない');
     }
-    if (month !== null && before.month !== null && month <= before.month) e.fail(month, '順序違反');
+    if (month !== null && before.month !== null && month < before.month) e.fail(month, '順序違反');
   }
   const inputs = [...e.inputs, ...inputEvidence(o, e.ids)];
   const status = e.failed ? '不合格' : e.unknown ? '測れない' : missing ? '打ち切り未達'
