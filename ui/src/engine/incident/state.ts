@@ -1,11 +1,11 @@
 /** 状態の参照ヘルパ、正規化ハッシュ、不変条件の検査（§11-2, §11-7）。 */
-import { compareStr, compareTuple, IncidentValueError, pyJson, req, safeInt, sha256Strict, sortedKeys } from './pycompat.ts';
+import { floorDiv, compareStr, compareTuple, IncidentValueError, pyJson, req, safeInt, sha256Strict, sortedKeys } from './pycompat.ts';
 import { VALID_MEMBERSHIP_KINDS } from './lineage.ts';
 import { normalizeCrossingValue } from './terrain.ts';
 import type {
   DefenseObservation, Campaign, ConfigValues, Faction, Infiltration, Person, State } from './types.ts';
 
-export const ACTIVE_PHASES: readonly string[] = ['marching', 'occupying', 'retreating'];
+export const ACTIVE_PHASES: readonly string[] = ['marching', 'occupying', 'retreating', 'besieging'];
 export const TERMINAL_PHASES: readonly string[] = ['completed', 'retreated', 'aborted'];
 export const FRIENDLY_KINDS: readonly string[] = ['alliance', 'subordinate', 'truce'];
 export const VALID_RELATION_KINDS: readonly string[] = ['war', 'alliance', 'subordinate', 'truce', 'hostile'];
@@ -49,6 +49,22 @@ export function activeCampaigns(state: State): [string, Campaign][] {
   const campaigns = state.campaigns;
   const active = Object.keys(campaigns).filter((cid) => ACTIVE_PHASES.includes(req(campaigns[cid], 'phase')));
   return active.sort(compareStr).map((cid): [string, Campaign] => [cid, campaigns[cid]]);
+}
+
+/** 攻囲されている地域（§11-90）。 */
+export function besiegedRegions(state: State): Set<string> {
+  return new Set(Object.values(state.campaigns).filter((c) => c.phase === 'besieging').map((c) => c.target));
+}
+
+/**
+ * 作戦の兵 amount を出した地域へ人数比で分ける（§11-90）。端数は起点。先頭は必ず起点で、
+ * 後方からの合力がない作戦では全量が起点になる。
+ */
+export function campaignSplit(c: Campaign, amount: number): [string, number][] {
+  const levy = c.rear_levy;
+  if (!levy) return [[c.origin, amount]];
+  const rear = levy.sources.map(([rid, n]): [string, number] => [rid, floorDiv(safeInt(amount * n), levy.total)]);
+  return [[c.origin, rear.reduce((left, [, v]) => safeInt(left - v), amount)], ...rear];
 }
 
 export function factionTotalTroops(state: State, fid: string): number {
@@ -430,6 +446,7 @@ export function validateInvariants(state: State): void {
 
   validateStubs(state, require);
 
+  const besieged = new Set<string>();
   for (const [cid, c] of Object.entries(campaigns)) {
     require(req(c, 'troops_active') >= 0 && req(c, 'supply_carried') >= 0, `negative campaign ${cid}`);
     if (ACTIVE_PHASES.includes(req(c, 'phase'))) {
@@ -443,6 +460,10 @@ export function validateInvariants(state: State): void {
       require(req(commander, 'active_campaign_id') === cid, `campaign ${cid} commander link broken`);
       if (c.phase === 'occupying') {
         require(req(regions, req(c, 'target')).occupying_campaign_id === cid, `campaign ${cid} holds no region`);
+      }
+      if (c.phase === 'besieging') {
+        require(!besieged.has(req(c, 'target')), `region ${c.target} has two besiegers`);
+        besieged.add(c.target);
       }
     } else {
       require(TERMINAL_PHASES.includes(c.phase), `campaign ${cid} unknown phase`);

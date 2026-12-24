@@ -1,7 +1,7 @@
 /** 作戦と占領の後始末。processes・repertoire・succession などが使う（engine/incident/forces.py の移植）。 */
 import type { Context } from './context.ts';
 import { req, safeInt, sortedKeys } from './pycompat.ts';
-import { ACTIVE_PHASES } from './state.ts';
+import { ACTIVE_PHASES, campaignSplit } from './state.ts';
 import type { StateDiff } from './types.ts';
 
 export function disperse(diffs: StateDiff[], section: string, key: string, label: string, amount: number): void {
@@ -50,9 +50,18 @@ export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: stri
     }
   }
   if (home !== null) {
+    // 後方から合力した兵は出した地域へ返す（§11-90）。失った地域の分は帰還先へ合流する
+    const rear: [string, number][] = campaignSplit(c, c.troops_active).slice(1).filter(([rid]) => {
+      const r = req(state.regions, rid);
+      return rid !== home && rid !== excludeRegion && r.controller === fid && r.occupier === null;
+    });
     const r = state.regions[home];
-    ctx.set(diffs, 'regions', home, 'mobilizable_troops', safeInt(r.mobilizable_troops + c.troops_active));
+    const homeTroops = rear.reduce((left, [, v]) => safeInt(left - v), c.troops_active);
+    ctx.set(diffs, 'regions', home, 'mobilizable_troops', safeInt(r.mobilizable_troops + homeTroops));
     ctx.set(diffs, 'regions', home, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
+    for (const [rid, v] of rear) {
+      ctx.set(diffs, 'regions', rid, 'mobilizable_troops', safeInt(state.regions[rid].mobilizable_troops + v));
+    }
   } else {
     disperse(diffs, 'campaigns', cid, 'troops', c.troops_active);
     if (alive) {

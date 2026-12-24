@@ -1,0 +1,182 @@
+/** 非消耗の勝利経路: 後方からの合力と攻囲（Issue #32、DESIGN_11 §11-90）。人工世界のみ。 */
+import { describe, expect, it } from 'vitest';
+import {
+  IncidentConfig, IncidentEngine, IncidentValueError, validateInvariants, type ConfigValues, type Region, type State,
+} from './index.ts';
+import { advanceEconomyAndSupply, resolveCampaignsAndBattles, resolveConflictsAndLaunch } from './processes.ts';
+import { person, region, START, twoSides } from '../../test-fixtures/twoSides.ts';
+
+/** a は r0（後方）と r1（前線の起点）、b は r2（目標）と r3（その後背）。 */
+function world(overrides: Record<string, Partial<Region>> = {}): State {
+  const state = twoSides();
+  state.regions = {
+    r0: region('a', ['r1'], { mobilizable_troops: 400, garrison: 200, ...overrides.r0 }),
+    r1: region('a', ['r0', 'r2'], { mobilizable_troops: 400, supply_stock: 500, ...overrides.r1 }),
+    r2: region('b', ['r1', 'r3'], { garrison: 500, supply_stock: 300, ...overrides.r2 }),
+    r3: region('b', ['r2'], { garrison: 100, ...overrides.r3 }),
+  };
+  return state;
+}
+
+function engineOf(state: State, config: Partial<ConfigValues>) {
+  const engine = new IncidentEngine(state, { config: new IncidentConfig(config) });
+  engine.ctx.month_index = START;
+  return engine;
+}
+
+function launch(engine: IncidentEngine, troops = 300) {
+  resolveConflictsAndLaunch(engine.ctx, [{
+    attacker_id: 'a', deciding_head_id: 'head_a', commander_id: 'head_a', origin_region: 'r1', target_region: 'r2',
+    troops_requested: troops, supply_requested: 40, priority_score: 200,
+  }]);
+  return Object.values(engine.state.campaigns)[0];
+}
+
+/** 進軍中の 600 人。守備500人には野戦で勝つが、1戦では占領できない。 */
+function besiegeable(overrides: Record<string, Partial<Region>> = {}, troops = 1200): State {
+  const state = world(overrides);
+  state.persons.head_a.stats.leadership = 100;
+  state.campaigns.c1 = {
+    attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: troops, supply_carried: 500,
+    supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+  };
+  state.persons.head_a.active_campaign_id = 'c1';
+  return state;
+}
+
+/** 翌月の兵糧の消費と合戦・攻囲。 */
+function step(engine: IncidentEngine) {
+  engine.ctx.month_index += 1;
+  advanceEconomyAndSupply(engine.ctx);
+  resolveCampaignsAndBattles(engine.ctx);
+  validateInvariants(engine.state);
+}
+
+const kinds = (engine: IncidentEngine) => engine.chronicle.map((i) => i.kind);
+
+describe('設定', () => {
+  it('既定はどちらも無効で、不正な値と集中との併用を拒否する', () => {
+    expect(new IncidentConfig()).toMatchObject({ REAR_LEVY_ENABLED: 0, SIEGE_MONTHS: 0 });
+    for (const bad of [
+      { REAR_LEVY_ENABLED: 2 }, { SIEGE_MONTHS: -1 }, { SIEGE_MONTHS: 0.5 }, { REAR_LEVY_ENABLED: 1, CONCENTRATION: 1 },
+    ]) {
+      expect(() => new IncidentConfig(bad)).toThrow(IncidentValueError);
+    }
+  });
+});
+
+describe('後方からの合力', () => {
+  const REAR = { REAR_LEVY_ENABLED: 1 };
+
+  it('内地の動員可能兵と守備兵を寄せ、掌握限度で止め、記録する', () => {
+    const engine = engineOf(world(), REAR);
+    const c = launch(engine);
+    // 掌握限度 50×12=600、起点 300。寄せ分は 300+150 だが残りの 300 まで（動員可能兵から）
+    expect(c.troops_active).toBe(600);
+    expect(c.rear_levy).toStrictEqual({ total: 600, sources: [['r0', 300]] });
+    expect(engine.state.regions.r0).toMatchObject({ mobilizable_troops: 100, garrison: 200 });
+    expect(engine.state.regions.r1.mobilizable_troops).toBe(100);
+  });
+
+  it('上限に余りがあれば守備兵も寄せる', () => {
+    const state = world();
+    state.persons.head_a.stats.leadership = 100;
+    const engine = engineOf(state, REAR);
+    expect(launch(engine).troops_active).toBe(750);
+    expect(engine.state.regions.r0).toMatchObject({ mobilizable_troops: 100, garrison: 50 });
+  });
+
+  it.each([
+    ['敵に接する', { r0: { neighbors: ['r1', 'r3'] } }],
+    ['寄せ元が私領', { r0: { resource_holder: { kind: 'person', person: 'vassal_a' } as const } }],
+    ['起点が私領', { r1: { resource_holder: { kind: 'person', person: 'vassal_a' } as const } }],
+  ])('%s地域からは寄せない', (_, overrides) => {
+    const state = world(overrides);
+    state.persons.vassal_a = { ...person('a'), role: 'retainer' };
+    const c = launch(engineOf(state, REAR));
+    expect(c.troops_active).toBe(300);
+    expect(c.rear_levy).toBeUndefined();
+  });
+
+  it('無効なら寄せない', () => {
+    expect(launch(engineOf(world(), {})).troops_active).toBe(300);
+  });
+
+  it('損耗の人口と帰還兵を、出した地域へ人数比で分ける', () => {
+    const engine = engineOf(world({ r2: { garrison: 3000 } }), REAR);
+    launch(engine);
+    const before = structuredClone(engine.state.regions);
+    resolveCampaignsAndBattles(engine.ctx);
+    const battle = engine.chronicle.find((i) => i.kind === 'battle')!;
+    const lost = battle.outcome.attacker_losses as number;
+    const rearLost = Math.floor(lost / 2);
+    const { r0, r1 } = engine.state.regions;
+    expect(before.r0.population - r0.population).toBe(rearLost);
+    expect(before.r1.population - r1.population).toBe(lost - rearLost);
+    const back = Math.floor((600 - lost) / 2);
+    expect(r0.mobilizable_troops - before.r0.mobilizable_troops).toBe(back);
+    expect(r1.mobilizable_troops - before.r1.mobilizable_troops).toBe(600 - lost - back);
+  });
+});
+
+describe('攻囲', () => {
+  const SIEGE = { SIEGE_MONTHS: 2 };
+
+  it('無効なら、勝っても占領できずに退く', () => {
+    const engine = engineOf(besiegeable(), {});
+    resolveCampaignsAndBattles(engine.ctx);
+    expect(engine.state.campaigns.c1.objective_outcome).toBe('failed_garrison_held');
+    expect(engine.state.campaigns.c1.phase).toBe('retreated');
+  });
+
+  it('優勢なら囲み、月数で開城し、翌月に支配が移る。荒廃は合戦の1回分だけ', () => {
+    const engine = engineOf(besiegeable(), SIEGE);
+    resolveCampaignsAndBattles(engine.ctx);
+    validateInvariants(engine.state);
+    expect(engine.state.campaigns.c1).toMatchObject({ phase: 'besieging', siege_months: 0 });
+    expect(engine.state.regions.r2.devastation).toBe(10);
+    const held = structuredClone(engine.state.regions.r2);
+    step(engine);
+    expect(engine.state.campaigns.c1).toMatchObject({ phase: 'besieging', siege_months: 1 });
+    // 囲まれた地域は生産・徴募・守備の補充をしない
+    expect(engine.state.regions.r2).toStrictEqual(held);
+    step(engine);
+    expect(kinds(engine)).toContain('siege_surrendered');
+    expect(engine.state.regions.r2).toMatchObject({ occupier: 'a', controller: 'b', devastation: 10 });
+    step(engine);
+    expect(engine.state.regions.r2).toMatchObject({ occupier: null, controller: 'a' });
+  });
+
+  it('後詰の見込みで優勢がなければ、囲まずに退く', () => {
+    const engine = engineOf(besiegeable({ r3: { mobilizable_troops: 4000 } }), SIEGE);
+    resolveCampaignsAndBattles(engine.ctx);
+    expect(engine.state.campaigns.c1).toMatchObject({ phase: 'retreated', objective_outcome: 'failed_garrison_held' });
+    expect(kinds(engine)).not.toContain('siege_lifted');
+  });
+
+  it('囲みの途中で優勢を失えば解いて退く。この判定では損耗も荒廃も出ない', () => {
+    const engine = engineOf(besiegeable(), SIEGE);
+    resolveCampaignsAndBattles(engine.ctx);
+    engine.state.regions.r3.mobilizable_troops = 4000;
+    const before = structuredClone(engine.state.regions.r2);
+    engine.ctx.month_index += 1;
+    resolveCampaignsAndBattles(engine.ctx);
+    validateInvariants(engine.state);
+    expect(kinds(engine)).toContain('siege_lifted');
+    expect(engine.state.campaigns.c1).toMatchObject({ phase: 'retreated', objective_outcome: 'siege_lifted' });
+    expect(engine.state.regions.r2).toStrictEqual(before);
+  });
+
+  it('兵糧が尽きれば解く', () => {
+    const state = besiegeable({ r1: { supply_stock: 0, kokudaka: 0 } });
+    state.factions.a.treasury_supply = 0;
+    state.regions.r0.kokudaka = 0;
+    state.campaigns.c1.supply_carried = 75;
+    const engine = engineOf(state, SIEGE);
+    resolveCampaignsAndBattles(engine.ctx);
+    expect(engine.state.campaigns.c1.phase).toBe('besieging');
+    step(engine);
+    expect(kinds(engine)).toContain('supply_exhausted');
+    expect(engine.state.campaigns.c1.phase).toBe('retreated');
+  });
+});

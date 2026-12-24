@@ -55,6 +55,9 @@ export class IncidentConfig {
       BATTLE_DEVASTATION: 10,
       // 撃退された攻撃の荒廃の軽減（百分率、§11-83、Issue #105）。既定は無効
       REPULSED_DEVASTATION_RELIEF_PERCENT: 0,
+      // 非消耗の勝利経路（§11-90、Issue #32）。後方からの合力と攻囲。既定はどちらも無効
+      REAR_LEVY_ENABLED: 0,
+      SIEGE_MONTHS: 0,
       // 侵攻判断の当主能力の重み（百分率）、合戦の優勢比（110 = 1.1倍）
       LEADER_WEIGHT_AMBITION: 40,
       LEADER_WEIGHT_LEADERSHIP: 30,
@@ -409,8 +412,13 @@ export class IncidentConfig {
       'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
       'ALLIANCE_BREAK_ENABLED', 'INVASION_ODDS_ENABLED',
       'ALLIANCE_MUTUAL_MOTIVE', 'ALLIANCE_REFUSAL_MEMORY', 'INVASION_ODDS_ENABLED', 'RETAINER_BURDEN_ENABLED',
+      'REAR_LEVY_ENABLED',
     ] as const) {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
+    }
+    if (this.SIEGE_MONTHS < 0) throw new IncidentValueError('SIEGE_MONTHS must be a non-negative safe integer');
+    if (this.REAR_LEVY_ENABLED === 1 && this.CONCENTRATION === 1) {
+      throw new IncidentValueError('REAR_LEVY_ENABLED and CONCENTRATION cannot both be 1');
     }
     for (const key of ['MEANS_FAILURE_POINTS', 'MEANS_ALLIANCE_CONTRIBUTION', 'ALLIANCE_BREAK_RELUCTANCE_PERCENT',
       'RETAINER_BURDEN_UNATTESTED_PERCENT'] as const) {

@@ -106,6 +106,7 @@ export const KIND_LABELS: Record<string, string> = {
   lord_killed:'主殺し',nominal_restrained:'自制',nominal_refuge:'寄寓',house_absorbed:'吸収',house_usurped:'簒奪',
   battle: '合戦', person_died: '死亡', faction_extinct: '勢力断絶', control_changed: '支配変化',
   invasion_launched: '出陣', retreat: '撤退', succession: '継承', abdication: '生前譲渡', authority_transferred: '実権移行', supply_exhausted: '兵站切れ', foraging: '現地調達',
+  siege_surrendered: '開城', siege_lifted: '囲みの解除',
   intervention: '手入れ', intent_rejected: '出陣見送り', conflict_resolved: '作戦競合の解消',
   person_born: '誕生', birth_cancelled: '出生の取り消し',
   succession_unknown: '後継不明', succession_pending_birth: '出生待ちの摂政',
@@ -138,7 +139,7 @@ const ROLE_LABELS: Record<string, string> = {
 
 const PHASE_LABELS: Record<string, string> = {
   active: '進行中', completed: '完了', aborted: '中断', exposed: '発覚',
-  marching: '進軍中', occupying: '占領中', retreating: '撤退中', retreated: '撤退済み',
+  marching: '進軍中', occupying: '占領中', besieging: '攻囲中', retreating: '撤退中', retreated: '撤退済み',
 };
 
 export const OUTCOME_LABELS: Record<string, string> = {
@@ -157,7 +158,7 @@ export const STAT_LABELS: Record<string, string> = {
 export const FIELD_LABELS: Record<string, string> = {
   population: '人口', kokudaka: '石高', devastation: '荒廃', garrison: '守備兵', mobilizable_troops: '動員可能兵',
   supply_stock: '備蓄兵糧', treasury_supply: '蔵の兵糧', maintainable_troops: '維持可能兵', exhaustion: '疲弊',
-  troops_active: '作戦兵力', supply_carried: '携行兵糧',
+  troops_active: '作戦兵力', supply_carried: '携行兵糧', siege_months: '攻囲月数',
   faction: '所属', role: '立場', subverted_by: '調略元', controller: '支配', occupier: '占領者',
   occupation_months: '占領月数', occupying_campaign_id: '占領作戦', active_campaign_id: '出陣中の作戦',
   phase: '状況', progress: '進捗', months_active: '経過月数', target_faction: '対象勢力', last_incident_id: '直近の記録',
@@ -219,6 +220,10 @@ export function incidentTitle(incident: Incident, named: Named): string {
       return `${factionFullLabel(role('faction'), state)}の家督譲渡: ${person('predecessor')} → ${person('successor')}`;
     case 'succession':
       return `${factionFullLabel(role('faction'), state)}の継承: ${person('successor')}`;
+    case 'siege_surrendered':
+      return `${region}の開城（${faction('defender')}対${faction('attacker')}）`;
+    case 'siege_lifted':
+      return `${faction('attacker')}が${region}の囲みを解く`;
     case 'supply_exhausted':
       return `${faction('attacker')}の兵站切れ`;
     case 'foraging':

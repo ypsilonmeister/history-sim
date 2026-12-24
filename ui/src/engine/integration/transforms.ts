@@ -128,6 +128,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(c, 'factions', 'attacker');
     fields(c, 'persons', 'commander');
     fields(c, 'regions', 'origin', 'target');
+    if (c.rear_levy) c.rear_levy.sources = c.rear_levy.sources.map(([r, n]: [string, number]) => [sub('regions', r), n]);
   }
   for (const o of out.defense_observations ?? []) {
     fields(o, 'factions', 'attacker', 'defender');

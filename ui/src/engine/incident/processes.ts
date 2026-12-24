@@ -23,15 +23,15 @@ import {
 } from './probes.ts';
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
-  activeCampaigns, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isCollapsed,
+  ACTIVE_PHASES, activeCampaigns, besiegedRegions, campaignSplit, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isCollapsed,
   isFriendly, effectiveAuthority, heldByStubFront, invasionDecisionMaker, InvariantViolationError, isNominalHouse,
   observationMonthsLeft,
   isStub, VALID_RELATION_KINDS,
 } from './state.ts';
 import type {
-  AllianceProposalIntent, AnyIntent, ConfigValues, DecisionEntry, DefectionIntent, Incident,
+  AllianceProposalIntent, AnyIntent, Campaign, ConfigValues, DecisionEntry, DefectionIntent, Incident,
   InfiltrationIntent, Intervention, IntrigueIntent, InvasionIntent, RebellionIntent, Region, RngTrace,
-  ScheduledIntent, State, StrategicGoal, VassalIndependenceIntent,
+  ScheduledIntent, State, StateDiff, StrategicGoal, VassalIndependenceIntent,
 } from './types.ts';
 import { Context, type EmitArgs, type Rng, type Section } from './context.ts';
 import { warGrievance, invasionMotives, relationKind, addWarGrievance, setPairRelation } from './relations.ts';
@@ -240,16 +240,18 @@ export function advanceEconomyAndSupply(ctx: Context): void {
   // 出征中の兵（出征元ごと）。生産の労働損失と徴募の余地の計算で共有する
   const away = new Map<string, number>();
   for (const [, c] of activeCampaigns(state)) {
-    const o = req(c, 'origin');
-    away.set(o, safeInt((away.get(o) ?? 0) + c.troops_active));
+    req(c, 'origin');
+    for (const [o, troops] of campaignSplit(c, c.troops_active)) away.set(o, safeInt((away.get(o) ?? 0) + troops));
   }
+  // 攻囲された地域は、被占領地と同じく生産・徴募・守備の補充を止める（§11-90）
+  const besieged = besiegedRegions(state);
 
   const produced = new Map<string, number>();
   for (const rid of sortedKeys(regions)) {
     const r = regions[rid];
     let amount = 0;
     let share = 0;
-    if (r.controller !== null && r.occupier === null) {
+    if (r.controller !== null && r.occupier === null && !besieged.has(rid)) {
       const loss = laborLossPercent(away.get(rid) ?? 0, r.population, cfg.LEVY_LABOR_WEIGHT_PERCENT);
       amount = regionProduction(r.kokudaka, r.devastation, loss);
       share = floorDiv(amount * cfg.REGION_SUPPLY_SHARE_PERCENT, 100);
@@ -297,7 +299,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
   for (const rid of sortedKeys(regions)) {
     const r = regions[rid];
     const fid = r.controller;
-    if (fid === null || r.occupier !== null) continue;
+    if (fid === null || r.occupier !== null || besieged.has(rid)) continue;
     const ceiling = popCeiling(r);
     const field = away.get(rid) ?? 0;
     const headroom = safeInt(ceiling - safeInt(safeInt(r.mobilizable_troops + r.garrison) + field));
@@ -320,7 +322,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
   }
 
   for (const [cid, c] of activeCampaigns(state)) {
-    if (c.phase === 'occupying') settleOccupationUpkeep(ctx, cid);
+    if (c.phase === 'occupying' || c.phase === 'besieging') settleOccupationUpkeep(ctx, cid);
   }
 
   const busy = new Set(activeCampaigns(state).map(([, c]) => c.attacker));
@@ -343,6 +345,7 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
   const originId = req(c, 'origin');
   const origin = req(regions, originId);
   const target = req(regions, req(c, 'target'));
+  const besieging = c.phase === 'besieging';
   const faction = req(factions, c.attacker);
   const need = occupationMonthlySupply(cfg, regions, originId, c.target, c.troops_active);
   let remaining = need;
@@ -351,7 +354,8 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
   let fromOrigin = 0;
   let fromTreasury = 0;
   let devBefore = 0;
-  if (cfg.FORAGE_ENABLED === 1) {
+  // 攻囲は荒廃を増やさないので、現地調達をしない（§11-90）
+  if (cfg.FORAGE_ENABLED === 1 && !besieging) {
     const p = cfg.FORAGE_LOSS_PERCENT;
     const taken = Math.min(forageDraw(need, p), target.supply_stock);
     if (taken > 0) {
@@ -418,12 +422,23 @@ export function settleOccupationUpkeep(ctx: Context, cid: string): void {
     Math.max(1, floorDiv(c.troops_active * cfg.STARVATION_ATTRITION_PERCENT, 100)));
   ctx.set(diffs, 'campaigns', cid, 'supply_carried', 0);
   ctx.set(diffs, 'campaigns', cid, 'troops_active', safeInt(c.troops_active - attrition));
-  ctx.set(diffs, 'regions', originId, 'population', Math.max(0, safeInt(origin.population - attrition)));
-  clearOccupation(ctx, diffs, c.target);
+  losePopulation(ctx, diffs, c, attrition);
+  if (!besieging) clearOccupation(ctx, diffs, c.target);
   record.outcome = { attrition };
   c.last_incident_id = record.incident_id;
+  if (besieging) {
+    c.objective_outcome = 'siege_lifted';
+    siegeFailed(ctx, diffs, c, target.controller);
+  }
   if (c.troops_active === 0) closeCampaign(ctx, diffs, cid, 'aborted');
   else ctx.set(diffs, 'campaigns', cid, 'phase', 'retreating');
+}
+
+/** 作戦の損耗を、兵を出した地域の人口から人数比で引く（§11-90。合力がなければ起点だけ）。 */
+function losePopulation(ctx: Context, diffs: StateDiff[], c: Campaign, lost: number): void {
+  for (const [rid, n] of campaignSplit(c, lost)) {
+    ctx.set(diffs, 'regions', rid, 'population', Math.max(0, safeInt(req(ctx.state.regions, rid).population - n)));
+  }
 }
 
 // ---------------------------------------------------------------- Stage 2
@@ -614,6 +629,8 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
     const breakable = (holder: string) => cfg.ALLIANCE_BREAK_ENABLED === 1 && cfg.STRATEGIC_GOAL_ENABLED !== 1
       && relationKind(snapshot, fid, holder) === 'alliance' && !isStub(snapshot, fid) && !isStub(snapshot, holder);
     const goalCandidates: GoalCandidate[] = [];
+    const ownSieges = new Set(Object.values(snapshot.campaigns)
+      .filter((c) => c.attacker === fid && c.phase === 'besieging').map((c) => c.target));
     /** 地域ごとの、出兵の候補にならなかった理由（計測の blocked）。 */
     const blockers = new Map<string, Set<string>>();
     const block = (targetId: string, why: string) => {
@@ -636,6 +653,10 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         const holder = target.occupier !== null ? target.occupier : target.controller;
         if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder) && !breakable(holder))) continue;
         if (isClosedVacancy(cfg, target)) continue;
+        if (ownSieges.has(targetId)) {
+          block(targetId, 'besieging');
+          continue;
+        }
         if (edgeClosed(cfg, regions, originId, targetId, month)) {
           if (!routeClosed(cfg, regions, originId, targetId)) snowClosureProbe?.('candidate', month, fid, originId, targetId);
           continue;
@@ -706,6 +727,7 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
           const target = req(regions, targetId);
           const holder = target.occupier !== null ? target.occupier : target.controller;
           if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder))) continue;
+          if (ownSieges.has(targetId)) continue;
           if (isClosedVacancy(cfg, target) || edgeClosed(cfg, regions, originId, targetId, month)) {
             block(targetId, 'closed');
             continue;
@@ -1165,7 +1187,7 @@ export function applyInterventions(ctx: Context, interventions: Intervention[]):
         throw new IncidentValueError(`${field} must be <= 100: ${JSON.stringify(iv)}`);
       }
       if (section === 'campaigns') {
-        const active = ['marching', 'occupying', 'retreating'].includes(req(state.campaigns[key], 'phase'));
+        const active = ACTIVE_PHASES.includes(req(state.campaigns[key], 'phase'));
         if (active && field === 'troops_active' && value === 0) {
           throw new IncidentValueError('an active campaign needs troops_active > 0');
         }
@@ -1602,7 +1624,12 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       cfg, state.regions, intent.origin_region, intent.target_region,
       Math.min(safeInt(intent.troops_requested), launchCap),
     );
-    const supply = Math.min(safeInt(intent.supply_requested), origin.supply_stock);
+    if (activeCampaigns(state).some(([, c]) => c.phase === 'besieging' && c.attacker === fid
+      && c.target === intent.target_region)) {
+      reject(intent, 'target_under_own_siege');
+      continue;
+    }
+    let supply = Math.min(safeInt(intent.supply_requested), origin.supply_stock);
     ctx.resourceProbe?.({ kind: 'launch_resources', rid: intent.origin_region, target: intent.target_region,
       schedule: intent.scheduled, troops, supply, minTroops: cfg.MIN_INVASION_TROOPS, minSupply: cfg.MIN_LAUNCH_SUPPLY }, state);
     ctx.marginProbe?.({ kind: 'launch_gate', item: 'launch_troops', month: ctx.month_index, faction: fid,
@@ -1628,6 +1655,16 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       broken = breach.incident_id;
     }
 
+    // 後方からの合力（§11-90）。出兵の可否は起点の兵で決めた後に足す。仮勢力の予定出兵には足さない
+    const rear = cfg.REAR_LEVY_ENABLED === 1 && intent.scheduled === undefined
+      ? rearLevy(state, cfg, fid, intent.origin_region, intent.target_region, commanderId, troops, ctx.month_index) : [];
+    const rearTotal = rear.reduce((sum, s) => safeInt(sum + s.mobilizable + s.garrison), 0);
+    const total = safeInt(troops + rearTotal);
+    if (rearTotal > 0) {
+      supply = launchSupply(cfg, origin.supply_stock, total,
+        crossingSupplyPercent(cfg, state.regions, intent.origin_region, intent.target_region));
+    }
+
     const record = ctx.emit('invasion_launched', {
       causalLinks: [intent.nominal_cause?.against === holder ? intent.nominal_cause?.incident_id : null,
         ...(broken ? [broken] : [])],
@@ -1639,7 +1676,10 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
         mobilizable_troops: origin.mobilizable_troops,
         supply_stock: origin.supply_stock,
       },
-      outcome: { troops, supply, ...scheduledRef(intent) },
+      outcome: {
+        troops: total, supply, ...scheduledRef(intent),
+        ...(rearTotal > 0 ? { rear_levy: rear.map((s) => [s.rid, s.mobilizable + s.garrison]) } : {}),
+      },
     });
     ctx.invasionProbe?.({ kind: 'launch', record }, state);
     const diffs = record.state_diffs;
@@ -1656,13 +1696,18 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       }
       remaining = safeInt(remaining - take);
     }
+    for (const s of rear) {
+      const r = req(state.regions, s.rid);
+      ctx.set(diffs, 'regions', s.rid, 'mobilizable_troops', safeInt(r.mobilizable_troops - s.mobilizable));
+      ctx.set(diffs, 'regions', s.rid, 'garrison', safeInt(r.garrison - s.garrison));
+    }
     ctx.set(diffs, 'regions', intent.origin_region, 'supply_stock', safeInt(origin.supply_stock - supply));
     state.campaigns[cid] = {
       attacker: fid,
       commander: commanderId,
       origin: intent.origin_region,
       target: intent.target_region,
-      troops_active: troops,
+      troops_active: total,
       supply_carried: supply,
       supply_line_ok: true,
       phase: 'marching',
@@ -1670,12 +1715,152 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       objective_outcome: null,
       launch_month: ctx.month_index,
       last_incident_id: record.incident_id,
+      ...(rearTotal > 0 ? { rear_levy: {
+        total, sources: rear.map((s): [string, number] => [s.rid, s.mobilizable + s.garrison]),
+      } } : {}),
     };
     ctx.set(diffs, 'persons', commanderId, 'active_campaign_id', cid);
     reconcileFactionRetainerPressure(ctx, fid, diffs);
     if (!approved.has(intent.target_region)) approved.set(intent.target_region, []);
     approved.get(intent.target_region)!.push(cid);
   }
+}
+
+interface RearDraw { rid: string; mobilizable: number; garrison: number }
+
+/**
+ * 後方からの合力（§11-90、Issue #32）。起点に隣接する内地の自領から、動員可能兵と守備兵を
+ * それぞれ COMMIT_RATIO_PERCENT まで寄せる。上限は指揮官の掌握限度から起点の兵（と経路の通行上限）を
+ * 引いた残りで、地域ID順に、地域内では動員可能兵から引く。
+ * read: regions, factions, persons, relations, campaigns
+ */
+export function rearLevy(state: State, cfg: ConfigValues, fid: string, originId: string, targetId: string,
+  commanderId: string, troops: number, monthIdx?: number): RearDraw[] {
+  const { regions } = state;
+  const maker = invasionDecisionMaker(state, fid);
+  const ownHeld = (r: Region) => r.resource_holder?.kind !== 'person' || r.resource_holder.person === maker;
+  const origin = req(regions, originId);
+  if (!ownHeld(origin)) return [];
+  const limit = safeInt(req(req(req(state.persons, commanderId), 'stats'), 'leadership')
+    * cfg.COMMAND_TROOPS_PER_LEADERSHIP);
+  let left = Math.max(0, routeTroops(cfg, regions, originId, targetId, limit) - troops);
+  const besieged = besiegedRegions(state);
+  // 内地: 隣がすべて自領・友好勢力・閉じた空白地
+  const inland = (r: Region) => req(r, 'neighbors').every((n) => {
+    const other = req(regions, n);
+    const holder = other.occupier ?? other.controller;
+    return holder === null ? isClosedVacancy(cfg, other) : holder === fid || isFriendly(state, fid, holder);
+  });
+  const share = (rid: string, held: number) =>
+    expeditionTroops(state, cfg, fid, rid, floorDiv(safeInt(held * cfg.COMMIT_RATIO_PERCENT), 100));
+  const out: RearDraw[] = [];
+  for (const rid of [...req(origin, 'neighbors')].sort(compareStr)) {
+    if (left <= 0) break;
+    const r = req(regions, rid);
+    if (r.controller !== fid || r.occupier !== null || besieged.has(rid) || !ownHeld(r) || !inland(r)
+      || edgeClosed(cfg, regions, rid, originId, monthIdx)) continue;
+    const mobilizable = Math.min(left, share(rid, r.mobilizable_troops));
+    left -= mobilizable;
+    const garrison = Math.min(left, share(rid, r.garrison));
+    left -= garrison;
+    if (mobilizable + garrison > 0) out.push({ rid, mobilizable, garrison });
+  }
+  return out;
+}
+
+/**
+ * 攻囲の優勢（§11-90）。籠る側の兵は、守備兵と即時の動員に、隣接する守備側の自領の後詰を足した見込み。
+ * 後詰は数えるだけで兵は動かさない。戦力は合戦と同じ battlePowers で比べる。
+ * read: regions, persons, factions, campaigns
+ */
+function siegeSuperior(ctx: Context, c: Campaign): boolean {
+  const { state, config: cfg } = ctx;
+  const { regions } = state;
+  const rid = c.target;
+  const target = req(regions, rid);
+  const holder = target.controller;
+  const besieged = besiegedRegions(state);
+  let relief = 0;
+  if (holder !== null) {
+    for (const n of req(target, 'neighbors')) {
+      const r = req(regions, n);
+      if (r.controller !== holder || r.occupier !== null || besieged.has(n)
+        || edgeClosed(cfg, regions, n, rid, ctx.month_index)) continue;
+      relief = safeInt(relief + floorDiv(safeInt(r.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT), 100));
+    }
+  }
+  const defTroops = safeInt(safeInt(target.garrison + expectedLevy(cfg, target)) + relief);
+  const defender = expectedDefender(state, cfg, holder, defTroops);
+  const { atkPower, defEff } = battlePowers(cfg, {
+    atkTroops: c.troops_active, atkStats: req(req(state.persons, c.commander), 'stats'), atkHasSupply: true,
+    defTroops, defStats: defender ? req(req(state.persons, defender), 'stats') : cfg.DEFAULT_GARRISON_COMMANDER,
+    defHasSupply: target.supply_stock > 0,
+    defense: battlefieldDefense(cfg, regions, c.origin, rid),
+  });
+  return atkPower > floorDiv(safeInt(defEff * cfg.BATTLE_DECISIVE_RATIO_PERCENT), 100);
+}
+
+/** 野戦に勝って占領できなかったときと同じ扱いの、目的失敗の疲弊と手段の失敗（§11-90）。 */
+function siegeFailed(ctx: Context, diffs: StateDiff[], c: Campaign, holder: string | null): void {
+  const { state, config: cfg } = ctx;
+  if (cfg.FAILED_OBJECTIVE_EXHAUSTION > 0) {
+    ctx.set(diffs, 'factions', c.attacker, 'exhaustion',
+      Math.min(100, safeInt(req(state.factions, c.attacker).exhaustion + cfg.FAILED_OBJECTIVE_EXHAUSTION)));
+  }
+  recordMeansFailure(ctx, {
+    faction: c.attacker, means: 'invasion', target_kind: 'region', target: c.target, against: holder, cause: 'defense',
+  });
+}
+
+/**
+ * 攻囲の月次（§11-90）。月初の兵糧の消費の後、当月の合戦の後に呼ぶ。
+ * count は当月より前に囲んでいた作戦だけ true（囲んだ月は数えない）。
+ * read: campaigns, regions, persons, factions, relations
+ * write: campaigns.*, regions.{occupier,occupying_campaign_id,occupation_months}
+ */
+function resolveSiege(ctx: Context, cid: string, count: boolean): void {
+  const { state, config: cfg } = ctx;
+  const c = req(state.campaigns, cid);
+  const rid = c.target;
+  const target = req(state.regions, rid);
+  const holder = target.occupier ?? target.controller;
+  if (holder === c.attacker || (holder !== null && isFriendly(state, c.attacker, holder))) {
+    retreat(ctx, cid, 'retreated', c.last_incident_id, 'aborted_ally_occupied');
+    return;
+  }
+  const thirdParty = target.occupier !== null;
+  if (thirdParty || (count && !siegeSuperior(ctx, c))) {
+    const record = ctx.emit('siege_lifted', {
+      campaignId: cid, regionId: rid, causalLinks: [c.last_incident_id],
+      roles: { attacker: c.attacker, attacker_commander: c.commander, defender: target.controller },
+      preStateRef: { attacker_troops: c.troops_active, garrison: target.garrison },
+      outcome: { reason: thirdParty ? 'occupied_by_other' : 'no_superiority', months: c.siege_months ?? 0 },
+    });
+    c.last_incident_id = record.incident_id;
+    c.objective_outcome = 'siege_lifted';
+    if (!thirdParty) siegeFailed(ctx, record.state_diffs, c, holder);
+    retreat(ctx, cid, 'retreated', record.incident_id);
+    return;
+  }
+  if (!count) return;
+  c.siege_months = safeInt((c.siege_months ?? 0) + 1);
+  if (c.siege_months < cfg.SIEGE_MONTHS) return;
+  const record = ctx.emit('siege_surrendered', {
+    campaignId: cid, regionId: rid, causalLinks: [c.last_incident_id],
+    roles: { attacker: c.attacker, attacker_commander: c.commander, defender: target.controller },
+    preStateRef: {
+      attacker_troops: c.troops_active, garrison: target.garrison, devastation: target.devastation,
+    },
+    outcome: { months: c.siege_months },
+  });
+  const diffs = record.state_diffs;
+  c.last_incident_id = record.incident_id;
+  c.objective_outcome = 'occupied';
+  ctx.set(diffs, 'regions', rid, 'occupier', c.attacker);
+  ctx.set(diffs, 'regions', rid, 'occupying_campaign_id', cid);
+  ctx.set(diffs, 'regions', rid, 'occupation_months', 1);
+  ctx.set(diffs, 'campaigns', cid, 'phase', 'occupying');
+  reconcileInfiltrations(ctx, record.incident_id);
 }
 
 function markContested(ctx: Context, approved: Approved): void {
@@ -1717,6 +1902,7 @@ function initiativeOrder(state: State, cids: string[]): string[] {
 export function resolveCampaignsAndBattles(ctx: Context): void {
   const { state, config: cfg } = ctx;
   const occupying = activeCampaigns(state).filter(([, c]) => c.phase === 'occupying').map(([cid]) => cid);
+  const besieging = new Set(activeCampaigns(state).filter(([, c]) => c.phase === 'besieging').map(([cid]) => cid));
 
   // 6a: 撤退の確定
   for (const [cid, c] of activeCampaigns(state)) {
@@ -1737,6 +1923,11 @@ export function resolveCampaignsAndBattles(ctx: Context): void {
     for (const cid of initiativeOrder(state, cids)) {
       if (state.campaigns[cid].phase === 'marching') resolveMarching(ctx, cid);
     }
+  }
+
+  // 6b': 攻囲。当月の合戦で囲みに入った作戦は、占領者と友好の確認だけをする
+  for (const [cid, c] of activeCampaigns(state)) {
+    if (c.phase === 'besieging') resolveSiege(ctx, cid, besieging.has(cid));
   }
 
   // 6c: 占領の定着
@@ -2021,15 +2212,11 @@ function resolveMarching(ctx: Context, cid: string): void {
       safeOrigin: state.regions[c.origin].controller === attacker && state.regions[c.origin].occupier === null,
     }, state);
 
-    const originId = req(c, 'origin');
-    const origin = req(state.regions, originId);
     ctx.set(diffs, 'campaigns', cid, 'troops_active', safeInt(atkInitial - atkLosses));
-    ctx.set(diffs, 'regions', originId, 'population', Math.max(0, safeInt(origin.population - atkLosses)));
+    losePopulation(ctx, diffs, c, atkLosses);
     if (occCid !== null) {
-      const home = req(state.campaigns[occCid], 'origin');
       ctx.set(diffs, 'campaigns', occCid, 'troops_active', safeInt(defTroops - defLosses));
-      ctx.set(diffs, 'regions', home, 'population',
-        Math.max(0, safeInt(req(state.regions, home).population - defLosses)));
+      losePopulation(ctx, diffs, req(state.campaigns, occCid), defLosses);
     } else {
       ctx.set(diffs, 'regions', rid, 'garrison', safeInt(defTroops - defLosses));
       ctx.set(diffs, 'regions', rid, 'population', Math.max(0, safeInt(target.population - defLosses)));
@@ -2094,10 +2281,14 @@ function resolveMarching(ctx: Context, cid: string): void {
   else if (holder !== null && isFriendly(state, attacker, holder)) objective = 'aborted_ally_occupied';
   else objective = 'occupied';
   const succeeded = objective === 'occupied' || objective === 'liberated';
+  // 攻囲に入れる形（§11-90）。優勢の確認は防衛招集を戻した後に行うので、失敗の記録はそこまで待つ
+  const siegeCandidate = cfg.SIEGE_MONTHS > 0 && objective === 'failed_garrison_held' && occCid === null
+    && !liberation && c.phase === 'marching' && c.troops_active >= cfg.MIN_OCCUPATION_GARRISON
+    && c.supply_carried >= cfg.MIN_OCCUPATION_SUPPLY && !besiegedRegions(state).has(rid);
   // 目的失敗の疲弊（Issue #178 候補A'）: 野戦勝利でも占領に失敗した攻めは、攻める側にも疲弊が付く。
   // 敗北（repulsed）・引き分けは既に敗者側の疲弊が付いているので対象外。量は設定値（既定0=無効）で、
   // 有効時は DEFEAT_EXHAUSTION_GAIN と同量を想定する。作戦終了の疲弊（closeCampaign）とは別に積む
-  if (cfg.FAILED_OBJECTIVE_EXHAUSTION > 0
+  if (cfg.FAILED_OBJECTIVE_EXHAUSTION > 0 && !siegeCandidate
     && (objective === 'failed_garrison_held' || objective === 'failed_insufficient_force_or_supply')) {
     ctx.set(diffs, 'factions', attacker, 'exhaustion',
       Math.min(100, safeInt(req(state.factions, attacker).exhaustion + cfg.FAILED_OBJECTIVE_EXHAUSTION)));
@@ -2119,7 +2310,8 @@ function resolveMarching(ctx: Context, cid: string): void {
   // 奪回の失敗と、戦闘中に持ち主が替わった相手は記録しない
   const defenseFailed = ['repulsed', 'stalemate_withdrawal', 'failed_garrison_held'].includes(objective)
     || (objective === 'aborted_commander_died' && battleOutcome === 'defender_victory');
-  if ((defenseFailed || objective === 'failed_insufficient_force_or_supply') && !liberation && holder === defFaction) {
+  if ((defenseFailed || objective === 'failed_insufficient_force_or_supply') && !siegeCandidate && !liberation
+    && holder === defFaction) {
     recordMeansFailure(ctx, {
       faction: attacker, means: 'invasion', target_kind: 'region', target: rid, against: defFaction,
       cause: defenseFailed ? 'defense' : 'other',
@@ -2144,7 +2336,7 @@ function resolveMarching(ctx: Context, cid: string): void {
     ctx.set(diffs, 'regions', rid, 'garrison', safeInt(target.garrison + c.troops_active));
     ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(target.supply_stock + c.supply_carried));
     closeCampaign(ctx, diffs, cid, 'completed');
-  } else if (c.phase === 'marching') {
+  } else if (c.phase === 'marching' && !siegeCandidate) {
     retreat(ctx, cid, 'retreated', battleId);
   }
 
@@ -2160,6 +2352,17 @@ function resolveMarching(ctx: Context, cid: string): void {
       ctx.set(diffs, 'regions', rid, 'mobilizable_troops', safeInt(target.mobilizable_troops + returned));
     }
   }
+
+  if (!siegeCandidate) return;
+  if (!siegeSuperior(ctx, c)) {
+    siegeFailed(ctx, diffs, c, holder);
+    retreat(ctx, cid, 'retreated', battleId);
+    return;
+  }
+  c.objective_outcome = 'besieged';
+  record.outcome.objective_outcome = 'besieged';
+  ctx.set(diffs, 'campaigns', cid, 'siege_months', 0);
+  ctx.set(diffs, 'campaigns', cid, 'phase', 'besieging');
 }
 
 // ---------------------------------------------------------------- 月末の動員
@@ -2173,10 +2376,11 @@ export function mobilizeReserves(ctx: Context): void {
   const { state, config: cfg } = ctx;
   const { regions } = state;
   const moves: [Region, number][] = [];
+  const besieged = besiegedRegions(state);
   for (const rid of sortedKeys(regions)) {
     const r = regions[rid];
     const fid = r.controller;
-    if (fid === null || r.occupier !== null) continue;
+    if (fid === null || r.occupier !== null || besieged.has(rid)) continue;
     const { populationFloor, threatFloor, floor } = reserveFloor(state, cfg, rid);
     const amount = Math.min(cfg.MAX_MONTHLY_GARRISON_REINFORCE, Math.max(0, safeInt(r.garrison - floor)));
     ctx.resourceProbe?.({ kind: 'reserve_release', rid, populationFloor, threatFloor, floor, amount }, state);

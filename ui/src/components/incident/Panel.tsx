@@ -17,7 +17,7 @@ import { IncidentPersonInspector } from './PersonInspector';
 export const INCIDENT_TABS = ['戦況', '人物', '勢力', '地域・城', '年代記'] as const;
 export type IncidentTab = (typeof INCIDENT_TABS)[number];
 
-const PHASES: Record<string, string> = { marching: '進軍中', occupying: '占領中', retreating: '撤退中' };
+const PHASES: Record<string, string> = { marching: '進軍中', occupying: '占領中', besieging: '攻囲中', retreating: '撤退中' };
 const REGION_FIELDS = ['population', 'kokudaka', 'devastation', 'garrison', 'mobilizable_troops', 'supply_stock'] as const;
 const FACTION_FIELDS = ['treasury_supply', 'maintainable_troops', 'exhaustion'] as const;
 
