@@ -643,8 +643,8 @@ describe('近江・越前・若狭（Issue #86）', () => {
     expect(persons.filter((p) => 'in_world' in p && p.in_world).map((p) => p.id).sort())
       .toEqual(roster.map(([id]) => id).sort());
     const held = persons.filter((p) => p.verdict === 'held');
-    // W-172 の20件から磯野を採用へ移し、Issue #264 の照合で保留にした5件を足す
-    expect(held).toHaveLength(24);
+    // W-172 の20件から磯野を採用へ移し、Issue #264 の照合で鎌刃城の堀氏を足す
+    expect(held).toHaveLength(20);
     for (const p of held) expect(world.persons[p.id], p.id).toBeUndefined();
     expect(Object.fromEntries(roster.filter(([, p]) => p.birth_month != null).map(([id, p]) => [id, p.birth_month])))
       .toEqual({
@@ -694,6 +694,7 @@ describe('近江・越前・若狭（Issue #86）', () => {
 
   it('浅井の薄い肉入れは出典の記録と整合し、保留の拠点・生年を世界に置かない（Issue #264 工程2）', () => {
     const thin = omi.records.filter((r) => r.review === 'ISSUE-264') as any[];
+    expect(new Set(omi.records.map((r) => `${r.kind}:${r.id}`)).size, '記録の重複').toBe(omi.records.length);
     const bases = thin.filter((r) => r.kind === 'resource_base');
     const placed = bases.filter((r) => r.verdict === 'adopted_with_note');
     expect(placed.map((r) => r.person)).toEqual(world.regions.omi_north.resource_bases);

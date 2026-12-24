@@ -906,44 +906,30 @@
       "kind": "person",
       "claim_id": "W160-akao-kiyotsuna",
       "basis": "source",
-      "evidence_type": "unverified",
+      "evidence_type": "compiled",
       "confidence": null,
       "source_ids": [
         "A1",
         "A5",
         "W172-S01",
+        "I264-meiji",
+        "I254-omi-azai",
         "I264-asahi"
       ],
       "verdict": "held",
-      "note": "下書きU/H妥当。海赤雨三将・1573年自害の記述はWikipedia・二次解説のみ（Wikipedia根拠のため確度一段下げ）。同時代文書での諱・1560年在勤未照合。生年不明。",
-      "review": "W-172",
+      "note": "赤尾氏が宿老であったことは学位論文の要旨で確認できるが、清綱本人の1560年前後の在勤を示す日付のある出典を開けていない。1514年生まれとする説は Wikipedia 等のみ。書状の年代を確認できれば採用の候補。",
+      "review": "ISSUE-264",
       "name": "赤尾清綱",
       "in_world": false,
       "stats_basis": "model",
       "life_history": {
         "birth_note": "不明",
         "death_note": "不明"
-      }
-    },
-    {
-      "id": "endo-naotsune",
-      "kind": "person",
-      "claim_id": "I264-endo-naotsune",
-      "basis": "source",
-      "evidence_type": "unverified",
-      "confidence": null,
-      "source_ids": [
-        "I264-asahi"
-      ],
-      "verdict": "held",
-      "note": "書状の伝存は報道の抜粋で分かるが、年代は不明で、1560年前後の在勤を示す出典を開けていない。",
-      "review": "W-172",
-      "name": "遠藤直経",
-      "in_world": false,
-      "stats_basis": "model",
-      "life_history": {
-        "birth_note": "不明",
-        "death_note": "不明"
+      },
+      "prior_review": {
+        "verdict": "held",
+        "review": "W-172",
+        "note": "下書きU/H妥当。海赤雨三将・1573年自害の記述はWikipedia・二次解説のみ（Wikipedia根拠のため確度一段下げ）。同時代文書での諱・1560年在勤未照合。生年不明。"
       }
     },
     {
@@ -951,21 +937,27 @@
       "kind": "person",
       "claim_id": "W160-kaiho-tsunachika",
       "basis": "source",
-      "evidence_type": "unverified",
+      "evidence_type": "compiled",
       "confidence": null,
       "source_ids": [
         "A1",
-        "A5"
+        "A5",
+        "I264-meiji"
       ],
       "verdict": "held",
-      "note": "下書きU/H妥当。軍記の三将像を史実化しない方針は適切。A1・A5本文未照合のため保留。生年不明。",
-      "review": "W-172",
+      "note": "宿老とする通説は根拠がないと学位論文の要旨が指摘する。",
+      "review": "ISSUE-264",
       "name": "海北綱親",
       "in_world": false,
       "stats_basis": "model",
       "life_history": {
         "birth_note": "不明",
         "death_note": "不明"
+      },
+      "prior_review": {
+        "verdict": "held",
+        "review": "W-172",
+        "note": "下書きU/H妥当。軍記の三将像を史実化しない方針は適切。A1・A5本文未照合のため保留。生年不明。"
       }
     },
     {
@@ -973,22 +965,28 @@
       "kind": "person",
       "claim_id": "W160-amenomori-kiyosada",
       "basis": "source",
-      "evidence_type": "unverified",
+      "evidence_type": "compiled",
       "confidence": null,
       "source_ids": [
         "A1",
         "A5",
-        "W172-S01"
+        "W172-S01",
+        "I264-meiji"
       ],
       "verdict": "held",
-      "note": "下書きU/H妥当。弥兵衛の諱比定と1560年在勤が一次史料未照合（Wikipediaのみ＝一段下げ）。生年不明。",
-      "review": "W-172",
+      "note": "宿老とする通説は根拠がないと学位論文の要旨が指摘する。諱にも清定の表記がある。",
+      "review": "ISSUE-264",
       "name": "雨森清貞",
       "in_world": false,
       "stats_basis": "model",
       "life_history": {
         "birth_note": "不明",
         "death_note": "不明"
+      },
+      "prior_review": {
+        "verdict": "held",
+        "review": "W-172",
+        "note": "下書きU/H妥当。弥兵衛の諱比定と1560年在勤が一次史料未照合（Wikipediaのみ＝一段下げ）。生年不明。"
       }
     },
     {
@@ -1035,17 +1033,23 @@
       "source_ids": [
         "A1",
         "A5",
-        "A7"
+        "A7",
+        "I264-asahi"
       ],
       "verdict": "held",
-      "note": "下書きU/H妥当。美濃遠藤盛数とID統合しない規律は適切。A1・A5・A7本文未照合のため1560年在勤は保留。生年不明。",
-      "review": "W-172",
+      "note": "書状の伝存は報道の抜粋で分かるが、年代は不明で、1560年前後の在勤を示す出典を開けていない。美濃の遠藤盛数とは別人。",
+      "review": "ISSUE-264",
       "name": "遠藤直経",
       "in_world": false,
       "stats_basis": "model",
       "life_history": {
         "birth_note": "不明",
         "death_note": "不明"
+      },
+      "prior_review": {
+        "verdict": "held",
+        "review": "W-172",
+        "note": "下書きU/H妥当。美濃遠藤盛数とID統合しない規律は適切。A1・A5・A7本文未照合のため1560年在勤は保留。生年不明。"
       }
     },
     {
@@ -2537,70 +2541,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "akao-kiyotsuna",
-      "kind": "person",
-      "claim_id": "I264-akao-kiyotsuna",
-      "basis": "source",
-      "evidence_type": "compiled",
-      "confidence": null,
-      "source_ids": [
-        "I264-meiji",
-        "I254-omi-azai"
-      ],
-      "verdict": "held",
-      "note": "赤尾氏が宿老であったことは学位論文の要旨で確認できるが、清綱本人の1560年前後の在勤を示す日付のある出典を開けていない。1514年生まれとする説は Wikipedia 等のみ。書状の年代を確認できれば採用の候補。",
-      "review": "ISSUE-264",
-      "name": "赤尾清綱",
-      "in_world": false,
-      "stats_basis": "model",
-      "life_history": {
-        "birth_note": "不明",
-        "death_note": "不明"
-      }
-    },
-    {
-      "id": "kaiho-tsunachika",
-      "kind": "person",
-      "claim_id": "I264-kaiho-tsunachika",
-      "basis": "source",
-      "evidence_type": "compiled",
-      "confidence": null,
-      "source_ids": [
-        "I264-meiji"
-      ],
-      "verdict": "held",
-      "note": "宿老とする通説は根拠がないと学位論文の要旨が指摘する。",
-      "review": "ISSUE-264",
-      "name": "海北綱親",
-      "in_world": false,
-      "stats_basis": "model",
-      "life_history": {
-        "birth_note": "不明",
-        "death_note": "不明"
-      }
-    },
-    {
-      "id": "amenomori-kiyosada",
-      "kind": "person",
-      "claim_id": "I264-amenomori-kiyosada",
-      "basis": "source",
-      "evidence_type": "compiled",
-      "confidence": null,
-      "source_ids": [
-        "I264-meiji"
-      ],
-      "verdict": "held",
-      "note": "宿老とする通説は根拠がないと学位論文の要旨が指摘する。諱にも清定の表記がある。",
-      "review": "ISSUE-264",
-      "name": "雨森清貞",
-      "in_world": false,
-      "stats_basis": "model",
-      "life_history": {
-        "birth_note": "不明",
-        "death_note": "不明"
-      }
     },
     {
       "id": "hori-kamaha",
