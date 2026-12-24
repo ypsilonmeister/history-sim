@@ -131,6 +131,9 @@ export class IncidentConfig {
       DIPLOMACY_SETTLE_MONTHS: 6,
       ALLIANCE_PROPOSE_THRESHOLD: 90,
       ALLIANCE_ACCEPT_THRESHOLD: 80,
+      // 同盟の提案側の規則（§11-86、Issue #249）。既定は無効
+      ALLIANCE_MUTUAL_MOTIVE: 0,
+      ALLIANCE_REFUSAL_MEMORY: 0,
       // 弱体化した同盟の解消（§11-63、Issue #187）。0 で無効。解消の境目は弱い方の総兵力が強い方の何%未満か
       ALLIANCE_DISSOLUTION: 1,
       ALLIANCE_DISSOLUTION_PERCENT: 20,
@@ -382,6 +385,7 @@ export class IncidentConfig {
       'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
       'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'CONCENTRATION',
       'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
+      'ALLIANCE_MUTUAL_MOTIVE', 'ALLIANCE_REFUSAL_MEMORY',
     ] as const) {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
@@ -482,6 +486,7 @@ export class IncidentEngine {
     this.state.infiltrations ??= {};
     if (this.config.STRATEGIC_GOAL_ENABLED !== 1) delete this.state.strategic_goals;
     if (!recordsFailures(this.config)) delete this.state.means_failures;
+    if (this.config.ALLIANCE_REFUSAL_MEMORY !== 1) delete this.state.alliance_refusals;
     for (const faction of Object.values(this.state.factions)) {
       if (faction.leadership_head_changed_month === undefined) {
         faction.leadership_head_changed_month = faction.head_changed_month ?? null;

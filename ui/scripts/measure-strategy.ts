@@ -1,11 +1,11 @@
-// #238・#248: node scripts/run-ts.mjs scripts/measure-strategy.ts <condition> <scenes|national|owari>
+// #238・#248・#249: node scripts/run-ts.mjs scripts/measure-strategy.ts <condition> <scenes|national|owari>
 import { isDeepStrictEqual } from 'node:util';
 import {
   canonicalStateHash, IncidentConfig, IncidentEngine, RULE_VERSION, type ConfigValues,
   type Incident,
 } from '../src/engine/incident/index.ts';
 import { isRelated } from '../src/engine/incident/meansChoice.ts';
-import type { InvasionEvaluation, MeansRecord, StrategyProbeEvent } from '../src/engine/incident/probes.ts';
+import type { AllianceProbeEvent, InvasionEvaluation, MeansRecord, StrategyProbeEvent } from '../src/engine/incident/probes.ts';
 import { monthLabel } from '../src/engine/integration/text.ts';
 import { goalEndScene, repulseScene, successionScene, waitScene } from '../src/test-fixtures/strategyScenes.ts';
 import { START } from '../src/test-fixtures/twoSides.ts';
@@ -25,6 +25,12 @@ const CONDITIONS: Record<string, Partial<ConfigValues>> = {
     STRATEGIC_GOAL_ENABLED: goals, INVASION_MEMORY_MONTHS: 0,
     MEANS_COMPARISON_ENABLED: 1, MEANS_FAILURE_POINTS: points,
   }])),
+  // #249（§11-86）。目標維持と手段の比較は切る
+  ...Object.fromEntries(([['alliance_mutual', 1, 0], ['alliance_memory', 0, 1], ['alliance_both', 1, 1]] as const)
+    .map(([name, mutual, memory]) => [name, {
+      STRATEGIC_GOAL_ENABLED: 0, INVASION_MEMORY_MONTHS: 0,
+      ALLIANCE_MUTUAL_MOTIVE: mutual, ALLIANCE_REFUSAL_MEMORY: memory,
+    }])),
 };
 
 // ---------------------------------------------------------------- 段階2の場面
@@ -102,10 +108,17 @@ const tally = (keys: string[]) => keys.reduce<Record<string, number>>(
 
 function observedNational(overrides: Partial<ConfigValues>) {
   const events: StrategyProbeEvent[] = [];
+  const answers: AllianceProbeEvent[] = [];
+  const excluded = { no_motive: 0, refused: 0 };
   const evaluations: InvasionEvaluation[] = [];
   /** 目標に関係する命令を2つ以上出した勢力・月と、進行中の浸透先への侵攻。解決前の状態で数える。 */
   const orders = { doubled: [] as string[], infiltrationOverlap: 0 };
   const measured = national(overrides, (engine) => {
+    engine.ctx.allianceProbe = (e) => { answers.push(e); };
+    engine.ctx.decisionProbe = (e) => {
+      excluded.no_motive += e.excluded?.no_motive ?? 0;
+      excluded.refused += e.excluded?.refused ?? 0;
+    };
     engine.ctx.strategyProbe = (e) => {
       events.push(e);
       const { state } = engine;
@@ -125,7 +138,32 @@ function observedNational(overrides: Partial<ConfigValues>) {
     };
     engine.ctx.invasionDecisionProbe = (e) => { evaluations.push(e); };
   });
-  return { ...measured, events, evaluations, orders };
+  return { ...measured, events, evaluations, orders, answers, excluded };
+}
+
+/** 同盟の提案・成立・拒否と、承諾側の動機（§11-86）。 */
+function allianceStats(answers: AllianceProbeEvent[], chronicle: Incident[]) {
+  const motive = ({ targetTerms: t }: AllianceProbeEvent) =>
+    [t.common_enemy && 'common_enemy', t.adjacent_threat && 'adjacent_threat'].filter(Boolean).join('+') || 'none';
+  const refused = answers.filter((e) => !e.formed);
+  const pairs = Object.entries(tally(refused.map((e) => `${e.proposer}>${e.target}`)))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return {
+    proposals: answers.length,
+    accepted: answers.filter((e) => e.formed).length,
+    rejected: refused.length,
+    chronicle: tally(chronicle.filter((i) => i.kind === 'alliance_formed' || i.kind === 'alliance_rejected')
+      .map((i) => i.kind)),
+    targetMotive: {
+      all: tally(answers.map(motive)),
+      accepted: tally(answers.filter((e) => e.formed).map(motive)),
+      rejected: tally(refused.map(motive)),
+    },
+    maxRejectionsPerPair: pairs[0]?.[1] ?? 0,
+    topPairs: pairs.slice(0, 5),
+    formed: chronicle.filter((i) => i.kind === 'alliance_formed')
+      .map((i) => `${monthLabel(i.month_index)} ${(i.roles.factions as string[]).join('+')}`),
+  };
 }
 
 const KINDS = ['invasion', 'alliance', 'intrigue', 'infiltration'] as const;
@@ -231,6 +269,8 @@ function nationalReport(overrides: Partial<ConfigValues>) {
   return {
     probeNeutral,
     ...it.report,
+    alliances: allianceStats(it.answers, chronicle),
+    excluded: it.excluded,
     referenceFacts: factsOf(it.facts),
     changedFromCurrent: changed,
     changedTargets: Object.keys(it.assignments).filter((id) => it.assignments[id].passed !== base.assignments[id].passed)

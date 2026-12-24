@@ -10,6 +10,7 @@ import { abortCampaign, clearOccupation, closeCampaign, disperse } from './force
 import { applyGrudge, isHeirCandidate, isSlighted } from './loyalty.ts';
 import { derivedRequest, invasionMotives, relationKind, setPairRelation, samePair, acceptPatron } from './relations.ts';
 import type { Context, Rng } from './context.ts';
+import type { AllianceTerms, DecisionProbeEvent } from './probes.ts';
 import { killPerson, markHeadChange, recordAuthorityTransfer, resolveDeathsAndSuccession } from './succession.ts';
 import { reconcileAbdication, abortInfiltration, adjacentToOwn, reconcileInfiltrations } from './reconcile.ts';
 import { recordMeansFailure } from './meansFailures.ts';
@@ -216,6 +217,8 @@ export interface MeansPlan {
   agent: string;
   /** 既存の点の順。 */
   ranked: PlanCandidate[];
+  /** 同盟の提案側の規則（§11-86）で外した候補の数。規則が有効なときだけ持つ。 */
+  excluded?: DecisionProbeEvent['excluded'];
   intent: (c: PlanCandidate) => RepertoireIntent;
 }
 
@@ -233,7 +236,7 @@ const gated = (kind: MeansPlan['kind'], actor: string, threshold: number, gate: 
 /** 命令を作り、計測（Issue #227）を1件出す。 */
 function issue(plan: MeansPlan, month: number, { chosen, compared }: PlanIssue,
   probe?: Context['decisionProbe']): RepertoireIntent | null {
-  const { kind, actor, threshold, gate, ranked } = plan;
+  const { kind, actor, threshold, gate, ranked, excluded } = plan;
   if (probe) {
     const shown = chosen ?? ranked[0];
     const second = shown === ranked[0] ? ranked[1]?.score : undefined;
@@ -244,6 +247,7 @@ function issue(plan: MeansPlan, month: number, { chosen, compared }: PlanIssue,
       threshold, selected: chosen !== null,
       ...(shown ? {} : { gate: 'no_candidates' }),
       ...(compared ? { compared } : {}),
+      ...(excluded ? { excluded: { ...excluded } } : {}),
     });
   }
   return chosen && plan.intent(chosen);
@@ -328,19 +332,27 @@ function strategicMotives(state: State, a: string, b: string, memo: MotiveCache 
   return [common, total > own];
 }
 
-function allianceScore(state: State, cfg: ConfigValues, a: string, b: string, memo?: MotiveCache,
-  stat: (name: string) => number = (name) => headStat(cfg, state, a, name)): number {
+/** a から見た b との同盟の点と内訳。 */
+function allianceTerms(state: State, cfg: ConfigValues, a: string, b: string, memo?: MotiveCache,
+  stat: (name: string) => number = (name) => headStat(cfg, state, a, name)): AllianceTerms {
   const [common, adjacent] = strategicMotives(state, a, b, memo);
-  return safeInt(stat('politics')
+  const politics = stat('politics');
+  const hostile = isHostile(state, a, b);
+  const ambition = stat('ambition');
+  const score = safeInt(politics
     + (common ? COMMON_ENEMY_BONUS : 0)
     + (adjacent ? ADJACENT_THREAT_BONUS : 0)
-    - floorDiv(stat('ambition'), 4)
-    - (isHostile(state, a, b) ? HOSTILE_PENALTY : 0));
+    - floorDiv(ambition, 4)
+    - (hostile ? HOSTILE_PENALTY : 0));
+  return { politics, ambition, common_enemy: common, adjacent_threat: adjacent, hostile, score };
 }
+
+const allianceScore = (state: State, cfg: ConfigValues, a: string, b: string, memo?: MotiveCache): number =>
+  allianceTerms(state, cfg, a, b, memo).score;
 
 /** a の人柄を代替値にした承諾点。公に見える関係と兵力だけから出す（§11-76 の見込み）。 */
 export const publicAllianceScore = (state: State, cfg: ConfigValues, a: string, b: string): number =>
-  allianceScore(state, cfg, a, b, undefined, () => cfg.REGENCY_DEFAULT_STAT);
+  allianceTerms(state, cfg, a, b, undefined, () => cfg.REGENCY_DEFAULT_STAT).score;
 
 const best = <T extends (number | string)[]>(candidates: T[]): T | null =>
   (candidates.length ? [...candidates].sort(compareTuple)[0] : null);
@@ -351,6 +363,24 @@ function isSettling(state: State, cfg: ConfigValues, fid: string, month: number)
   return since !== null && month - since < cfg.DIPLOMACY_SETTLE_MONTHS;
 }
 
+/** 断られた相手に、断られたときより事情が良くなっていないか（§11-86）。 */
+function stillRefused(state: State, a: string, b: string, memo: MotiveCache): boolean {
+  const past = state.alliance_refusals?.find((r) => r.proposer === a && r.target === b);
+  if (!past || state.factions[b].head !== past.target_head) return false;
+  const [common, adjacent] = strategicMotives(state, b, a, memo);
+  return !(common && !past.common_enemy) && !(adjacent && !past.adjacent_threat)
+    && !(past.hostile && !isHostile(state, a, b));
+}
+
+/** 相手が断った提案の、判定時の相手の事情を (提案者, 相手) ごとに1件残す。 */
+function rememberRefusal(state: State, proposer: string, target: string, terms: AllianceTerms): void {
+  const { common_enemy, adjacent_threat, hostile } = terms;
+  state.alliance_refusals = [
+    ...(state.alliance_refusals ?? []).filter((r) => r.proposer !== proposer || r.target !== target),
+    { proposer, target, target_head: state.factions[target].head!, common_enemy, adjacent_threat, hostile },
+  ];
+}
+
 function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, a: string, month: number,
   memo: MotiveCache = newMotiveCache()): MeansPlan {
   if (isSettling(state, cfg, a, month) || isCollapsed(state, a)) {
@@ -358,6 +388,9 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
       isSettling(state, cfg, a, month) ? 'settling' : 'collapsed');
   }
   const candidates: [number, string][] = [];
+  const mutual = cfg.ALLIANCE_MUTUAL_MOTIVE === 1;
+  const remembers = cfg.ALLIANCE_REFUSAL_MEMORY === 1;
+  const excluded = { no_motive: 0, refused: 0 };
   memo.active ??= activeCampaigns(state);
   memo.factionIds ??= sortedKeys(state.factions);
   for (const b of memo.factionIds) {
@@ -366,10 +399,14 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
       || campaignsBetween(state, a, b, memo.active).length || !strategicMotives(state, a, b, memo).some(Boolean)) continue;
     const score = safeInt(allianceScore(state, cfg, a, b, memo)
       + rngDelta(rng, amplitude, 'alliance_decision', `${a}:${b}`, 5000));
-    candidates.push([safeInt(-score), b]);
+    // 乱数を引いた後に外す。外れた候補が後で戻ったときの通し番号を、規則がない場合とそろえる（§11-86）
+    if (mutual && !strategicMotives(state, b, a, memo).some(Boolean)) excluded.no_motive++;
+    else if (remembers && stillRefused(state, a, b, memo)) excluded.refused++;
+    else candidates.push([safeInt(-score), b]);
   }
   return {
     kind: 'alliance', actor: a, threshold: cfg.ALLIANCE_PROPOSE_THRESHOLD, agent: '',
+    ...(mutual || remembers ? { excluded } : {}),
     ranked: [...candidates].sort(compareTuple).map(([score, b]) =>
       ({ kind: 'faction', target: b, score: safeInt(-score) })),
     intent: (c) => ({
@@ -724,6 +761,7 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
     const acceptors = [...new Set(list.map((p) => p.target_id))].sort(compareStr);
     const traces: RngTrace[] = [];
     let score: number | null = null;
+    let noise = 0;
     let reason: string | null = null;
     if (relationKind(state, a, b) === 'war') {
       reason = 'at_war';
@@ -739,9 +777,24 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
       reason = 'settling';
     } else {
       score = Math.min(...acceptors.map((fid) => allianceScore(state, cfg, fid, fid === a ? b : a)));
-      score = safeInt(score + rngDelta(ctx.rng, ctx.amplitude, 'alliance_response',
-        `${a}:${b}:${ctx.month_index}`, 2500, traces));
+      noise = rngDelta(ctx.rng, ctx.amplitude, 'alliance_response', `${a}:${b}:${ctx.month_index}`, 2500, traces);
+      score = safeInt(score + noise);
       if (score < cfg.ALLIANCE_ACCEPT_THRESHOLD) reason = 'target_refused';
+    }
+
+    // 点で判定した提案ごとの内訳。関係が変わる前の状態で取る
+    const judged = score === null ? [] : list.map((proposal) => {
+      const targetTerms = allianceTerms(state, cfg, proposal.target_id, proposal.proposer_id);
+      return { proposal, targetTerms, answer: safeInt(targetTerms.score + noise) };
+    });
+    if (ctx.allianceProbe) {
+      for (const { proposal: { proposer_id: proposer, target_id: target, scheduled }, targetTerms, answer } of judged) {
+        ctx.allianceProbe({
+          month: ctx.month_index, proposer, target, ...(scheduled !== undefined && { scheduled }),
+          proposerTerms: allianceTerms(state, cfg, proposer, target), targetTerms: { ...targetTerms },
+          noise, answer, acceptScore: score!, formed: reason === null,
+        });
+      }
     }
 
     const [scheduled] = list.flatMap((p) => (p.scheduled === undefined ? [] : [p.scheduled])).sort(compareStr);
@@ -750,7 +803,14 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
       outcome: { reason, accept_score: score, ...(scheduled !== undefined && { scheduled }) },
     });
     record.rng_traces.push(...traces);
-    if (reason === 'target_refused') {
+    if (reason === 'target_refused' && cfg.ALLIANCE_REFUSAL_MEMORY === 1) {
+      // 記憶は相手自身が断った提案だけ（§11-86）。失敗補正には入れず、二重に効かせない
+      for (const { proposal, targetTerms, answer } of judged) {
+        if (proposal.scheduled === undefined && answer < cfg.ALLIANCE_ACCEPT_THRESHOLD) {
+          rememberRefusal(state, proposal.proposer_id, proposal.target_id, targetTerms);
+        }
+      }
+    } else if (reason === 'target_refused') {
       // 拒否は年代記のイベントでなく提案ごとに記録する。予定の打診は数えない
       const refused = new Map(list.filter((p) => p.scheduled === undefined)
         .map((p) => [JSON.stringify([p.proposer_id, p.target_id]), p]));

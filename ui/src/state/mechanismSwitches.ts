@@ -21,6 +21,8 @@ export const MECHANISM_SWITCHES: MechanismSwitch[] = [
   { key: 'TARGET_RESOURCE_WEIGHT', label: '層B 資源の重み', kind: 'number', group: '目標の選定', measured: 25, note: '25 で全国 3/12（#222）' },
   { key: 'TARGET_ATTRITION_WEIGHT', label: '層B 損耗の重み', kind: 'number', group: '目標の選定', measured: 25, note: '25 で全国 4/12（#222）' },
   { key: 'SNOW_CLOSURE_ENABLED', label: '豪雪の辺閉鎖', kind: 'flag', group: '環境と家', note: '登録済みの辺は越前〜北近江のみ。全国 5/12（#223）' },
+  { key: 'ALLIANCE_MUTUAL_MOTIVE', label: '同盟の相互の動機（§11-86）', kind: 'flag', group: '関係と外交', note: '@@MUTUAL@@' },
+  { key: 'ALLIANCE_REFUSAL_MEMORY', label: '同盟の拒否の記憶（§11-86）', kind: 'flag', group: '関係と外交', note: '@@MEMORY@@' },
   { key: 'RELATION_GATE', label: '関係ゲート（§11-71）', kind: 'flag', group: '関係と外交', note: '測定のうえ採用見送り' },
   { key: 'AFFINITY_ENABLED', label: '友好度（§11-70）', kind: 'flag', group: '関係と外交', note: '段階1のみ。段階2は未実装' },
   { key: 'ROUTE_PASSAGE_ENABLED', label: '層A 通行', kind: 'flag', group: '目標の選定', note: 'ON/OFF で差なしを実測（#221）' },
