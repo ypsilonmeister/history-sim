@@ -69,8 +69,8 @@ describe('共有する関数', () => {
 
   it('battlefieldDefense は面の地形と辺の障害の和', () => {
     const r = world('pass', { terrain: 'mountain' }).regions;
-    expect(battlefieldDefense(cfg, r, 'r1', 'r2')).toBe(30 + 20);
-    expect(battlefieldDefense(cfg, r, null, 'r2')).toBe(30);
+    expect(battlefieldDefense(cfg, r, 'r1', 'r2')).toBe(20 + 20);
+    expect(battlefieldDefense(cfg, r, null, 'r2')).toBe(20);
     expect(crossingSupplyPercent(cfg, r, 'r1', 'r2')).toBe(140);
   });
 
@@ -150,8 +150,8 @@ describe('侵攻評価', () => {
   });
 
   it('守備兵を、想定守将の指揮官補正に守備修正を加算した比で換算する', () => {
-    // 想定守将 30/30/30 の補正 M = 160。mountain+pass の守備修正 50。出兵 750
-    const effVisible = Math.floor(300 * (160 + 50) / 160);
+    // 想定守将 30/30/30 の補正 M = 160。mountain+pass の守備修正 40。出兵 750
+    const effVisible = Math.floor(300 * (160 + 40) / 160);
     const plain = duel({}, null);
     expect(plain - duel({ terrain: 'mountain' }, 'pass'))
       .toBe(Math.floor(75000 / 400) - Math.floor(75000 / (effVisible + 100)));

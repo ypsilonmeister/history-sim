@@ -199,7 +199,7 @@ export class IncidentConfig {
       REBELLION_RECONCILED_LOYALTY_GAIN: 20,
       REBELLION_RECONCILED_EXHAUSTION_GAIN: 10,
       DEFAULT_GARRISON_COMMANDER: { leadership: 30, valor: 30, intellect: 30 },
-      TERRAIN_DEFENSE: { plain: 0, hill: 15, mountain: 30, fort: 40 },
+      TERRAIN_DEFENSE: { plain: 0, hill: 15, mountain: 20, fort: 40 },
       CROSSING_DEFENSE: { none: 0, river: 10, pass: 20 },
       CROSSING_SUPPLY_PERCENT: { none: 100, river: 115, pass: 140 },
       TERRAIN_EVAL_PERCENT: 0,
