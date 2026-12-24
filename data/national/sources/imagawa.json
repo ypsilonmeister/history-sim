@@ -532,6 +532,60 @@
       "evidence_type": "official_secondary",
       "access": "viewed",
       "checked_on": "2026-12-10"
+    },
+    {
+      "id": "I264-gamagori",
+      "title": "蒲郡市博物館「上ノ郷城跡について」",
+      "url": "https://www.city.gamagori.lg.jp/site/museum/kaminogo-index.html",
+      "note": "上ノ郷城は鵜殿氏の本拠、城主は鵜殿氏（長持の次が長照）。桶狭間後に長照は今川方として戦い、永禄5年に落城。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-susono",
+      "title": "裾野市「市指定文化財」葛山城址・葛山氏居館址",
+      "url": "https://www.city.susono.shizuoka.jp/soshiki/4/5/11/3/15749.html",
+      "note": "葛山は室町・戦国期を通じて国人領主葛山氏の本拠地で、居館と詰城が残る。氏元の名は出ない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-kakegawa",
+      "title": "コトバンク「掛川城」（事典類）",
+      "url": "https://kotobank.jp/word/掛川城",
+      "note": "戦国時代、今川氏の重臣朝比奈氏の居城。永禄期の記述で朝比奈泰朝の掛川城とする。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-ii",
+      "title": "静岡県立中央図書館「井伊氏の歴史 ～井伊直虎を中心に～」",
+      "url": "https://www.tosyokan.pref.shizuoka.jp/data/open/cnt/3/1649/1/7-2.pdf",
+      "note": "井伊氏の本拠は居館と井伊谷城。当主直盛は桶狭間合戦で戦死。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-niino",
+      "title": "御前崎市「新野左馬助親矩とは」",
+      "url": "https://www.city.omaezaki.shizuoka.jp/soshiki/shakaikyoiku/bunka/niinosamanosuke/samanosuketoha.html",
+      "note": "新野親矩は今川氏の一族で、新野舟ヶ谷城の城主。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-inui",
+      "title": "静岡県「しずおか文化財ナビ 犬居城跡」",
+      "url": "https://www.pref.shizuoka.jp/kankosports/bunkageijutsu/bunkazai/1002825/1041003/1041889/1004986/1021510.html",
+      "note": "犬居城は天野氏の居城。どの系統・人物の居城かは記さない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
     }
   ],
   "records": [
@@ -2286,6 +2340,123 @@
         "1557年譲渡説",
         "部分委任後の1560年継承説"
       ]
+    },
+    {
+      "id": "suruga:katsurayama-ujimoto",
+      "kind": "resource_base",
+      "region": "suruga",
+      "person": "katsurayama-ujimoto",
+      "castle_id": "sunto-katsurayama",
+      "claim_id": "I264-R-katsurayama-ujimoto",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-susono",
+        "S17"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "in_world": true,
+      "note": "駿東の葛山は国人領主葛山氏の本拠。氏元を当時の葛山氏当主とするのは既存の人物記録による。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "suruga:asahina-yasutomo",
+      "kind": "resource_base",
+      "region": "suruga",
+      "person": "asahina-yasutomo",
+      "castle_id": "kakegawa",
+      "claim_id": "I264-R-asahina-yasutomo",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-kakegawa",
+        "S11"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "in_world": true,
+      "note": "掛川城は朝比奈氏の居城。泰朝への交替年月は保留のまま。遠江は駿河の地域に含める（既存の扱い）。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "suruga:ii-naomori",
+      "kind": "resource_base",
+      "region": "suruga",
+      "person": "ii-naomori",
+      "castle_id": "iinoya",
+      "claim_id": "I264-R-ii-naomori",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-ii"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "in_world": true,
+      "note": "井伊谷は井伊氏の本拠で、直盛は桶狭間まで当主。遠江は駿河の地域に含める。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "suruga:niino-chikanori",
+      "kind": "resource_base",
+      "region": "suruga",
+      "person": "niino-chikanori",
+      "castle_id": "niino",
+      "claim_id": "I264-R-niino-chikanori",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-niino"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "in_world": true,
+      "note": "新野舟ヶ谷城の城主。遠江は駿河の地域に含める。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "suruga:amano-kageyasu",
+      "kind": "resource_base",
+      "region": "suruga",
+      "person": "amano-kageyasu",
+      "castle_id": "inui",
+      "claim_id": "I264-R-amano-kageyasu",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-inui",
+        "S21"
+      ],
+      "verdict": "held",
+      "review": "ISSUE-264",
+      "in_world": false,
+      "note": "犬居城は天野氏の居城だが、景泰と藤秀の二系統が並立し、1560年にどちらの本拠かを示す出典を開けていない。世界に置かない。"
+    },
+    {
+      "id": "mikawa:udono-nagateru",
+      "kind": "resource_base",
+      "region": "mikawa",
+      "person": "udono-nagateru",
+      "castle_id": "kaminogo",
+      "claim_id": "I264-R-udono-nagateru",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-gamagori"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "in_world": true,
+      "note": "上ノ郷城は鵜殿氏の本拠で、長照は1557年以降の当主。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
     }
   ],
   "castles": [
@@ -2670,6 +2841,23 @@
       "note": "未確定・非投入：1568–69の富士信忠関係史料と1560の大宮地域を区別。 2026-12-09の判定で除外を妥当とした。",
       "name": "大宮城",
       "parent_region": "suruga"
+    },
+    {
+      "id": "kaminogo",
+      "kind": "castle",
+      "claim_id": "I264-kaminogo",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-gamagori"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "鵜殿氏の本拠。永禄5年落城は開始後の史実参照。",
+      "name": "上ノ郷城",
+      "parent_region": "mikawa",
+      "world_region": "mikawa"
     }
   ],
   "issue254": {
