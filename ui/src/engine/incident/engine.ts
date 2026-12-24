@@ -208,6 +208,9 @@ export class IncidentConfig {
       INVASION_OCCUPATION_SUPPLY_EVAL: false,
       INVASION_LEADER_INTELLECT: true,
       INVASION_INTELLECT_NOISE: false,
+      // 両側の見積もり（§11-81、Issue #71）。既定は無効。補正は有効なときだけ効く
+      INVASION_ODDS_ENABLED: 0,
+      INVASION_ODDS_LEVEL: 0,
       DEFENDER_IMMEDIATE_LEVY_PERCENT: 100,
       // 兵の会計（§11-34）。返還率のみ §11-38 で既定を変更
       DEFENDER_LEVY_RETURN_PERCENT: 50,
@@ -382,6 +385,7 @@ export class IncidentConfig {
       'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
       'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'CONCENTRATION',
       'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
+      'INVASION_ODDS_ENABLED',
     ] as const) {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
@@ -389,6 +393,9 @@ export class IncidentConfig {
       if (!Number.isInteger(this[key]) || this[key] < 0 || this[key] > 100) {
         throw new IncidentValueError(`${key} must be an integer in 0..100`);
       }
+    }
+    if (!Number.isSafeInteger(this.INVASION_ODDS_LEVEL) || this.INVASION_ODDS_LEVEL < 0) {
+      throw new IncidentValueError('INVASION_ODDS_LEVEL must be a non-negative safe integer');
     }
     if (!Number.isSafeInteger(this.MEANS_FAILURE_MONTHS) || this.MEANS_FAILURE_MONTHS < 1) {
       throw new IncidentValueError('MEANS_FAILURE_MONTHS must be a safe integer >= 1');
