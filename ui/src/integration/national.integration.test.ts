@@ -65,7 +65,7 @@ describe('全国版の振幅を振った分布（〜1562年12月）', () => {
     expect(initial.factions.azai.head).toBe('azai-hisamasa');
     expect(initial.factions.azai.heirs?.[0]).toBe('azai-nagamasa');
     expect(Object.entries(initial.persons).filter(([, person]) => person.faction === 'azai').map(([id]) => id).sort())
-      .toEqual(['azai-hisamasa', 'azai-nagamasa']);
+      .toEqual(['azai-hisamasa', 'azai-nagamasa', 'dodo-kuranosuke', 'imai-sadakiyo', 'isono-kazumasa']);
     expect(initial.lineage?.unions?.filter((union) => [union.a, union.b].includes('azai-nagamasa')) ?? []).toEqual([]);
     for (const r of runs) {
       const { result } = r;

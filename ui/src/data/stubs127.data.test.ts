@@ -68,6 +68,8 @@ const HOJO_ADDED_PERSONS = [
 ];
 
 const TANBA_ADDED_PERSONS = ['naito-sokatsu'];
+/** 浅井の薄い肉入れ（Issue #264 工程2）で足した人物3名。 */
+const AZAI_THIN_PERSONS = ['isono-kazumasa', 'imai-sadakiyo', 'dodo-kuranosuke'];
 
 /** 奥羽の仮勢力8家と人物13名（Issue #94）。件数ではなく ID 一覧の完全一致で検査する。 */
 const OU_FACTIONS = ['date', 'mogami', 'ashina', 'tamura', 'soma', 'nanbu', 'ando-hiyama', 'onodera'] as const;
@@ -134,7 +136,7 @@ describe('全国の仮置き（Issue #127）', () => {
 
   it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・丹波・奥羽・関東追加分の完全一致で欠落が無く、mori・amago の仮勢力契約を維持する', () => {
     expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS, ...KANTO_FACTIONS].sort());
-    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS, ...HOJO_ADDED_PERSONS, ...ODA_ADDED_PERSONS].sort());
+    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS, ...HOJO_ADDED_PERSONS, ...ODA_ADDED_PERSONS, ...AZAI_THIN_PERSONS].sort());
     for (const id of STUB_FACTIONS) {
       expect(world.factions[id], id).toMatchObject({
         exists: true, status: 'active', treasury_supply: 200, maintainable_troops: 0,
