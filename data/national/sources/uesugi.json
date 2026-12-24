@@ -3511,5 +3511,27 @@
         "hokuriku.json#masuyama"
       ]
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [],
+    "births_unknown": [],
+    "head_succession": [
+      {
+        "faction": "uesugi",
+        "person": "uesugi-kenshin",
+        "head_changed_month": 18588,
+        "label": "1548-12",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "W161-S01"
+        ],
+        "basis": "天文17年12月の守護代長尾家相続。"
+      }
+    ],
+    "head_succession_unknown": []
+  }
 }

@@ -85,11 +85,18 @@ describe('全国版の振幅を振った分布（〜1562年12月）', () => {
   });
 
   // 上野は3地域に分けた（Issue #159、2026-12-16 裁定）。北上野（沼田・厩橋）は史実で1560年に上杉が取るので外す
-  it('西上野・東上野と北信濃はどの run でも上杉領にならない', () => {
+  // 西上野は 2026-12-24 のオーナー裁定（PR #255）で、受け入れ線を「どの run でも 0」から実測値へ付け替えた。
+  // Issue #254 で長野業正の生年（1499）が入り、開始月に年齢死して業盛が継ぐため、上杉が西上野を取る run が出る。
+  it('東上野と北信濃はどの run でも上杉領にならず、西上野が上杉領になる run は受け入れた数を超えない', () => {
+    const gainedBy = (r: (typeof runs)[number], region: RegExp) => r.result.chronicle.flatMap((i) => i.state_diffs)
+      .filter((d) => region.test(d.path) && d.after === 'uesugi');
     for (const r of runs) {
-      const gained = r.result.chronicle.flatMap((i) => i.state_diffs)
-        .filter((d) => /^regions\.(kozuke_west|kozuke_east|shinano_north)\.controller$/.test(d.path) && d.after === 'uesugi');
-      expect(gained, label(r)).toEqual([]);
+      expect(gainedBy(r, /^regions\.(kozuke_east|shinano_north)\.controller$/), label(r)).toEqual([]);
+    }
+    for (const [amplitude, accepted] of [[10, 2], [20, 4], [40, 5]]) {
+      const taken = runs.filter((r) => r.amplitude === amplitude
+        && gainedBy(r, /^regions\.kozuke_west\.controller$/).length > 0);
+      expect(taken.length, `amplitude ${amplitude}`).toBeLessThanOrEqual(accepted);
     }
   });
 
@@ -115,7 +122,8 @@ describe('全国版の振幅を振った分布（〜1562年12月）', () => {
         expect(move.month_index, label(r)).toBeLessThanOrEqual(FIRST_MARCH);
     }
     // 美濃の保持は、2026-12-19 の辺追加（§11-67）で生じた分布として実測値で固定する（振幅40で3 run）
-    for (const [amplitude, accepted] of [[10, 0], [20, 0], [40, 3]]) {
+    // 振幅10は 2026-12-24 のオーナー裁定（PR #255、長野業正の生年投入）で 0→1 へ付け替えた
+    for (const [amplitude, accepted] of [[10, 1], [20, 0], [40, 3]]) {
       const holding = runs.filter((r) => r.amplitude === amplitude && westward(r.result).held.includes('mino'));
       expect(holding.length, `amplitude ${amplitude}`).toBeLessThanOrEqual(accepted);
     }

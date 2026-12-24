@@ -414,6 +414,15 @@
       "access": "cited_only",
       "checked_on": "2026-12-15",
       "note": "W-176・最終判定で引用された補助参照。本実装では未閲覧。"
+    },
+    {
+      "id": "I254-shikoku-ichijo",
+      "title": "事典 一条兼定（コトバンク・世界大百科事典／日本大百科全書／日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/%E4%B8%80%E6%9D%A1%E5%85%BC%E5%AE%9A-31306",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-24",
+      "note": "「生没年 1543-85（天文12-天正13）」を確認。"
     }
   ],
   "placements": [
@@ -424,7 +433,7 @@
       "value": {
         "faction": "chosokabe",
         "role": "head",
-        "birth_month": null,
+        "birth_month": 18049,
         "health": "frail",
         "minor": null
       },
@@ -440,10 +449,12 @@
     {
       "judgment_id": "chosokabe-kunichika",
       "target": "persons.chosokabe-kunichika.birth_month",
-      "allowed": false,
-      "value": null,
-      "source_ids": [],
-      "basis": "裁定C-3のため未配置",
+      "allowed": true,
+      "value": 18049,
+      "source_ids": [
+        "W166-S01"
+      ],
+      "basis": "Issue #254（2026-12-24）: 1504年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。",
       "adjudication": "C-3"
     },
     {
@@ -564,7 +575,7 @@
       "value": {
         "faction": "tosa-ichijo",
         "role": "head",
-        "birth_month": null,
+        "birth_month": 18517,
         "health": null,
         "minor": null
       },
@@ -579,10 +590,12 @@
     {
       "judgment_id": "ichijo-kanesada",
       "target": "persons.ichijo-kanesada.birth_month",
-      "allowed": false,
-      "value": null,
-      "source_ids": [],
-      "basis": "最終判定§3で生年1543が格下げのため未配置",
+      "allowed": true,
+      "value": 18517,
+      "source_ids": [
+        "I254-shikoku-ichijo"
+      ],
+      "basis": "Issue #254（2026-12-24）: 1543年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。",
       "adjudication": null
     },
     {
@@ -1388,7 +1401,9 @@
       "birth_year_in_world": null,
       "health_in_world": "frail",
       "adjudication": "C-3",
-      "note": "1560-05開始時は岡豊城主・当主（head）で永禄3年6月15日没である大枠は事典・二次資料で確認。ただし生年1504（JSONのbirth_month_candidate=18049）は非Wikipedia公的資料で直接未確認のため§11-19基準上の注記を付す。【最終チェックでS01（コトバンク・日本人名大辞典+Plus）を実際に開き、1504年生・永禄3年6月15日没・57歳を確認。生年1504は§11-19を満たし配置可】（実装時対応: S01直接閲覧で永禄3年6月15日病死を確認し分岐Aでhealth=frailを配置。生年1504は裁定C-3のため未配置。）"
+      "note": "1560-05開始時は岡豊城主・当主（head）で永禄3年6月15日没である大枠は事典・二次資料で確認。ただし生年1504（JSONのbirth_month_candidate=18049）は非Wikipedia公的資料で直接未確認のため§11-19基準上の注記を付す。【最終チェックでS01（コトバンク・日本人名大辞典+Plus）を実際に開き、1504年生・永禄3年6月15日没・57歳を確認。生年1504は§11-19を満たし配置可】（実装時対応: S01直接閲覧で永禄3年6月15日病死を確認し分岐Aでhealth=frailを配置。生年1504は裁定C-3のため未配置。）",
+      "month_assumed": true,
+      "issue254_note": "Issue #254（2026-12-24）: 1504年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "chosokabe-motochika",
@@ -1570,7 +1585,8 @@
       "source_ids": [
         "W166-S04",
         "W166-S26",
-        "W166-S03"
+        "W166-S03",
+        "I254-shikoku-ichijo"
       ],
       "in_world": true,
       "life_history": {
@@ -1580,7 +1596,9 @@
       "alternatives": [],
       "birth_year_in_world": null,
       "birth_year_verdict": "downgraded",
-      "note": "高知県『土佐の七雄』等で土佐一条氏当主・1574退去・1575四万十川敗北を確認。ただし生年1543・没年1585のS04本体詳細が未照合のため注記つき採用（JSON上birth_monthはnull）。（生年1543は最終判定§3で要素別格下げのためbirth_month未配置。）"
+      "note": "高知県『土佐の七雄』等で土佐一条氏当主・1574退去・1575四万十川敗北を確認。ただし生年1543・没年1585のS04本体詳細が未照合のため注記つき採用（JSON上birth_monthはnull）。（生年1543は最終判定§3で要素別格下げのためbirth_month未配置。）",
+      "month_assumed": true,
+      "issue254_note": "Issue #254（2026-12-24）: 1543年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
     },
     {
       "id": "tsuno-sadakatsu",
@@ -5678,5 +5696,110 @@
       "out_of_period": true,
       "period_end": "1573-12"
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [
+      {
+        "person": "ichijo-kanesada",
+        "birth_month": 18517,
+        "month_assumed": true,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "I254-shikoku-ichijo"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1543年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "chosokabe-kunichika",
+        "birth_month": 18049,
+        "month_assumed": true,
+        "evidence_type": "compiled",
+        "source_ids": [
+          "W166-S01"
+        ],
+        "basis": "Issue #254（2026-12-24）: 1504年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      }
+    ],
+    "births_unknown": [
+      {
+        "person": "motoyama-shigetoki",
+        "birth": "不明",
+        "reason": "1525年はWikipedia・個人サイトのみ。"
+      },
+      {
+        "person": "aki-kunitora",
+        "birth": "不明",
+        "reason": "1530年説と1541年説があり、公的出典を確認できない。"
+      },
+      {
+        "person": "kono-michinobu-sakyo",
+        "birth": "不明",
+        "reason": "1522・1529・1541年の諸説がある。"
+      },
+      {
+        "person": "saionji-sanekiyo",
+        "birth": "不明",
+        "reason": "事典は生没年不詳。"
+      },
+      {
+        "person": "utsunomiya-toyotsuna",
+        "birth": "不明",
+        "reason": "生年の記載を確認できない。"
+      }
+    ],
+    "head_succession": [],
+    "head_succession_unknown": [
+      {
+        "faction": "chosokabe",
+        "person": "chosokabe-kunichika",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "motoyama",
+        "person": "motoyama-shigetoki",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "aki-tosa",
+        "person": "aki-kunitora",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "tosa-ichijo",
+        "person": "ichijo-kanesada",
+        "head_changed_month": "不明",
+        "reason": "父房基の没（1549年4月）は事典にあるが、継承を明記する非Wikipedia出典を確認できない。"
+      },
+      {
+        "faction": "kono",
+        "person": "kono-michinobu-sakyo",
+        "head_changed_month": "不明",
+        "reason": "家督掌握の時期に複数の説がある。"
+      },
+      {
+        "faction": "saionji-iyo",
+        "person": "saionji-sanekiyo",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "utsunomiya-iyo",
+        "person": "utsunomiya-toyotsuna",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "kagawa-sanuki",
+        "person": "kagawa-yukikage",
+        "head_changed_month": "不明",
+        "reason": "月まで示す公的資料・事典を確認できない。"
+      }
+    ]
+  }
 }

@@ -108,6 +108,8 @@ describe('全国版のデータ整合', () => {
         if (id === 'imagawa-ujizane') expected = { ...value, role: 'head' };
         // 龍興は全国版で heir に揃える（Issue #78 の裁定）
         if (id === 'saito-tatsuoki') expected = { ...value, role: 'heir' };
+        // Issue #254: 義龍の継承月（天文23年3月）は全国版にだけ置く
+        if (section === 'factions' && id === 'saito') expected = { ...value, head_changed_month: 1554 * 12 + 3 };
         expect(world[section][id], id).toEqual(expected);
       }
     }
@@ -646,6 +648,7 @@ describe('近江・越前・若狭（Issue #86）', () => {
       .toEqual({
         'azai-nagamasa': 1545 * 12 + 1, 'asakura-yoshikage': 1533 * 12 + 9,
         'rokkaku-yoshiharu': 1545 * 12 + 1, 'rokkaku-yoshikata': 1521 * 12 + 1,
+        'wakasa-takeda-yoshimune': 1526 * 12 + 1,
       });
     expect(world.factions.azai).toMatchObject({ head: 'azai-hisamasa', heirs: ['azai-nagamasa'] });
     expect(world.factions.rokkaku).toMatchObject({ head: 'rokkaku-yoshiharu', de_facto_leader: 'rokkaku-yoshikata' });
@@ -1325,7 +1328,10 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
 
     // 2. V2a: 追加13名の属性マップ（キーの有無を含む完全一致）
     const expectedBirth: Record<string, number | undefined> = Object.fromEntries(
-      SHIKOKU_ADDED_PERSONS.map((id) => [id, id === 'kagawa-yukikage' ? 18325 : undefined]),
+      // 国親1504・兼定1543は Issue #254 で配置（裁定 C-3 と格下げより後の指示）
+      SHIKOKU_ADDED_PERSONS.map((id) => [id, ({
+        'kagawa-yukikage': 18325, 'chosokabe-kunichika': 1504 * 12 + 1, 'ichijo-kanesada': 1543 * 12 + 1,
+      } as Record<string, number>)[id]]),
     );
     const expectedHealth: Record<string, string | undefined> = Object.fromEntries(
       SHIKOKU_ADDED_PERSONS.map((id) => [id, id === 'chosokabe-kunichika' ? 'frail' : undefined]),
@@ -1488,26 +1494,26 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
 
   it('V2/V2a: 配置一覧・許可属性（birth_month・health・minor・role・系譜・関係）が完全一致し、反例がすべて失敗する', () => {
     expect(verifyShikokuWorld(world)).toEqual([]);
-    // 裁定・格下げ対象の birth_month 不在を明示確認
-    for (const id of ['chosokabe-kunichika', 'chosokabe-motochika', 'ichijo-kanesada']) {
+    // 裁定対象の birth_month 不在を明示確認
+    for (const id of ['chosokabe-motochika']) {
       expect(world.persons[id], id).not.toHaveProperty('birth_month');
     }
     expect(world.persons['kagawa-yukikage'].birth_month).toBe(1527 * 12 + 1);
     expect(world.persons['chosokabe-kunichika'].health).toBe('frail');
     expect(world.persons['miyoshi-yoshitsugu'].minor).toBe(true);
 
-    // 反例1: 裁定C-3の国親に生年18049を足すと失敗する
+    // 反例1: 国親の生年を別の値にすると失敗する
     const badKunichikaBirth = structuredClone(world);
-    badKunichikaBirth.persons['chosokabe-kunichika'].birth_month = 18049;
-    expect(verifyShikokuWorld(badKunichikaBirth)).toContainEqual(expect.stringContaining('unexpected birth_month on chosokabe-kunichika'));
+    badKunichikaBirth.persons['chosokabe-kunichika'].birth_month = 1505 * 12 + 1;
+    expect(verifyShikokuWorld(badKunichikaBirth)).toContainEqual(expect.stringContaining('birth_month mismatch on chosokabe-kunichika'));
 
-    // 反例2: 裁定C-2の元親・格下げの兼定に生年を足すと失敗する
+    // 反例2: 裁定C-2の元親に生年を足す・兼定の生年を外すと失敗する
     const badMotochikaBirth = structuredClone(world);
     badMotochikaBirth.persons['chosokabe-motochika'].birth_month = 1539 * 12 + 1;
     expect(verifyShikokuWorld(badMotochikaBirth)).toContainEqual(expect.stringContaining('unexpected birth_month on chosokabe-motochika'));
     const badKanesadaBirth = structuredClone(world);
-    badKanesadaBirth.persons['ichijo-kanesada'].birth_month = 1543 * 12 + 1;
-    expect(verifyShikokuWorld(badKanesadaBirth)).toContainEqual(expect.stringContaining('unexpected birth_month on ichijo-kanesada'));
+    delete badKanesadaBirth.persons['ichijo-kanesada'].birth_month;
+    expect(verifyShikokuWorld(badKanesadaBirth)).toContainEqual(expect.stringContaining('birth_month mismatch on ichijo-kanesada'));
 
     // 反例3: 一存の十河家養子を足すと失敗する
     const badAdoption = structuredClone(world);
@@ -1779,7 +1785,7 @@ describe('九州データの統合（Issue #93）', () => {
     'otomo-house', 'munakata-house', 'ryuzoji-house', 'omura-house', 'matsura-house',
   ] as const;
 
-  // 最終判定 §3 で固定された生年月（11名）と推定区分（design.md §3.5・V2）
+  // 最終判定 §3 で固定された生年月（11名）と Issue #254 の3名、推定区分（design.md §3.5・V2）
   const FIXED_BIRTHS: Record<string, { birth_month: number; month_assumed: boolean }> = {
     'shimazu-takahisa': { birth_month: 1514 * 12 + 1, month_assumed: true },
     'shimazu-yoshihisa': { birth_month: 1533 * 12 + 1, month_assumed: true },
@@ -1792,9 +1798,13 @@ describe('九州データの統合（Issue #93）', () => {
     'munakata-ujisada': { birth_month: 1545 * 12 + 1, month_assumed: true },
     'nabeshima-naoshige': { birth_month: 1538 * 12 + 1, month_assumed: true },
     'ryuzoji-takanobu': { birth_month: 1529 * 12 + 1, month_assumed: true },
+    // Issue #254 で追加
+    'kimotsuki-kanetsugu': { birth_month: 1511 * 12 + 1, month_assumed: true },
+    'omura-sumitada': { birth_month: 1533 * 12 + 1, month_assumed: true },
+    'matsura-takanobu': { birth_month: 1529 * 12 + 1, month_assumed: true },
   };
   const FIXED_NO_BIRTH = [
-    'shimazu-tadamasa', 'kimotsuki-kanetsugu', 'bekki-akitsura', 'omura-sumitada', 'matsura-takanobu',
+    'shimazu-tadamasa', 'bekki-akitsura',
   ] as const;
 
   // §3.5 で固定された家所属（4件）と根拠の採用系判定 ID
@@ -2331,7 +2341,7 @@ describe('関東残部データの統合（Issue #96）', () => {
   it('V2/V3/V5: 配置一覧と世界・生年・系譜・没年除外が一致し、反例をすべて検出する', () => {
     expect(verifyKantoState(world, KANTO_DATA, abdication)).toEqual([]);
 
-    // V3: 新規14名のうち生年月を持つのは義重・高増・邦胤・業盛の4名のみ
+    // V3: 新規14名のうち生年月を持つのは義重・高増・邦胤・業盛と Issue #254 の7名
     const births = Object.fromEntries(
       KANTO_PERSONS.filter((id) => Object.prototype.hasOwnProperty.call(world.persons[id], 'birth_month'))
         .map((id) => [id, world.persons[id].birth_month]),
@@ -2341,6 +2351,13 @@ describe('関東残部データの統合（Issue #96）', () => {
       'ozeki-takamasu': 1527 * 12 + 1,
       'chiba-kunitane': 1557 * 12 + 1,
       'nagano-narimori': 1548 * 12 + 1,
+      'satake-yoshiaki': 1531 * 12 + 8,
+      'oda-ujiharu': 1534 * 12 + 1,
+      'yuki-harutomo': 1534 * 12 + 8,
+      'chiba-tanetomi': 1527 * 12 + 1,
+      'nagano-narimasa': 1499 * 12 + 1,
+      'yura-narishige': 1506 * 12 + 1,
+      'ota-sukemasa': 1522 * 12 + 1,
     });
     // month_assumed はサイドカーにあり world に無い（義重は false、他3名は true）
     const pRec = (id: string) => KANTO_DATA.records.find((r: any) => r.kind === 'person' && r.id === id);
@@ -2363,15 +2380,15 @@ describe('関東残部データの統合（Issue #96）', () => {
     expect(verifyKantoState(badHeldWorld, KANTO_DATA, abdication))
       .toContainEqual(expect.stringContaining('disallowed person present in world: eda-michiyasu'));
 
-    // V5 反例2: 裁定待ちの生年（晴朝1534・胤富1527）の投入を検出する
+    // V5 反例2: 未配置の生年の投入と、配置した生年の書き換えを検出する
+    const badSuketaneWorld = structuredClone(world);
+    badSuketaneWorld.persons['nasu-suketane'].birth_month = 1527 * 12 + 1;
+    expect(verifyKantoState(badSuketaneWorld, KANTO_DATA, abdication))
+      .toContainEqual(expect.stringContaining('birth_month not allowed for nasu-suketane'));
     const badHarutomoWorld = structuredClone(world);
     badHarutomoWorld.persons['yuki-harutomo'].birth_month = 1534 * 12 + 1;
     expect(verifyKantoState(badHarutomoWorld, KANTO_DATA, abdication))
-      .toContainEqual(expect.stringContaining('birth_month not allowed for yuki-harutomo'));
-    const badTanetomiWorld = structuredClone(world);
-    badTanetomiWorld.persons['chiba-tanetomi'].birth_month = 1527 * 12 + 1;
-    expect(verifyKantoState(badTanetomiWorld, KANTO_DATA, abdication))
-      .toContainEqual(expect.stringContaining('birth_month not allowed for chiba-tanetomi'));
+      .toContainEqual(expect.stringContaining('birth_month mismatch for yuki-harutomo'));
 
     // V5 反例3: 注記つき採用の note 削除を検出する
     const badNoteLedger = structuredClone(KANTO_DATA);
@@ -2439,13 +2456,17 @@ describe('奥羽データの統合（Issue #94）', () => {
     { person: 'date-terumune', house: 'date-house', kind: 'birth', from: null, to: null },
     { person: 'mogami-yoshiaki', house: 'mogami-house', kind: 'birth', from: null, to: null },
   ];
-  /** §3-4: 世界に置く生年は5名だけ（輝宗1544・愛季1539は裁定5で外す） */
+  /** §3-4 の5名と Issue #254 の4名。輝宗1544は裁定5のまま置かない */
   const OU_BIRTHS: Record<string, { birth_month: number; month_assumed: boolean }> = {
     'date-harumune': { birth_month: 1519 * 12 + 1, month_assumed: true },
     'date-tanemune': { birth_month: 1488 * 12 + 1, month_assumed: true },
     'endo-motonobu': { birth_month: 1532 * 12 + 1, month_assumed: true },
     'mogami-yoshiaki': { birth_month: 1546 * 12 + 1, month_assumed: false },
     'ashina-moriuji': { birth_month: 1521 * 12 + 1, month_assumed: true },
+    'soma-moritane': { birth_month: 1529 * 12 + 1, month_assumed: true },
+    'nanbu-harumasa': { birth_month: 1517 * 12 + 1, month_assumed: true },
+    'ando-chikasue': { birth_month: 1539 * 12 + 1, month_assumed: true },
+    'onodera-terumichi': { birth_month: 1534 * 12 + 1, month_assumed: true },
   };
   const OU_PERSON_SET = new Set(Object.keys(OU_PERSONS));
   const OU_FACTION_SET = new Set<string>(OU_FACTIONS);
@@ -2540,7 +2561,7 @@ describe('奥羽データの統合（Issue #94）', () => {
     }
   });
 
-  it('V2: 世界の生年は §3-4 の5名だけで、非 Wikipedia の閲覧済み出典があり、輝宗・愛季は世界に無い。没年は世界に無い', () => {
+  it('V2: 世界の生年は固定表の9名だけで、非 Wikipedia の閲覧済み出典があり、輝宗は世界に無い。没年は世界に無い', () => {
     for (const [id, b] of Object.entries(OU_BIRTHS)) {
       expect(world.persons[id].birth_month, id).toBe(b.birth_month);
       const rec = OU_DATA.records.find((r: any) => r.kind === 'person' && r.id === id);
@@ -2550,10 +2571,10 @@ describe('奥羽データの統合（Issue #94）', () => {
       const independent = OU_DATA.sources.filter((s: any) => rec.birth_source_ids.includes(s.id) && s.access === 'viewed' && !s.url.includes('wikipedia.org'));
       expect(independent.length, id).toBeGreaterThan(0);
     }
-    for (const id of ['date-terumune', 'ando-chikasue']) {
+    for (const id of ['date-terumune']) {
       expect(world.persons[id], id).not.toHaveProperty('birth_month');
       const rec = OU_DATA.records.find((r: any) => r.kind === 'person' && r.id === id);
-      expect(rec.life_history.birth_year, id).toBe(id === 'date-terumune' ? 1544 : 1539);
+      expect(rec.life_history.birth_year, id).toBe(1544);
       expect(rec.life_history.birth_month, id).toBeNull();
     }
     for (const id of OU_PERSON_SET) {
@@ -2703,5 +2724,23 @@ describe('奥羽データの統合（Issue #94）', () => {
     }
     expect(OU_DATA.observations.filter((o: any) => o.claim_id).map((o: any) => o.claim_id))
       .toEqual(['W168-E11', 'W168-E12', 'W168-E13', 'W168-E14', 'W168-E16', 'W168-E17', 'W168-E18']);
+  });
+});
+
+describe('当主の継承月と出典記録（Issue #254）', () => {
+  it('head_changed_month を持つ勢力は閲覧済みの出典を持ち、残りは「不明」と記録する', () => {
+    const set = SIDECARS.flatMap((doc) => (doc.issue254?.head_succession ?? []).map((r: any) => ({ ...r, doc })));
+    const unknown = SIDECARS.flatMap((doc) => doc.issue254?.head_succession_unknown ?? []);
+    const placed = Object.entries<any>(world.factions).filter(([, f]) => f.head_changed_month !== undefined);
+    expect(set.map((r: any) => r.faction).sort()).toEqual(placed.map(([id]) => id).sort());
+    expect([...set, ...unknown].map((r: any) => r.faction).sort()).toEqual(Object.keys(world.factions).sort());
+    for (const r of set) {
+      const f = world.factions[r.faction];
+      expect(f.head, r.faction).toBe(r.person);
+      expect(f.head_changed_month, r.faction).toBe(r.head_changed_month);
+      expect(f.head_changed_month, r.faction).toBeLessThanOrEqual(1560 * 12 + 5);
+      expect(r.source_ids.some((id: string) => r.doc.sources.some((x: any) => x.id === id
+        && x.access === 'viewed' && x.evidence_type === r.evidence_type && !x.url.includes('wikipedia.org'))), r.faction).toBe(true);
+    }
   });
 });

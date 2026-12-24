@@ -2859,5 +2859,27 @@
         "regions.sagami"
       ]
     }
-  ]
+  ],
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-24",
+    "rule": "確認できた値だけを置く。出典同士が食い違う場合・月まで分からない継承は不明のまま空欄。",
+    "births": [],
+    "births_unknown": [],
+    "head_succession": [
+      {
+        "faction": "hojo",
+        "person": "hojo-ujimasa",
+        "head_changed_month": 18720,
+        "label": "1559-12",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "W153-S02"
+        ],
+        "basis": "永禄2年12月の継承。小田原市の別ページには1560年とする記載もある。"
+      }
+    ],
+    "head_succession_unknown": []
+  }
 }
