@@ -160,6 +160,24 @@
       "evidence_type": "unverified",
       "locator": "多聞院日記 第2巻（永禄10〜11年。該当本文未照合）",
       "url": ""
+    },
+    {
+      "id": "I264K-heguri",
+      "title": "平群町 県指定 信貴山城跡",
+      "url": "https://www.town.heguri.nara.jp/soshiki/14/1090.html",
+      "note": "永禄2年以降に松永久秀が入城して整備し、大和支配の拠点としたことを確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264K-nara",
+      "title": "奈良県歴史文化資源データベース 信貴山城",
+      "url": "https://www.pref.nara.jp/miryoku/ikasu-nara/naranoshiro/shigisanjo",
+      "note": "永禄2年の改修と、永禄3年に久秀が茶会を開いた記録を確認。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
     }
   ],
   "audit": [
@@ -780,6 +798,42 @@
       "note": "義継が久秀を頼ったことは堺の年表に記載。奈良の戦闘と東大寺大仏殿焼失の原因・責任は個別照合待ち。",
       "kind": "claim",
       "id": "W159-TRACE-1567"
+    },
+    {
+      "id": "yamato_shigisan:matsunaga-hisahide",
+      "kind": "resource_base",
+      "region": "yamato_shigisan",
+      "person": "matsunaga-hisahide",
+      "castle_id": "shigisan-jo",
+      "claim_id": "I264K-R-matsunaga-hisahide",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264K-heguri",
+        "I264K-nara"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264-KINKI",
+      "note": "永禄2年以降の久秀の居城。三好家の家臣の拠点で、独立勢力とはしない。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "settsu_akutagawa:miyoshi-yoshioki",
+      "kind": "resource_base",
+      "region": "settsu_akutagawa",
+      "person": "miyoshi-yoshioki",
+      "claim_id": "I264K-R-miyoshi-yoshioki",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264-KINKI",
+      "note": "1560年5月の芥川山城は当主の長慶の本拠として扱う。義興へ譲る時期を照合していない。"
     }
   ],
   "observations": [
@@ -828,5 +882,26 @@
         "reason": "継承年が1532年（山川 日本史小辞典ほか）と1533年（ブリタニカ）で食い違う。"
       }
     ]
-  }
+  },
+  "castles": [
+    {
+      "id": "shigisan-jo",
+      "kind": "castle",
+      "claim_id": "I264K-C-shigisan-jo",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "I264K-heguri",
+        "I264K-nara"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "松永久秀が永禄2年以降に整備した大和の拠点。",
+      "review": "ISSUE-264-KINKI",
+      "name": "信貴山城",
+      "world_region": "yamato_shigisan",
+      "controller_candidate": "miyoshi",
+      "quantities": {}
+    }
+  ]
 }
