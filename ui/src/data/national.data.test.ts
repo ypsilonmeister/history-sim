@@ -10,6 +10,7 @@ import evalExtra from '@data/national/naming_eval_cases.json';
 import patternExtra from '@data/national/patterns.json';
 import referenceData from '@data/national/reference.json';
 import imagawa from '@data/national/sources/imagawa.json';
+import matsudaira from '@data/national/sources/matsudaira.json';
 import hokuriku from '@data/national/sources/hokuriku.json';
 import kanto from '@data/national/sources/kanto.json';
 import kinai from '@data/national/sources/kinai.json';
@@ -53,9 +54,9 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda] as any[];
+const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira] as any[];
 /** 上野は Issue #159（2026-12-16 裁定、R-07）で西・北・東の3地域に分けた。 */
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke_west', 'kozuke_north', 'kozuke_east', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
@@ -119,7 +120,7 @@ describe('全国版のデータ整合', () => {
       const { crossings: _c, resource_bases: _rb, appraised_kokudaka: _ak, ...own } = world.regions[id];
       expect(own, id).toEqual({ ...r, neighbors: [...r.neighbors, ...(added[id] ?? [])] });
       if (id === 'mino') expect(world.regions[id].resource_bases).toEqual(['ando-morinari', 'inaba-yoshimichi']);
-      else expect(world.regions[id]).not.toHaveProperty('resource_bases');
+      // 尾張・駿河・三河の拠点は Issue #264 工程2。記録との一致は専用の検査で見る
     }
     expect(world.relations.slice(0, base.relations.length)).toEqual(base.relations);
     expect(world.period.start).toEqual(base.period.start);
@@ -575,7 +576,9 @@ describe('斎藤（美濃）の本データ化（Issue #59、DESIGN.md §11-22�
 describe('今川の本データ化（Issue #74）', () => {
   it('裁定の件数と世界に置く人物・地域が一致する', () => {
     for (const [kind, expected] of Object.entries(imagawa.meta.counts)) {
-      const records = kind === 'region_and_castle' ? imagawa.castles : imagawa.records.filter((r) => r.kind === kind);
+      // Issue #264 で足した記録は、W-154 の裁定件数に数えない
+      const records = (kind === 'region_and_castle' ? imagawa.castles : imagawa.records.filter((r) => r.kind === kind))
+        .filter((r) => !('review' in r && r.review === 'ISSUE-264'));
       const counts: Record<string, number> = { total: records.length };
       for (const { verdict } of records) counts[verdict] = (counts[verdict] ?? 0) + 1;
       expect(counts, kind).toEqual(expected);
@@ -613,6 +616,40 @@ describe('今川の本データ化（Issue #74）', () => {
       expect(world.persons[id].role).toBe('lord');
     }
     expect(world.persons.jukeini.role).toBe('house_authority');
+  });
+});
+
+describe('今川・織田・松平の薄い肉入れ（Issue #264 工程2）', () => {
+  const thin = [imagawa, oda, matsudaira].flatMap((doc) => (doc.records as any[]).filter((r) => r.review === 'ISSUE-264'));
+  const castles = [imagawa, oda].flatMap((doc) => doc.castles as any[]);
+
+  it('拠点は採用の記録と一致し、家中の人物だけを置き、保留を置かない', () => {
+    const bases = thin.filter((r) => r.kind === 'resource_base');
+    for (const [region, faction] of [['suruga', 'imagawa'], ['mikawa', 'imagawa'], ['owari', 'oda']]) {
+      const placed = bases.filter((r) => r.region === region && r.in_world);
+      expect(world.regions[region].resource_bases, region).toEqual(placed.map((r) => r.person));
+      for (const r of placed) {
+        expect(world.persons[r.person].faction, r.person).toBe(faction);
+        expect(r).toMatchObject({ verdict: 'adopted_with_note', basis: 'inference', share_basis: 'model' });
+        expect(r.note).toContain('1560年当月の在城は未照合');
+        expect(castles.some((c) => c.id === r.castle_id), r.castle_id).toBe(true);
+      }
+    }
+    expect(bases.filter((r) => !r.in_world).map((r) => [r.person, r.verdict]))
+      .toEqual([['amano-kageyasu', 'held'], ['sakuma-nobumori', 'held']]);
+  });
+
+  it('松平の家臣は人物・能力値・所属の記録を持ち、能力値は雛形値', () => {
+    const roster = Object.keys(world.persons).filter((id) => world.persons[id].faction === 'matsudaira');
+    const people = thin.filter((r) => r.kind === 'person');
+    expect(roster.sort()).toEqual(['matsudaira-motoyasu', ...people.map((r) => r.id)].sort());
+    for (const r of people) {
+      expect(thin.filter((x) => x.id === r.id).map((x) => x.kind), r.id).toEqual(['person', 'stats', 'membership']);
+      expect(world.persons[r.id].role, r.id).toBe('retainer');
+      expect(world.persons[r.id].stats, r.id).toEqual(world.persons['dodo-kuranosuke'].stats);
+      const year = r.life_history.birth_year;
+      expect(world.persons[r.id].birth_month ?? null, r.id).toBe(year ? year * 12 + 1 : null);
+    }
   });
 });
 

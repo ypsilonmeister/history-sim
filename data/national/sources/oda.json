@@ -1,5 +1,54 @@
 {
-  "castles": [],
+  "castles": [
+    {
+      "id": "shimoyashiro",
+      "kind": "castle",
+      "claim_id": "I264-shimoyashiro",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-meito"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "柴田勝家の居所と伝わる。",
+      "name": "下社城",
+      "world_region": "owari"
+    },
+    {
+      "id": "hayashi-okimura",
+      "kind": "castle",
+      "claim_id": "I264-hayashi-okimura",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-kitanagoya"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "林通勝（秀貞）の邸宅址。",
+      "name": "沖村の林氏邸",
+      "world_region": "owari"
+    },
+    {
+      "id": "yamazaki-owari",
+      "kind": "castle",
+      "claim_id": "I264-yamazaki-owari",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-yamazaki"
+      ],
+      "verdict": "held",
+      "review": "ISSUE-264",
+      "note": "佐久間信盛の城。取得年が不明。",
+      "name": "山崎城",
+      "world_region": "owari"
+    }
+  ],
   "meta": {
     "comment": "織田家臣8名の出典サイドカー（Issue #178 の診断フォローアップ）。下書きは W-531（なぎ）、出典検証は W-532（みお）、最終チェックと判定はつむぎ（2026-12-18）。verdict は adopted=採用、adopted_with_note=注記つき採用、held=保留。生年は閲覧した Wikipedia 以外の出典がある場合だけ世界に入れ、月は不明のため1月プレースホルダ（month_assumed）。没年は life_history だけに置き、世界には入れない。能力値はモデルの調整値（basis=model）で、史料は数値の証拠ではない。"
   },
@@ -280,6 +329,65 @@
         "S14"
       ],
       "verdict": "held"
+    },
+    {
+      "id": "owari:shibata-katsuie",
+      "kind": "resource_base",
+      "region": "owari",
+      "person": "shibata-katsuie",
+      "castle_id": "shimoyashiro",
+      "claim_id": "I264-R-shibata-katsuie",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-meito"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "in_world": true,
+      "note": "名東区の解説が下社城の地を勝家の居所とする。解説は年代を記さない。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "owari:hayashi-hidesada",
+      "kind": "resource_base",
+      "region": "owari",
+      "person": "hayashi-hidesada",
+      "castle_id": "hayashi-okimura",
+      "claim_id": "I264-R-hayashi-hidesada",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-kitanagoya",
+        "I264-hayashi"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "in_world": true,
+      "note": "沖村に邸宅址が伝わる。通勝は秀貞の通称として扱う。出身を美濃とする事典がある。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "owari:sakuma-nobumori",
+      "kind": "resource_base",
+      "region": "owari",
+      "person": "sakuma-nobumori",
+      "castle_id": "yamazaki-owari",
+      "claim_id": "I264-R-sakuma-nobumori",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-yamazaki",
+        "I264-sakuma"
+      ],
+      "verdict": "held",
+      "review": "ISSUE-264",
+      "in_world": false,
+      "note": "山崎城主だが、前の城主からの交替年が分からず、1560年より後の姿を遡らせるおそれがある。世界に置かない。"
     }
   ],
   "sources": [
@@ -387,6 +495,51 @@
       "evidence_type": "compiled",
       "id": "S15",
       "url": "https://online.bunka.go.jp/db/heritages/detail/662070"
+    },
+    {
+      "id": "I264-meito",
+      "title": "名古屋市名東区「柴田勝家コース」",
+      "url": "https://www.city.nagoya.jp/meito/miryoku/1036881/1025354/1025357.html",
+      "note": "明徳寺の地は柴田勝家が居を構えていたところで、下社城址と誕生地の石碑がある。年代は記さない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-kitanagoya",
+      "title": "北名古屋市「史跡・文化財」林通勝邸址",
+      "url": "https://www.city.kitanagoya.lg.jp/rekimin/shiru/1004026/1004030.html",
+      "note": "織田信秀・信長に仕えた林通勝の邸宅址の碑が沖村の松林寺の西にある。年代は記さない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-hayashi",
+      "title": "コトバンク「林秀貞」（日本人名大辞典+Plus）",
+      "url": "https://kotobank.jp/word/林秀貞-1102291",
+      "note": "通勝として知られるが秀貞が正しいとする。出身は美濃とする。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-yamazaki",
+      "title": "名古屋市南区「山崎城跡」",
+      "url": "https://www.city.nagoya.jp/minami/page/0000001719.html",
+      "note": "城主は蔵人浄盤、加藤弥三郎、佐久間信盛の順。交替の年は記さない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-sakuma",
+      "title": "コトバンク「佐久間信盛」（日本大百科全書ほか）",
+      "url": "https://kotobank.jp/word/佐久間信盛-68763",
+      "note": "佐久間氏は山崎城と御器所城の2家に分かれ、信盛は山崎城主。年代は記さない。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
     }
   ],
   "issue254": {

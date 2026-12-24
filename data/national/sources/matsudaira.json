@@ -1,0 +1,292 @@
+{
+  "meta": {
+    "issue": 264,
+    "comment": "松平の薄い肉入れの出典サイドカー。松平は開始時に支配地域がないため、拠点の記録は置かない。"
+  },
+  "sources": [
+    {
+      "id": "I264-sakai-tadatsugu",
+      "title": "コトバンク「酒井忠次」（事典類）",
+      "url": "https://kotobank.jp/word/酒井忠次-68442",
+      "note": "早くから家康に仕え、駿府の人質時代に供奉した。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-ishikawa-kazumasa",
+      "title": "コトバンク「石川数正」（事典類）",
+      "url": "https://kotobank.jp/word/石川数正-30498",
+      "note": "天文18年に竹千代の駿府行きに随従し、以来側近にあった。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-ishikawa-ienari",
+      "title": "コトバンク「石川家成」（事典類）",
+      "url": "https://kotobank.jp/word/石川家成-30494",
+      "note": "永禄元年の元康の初陣（寺部城攻め）で先鋒を務めた。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-torii-mototada",
+      "title": "コトバンク「鳥居元忠」（事典類）",
+      "url": "https://kotobank.jp/word/鳥居元忠-106352",
+      "note": "今川氏の人質として駿府にいた家康に近侍した。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-okubo-tadayo",
+      "title": "コトバンク「大久保忠世」（事典類）",
+      "url": "https://kotobank.jp/word/大久保忠世-1060005",
+      "note": "若年より家康の父広忠に仕えた。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    }
+  ],
+  "records": [
+    {
+      "id": "sakai-tadatsugu",
+      "kind": "person",
+      "claim_id": "I264-P-sakai-tadatsugu",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264-sakai-tadatsugu"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "早くから家康に仕え、駿府の人質時代に供奉した。1560年5月当月の所在は未照合。生年の月は不明のため1月仮置き。",
+      "name": "酒井忠次",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_year": 1527,
+        "death_year": 1596
+      },
+      "month_assumed": true
+    },
+    {
+      "id": "sakai-tadatsugu",
+      "kind": "stats",
+      "claim_id": "I264-S-sakai-tadatsugu",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264",
+      "note": "浅井の試作と同じ、role=retainer の中央値。人物の評価ではない。"
+    },
+    {
+      "id": "sakai-tadatsugu",
+      "kind": "membership",
+      "claim_id": "I264-G-sakai-tadatsugu",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-sakai-tadatsugu"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "sakai-house への所属（出生）。名字からの推定で、年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "ishikawa-kazumasa",
+      "kind": "person",
+      "claim_id": "I264-P-ishikawa-kazumasa",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264-ishikawa-kazumasa"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "天文18年に竹千代の駿府行きに随従し、以来側近にあった。1560年5月当月の所在は未照合。生年は不明のため置かない。",
+      "name": "石川数正",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "death_year": 1592
+      }
+    },
+    {
+      "id": "ishikawa-kazumasa",
+      "kind": "stats",
+      "claim_id": "I264-S-ishikawa-kazumasa",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264",
+      "note": "浅井の試作と同じ、role=retainer の中央値。人物の評価ではない。"
+    },
+    {
+      "id": "ishikawa-kazumasa",
+      "kind": "membership",
+      "claim_id": "I264-G-ishikawa-kazumasa",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-ishikawa-kazumasa"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "ishikawa-house への所属（出生）。名字からの推定で、年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "ishikawa-ienari",
+      "kind": "person",
+      "claim_id": "I264-P-ishikawa-ienari",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264-ishikawa-ienari"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "永禄元年の元康の初陣（寺部城攻め）で先鋒を務めた。1560年5月当月の所在は未照合。生年は事典が1534年と1535年で食い違うため置かない。",
+      "name": "石川家成",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "death_year": 1609
+      }
+    },
+    {
+      "id": "ishikawa-ienari",
+      "kind": "stats",
+      "claim_id": "I264-S-ishikawa-ienari",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264",
+      "note": "浅井の試作と同じ、role=retainer の中央値。人物の評価ではない。"
+    },
+    {
+      "id": "ishikawa-ienari",
+      "kind": "membership",
+      "claim_id": "I264-G-ishikawa-ienari",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-ishikawa-ienari"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "ishikawa-house への所属（出生）。名字からの推定で、年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "torii-mototada",
+      "kind": "person",
+      "claim_id": "I264-P-torii-mototada",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264-torii-mototada"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "今川氏の人質として駿府にいた家康に近侍した。1560年5月当月の所在は未照合。生年の月は不明のため1月仮置き。",
+      "name": "鳥居元忠",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_year": 1539,
+        "death_year": 1600
+      },
+      "month_assumed": true
+    },
+    {
+      "id": "torii-mototada",
+      "kind": "stats",
+      "claim_id": "I264-S-torii-mototada",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264",
+      "note": "浅井の試作と同じ、role=retainer の中央値。人物の評価ではない。"
+    },
+    {
+      "id": "torii-mototada",
+      "kind": "membership",
+      "claim_id": "I264-G-torii-mototada",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-torii-mototada"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "torii-house への所属（出生）。名字からの推定で、年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "okubo-tadayo",
+      "kind": "person",
+      "claim_id": "I264-P-okubo-tadayo",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I264-okubo-tadayo"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "若年より家康の父広忠に仕えた。1560年5月当月の所在は未照合。生年の月は不明のため1月仮置き。",
+      "name": "大久保忠世",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_year": 1532,
+        "death_year": 1594
+      },
+      "month_assumed": true
+    },
+    {
+      "id": "okubo-tadayo",
+      "kind": "stats",
+      "claim_id": "I264-S-okubo-tadayo",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264",
+      "note": "浅井の試作と同じ、role=retainer の中央値。人物の評価ではない。"
+    },
+    {
+      "id": "okubo-tadayo",
+      "kind": "membership",
+      "claim_id": "I264-G-okubo-tadayo",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-okubo-tadayo"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "okubo-house への所属（出生）。名字からの推定で、年月は未照合のため from/to は null。"
+    }
+  ],
+  "castles": []
+}

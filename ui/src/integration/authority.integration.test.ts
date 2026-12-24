@@ -46,6 +46,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     Object.assign(w.persons['saito-tatsuoki'].stats, {
       ambition: 90, leadership: 95, valor: 90, intellect: 90, politics: 80,
     });
+    // 下準備の走行から Issue #264 工程2 の尾張・駿河・三河の拠点を外す（拠点があると 1563-02 の盤面が変わり、前提の侵攻が閾値に届かない）
+    for (const rid of ['owari', 'suruga', 'mikawa']) delete w.regions[rid].resource_bases;
     const cfg = new IncidentConfig({ HOUSE_CONSENT_ENABLED: 1, ATTESTED_BASE_PERCENT: 20 });
     const engine = new IncidentEngine(w, { amplitude: 0, worldSeed: 0, config: cfg });
     const targetMonth = monthIndex(1563, 2);
@@ -217,9 +219,10 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     // 全国版は Issue #264 工程2 で浅井の家臣3名と北近江の拠点を加えて入力が変わったため、エンジンを変えずに採り直した。
     //   変更前の入力（9d367ac）では e04f04f2e49d9010:84913d7943bfa603:80412db9aeeaf02b。判断ログは変わらない。
     // 全国版は Issue #264 工程2 で相模と南伊勢に拠点（北条3・北畠1）を加えたため、エンジンを変えずに採り直した。
-    //   変更前の入力（533ee0c）では 3b4e3a2769ca34c6:84913d7943bfa603:5ba42a646858ce13。判断ログは変わらない。
+    //   続けて今川・織田の拠点と松平の家臣5名も入った統合入力で採り直した。変更前の入力（533ee0c）では
+    //   3b4e3a2769ca34c6:84913d7943bfa603:5ba42a646858ce13。人物が増えたため判断ログも変わる。
     const baseline: Record<string, string> = {
-      national_1560: '74be0f3493e64649:84913d7943bfa603:431ec1a1b32005a0',
+      national_1560: '6e87e5ea167ddf3c:acc2ef5e4087be3c:6d683f6beed4217f',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };
