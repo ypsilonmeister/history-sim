@@ -633,18 +633,19 @@ describe('近江・越前・若狭（Issue #86）', () => {
   const roster = Object.entries<any>(world.persons).filter(([, person]) => factions.includes(person.faction));
   const persons = omi.records.filter((record) => record.kind === 'person');
 
-  it('採用した17人だけを配置し、当主・実権者・生年月を裁定に合わせる', () => {
+  it('採用した19人だけを配置し、当主・実権者・生年月を裁定に合わせる', () => {
     expect(roster.map(([id]) => id).sort()).toEqual([
       'azai-hisamasa', 'azai-nagamasa', 'asakura-yoshikage', 'asakura-kageakira', 'asakura-kagenori',
       'isono-kazumasa', 'imai-sadakiyo', 'dodo-kuranosuke', // 浅井の薄い肉入れ（Issue #264 工程2）
       'rokkaku-yoshiharu', 'rokkaku-yoshikata', 'gamo-sadahide', 'gamo-katahide', 'goto-katatoyo',
       'shindo-katamori', 'wakasa-takeda-yoshimune', 'wakasa-takeda-nobutoyo', 'henmi-masatsune',
+      'yamagata-hidemasa', 'shirai-katsutane', // 若狭の薄い肉入れ（Issue #264 工程2）
     ].sort());
     expect(persons.filter((p) => 'in_world' in p && p.in_world).map((p) => p.id).sort())
       .toEqual(roster.map(([id]) => id).sort());
     const held = persons.filter((p) => p.verdict === 'held');
-    // W-172 の20件から磯野を採用へ移し、Issue #264 の照合で鎌刃城の堀氏を足す
-    expect(held).toHaveLength(20);
+    // W-172 の20件から磯野を採用へ移し、Issue #264 の照合で鎌刃城の堀氏と若狭の武藤友益を足す
+    expect(held).toHaveLength(21);
     for (const p of held) expect(world.persons[p.id], p.id).toBeUndefined();
     expect(Object.fromEntries(roster.filter(([, p]) => p.birth_month != null).map(([id, p]) => [id, p.birth_month])))
       .toEqual({
@@ -693,7 +694,8 @@ describe('近江・越前・若狭（Issue #86）', () => {
   });
 
   it('浅井の薄い肉入れは出典の記録と整合し、保留の拠点・生年を世界に置かない（Issue #264 工程2）', () => {
-    const thin = omi.records.filter((r) => r.review === 'ISSUE-264') as any[];
+    const thin = omi.records.filter((r) => r.review === 'ISSUE-264'
+      && !/wakasa|yamagata|shirai|henmi|muto/.test(r.id)) as any[];
     expect(new Set(omi.records.map((r) => `${r.kind}:${r.id}`)).size, '記録の重複').toBe(omi.records.length);
     const bases = thin.filter((r) => r.kind === 'resource_base');
     const placed = bases.filter((r) => r.verdict === 'adopted_with_note');
@@ -711,6 +713,28 @@ describe('近江・越前・若狭（Issue #86）', () => {
     }
     // 能力値は同じ role の雛形値で、人物ごとの調整をしない
     expect(world.persons['isono-kazumasa'].stats).toEqual(world.persons['imai-sadakiyo'].stats);
+  });
+
+  it('甲信越・若狭の拠点は出典の記録と整合し、保留の拠点と人物を世界に置かない（Issue #264 工程2）', () => {
+    const thin = SIDECARS.flatMap((s) => s.records as any[]).filter((r) => r.review === 'ISSUE-264');
+    const castles = SIDECARS.flatMap((s) => (s.castles ?? []) as any[]);
+    const bases = thin.filter((r) => r.kind === 'resource_base' && r.region !== 'omi_north');
+    for (const rid of ['kai', 'shinano_south', 'echigo', 'wakasa']) {
+      const placed = bases.filter((r) => r.region === rid && r.verdict === 'adopted_with_note');
+      expect(placed.map((r) => r.person).sort(), rid).toEqual([...world.regions[rid].resource_bases].sort());
+      for (const r of placed) {
+        expect(r).toMatchObject({ in_world: true, basis: 'inference', share_basis: 'model' });
+        expect(r.note).toContain('1560年当月の在城は未照合');
+        expect(castles.some((c) => c.id === r.castle_id), r.castle_id).toBe(true);
+      }
+    }
+    for (const r of bases.filter((x) => x.verdict === 'held')) {
+      expect(world.regions[r.region].resource_bases, r.id).not.toContain(r.person);
+    }
+    for (const r of thin.filter((x) => x.kind === 'person')) {
+      expect(Object.hasOwn(world.persons, r.id), r.id).toBe(r.in_world);
+      if (r.in_world) expect(world.persons[r.id], r.id).not.toHaveProperty('birth_month');
+    }
   });
 
   it('内側の3辺と観察目標を登録し、先例裁定を世界に対応づける', () => {
@@ -1605,7 +1629,7 @@ describe('北陸・飛騨データの統合（Issue #95）', () => {
   const HOKURIKU_DATA = hokuriku as any;
   const HOKURIKU_FACTIONS = ['hatakeyama-noto', 'shiina'] as const;
   const HOKURIKU_HOUSES = ['hatakeyama-noto-house', 'shiina-house'] as const;
-  const HOKURIKU_PERSONS = ['hatakeyama-yoshitsuna', 'cho-tsugutsura', 'yusa-tsugumitsu', 'shiina-yasutane'] as const;
+  const HOKURIKU_PERSONS = ['hatakeyama-yoshitsuna', 'cho-tsugutsura', 'yusa-tsugumitsu', 'shiina-yasutane', 'kozaki-magogoro'] as const;
   const allJudged = [...HOKURIKU_DATA.records, ...HOKURIKU_DATA.castles, ...HOKURIKU_DATA.observations]
     .filter((r: any) => typeof r.judgment_id === 'string');
   const judgedById = new Map<string, any>(allJudged.map((r: any) => [r.judgment_id, r]));
@@ -1754,13 +1778,13 @@ describe('北陸・飛騨データの統合（Issue #95）', () => {
       }
       if (obs.verdict === 'held') expect(obs.confidence, obs.id).toBeNull();
     }
-    // 能力値35件は model / confidence: null
+    // 能力値36件は model / confidence: null（35件に Issue #264 の神前を足す）
     const statsRecs = HOKURIKU_DATA.records.filter((r: any) => r.kind === 'stats');
-    expect(statsRecs).toHaveLength(35);
+    expect(statsRecs).toHaveLength(36);
     for (const sr of statsRecs) {
       expect(sr).toMatchObject({ verdict: 'not_applicable', basis: 'model', evidence_type: 'model', confidence: null });
     }
-    // 4名とも birth_month が無い
+    // 5名とも birth_month が無い
     for (const pid of HOKURIKU_PERSONS) {
       expect(world.persons[pid], pid).not.toHaveProperty('birth_month');
     }

@@ -437,6 +437,30 @@
       "evidence_type": "official_secondary",
       "checked_on": "2026-12-15",
       "note": "DOI: 10.24484/sitereports.13661。鹿熊ホーエン遺跡（松倉城塁群・富山県魚津市鹿熊）世界測地系 北緯36°45′37.7″（36.760472）、東経137°25′53.2″（137.431444）。参考: 立山黒部ジオパーク公式の松倉城跡座標は 36.755238, 137.437616。"
+    },
+    {
+      "id": "I264-wiki-shiina",
+      "title": "Wikipedia 椎名康胤",
+      "url": "https://ja.wikipedia.org/wiki/椎名康胤",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-wiki-jinbo",
+      "title": "Wikipedia 神保長職",
+      "url": "https://ja.wikipedia.org/wiki/神保長職",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-nanao",
+      "title": "畠山家と越中勢力との対外関係（金龍教英の論文の紹介を含む個人サイト）",
+      "url": "http://nanao.sakura.ne.jp/special/gaiko-eccyu.html",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
     }
   ],
   "placements": [
@@ -3790,6 +3814,97 @@
       ],
       "in_world": true,
       "note": "椎名氏。当主は椎名康胤、代表拠点は etchu_matsukura（R06 に基づく推定、当月占有未確定）。"
+    },
+    {
+      "id": "kozaki-magogoro",
+      "kind": "person",
+      "claim_id": "I264-kozaki-magogoro",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-wiki-shiina",
+        "I264-wiki-jinbo"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "根拠は Wikipedia だけ（§ Wikipedia フォールバックで確度を一段下げる）。永禄5年（1562）9月の神通川の戦いで討死した椎名家重臣とする。1560年5月当月の在勤は未照合。読みは未確認。生年は不明のため置かない。没年は記録だけにし、世界には入れない。",
+      "review": "ISSUE-264",
+      "name": "神前孫五郎",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "1562",
+        "death_year": 1562
+      }
+    },
+    {
+      "id": "kozaki-magogoro",
+      "kind": "stats",
+      "claim_id": "I264-S-kozaki-magogoro",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "not_applicable",
+      "review": "ISSUE-264",
+      "note": "浅井の試作と同じ値（仮勢力を除く role=retainer の人物の中央値）。人物の評価ではない。"
+    },
+    {
+      "id": "kozaki-magogoro",
+      "kind": "membership",
+      "claim_id": "I264-G-kozaki-magogoro",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-wiki-shiina"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "kozaki-house への所属（出生）。名字からの推定で、出生・家名承継の年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "doi-jirokuro",
+      "kind": "person",
+      "claim_id": "I264-doi-jirokuro",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": null,
+      "source_ids": [
+        "I264-wiki-jinbo"
+      ],
+      "verdict": "held",
+      "note": "神通川の戦いの討死者として名が出るが、「椎名家重臣」が本人にも掛かるかは文面から決められない。土肥氏には神保方についた流れもあるため保留。",
+      "review": "ISSUE-264",
+      "name": "土肥二郎九郎",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "ozama-tsunemitsu",
+      "kind": "person",
+      "claim_id": "I264-ozama-tsunemitsu",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": null,
+      "source_ids": [
+        "I264-nanao"
+      ],
+      "verdict": "held",
+      "note": "椎名長常の被官とみられる人物。活動は天文年間とされ、1560年前後の在勤を示せないため保留。",
+      "review": "ISSUE-264",
+      "name": "小間常光",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
     }
   ],
   "castles": [

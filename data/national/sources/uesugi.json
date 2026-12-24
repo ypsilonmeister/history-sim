@@ -493,6 +493,30 @@
       "access": "viewed",
       "checked_on": "2026-12-16",
       "note": "村上市の公的計画書（第1期）。生年を西暦1540年と記し、月日は書かない。第2期（令和8年3月）も同じ記述（75614.pdf）。"
+    },
+    {
+      "id": "I264-kashiwazaki",
+      "title": "柏崎市 地域資源（文化財）北条城跡",
+      "url": "https://www.city.kashiwazaki.lg.jp/material/files/group/29/201305201119013.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-tainai",
+      "title": "胎内市の文化財（鳥坂城跡）",
+      "url": "http://www.city.tainai.niigata.jp/kurashi/kyoiku/bunkazai/documents/tainainobunnkazai.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-nakajo",
+      "title": "長野市 川中島の戦い 中条藤資",
+      "url": "https://kawanakajima.nagano.jp/character/nakajo-fujisuke/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
     }
   ],
   "records": [
@@ -3054,6 +3078,143 @@
       "note": "W-173: 北信濃越後間の峠群（下書きU）。交通路モデル候補のため保留。",
       "name": "北信濃越後間の峠群",
       "site_type": "pass_candidate"
+    },
+    {
+      "id": "echigo:nagao-masakage",
+      "kind": "resource_base",
+      "region": "echigo",
+      "person": "nagao-masakage",
+      "castle_id": "sakado",
+      "claim_id": "I264-R-nagao-masakage",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "W161-S13",
+        "W161-S45"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "坂戸城・上田荘を拠点とする（E-D31）。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "echigo:naoe-kagetsuna",
+      "kind": "resource_base",
+      "region": "echigo",
+      "person": "naoe-kagetsuna",
+      "castle_id": "motoyoita",
+      "claim_id": "I264-R-naoe-kagetsuna",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "W161-S14",
+        "W161-S31"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "本与板城を居城とする（E-D30）。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "echigo:nakajo-fujisuke",
+      "kind": "resource_base",
+      "region": "echigo",
+      "person": "nakajo-fujisuke",
+      "castle_id": "tossaka",
+      "claim_id": "I264-R-nakajo-fujisuke",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-nakajo",
+        "I264-tainai"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "鳥坂城主の揚北衆。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "echigo:irobe-katsunaga",
+      "kind": "resource_base",
+      "region": "echigo",
+      "person": "irobe-katsunaga",
+      "castle_id": "hirabayashi",
+      "claim_id": "I264-R-irobe-katsunaga",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "W161-S06",
+        "W161-S04"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "平林城は色部氏累代の居城（E-D32）。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "echigo:honjo-shigenaga",
+      "kind": "resource_base",
+      "region": "echigo",
+      "person": "honjo-shigenaga",
+      "castle_id": "honjo-iwafune",
+      "claim_id": "I264-R-honjo-shigenaga",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "W161-S49"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "村上市の城主一覧は本庄繁長の在城を1551〜1591年とする（E-D33）。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+    },
+    {
+      "id": "echigo:kitajo-takahiro",
+      "kind": "resource_base",
+      "region": "echigo",
+      "person": "kitajo-takahiro",
+      "castle_id": "kitajo",
+      "claim_id": "I264-R-kitajo-takahiro",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-kashiwazaki"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264",
+      "note": "柏崎市は北条城の城主を北条高広とするが、在城の年を示さず、1560年前後の在城を示せないため保留。"
+    },
+    {
+      "id": "echigo:uesugi-kakizaki-kageie",
+      "kind": "resource_base",
+      "region": "echigo",
+      "person": "uesugi-kakizaki-kageie",
+      "castle_id": "kakizaki",
+      "claim_id": "I264-R-uesugi-kakizaki-kageie",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "W161-S06"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-264",
+      "note": "2026-12-12 の裁定（国衆柿崎氏の独立した基盤は world に置かない）に従い、拠点を置かない。"
     }
   ],
   "castles": [
@@ -3510,6 +3671,24 @@
       "see_also": [
         "hokuriku.json#masuyama"
       ]
+    },
+    {
+      "id": "tossaka",
+      "kind": "castle",
+      "claim_id": "I264-C-tossaka",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "I264-tainai",
+        "I264-nakajo"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "中条氏の戦国時代の本拠",
+      "review": "ISSUE-264",
+      "name": "鳥坂城",
+      "parent_region": "echigo",
+      "quantities": {}
     }
   ],
   "issue254": {

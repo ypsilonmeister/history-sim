@@ -818,6 +818,30 @@
       "evidence_type": "unverified",
       "access": "cited_only",
       "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-matsuura",
+      "title": "松浦義則「戦国末期若狭支配の動向」福井県文書館研究紀要17、2020",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/bunsho/file/615600.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-wakasa-sankaku",
+      "title": "福井県史 通史編2 中世 三郡の状況",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-04-02-01.htm",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-wakasa-henmi",
+      "title": "福井県史 通史編2 中世 逸見一族",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-03-02-02.htm",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
     }
   ],
   "records": [
@@ -2698,6 +2722,143 @@
       "in_world": false,
       "review": "ISSUE-264",
       "note": "山本山城に配されるのは「長政の時代」とあり、1560年5月（久政の代）の在城を示さない。人物も W-172 の保留のまま。"
+    },
+    {
+      "id": "yamagata-hidemasa",
+      "kind": "person",
+      "claim_id": "I264-yamagata-hidemasa",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-wakasa-sankaku",
+        "I264-matsuura"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "永禄元年（1558）の父子対立で義統を推した譜代の山県氏。永禄4年（1561）6月に秀政の配下が大飯郡で戦った。小浜代官。1560年5月当月の在勤は未照合。生年は不明のため置かない。",
+      "review": "ISSUE-264",
+      "name": "山県秀政",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "yamagata-hidemasa",
+      "kind": "stats",
+      "claim_id": "I264-S-yamagata-hidemasa",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264",
+      "note": "浅井の試作と同じ値（仮勢力を除く role=retainer の人物の中央値）。人物の評価ではない。"
+    },
+    {
+      "id": "yamagata-hidemasa",
+      "kind": "membership",
+      "claim_id": "I264-G-yamagata-hidemasa",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-matsuura"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "wakasa-yamagata-house への所属（出生）。名字からの推定で、出生・家名承継の年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "shirai-katsutane",
+      "kind": "person",
+      "claim_id": "I264-shirai-katsutane",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-matsuura"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "永禄4年（1561）正月に武田義統の配下として大飯郡和田で戦功を挙げた（白井家文書35号を引く論文）。1560年5月当月の在勤は未照合。生年は不明のため置かない。",
+      "review": "ISSUE-264",
+      "name": "白井勝胤",
+      "in_world": true,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "shirai-katsutane",
+      "kind": "stats",
+      "claim_id": "I264-S-shirai-katsutane",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": null,
+      "source_ids": [],
+      "verdict": "adopted",
+      "review": "ISSUE-264",
+      "note": "浅井の試作と同じ値（仮勢力を除く role=retainer の人物の中央値）。人物の評価ではない。"
+    },
+    {
+      "id": "shirai-katsutane",
+      "kind": "membership",
+      "claim_id": "I264-G-shirai-katsutane",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-matsuura"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-264",
+      "note": "wakasa-shirai-house への所属（出生）。名字からの推定で、出生・家名承継の年月は未照合のため from/to は null。"
+    },
+    {
+      "id": "muto-tomomasu",
+      "kind": "person",
+      "claim_id": "I264-muto-tomomasu",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": null,
+      "source_ids": [
+        "I264-wakasa-sankaku",
+        "I264-matsuura"
+      ],
+      "verdict": "held",
+      "note": "確認できる活動は永禄9年（1566）以降で、1560年前後の在勤を示せないため保留。",
+      "review": "ISSUE-264",
+      "name": "武藤友益",
+      "in_world": false,
+      "stats_basis": "model",
+      "life_history": {
+        "birth_note": "不明",
+        "death_note": "不明"
+      }
+    },
+    {
+      "id": "wakasa:henmi-masatsune",
+      "kind": "resource_base",
+      "region": "wakasa",
+      "person": "henmi-masatsune",
+      "castle_id": "takahama-wakasa",
+      "claim_id": "I264-R-henmi-masatsune",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "inference",
+      "share_basis": "model",
+      "source_ids": [
+        "I264-wakasa-sankaku",
+        "I264-wakasa-henmi"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-264",
+      "note": "大飯郡高浜を押さえる逸見氏の拠点。永禄元年以降は小浜へ出頭せず、永禄4年に反乱した。1560年時点では離反前とみる。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
     }
   ],
   "castles": [

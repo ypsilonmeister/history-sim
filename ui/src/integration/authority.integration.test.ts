@@ -43,6 +43,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
   it('E11: 帰属が全量既知の合成対照では両端が一致し、掌握の差だけで同じ判断月の採否が分かれる', () => {
     // 力量もある龍興の世界を 1563-02 の月初判断直前まで進める
     const w = structuredClone(national);
+    // 対照は美濃の拠点だけを持つ世界で作る。他家の拠点（Issue #264）は有効時の 1563-02 までの経過を変えるため外す
+    for (const [rid, region] of Object.entries(w.regions)) if (rid !== 'mino') delete region.resource_bases;
     Object.assign(w.persons['saito-tatsuoki'].stats, {
       ambition: 90, leadership: 95, valor: 90, intellect: 90, politics: 80,
     });
@@ -216,8 +218,10 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     //   9b166094752d768d:f1fc9078398abb91:980b5c8b0042d247 に一致する。尾張・桶狭間は両方の値で同じ。
     // 全国版は Issue #264 工程2 で浅井の家臣3名と北近江の拠点を加えて入力が変わったため、エンジンを変えずに採り直した。
     //   変更前の入力（9d367ac）では e04f04f2e49d9010:84913d7943bfa603:80412db9aeeaf02b。判断ログは変わらない。
+    // 全国版は Issue #264 工程2 で甲信越・若狭の家臣3名と拠点を加えて入力が変わったため、エンジンを変えずに採り直した。
+    //   変更前の入力（533ee0c）では 3b4e3a2769ca34c6:84913d7943bfa603:5ba42a646858ce13。
     const baseline: Record<string, string> = {
-      national_1560: '3b4e3a2769ca34c6:84913d7943bfa603:5ba42a646858ce13',
+      national_1560: '53e055f90b5dcb1d:cb9162a7d34bfd85:58faf1ae6b7fc301',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };

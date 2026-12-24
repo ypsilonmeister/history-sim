@@ -15,7 +15,8 @@
     "kanto_note": "関東残部データの統合（Issue #96、W-170 / W-180 / 2026-12-14最終チェック判定 156件＝採用96／注記つき採用32／保留28）: 採用系から無領仮勢力10（佐竹・常陸小田・結城・那須・千葉・箕輪長野・由良・沼田・岩付太田・成田。stub・schedule空・資源0）と人物14名、系譜（12家・親子3組・家所属5件）を配置した。生年月は§11-19基準を満たす4名（佐竹義重1547-02、大関高増1527-01仮・千葉邦胤1557-01仮・長野業盛1548-01仮）のみ配置し、month_assumedはサイドカーに置く。上杉―北条は確定裁定D-02（#78）に従い初期hostile。D-02の1560-08のwarへの移行は、上杉の仮勢力の削除（DESIGN_11 §11-59）で予定がなくなり、再現していない。上野（kozuke）のcontrollerは確定裁定D-01（#78）に従いhojoからnullへ撤回した。その後Issue #159（2026-12-16 オーナー裁定、R-07）で上野を西上野（kozuke_west、箕輪長野）・北上野（kozuke_north、北条。沼田城に北条康元が在番）・東上野（kozuke_east、由良）の3地域に分けた（R-07）。全156件の判定・出典・保留28件・裁定リストR-01〜R-07は sources/kanto.json を参照。",
     "tanba_note": "丹波・播磨・備前・摂津北部（単位5、Issue #89、2026-12-14）: 最終チェック139件（採用55・注記つき採用51・格下げ1・保留32）を sources/tanba.json に記録し、world には内藤宗勝（naito-sokatsu、miyoshi・lord）の1名のみを追加した。荒木村重は STR-01（1560-05の直接奉公先未確定）、浦上宗景・宇喜多直家・天神山城は STR-02（17仮勢力IDの一括保留）により未配置。丹波・播磨・備前の3地域は無支配の仮置きを維持する。設計・実測は DESIGN_11.md §11-44・docs/TANBA_89.md。",
     "ou_note": "奥羽データの統合（Issue #94、W-168・W-178・2026-12-14最終チェック判定153件＝採用83・注記つき採用21・格下げ5・保留44）: 伊達・最上・蘆名・田村・相馬・南部・檜山安東・小野寺の8勢力を仮勢力（stub、予定空、支配地域なし）として置き、当主8名・伊達輝宗・最上義光・伊達稙宗・中野宗時・遠藤基信の13名を配置した。本拠の区画（地域）と home_region は置かず、陸奥・出羽は無支配のまま変えない。本拠の城8件は地図（map_sites.json）と台帳（sources/ou.json の castles）にだけ記録する（九州と同じ形）。生年は稙宗・晴宗・基信・義光・盛氏の5名だけ（月不明は1月仮置き、義光のみ月確認済み）。親子は3組（稙宗→晴宗、晴宗→輝宗、義守→義光）、外交関係は0件。伊達政宗（1567年生）は置かない。裁定リスト10件（家督移譲年・義光の元服と相続年・為信の就任の窓・白河の続柄・生年補完・九戸・大崎・葛西・二階堂・戸沢と大宝寺）は対象の属性だけを外し、保留・格下げは sources/ou.json に残した。能力値は W-168 の提案値（model）。",
-    "azai_thin_note": "浅井の薄い肉入れ（Issue #264 工程2の試作）: 磯野員昌・今井定清（lord）と百々内蔵介（retainer）を足し、北近江の resource_bases に磯野（磯山城）と今井（箕浦）を置いた。能力値は人物の評価ではなく、追加前の仮勢力を除く同じ role の人物の中央値（端数切り捨て）。1560年5月当月の在城は未照合。赤尾・海北・雨森・阿閉・遠藤・堀は保留。出典と判定は sources/omi.json の review: ISSUE-264。"
+    "azai_thin_note": "浅井の薄い肉入れ（Issue #264 工程2の試作）: 磯野員昌・今井定清（lord）と百々内蔵介（retainer）を足し、北近江の resource_bases に磯野（磯山城）と今井（箕浦）を置いた。能力値は人物の評価ではなく、追加前の仮勢力を除く同じ role の人物の中央値（端数切り捨て）。1560年5月当月の在城は未照合。赤尾・海北・雨森・阿閉・遠藤・堀は保留。出典と判定は sources/omi.json の review: ISSUE-264。",
+    "koshin_thin_note": "甲信越と若狭の薄い肉入れ（Issue #264 工程2）: 武田（甲斐・南信濃）、長尾（越後）、若狭武田（若狭）の resource_bases と、神前孫五郎（椎名）・山県秀政・白井勝胤（若狭武田）を足した。能力値は浅井の試作と同じ role ごとの値。神前の根拠は Wikipedia だけ。1560年5月当月の在城・在勤は未照合。出典と判定は sources/takeda.json・uesugi.json・hokuriku.json・omi.json の review: ISSUE-264。"
   },
   "period": {
     "start": [
@@ -2584,6 +2585,36 @@
       },
       "active_campaign_id": null
     },
+    "yamagata-hidemasa": {
+      "name": "山県秀政",
+      "alive": true,
+      "faction": "wakasa-takeda",
+      "role": "retainer",
+      "stats": {
+        "leadership": 66,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 67,
+        "loyalty": 82,
+        "ambition": 42
+      },
+      "active_campaign_id": null
+    },
+    "shirai-katsutane": {
+      "name": "白井勝胤",
+      "alive": true,
+      "faction": "wakasa-takeda",
+      "role": "retainer",
+      "stats": {
+        "leadership": 66,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 67,
+        "loyalty": 82,
+        "ambition": 42
+      },
+      "active_campaign_id": null
+    },
     "miyoshi-nagayoshi": {
       "alive": true,
       "faction": "miyoshi",
@@ -3268,6 +3299,21 @@
         "loyalty": 55,
         "ambition": 52
       }
+    },
+    "kozaki-magogoro": {
+      "name": "神前孫五郎",
+      "alive": true,
+      "faction": "shiina",
+      "role": "retainer",
+      "stats": {
+        "leadership": 66,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 67,
+        "loyalty": 82,
+        "ambition": 42
+      },
+      "active_campaign_id": null
     },
     "satake-yoshiaki": {
       "name": "佐竹義昭",
@@ -4054,7 +4100,10 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "appraised_kokudaka": 227616
+      "appraised_kokudaka": 227616,
+      "resource_bases": [
+        "anayama-nobutada"
+      ]
     },
     "shinano_south": {
       "controller": "takeda",
@@ -4086,7 +4135,10 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "appraised_kokudaka": 204179
+      "appraised_kokudaka": 204179,
+      "resource_bases": [
+        "sanada-yukitsuna"
+      ]
     },
     "shinano_north": {
       "controller": "takeda",
@@ -4138,7 +4190,14 @@
           "route": "mountain_road"
         }
       },
-      "appraised_kokudaka": 390770
+      "appraised_kokudaka": 390770,
+      "resource_bases": [
+        "nagao-masakage",
+        "naoe-kagetsuna",
+        "nakajo-fujisuke",
+        "irobe-katsunaga",
+        "honjo-shigenaga"
+      ]
     },
     "kozuke_west": {
       "controller": "nagano-minowa",
@@ -4352,7 +4411,10 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "appraised_kokudaka": 85000
+      "appraised_kokudaka": 85000,
+      "resource_bases": [
+        "henmi-masatsune"
+      ]
     },
     "settsu_akutagawa": {
       "controller": "miyoshi",
@@ -5474,7 +5536,10 @@
       "oishi-house": {},
       "isono-house": {},
       "imai-house": {},
-      "dodo-house": {}
+      "dodo-house": {},
+      "kozaki-house": {},
+      "wakasa-yamagata-house": {},
+      "wakasa-shirai-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -6556,6 +6621,27 @@
       {
         "person": "dodo-kuranosuke",
         "house": "dodo-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kozaki-magogoro",
+        "house": "kozaki-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yamagata-hidemasa",
+        "house": "wakasa-yamagata-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "shirai-katsutane",
+        "house": "wakasa-shirai-house",
         "kind": "birth",
         "from": null,
         "to": null
