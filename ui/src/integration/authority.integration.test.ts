@@ -167,6 +167,39 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     expect(restoreMonths(run(shifted.world), 100)).toStrictEqual(orig);
   }, 600_000);
 
+  it('家臣の兵の不参加100（§11-85）でも匿名化と100年移動が一致し、拠点の記録が空なら既定と一致する', () => {
+    const truncated = structuredClone(national);
+    truncated.period.end = [1563, 12];
+    const run = (w: State, percent = 100) => {
+      const config = new IncidentConfig({ VASSAL_LEVY_WITHHELD_PERCENT: percent });
+      const e = new IncidentEngine(w, { amplitude: 0, worldSeed: 0, config });
+      return { state: e.run(), events: e.chronicle, log: e.decisionLog };
+    };
+    const orig = run(truncated);
+    // 対照が空振りでない: 記録が出て、既定とは違う世界になっている
+    expect(orig.log.some((d) => d.factions.some((x) => x.cohesion !== undefined))).toBe(true);
+    expect(orig.events).not.toStrictEqual(run(truncated, 0).events);
+
+    const anon = anonymizedWorld(truncated);
+    const restoredAnon = restoreIds(run(anon.world), anon.maps);
+    expect(stripDisplay(restoredAnon.events)).toStrictEqual(stripDisplay(orig.events));
+    expect(restoredAnon.log).toStrictEqual(orig.log);
+    const { meta: _a, ...actualState } = stripDisplay(restoredAnon.state);
+    const { meta: _b, ...expectedState } = stripDisplay(orig.state);
+    expect(actualState).toStrictEqual(expectedState);
+
+    const shifted = timeShiftedWorld(truncated, 100);
+    expect(restoreMonths(run(shifted.world), 100)).toStrictEqual(orig);
+
+    const empty = structuredClone(truncated);
+    delete empty.regions.mino.resource_bases;
+    const on = run(empty);
+    const off = run(empty, 0);
+    expect(on.events).toStrictEqual(off.events);
+    expect(on.state).toStrictEqual(off.state);
+    expect(on.log.map((d) => ({ ...d, factions: d.factions.map(({ cohesion: _, ...f }) => f) }))).toStrictEqual(off.log);
+  }, 600_000);
+
   it('全フラグ既定0では、全国版・尾張・桶狭間の年代記・判断ログ・状態が変更前（全国版は取り込み済み main 75d8f92、尾張・桶狭間は 04ad4df）と一致する', () => {
     // 同じ手順（振幅0・シード0・既定設定・全期間）により、変更前のエンジンで採取したハッシュ。
     // 全国版: 年代記・判断ログは 04ad4df と main 75d8f92 で同一。状態は、PR #232 が北近江・越前に

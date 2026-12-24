@@ -1,4 +1,4 @@
-import { houseAuthorityDetail, nominal } from './authority.ts';
+import { expeditionTroops, houseAuthorityDetail, houseCohesion, nominal } from './authority.ts';
 import {
   killPerson, type Target, resolveFactions, markHeadChange, transferControl, resolveDeathsAndSuccession,
 } from './succession.ts';
@@ -81,21 +81,23 @@ function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string, ta
  * 遠征の編成プール（§11-68、Issue #196）。起点地域と、CONCENTRATION 有効時は起点に隣接する
  * 自領（fid が支配し、占領されていない地域）について、各地域の動員可能兵に
  * COMMIT_RATIO_PERCENT を掛けた寄せ分を [起点, ...隣接（ID順）] の順で返す。
+ * 寄せ分からは家臣の不参加分を地域ごとに引く（§11-85。既定は引かない）。
  * 起動時の引き落としも同じ順・同じ上限で行う。
- * read: regions
+ * read: regions, factions, persons
  */
 export function concentrationShares(
   state: State, cfg: ConfigValues, fid: string, originId: string, monthIdx?: number,
 ): [string, number][] {
   const origin = req(state.regions, originId);
-  const share = (r: Region) => floorDiv(safeInt(r.mobilizable_troops) * cfg.COMMIT_RATIO_PERCENT, 100);
-  const out: [string, number][] = [[originId, share(origin)]];
+  const share = (rid: string, r: Region) => expeditionTroops(
+    state, cfg, fid, rid, floorDiv(safeInt(r.mobilizable_troops) * cfg.COMMIT_RATIO_PERCENT, 100));
+  const out: [string, number][] = [[originId, share(originId, origin)]];
   if (cfg.CONCENTRATION === 1) {
     for (const n of [...req(origin, 'neighbors')].sort(compareStr)) {
       if (n === originId) continue;
       const r = req(state.regions, n);
       if (monthIdx !== undefined && snowClosed(cfg, state.regions, originId, n, monthIdx)) continue;
-      if (r.controller === fid && r.occupier === null) out.push([n, share(r)]);
+      if (r.controller === fid && r.occupier === null) out.push([n, share(n, r)]);
     }
   }
   return out;
@@ -742,6 +744,10 @@ export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, 
         entry.tenure_months = tenure;
         entry.tenure_consent_percent = tenurePct;
       }
+    }
+    if (cfg.VASSAL_LEVY_WITHHELD_PERCENT > 0) {
+      const cohesion = houseCohesion(snapshot, cfg, fid);
+      if (cohesion) entry.cohesion = cohesion;
     }
     const best = allowed.length
       ? [...allowed].sort((a, b) => compareTuple([a[0], a[1], a[2], a[3]], [b[0], b[1], b[2], b[3]]))[0]
@@ -1517,7 +1523,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     const launchShares = concentrationShares(state, cfg, fid, intent.origin_region, ctx.month_index);
     const launchCap = cfg.CONCENTRATION === 1
       ? launchShares.reduce((sum, [, v]) => safeInt(sum + v), 0)
-      : origin.mobilizable_troops;
+      : expeditionTroops(state, cfg, fid, intent.origin_region, origin.mobilizable_troops);
     const troops = routeTroops(
       cfg, state.regions, intent.origin_region, intent.target_region,
       Math.min(safeInt(intent.troops_requested), launchCap),

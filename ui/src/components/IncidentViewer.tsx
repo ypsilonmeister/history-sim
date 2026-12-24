@@ -295,7 +295,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, def, start, onWorl
                       ) : (
                         <label className="mech-main">
                           <span>{sw.label}</span>
-                          <input type="number" name={mechanismField(sw.key)} min={0} step={1}
+                          <input type="number" name={mechanismField(sw.key)} min={0} max={sw.max} step={1}
                             defaultValue={settings.configOverrides?.[sw.key] ?? 0} />
                         </label>
                       )}
