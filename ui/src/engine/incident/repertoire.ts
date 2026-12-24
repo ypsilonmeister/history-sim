@@ -1,4 +1,4 @@
-import { nominal, rebellionBase, factionPower, share } from './authority.ts';
+import { nominal, rebellionBase, factionPower, share, clearNominal } from './authority.ts';
 import { afterConquest } from './succession.ts';
 /**
  * E4 の行動レパートリー: 調略・離反・同盟打診・浸透（engine/incident/repertoire.py の移植）。
@@ -7,17 +7,20 @@ import { afterConquest } from './succession.ts';
  * 再検証してから行う（§11-5）。数値はすべて IncidentConfig の仮値。
  */
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
-import { applyGrudge, isHeirCandidate, isSlighted } from './loyalty.ts';
+import { applyGrudge, isCloseKin, isHeirCandidate, isSlighted, membersOf } from './loyalty.ts';
 import { derivedRequest, invasionMotives, relationKind, setPairRelation, samePair, acceptPatron } from './relations.ts';
 import type { Context, Rng } from './context.ts';
-import { killPerson, markHeadChange, recordAuthorityTransfer, resolveDeathsAndSuccession } from './succession.ts';
+import type { AllianceTerms, DecisionProbeEvent } from './probes.ts';
+import {
+  distributeFaction, killPerson, markHeadChange, recordAuthorityTransfer, resolveDeathsAndSuccession, retireFaction,
+} from './succession.ts';
 import { reconcileAbdication, abortInfiltration, adjacentToOwn, reconcileInfiltrations } from './reconcile.ts';
 import { recordMeansFailure } from './meansFailures.ts';
 import { edgeClosed, isClosedVacancy } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
   ACTIVE_PHASES, activeCampaigns, activeInfiltrations, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed,
-  isFactionHead, isFriendly, heldByStubFront,
+  isAdrift, isFactionHead, isFriendly, heldByStubFront,
   isNominalHouse, isStub, loyaltyOf, NON_AGENT_ROLES, validateInvariants,
   effectiveAuthority, latestLeadershipChange,
 } from './state.ts';
@@ -216,6 +219,8 @@ export interface MeansPlan {
   agent: string;
   /** 既存の点の順。 */
   ranked: PlanCandidate[];
+  /** 同盟の提案側の規則（§11-86）で外した候補の数。規則が有効なときだけ持つ。 */
+  excluded?: DecisionProbeEvent['excluded'];
   intent: (c: PlanCandidate) => RepertoireIntent;
 }
 
@@ -233,7 +238,7 @@ const gated = (kind: MeansPlan['kind'], actor: string, threshold: number, gate: 
 /** 命令を作り、計測（Issue #227）を1件出す。 */
 function issue(plan: MeansPlan, month: number, { chosen, compared }: PlanIssue,
   probe?: Context['decisionProbe']): RepertoireIntent | null {
-  const { kind, actor, threshold, gate, ranked } = plan;
+  const { kind, actor, threshold, gate, ranked, excluded } = plan;
   if (probe) {
     const shown = chosen ?? ranked[0];
     const second = shown === ranked[0] ? ranked[1]?.score : undefined;
@@ -244,6 +249,7 @@ function issue(plan: MeansPlan, month: number, { chosen, compared }: PlanIssue,
       threshold, selected: chosen !== null,
       ...(shown ? {} : { gate: 'no_candidates' }),
       ...(compared ? { compared } : {}),
+      ...(excluded ? { excluded: { ...excluded } } : {}),
     });
   }
   return chosen && plan.intent(chosen);
@@ -328,19 +334,27 @@ function strategicMotives(state: State, a: string, b: string, memo: MotiveCache 
   return [common, total > own];
 }
 
-function allianceScore(state: State, cfg: ConfigValues, a: string, b: string, memo?: MotiveCache,
-  stat: (name: string) => number = (name) => headStat(cfg, state, a, name)): number {
+/** a から見た b との同盟の点と内訳。 */
+function allianceTerms(state: State, cfg: ConfigValues, a: string, b: string, memo?: MotiveCache,
+  stat: (name: string) => number = (name) => headStat(cfg, state, a, name)): AllianceTerms {
   const [common, adjacent] = strategicMotives(state, a, b, memo);
-  return safeInt(stat('politics')
+  const politics = stat('politics');
+  const hostile = isHostile(state, a, b);
+  const ambition = stat('ambition');
+  const score = safeInt(politics
     + (common ? COMMON_ENEMY_BONUS : 0)
     + (adjacent ? ADJACENT_THREAT_BONUS : 0)
-    - floorDiv(stat('ambition'), 4)
-    - (isHostile(state, a, b) ? HOSTILE_PENALTY : 0));
+    - floorDiv(ambition, 4)
+    - (hostile ? HOSTILE_PENALTY : 0));
+  return { politics, ambition, common_enemy: common, adjacent_threat: adjacent, hostile, score };
 }
+
+export const allianceScore = (state: State, cfg: ConfigValues, a: string, b: string, memo?: MotiveCache): number =>
+  allianceTerms(state, cfg, a, b, memo).score;
 
 /** a の人柄を代替値にした承諾点。公に見える関係と兵力だけから出す（§11-76 の見込み）。 */
 export const publicAllianceScore = (state: State, cfg: ConfigValues, a: string, b: string): number =>
-  allianceScore(state, cfg, a, b, undefined, () => cfg.REGENCY_DEFAULT_STAT);
+  allianceTerms(state, cfg, a, b, undefined, () => cfg.REGENCY_DEFAULT_STAT).score;
 
 const best = <T extends (number | string)[]>(candidates: T[]): T | null =>
   (candidates.length ? [...candidates].sort(compareTuple)[0] : null);
@@ -351,6 +365,24 @@ function isSettling(state: State, cfg: ConfigValues, fid: string, month: number)
   return since !== null && month - since < cfg.DIPLOMACY_SETTLE_MONTHS;
 }
 
+/** 断られた相手に、断られたときより事情が良くなっていないか（§11-86）。 */
+function stillRefused(state: State, a: string, b: string, memo: MotiveCache): boolean {
+  const past = state.alliance_refusals?.find((r) => r.proposer === a && r.target === b);
+  if (!past || state.factions[b].head !== past.target_head) return false;
+  const [common, adjacent] = strategicMotives(state, b, a, memo);
+  return !(common && !past.common_enemy) && !(adjacent && !past.adjacent_threat)
+    && !(past.hostile && !isHostile(state, a, b));
+}
+
+/** 相手が断った提案の、判定時の相手の事情を (提案者, 相手) ごとに1件残す。 */
+function rememberRefusal(state: State, proposer: string, target: string, terms: AllianceTerms): void {
+  const { common_enemy, adjacent_threat, hostile } = terms;
+  state.alliance_refusals = [
+    ...(state.alliance_refusals ?? []).filter((r) => r.proposer !== proposer || r.target !== target),
+    { proposer, target, target_head: state.factions[target].head!, common_enemy, adjacent_threat, hostile },
+  ];
+}
+
 function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, a: string, month: number,
   memo: MotiveCache = newMotiveCache()): MeansPlan {
   if (isSettling(state, cfg, a, month) || isCollapsed(state, a)) {
@@ -358,6 +390,9 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
       isSettling(state, cfg, a, month) ? 'settling' : 'collapsed');
   }
   const candidates: [number, string][] = [];
+  const mutual = cfg.ALLIANCE_MUTUAL_MOTIVE === 1;
+  const remembers = cfg.ALLIANCE_REFUSAL_MEMORY === 1;
+  const excluded = { no_motive: 0, refused: 0 };
   memo.active ??= activeCampaigns(state);
   memo.factionIds ??= sortedKeys(state.factions);
   for (const b of memo.factionIds) {
@@ -366,10 +401,14 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
       || campaignsBetween(state, a, b, memo.active).length || !strategicMotives(state, a, b, memo).some(Boolean)) continue;
     const score = safeInt(allianceScore(state, cfg, a, b, memo)
       + rngDelta(rng, amplitude, 'alliance_decision', `${a}:${b}`, 5000));
-    candidates.push([safeInt(-score), b]);
+    // 乱数を引いた後に外す。外れた候補が後で戻ったときの通し番号を、規則がない場合とそろえる（§11-86）
+    if (mutual && !strategicMotives(state, b, a, memo).some(Boolean)) excluded.no_motive++;
+    else if (remembers && stillRefused(state, a, b, memo)) excluded.refused++;
+    else candidates.push([safeInt(-score), b]);
   }
   return {
     kind: 'alliance', actor: a, threshold: cfg.ALLIANCE_PROPOSE_THRESHOLD, agent: '',
+    ...(mutual || remembers ? { excluded } : {}),
     ranked: [...candidates].sort(compareTuple).map(([score, b]) =>
       ({ kind: 'faction', target: b, score: safeInt(-score) })),
     intent: (c) => ({
@@ -565,13 +604,29 @@ function independenceRegion(state: State, fid: string): string | null {
     .map((rid) => [-regions[rid].garrison, -regions[rid].kokudaka, rid]))![2] as string;
 }
 
-function switchTarget(state: State, pid: string, origin: string): string | null {
+/** 家を出た人物を受け入れられる勢力。 */
+function canTakeIn(state: State, fid: string, origin: string): boolean {
+  const f = state.factions[fid];
+  return fid !== origin && f.exists && f.status === 'active' && !isNominalHouse(state, fid) && !isStub(state, fid);
+}
+
+/** 漂流中の勢力が最後に失った地域の支配者（占領者ではない）。受け入れられなければ null。 */
+function lastLandHolder(state: State, origin: string): string | null {
+  const rid = state.factions[origin].landless?.region;
+  const holder = rid === undefined ? null : req(state.regions, rid).controller;
+  return holder !== null && canTakeIn(state, holder, origin) ? holder : null;
+}
+
+function switchTarget(state: State, cfg: ConfigValues, pid: string, origin: string): string | null {
   const { factions, regions } = state;
-  const candidates = Object.keys(factions).filter(
-    (fid) => fid !== origin && factions[fid].exists && factions[fid].status === 'active' && !isNominalHouse(state,fid) && !isStub(state, fid));
+  const candidates = Object.keys(factions).filter((fid) => canTakeIn(state, fid, origin));
   if (!candidates.length) return null;
   const subverter = req(state.persons, pid).subverted_by ?? null;
   if (subverter !== null && candidates.includes(subverter)) return subverter;
+  if (cfg.LANDLESS_LOYALTY_DECAY > 0 && isAdrift(state, origin)) {
+    const successor = lastLandHolder(state, origin);
+    if (successor !== null) return successor;
+  }
   const neighbors = new Set<string | null>();
   for (const r of Object.values(regions)) {
     if (r.controller === origin) {
@@ -598,7 +653,7 @@ function planDefection(state: State, cfg: ConfigValues, pid: string): DefectionI
   if (ambition >= cfg.INDEPENDENCE_MIN_AMBITION && independenceRegion(state, origin)) {
     return { ...base, mode: 'independence', target_faction_id: null };
   }
-  const target = switchTarget(state, pid, origin);
+  const target = switchTarget(state, cfg, pid, origin);
   if (target === null) return null;
   return { ...base, mode: 'switch_faction', target_faction_id: target };
 }
@@ -724,6 +779,7 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
     const acceptors = [...new Set(list.map((p) => p.target_id))].sort(compareStr);
     const traces: RngTrace[] = [];
     let score: number | null = null;
+    let noise = 0;
     let reason: string | null = null;
     if (relationKind(state, a, b) === 'war') {
       reason = 'at_war';
@@ -739,9 +795,24 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
       reason = 'settling';
     } else {
       score = Math.min(...acceptors.map((fid) => allianceScore(state, cfg, fid, fid === a ? b : a)));
-      score = safeInt(score + rngDelta(ctx.rng, ctx.amplitude, 'alliance_response',
-        `${a}:${b}:${ctx.month_index}`, 2500, traces));
+      noise = rngDelta(ctx.rng, ctx.amplitude, 'alliance_response', `${a}:${b}:${ctx.month_index}`, 2500, traces);
+      score = safeInt(score + noise);
       if (score < cfg.ALLIANCE_ACCEPT_THRESHOLD) reason = 'target_refused';
+    }
+
+    // 点で判定した提案ごとの内訳。関係が変わる前の状態で取る
+    const judged = score === null ? [] : list.map((proposal) => {
+      const targetTerms = allianceTerms(state, cfg, proposal.target_id, proposal.proposer_id);
+      return { proposal, targetTerms, answer: safeInt(targetTerms.score + noise) };
+    });
+    if (ctx.allianceProbe) {
+      for (const { proposal: { proposer_id: proposer, target_id: target, scheduled }, targetTerms, answer } of judged) {
+        ctx.allianceProbe({
+          month: ctx.month_index, proposer, target, ...(scheduled !== undefined && { scheduled }),
+          proposerTerms: allianceTerms(state, cfg, proposer, target), targetTerms: { ...targetTerms },
+          noise, answer, acceptScore: score!, formed: reason === null,
+        });
+      }
     }
 
     const [scheduled] = list.flatMap((p) => (p.scheduled === undefined ? [] : [p.scheduled])).sort(compareStr);
@@ -750,7 +821,14 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
       outcome: { reason, accept_score: score, ...(scheduled !== undefined && { scheduled }) },
     });
     record.rng_traces.push(...traces);
-    if (reason === 'target_refused') {
+    if (reason === 'target_refused' && cfg.ALLIANCE_REFUSAL_MEMORY === 1) {
+      // 記憶は相手自身が断った提案だけ（§11-86）。失敗補正には入れず、二重に効かせない
+      for (const { proposal, targetTerms, answer } of judged) {
+        if (proposal.scheduled === undefined && answer < cfg.ALLIANCE_ACCEPT_THRESHOLD) {
+          rememberRefusal(state, proposal.proposer_id, proposal.target_id, targetTerms);
+        }
+      }
+    } else if (reason === 'target_refused') {
       // 拒否は年代記のイベントでなく提案ごとに記録する。予定の打診は数えない
       const refused = new Map(list.filter((p) => p.scheduled === undefined)
         .map((p) => [JSON.stringify([p.proposer_id, p.target_id]), p]));
@@ -868,6 +946,82 @@ export function resolveAllianceDissolutions(ctx: Context): void {
   }
 }
 
+// ---------------------------------------------------------------- 無領勢力の離散（§11-79）
+
+export const tracksLandless = (cfg: ConfigValues): boolean =>
+  cfg.LANDLESS_LOYALTY_DECAY > 0 || cfg.LANDLESS_DISPERSAL_MONTHS > 0;
+
+/** 当月の年代記で、fid が地域の支配を失った最後の差分。 */
+function lastLandLoss(ctx: Context, fid: string): { region: string; incident_id: string } | null {
+  for (let i = ctx.chronicle.length - 1; i >= 0; i--) {
+    const inc = ctx.chronicle[i];
+    if (inc.month_index !== ctx.month_index) break;
+    for (let j = inc.state_diffs.length - 1; j >= 0; j--) {
+      const d = inc.state_diffs[j];
+      const m = /^regions\.([^.]+)\.controller$/.exec(d.path);
+      if (m && d.before === fid && d.after !== fid) return { region: m[1], incident_id: inc.incident_id };
+    }
+  }
+  return null;
+}
+
+/**
+ * 失領の記録と計時を更新し、期限を過ぎた勢力を離散させる。失領は起きた月に状態へ書く
+ * （履歴なしのスナップショットから再開しても同じ結果になる）。
+ * read: factions, regions, campaigns, chronicle（当月）/ write: factions.landless ほか（離散）
+ */
+export function advanceLandless(ctx: Context): void {
+  const { state, config: cfg, month_index: month } = ctx;
+  if (!tracksLandless(cfg)) return;
+  const holders = new Set(Object.values(state.regions).map((r) => r.controller));
+  for (const fid of sortedKeys(state.factions)) {
+    const f = state.factions[fid];
+    if (!f.exists || isStub(state, fid) || isNominalHouse(state, fid)) continue;
+    if (holders.has(fid)) {
+      if (f.landless) ctx.set(null, 'factions', fid, 'landless', null);
+      continue;
+    }
+    let landless = f.landless ?? null;
+    if (landless === null) {
+      const loss = lastLandLoss(ctx, fid);
+      if (loss === null) continue;
+      landless = { ...loss, since_month: null };
+    }
+    const since = isCollapsed(state, fid) && !f.overlord ? landless.since_month ?? month : null;
+    ctx.set(null, 'factions', fid, 'landless', { ...landless, since_month: since });
+  }
+  if (cfg.LANDLESS_DISPERSAL_MONTHS === 0) return;
+  for (const fid of sortedKeys(state.factions)) {
+    if (isAdrift(state, fid) && month - state.factions[fid].landless!.since_month! >= cfg.LANDLESS_DISPERSAL_MONTHS) {
+      disperseFaction(ctx, fid);
+    }
+  }
+}
+
+/** 家の人は無所属になり、家臣は旧領の支配者へ移る。勢力は終わる。乱数は引かず、人物は死なない。 */
+function disperseFaction(ctx: Context, fid: string): void {
+  const { state, month_index: month } = ctx;
+  const f = state.factions[fid];
+  const { region, incident_id: cause, since_month: since } = f.landless!;
+  const head = f.head;
+  const destination = lastLandHolder(state, fid);
+  const members = membersOf(state, fid).filter((pid) => state.persons[pid].alive);
+  const released = members.filter((pid) => pid === head || state.persons[pid].minor
+    || (head !== null && isCloseKin(state, pid, head, month)) || isHeirCandidate(state, fid, pid));
+  const retainers = members.filter((pid) => !released.includes(pid));
+  const record = ctx.emit('faction_dispersed', { roles: { faction: fid, head }, causalLinks: [cause] });
+  for (const pid of retainers) leaveHouse(ctx, record.state_diffs, pid, fid, destination, 'retainer');
+  clearNominal(ctx, record.state_diffs, fid);
+  retireFaction(ctx, fid, record, null);
+  distributeFaction(ctx, fid, record, null, record.incident_id, []);
+  // distributeFaction は outcome を置き換えるので、その後に足す
+  record.outcome = {
+    ...record.outcome, months: month - since!, last_region: region, destination, retainers, released,
+  };
+  reconcileInfiltrations(ctx, record.incident_id);
+  validateInvariants(state);
+}
+
 // ---------------------------------------------------------------- Stage 5: 謀反
 
 function removeHeirs(ctx: Context, diffs: StateDiff[], fid: string, ...pids: string[]): void {
@@ -957,7 +1111,7 @@ export function resolveRebellions(ctx: Context, intents: RebellionIntent[]): voi
     if (success || failure) {
       const killed = success && loyalty <= cfg.REBELLION_KILL_MAX_LOYALTY;
       const leaving = success ? head : pid;
-      const destination = killed ? null : switchTarget(state, leaving, fid);
+      const destination = killed ? null : switchTarget(state, cfg, leaving, fid);
       outcome.fate = success ? (killed ? 'killed' : 'exiled') : (destination === null ? 'killed' : 'fled');
       if (destination !== null) outcome.destination = destination;
     }
@@ -1078,12 +1232,14 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
 
     const p = state.persons[pid];
     const traces: RngTrace[] = [];
-    const margin = safeInt((cfg.DEFECTION_LOYALTY_THRESHOLD - loyaltyOf(p)) * 2 + req(p.stats, 'ambition')
+    // 漂流中の勢力には引き留める領地も兵もないので、判定せず成功とし、乱数も引かない（§11-79）
+    const certain = cfg.LANDLESS_LOYALTY_DECAY > 0 && isAdrift(state, origin);
+    const margin = certain ? 0 : safeInt((cfg.DEFECTION_LOYALTY_THRESHOLD - loyaltyOf(p)) * 2 + req(p.stats, 'ambition')
       - headStat(cfg, state, origin, 'politics')
       + rngDelta(ctx.rng, ctx.amplitude, 'defection', `${pid}:${ctx.month_index}`, 2500, traces));
-    const success = margin >= cfg.DEFECTION_SUCCESS_MARGIN;
+    const success = certain || margin >= cfg.DEFECTION_SUCCESS_MARGIN;
     const record = ctx.emit(success ? 'defection_succeeded' : 'defection_failed', {
-      regionId, roles, outcome: { mode: intent.mode, margin },
+      regionId, roles, outcome: { mode: intent.mode, ...(certain ? { reason: 'landless' } : { margin }) },
     });
     record.rng_traces.push(...traces);
     const diffs = record.state_diffs;

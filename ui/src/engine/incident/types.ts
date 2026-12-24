@@ -65,6 +65,8 @@ export interface Faction {
   exists: boolean;
   status: string;
   head: string | null;
+  /** 領地を失った勢力の記録（§11-79）。since_month は数え始めの月で、数えていない間は null。 */
+  landless?: { region: string; incident_id: string; since_month: number | null } | null;
   de_facto_leader?: string | null;
   authority_transferred_month?: number | null;
   authority_transfer_incident_id?: string | null;
@@ -274,6 +276,16 @@ export interface MeansFailure {
   points: number;
 }
 
+/** 同盟を断られた時点の、相手から見た事情（§11-86）。(proposer, target) ごとに高々1件。 */
+export interface AllianceRefusal {
+  proposer: string;
+  target: string;
+  target_head: string;
+  common_enemy: boolean;
+  adjacent_threat: boolean;
+  hostile: boolean;
+}
+
 export interface State {
   period: { start: When; end: When };
   factions: Record<string, Faction>;
@@ -293,6 +305,8 @@ export interface State {
   strategic_goals?: StrategicGoal[];
   /** 記録した順。手段の比較が無効か失敗点が0ならキーを持たない（§11-76）。 */
   means_failures?: MeansFailure[];
+  /** 記録した順。拒否の記憶が無効ならキーを持たない（§11-86）。 */
+  alliance_refusals?: AllianceRefusal[];
   meta?: unknown;
   flags?: unknown;
 }
@@ -352,6 +366,8 @@ export interface InvasionIntent {
   priority_score: number;
   /** 仮勢力の予定から組んだ場合の予定 ID。 */
   scheduled?: string;
+  /** 同盟相手への侵攻。破る相手と、判断に使った抑止の量（§11-79）。 */
+  breaks_alliance?: { with: string; reluctance: number };
 }
 
 export interface AllianceProposalIntent {
@@ -524,6 +540,14 @@ export interface ConfigValues {
   FRONT_CONTINUITY_MIN_LAUNCHES: number;
   /** 0/1。1 なら勢力ごとの攻略目標を保持し、領土拡張の侵攻を目標に限る（§11-75、Issue #238）。 */
   STRATEGIC_GOAL_ENABLED: number;
+  /** 0/1。1 なら同盟相手も侵攻候補に入れ、出陣するときに同盟を破る（§11-79、Issue #160）。 */
+  ALLIANCE_BREAK_ENABLED: number;
+  /** 同盟相手への侵攻点から引く、同盟の点の百分率（0〜100）。 */
+  ALLIANCE_BREAK_RELUCTANCE_PERCENT: number;
+  /** 無領で漂流中の勢力の家臣の忠誠が毎月下がる量（0 = 無効）。 */
+  LANDLESS_LOYALTY_DECAY: number;
+  /** 無領のまま勢力が離散するまでの月数（0 = 無効）。 */
+  LANDLESS_DISPERSAL_MONTHS: number;
   /** 0/1。1 なら目標に関係する手段を評価点で比べ、1件だけ出す（§11-76、Issue #248）。 */
   MEANS_COMPARISON_ENABLED: number;
   /** 手段の失敗1回で評価点から引く点（0〜100、0 = 失敗補正なし）。 */
@@ -622,6 +646,10 @@ export interface ConfigValues {
   DIPLOMACY_SETTLE_MONTHS: number;
   ALLIANCE_PROPOSE_THRESHOLD: number;
   ALLIANCE_ACCEPT_THRESHOLD: number;
+  /** 0/1。1 なら相手にも戦略的動機がある場合だけ同盟を提案する（§11-86、Issue #249）。 */
+  ALLIANCE_MUTUAL_MOTIVE: number;
+  /** 0/1。1 なら断った相手には、事情が良くなるまで同盟を提案しない（§11-86）。 */
+  ALLIANCE_REFUSAL_MEMORY: number;
   INFILTRATION_MIN_TREASURY: number;
   INFILTRATION_LAUNCH_SUPPLY: number;
   INFILTRATION_MONTHLY_SUPPLY: number;

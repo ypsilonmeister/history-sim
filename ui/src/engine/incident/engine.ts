@@ -133,6 +133,9 @@ export class IncidentConfig {
       DIPLOMACY_SETTLE_MONTHS: 6,
       ALLIANCE_PROPOSE_THRESHOLD: 90,
       ALLIANCE_ACCEPT_THRESHOLD: 80,
+      // 同盟の提案側の規則（§11-86、Issue #249）。既定は無効
+      ALLIANCE_MUTUAL_MOTIVE: 0,
+      ALLIANCE_REFUSAL_MEMORY: 0,
       // 弱体化した同盟の解消（§11-63、Issue #187）。0 で無効。解消の境目は弱い方の総兵力が強い方の何%未満か
       ALLIANCE_DISSOLUTION: 1,
       ALLIANCE_DISSOLUTION_PERCENT: 20,
@@ -226,6 +229,12 @@ export class IncidentConfig {
       FRONT_CONTINUITY_MIN_LAUNCHES: 2,
       // 攻略目標の維持（§11-75、Issue #238）。1 なら領土拡張の侵攻を保持する1地域に限る。既定は無効。
       STRATEGIC_GOAL_ENABLED: 0,
+      // 盟約の自発的な破棄と無領勢力の離散（§11-79、Issue #160）。既定はすべて無効。
+      // 抑止の割合は破棄が有効なときだけ効く（同盟を結ぶかの点の何%を侵攻点から引くか）
+      ALLIANCE_BREAK_ENABLED: 0,
+      ALLIANCE_BREAK_RELUCTANCE_PERCENT: 100,
+      LANDLESS_LOYALTY_DECAY: 0,
+      LANDLESS_DISPERSAL_MONTHS: 0,
       // 手段の比較・排他化と失敗補正（§11-76、Issue #248）。既定は無効。後ろの2つは比較が有効なときだけ効く
       MEANS_COMPARISON_ENABLED: 0,
       MEANS_FAILURE_POINTS: 0,
@@ -388,13 +397,19 @@ export class IncidentConfig {
       'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
       'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'CONCENTRATION',
       'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
-      'INVASION_ODDS_ENABLED',
+      'ALLIANCE_BREAK_ENABLED', 'INVASION_ODDS_ENABLED',
+      'ALLIANCE_MUTUAL_MOTIVE', 'ALLIANCE_REFUSAL_MEMORY', 'INVASION_ODDS_ENABLED',
     ] as const) {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
-    for (const key of ['MEANS_FAILURE_POINTS', 'MEANS_ALLIANCE_CONTRIBUTION'] as const) {
+    for (const key of ['MEANS_FAILURE_POINTS', 'MEANS_ALLIANCE_CONTRIBUTION', 'ALLIANCE_BREAK_RELUCTANCE_PERCENT'] as const) {
       if (!Number.isInteger(this[key]) || this[key] < 0 || this[key] > 100) {
         throw new IncidentValueError(`${key} must be an integer in 0..100`);
+      }
+    }
+    for (const key of ['LANDLESS_LOYALTY_DECAY', 'LANDLESS_DISPERSAL_MONTHS'] as const) {
+      if (!Number.isSafeInteger(this[key]) || this[key] < 0) {
+        throw new IncidentValueError(`${key} must be a non-negative safe integer`);
       }
     }
     if (!Number.isSafeInteger(this.INVASION_ODDS_LEVEL) || this.INVASION_ODDS_LEVEL < 0) {
@@ -492,6 +507,10 @@ export class IncidentEngine {
     this.state.infiltrations ??= {};
     if (this.config.STRATEGIC_GOAL_ENABLED !== 1) delete this.state.strategic_goals;
     if (!recordsFailures(this.config)) delete this.state.means_failures;
+    if (!repertoire.tracksLandless(this.config)) {
+      for (const faction of Object.values(this.state.factions)) delete faction.landless;
+    }
+    if (this.config.ALLIANCE_REFUSAL_MEMORY !== 1) delete this.state.alliance_refusals;
     for (const faction of Object.values(this.state.factions)) {
       if (faction.leadership_head_changed_month === undefined) {
         faction.leadership_head_changed_month = faction.head_changed_month ?? null;
@@ -566,6 +585,7 @@ export class IncidentEngine {
 
     processes.resolveCampaignsAndBattles(ctx);
     repertoire.dissolveCollapsedAlliances(ctx);
+    repertoire.advanceLandless(ctx);
     repertoire.advanceAffinity(ctx);
     processes.mobilizeReserves(ctx);
     processes.reconcileRetainerPressure(ctx);

@@ -68,7 +68,7 @@ export interface CapacityProbeEvent {
 export interface InvasionEvaluation extends InvasionCandidate {
   estimate: InvasionEstimate;
   net?: number;
-  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment' | 'nominal', number> & { continuity?: number; level?: number };
+  terms: Record<'strength' | 'leader' | 'consent' | 'request' | 'justification' | 'rear' | 'pretext' | 'value' | 'cost' | 'noise' | 'burden' | 'adjustment' | 'nominal', number> & { continuity?: number; alliance?: number; level?: number };
   threshold: number;
   reason: 'below_threshold' | 'lower_priority' | 'selected' | 'no_relation_no_motive' | 'not_goal' | 'outbid' | 'not_worth';
   mainMotive: string;
@@ -113,6 +113,36 @@ export interface DecisionProbeEvent {
   gate?: string;
   /** 閾値を通った候補を、手段の比較（§11-76）で出さなかった理由。 */
   compared?: 'outbid' | 'not_worth';
+  /** 同盟の提案側の規則（§11-86）で外した候補の数。両方に当たる相手は no_motive に数える。 */
+  excluded?: { no_motive: number; refused: number };
+}
+
+/** 一方の当主から見た同盟の点の内訳。 */
+export interface AllianceTerms {
+  politics: number;
+  ambition: number;
+  common_enemy: boolean;
+  adjacent_threat: boolean;
+  hostile: boolean;
+  /** 政治 + 加点 − floor(野望/4) − 敵対。揺らぎを含まない。 */
+  score: number;
+}
+
+/** 点で承諾を判定した同盟の提案（予定の打診を含む。§11-86）。状態・年代記・乱数には触れない。 */
+export interface AllianceProbeEvent {
+  month: number;
+  proposer: string;
+  target: string;
+  scheduled?: string;
+  proposerTerms: AllianceTerms;
+  targetTerms: AllianceTerms;
+  /** 組で共有する承諾の揺らぎ。振幅0では0。 */
+  noise: number;
+  /** targetTerms.score + noise。閾値未満なら相手自身が断っている。 */
+  answer: number;
+  /** 年代記の accept_score。組の answer の最小値。 */
+  acceptScore: number;
+  formed: boolean;
 }
 
 export type GoalReleaseReason = 'achieved' | 'friendly' | 'adjacency_lost';
