@@ -115,6 +115,7 @@ export function markHeadChange(ctx: Context, diffs: StateDiff[], fid: string, in
     ctx.set(diffs, 'factions', fid, 'leadership_head_change_incident_id', incidentId);
   }
   ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
+  ctx.set(diffs, 'factions', fid, 'retainer_burden_progress', null);
   ctx.set(diffs, 'factions', fid, 'favored_heir', null);
 }
 
@@ -261,6 +262,7 @@ export function retireFaction(ctx: Context, fid: string, record: Incident, cause
   ctx.set(diffs, 'factions', fid, 'status', 'extinct');
   ctx.set(diffs, 'factions', fid, 'head', null);
   ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
+  ctx.set(diffs, 'factions', fid, 'retainer_burden_progress', null);
   ctx.set(diffs, 'factions', fid, 'extinct_month', ctx.month_index);
   ctx.set(diffs, 'factions', fid, 'extinct_incident_id', record.incident_id);
   ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);
