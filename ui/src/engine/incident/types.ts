@@ -276,6 +276,16 @@ export interface MeansFailure {
   points: number;
 }
 
+/** 同盟を断られた時点の、相手から見た事情（§11-86）。(proposer, target) ごとに高々1件。 */
+export interface AllianceRefusal {
+  proposer: string;
+  target: string;
+  target_head: string;
+  common_enemy: boolean;
+  adjacent_threat: boolean;
+  hostile: boolean;
+}
+
 export interface State {
   period: { start: When; end: When };
   factions: Record<string, Faction>;
@@ -295,6 +305,8 @@ export interface State {
   strategic_goals?: StrategicGoal[];
   /** 記録した順。手段の比較が無効か失敗点が0ならキーを持たない（§11-76）。 */
   means_failures?: MeansFailure[];
+  /** 記録した順。拒否の記憶が無効ならキーを持たない（§11-86）。 */
+  alliance_refusals?: AllianceRefusal[];
   meta?: unknown;
   flags?: unknown;
 }
@@ -633,6 +645,10 @@ export interface ConfigValues {
   DIPLOMACY_SETTLE_MONTHS: number;
   ALLIANCE_PROPOSE_THRESHOLD: number;
   ALLIANCE_ACCEPT_THRESHOLD: number;
+  /** 0/1。1 なら相手にも戦略的動機がある場合だけ同盟を提案する（§11-86、Issue #249）。 */
+  ALLIANCE_MUTUAL_MOTIVE: number;
+  /** 0/1。1 なら断った相手には、事情が良くなるまで同盟を提案しない（§11-86）。 */
+  ALLIANCE_REFUSAL_MEMORY: number;
   INFILTRATION_MIN_TREASURY: number;
   INFILTRATION_LAUNCH_SUPPLY: number;
   INFILTRATION_MONTHLY_SUPPLY: number;

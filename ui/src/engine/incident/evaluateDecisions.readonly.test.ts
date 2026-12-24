@@ -170,6 +170,18 @@ describe('共有しうる項目', () => {
     expect(invasion).toHaveProperty('breaks_alliance.with', 'b');
   });
 
+  it('同盟の拒否の記憶を持つ世界', () => {
+    const state: State = {
+      ...front(), relations: [],
+      alliance_refusals: [{
+        proposer: 'a', target: 'b', target_head: 'head_b',
+        common_enemy: false, adjacent_threat: false, hostile: false,
+      }],
+    };
+    const { probed } = at(state, { ALLIANCE_REFUSAL_MEMORY: 1 });
+    expect(probed).toContainEqual(expect.objectContaining({ excluded: { no_motive: 0, refused: 0 } }));
+  });
+
   it('守備の観測が残る相手への侵攻の評価', () => {
     const state: State = {
       ...front(),

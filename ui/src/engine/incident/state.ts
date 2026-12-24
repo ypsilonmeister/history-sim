@@ -314,6 +314,17 @@ export function validateInvariants(state: State): void {
     require(!failureKeys.has(key), 'duplicate means failure ' + f.faction);
     failureKeys.add(key);
   }
+  // 断絶や死亡の後も記録は残りうるので、存続・生存は問わない
+  const refusalKeys = new Set<string>();
+  for (const r of state.alliance_refusals ?? []) {
+    const label = 'invalid alliance refusal ' + r.proposer;
+    require(Object.hasOwn(factions, r.proposer) && Object.hasOwn(factions, r.target) && r.proposer !== r.target
+      && Object.hasOwn(persons, r.target_head)
+      && [r.common_enemy, r.adjacent_threat, r.hostile].every((v) => typeof v === 'boolean'), label);
+    const key = JSON.stringify([r.proposer, r.target]);
+    require(!refusalKeys.has(key), 'duplicate alliance refusal ' + r.proposer);
+    refusalKeys.add(key);
+  }
   for (const [rid, r] of Object.entries(regions)) {
     if (r.controller) require(!isNominalHouse(state, r.controller), 'nominal domain '+rid);
     const holder=r.resource_holder;
