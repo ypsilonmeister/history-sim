@@ -153,6 +153,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(m, 'regions', 'target');
   }
   for (const g of out.war_grievances ?? []) fields(g, 'factions', 'actor', 'opponent');
+  for (const r of out.reason_records ?? []) fields(r, 'factions', 'actor', 'other');
   const lineage = out.lineage || {};
   if (source.lineage?.houses) lineage.houses = rekey('houses', structuredClone(source.lineage.houses));
   for (const m of lineage.memberships ?? []) {
@@ -218,6 +219,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [out.defense_observations ?? [], ['month_index']],
     [out.invasion_motives ?? [], ['start_month', 'expires_month']],
     [out.war_grievances ?? [], ['month_index']],
+    [out.reason_records ?? [], ['month_index']],
     [out.strategic_goals ?? [], ['since_month']],
     [out.means_failures ?? [], ['month_index']],
     [Object.values<Rec>(out.factions).flatMap((f) => f.stub?.schedule ?? []), ['month_index']],

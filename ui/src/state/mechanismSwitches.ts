@@ -29,6 +29,8 @@ export const MECHANISM_SWITCHES: MechanismSwitch[] = [
   { key: 'LANDLESS_LOYALTY_DECAY', label: '無領の家臣の離散（忠誠/月）', kind: 'number', group: '関係と外交', measured: 2, note: '測定値 2（§11-79）' },
   { key: 'LANDLESS_DISPERSAL_MONTHS', label: '無領勢力の離散（か月）', kind: 'number', group: '関係と外交', measured: 36, note: '測定値 36（§11-79）' },
   { key: 'RELATION_GATE', label: '関係ゲート（§11-71）', kind: 'flag', group: '関係と外交', note: '測定のうえ採用見送り' },
+  { key: 'UNMOTIVATED_INVASION_PENALTY', label: '理由のない出兵への減点（§11-100）', kind: 'number', group: '関係と外交', measured: 60, note: '60 で全国 9/24（現行 11/24）。浅井は北近江を保つ（#291）' },
+  { key: 'UNMOTIVATED_INFILTRATION_PENALTY', label: '理由のない浸透への減点（§11-100）', kind: 'number', group: '関係と外交', measured: 60, note: '出兵への減点と組で測定（#291）' },
   { key: 'AFFINITY_ENABLED', label: '友好度（§11-70）', kind: 'flag', group: '関係と外交', note: '段階1のみ。段階2は未実装' },
   { key: 'ROUTE_PASSAGE_ENABLED', label: '層A 通行', kind: 'flag', group: '目標の選定', note: 'ON/OFF で差なしを実測（#221）' },
   { key: 'HOUSE_CONSENT_ENABLED', label: '同意項', kind: 'flag', group: '環境と家', note: '単独では不発（#63）' },

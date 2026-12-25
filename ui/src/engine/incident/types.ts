@@ -251,6 +251,14 @@ export type InvasionMotive = MotiveBasis & (
   | { kind: 'justification'; target: string }
 );
 
+/** 出兵・浸透の理由を導くための記録（§11-100）。attack は actor が other を攻めた月、ほかは関係が切れた月。 */
+export interface ReasonRecord {
+  kind: 'attack' | 'alliance' | 'subordinate';
+  actor: string;
+  other: string;
+  month_index: number;
+}
+
 export interface WarGrievance {
   actor: string;
   opponent: string;
@@ -307,6 +315,8 @@ export interface State {
   defense_observations?: DefenseObservation[];
   invasion_motives?: InvasionMotive[];
   war_grievances?: WarGrievance[];
+  /** 記録した順。理由のない攻めへの減点がどちらも0ならキーを持たない（§11-100）。 */
+  reason_records?: ReasonRecord[];
   /** 勢力ID順、1勢力に高々1件。目標維持が無効ならキーを持たない。 */
   strategic_goals?: StrategicGoal[];
   /** 記録した順。手段の比較が無効か失敗点が0ならキーを持たない（§11-76）。 */
@@ -548,6 +558,11 @@ export interface ConfigValues {
   REAR_THREAT_PERCENT: number;
   /** hostile 相手への出兵に引く名分差の基準点（0以上、0 = 項は常に0。§11-35） */
   HOSTILE_PRETEXT_PENALTY: number;
+  /** 関係も理由もない相手への出兵・浸透の点から引く量（0以上、0 = 無効。§11-100） */
+  UNMOTIVATED_INVASION_PENALTY: number;
+  UNMOTIVATED_INFILTRATION_PENALTY: number;
+  /** 攻められた・関係が切れたことを理由に数える月数（1以上。§11-100） */
+  REASON_WINDOW_MONTHS: number;
   /** 戦線継続（#225、basis=model）。減点0で無効。 */
   FRONT_CONTINUITY_PENALTY: number;
   FRONT_CONTINUITY_MONTHS: number;
