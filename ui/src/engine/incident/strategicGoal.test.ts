@@ -277,7 +277,8 @@ type SceneName = keyof typeof SCENES;
 const NAMES = Object.keys(SCENES) as SceneName[];
 
 function play(state: State, interventions: Intervention[], config: Partial<ConfigValues>, probe: boolean) {
-  const engine = new IncidentEngine(state, { interventions, config: new IncidentConfig(config) });
+  // 場面は守る側の援軍（§11-99）の無い盤面で組んである。目標維持だけを見るため切る
+  const engine = new IncidentEngine(state, { interventions, config: new IncidentConfig({ DEFENSE_RELIEF_ENABLED: 0, ...config }) });
   const events: StrategyProbeEvent[] = [];
   const means: DecisionProbeEvent[] = [];
   const invasions: InvasionEvaluation[] = [];
