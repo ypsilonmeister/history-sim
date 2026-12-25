@@ -136,9 +136,11 @@ export function pretextTerm(state: State, cfg: ConfigValues, month: number, fid:
 
 /**
  * 守備隊の下限（§11-34）。人口由来の下限と、隣接する交戦・敵対勢力が投入できる兵に脅威床の係数を掛けた値の大きい方。
+ * foreignOnly は隣の自領を脅威に数えない。既定の経路は、どこかと交戦・敵対中の勢力では隣の自領の兵も脅威に
+ * 数えてしまう（既知の不具合。直すと全国版の結果が変わるため残してある。§11-95）。
  * read: regions, relations
  */
-function reserveFloor(state: State, cfg: ConfigValues, rid: string): { populationFloor: number; threatFloor: number; floor: number } {
+function reserveFloor(state: State, cfg: ConfigValues, rid: string, foreignOnly = false): { populationFloor: number; threatFloor: number; floor: number } {
   const { regions } = state;
   const r = regions[rid];
   const fid = r.controller;
@@ -146,6 +148,7 @@ function reserveFloor(state: State, cfg: ConfigValues, rid: string): { populatio
   let threatFloor = 0;
   if (fid !== null) {
     for (const n of req(r, 'neighbors')) {
+      if (foreignOnly && regions[n].controller === fid) continue;
       let launch = enemyLaunch(state, cfg, fid, n, rid);
       if (launch === 0) continue;
       if (cfg.RESERVE_THREAT_SHARED === 1) {
@@ -2389,5 +2392,50 @@ export function mobilizeReserves(ctx: Context): void {
   for (const [r, amount] of moves) {
     r.garrison = safeInt(r.garrison - amount);
     r.mobilizable_troops = safeInt(r.mobilizable_troops + amount);
+  }
+}
+
+/**
+ * 自領の間の守備の補強（§11-95、Issue #280）。守備兵と即時の動員が隣接する敵の投入可能兵に足りない自領へ、
+ * 隣の自領が自分の守備の下限を超えて持つ動員可能兵を、守備兵として送る。
+ * 過不足は全地域を動かす前の値で決めるので、1か月に2つ先の地域へは届かない。
+ * read: regions, relations, factions, campaigns / write: regions.{garrison,mobilizable_troops}
+ */
+export function relieveGarrisons(ctx: Context): void {
+  const { state, config: cfg } = ctx;
+  if (cfg.GARRISON_RELIEF_ENABLED !== 1) return;
+  const { regions } = state;
+  const besieged = besiegedRegions(state);
+  const spare = new Map<string, number>();
+  const need = new Map<string, number>();
+  for (const rid of sortedKeys(regions)) {
+    const r = regions[rid];
+    const fid = r.controller;
+    if (fid === null || r.occupier !== null || besieged.has(rid) || isStub(state, fid)) continue;
+    if (r.resource_holder?.kind === 'person' && r.resource_holder.person !== invasionDecisionMaker(state, fid)) continue;
+    const { threatFloor, floor } = reserveFloor(state, cfg, rid, true);
+    const levy = floorDiv(expectedLevy(cfg, r) * cfg.DEFENDER_IMMEDIATE_LEVY_PERCENT, 100);
+    need.set(rid, Math.max(0, safeInt(threatFloor - r.garrison - levy)));
+    spare.set(rid, Math.min(r.mobilizable_troops, Math.max(0, safeInt(r.garrison + r.mobilizable_troops - floor))));
+  }
+  const moves: [string, string, number][] = [];
+  for (const [rid, shortage] of need) {
+    let left = Math.min(cfg.MAX_MONTHLY_GARRISON_REINFORCE, shortage);
+    const donors = [...req(regions[rid], 'neighbors')]
+      .filter((n) => regions[n].controller === regions[rid].controller && (spare.get(n) ?? 0) > 0
+        && !edgeClosed(cfg, regions, n, rid, ctx.month_index))
+      .sort((a, b) => compareTuple([-spare.get(a)!, a], [-spare.get(b)!, b]));
+    for (const n of donors) {
+      const amount = Math.min(left, spare.get(n)!);
+      if (amount <= 0) continue;
+      left -= amount;
+      spare.set(n, spare.get(n)! - amount);
+      moves.push([n, rid, amount]);
+    }
+  }
+  for (const [from, to, amount] of moves) {
+    regions[from].mobilizable_troops = safeInt(regions[from].mobilizable_troops - amount);
+    regions[to].garrison = safeInt(regions[to].garrison + amount);
+    ctx.resourceProbe?.({ kind: 'garrison_relief', rid: to, from, amount }, state);
   }
 }

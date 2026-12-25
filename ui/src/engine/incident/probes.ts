@@ -39,6 +39,7 @@ export type ResourceProbeEvent =
       monthlyLimit: number; overCapacity: boolean }
   | { kind: 'recruited'; rid: string; amount: number }
   | { kind: 'disbanded'; rid: string; mobile: number; garrison: number; garrisonSurplus: number; garrisonBelowFloor: number }
+  | { kind: 'garrison_relief'; rid: string; from: string; amount: number }
   | { kind: 'levy_return'; rid: string; deployed: number; levyLoss: number; returned: number }
   | { kind: 'garrison_transfer'; rid: string; amount: number }
   | { kind: 'reserve_release'; rid: string; populationFloor: number; threatFloor: number; floor: number; amount: number }

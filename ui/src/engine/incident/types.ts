@@ -597,6 +597,7 @@ export interface ConfigValues {
   REPULSED_DEVASTATION_RELIEF_PERCENT: number;
   /** 0/1。出兵の実行時に内地の自領から後方の兵を寄せる（§11-90、Issue #32、既定0）。 */
   REAR_LEVY_ENABLED: number;
+  GARRISON_RELIEF_ENABLED: number;
   /** 攻囲で開城するまでの月数（§11-90、Issue #32）。0（既定）は無効。 */
   SIEGE_MONTHS: number;
   LEADER_WEIGHT_AMBITION: number;
