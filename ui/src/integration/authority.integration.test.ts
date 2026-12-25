@@ -237,8 +237,10 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     //   変更前の入力（5c493d0）では 52343cba2895bef1:d598b4d34d6b23d0:02e6f3bb8b4bbc50 に一致する。年代記と判断ログは変わらない。
     // 全国版は Issue #32（§11-106）で12家に本領（seat_region）を加えて入力が変わったため採り直した。
     //   変更前の入力（bf44470）では 52343cba2895bef1:d598b4d34d6b23d0:dc921722213e439f に一致する。年代記と判断ログは変わらない。
+    // 全国版は Issue #102（§11-108）で阿波・淡路を三好の支配にし、海路と芥川の地形を変えて入力が変わったため、エンジンを変えずに採り直した。
+    //   変更前の入力（199ed70）では 52343cba2895bef1:d598b4d34d6b23d0:1f5db267bae2d041。
     const baseline: Record<string, string> = {
-      national_1560: '52343cba2895bef1:d598b4d34d6b23d0:1f5db267bae2d041',
+      national_1560: '87928b2f21e5688b:f433586f61bf33ed:d3e9c6e02de41899',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };

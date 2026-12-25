@@ -50,6 +50,8 @@
 .hit:focus-visible { stroke: var(--ink); stroke-width: 3; outline: none; }
 .select-ring { fill: #f6e7ae88; stroke: var(--gold); stroke-width: 3; }
 .chip { cursor: pointer; & rect { fill: #f2ead9e8; stroke: #6d5a2c; } & text { font-size: 11.5px; fill: var(--ink); } &.selected rect { fill: #ffe9a3; stroke-width: 2.5; } }
+/* 地域の名札は密集地でずれて隣の拠点に重なる。名札自体は操作を持たないので、下の拠点へ通す */
+.castle .chip { pointer-events: none; }
 
 .map-controls { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; z-index: 2; pointer-events: none; }
 .map-controls > * { pointer-events: auto; }

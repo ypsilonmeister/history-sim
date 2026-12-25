@@ -475,9 +475,9 @@
     {
       "id": "settsu_akutagawa",
       "kind": "terrain",
-      "value": "mountain",
-      "feature": "芥川山城周辺",
-      "basis": "山城周辺の局地モデル。城跡の所在と出典は sources/kinai.json を参照。",
+      "value": "plain",
+      "feature": "淀川低地",
+      "basis": "芥川は1国分の標準の資源を持つ地域なので、兵が集まり通る淀川低地と西国街道を代表とするモデル（Issue #102）。北半は北摂山地で、芥川山城そのものは山城。出典は sources/kinai.json の I102B-takatsuki-chikei。",
       "evidence_type": "model",
       "confidence": "model",
       "source_ids": []
