@@ -1726,13 +1726,28 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
   }
 }
 
-/** 内地か: 隣がすべて自領・友好勢力・閉じた空白地。except は数えない（援軍の行き先）。 */
-function isInland(state: State, cfg: ConfigValues, fid: string, r: Region, except: string | null = null): boolean {
-  return req(r, 'neighbors').every((n) => {
-    if (n === except) return true;
-    const other = req(state.regions, n);
-    const holder = other.occupier ?? other.controller;
-    return holder === null ? isClosedVacancy(cfg, other) : holder === fid || isFriendly(state, fid, holder);
+/**
+ * 兵を送れる自領（§11-90・§11-99）を地域ID順に返す。toId に隣接し、占領・攻囲されておらず、当主の代わりに
+ * 個人が握っておらず、辺が開いていて、内地（隣がすべて自領・友好勢力・閉じた空白地）であること。
+ * except は隣に数えない（援軍の行き先）。toId 自身を個人が握っていれば空。
+ */
+function rearSources(state: State, cfg: ConfigValues, fid: string, toId: string, monthIdx?: number,
+  except: string | null = null): string[] {
+  const { regions } = state;
+  const maker = invasionDecisionMaker(state, fid);
+  const ownHeld = (r: Region) => r.resource_holder?.kind !== 'person' || r.resource_holder.person === maker;
+  const to = req(regions, toId);
+  if (!ownHeld(to)) return [];
+  const besieged = besiegedRegions(state);
+  return [...req(to, 'neighbors')].sort(compareStr).filter((rid) => {
+    const r = req(regions, rid);
+    return r.controller === fid && r.occupier === null && !besieged.has(rid) && ownHeld(r)
+      && !edgeClosed(cfg, regions, rid, toId, monthIdx) && req(r, 'neighbors').every((n) => {
+        if (n === except) return true;
+        const other = req(regions, n);
+        const holder = other.occupier ?? other.controller;
+        return holder === null ? isClosedVacancy(cfg, other) : holder === fid || isFriendly(state, fid, holder);
+      });
   });
 }
 
@@ -1747,23 +1762,16 @@ interface RearDraw { rid: string; mobilizable: number; garrison: number }
 export function rearLevy(state: State, cfg: ConfigValues, fid: string, originId: string, targetId: string,
   commanderId: string, troops: number, monthIdx?: number): RearDraw[] {
   const { regions } = state;
-  const maker = invasionDecisionMaker(state, fid);
-  const ownHeld = (r: Region) => r.resource_holder?.kind !== 'person' || r.resource_holder.person === maker;
-  const origin = req(regions, originId);
-  if (!ownHeld(origin)) return [];
   const limit = safeInt(req(req(req(state.persons, commanderId), 'stats'), 'leadership')
     * cfg.COMMAND_TROOPS_PER_LEADERSHIP);
   let left = Math.max(0, routeTroops(cfg, regions, originId, targetId, limit) - troops);
-  const besieged = besiegedRegions(state);
   const share = (rid: string, held: number) =>
     expeditionTroops(state, cfg, fid, rid, floorDiv(
       safeInt(held * cfg.COMMIT_RATIO_PERCENT * rearEasePercent(cfg, regions, rid, originId)), 10000));
   const out: RearDraw[] = [];
-  for (const rid of [...req(origin, 'neighbors')].sort(compareStr)) {
+  for (const rid of rearSources(state, cfg, fid, originId, monthIdx)) {
     if (left <= 0) break;
     const r = req(regions, rid);
-    if (r.controller !== fid || r.occupier !== null || besieged.has(rid) || !ownHeld(r) || !isInland(state, cfg, fid, r)
-      || edgeClosed(cfg, regions, rid, originId, monthIdx)) continue;
     const mobilizable = Math.min(left, share(rid, r.mobilizable_troops));
     left -= mobilizable;
     const garrison = Math.min(left, share(rid, r.garrison));
@@ -1781,20 +1789,10 @@ export function rearLevy(state: State, cfg: ConfigValues, fid: string, originId:
 export function defenseRelief(state: State, cfg: ConfigValues, fid: string, targetId: string,
   monthIdx?: number): [string, number][] {
   const { regions } = state;
-  const maker = invasionDecisionMaker(state, fid);
-  const ownHeld = (r: Region) => r.resource_holder?.kind !== 'person' || r.resource_holder.person === maker;
-  if (!ownHeld(req(regions, targetId))) return [];
-  const besieged = besiegedRegions(state);
-  const out: [string, number][] = [];
-  for (const rid of [...req(req(regions, targetId), 'neighbors')].sort(compareStr)) {
-    const r = req(regions, rid);
-    if (r.controller !== fid || r.occupier !== null || besieged.has(rid) || !ownHeld(r)
-      || !isInland(state, cfg, fid, r, targetId) || edgeClosed(cfg, regions, rid, targetId, monthIdx)) continue;
-    const troops = routeTroops(cfg, regions, rid, targetId, floorDiv(
-      safeInt(r.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT * rearEasePercent(cfg, regions, rid, targetId)), 10000));
-    if (troops > 0) out.push([rid, troops]);
-  }
-  return out;
+  return rearSources(state, cfg, fid, targetId, monthIdx, targetId).map((rid): [string, number] => [rid,
+    routeTroops(cfg, regions, rid, targetId, floorDiv(safeInt(req(regions, rid).mobilizable_troops
+      * cfg.COMMIT_RATIO_PERCENT * rearEasePercent(cfg, regions, rid, targetId)), 10000))])
+    .filter(([, troops]) => troops > 0);
 }
 
 /**
