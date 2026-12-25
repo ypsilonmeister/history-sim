@@ -123,6 +123,14 @@ describe('脅威床の係数（§11-34）', () => {
     expect(floors(50)).toMatchObject({ threatFloor: 300, floor: 300 });
     expect(floors(33)).toMatchObject({ threatFloor: 198, floor: 200 });
   });
+  it('別の相手と交戦中でも、隣の自領の兵は脅威に数えない（§11-96）', () => {
+    // r2 を a の領地にし、a と b は交戦のまま。r1 の隣は自領だけになる
+    const probe: ResourceProbeEvent[] = [];
+    const engine = new IncidentEngine(twoSides({ r2: { controller: 'a', mobilizable_troops: 800 } }));
+    engine.ctx.resourceProbe = (e) => { probe.push(e); };
+    processes.mobilizeReserves(engine.ctx);
+    expect(probe.find((e) => e.kind === 'reserve_release' && e.rid === 'r1')).toMatchObject({ threatFloor: 0 });
+  });
 });
 
 describe('帰農の削減順（§11-34）', () => {

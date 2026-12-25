@@ -62,14 +62,14 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
 // ---------------------------------------------------------------- Stage 1
 
 /**
- * 地域 n から勢力 fid へ投入されうる兵（§11-35）。n の支配者が存在し、n が占領されておらず、
+ * 地域 n から勢力 fid へ投入されうる兵（§11-35）。n の支配者が fid 以外に存在し、n が占領されておらず、
  * fid と war か hostile の関係にあるときだけ、出撃可能兵に COMMIT_RATIO_PERCENT を掛けた値。そうでなければ 0。
  * 脅威床（reserveFloor）と背後の脅威（rearTerm）が共有する。
  * read: regions, relations
  */
 function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string, targetId: string, monthIdx?: number): number {
   const other = req(state.regions, n);
-  if (other.controller === null || other.occupier !== null) return 0;
+  if (other.controller === null || other.controller === fid || other.occupier !== null) return 0;
   const hostile = state.relations.some((rel) =>
     (rel.kind === 'war' || rel.kind === 'hostile') && rel.between.includes(fid) && rel.between.includes(other.controller!));
   if (!hostile) return 0;
@@ -136,11 +136,9 @@ export function pretextTerm(state: State, cfg: ConfigValues, month: number, fid:
 
 /**
  * 守備隊の下限（§11-34）。人口由来の下限と、隣接する交戦・敵対勢力が投入できる兵に脅威床の係数を掛けた値の大きい方。
- * foreignOnly は隣の自領を脅威に数えない。既定の経路は、どこかと交戦・敵対中の勢力では隣の自領の兵も脅威に
- * 数えてしまう（既知の不具合。直すと全国版の結果が変わるため残してある。§11-95）。
  * read: regions, relations
  */
-function reserveFloor(state: State, cfg: ConfigValues, rid: string, foreignOnly = false): { populationFloor: number; threatFloor: number; floor: number } {
+function reserveFloor(state: State, cfg: ConfigValues, rid: string): { populationFloor: number; threatFloor: number; floor: number } {
   const { regions } = state;
   const r = regions[rid];
   const fid = r.controller;
@@ -148,7 +146,6 @@ function reserveFloor(state: State, cfg: ConfigValues, rid: string, foreignOnly 
   let threatFloor = 0;
   if (fid !== null) {
     for (const n of req(r, 'neighbors')) {
-      if (foreignOnly && regions[n].controller === fid) continue;
       let launch = enemyLaunch(state, cfg, fid, n, rid);
       if (launch === 0) continue;
       if (cfg.RESERVE_THREAT_SHARED === 1) {
@@ -2413,7 +2410,7 @@ export function relieveGarrisons(ctx: Context): void {
     const fid = r.controller;
     if (fid === null || r.occupier !== null || besieged.has(rid) || isStub(state, fid)) continue;
     if (r.resource_holder?.kind === 'person' && r.resource_holder.person !== invasionDecisionMaker(state, fid)) continue;
-    const { threatFloor, floor } = reserveFloor(state, cfg, rid, true);
+    const { threatFloor, floor } = reserveFloor(state, cfg, rid);
     const levy = floorDiv(expectedLevy(cfg, r) * cfg.DEFENDER_IMMEDIATE_LEVY_PERCENT, 100);
     need.set(rid, Math.max(0, safeInt(threatFloor - r.garrison - levy)));
     spare.set(rid, Math.min(r.mobilizable_troops, Math.max(0, safeInt(r.garrison + r.mobilizable_troops - floor))));
