@@ -3605,12 +3605,12 @@
       "faction": "hatakeyama-kawachi",
       "role": "head",
       "stats": {
-        "leadership": 60,
-        "valor": 60,
-        "intellect": 55,
-        "politics": 50,
-        "loyalty": 70,
-        "ambition": 60
+        "leadership": 72,
+        "valor": 70,
+        "intellect": 68,
+        "politics": 70,
+        "loyalty": 75,
+        "ambition": 65
       },
       "active_campaign_id": null,
       "birth_month": 18325
