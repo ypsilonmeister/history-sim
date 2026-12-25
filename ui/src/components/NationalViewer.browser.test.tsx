@@ -107,9 +107,13 @@ describe('全国版の表示', () => {
       await button(`${region}の詳細`).click();
       expect(castle.querySelector('.select-ring')).not.toBeNull();
     }
+    // 名札は隣の拠点に重なりうるので、どの名札もクリックを受けない
+    for (const chip of map.querySelectorAll('.castle .chip rect')) {
+      expect(getComputedStyle(chip).pointerEvents).toBe('none');
+    }
     const fills = map.querySelectorAll<SVGPathElement>('g[clip-path] path[fill="#704a31"]');
-    // 三好の局地拠点は畿内2（芥川・信貴山）＋四国2（十河・勝瑞）、それに山城の面を足した5面（Issue #88・#92・#102）
-    expect(fills).toHaveLength(5);
+    // 三好の局地拠点は畿内2（芥川・信貴山）＋四国2（十河・勝瑞）、それに山城・阿波・淡路の面を足した7面（Issue #88・#92・#102）
+    expect(fills).toHaveLength(7);
     const land = map.querySelector<SVGPathElement>('clipPath path')!;
     for (const fill of fills) {
       const { x, y, width, height } = fill.getBBox();
