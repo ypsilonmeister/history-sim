@@ -3,7 +3,7 @@
     "issue": 176,
     "calendar": "wareki_month",
     "period_end": "1573-12",
-    "source": "#161 W-434 最終チェック判定（2026-12-17）、かなめの12項目（W-525）、なぎの負例と入力・発生の区別（W-524）、みおの層C差分（W-523）。spine-14〜24 は #265 の候補コメント（第1弾、オーナー裁定）",
+    "source": "#161 W-434 最終チェック判定（2026-12-17）、かなめの12項目（W-525）、なぎの負例と入力・発生の区別（W-524）、みおの層C差分（W-523）。spine-14〜24 は #265 の候補コメント（第1弾、オーナー裁定）。spine-25〜31 は #265 第2弾（person_death）",
     "note": "計測専用。エンジンの入力にしない。窓の両端を含む。#161 の保留9件と格下げの B03 は使わない。"
   },
   "items": [
@@ -154,6 +154,48 @@
       "params": { "holders": { "awa_shozui": "miyoshi", "sanuki_sogo": "miyoshi" } },
       "anchor": ["1560-05", "1573-12"], "tolerance_months": 0,
       "sources": [{"issue": 265, "candidate": "幕府K03"}]
+    },
+    {
+      "id": "spine-25", "label": "毛利元就の死", "required": false, "kind": "person_death",
+      "params": { "person": "mori-motonari" },
+      "anchor": ["1571-06", "1571-06"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "西国C", "note": "元亀2年6月14日病没（mori.json#W165-S01 安芸高田市 / コトバンク「毛利元就」-16902）"}]
+    },
+    {
+      "id": "spine-26", "label": "北条氏康の死", "required": false, "kind": "person_death",
+      "params": { "person": "hojo-ujiyasu" },
+      "anchor": ["1571-10", "1571-10"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "関東K10", "note": "元亀2年10月3日死去（コトバンク「北条氏康」-14952 / hojo.json#W153-S01 は年まで）"}]
+    },
+    {
+      "id": "spine-27", "label": "武田義信の死", "required": false, "kind": "person_death",
+      "params": { "person": "takeda-yoshinobu" },
+      "anchor": ["1567-10", "1567-10"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "転機T13", "note": "永禄10年10月19日没（takeda.json#E01 コトバンク「武田義信」-1088697）。死因は自刃・病死の諸説あり"}]
+    },
+    {
+      "id": "spine-28", "label": "島津貴久の死", "required": false, "kind": "person_death",
+      "params": { "person": "shimazu-takahisa" },
+      "anchor": ["1571-06", "1571-06"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "西国C", "note": "元亀2年6月23日死去（kyushu.json#W167-S03 コトバンク「島津貴久」-75142）。生前家督譲渡のため person_death"}]
+    },
+    {
+      "id": "spine-29", "label": "三好実休の死", "required": false, "kind": "person_death",
+      "params": { "person": "miyoshi-jikkyu" },
+      "anchor": ["1562-03", "1562-03"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "幕府K13", "note": "永禄5年3月5日戦死（コトバンク「三好義賢」-1114180。shikoku.json#W166-S17「三好実休」-1114123 の参照先）"}]
+    },
+    {
+      "id": "spine-30", "label": "三好義興の死", "required": false, "kind": "person_death",
+      "params": { "person": "miyoshi-yoshioki" },
+      "anchor": ["1563-08", "1563-08"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "幕府K14", "note": "永禄6年8月25日没（kinai.json#YOSHIOKI 高槻市広報誌『たかつきDAYS』2024年12月号）"}]
+    },
+    {
+      "id": "spine-31", "label": "安宅冬康の死", "required": false, "kind": "person_death",
+      "params": { "person": "atagi-fuyuyasu" },
+      "anchor": ["1564-05", "1564-05"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "幕府K18", "note": "永禄7年5月9日殺害（コトバンク「安宅冬康」-14344）"}]
     }
   ],
   "negative_signals": {

@@ -33,15 +33,26 @@ function fixture() {
   };
   const deaths: Record<string, number> = { [person]: death, 'takeda-harunobu': m(1573, 4), 'oda-nobunaga': last + 1,
     'amago-haruhisa': m(1560, 12), 'chosokabe-kunichika': m(1560, 6), 'mori-takamoto': m(1563, 8),
-    'saito-yoshitatsu': m(1561, 5) };
+    'saito-yoshitatsu': m(1561, 5),
+    'mori-motonari': m(1571, 6), 'hojo-ujiyasu': m(1571, 10), 'takeda-yoshinobu': m(1567, 10),
+    'shimazu-takahisa': m(1571, 6), 'miyoshi-jikkyu': m(1562, 3), 'miyoshi-yoshioki': m(1563, 8),
+    'atagi-fuyuyasu': m(1564, 5) };
   const heads: Record<string, string> = { miyoshi: person, takeda: 'takeda-harunobu', amago: 'amago-haruhisa',
     chosokabe: 'chosokabe-kunichika', mori: 'mori-takamoto', saito: 'saito-yoshitatsu' };
+  const otherDeaths: Array<[string, string]> = [
+    ['mori-motonari', 'mori'], ['hojo-ujiyasu', 'hojo'], ['takeda-yoshinobu', 'takeda'],
+    ['shimazu-takahisa', 'shimazu'], ['miyoshi-jikkyu', 'miyoshi'], ['miyoshi-yoshioki', 'miyoshi'],
+    ['atagi-fuyuyasu', 'miyoshi'],
+  ];
   const chronicle = Object.entries(transfers).map(([id, [defender, when, attacker]]) =>
     incident('control_changed', when, { attacker, defender }, id));
   for (const [faction, predecessor] of Object.entries(heads)) {
     const when = deaths[predecessor];
     const died = incident('person_died', when, { person: predecessor, faction }, null, [], { reason: 'illness' });
     chronicle.push(died, incident('succession', when, { faction, predecessor, successor: 'heir' }, null, [died.incident_id]));
+  }
+  for (const [id, faction] of otherDeaths) {
+    chronicle.push(incident('person_died', deaths[id], { person: id, faction }, null, [], { reason: 'illness' }));
   }
   const o: SpineObservation = {
     first, last, chronicle,
@@ -74,7 +85,7 @@ function fixture() {
 
 it('合成例で全件成立。一般則の病死や無侵攻の保持にも入力の印を付けない', () => {
   const result = score(fixture().o);
-  expect(result.summary).toEqual({ passed: 24, required: 7, optional: 17, input: 0, failed: 0, truncated: 0, unknown: 0 });
+  expect(result.summary).toEqual({ passed: 31, required: 7, optional: 24, input: 0, failed: 0, truncated: 0, unknown: 0 });
   expect(result.rows.every(r => !r.signals.length && !r.inputs.length && r.fdm === null)).toBe(true);
 });
 
@@ -156,7 +167,7 @@ describe('支配と順序', () => {
   it('打ち切りでも確定違反を優先。通期在任と越前未移行だけを打ち切る', () => {
     const { o, row, move, deaths } = fixture();
     deaths['takeda-harunobu'] = last + 1;
-    o.chronicle = o.chronicle.filter(i => i.roles.faction !== 'takeda');
+    o.chronicle = o.chronicle.filter(i => i.roles.person !== 'takeda-harunobu' && i.roles.predecessor !== 'takeda-harunobu');
     move('omi_north', last + 1);
     move('echizen', last + 1);
     const base = o.controller;
@@ -237,6 +248,77 @@ describe('当主在任中の死と継承', () => {
     const { o, row, died } = fixture();
     o.chronicle = o.chronicle.filter(i => i !== died);
     expect(row(5).status).toBe('測れない');
+  });
+});
+
+describe('人物の死亡（person_death）', () => {
+  it.each([
+    [m(1570, 6), -12, full, null],
+    [m(1572, 6), 12, full, null],
+    [m(1570, 5), -13, '不合格', m(1570, 5)],
+    [m(1572, 7), 13, '不合格', m(1571, 7)],
+  ])('許容窓の両端境界 %i', (month, offset, status, fdm) => {
+    const { o, row, deaths } = fixture();
+    deaths['mori-motonari'] = month;
+    const died = o.chronicle.find(i => i.kind === 'person_died' && i.roles.person === 'mori-motonari')!;
+    died.month_index = month;
+    expect(row(25)).toMatchObject({ month, offset, status, inWindow: status === full, fdm });
+  });
+
+  it('死因は一般則なら合格（発生）、介入・因果リンク・指定入力は入力による一致', () => {
+    for (const reason of ['illness', 'battle', 'wipeout']) {
+      const { o, row } = fixture();
+      const died = o.chronicle.find(i => i.kind === 'person_died' && i.roles.person === 'miyoshi-jikkyu')!;
+      died.outcome.reason = reason;
+      expect(row(29)).toMatchObject({ status: full, month: m(1562, 3), notes: [`死亡（${reason}）`], inputs: [] });
+    }
+    const direct = fixture();
+    const d1 = direct.o.chronicle.find(i => i.kind === 'person_died' && i.roles.person === 'miyoshi-jikkyu')!;
+    d1.outcome.reason = 'intervention';
+    expect(direct.row(29).status).toBe(input);
+
+    const linked = fixture();
+    const d2 = linked.o.chronicle.find(i => i.kind === 'person_died' && i.roles.person === 'miyoshi-jikkyu')!;
+    const intervention = incident('intervention', m(1562, 3));
+    linked.o.chronicle.push(intervention);
+    d2.causal_links = [intervention.incident_id];
+    expect(linked.row(29).status).toBe(input);
+
+    const specified = fixture();
+    const d3 = specified.o.chronicle.find(i => i.kind === 'person_died' && i.roles.person === 'miyoshi-jikkyu')!;
+    specified.o.specifiedInputs = { [d3.incident_id]: 'death-date' };
+    expect(specified.row(29).status).toBe(input);
+    expect(specified.row(29).inputs[0]).toContain('death-date');
+  });
+
+  it('死亡なし時は窓末が観測期末以内なら不合格、超えるなら打ち切り未達', () => {
+    const failed = fixture();
+    failed.deaths['mori-motonari'] = last + 1;
+    failed.o.chronicle = failed.o.chronicle.filter(i => i.roles.person !== 'mori-motonari');
+    expect(failed.row(25)).toMatchObject({ status: '不合格', month: null, fdm: m(1571, 7) });
+    expect(failed.row(25).reasons).toEqual([{ month: m(1571, 7), reason: '移行なし' }]);
+
+    const truncated = fixture();
+    truncated.o.last = m(1571, 12);
+    truncated.deaths['mori-motonari'] = truncated.o.last + 1;
+    truncated.o.chronicle = truncated.o.chronicle.filter(i => i.roles.person !== 'mori-motonari');
+    expect(truncated.row(25)).toMatchObject({ status: '打ち切り未達', month: null, fdm: m(1571, 7) });
+  });
+
+  it('死亡記録が欠落し生存フラグが false の月があれば測れない', () => {
+    const { o, row } = fixture();
+    o.chronicle = o.chronicle.filter(i => i.roles.person !== 'hojo-ujiyasu');
+    const r = row(26);
+    expect(r).toMatchObject({ status: '測れない', fdm: null });
+    expect(r.notes).toContain('死亡記録なし');
+  });
+
+  it('生前退任や勢力断絶があっても N2b を出さず合格（発生）', () => {
+    const { o, row } = fixture();
+    o.chronicle.push(incident('abdication', m(1566, 1), { faction: 'shimazu', predecessor: 'shimazu-takahisa' }));
+    o.head = (id, t) => id === 'shimazu' ? (t < m(1566, 1) ? 'shimazu-takahisa' : 'shimazu-yoshihisa') : null;
+    o.factionExists = (id, t) => !(id === 'shimazu' && t >= m(1568, 1));
+    expect(row(28)).toMatchObject({ status: full, month: m(1571, 6), fdm: null, signals: [] });
   });
 });
 

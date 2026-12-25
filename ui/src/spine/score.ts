@@ -14,6 +14,7 @@ type Item = {
     | { kind: 'relation_turn'; params: { pair: string[] } }
     | { kind: 'head_change'; params: { faction: string; person: string } }
     | { kind: 'person_alive'; params: { person: string } }
+    | { kind: 'person_death'; params: { person: string } }
   ))
 );
 
@@ -275,6 +276,23 @@ function headChange(o: SpineObservation, e: Evidence, faction: string, person: s
   e.fail(death.month_index, '期末まで継承なし');
 }
 
+function personDeath(o: SpineObservation, e: Evidence, person: string) {
+  const death = o.chronicle.find(i => i.kind === 'person_died' && i.roles.person === person);
+  if (!death) {
+    for (let m = o.first; m <= o.last; m++) {
+      if (!o.alive(person, m)) {
+        e.unknown = true;
+        e.notes.push('死亡記録なし');
+        return;
+      }
+    }
+    return;
+  }
+  e.month = death.month_index;
+  e.use(death);
+  e.notes.push(`死亡（${death.outcome.reason}）`);
+}
+
 function battle(o: SpineObservation, e: Evidence, item: Extract<Item, { kind: 'event' }>) {
   const { target, fact, region, attacker, defender } = item.params;
   const trace = o.trace(target);
@@ -339,6 +357,9 @@ function scoreItem(o: SpineObservation, item: Item, previous: Row[], invasions: 
       }
       break;
     }
+    case 'person_death':
+      personDeath(o, e, item.params.person);
+      break;
   }
 
   for (const s of e.signals) {
