@@ -129,7 +129,9 @@ describe('全国版の振幅を振った分布（〜1562年12月）', () => {
     }
     // 美濃への遅い移動は、2026-12-19 の辺追加（§11-67）で生じた分布として実測値で固定する。
     // 斎藤と六角の国境戦で美濃が削れる run でのみ、武田の美濃への移動が越山の月より後に起きる
-    for (const [amplitude, accepted] of [[10, 2], [20, 2], [40, 6]]) {
+    // 振幅10は 2026-12-25 のオーナー裁定（Issue #264 裁定記録コメント）で 2→3 へ付け替えた。
+    // 三河〜駿河の渡河追加（B1、§11-92）で東海の力関係がずれ、際どいシードが1件越えた（前例: §11-67 の辺追加・PR #255）
+    for (const [amplitude, accepted] of [[10, 3], [20, 2], [40, 6]]) {
       const late = runs.filter((r) => r.amplitude === amplitude
         && westward(r.result).moves.some((m) => m.region_id === 'mino' && m.month_index > FIRST_MARCH));
       expect(late.length, `amplitude ${amplitude}`).toBeLessThanOrEqual(accepted);
