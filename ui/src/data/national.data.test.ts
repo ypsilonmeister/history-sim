@@ -892,7 +892,8 @@ describe('畿内の初期投入（Issue #88）', () => {
       { between: ['miyoshi', 'rokkaku'], kind: 'truce' },
       { between: ['miyoshi', 'hatakeyama-kawachi'], kind: 'hostile' },
     ]);
-    expect(world.persons['hatakeyama-takamasa']).toMatchObject({ faction: 'hatakeyama-kawachi', role: 'head', birth_month: 1527 * 12 + 1 });
+    expect(world.persons['hatakeyama-takamasa']).toMatchObject({ faction: 'hatakeyama-kawachi', role: 'head', birth_month: 1527 * 12 + 1,
+      stats: { leadership: 72, valor: 70, intellect: 68, politics: 70, loyalty: 75, ambition: 65 } });
     expect(world.factions['hatakeyama-kawachi']).toMatchObject({ head: 'hatakeyama-takamasa', heirs: [], heir_status: 'unknown' });
     // 三好義継は W166-R26 採用により十河側（sogo-house 出生・父十河一存）へ配置し、三好本宗家の heirs には含めない（#78 裁定4）
     expect(world.factions.miyoshi.heirs).not.toContain('miyoshi-yoshitsugu');
