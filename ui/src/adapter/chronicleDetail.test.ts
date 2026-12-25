@@ -8,7 +8,7 @@ const SHOWN = [
   'battle', 'invasion_launched', 'retreat', 'siege_surrendered', 'siege_lifted', 'supply_exhausted', 'foraging', 'person_died', 'person_born', 'faction_extinct',
   'succession', 'abdication', 'succession_unknown', 'succession_pending_birth', 'authority_transferred', 'control_changed',
   'vassal_independence', 'defection_succeeded', 'alliance_formed', 'alliance_dissolved', 'alliance_broken', 'faction_dispersed', 'relation_changed', 'intrigue_succeeded',
-  'infiltration_completed', 'rebellion_succeeded', 'rebellion_failed', 'rebellion_reconciled', 'intervention',
+  'infiltration_completed', 'infiltration_resisted', 'rebellion_succeeded', 'rebellion_failed', 'rebellion_reconciled', 'intervention',
 ];
 const DETAIL = [
   'intent_rejected', 'alliance_rejected', 'defection_failed', 'intrigue_failed', 'infiltration_started',

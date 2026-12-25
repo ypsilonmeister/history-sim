@@ -2,7 +2,7 @@
 import { IncidentValueError, sha256Strict } from './pycompat.ts';
 import type { RngTrace } from './types.ts';
 
-export const RULE_VERSION = 'e4-0.34';
+export const RULE_VERSION = 'e4-0.35';
 export const RNG_SALT = 'e1-0.1';
 
 export class PurposeRNG {

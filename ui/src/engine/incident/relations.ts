@@ -1,5 +1,5 @@
 /** 勢力間の関係・遺恨・名分の読み書き。 */
-import type { State, ConfigValues, ReasonRecord, StateDiff } from './types.ts';
+import type { Faction, State, ConfigValues, ReasonRecord, StateDiff } from './types.ts';
 import { floorDiv, safeInt, sortedKeys, req, compareStr } from './pycompat.ts';
 import { isFriendly } from './state.ts';
 import type { Context } from './context.ts';
@@ -92,6 +92,24 @@ export function expireReasonRecords(ctx: Context): void {
   if (!state.reason_records) return;
   state.reason_records = state.reason_records.filter((r) => month - r.month_index <= cfg.REASON_WINDOW_MONTHS
     && state.factions[r.actor]?.exists && state.factions[r.other]?.exists);
+}
+
+/** 勢力の本領（§11-106）。 */
+export const seatOf = (f: Faction): string | null => f.seat_region ?? f.home_region ?? null;
+
+/** 本領を守る other に、actor が野戦で勝ったことを残す（§11-106）。 */
+export function recordSeatWin(ctx: Context, actor: string, other: string, region: string): void {
+  const { state, config: cfg } = ctx;
+  if (cfg.SEAT_RESIST_ENABLED !== 1 || seatOf(req(state.factions, other)) !== region) return;
+  const others = (state.seat_wins ?? []).filter((w) => w.actor !== actor || w.other !== other || w.region !== region);
+  state.seat_wins = [...others, { actor, other, region, month_index: ctx.month_index }];
+}
+
+export function expireSeatWins(ctx: Context): void {
+  const { state, month_index: month, config: cfg } = ctx;
+  if (!state.seat_wins) return;
+  state.seat_wins = state.seat_wins.filter((w) => month - w.month_index <= cfg.REASON_WINDOW_MONTHS
+    && state.factions[w.actor]?.exists && state.factions[w.other]?.exists);
 }
 
 export type AttackReason = 'retaliation' | 'ally_war' | 'enemy_friend' | 'enemy_road' | 'same_overlord'

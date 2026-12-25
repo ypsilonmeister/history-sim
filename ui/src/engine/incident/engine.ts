@@ -167,6 +167,8 @@ export class IncidentConfig {
       INFILTRATION_DEFECT_GARRISON_PERCENT: 30,
       // 浸透完了の引渡しで動員可能兵を残す（§11-65）。1 で有効
       INFILTRATION_KEEP_MOBILIZABLE: 1,
+      // 本領の内応への抵抗（§11-106、Issue #32）。basis=model
+      SEAT_RESIST_ENABLED: 1,
       // 目的失敗の疲弊（Issue #178 候補A'）: 野戦に勝っても占領に失敗した攻めへ付ける量。0 で無効。
       // 有効時は敗者側の DEFEAT_EXHAUSTION_GAIN（20）と同量を入れる想定（目的失敗を敗北と等価に扱う）
       FAILED_OBJECTIVE_EXHAUSTION: 0,
@@ -435,7 +437,7 @@ export class IncidentConfig {
     // 個別検証の無かった 0/1 フラグ（既定が 0/1 で、消費側も 0/1 として読む）。
     for (const key of [
       'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
-      'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'CONCENTRATION',
+      'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'SEAT_RESIST_ENABLED', 'CONCENTRATION',
       'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
       'ALLIANCE_BREAK_ENABLED', 'INVASION_ODDS_ENABLED',
       'ALLIANCE_MUTUAL_MOTIVE', 'ALLIANCE_REFUSAL_MEMORY', 'INVASION_ODDS_ENABLED', 'RETAINER_BURDEN_ENABLED',
@@ -601,6 +603,7 @@ export class IncidentEngine {
     expireMeansFailures(ctx);
     relations.expireWarGrievances(ctx);
     relations.expireReasonRecords(ctx);
+    relations.expireSeatWins(ctx);
     processes.advanceEconomyAndSupply(ctx);
     repertoire.advanceInfiltrationUpkeep(ctx);
     advanceLoyalty(ctx);

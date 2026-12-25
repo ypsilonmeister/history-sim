@@ -94,7 +94,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     if ('heirs' in f) f.heirs = f.heirs.map((v: string) => sub('persons', v));
     if ('absorbers' in f) f.absorbers = f.absorbers.map((v: string) => sub('factions', v));
     fields(f, 'factions', 'overlord');
-    fields(f, 'regions', 'home_region');
+    fields(f, 'regions', 'home_region', 'seat_region');
     if (f.stub) {
       f.stub.replace_with = 'anonymized'; // 表示キーとして落ちるが、読込検査は非空を要求する
       for (const e of f.stub.schedule) {
@@ -154,6 +154,10 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
   }
   for (const g of out.war_grievances ?? []) fields(g, 'factions', 'actor', 'opponent');
   for (const r of out.reason_records ?? []) fields(r, 'factions', 'actor', 'other');
+  for (const w of out.seat_wins ?? []) {
+    fields(w, 'factions', 'actor', 'other');
+    fields(w, 'regions', 'region');
+  }
   const lineage = out.lineage || {};
   if (source.lineage?.houses) lineage.houses = rekey('houses', structuredClone(source.lineage.houses));
   for (const m of lineage.memberships ?? []) {
@@ -220,6 +224,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [out.invasion_motives ?? [], ['start_month', 'expires_month']],
     [out.war_grievances ?? [], ['month_index']],
     [out.reason_records ?? [], ['month_index']],
+    [out.seat_wins ?? [], ['month_index']],
     [out.strategic_goals ?? [], ['since_month']],
     [out.means_failures ?? [], ['month_index']],
     [Object.values<Rec>(out.factions).flatMap((f) => f.stub?.schedule ?? []), ['month_index']],

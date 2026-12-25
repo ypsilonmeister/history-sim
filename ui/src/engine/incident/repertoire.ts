@@ -9,7 +9,7 @@ import { afterConquest } from './succession.ts';
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import * as lineage from './lineage.ts';
 import { applyGrudge, isCloseKin, isHeirCandidate, isSlighted, membersOf } from './loyalty.ts';
-import { derivedRequest, invasionMotives, isUnmotivated, relationKind, setPairRelation, samePair, acceptPatron } from './relations.ts';
+import { derivedRequest, invasionMotives, isUnmotivated, relationKind, seatOf, setPairRelation, samePair, acceptPatron } from './relations.ts';
 import type { Context, Rng } from './context.ts';
 import type { AllianceTerms, DecisionProbeEvent } from './probes.ts';
 import {
@@ -1617,10 +1617,62 @@ function completeInfiltrations(ctx: Context): void {
   }
 }
 
+/**
+ * 本領は、まとまった家が野戦で負けていないうちは、内応だけでは移らない（§11-106）。
+ * まとまりは当主の統率と政治の和が100以上（§11-31 の裁量が1になるのと同じ境）でみる。
+ */
+function seatHolds(ctx: Context, actor: string, rid: string): boolean {
+  const { state, config: cfg } = ctx;
+  const { controller, occupier } = req(state.regions, rid);
+  if (cfg.SEAT_RESIST_ENABLED !== 1 || controller === null || occupier !== null) return false;
+  const faction = req(state.factions, controller);
+  if (seatOf(faction) !== rid || faction.head === null) return false;
+  const head = req(state.persons, faction.head);
+  return head.alive && !head.minor && req(head.stats, 'leadership') + req(head.stats, 'politics') >= 100
+    && !(state.seat_wins ?? []).some((w) => w.actor === actor && w.other === controller && w.region === rid
+      && ctx.month_index - w.month_index <= cfg.REASON_WINDOW_MONTHS);
+}
+
+/** 支配は移らず、内応した守備兵が散り、その地域に拠点を持つ家臣のうち忠誠が最も低い1人が揺らぐ。 */
+function resistInfiltration(ctx: Context, iid: string): void {
+  const { state, config: cfg } = ctx;
+  const { actor, agent, target_region: rid, last_incident_id: last } = state.infiltrations![iid];
+  const r = req(state.regions, rid);
+  const controller = r.controller!;
+  const record = ctx.emit('infiltration_resisted', {
+    regionId: rid,
+    roles: { actor, agent, target_faction: controller },
+    causalLinks: [last],
+    outcome: { infiltration_id: iid },
+  });
+  const diffs = record.state_diffs;
+  ctx.set(diffs, 'infiltrations', iid, 'phase', 'aborted');
+  ctx.set(diffs, 'infiltrations', iid, 'last_incident_id', record.incident_id);
+  reconcileAbdication(ctx, actor, diffs);
+  recordMeansFailure(ctx, {
+    faction: actor, means: 'infiltration', target_kind: 'region', target: rid, against: controller, cause: 'other',
+  });
+  const lost = floorDiv(safeInt(r.garrison * cfg.INFILTRATION_DEFECT_GARRISON_PERCENT), 100);
+  disperse(diffs, 'regions', rid, 'garrison', lost);
+  ctx.set(diffs, 'regions', rid, 'garrison', safeInt(r.garrison - lost));
+  const { head } = state.factions[controller];
+  const [wavering] = (r.resource_bases ?? [])
+    .filter((pid) => pid !== head && state.persons[pid].alive && state.persons[pid].faction === controller)
+    .sort((x, y) => loyaltyOf(state.persons[x]) - loyaltyOf(state.persons[y]) || compareStr(x, y));
+  if (wavering) {
+    setLoyalty(ctx, diffs, wavering,
+      Math.max(0, safeInt(loyaltyOf(state.persons[wavering]) - cfg.INTRIGUE_LOYALTY_DROP)));
+  }
+}
+
 function completeInfiltration(ctx: Context, iid: string): void {
   const { state, config: cfg } = ctx;
   const i = state.infiltrations![iid];
   const { actor, target_region: rid } = i;
+  if (seatHolds(ctx, actor, rid)) {
+    resistInfiltration(ctx, iid);
+    return;
+  }
   const r = req(state.regions, rid);
   const completed = ctx.emit('infiltration_completed', {
     regionId: rid,

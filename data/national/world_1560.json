@@ -42,7 +42,8 @@
       "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "de_facto_leader": "imagawa-yoshimoto"
+      "de_facto_leader": "imagawa-yoshimoto",
+      "seat_region": "suruga"
     },
     "oda": {
       "exists": true,
@@ -55,7 +56,8 @@
       "house": "oda-house",
       "treasury_supply": 200,
       "maintainable_troops": 0,
-      "exhaustion": 0
+      "exhaustion": 0,
+      "seat_region": "owari"
     },
     "matsudaira": {
       "exists": true,
@@ -82,7 +84,8 @@
       "house": "saito-house",
       "treasury_supply": 200,
       "maintainable_troops": 0,
-      "exhaustion": 0
+      "exhaustion": 0,
+      "seat_region": "mino"
     },
     "takeda": {
       "exists": true,
@@ -96,7 +99,8 @@
       "house": "takeda-house",
       "treasury_supply": 200,
       "maintainable_troops": 0,
-      "exhaustion": 0
+      "exhaustion": 0,
+      "seat_region": "kai"
     },
     "uesugi": {
       "exists": true,
@@ -108,7 +112,8 @@
       "house": "nagao-fuchu-house",
       "treasury_supply": 200,
       "maintainable_troops": 0,
-      "exhaustion": 0
+      "exhaustion": 0,
+      "seat_region": "echigo"
     },
     "hojo": {
       "exists": true,
@@ -122,7 +127,8 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "北条",
-      "de_facto_leader": "hojo-ujiyasu"
+      "de_facto_leader": "hojo-ujiyasu",
+      "seat_region": "sagami"
     },
     "kitabatake": {
       "exists": true,
@@ -135,7 +141,8 @@
       "house": "kitabatake-house",
       "treasury_supply": 0,
       "maintainable_troops": 0,
-      "exhaustion": 0
+      "exhaustion": 0,
+      "seat_region": "ise_south"
     },
     "kuki": {
       "exists": true,
@@ -146,7 +153,8 @@
       "house": "kuki-house",
       "treasury_supply": 0,
       "maintainable_troops": 0,
-      "exhaustion": 0
+      "exhaustion": 0,
+      "seat_region": "shima_tashiro"
     },
     "azai": {
       "exists": true,
@@ -160,7 +168,8 @@
       "heir_status": "known",
       "treasury_supply": 200,
       "maintainable_troops": 0,
-      "exhaustion": 0
+      "exhaustion": 0,
+      "seat_region": "omi_north"
     },
     "asakura": {
       "exists": true,
@@ -172,7 +181,8 @@
       "heir_status": "unknown",
       "treasury_supply": 200,
       "maintainable_troops": 0,
-      "exhaustion": 0
+      "exhaustion": 0,
+      "seat_region": "echizen"
     },
     "rokkaku": {
       "exists": true,
@@ -184,7 +194,8 @@
       "heir_status": "unknown",
       "treasury_supply": 200,
       "maintainable_troops": 0,
-      "exhaustion": 0
+      "exhaustion": 0,
+      "seat_region": "omi_south"
     },
     "wakasa-takeda": {
       "exists": true,
@@ -195,7 +206,8 @@
       "heir_status": "unknown",
       "treasury_supply": 200,
       "maintainable_troops": 0,
-      "exhaustion": 0
+      "exhaustion": 0,
+      "seat_region": "wakasa"
     },
     "miyoshi": {
       "exists": true,

@@ -1,0 +1,273 @@
+{
+  "meta": {
+    "comment": "主な家の本領（seat_region）の根拠サイドカー（Issue #32、DESIGN.md §11-106）。1560年5月に当主家の本拠の城館があった地域を置く。本拠の城が同じ地域の中で移っても値は変わらない。home_region を持つ家（松平・三好・河内畠山・能登畠山・椎名）は、それを本領とみるので重ねて書かない。仮勢力は内応の対象にならないので置かない。"
+  },
+  "sources": [
+    {
+      "id": "SEAT-JOETSU",
+      "title": "年表で見る上杉謙信公の生涯",
+      "publisher": "上越観光コンベンション協会（上越観光Navi）",
+      "url": "https://joetsukankonavi.jp/kenshinkousai/chronology/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25",
+      "note": "1548年に守護代長尾家を継いで春日山城に戻ったとする。"
+    },
+    {
+      "id": "SEAT-YAMANASHI",
+      "title": "史跡武田氏館跡西曲輪北馬出",
+      "publisher": "山梨県埋蔵文化財センター",
+      "url": "https://www.pref.yamanashi.jp/maizou-bnk/isekiten/isekitendigitalmuseum2021/17sisekitakedasiyakataato.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25",
+      "note": "1519年の移転から1581年の新府城築城まで、信虎・晴信・勝頼の本拠とする。"
+    },
+    {
+      "id": "SEAT-ODAWARA",
+      "title": "四代氏政の時代",
+      "publisher": "小田原市",
+      "url": "https://www.city.odawara.kanagawa.jp/encycl/neohojo5/009/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25",
+      "note": "1559年の家督譲渡後も氏康が小田原城の本丸に留まり、1561年に城が包囲されたとする。"
+    },
+    {
+      "id": "SEAT-SHIZUOKA",
+      "title": "静岡市文化財保存活用地域計画（令和6年12月）",
+      "publisher": "静岡市",
+      "url": "https://www.city.shizuoka.lg.jp/documents/5095/honbun.pdf",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-25",
+      "note": "今川氏が駿府を本拠地とし、駿府城の周辺に居館を構えたとする。検索結果の抜粋で確認。"
+    },
+    {
+      "id": "SEAT-SHIZUOKA-SYMPO",
+      "title": "シンポジウム 今川館の姿にせまる",
+      "publisher": "静岡市",
+      "url": "https://www.city.shizuoka.lg.jp/documents/5146/000967697.pdf",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-25",
+      "note": "義元の時代の今川館を、義元館を中核とする館群とする。館の範囲は推定。検索結果の抜粋で確認。"
+    },
+    {
+      "id": "SEAT-GIFU",
+      "title": "岐阜城の歴代城主",
+      "publisher": "岐阜市",
+      "url": "https://www.city.gifu.lg.jp/kankoubunka/kankou/1013051/1005097/1034742/1034737.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25",
+      "note": "稲葉山城の歴代城主に斎藤道三・義龍を挙げ、1561年の義龍を稲葉山城主とする。"
+    },
+    {
+      "id": "SEAT-KOMAKI",
+      "title": "史跡小牧山歴史年表",
+      "publisher": "小牧市",
+      "url": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/komakiyama01/1/1/1/1/5413.html",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-25",
+      "note": "1555年に清須城へ移り、1563年に清須から小牧山へ居城を移したとする。検索結果の抜粋で確認。"
+    },
+    {
+      "id": "SEAT-BIWAKO",
+      "title": "小谷城跡",
+      "publisher": "びわこビジターズビューロー（滋賀県観光情報）",
+      "url": "https://www.biwako-visitors.jp/spot/detail/898/?active=spot",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25",
+      "note": "1524年ごろの築城で、浅井家が3代にわたって居城としたとする。"
+    },
+    {
+      "id": "SEAT-ASAKURA",
+      "title": "朝倉氏の歴史",
+      "publisher": "福井県立一乗谷朝倉氏遺跡博物館",
+      "url": "https://asakura-museum.pref.fukui.lg.jp/site/history",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25",
+      "note": "5代義景が一乗谷の朝倉館で足利義昭をもてなしたとする。"
+    },
+    {
+      "id": "SEAT-SHIGA",
+      "title": "史跡観音寺城跡の調査と整備",
+      "publisher": "滋賀県",
+      "url": "https://www.pref.shiga.lg.jp/sd00/2592.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25",
+      "note": "六角氏の戦国時代の居城で、1568年に承禎・義治父子が退去したとする。"
+    },
+    {
+      "id": "SEAT-OBAMA",
+      "title": "後瀬山城跡",
+      "publisher": "小浜市",
+      "url": "https://www1.city.obama.fukui.jp/kanko-bunka/jisha-shiseki/75.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25",
+      "note": "1522年の築城から、歴代の若狭国主が在城したとする。"
+    },
+    {
+      "id": "SEAT-TSU",
+      "title": "多気北畠氏関連年表",
+      "publisher": "津市",
+      "url": "https://www.info.city.tsu.mie.jp/kosodate_kyouiku/kyouikuiinkai/1004357/1004663/1004603/1004655/1004660.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25",
+      "note": "ise.json の S01 と同じ資料。"
+    },
+    {
+      "id": "SEAT-TOBA",
+      "title": "市指定文化財 田城城跡",
+      "publisher": "鳥羽市",
+      "url": "https://www.city.toba.mie.jp/soshiki/k_shakaikyoiku/gyomu/rekishi_bunkazai/bunkazai/3/3079.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25",
+      "note": "九鬼泰隆が居城を築き、浄隆の死後に落城し、数年後に奪回したとする。1560年5月に九鬼が在城したかは記さない。"
+    }
+  ],
+  "records": [
+    {
+      "faction": "asakura",
+      "region": "echizen",
+      "castle": "一乗谷",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SEAT-ASAKURA"
+      ]
+    },
+    {
+      "faction": "azai",
+      "region": "omi_north",
+      "castle": "小谷城",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SEAT-BIWAKO"
+      ]
+    },
+    {
+      "faction": "hojo",
+      "region": "sagami",
+      "castle": "小田原城",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SEAT-ODAWARA"
+      ]
+    },
+    {
+      "faction": "imagawa",
+      "region": "suruga",
+      "castle": "駿府今川館",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SEAT-SHIZUOKA",
+        "SEAT-SHIZUOKA-SYMPO"
+      ]
+    },
+    {
+      "faction": "kitabatake",
+      "region": "ise_south",
+      "castle": "多気北畠氏館",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "SEAT-TSU"
+      ]
+    },
+    {
+      "faction": "kuki",
+      "region": "shima_tashiro",
+      "castle": "田城城",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "SEAT-TOBA"
+      ],
+      "note": "5月の在城は ise.json の仮説Aに従う。"
+    },
+    {
+      "faction": "oda",
+      "region": "owari",
+      "castle": "清須城",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SEAT-KOMAKI"
+      ]
+    },
+    {
+      "faction": "rokkaku",
+      "region": "omi_south",
+      "castle": "観音寺城",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SEAT-SHIGA"
+      ]
+    },
+    {
+      "faction": "saito",
+      "region": "mino",
+      "castle": "稲葉山城",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SEAT-GIFU"
+      ]
+    },
+    {
+      "faction": "takeda",
+      "region": "kai",
+      "castle": "躑躅ヶ崎館",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SEAT-YAMANASHI"
+      ]
+    },
+    {
+      "faction": "uesugi",
+      "region": "echigo",
+      "castle": "春日山城",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SEAT-JOETSU"
+      ]
+    },
+    {
+      "faction": "wakasa-takeda",
+      "region": "wakasa",
+      "castle": "後瀬山城",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SEAT-OBAMA"
+      ]
+    }
+  ]
+}

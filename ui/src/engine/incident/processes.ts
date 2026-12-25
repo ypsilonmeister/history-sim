@@ -35,7 +35,7 @@ import type {
 } from './types.ts';
 import { Context, type EmitArgs, type Rng, type Section } from './context.ts';
 import {
-  warGrievance, invasionMotives, isUnmotivated, recordReason, relationKind, addWarGrievance, setPairRelation,
+  warGrievance, invasionMotives, isUnmotivated, recordReason, recordSeatWin, relationKind, addWarGrievance, setPairRelation,
 } from './relations.ts';
 import {
   reconcileInfiltrations, isCurrentAbdicationPair, reconcileFactionRetainerPressure, currentRetainerPressure,
@@ -2380,6 +2380,7 @@ function resolveMarching(ctx: Context, cid: string): void {
     battle_outcome: battleOutcome, objective_outcome: objective,
     attacker_losses: atkLosses, defender_losses: defLosses,
   };
+  if (battleOutcome === 'attacker_victory' && defFaction !== null) recordSeatWin(ctx, attacker, defFaction, rid);
 
   // 手段の失敗（§11-76）。占領解除より前に書き、相手が替われば続く set() が消す。
   // 奪回の失敗と、戦闘中に持ち主が替わった相手は記録しない
