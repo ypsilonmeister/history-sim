@@ -34,7 +34,9 @@ import type {
   ScheduledIntent, State, StateDiff, StrategicGoal, VassalIndependenceIntent,
 } from './types.ts';
 import { Context, type EmitArgs, type Rng, type Section } from './context.ts';
-import { warGrievance, invasionMotives, relationKind, addWarGrievance, setPairRelation } from './relations.ts';
+import {
+  warGrievance, invasionMotives, isUnmotivated, recordReason, relationKind, addWarGrievance, setPairRelation,
+} from './relations.ts';
 import {
   reconcileInfiltrations, isCurrentAbdicationPair, reconcileFactionRetainerPressure, currentRetainerPressure,
   availableAbdicationHead, abdicationCandidates, retainerPressure, isCurrentBurdenPair, reconcileRetainerBurden,
@@ -611,6 +613,10 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
       && terms.request <= 0 && terms.justification <= 0 && terms.nominal <= 0
       && relationKind(snapshot, fid, holder) === null) {
       terms.continuity = -cfg.FRONT_CONTINUITY_PENALTY;
+    }
+    if (cfg.UNMOTIVATED_INVASION_PENALTY > 0 && isUnmotivated(snapshot, cfg, month, fid, holder, targetId,
+      safeInt(terms.nominal + terms.request + terms.justification))) {
+      terms.unmotivated = -cfg.UNMOTIVATED_INVASION_PENALTY;
     }
     // 第1巡で友好の相手が残るのは、破棄できる同盟相手だけ（§11-79）
     if (holder !== null && isFriendly(snapshot, fid, holder)) {
@@ -2163,6 +2169,7 @@ function resolveMarching(ctx: Context, cid: string): void {
     attacker, defender: defFaction,
     attacker_commander: c.commander, defender_commander: defCommander,
   };
+  if (defFaction !== null) recordReason(ctx, 'attack', attacker, defFaction);
   // 交戦の関係化（§11-60、Issue #178 の 1a）: 関係が未設定の組にだけ hostile を立てる。
   // 既存の war・alliance・subordinate・truce は一切変えない（上書きすると前線抑制や従属が壊れる）。
   // 敵対は反復から生まれる（Issue #183）: 窓の内に MIN_BATTLES 回交戦した組に限る。

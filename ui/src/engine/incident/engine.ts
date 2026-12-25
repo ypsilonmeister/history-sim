@@ -238,6 +238,10 @@ export class IncidentConfig {
       // 戦争コア Step 2（§11-35）。秩序ある退却のみ §11-38 で既定を変更
       REAR_THREAT_PERCENT: 0,
       HOSTILE_PRETEXT_PENALTY: 8,
+      // 理由のない攻めへの減点（§11-100、Issue #291）。basis=model。既定は無効。
+      UNMOTIVATED_INVASION_PENALTY: 0,
+      UNMOTIVATED_INFILTRATION_PENALTY: 0,
+      REASON_WINDOW_MONTHS: 24,
       FRONT_CONTINUITY_PENALTY: 0,
       FRONT_CONTINUITY_MONTHS: 24,
       FRONT_CONTINUITY_MIN_LAUNCHES: 2,
@@ -311,6 +315,12 @@ export class IncidentConfig {
     }
     for (const key of ['FRONT_CONTINUITY_PENALTY', 'FRONT_CONTINUITY_MONTHS', 'FRONT_CONTINUITY_MIN_LAUNCHES'] as const) {
       const min = key === 'FRONT_CONTINUITY_PENALTY' ? 0 : 1;
+      if (!Number.isSafeInteger(this[key]) || this[key] < min) {
+        throw new IncidentValueError(`${key} must be a safe integer >= ${min}`);
+      }
+    }
+    for (const key of ['UNMOTIVATED_INVASION_PENALTY', 'UNMOTIVATED_INFILTRATION_PENALTY', 'REASON_WINDOW_MONTHS'] as const) {
+      const min = key === 'REASON_WINDOW_MONTHS' ? 1 : 0;
       if (!Number.isSafeInteger(this[key]) || this[key] < min) {
         throw new IncidentValueError(`${key} must be a safe integer >= ${min}`);
       }
@@ -590,6 +600,7 @@ export class IncidentEngine {
     processes.expireDefenseObservations(ctx);
     expireMeansFailures(ctx);
     relations.expireWarGrievances(ctx);
+    relations.expireReasonRecords(ctx);
     processes.advanceEconomyAndSupply(ctx);
     repertoire.advanceInfiltrationUpkeep(ctx);
     advanceLoyalty(ctx);

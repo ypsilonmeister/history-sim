@@ -1,5 +1,5 @@
 /** 勢力間の関係・遺恨・名分の読み書き。 */
-import type { State, ConfigValues, StateDiff } from './types.ts';
+import type { State, ConfigValues, ReasonRecord, StateDiff } from './types.ts';
 import { floorDiv, safeInt, sortedKeys, req, compareStr } from './pycompat.ts';
 import { isFriendly } from './state.ts';
 import type { Context } from './context.ts';
@@ -79,12 +79,78 @@ export function relationKind(state: State, a: string, b: string): string | null 
   return rel ? req(rel, 'kind') : null;
 }
 
+/** 理由の記録を残す（§11-100）。減点がどちらも0なら何もしない。 */
+export function recordReason(ctx: Context, kind: ReasonRecord['kind'], actor: string, other: string): void {
+  const { state, config: cfg } = ctx;
+  if (actor === other || !(cfg.UNMOTIVATED_INVASION_PENALTY || cfg.UNMOTIVATED_INFILTRATION_PENALTY)) return;
+  const others = (state.reason_records ?? []).filter((r) => r.kind !== kind || r.actor !== actor || r.other !== other);
+  state.reason_records = [...others, { kind, actor, other, month_index: ctx.month_index }];
+}
+
+export function expireReasonRecords(ctx: Context): void {
+  const { state, month_index: month, config: cfg } = ctx;
+  if (!state.reason_records) return;
+  state.reason_records = state.reason_records.filter((r) => month - r.month_index <= cfg.REASON_WINDOW_MONTHS
+    && state.factions[r.actor]?.exists && state.factions[r.other]?.exists);
+}
+
+export type AttackReason = 'retaliation' | 'ally_enemy' | 'enemy_friend' | 'enemy_road' | 'same_overlord'
+  | 'former_overlord_war' | 'broken_alliance';
+
+/**
+ * `attacker` が `holder` の持つ `target` を攻める理由を、盤面・関係・記録だけから導く（§11-100）。
+ * read: factions, regions, relations, reason_records
+ */
+export function attackReasons(state: State, cfg: ConfigValues, month: number, attacker: string, holder: string,
+  target: string): AttackReason[] {
+  const enemy = (a: string, b: string) => ['war', 'hostile'].includes(relationKind(state, a, b) ?? '');
+  const friend = (a: string, b: string) => ['alliance', 'subordinate'].includes(relationKind(state, a, b) ?? '');
+  const recent = (kind: ReasonRecord['kind'], actor: string, other: string) => (state.reason_records ?? []).some((r) =>
+    r.kind === kind && r.actor === actor && r.other === other && month - r.month_index <= cfg.REASON_WINDOW_MONTHS);
+  const superior = (id: string) => {
+    const seen = new Set([id]);
+    for (let next = state.factions[id]?.nominal_superior; next && !seen.has(next); next = state.factions[id]?.nominal_superior) {
+      seen.add(next);
+      id = next;
+    }
+    return id;
+  };
+  const others = sortedKeys(state.factions).filter((f) => f !== attacker && f !== holder && state.factions[f].exists);
+  const found: [AttackReason, boolean][] = [
+    ['retaliation', recent('attack', holder, attacker)],
+    ['ally_enemy', others.some((f) => friend(attacker, f) && (enemy(holder, f) || recent('attack', holder, f)))],
+    ['enemy_friend', others.some((f) => enemy(attacker, f) && friend(holder, f))],
+    ['enemy_road', state.regions[target].neighbors.some((n) => {
+      const c = state.regions[n].occupier ?? state.regions[n].controller;
+      return c !== null && c !== holder && c !== attacker && enemy(attacker, c);
+    })],
+    ['same_overlord', superior(attacker) === superior(holder)],
+    ['former_overlord_war', others.some((f) => recent('subordinate', attacker, f) && enemy(f, holder))],
+    ['broken_alliance', recent('alliance', attacker, holder)],
+  ];
+  return found.filter(([, ok]) => ok).map(([reason]) => reason);
+}
+
+/** 関係の無い保持者で、動機の点（名分・要請・大義）も理由も無い攻めか（§11-100）。 */
+export function isUnmotivated(state: State, cfg: ConfigValues, month: number, attacker: string, holder: string | null,
+  target: string, motive: number): boolean {
+  return holder !== null && holder !== attacker && state.regions[target].controller !== attacker && motive <= 0
+    && relationKind(state, attacker, holder) === null
+    && !attackReasons(state, cfg, month, attacker, holder, target).length;
+}
+
 /** ペア {a, b} の関係を kind の 1 件に置き換える（null なら削除）。 */
 export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: string, kind: string | null): void {
   const state = ctx.state;
   const old = req(state, 'relations').filter((rel) => samePair(rel.between, a, b));
   if (kind === null ? old.length === 0 : old.length === 1 && old[0].kind === kind) return;
   const pair = [...new Set([a, b])].sort(compareStr);
+  for (const rel of old) {
+    if ((rel.kind === 'alliance' || rel.kind === 'subordinate') && rel.kind !== kind) {
+      recordReason(ctx, rel.kind, a, b);
+      recordReason(ctx, rel.kind, b, a);
+    }
+  }
   const created = kind === null ? null : { between: pair, kind };
   state.relations = state.relations.filter((rel) => !samePair(rel.between, a, b));
   if (created !== null) state.relations.push(created);

@@ -9,7 +9,7 @@ import { afterConquest } from './succession.ts';
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import * as lineage from './lineage.ts';
 import { applyGrudge, isCloseKin, isHeirCandidate, isSlighted, membersOf } from './loyalty.ts';
-import { derivedRequest, invasionMotives, relationKind, setPairRelation, samePair, acceptPatron } from './relations.ts';
+import { derivedRequest, invasionMotives, isUnmotivated, relationKind, setPairRelation, samePair, acceptPatron } from './relations.ts';
 import type { Context, Rng } from './context.ts';
 import type { AllianceTerms, DecisionProbeEvent } from './probes.ts';
 import {
@@ -506,6 +506,15 @@ export function infiltrationMotive(state: State, cfg: ConfigValues, month: numbe
   return safeInt(derived + request + justification);
 }
 
+/** 理由のない浸透から引く点（§11-100）。 */
+function unmotivatedInfiltration(state: State, cfg: ConfigValues, month: number, actor: string, rid: string): number {
+  if (cfg.UNMOTIVATED_INFILTRATION_PENALTY === 0) return 0;
+  const holder = state.regions[rid].controller;
+  const motive = safeInt(infiltrationMotive(state, cfg, month, actor, holder, rid)
+    + nominal(state, cfg, month, actor, holder).score);
+  return isUnmotivated(state, cfg, month, actor, holder, rid, motive) ? cfg.UNMOTIVATED_INFILTRATION_PENALTY : 0;
+}
+
 function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string,
   month: number): MeansPlan {
   const faction = state.factions[actor];
@@ -534,6 +543,7 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
     const score = safeInt(base + infiltrationAuthority(state, cfg, month, actor, r.controller) - floorDiv(headStat(cfg, state, r.controller, 'intellect'), 2)
       - floorDiv(r.garrison, 10) + floorDiv(r.devastation, 2)
       + infiltrationMotive(state, cfg, month, actor, r.controller, rid)
+      - unmotivatedInfiltration(state, cfg, month, actor, rid)
       + rngDelta(rng, amplitude, 'infiltration_decision', `${actor}:${rid}`, 5000));
     candidates.push([safeInt(-score), rid]);
   }
