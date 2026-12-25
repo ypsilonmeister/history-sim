@@ -130,6 +130,28 @@ export function routeTroops(
   return Math.min(troops, cap);
 }
 
+/**
+ * 自領どうしの兵の動かしやすさ（%、§11-98）。両端の地形と、辺の障害・経路の格のうち最も小さい値。
+ * 重ねて掛けない。記録の無い障害と格、街道は妨げない。経路が無ければ 0。
+ */
+export function rearEasePercent(
+  cfg: ConfigValues,
+  regions: Record<string, Region>,
+  fromId: string,
+  toId: string,
+): number {
+  const ease = cfg.REAR_LEVY_EASE_PERCENT;
+  const obstacle = crossingOf(regions, fromId, toId);
+  const grade = routeOf(regions, fromId, toId);
+  if (grade === 'no_route') return 0;
+  return Math.min(
+    ease[req(req(regions, fromId), 'terrain')],
+    ease[req(req(regions, toId), 'terrain')],
+    obstacle === 'none' ? 100 : ease[obstacle],
+    grade === 'mountain_road' || grade === 'trail' ? ease[grade] : 100,
+  );
+}
+
 /** 辺を越える遠征の兵糧の倍率（%）。層A 有効時は障害と格の大きい方を取る（二重計上しない）。 */
 export function crossingSupplyPercent(
   cfg: ConfigValues,

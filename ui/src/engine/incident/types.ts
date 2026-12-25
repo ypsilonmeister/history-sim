@@ -595,8 +595,10 @@ export interface ConfigValues {
   DEFEAT_EXHAUSTION_GAIN: number;
   BATTLE_DEVASTATION: number;
   REPULSED_DEVASTATION_RELIEF_PERCENT: number;
-  /** 0/1。出兵の実行時に内地の自領から後方の兵を寄せる（§11-90、Issue #32、既定0）。 */
+  /** 0/1。出兵の実行時に内地の自領から後方の兵を寄せる（§11-90・§11-98、Issue #32、既定1）。 */
   REAR_LEVY_ENABLED: number;
+  /** 後方の兵の動かしやすさ（%、0〜100）。寄せ元と起点の地形・障害・経路の格のうち最小を使う（§11-98）。 */
+  REAR_LEVY_EASE_PERCENT: Record<string, number>;
   /** 攻囲で開城するまでの月数（§11-90、Issue #32）。0（既定）は無効。 */
   SIEGE_MONTHS: number;
   LEADER_WEIGHT_AMBITION: number;

@@ -3,6 +3,7 @@
 // node scripts/run-ts.mjs scripts/measure-winpath.ts owari      （同じ8点の尾張 S-1）
 // node scripts/run-ts.mjs scripts/measure-winpath.ts spread [現行|S+J|S+J+R]（振幅20・シード0..19。省略は3点とも）
 // node scripts/run-ts.mjs scripts/measure-winpath.ts sensitivity（S+J+R の SIEGE_MONTHS 1・3 と荒廃軽減 25・75）
+// 合力の動かしやすさ（§11-98）は入れずに、§11-90 の形で測る。
 import { worlds } from '../src/data/worlds.ts';
 import type { ConfigValues, Incident, IncidentEngine } from '../src/engine/incident/index.ts';
 import { historyDeviations } from '../src/engine/integration/digest.ts';
@@ -17,9 +18,11 @@ const SEEDS = Array.from({ length: 20 }, (_, i) => i);
 /** historyDeviations の層3 = 史実にない大事件。 */
 const UNHISTORICAL_LAYER = 3;
 
+const NO_EASE = { plain: 100, hill: 100, mountain: 100, fort: 100, river: 100, pass: 100, mountain_road: 100, trail: 100 };
+
 const point = (siege: number, rear: number, relief: number): Partial<ConfigValues> => ({
   ...(siege ? { SIEGE_MONTHS: siege } : {}),
-  ...(rear ? { REAR_LEVY_ENABLED: rear } : {}),
+  REAR_LEVY_ENABLED: rear, REAR_LEVY_EASE_PERCENT: NO_EASE,
   ...(relief ? { REPULSED_DEVASTATION_RELIEF_PERCENT: relief } : {}),
 });
 

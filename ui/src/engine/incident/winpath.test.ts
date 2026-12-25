@@ -55,11 +55,16 @@ function step(engine: IncidentEngine) {
 const kinds = (engine: IncidentEngine) => engine.chronicle.map((i) => i.kind);
 
 describe('設定', () => {
-  it('既定はどちらも無効で、不正な値と集中との併用を拒否する', () => {
-    expect(new IncidentConfig()).toMatchObject({ REAR_LEVY_ENABLED: 0, SIEGE_MONTHS: 0 });
-    for (const bad of [
+  it('既定は合力が有効で攻囲が無効。不正な値と集中との併用を拒否する', () => {
+    expect(new IncidentConfig()).toMatchObject({ REAR_LEVY_ENABLED: 1, SIEGE_MONTHS: 0 });
+    expect(new IncidentConfig({ CONCENTRATION: 1 }).REAR_LEVY_ENABLED).toBe(0);
+    const ease = new IncidentConfig().REAR_LEVY_EASE_PERCENT;
+    const invalid: Partial<ConfigValues>[] = [
       { REAR_LEVY_ENABLED: 2 }, { SIEGE_MONTHS: -1 }, { SIEGE_MONTHS: 0.5 }, { REAR_LEVY_ENABLED: 1, CONCENTRATION: 1 },
-    ]) {
+      { REAR_LEVY_EASE_PERCENT: { ...ease, hill: 101 } }, { REAR_LEVY_EASE_PERCENT: { ...ease, hill: 0.5 } },
+      { REAR_LEVY_EASE_PERCENT: { plain: 100 } },
+    ];
+    for (const bad of invalid) {
       expect(() => new IncidentConfig(bad)).toThrow(IncidentValueError);
     }
   });
@@ -99,7 +104,28 @@ describe('後方からの合力', () => {
   });
 
   it('無効なら寄せない', () => {
-    expect(launch(engineOf(world(), {})).troops_active).toBe(300);
+    expect(launch(engineOf(world(), { REAR_LEVY_ENABLED: 0 })).troops_active).toBe(300);
+  });
+
+  // 寄せ元 r0 は動員400・守備200、COMMIT_RATIO 75%。平地なら 300+150=450
+  it.each<[string, Partial<Region>, Partial<Region>, number]>([
+    ['平地どうし', {}, {}, 450],
+    ['街道', { crossings: { r1: { obstacle: 'none', route: 'highway' } } }, {}, 450],
+    ['寄せ元が丘陵', { terrain: 'hill' }, {}, 337],
+    ['起点が丘陵', {}, { terrain: 'hill' }, 337],
+    ['川', { crossings: { r1: 'river' } }, {}, 337],
+    ['丘陵と川は重ねない', { terrain: 'hill', crossings: { r1: 'river' } }, {}, 337],
+    ['山地', { terrain: 'mountain' }, {}, 0],
+    ['峠', { crossings: { r1: 'pass' } }, {}, 0],
+    ['山道', { crossings: { r1: { obstacle: 'none', route: 'mountain_road' } } }, {}, 0],
+    ['丘陵と峠は小さいほう', { terrain: 'hill', crossings: { r1: 'pass' } }, {}, 0],
+    ['経路なし', { crossings: { r1: { obstacle: 'none', route: 'no_route' } } }, {}, 0],
+  ])('動かしやすさ（§11-98）: %s', (_, r0, r1, rear) => {
+    // 辺の記録は両側で同じ
+    const back = r0.crossings ? { crossings: { r0: r0.crossings.r1 } } : {};
+    const state = world({ r0, r1: { ...r1, ...back } });
+    state.persons.head_a.stats.leadership = 100;
+    expect(launch(engineOf(state, REAR)).troops_active).toBe(300 + rear);
   });
 
   it('損耗の人口と帰還兵を、出した地域へ人数比で分ける', () => {

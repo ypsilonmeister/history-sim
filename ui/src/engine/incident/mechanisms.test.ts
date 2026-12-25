@@ -2973,7 +2973,8 @@ describe('集中の規則（§11-68）', () => {
     expect(on.state.regions.r2.mobilizable_troops).toBe(100);
     expect(on.state.regions.r3.mobilizable_troops).toBe(400);
 
-    const off = new IncidentEngine(concWorld(), { config: new IncidentConfig({ CONCENTRATION: 0 }) });
+    // 後方からの合力（既定で有効、§11-98）は同じ兵を寄せるので切る
+    const off = new IncidentEngine(concWorld(), { config: new IncidentConfig({ CONCENTRATION: 0, REAR_LEVY_ENABLED: 0 }) });
     off.ctx.month_index = START;
     processes.resolveConflictsAndLaunch(off.ctx, [intent]);
     const launchedOff = Object.values(off.state.campaigns).filter((c) => c.attacker === 'a');

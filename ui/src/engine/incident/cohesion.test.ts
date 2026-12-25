@@ -9,7 +9,8 @@ import { concentrationShares, evaluateDecisions, resolveConflictsAndLaunch } fro
 
 const START = 12; // 1年1月
 const W = (percent: number, extra: Partial<ConfigValues> = {}) =>
-  new IncidentConfig({ VASSAL_LEVY_WITHHELD_PERCENT: percent, ...extra });
+  // 後方からの合力（既定で有効、§11-98）は切り、起点の編成だけを見る
+  new IncidentConfig({ VASSAL_LEVY_WITHHELD_PERCENT: percent, REAR_LEVY_ENABLED: 0, ...extra });
 
 const person = (faction: string, role = 'lord', stats: Record<string, number> = {}): Person => ({
   alive: true, faction, role, active_campaign_id: null,

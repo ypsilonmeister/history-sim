@@ -55,8 +55,12 @@ export class IncidentConfig {
       BATTLE_DEVASTATION: 10,
       // 撃退された攻撃の荒廃の軽減（百分率、§11-83、Issue #105）。既定は無効
       REPULSED_DEVASTATION_RELIEF_PERCENT: 0,
-      // 非消耗の勝利経路（§11-90、Issue #32）。後方からの合力と攻囲。既定はどちらも無効
-      REAR_LEVY_ENABLED: 0,
+      // 後方からの合力（§11-90）。自領内の動かしやすさを掛ける形で採用（§11-98、Issue #32、e4-0.33）
+      REAR_LEVY_ENABLED: 1,
+      REAR_LEVY_EASE_PERCENT: {
+        plain: 100, hill: 75, mountain: 0, fort: 0, river: 75, pass: 0, mountain_road: 0, trail: 0,
+      },
+      // 攻囲（§11-90、Issue #32）。既定は無効
       SIEGE_MONTHS: 0,
       // 侵攻判断の当主能力の重み（百分率）、合戦の優勢比（110 = 1.1倍）
       LEADER_WEIGHT_AMBITION: 40,
@@ -280,6 +284,8 @@ export class IncidentConfig {
     for (const key of Object.keys(overrides)) {
       if (!Object.hasOwn(values, key)) throw new IncidentValueError(`unknown config key: ${key}`);
     }
+    // 集中（§11-68）は合力と同じ兵を寄せる別の形で、併用できない。集中だけを指定したら合力は切る
+    if (overrides.CONCENTRATION === 1 && overrides.REAR_LEVY_ENABLED === undefined) values.REAR_LEVY_ENABLED = 0;
     Object.assign(this, values, overrides);
     for (const key of [
       'NOMINAL_DEFIANCE_PENALTY', 'NOMINAL_CAUSE_BONUS', 'NOMINAL_CAUSE_MONTHS', 'NOMINAL_LEAN_LIMIT',
@@ -376,6 +382,12 @@ export class IncidentConfig {
       throw new IncidentValueError('SNOW_CLOSURE_MONTHS must be distinct integers in 1..12');
     }
     validateRouteTables(this);
+    const ease = assertExactKeys(this.REAR_LEVY_EASE_PERCENT, Object.keys(values.REAR_LEVY_EASE_PERCENT), 'REAR_LEVY_EASE_PERCENT');
+    for (const [k, v] of Object.entries(ease)) {
+      if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > 100) {
+        throw new IncidentValueError(`REAR_LEVY_EASE_PERCENT.${k} must be an integer in 0..100`);
+      }
+    }
     for (const key of ['TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT', 'TARGET_ATTRITION_WEIGHT'] as const) {
       const v = this[key];
       if (!Number.isSafeInteger(v) || v < 0) {
