@@ -33,6 +33,14 @@ export function floorDiv(a: number, b: number): number {
 
 /** Python の str 比較（コードポイント順）。 */
 export function compareStr(a: string, b: string): number {
+  if (a === b) return 0;
+  // 最初に違う符号単位がどちらもサロゲートより小さければ、符号単位の順がコードポイント順と同じ
+  const shared = Math.min(a.length, b.length);
+  let at = 0;
+  while (at < shared && a.charCodeAt(at) === b.charCodeAt(at)) at++;
+  if (at === shared) return a.length < b.length ? -1 : 1;
+  const [p, q] = [a.charCodeAt(at), b.charCodeAt(at)];
+  if (p < 0xd800 && q < 0xd800) return p < q ? -1 : 1;
   let i = 0;
   while (i < a.length && i < b.length) {
     const x = a.codePointAt(i)!;

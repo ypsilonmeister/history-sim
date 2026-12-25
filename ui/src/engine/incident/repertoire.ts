@@ -146,7 +146,7 @@ export function advanceAffinity(ctx: Context): void {
 
 /** 相手の支配・占領地域へ向けて進軍中または占領中の作戦 ID。 */
 function campaignsBetween(state: State, a: string, b: string,
-  active: [string, Campaign][] = activeCampaigns(state)): string[] {
+  active: readonly [string, Campaign][] = activeCampaigns(state)): string[] {
   const found: string[] = [];
   for (const [cid, c] of active) {
     if (c.phase === 'retreating' || (c.attacker !== a && c.attacker !== b)) continue;
@@ -303,7 +303,7 @@ function enemiesOf(state: State, fid: string): string[] {
  */
 type MotiveCache = {
   troops: Map<string, number>; enemies: Map<string, string[]>; adjacent: Map<string, Set<string | null>>;
-  active?: [string, Campaign][]; factionIds?: string[]; intrigueTargets?: string[];
+  active?: readonly [string, Campaign][]; factionIds?: string[]; intrigueTargets?: string[];
 };
 const newMotiveCache = (): MotiveCache => ({ troops: new Map(), enemies: new Map(), adjacent: new Map() });
 function remember<T>(memo: Map<string, T>, key: string, compute: () => T): T {
