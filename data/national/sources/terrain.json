@@ -288,6 +288,18 @@
       "verdict": "not_reviewed_here"
     },
     {
+      "id": "mikawa~suruga",
+      "kind": "crossing",
+      "value": "river",
+      "feature": "天竜川・大井川",
+      "map_feature": null,
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "辺の障害（線）の記録（Issue #264 候補 B1、遠江を駿河に含むモデル上の辺のため天竜川・大井川を根拠とする）。実際に開いた出典での照合は未実施（unverified）。中部シートの境界線 mikawa~suruga は basis: connection のため map_feature は null（§11-21）",
+      "source_ids": [],
+      "verdict": "not_reviewed_here"
+    },
+    {
       "id": "mino~shinano_south",
       "kind": "crossing",
       "value": "pass",
