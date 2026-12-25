@@ -60,6 +60,8 @@ export class IncidentConfig {
       REAR_LEVY_EASE_PERCENT: {
         plain: 100, hill: 75, mountain: 0, fort: 0, river: 75, pass: 0, mountain_road: 0, trail: 0,
       },
+      // 守る側の援軍（§11-99、Issue #32、e4-0.34）。動かしやすさは合力と同じ表
+      DEFENSE_RELIEF_ENABLED: 1,
       // 攻囲（§11-90、Issue #32）。既定は無効
       SIEGE_MONTHS: 0,
       // 侵攻判断の当主能力の重み（百分率）、合戦の優勢比（110 = 1.1倍）
@@ -427,7 +429,7 @@ export class IncidentConfig {
       'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
       'ALLIANCE_BREAK_ENABLED', 'INVASION_ODDS_ENABLED',
       'ALLIANCE_MUTUAL_MOTIVE', 'ALLIANCE_REFUSAL_MEMORY', 'INVASION_ODDS_ENABLED', 'RETAINER_BURDEN_ENABLED',
-      'REAR_LEVY_ENABLED', 'ALLIANCE_THIRD_PARTY_DISSOLUTION',
+      'REAR_LEVY_ENABLED', 'DEFENSE_RELIEF_ENABLED', 'ALLIANCE_THIRD_PARTY_DISSOLUTION',
     ] as const) {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }

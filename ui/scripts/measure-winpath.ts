@@ -22,7 +22,7 @@ const NO_EASE = { plain: 100, hill: 100, mountain: 100, fort: 100, river: 100, p
 
 const point = (siege: number, rear: number, relief: number): Partial<ConfigValues> => ({
   ...(siege ? { SIEGE_MONTHS: siege } : {}),
-  REAR_LEVY_ENABLED: rear, REAR_LEVY_EASE_PERCENT: NO_EASE,
+  REAR_LEVY_ENABLED: rear, REAR_LEVY_EASE_PERCENT: NO_EASE, DEFENSE_RELIEF_ENABLED: 0,
   ...(relief ? { REPULSED_DEVASTATION_RELIEF_PERCENT: relief } : {}),
 });
 

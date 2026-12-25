@@ -1726,6 +1726,16 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
   }
 }
 
+/** 内地か: 隣がすべて自領・友好勢力・閉じた空白地。except は数えない（援軍の行き先）。 */
+function isInland(state: State, cfg: ConfigValues, fid: string, r: Region, except: string | null = null): boolean {
+  return req(r, 'neighbors').every((n) => {
+    if (n === except) return true;
+    const other = req(state.regions, n);
+    const holder = other.occupier ?? other.controller;
+    return holder === null ? isClosedVacancy(cfg, other) : holder === fid || isFriendly(state, fid, holder);
+  });
+}
+
 interface RearDraw { rid: string; mobilizable: number; garrison: number }
 
 /**
@@ -1745,12 +1755,6 @@ export function rearLevy(state: State, cfg: ConfigValues, fid: string, originId:
     * cfg.COMMAND_TROOPS_PER_LEADERSHIP);
   let left = Math.max(0, routeTroops(cfg, regions, originId, targetId, limit) - troops);
   const besieged = besiegedRegions(state);
-  // 内地: 隣がすべて自領・友好勢力・閉じた空白地
-  const inland = (r: Region) => req(r, 'neighbors').every((n) => {
-    const other = req(regions, n);
-    const holder = other.occupier ?? other.controller;
-    return holder === null ? isClosedVacancy(cfg, other) : holder === fid || isFriendly(state, fid, holder);
-  });
   const share = (rid: string, held: number) =>
     expeditionTroops(state, cfg, fid, rid, floorDiv(
       safeInt(held * cfg.COMMIT_RATIO_PERCENT * rearEasePercent(cfg, regions, rid, originId)), 10000));
@@ -1758,7 +1762,7 @@ export function rearLevy(state: State, cfg: ConfigValues, fid: string, originId:
   for (const rid of [...req(origin, 'neighbors')].sort(compareStr)) {
     if (left <= 0) break;
     const r = req(regions, rid);
-    if (r.controller !== fid || r.occupier !== null || besieged.has(rid) || !ownHeld(r) || !inland(r)
+    if (r.controller !== fid || r.occupier !== null || besieged.has(rid) || !ownHeld(r) || !isInland(state, cfg, fid, r)
       || edgeClosed(cfg, regions, rid, originId, monthIdx)) continue;
     const mobilizable = Math.min(left, share(rid, r.mobilizable_troops));
     left -= mobilizable;
@@ -1766,6 +1770,46 @@ export function rearLevy(state: State, cfg: ConfigValues, fid: string, originId:
     left -= garrison;
     if (mobilizable + garrison > 0) out.push({ rid, mobilizable, garrison });
   }
+  return out;
+}
+
+/**
+ * 守る側の援軍（§11-99、Issue #32）。本領を攻められた地域へ、隣接する内地の自領から、動員可能兵に
+ * COMMIT_RATIO_PERCENT と動かしやすさ（§11-98）を掛けた分が駆けつける。守備兵は動かさない。地域ID順。
+ * read: regions, factions, persons, relations, campaigns
+ */
+export function defenseRelief(state: State, cfg: ConfigValues, fid: string, targetId: string,
+  monthIdx?: number): [string, number][] {
+  const { regions } = state;
+  const maker = invasionDecisionMaker(state, fid);
+  const ownHeld = (r: Region) => r.resource_holder?.kind !== 'person' || r.resource_holder.person === maker;
+  if (!ownHeld(req(regions, targetId))) return [];
+  const besieged = besiegedRegions(state);
+  const out: [string, number][] = [];
+  for (const rid of [...req(req(regions, targetId), 'neighbors')].sort(compareStr)) {
+    const r = req(regions, rid);
+    if (r.controller !== fid || r.occupier !== null || besieged.has(rid) || !ownHeld(r)
+      || !isInland(state, cfg, fid, r, targetId) || edgeClosed(cfg, regions, rid, targetId, monthIdx)) continue;
+    const troops = routeTroops(cfg, regions, rid, targetId, floorDiv(
+      safeInt(r.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT * rearEasePercent(cfg, regions, rid, targetId)), 10000));
+    if (troops > 0) out.push([rid, troops]);
+  }
+  return out;
+}
+
+/**
+ * 守備側の損耗を、援軍を出した地域と守る地域へ人数比で分ける（§11-99）。端数は守る地域が負い、
+ * 守る地域の兵を超える分だけ援軍がID順に負う。返り値は relief と同じ順の損耗。
+ */
+export function reliefLosses(relief: [string, number][], defTroops: number, defLosses: number): number[] {
+  const out = relief.map(([, n]) => floorDiv(safeInt(defLosses * n), defTroops));
+  const local = relief.reduce((left, [, n]) => safeInt(left - n), defTroops);
+  let over = Math.max(0, out.reduce((left, n) => safeInt(left - n), defLosses) - local);
+  relief.forEach(([, n], i) => {
+    const more = Math.min(over, n - out[i]);
+    out[i] += more;
+    over -= more;
+  });
   return out;
 }
 
@@ -2076,6 +2120,7 @@ function resolveMarching(ctx: Context, cid: string): void {
   let defHasSupply: boolean;
   let levyAvailable = 0;
   let deployed = 0;
+  let relief: [string, number][] = [];
   if (occCid !== null) {
     const occ = req(state.campaigns, occCid);
     defFaction = target.occupier;
@@ -2090,6 +2135,14 @@ function resolveMarching(ctx: Context, cid: string): void {
       deployed = floorDiv(levyAvailable * cfg.DEFENDER_IMMEDIATE_LEVY_PERCENT, 100);
       ctx.set(diffs, 'regions', rid, 'mobilizable_troops', safeInt(target.mobilizable_troops - deployed));
       ctx.set(diffs, 'regions', rid, 'garrison', safeInt(target.garrison + deployed));
+    }
+    // 守る側の援軍（§11-99）。守備に加え、合戦の直後に生き残りを元の地域へ戻す
+    if (cfg.DEFENSE_RELIEF_ENABLED === 1 && defFaction !== null) {
+      relief = defenseRelief(state, cfg, defFaction, rid, ctx.month_index);
+      for (const [from, n] of relief) {
+        ctx.set(diffs, 'regions', from, 'mobilizable_troops', safeInt(req(state.regions, from).mobilizable_troops - n));
+        ctx.set(diffs, 'regions', rid, 'garrison', safeInt(target.garrison + n));
+      }
     }
     defTroops = target.garrison;
     defHasSupply = target.supply_stock > 0;
@@ -2139,6 +2192,7 @@ function resolveMarching(ctx: Context, cid: string): void {
   record.pre_state_ref = {
     attacker_troops: c.troops_active, defender_troops: defTroops,
     controller: target.controller, occupier: target.occupier,
+    ...(relief.length ? { defense_relief: relief } : {}),
   };
 
   // 2. 攻撃側の行軍・戦闘の補給
@@ -2219,8 +2273,18 @@ function resolveMarching(ctx: Context, cid: string): void {
       ctx.set(diffs, 'campaigns', occCid, 'troops_active', safeInt(defTroops - defLosses));
       losePopulation(ctx, diffs, req(state.campaigns, occCid), defLosses);
     } else {
-      ctx.set(diffs, 'regions', rid, 'garrison', safeInt(defTroops - defLosses));
-      ctx.set(diffs, 'regions', rid, 'population', Math.max(0, safeInt(target.population - defLosses)));
+      const reliefLost = relief.length ? reliefLosses(relief, defTroops, defLosses) : [];
+      let garrison = safeInt(defTroops - defLosses);
+      let localLosses = defLosses;
+      relief.forEach(([from, n], i) => {
+        const r = req(state.regions, from);
+        ctx.set(diffs, 'regions', from, 'mobilizable_troops', safeInt(r.mobilizable_troops + n - reliefLost[i]));
+        ctx.set(diffs, 'regions', from, 'population', Math.max(0, safeInt(r.population - reliefLost[i])));
+        garrison = safeInt(garrison - (n - reliefLost[i]));
+        localLosses = safeInt(localLosses - reliefLost[i]);
+      });
+      ctx.set(diffs, 'regions', rid, 'garrison', garrison);
+      ctx.set(diffs, 'regions', rid, 'population', Math.max(0, safeInt(target.population - localLosses)));
     }
     // 敗死の後始末で兵が戻る前の値を、占領判定に使う
     defenderRemaining = safeInt(defTroops - defLosses);
