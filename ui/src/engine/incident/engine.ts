@@ -136,7 +136,7 @@ export class IncidentConfig {
       DIPLOMACY_SETTLE_MONTHS: 6,
       ALLIANCE_PROPOSE_THRESHOLD: 90,
       ALLIANCE_ACCEPT_THRESHOLD: 80,
-      // 同盟の提案側の規則（§11-86、Issue #249）。2026-12-25 採用（§11-92、e4-0.30）
+      // 同盟の提案側の規則（§11-86、Issue #249）。2026-12-25 採用（§11-93、e4-0.30）
       ALLIANCE_MUTUAL_MOTIVE: 1,
       ALLIANCE_REFUSAL_MEMORY: 1,
       // 弱体化した同盟の解消（§11-63、Issue #187）。0 で無効。解消の境目は弱い方の総兵力が強い方の何%未満か

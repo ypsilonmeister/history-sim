@@ -225,12 +225,14 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     //   3b4e3a2769ca34c6:84913d7943bfa603:5ba42a646858ce13。人物が増えたため判断ログも変わる。
     // 全国版は Issue #264 工程2 の全担当分（東海・関東伊勢・近畿・甲信越若狭）を統合した入力で採り直した。
     //   変更前の入力（1a99195）では a716d22002178b16:acc2ef5e4087be3c:c087c2166f60f5f1。人物が増えたため判断ログも変わる。
+    // 全国版は Issue #264 候補 B1（mikawa~suruga への渡河障害 river 追加、§11-92）で入力が変わったため、
+    //   エンジンを変えずに採り直した。変更前の入力（539fb9e）では 7848106c43a7438f:37b6a4e8547f1460:1a2f524fea706ff9。
     const baseline: Record<string, string> = {
-      national_1560: '7848106c43a7438f:37b6a4e8547f1460:1a2f524fea706ff9',
+      national_1560: 'd89e84fde42bf384:1b8e256c519b58ef:2ccbed707b5cddf7',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };
-    // 同盟の提案側の規則（§11-92 で採用、既定1）は切って比べる。基準は採用前のまま
+    // 同盟の提案側の規則（§11-93 で採用、既定1）は切って比べる。基準は採用前のまま
     const cfg = new IncidentConfig({ ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0 });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);

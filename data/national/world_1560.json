@@ -4138,7 +4138,8 @@
       ],
       "terrain": "plain",
       "crossings": {
-        "kai": "river"
+        "kai": "river",
+        "mikawa": "river"
       },
       "population": 9000,
       "kokudaka": 3000,
@@ -4165,6 +4166,9 @@
         "shinano_south"
       ],
       "terrain": "plain",
+      "crossings": {
+        "suruga": "river"
+      },
       "population": 15000,
       "kokudaka": 3000,
       "devastation": 0,

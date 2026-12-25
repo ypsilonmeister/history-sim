@@ -83,7 +83,7 @@ function propose(state: State, proposals: AllianceProposalIntent[], overrides: P
 const pairs = (state: State) => (state.alliance_refusals ?? []).map((r) => `${r.proposer}>${r.target}`).sort();
 
 describe('設定', () => {
-  it('既定は有効（§11-92）で、0/1 以外を拒否する', () => {
+  it('既定は有効（§11-93）で、0/1 以外を拒否する', () => {
     expect(new IncidentConfig()).toMatchObject({ ALLIANCE_MUTUAL_MOTIVE: 1, ALLIANCE_REFUSAL_MEMORY: 1 });
     for (const config of [{ ALLIANCE_MUTUAL_MOTIVE: 2 }, { ALLIANCE_REFUSAL_MEMORY: -1 }]) {
       expect(() => new IncidentConfig(config)).toThrow(IncidentValueError);
