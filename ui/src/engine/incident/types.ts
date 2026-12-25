@@ -638,6 +638,8 @@ export interface ConfigValues {
   ALLIANCE_DISSOLUTION: number;
   ALLIANCE_DISSOLUTION_PERCENT: number;
   ALLIANCE_DISSOLUTION_DECLINE_PERCENT: number;
+  /** 0/1。1 なら同盟相手が縁の深い第三国を攻めたときに同盟を破綻・敵対化する（§11-91、Issue #264）。 */
+  ALLIANCE_THIRD_PARTY_DISSOLUTION: number;
   FRONT_NEGLIGIBLE_PERCENT: number;
   CONCENTRATION: number;
   DEFECTION_LOYALTY_THRESHOLD: number;
