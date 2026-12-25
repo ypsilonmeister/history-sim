@@ -24,7 +24,7 @@ import {
 import { launchSupply, resolveSchedule, sizeInvasion, type ScheduledInvasion } from './schedule.ts';
 import {
   ACTIVE_PHASES, activeCampaigns, besiegedRegions, campaignSplit, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isCollapsed,
-  isFriendly, effectiveAuthority, heldByStubFront, invasionDecisionMaker, InvariantViolationError, isNominalHouse,
+  isFriendly, effectiveAuthority, heldByStubFront, withReadCache, invasionDecisionMaker, InvariantViolationError, isNominalHouse,
   observationMonthsLeft,
   isStub, VALID_RELATION_KINDS,
 } from './state.ts';
@@ -471,7 +471,12 @@ function continuingFronts(snapshot: State, cfg: ConfigValues, month: number) {
  * rng は呼び出し側が渡す複製で、通し番号の更新は呼び出し側が反映する。
  * 戻り値は (intents, trace, goals)。goals は STRATEGIC_GOAL_ENABLED が 1 のときだけ持つ（§11-75）。
  */
-export function evaluateDecisions(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
+export function evaluateDecisions(...args: Parameters<typeof evaluateSnapshot>): ReturnType<typeof evaluateSnapshot> {
+  // 評価の間は状態が変わらないので、同じ読み取りを使い回す
+  return withReadCache(args[0], () => evaluateSnapshot(...args));
+}
+
+function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe'],
   stubFrontRejectionProbe?: Context['stubFrontRejectionProbe'], appraisedRef?: number | null,
   decisionProbe?: Context['decisionProbe'], snowClosureProbe?: Context['snowClosureProbe'],
