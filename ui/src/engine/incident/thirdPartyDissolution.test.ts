@@ -60,15 +60,16 @@ function runTrigger(
 }
 
 describe('設定', () => {
-  it('既定は無効（0）で、0/1 以外を拒否する', () => {
-    expect(new IncidentConfig().ALLIANCE_THIRD_PARTY_DISSOLUTION).toBe(0);
+  it('既定は有効（1、§11-94）で、0/1 以外を拒否する', () => {
+    expect(new IncidentConfig().ALLIANCE_THIRD_PARTY_DISSOLUTION).toBe(1);
     for (const bad of [-1, 2, 0.5]) {
       expect(() => new IncidentConfig({ ALLIANCE_THIRD_PARTY_DISSOLUTION: bad })).toThrow(IncidentValueError);
     }
   });
 
   it('無効のときは第三国への侵攻があっても解消しない', () => {
-    const { engine, dissolved } = runTrigger(triangle('subordinate'), { kind: 'battle', attacker: 'a', defender: 'c' }, {});
+    const { engine, dissolved } = runTrigger(triangle('subordinate'), { kind: 'battle', attacker: 'a', defender: 'c' },
+      { ALLIANCE_THIRD_PARTY_DISSOLUTION: 0 });
     expect(dissolved).toStrictEqual([]);
     expect(relationKind(engine.state, 'a', 'b')).toBe('alliance');
     expect(engine.rngCounters).toStrictEqual({});

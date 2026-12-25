@@ -232,8 +232,10 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };
-    // 同盟の提案側の規則（§11-93 で採用、既定1）は切って比べる。基準は採用前のまま
-    const cfg = new IncidentConfig({ ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0 });
+    // 同盟の提案側の規則（§11-93）と第三国への侵攻による解消（§11-94）は既定1なので、切って比べる。基準は採用前のまま
+    const cfg = new IncidentConfig({
+      ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0, ALLIANCE_THIRD_PARTY_DISSOLUTION: 0,
+    });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
     const worlds: [string, unknown][] = [
