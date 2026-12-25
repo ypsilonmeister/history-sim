@@ -264,9 +264,9 @@ export function freeCommanders(state: State, fid: string): string[] {
 function strip(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(strip);
   if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).filter(([k]) => !DISPLAY_KEYS.includes(k)).map(([k, v]) => [k, strip(v)]),
-    );
+    const kept: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) if (!DISPLAY_KEYS.includes(k)) kept[k] = strip(v);
+    return kept;
   }
   return value;
 }

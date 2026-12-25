@@ -88,7 +88,13 @@ export function pyJson(value: unknown, { compact = false, ensureAscii = true } =
   const keySep = compact ? ':' : ': ';
   // u フラグを付けないので、非 BMP 文字はサロゲートごとにエスケープされる（Python と同じ）
   const pattern = ensureAscii ? /[\\"]|[^ -~]/g : /[\u0000-\u001f\\"]/g;
-  const str = (s: string) => `"${s.replace(pattern, escapeChar)}"`;
+  // 同じキーと ID が何度も出るので、書き出した形を控える
+  const written = new Map<string, string>();
+  const str = (s: string) => {
+    let out = written.get(s);
+    if (out === undefined) written.set(s, out = `"${s.replace(pattern, escapeChar)}"`);
+    return out;
+  };
   const dump = (v: unknown): string => {
     if (v === null) return 'null';
     if (typeof v === 'boolean') return v ? 'true' : 'false';

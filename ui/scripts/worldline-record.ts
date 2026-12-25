@@ -44,7 +44,7 @@ const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: tru
 export function renderNationalWorldline(
   def = worlds()[WORLD_ID],
   seeds: IntegrationResult[] = SEEDS.map((worldSeed) =>
-    runWithNaming(def.world, { worldSeed, amplitude: 0, registry: def.registry })),
+    runWithNaming(def.world, { worldSeed, amplitude: 0, registry: def.registry, captureStateHashes: false })),
   experimentFingerprints: [string, string][] = [],
 ): string {
   const main = seeds[SEEDS.indexOf(MAIN_SEED)];
