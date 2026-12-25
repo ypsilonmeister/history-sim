@@ -31,9 +31,9 @@ describe('名跡継承による勢力の表示名（STR-02、§11-33）', () => 
 });
 
 describe('地域名ラベル（regionLabel）', () => {
-  it('world_1560.json の全 70 地域が重複のない日本語ラベル（漢字を含む）に解決される', () => {
+  it('world_1560.json の全 72 地域が重複のない日本語ラベル（漢字を含む）に解決される', () => {
     const ids = Object.keys(world1560.regions);
-    expect(ids).toHaveLength(70);
+    expect(ids).toHaveLength(72);
     const labels = ids.map((id) => regionLabel(id));
     for (const [i, id] of ids.entries()) {
       expect(labels[i], id).not.toBe(id);

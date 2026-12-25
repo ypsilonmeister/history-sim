@@ -2,7 +2,9 @@
   "min_shared_units": 1.0,
   "edge_without_contact": [
     {"a": "kozuke_east", "b": "sagami", "reason": "間に武蔵がある。中部シートは相模の面を武蔵まで伸ばして上野と接続していた"},
-    {"a": "kozuke_west", "b": "sagami", "reason": "間に武蔵がある。中部シートは相模の面を武蔵まで伸ばして上野と接続していた"}
+    {"a": "kozuke_west", "b": "sagami", "reason": "間に武蔵がある。中部シートは相模の面を武蔵まで伸ばして上野と接続していた"},
+    {"a": "kawachi", "b": "settsu_akutagawa", "reason": "芥川は面を持たない局地拠点。属する摂津と相手の国が接する（Issue #102）"},
+    {"a": "settsu_akutagawa", "b": "yamashiro", "reason": "芥川は面を持たない局地拠点。属する摂津と相手の国が接する（Issue #102）"}
   ],
   "contact_without_edge": [
     {"a": "bingo", "b": "iyo", "reason": "N03 では陸で接しない。瀬戸内の島が下地の粗い海岸線の上でつながり、約1 kmの接触になる"},
@@ -24,6 +26,7 @@
     {"a": "musashi", "b": "shinano_south", "reason": "§11-36 で意図して外した辺（足すと振幅0の結果が変わる）"},
     {"a": "omi_south", "b": "tamba", "reason": "CODH の共有境界が 8 km 未満で、§11-36 が辺にしなかった組"},
     {"a": "omi_south", "b": "wakasa", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"},
-    {"a": "shinano_south", "b": "suruga", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"}
+    {"a": "shinano_south", "b": "suruga", "reason": "中部シート由来の移動グラフ（ゲーム上の移動経路のモデル）に辺がない"},
+    {"a": "tamba", "b": "yamashiro", "reason": "丹波は無支配の仮置きなので、本データ化まで結ばない（Issue #102）"}
   ]
 }

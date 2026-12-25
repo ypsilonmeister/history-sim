@@ -207,7 +207,19 @@
       ],
       "house": "miyoshi-house",
       "home_region": "settsu_akutagawa",
-      "treasury_supply": 0,
+      "treasury_supply": 200,
+      "maintainable_troops": 0,
+      "exhaustion": 0
+    },
+    "hatakeyama-kawachi": {
+      "exists": true,
+      "status": "active",
+      "head": "hatakeyama-takamasa",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "hatakeyama-kawachi-house",
+      "home_region": "kawachi",
+      "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0
     },
@@ -3587,6 +3599,22 @@
       },
       "active_campaign_id": null
     },
+    "hatakeyama-takamasa": {
+      "name": "畠山高政",
+      "alive": true,
+      "faction": "hatakeyama-kawachi",
+      "role": "head",
+      "stats": {
+        "leadership": 60,
+        "valor": 60,
+        "intellect": 55,
+        "politics": 50,
+        "loyalty": 70,
+        "ambition": 60
+      },
+      "active_campaign_id": null,
+      "birth_month": 18325
+    },
     "date-harumune": {
       "name": "伊達晴宗",
       "alive": true,
@@ -4521,7 +4549,8 @@
       "occupation_months": 0,
       "neighbors": [
         "omi_north",
-        "mino"
+        "mino",
+        "yamashiro"
       ],
       "terrain": "plain",
       "crossings": {},
@@ -4595,14 +4624,18 @@
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
-      "neighbors": [],
+      "neighbors": [
+        "yamashiro",
+        "kawachi"
+      ],
       "terrain": "mountain",
-      "population": 0,
-      "kokudaka": 0,
+      "population": 10000,
+      "kokudaka": 3000,
       "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200,
+      "appraised_kokudaka": 178033
     },
     "yamato_shigisan": {
       "controller": "miyoshi",
@@ -4620,6 +4653,43 @@
       "resource_bases": [
         "matsunaga-hisahide"
       ]
+    },
+    "yamashiro": {
+      "controller": "miyoshi",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "omi_south",
+        "settsu_akutagawa",
+        "kawachi"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200,
+      "appraised_kokudaka": 225262
+    },
+    "kawachi": {
+      "controller": "hatakeyama-kawachi",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "settsu_akutagawa",
+        "yamashiro"
+      ],
+      "terrain": "plain",
+      "population": 10000,
+      "kokudaka": 3000,
+      "devastation": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200,
+      "appraised_kokudaka": 242106
     },
     "tamba": {
       "controller": null,
@@ -5629,6 +5699,20 @@
         "hojo"
       ],
       "kind": "hostile"
+    },
+    {
+      "between": [
+        "miyoshi",
+        "rokkaku"
+      ],
+      "kind": "truce"
+    },
+    {
+      "between": [
+        "miyoshi",
+        "hatakeyama-kawachi"
+      ],
+      "kind": "hostile"
     }
   ],
   "campaigns": {},
@@ -5662,6 +5746,7 @@
       "nagao-fuchu-house": {},
       "nagao-ueda-house": {},
       "miyoshi-house": {},
+      "hatakeyama-kawachi-house": {},
       "mori-house": {
         "prior_split_authority": {
           "basis": "inference",
@@ -6896,6 +6981,13 @@
       {
         "person": "shirai-katsutane",
         "house": "wakasa-shirai-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "hatakeyama-takamasa",
+        "house": "hatakeyama-kawachi-house",
         "kind": "birth",
         "from": null,
         "to": null

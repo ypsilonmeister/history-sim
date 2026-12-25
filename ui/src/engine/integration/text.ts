@@ -18,14 +18,14 @@ const REGIONS: Record<string, string> = {
   awa: '阿波', sanuki: '讃岐', awaji: '淡路', satsuma: '薩摩', oosumi: '大隅', hyuga: '日向', buzen: '豊前',
   bungo: '豊後', chikuzen: '筑前', chikugo: '筑後', hizen: '肥前', higo: '肥後', mutsu: '陸奥', dewa: '出羽',
   etchu: '越中', noto: '能登', kaga: '加賀', hida: '飛騨', hitachi: '常陸', shimotsuke: '下野',
-  shimousa: '下総', kazusa: '上総', awa_boso: '安房', musashi: '武蔵',
+  shimousa: '下総', kazusa: '上総', awa_boso: '安房', musashi: '武蔵', yamashiro: '山城', kawachi: '河内',
 };
 const FACTION_NAMES: Record<string, string> = {
   oda_yamato:'清洲織田',oda_ise:'岩倉織田',shiba:'斯波',mizuno:'水野',
   oda: '織田', imagawa: '今川', saito: '斎藤', matsudaira: '松平', takeda: '武田', hojo: '北条',
   kitabatake: '北畠', kuki: '九鬼', miyoshi: '三好',
   azai: '浅井', asakura: '朝倉', rokkaku: '六角', 'wakasa-takeda': '若狭武田',
-  'hatakeyama-noto': '能登畠山', shiina: '椎名', uesugi: '越後長尾',
+  'hatakeyama-noto': '能登畠山', 'hatakeyama-kawachi': '河内畠山', shiina: '椎名', uesugi: '越後長尾',
 };
 
 export const regionLabel = (id: string | null | undefined) => (id ? REGIONS[id] ?? id : '所在不明');

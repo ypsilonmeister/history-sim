@@ -51,12 +51,12 @@ describe('全国版の地図', () => {
 
   const LOCAL = ['settsu_akutagawa', 'yamato_shigisan', 'noto_nanao', 'etchu_matsukura', 'tosa_okou', 'tosa_motoyama',
     'tosa_aki', 'tosa_nakamura', 'iyo_yuzuki', 'iyo_kurose', 'iyo_jizogatake', 'sanuki_amagiri', 'sanuki_sogo', 'awa_shozui'];
-  const NEUTRAL = ['yamashiro', 'kawachi', 'izumi', 'settsu', 'yamato', 'iga', 'kii', 'izu', 'tango', 'tajima',
+  const NEUTRAL = ['izumi', 'settsu', 'yamato', 'iga', 'kii', 'izu', 'tango', 'tajima',
     'mimasaka', 'oki', 'sado', 'iki', 'tsushima', 'ise_north'];
 
-  it('面は生成した56地域と局地拠点14件で、世界の地域と過不足なく一致し、印が後に並ぶ', () => {
+  it('面は生成した58地域と局地拠点14件で、世界の地域と過不足なく一致し、印が後に並ぶ', () => {
     const ids = Object.keys(national().world.regions);
-    expect(Object.keys(regions.shapes)).toHaveLength(56);
+    expect(Object.keys(regions.shapes)).toHaveLength(58);
     expect([...Object.keys(regions.shapes), ...LOCAL].sort()).toEqual([...ids].sort());
     expect(Object.keys(NATIONAL_GEO.shapes).sort()).toEqual([...ids].sort());
     expect(Object.keys(NATIONAL_GEO.shapes).slice(-LOCAL.length).sort()).toEqual([...LOCAL].sort());

@@ -54,7 +54,7 @@ const PROVINCE_NAMES: Record<string, string> = {
   awa: '阿波', sanuki: '讃岐', awaji: '淡路', satsuma: '薩摩', oosumi: '大隅', hyuga: '日向', buzen: '豊前',
   bungo: '豊後', chikuzen: '筑前', chikugo: '筑後', hizen: '肥前', higo: '肥後', mutsu: '陸奥', dewa: '出羽',
   etchu: '越中', noto: '能登', kaga: '加賀', hida: '飛騨', hitachi: '常陸', shimotsuke: '下野',
-  shimousa: '下総', kazusa: '上総', awa_boso: '安房', musashi: '武蔵',
+  shimousa: '下総', kazusa: '上総', awa_boso: '安房', musashi: '武蔵', yamashiro: '山城', kawachi: '河内',
 };
 const PROVINCE_SITES = Object.entries(PROVINCE_NAMES).map(([id, name]) =>
   site(id as keyof typeof coordinates, name, 'area', id, 'right'),
