@@ -599,6 +599,8 @@ export interface ConfigValues {
   REAR_LEVY_ENABLED: number;
   /** 後方の兵の動かしやすさ（%、0〜100）。寄せ元と起点の地形・障害・経路の格のうち最小を使う（§11-98）。 */
   REAR_LEVY_EASE_PERCENT: Record<string, number>;
+  /** 0/1。本領を攻められた合戦に、隣接する内地の自領から援軍が駆けつける（§11-99、Issue #32、既定1）。 */
+  DEFENSE_RELIEF_ENABLED: number;
   /** 攻囲で開城するまでの月数（§11-90、Issue #32）。0（既定）は無効。 */
   SIEGE_MONTHS: number;
   LEADER_WEIGHT_AMBITION: number;

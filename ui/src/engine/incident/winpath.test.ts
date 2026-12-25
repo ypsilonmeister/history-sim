@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   IncidentConfig, IncidentEngine, IncidentValueError, validateInvariants, type ConfigValues, type Region, type State,
 } from './index.ts';
-import { advanceEconomyAndSupply, resolveCampaignsAndBattles, resolveConflictsAndLaunch } from './processes.ts';
+import { advanceEconomyAndSupply, defenseRelief, reliefLosses, resolveCampaignsAndBattles, resolveConflictsAndLaunch } from './processes.ts';
 import { person, region, START, twoSides } from '../../test-fixtures/twoSides.ts';
 
 /** a は r0（後方）と r1（前線の起点）、b は r2（目標）と r3（その後背）。 */
@@ -146,7 +146,8 @@ describe('後方からの合力', () => {
 });
 
 describe('攻囲', () => {
-  const SIEGE = { SIEGE_MONTHS: 2 };
+  // 攻囲だけを見るため、合戦に駆けつける援軍（§11-99）は切る
+  const SIEGE = { SIEGE_MONTHS: 2, DEFENSE_RELIEF_ENABLED: 0 };
 
   it('無効なら、勝っても占領できずに退く', () => {
     const engine = engineOf(besiegeable(), {});
@@ -204,5 +205,64 @@ describe('攻囲', () => {
     step(engine);
     expect(kinds(engine)).toContain('supply_exhausted');
     expect(engine.state.campaigns.c1.phase).toBe('retreated');
+  });
+});
+
+describe('守る側の援軍（§11-99）', () => {
+  /** r2 が攻められ、b の内地 r3 から援軍が出る。r3 の動員可能兵 400 の半分前後が動く。 */
+  const defended = (r3: Partial<Region> = {}, r2: Partial<Region> = {}) =>
+    besiegeable({ r2: { mobilizable_troops: 0, ...r2 }, r3: { mobilizable_troops: 400, ...r3 } }, 600);
+  const cfg = new IncidentConfig();
+  const full = Math.floor(400 * cfg.COMMIT_RATIO_PERCENT / 100);
+  const soldiers = (engine: IncidentEngine) => ['r2', 'r3'].reduce((n, id) =>
+    n + engine.state.regions[id].garrison + engine.state.regions[id].mobilizable_troops, 0);
+  const battleOf = (config: Partial<ConfigValues>, state = defended()) => {
+    const engine = engineOf(state, config);
+    const before = soldiers(engine);
+    resolveCampaignsAndBattles(engine.ctx);
+    validateInvariants(engine.state);
+    return { engine, before, battle: engine.chronicle.find((i) => i.kind === 'battle')! };
+  };
+
+  it('既定で有効。0/1 以外を拒否する', () => {
+    expect(cfg.DEFENSE_RELIEF_ENABLED).toBe(1);
+    expect(() => new IncidentConfig({ DEFENSE_RELIEF_ENABLED: 2 })).toThrow(IncidentValueError);
+  });
+
+  it('援軍が守備に加わり、生き残りは元の地域へ帰る。兵は損耗の分だけ減る', () => {
+    const off = battleOf({ DEFENSE_RELIEF_ENABLED: 0 });
+    expect(off.battle.pre_state_ref).not.toHaveProperty('defense_relief');
+    expect(off.battle.pre_state_ref.defender_troops).toBe(500);
+    const on = battleOf({});
+    expect(on.battle.pre_state_ref).toMatchObject({ defender_troops: 500 + full, defense_relief: [['r3', full]] });
+    const lost = on.battle.outcome.defender_losses as number;
+    const [reliefLost] = reliefLosses([['r3', full]], 500 + full, lost);
+    expect(on.engine.state.regions.r3.mobilizable_troops).toBe(400 - reliefLost);
+    expect(on.engine.state.regions.r2.garrison).toBe(500 - (lost - reliefLost));
+    expect(on.before - soldiers(on.engine)).toBe(lost);
+  });
+
+  it.each<[string, Partial<Region>, Partial<Region>, number]>([
+    ['丘陵は75%', { terrain: 'hill' }, {}, 75],
+    ['山地は送らない', { terrain: 'mountain' }, {}, 0],
+    ['峠は送らない', { crossings: { r2: 'pass' } }, { crossings: { r3: 'pass' } }, 0],
+    ['他家の地域は送らない', { controller: 'a' }, {}, 0],
+    ['占領中の地域は送らない', { occupier: 'a' }, {}, 0],
+  ])('%s', (_name, r3, r2, percent) => {
+    const expected = Math.floor(400 * cfg.COMMIT_RATIO_PERCENT * percent / 10000);
+    expect(defenseRelief(defended(r3, r2), cfg, 'b', 'r2')).toEqual(expected ? [['r3', expected]] : []);
+  });
+
+  it('攻められた地域のほかに敵と接する地域は送らない', () => {
+    const state = defended();
+    state.regions.r3.neighbors = ['r2', 'r0'];
+    state.regions.r0.neighbors = ['r1', 'r3'];
+    expect(defenseRelief(state, cfg, 'b', 'r2')).toEqual([]);
+  });
+
+  it('損耗は人数比で分け、守る地域の兵を超える分だけ援軍が負う', () => {
+    expect(reliefLosses([['x', 100], ['y', 50]], 300, 100)).toEqual([33, 16]);
+    expect(reliefLosses([['x', 1], ['y', 1]], 2, 1)).toEqual([1, 0]);
+    expect(reliefLosses([['x', 3], ['y', 4]], 7, 7)).toEqual([3, 4]);
   });
 });

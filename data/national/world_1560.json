@@ -4374,6 +4374,10 @@
         "shinano_north": {
           "obstacle": "none",
           "route": "mountain_road"
+        },
+        "kozuke_north": {
+          "obstacle": "none",
+          "route": "mountain_road"
         }
       },
       "appraised_kokudaka": 390770,
@@ -4431,6 +4435,12 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
+      "crossings": {
+        "echigo": {
+          "obstacle": "none",
+          "route": "mountain_road"
+        }
+      },
       "appraised_kokudaka": 165459
     },
     "kozuke_east": {

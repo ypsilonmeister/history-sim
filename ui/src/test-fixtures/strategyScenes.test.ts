@@ -47,7 +47,8 @@ function stepRecorded(engine: IncidentEngine, month: number) {
 
 function start(name: SceneName, config: Partial<ConfigValues>) {
   const { state, interventions } = SCENES[name]();
-  return new IncidentEngine(state, { interventions, config: new IncidentConfig(config) });
+  // 場面は守る側の援軍（§11-99）の無い盤面で組んである。目標維持だけを見るため切る
+  return new IncidentEngine(state, { interventions, config: new IncidentConfig({ DEFENSE_RELIEF_ENABLED: 0, ...config }) });
 }
 
 function play(name: SceneName, config: Partial<ConfigValues> = {}) {

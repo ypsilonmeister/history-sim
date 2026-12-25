@@ -1,4 +1,5 @@
-/** 世界と中部シートの読み込み中・失敗の振る舞い（Issue #156）。世界の結果は assert しない。 */
+/** 世界・中部シート・開く画面の読み込み中・失敗の振る舞い（Issue #156）。世界の結果は assert しない。 */
+import { StrictMode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -6,6 +7,8 @@ import { App } from '../App';
 import { CHUBU_GEO } from '../data/geography.chubu.ts';
 import { NATIONAL_GEO } from '../data/geography.regions.ts';
 import type { GeoSet } from '../data/geography.ts';
+import * as dialogs from './dialogs.ts';
+import type { LoadDialogs } from './IncidentViewer';
 import type { WorldDef, WorldSource } from '../data/worldDef.ts';
 import { runWithNaming } from '../engine/integration/runner.ts';
 import { clearSpecimens, saveSpecimen } from '../state/specimenDb.ts';
@@ -175,6 +178,83 @@ describe('中部シートの読み込み', () => {
     await chubu.click();
     requests[2].resolve(CHUBU_GEO);
     await expect.element(chubu).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+describe('開く画面の読み込み', () => {
+  const later = () => {
+    const requests: Deferred<Awaited<ReturnType<LoadDialogs>>>[] = [];
+    const loadDialogs: LoadDialogs = () => new Promise((resolve, reject) => { requests.push({ resolve, reject }); });
+    return { requests, loadDialogs };
+  };
+  const source = () => lazySource([FIRST], [FIRST]).source;
+  const openDialogs = () => host.querySelectorAll('dialog[open]').length;
+
+  it('地図を出したら先読みし、届いていれば待たせずに開く', async () => {
+    const { requests, loadDialogs } = later();
+    root.render(<App worlds={source()} loadDialogs={loadDialogs} />);
+    await expect.poll(() => requests.length).toBe(1);
+    expect(host.querySelector('svg.map')).not.toBeNull();
+    expect(openDialogs()).toBe(0);
+    requests[0].resolve(dialogs);
+    await button('手入れ').click();
+    await expect.element(button('この手入れを投入')).toBeVisible();
+  });
+
+  it('届く前に開いたら待ちを出し、届いたら置き換え、閉じるとフォーカスが開いたボタンへ戻る', async () => {
+    const { requests, loadDialogs } = later();
+    root.render(<App worlds={source()} loadDialogs={loadDialogs} />);
+    await button('手入れ').click();
+    await expect.element(page.getByRole('dialog', { name: '手入れ', exact: true })).toBeVisible();
+    expect(text()).toContain('読み込んでいます…');
+    for (const r of requests) r.resolve(dialogs);
+    await expect.element(button('この手入れを投入')).toBeVisible();
+    expect(openDialogs()).toBe(1);
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(openDialogs).toBe(0);
+    await expect.element(button('手入れ')).toHaveFocus();
+  });
+
+  it('待っている間に閉じたら、届いても開かない', async () => {
+    const { requests, loadDialogs } = later();
+    root.render(<App worlds={source()} loadDialogs={loadDialogs} />);
+    await button('標本箱（0）').click();
+    await expect.poll(openDialogs).toBe(1);
+    await button('閉じる').click();
+    await expect.poll(openDialogs).toBe(0);
+    for (const r of requests) r.resolve(dialogs);
+    await button('手入れ').click();
+    await expect.element(button('この手入れを投入')).toBeVisible();
+    expect(openDialogs()).toBe(1);
+  });
+
+  it('失敗したら知らせ、再試行で開ける。先読みの失敗だけでは何も出さない', async () => {
+    const { requests, loadDialogs } = later();
+    root.render(<App worlds={source()} loadDialogs={loadDialogs} />);
+    await expect.poll(() => requests.length).toBe(1);
+    requests[0].reject(new Error('offline'));
+    await button('比較').click();
+    await expect.poll(() => requests.length).toBe(2);
+    await expect.poll(text).toContain('読み込んでいます…');
+    requests[1].reject(new Error('offline'));
+    await expect.element(page.getByRole('alert')).toBeVisible();
+    expect(text()).toContain('画面を読み込めませんでした');
+    await button('再試行').click();
+    await expect.poll(() => requests.length).toBe(3);
+    requests[2].resolve(dialogs);
+    await expect.element(page.getByRole('dialog', { name: '世界線の比較' })).toBeVisible();
+    await expect.poll(() => host.querySelectorAll('.iv-table').length).toBeGreaterThan(0);
+  });
+
+  it('StrictMode でも、待ちの画面は開いたままで、閉じられる', async () => {
+    const { loadDialogs } = later();
+    root.render(<StrictMode><App worlds={source()} loadDialogs={loadDialogs} /></StrictMode>);
+    await button('手入れ').click();
+    await expect.poll(openDialogs).toBe(1);
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+    expect(openDialogs()).toBe(1);
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(openDialogs).toBe(0);
   });
 });
 

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "comment": "地形と経路の障害（Issue #57、DESIGN.md §11-21）の根拠サイドカー。既存の地形・障害のうち未照合の値は unverified。Issue #101 の route には閲覧した資料と投入判定を記録する。地理の事実（terrain・crossing）と、効きの強さ（coefficient, model）を分けて置く。辺の id は地域 id を辞書順に ~ でつないだもの（対称なので1レコード）。候補のうち越後の2辺（echigo~kozuke・echigo~shinano_north）と mino~owari は、入れると上杉の史実の予定の出兵（兵糧の倍率で実行できなくなる）や武田の西進の対照を動かすため、照合が済むまで none のままにした（docs/TERRAIN_57.md）。 伊勢・志摩の追加2区画は W-155 の実行上の概略区分。"
+    "comment": "地形と経路の障害（Issue #57、DESIGN.md §11-21）の根拠サイドカー。既存の地形・障害のうち未照合の値は unverified。Issue #101 の route には閲覧した資料と投入判定を記録する。地理の事実（terrain・crossing）と、効きの強さ（coefficient, model）を分けて置く。辺の id は地域 id を辞書順に ~ でつないだもの（対称なので1レコード）。候補のうち越後の2辺（echigo~kozuke・echigo~shinano_north）と mino~owari の障害（crossing）は、入れると上杉の史実の予定の出兵（兵糧の倍率で実行できなくなる）や武田の西進の対照を動かすため、照合が済むまで none のままにした（docs/TERRAIN_57.md）。 伊勢・志摩の追加2区画は W-155 の実行上の概略区分。"
   },
   "sources": [
     {
@@ -117,6 +117,15 @@
       "publisher": "金沢市",
       "url": "https://www4.city.kanazawa.lg.jp/soshikikarasagasu/bunkazaihogoka/gyomuannai/3/1/4/9186.html",
       "locator": "1. 概要（天正12年頃の加賀・越中国境の切山城・松根城と脇街道・小原越の国史跡解説）",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "BUNKA-REKISHINOMICHI-20",
+      "title": "歴史の道百選 20 佐渡路―三国街道",
+      "publisher": "文化庁",
+      "url": "https://www.bunka.go.jp/seisaku/bunkazai/shokai/kinenbutsu/rekishinomichi/pdf/92088301_g020.pdf",
+      "locator": "選定箇所・概要",
       "access": "viewed",
       "evidence_type": "official_secondary"
     },
@@ -614,6 +623,19 @@
       "confidence": "probable",
       "verdict": "adopted_with_note",
       "basis": "八ヶ岳南麓・西麓を若神子から諏訪・大門峠方面へ結ぶ棒道（武田信玄の北信濃攻略の軍用路伝承を含む主要連絡路）。信濃の南北区画への割り当ては model（Issue #136）。",
+      "in_world": true
+    },
+    {
+      "id": "echigo~kozuke_north",
+      "kind": "passage",
+      "value": "mountain_road",
+      "routes": ["三国峠（三国街道）"],
+      "season_note": "山間の峠道のため冬季積雪の影響あり（季節閉鎖は範囲外）。",
+      "source_ids": ["BUNKA-REKISHINOMICHI-20"],
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "verdict": "adopted_with_note",
+      "basis": "文化庁「歴史の道百選」の概要は、上杉謙信が関東を実効支配するために三国峠を開削して街道を整えたのが三国街道の始まりとされる、と記す。上野の区画への割り当ては model（Issue #32）。",
       "in_world": true
     },
     {

@@ -233,16 +233,18 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     //   変更前の入力（312ee86）では 776bdaae2eabd7d5:c1fc1da03b6b1b3a:c2f93ec3702b2c68。
     // 畠山高政の能力値を下書き W-159 の調整案にそろえ（§11-97 追記）、入力が変わったので採り直した。
     //   変更前の入力（f34cbc7）では f837d094f5e369ca:1bcbbb6286087a3c:0dd931051cbd0a81。
+    // 全国版は Issue #32（§11-99）で越後と北上野の辺に三国峠の経路の格を加えて入力が変わったため採り直した。
+    //   変更前の入力（5c493d0）では 52343cba2895bef1:d598b4d34d6b23d0:02e6f3bb8b4bbc50 に一致する。年代記と判断ログは変わらない。
     const baseline: Record<string, string> = {
-      national_1560: '52343cba2895bef1:d598b4d34d6b23d0:02e6f3bb8b4bbc50',
+      national_1560: '52343cba2895bef1:d598b4d34d6b23d0:dc921722213e439f',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };
     // 同盟の提案側の規則（§11-93）と第三国への侵攻による解消（§11-94）は既定1なので切り、
-    // 浸透の閾値は §11-96 で変える前の 120、後方からの合力（§11-98）は採用前の無効にして比べる
+    // 浸透の閾値は §11-96 で変える前の 120、後方からの合力（§11-98）と守る側の援軍（§11-99）は採用前の無効にして比べる
     const cfg = new IncidentConfig({
       ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0, ALLIANCE_THIRD_PARTY_DISSOLUTION: 0,
-      INFILTRATION_THRESHOLD: 120, REAR_LEVY_ENABLED: 0,
+      INFILTRATION_THRESHOLD: 120, REAR_LEVY_ENABLED: 0, DEFENSE_RELIEF_ENABLED: 0,
     });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
