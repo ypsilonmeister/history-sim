@@ -232,6 +232,69 @@
       "evidence_type": "official_secondary",
       "access": "viewed",
       "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I102B-sumoto",
+      "title": "洲本市「史跡洲本城跡の概要」（保存活用計画 第3章）",
+      "url": "https://www.city.sumoto.lg.jp/uploaded/attachment/8457.pdf",
+      "note": "検索結果の抜粋で確認。天文18年（1549）に三好冬康が安宅家の養子となり淡路の水軍を掌握。実休は阿波を治め、冬康は淡路を固めた。永禄3年（1560）に兄弟が洲本で会談。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "id": "I102B-shozui",
+      "title": "文化遺産オンライン「勝瑞城館跡」",
+      "url": "https://online.bunka.go.jp/heritages/detail/140094",
+      "note": "検索結果の抜粋で確認。三好義賢（実休）が天文21年（1552）頃に阿波国支配の実権を握った。阿波細川氏と三好氏は勝瑞から畿内へたびたび出兵した。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "id": "I102B-tokushima",
+      "title": "徳島県教育委員会・藍住町教育委員会「勝瑞時代」展示解説（2001年）",
+      "url": "https://museum.bunmori.tokushima.jp/hasegawa/exhibition/shouzui.pdf",
+      "note": "検索結果の抜粋で確認。義賢は守護細川持隆を自害に追い込み、事実上の阿波の国主となった。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "id": "I102B-ehime",
+      "title": "「四国遍路と中世城館―弥谷寺と天霧城を中心に―」愛媛大学リポジトリ（2025年）",
+      "url": "https://ehime-u.repo.nii.ac.jp/record/2002917/files/AA12748373_2025_33_40.pdf",
+      "note": "検索結果の抜粋で確認。永禄年間に香川之景は阿波三好氏の侵攻を繰り返し受け、永禄6年（1563）8月に天霧城を退城。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "id": "I102B-kagawa",
+      "title": "香川県「香川県の中世城館」",
+      "url": "https://www.pref.kagawa.lg.jp/documents/15239/28-2busi.pdf",
+      "note": "検索結果の抜粋で確認。永禄元年（1558）に香川之景が籠城の後に和平し、三好氏の支配下に入ったとする。I102B-ehime の年代と異なる。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "id": "I102B-jikkyu",
+      "title": "志末与志「三好氏居所集成・三好実休編」（個人サイト）",
+      "url": "https://monsterspace.hateblo.jp/entry/kyosho-miyoshijikkyu",
+      "note": "検索結果の抜粋で確認。『細川両家記』を引き、実休が永禄3年6月24日に四国勢を率いて尼崎に渡り、29日に河内十七ヶ所に布陣したとする。引用元の本文は未照合。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "id": "I102B-takatsuki-chikei",
+      "title": "高槻市文化財保存活用地域計画 第1章",
+      "url": "https://www.city.takatsuki.osaka.jp/uploaded/attachment/28494.pdf",
+      "note": "検索結果の抜粋で確認。市域の北半は北摂山地、南は大阪平野の北部をなす淀川低地。淀川と西国街道の水陸の交通路が通る。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-26"
     }
   ],
   "audit": [
@@ -1004,7 +1067,7 @@
       "source_ids": [],
       "verdict": "adopted_with_note",
       "review": "ISSUE-102",
-      "note": "settsu_akutagawa・yamashiro・kawachi の人口・石高・兵力・兵糧と、三好・畠山の蓄えは、他国と同じ標準値（人口10000・石高3000・守備500・動員200・兵糧200・蓄え200）。史実の推定ではない。W159-MODEL-INITIAL の初期値0をこの範囲で置き換える。yamato_shigisan と四国の三好の拠点は0のまま。"
+      "note": "settsu_akutagawa・yamashiro・kawachi の人口・石高・兵力・兵糧と、三好・畠山の蓄えは、他国と同じ標準値（人口10000・石高3000・守備500・動員200・兵糧200・蓄え200）。史実の推定ではない。W159-MODEL-INITIAL の初期値0をこの範囲で置き換える。yamato_shigisan と四国の三好の拠点（awa_shozui・sanuki_sogo）は0のまま。阿波・淡路は Issue #127 の標準値（同じ値）を使う。"
     },
     {
       "id": "kinai-edges",
@@ -1017,6 +1080,68 @@
       "verdict": "adopted_with_note",
       "review": "ISSUE-102",
       "note": "隣接は omi_south~yamashiro、yamashiro~settsu_akutagawa、yamashiro~kawachi、settsu_akutagawa~kawachi。いずれも国の境が接する（scripts/map/national/province_adjacency.json）。芥川は摂津の東端で山城に近い。丹波・播磨・大和とは結ばない。"
+    },
+    {
+      "id": "awa",
+      "kind": "region",
+      "claim_id": "I102-R-awa",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "I102B-shozui",
+        "I102B-tokushima",
+        "I102B-sumoto"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "1560年5月の阿波は三好の支配とする。守護細川氏は存続しており、実休の支配は守護の権威と重なる。1国を1つの支配者にまとめた単純化。"
+    },
+    {
+      "id": "awaji",
+      "kind": "region",
+      "claim_id": "I102-R-awaji",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "I102B-sumoto"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "1560年5月の淡路は三好の支配とする。長慶の弟の安宅冬康が治めた。"
+    },
+    {
+      "id": "sanuki",
+      "kind": "region",
+      "claim_id": "I102-R-sanuki",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I102B-ehime",
+        "I102B-kagawa"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "支配者を置かず、無支配のままにする。東は十河氏など三好方だが、西の香川氏が三好に従った時期は、永禄元年（1558）とする説と永禄6年（1563）の天霧城退城とする説に分かれる。1国を三好だけの支配とは書けない。",
+      "value": null
+    },
+    {
+      "id": "miyoshi-sea-route",
+      "kind": "claim",
+      "claim_id": "I102-MODEL-sea-route",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I102B-jikkyu",
+        "I102B-sumoto",
+        "I102-takatsuki-shi"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "阿波~淡路、淡路~芥川を隣接とする。1560年6月に実休の四国勢が渡海して長慶と合流した経路を、国の単位でまとめたもの。上陸地の尼崎は摂津で、摂津を表す地域は settsu_akutagawa しかない。海を渡る日数・船・天候は表さず、障害は付けない。淡路~河内（堺へ渡る経路）は結ばない。"
     }
   ],
   "observations": [

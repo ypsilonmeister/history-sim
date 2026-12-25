@@ -4648,9 +4648,10 @@
       "occupation_months": 0,
       "neighbors": [
         "yamashiro",
-        "kawachi"
+        "kawachi",
+        "awaji"
       ],
-      "terrain": "mountain",
+      "terrain": "plain",
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
@@ -4994,14 +4995,15 @@
       "appraised_kokudaka": 336200
     },
     "awa": {
-      "controller": null,
+      "controller": "miyoshi",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
       "neighbors": [
         "iyo",
         "sanuki",
-        "tosa"
+        "tosa",
+        "awaji"
       ],
       "terrain": "plain",
       "population": 10000,
@@ -5033,11 +5035,14 @@
       "appraised_kokudaka": 126200
     },
     "awaji": {
-      "controller": null,
+      "controller": "miyoshi",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
-      "neighbors": [],
+      "neighbors": [
+        "awa",
+        "settsu_akutagawa"
+      ],
       "terrain": "plain",
       "population": 10000,
       "kokudaka": 3000,

@@ -7,12 +7,14 @@ import takeda from '@data/national/sources/takeda.json';
 import tanba from '@data/national/sources/tanba.json';
 import worldData from '@data/national/world_1560.json';
 import adjacency from '../../../scripts/map/national/province_adjacency.json';
-import { STUB_FACTIONS, STUB_NEIGHBORS, STUB_REGIONS, STUB_SIDECARS } from './stubs127.fixture';
+import { STUB_FACTIONS, STUB_NEIGHBORS, STUB_REGIONS, STUB_SEA_EDGES, STUB_SIDECARS } from './stubs127.fixture';
 
 const world = worldData as any;
 const ADOPTED = ['採用', '注記つき採用'];
 /** 支配者を持つ新しい地域。国の地点の支配候補が単一の勢力で、検証が採用したものだけ（設計 G4）。 */
-const CONTROLLERS: Record<string, string> = { aki: 'mori', suo: 'mori', nagato: 'mori', izumo: 'amago' };
+const CONTROLLERS: Record<string, string> = {
+  aki: 'mori', suo: 'mori', nagato: 'mori', izumo: 'amago', awa: 'miyoshi', awaji: 'miyoshi',
+};
 /** 基準ツリー（origin/main = c67ad04）の全勢力 ID（16件）と全人物 ID（110件）。 */
 const BASELINE_FACTIONS = [
   'amago', 'asakura', 'azai', 'hojo', 'imagawa', 'kitabatake', 'kuki', 'matsudaira',
@@ -111,13 +113,13 @@ const KINAI_FACTIONS = ['hatakeyama-kawachi'] as const;
 const KINAI_PERSONS = ['hatakeyama-takamasa'] as const;
 
 describe('全国の仮置き（Issue #127）', () => {
-  it('新しい地域は38件で、支配者ありは4件、無支配は34件', () => {
+  it('新しい地域は38件で、支配者ありは6件、無支配は32件', () => {
     expect(STUB_REGIONS).toHaveLength(38);
     expect(new Set(STUB_REGIONS).size).toBe(38);
     for (const id of STUB_REGIONS) expect(world.regions, id).toHaveProperty(id);
     const owned = STUB_REGIONS.filter((id) => world.regions[id].controller !== null);
     expect(Object.fromEntries(owned.map((id) => [id, world.regions[id].controller]))).toEqual(CONTROLLERS);
-    expect(STUB_REGIONS.length - owned.length).toBe(34);
+    expect(STUB_REGIONS.length - owned.length).toBe(32);
   });
 
   it('資源・地形は全地域で同じテンプレート値（basis=model）で、全38地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
@@ -177,13 +179,13 @@ describe('全国の仮置き（Issue #127）', () => {
     }
   });
 
-  it('隣接は対称で、新しい地域どうしの辺は CODH の国の接し方の表と一致する', () => {
+  it('隣接は対称で、新しい地域どうしの辺は CODH の国の接し方の表と海路に一致する', () => {
     const stubs = new Set(STUB_REGIONS);
     for (const id of STUB_REGIONS) for (const n of world.regions[id].neighbors) expect(world.regions[n].neighbors, `${id}-${n}`).toContain(id);
     const table = new Set((adjacency.edges as { a: string; b: string }[])
       .filter((e) => stubs.has(e.a) && stubs.has(e.b)).map((e) => [e.a, e.b].sort().join('~')));
     const mine = new Set(STUB_REGIONS.flatMap((id) => world.regions[id].neighbors.filter((n: string) => stubs.has(n)).map((n: string) => [id, n].sort().join('~'))));
-    expect([...mine].sort()).toEqual([...table].sort());
+    expect([...mine].sort()).toEqual([...table, ...STUB_SEA_EDGES].sort());
   });
 
   it('既存×新規の辺は、世界にある辺と excluded_edges（計測つき）で、国の接し方の表と過不足なく対応する', () => {

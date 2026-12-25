@@ -75,12 +75,13 @@
       }
     },
     "awa": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
+      "controller": "miyoshi",
+      "controller_basis": "source（Issue #102。sources/kinai.json の I102-R-awa）",
       "neighbors": [
         "iyo",
         "sanuki",
-        "tosa"
+        "tosa",
+        "awaji"
       ],
       "adopted_places": {
         "shikoku": 4
@@ -104,9 +105,12 @@
       }
     },
     "awaji": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
-      "neighbors": [],
+      "controller": "miyoshi",
+      "controller_basis": "source（Issue #102。sources/kinai.json の I102-R-awaji）",
+      "neighbors": [
+        "awa",
+        "settsu_akutagawa"
+      ],
       "adopted_places": {
         "shikoku": 1
       },
@@ -444,7 +448,8 @@
       "province": "阿波",
       "kind": "province",
       "candidates": {
-        "controller_candidate": null
+        "controller_candidate": null,
+        "issue_102": "miyoshi"
       },
       "verdict": "採用",
       "evidence_type": "official_summary",
@@ -598,7 +603,8 @@
       "province": "淡路",
       "kind": "island",
       "candidates": {
-        "controller_candidate": null
+        "controller_candidate": null,
+        "issue_102": "miyoshi"
       },
       "verdict": "採用",
       "evidence_type": "official_summary",

@@ -24,4 +24,8 @@ export const STUB_NEIGHBORS: Record<string, string[]> = {
   kozuke_east: ['musashi', 'shimotsuke'],
   sagami: ['musashi'],
   wakasa: ['tamba'],
+  settsu_akutagawa: ['awaji'],
 };
+
+/** Issue #102: 国の接し方の表には無い、新しい地域どうしの海路。 */
+export const STUB_SEA_EDGES = ['awa~awaji'];

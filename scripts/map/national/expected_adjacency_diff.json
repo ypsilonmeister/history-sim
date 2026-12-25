@@ -3,6 +3,8 @@
   "edge_without_contact": [
     {"a": "kozuke_east", "b": "sagami", "reason": "間に武蔵がある。中部シートは相模の面を武蔵まで伸ばして上野と接続していた"},
     {"a": "kozuke_west", "b": "sagami", "reason": "間に武蔵がある。中部シートは相模の面を武蔵まで伸ばして上野と接続していた"},
+    {"a": "awa", "b": "awaji", "reason": "鳴門海峡を渡る海路（Issue #102）"},
+    {"a": "awaji", "b": "settsu_akutagawa", "reason": "大阪湾を渡る海路。芥川は面を持たない局地拠点で、上陸地の尼崎は摂津に属する（Issue #102）"},
     {"a": "kawachi", "b": "settsu_akutagawa", "reason": "芥川は面を持たない局地拠点。属する摂津と相手の国が接する（Issue #102）"},
     {"a": "settsu_akutagawa", "b": "yamashiro", "reason": "芥川は面を持たない局地拠点。属する摂津と相手の国が接する（Issue #102）"}
   ],

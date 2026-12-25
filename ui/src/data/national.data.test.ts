@@ -905,15 +905,18 @@ describe('畿内の初期投入（Issue #88）', () => {
       kokudaka: 0, supply_stock: 0, garrison: 0, mobilizable_troops: 0 });
     // Issue #102: 芥川・山城・河内は他国と同じ標準値を持ち、南近江とつながる
     const kinaiRegions: [string, string, string[]][] = [
-      ['settsu_akutagawa', 'miyoshi', ['yamashiro', 'kawachi']],
+      ['settsu_akutagawa', 'miyoshi', ['yamashiro', 'kawachi', 'awaji']],
       ['yamashiro', 'miyoshi', ['omi_south', 'settsu_akutagawa', 'kawachi']],
       ['kawachi', 'hatakeyama-kawachi', ['settsu_akutagawa', 'yamashiro']],
+      // 四国勢の渡海の経路（Issue #102、§11-108）
+      ['awa', 'miyoshi', ['iyo', 'sanuki', 'tosa', 'awaji']],
+      ['awaji', 'miyoshi', ['awa', 'settsu_akutagawa']],
     ];
     for (const [id, controller, neighbors] of kinaiRegions) {
       expect(world.regions[id], id).toMatchObject({ controller, neighbors, population: 10000,
         kokudaka: 3000, supply_stock: 200, garrison: 500, mobilizable_troops: 200 });
     }
-    for (const id of ['settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi']) {
+    for (const id of ['settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', 'awa', 'awaji']) {
       expect(Object.keys(world.regions[id].crossings ?? {})).toEqual([]);
     }
     expect(world.relations.filter((r: any) => r.between.includes('miyoshi'))).toEqual([
@@ -1717,7 +1720,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
     expect(verifyShikokuWorld(badMinor)).toContainEqual(expect.stringContaining('minor mismatch on miyoshi-yoshitsugu'));
   });
 
-  it('V4/V5: 重点の構造（国親当主・元親唯一後継・義継幼少除外・5国無支配・局地10拠点・重複共有IDなし・地図配置）', () => {
+  it('V4/V5: 重点の構造（国親当主・元親唯一後継・義継幼少除外・阿波・淡路は三好・3国無支配・局地10拠点・重複共有IDなし・地図配置）', () => {
     expect(world.factions.chosokabe).toMatchObject({
       head: 'chosokabe-kunichika', heirs: ['chosokabe-motochika'], heir_status: 'partial',
       house: 'chosokabe-house', home_region: 'tosa_okou', stub: { replace_with: 'chosokabe', schedule: [] },
@@ -1728,7 +1731,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
     }
     for (const hid of SHIKOKU_HOUSES) expect(world.lineage.houses, hid).toHaveProperty(hid);
     for (const rid of SHIKOKU_PROVINCE_REGIONS) {
-      expect(world.regions[rid].controller, rid).toBeNull();
+      expect(world.regions[rid].controller, rid).toBe(['awa', 'awaji'].includes(rid) ? 'miyoshi' : null);
     }
     for (const rid of SHIKOKU_LOCAL_REGIONS) {
       expect(world.regions[rid], rid).toMatchObject({
