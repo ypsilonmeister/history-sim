@@ -48,7 +48,7 @@ describe('worldlineRecord', () => {
     reference: { reference_facts: [fact('happened', 'zeta'), fact('missed', 'other')] },
     factLabels: { happened: '成立側が起きなかった', missed: '不成立側が起きなかった' },
     main: { ...run, chronicle: [battle] }, mainSeed: 0, deviations: [], seeds: [{ ...run, chronicle: [battle] }],
-    seedIds: [0], fingerprints: [],
+    seedIds: [0],
   } as unknown as WorldlineInput);
 
   it('追加勢力は定義順の勢力の後ろに、期末表と当主の推移の両方へ出る', () => {

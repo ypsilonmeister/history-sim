@@ -8,19 +8,6 @@
 - 期間: 1560-05〜1573-12
 - RULE_VERSION: e4-0.33
 - registry_version: s0-patterns-0.2+sha256:cd324d7c3bf09bef
-- 入力指紋（sha256 先頭12桁）:
-  - data/national/world_1560.json: 47ba09d32ed6
-  - data/national/reference.json: 25edb3107f06
-  - data/national/trace_targets.json: 3650898263c1
-  - data/national/patterns.json: cf8884c2f9a9
-  - data/patterns/s0_patterns.json: 91f7b5e901a3
-  - ui/src/data/worlds.ts: f0be27a8836a
-  - ui/src/data/worldDef.ts: 9905ab240195
-  - ui/src/data/worldCatalog.ts: f4ffeee27255
-  - ui/src/data/worlds/national.ts: 39122eb126a6
-  - ui/src/data/worlds/okehazama.ts: bfae5fe6f330
-  - ui/src/data/worlds/owari.ts: 0480c929e7d9
-  - ui/src/engine/**/*.ts（*.test.ts を除く）: 063e146c3834
 
 ## 期末の要約（シード0）
 

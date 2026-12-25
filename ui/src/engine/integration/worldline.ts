@@ -29,7 +29,6 @@ export interface WorldlineInput {
   /** 集計する全シードの結果（seedIds と同じ順） */
   seeds: IntegrationResult[];
   seedIds: number[];
-  fingerprints: [name: string, hex: string][];
 }
 
 export interface Span {
@@ -124,8 +123,6 @@ export function worldlineRecord(input: WorldlineInput): string {
     `- 期間: ${monthLabel(main.first)}〜${monthLabel(main.last)}`,
     `- RULE_VERSION: ${RULE_VERSION}`,
     `- registry_version: ${input.registry.registry_version}`,
-    '- 入力指紋（sha256 先頭12桁）:',
-    ...input.fingerprints.map(([name, hex]) => `  - ${name}: ${hex}`),
     '',
     `## 期末の要約（シード${input.mainSeed}）`,
     '',
