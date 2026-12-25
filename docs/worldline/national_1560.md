@@ -6,7 +6,7 @@
 
 - 世界: national_1560 / 振幅: 0 / 介入: なし / 主シード: 0 / 集計シード: 0..19
 - 期間: 1560-05〜1573-12
-- RULE_VERSION: e4-0.29
+- RULE_VERSION: e4-0.30
 - registry_version: s0-patterns-0.2+sha256:cd324d7c3bf09bef
 - 入力指紋（sha256 先頭12桁）:
   - data/national/world_1560.json: 2787a94bd005
@@ -20,7 +20,7 @@
   - ui/src/data/worlds/national.ts: 39122eb126a6
   - ui/src/data/worlds/okehazama.ts: bfae5fe6f330
   - ui/src/data/worlds/owari.ts: 0480c929e7d9
-  - ui/src/engine/**/*.ts（*.test.ts を除く）: f67635f796c4
+  - ui/src/engine/**/*.ts（*.test.ts を除く）: 43a064e0c42e
 
 ## 期末の要約（シード0）
 
