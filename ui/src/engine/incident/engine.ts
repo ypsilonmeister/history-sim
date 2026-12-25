@@ -144,6 +144,8 @@ export class IncidentConfig {
       ALLIANCE_DISSOLUTION_PERCENT: 20,
       // 解消の低下条件: 現在の比が形成時比のこの割合（%）未満まで落ちていることも要る（§11-63。静的な弱小は対象外）
       ALLIANCE_DISSOLUTION_DECLINE_PERCENT: 50,
+      // 第三国への侵攻による同盟解消（§11-91、Issue #264）。0 で無効。1 で敵対へ転じる
+      ALLIANCE_THIRD_PARTY_DISSOLUTION: 0,
       // 前線抑制の例外（§11-64）: 自軍の何%未満の相手は前線と数えない。0 で無効
       FRONT_NEGLIGIBLE_PERCENT: 20,
       // 集中の規則（§11-68、Issue #196）: 1 で遠征の編成に起点に隣接する自領の動員も寄せる。0 で無効
@@ -412,7 +414,7 @@ export class IncidentConfig {
       'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
       'ALLIANCE_BREAK_ENABLED', 'INVASION_ODDS_ENABLED',
       'ALLIANCE_MUTUAL_MOTIVE', 'ALLIANCE_REFUSAL_MEMORY', 'INVASION_ODDS_ENABLED', 'RETAINER_BURDEN_ENABLED',
-      'REAR_LEVY_ENABLED',
+      'REAR_LEVY_ENABLED', 'ALLIANCE_THIRD_PARTY_DISSOLUTION',
     ] as const) {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
@@ -604,6 +606,7 @@ export class IncidentEngine {
     processes.validateAbdicationProgress(this.state, idx);
 
     processes.resolveCampaignsAndBattles(ctx);
+    repertoire.resolveThirdPartyAllianceDissolutions(ctx);
     repertoire.dissolveCollapsedAlliances(ctx);
     repertoire.advanceLandless(ctx);
     repertoire.advanceAffinity(ctx);

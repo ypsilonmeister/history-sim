@@ -7,6 +7,7 @@ import { afterConquest } from './succession.ts';
  * 再検証してから行う（§11-5）。数値はすべて IncidentConfig の仮値。
  */
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
+import * as lineage from './lineage.ts';
 import { applyGrudge, isCloseKin, isHeirCandidate, isSlighted, membersOf } from './loyalty.ts';
 import { derivedRequest, invasionMotives, relationKind, setPairRelation, samePair, acceptPatron } from './relations.ts';
 import type { Context, Rng } from './context.ts';
@@ -869,6 +870,112 @@ function collapseCause(ctx: Context, fid: string): string | null {
     if (hit) return inc.incident_id;
   }
   return null;
+}
+
+/**
+ * 両勢力の家（factions.*.house）が、生存中の所属または有効な婚姻で結ばれているか（§11-91）。
+ * 家臣の離反による偽の結合を防ぐため parentage は辿らず、家所属と婚姻に限定する。
+ */
+export function hasHouseBridge(state: State, b: string, c: string, month: number): boolean {
+  const hb = state.factions[b]?.house ?? null;
+  const hc = state.factions[c]?.house ?? null;
+  if (hb === null || hc === null || hb === hc) return false;
+  const membersHb = new Set<string>();
+  const membersHc = new Set<string>();
+  for (const m of state.lineage?.memberships ?? []) {
+    if (m.house !== hb && m.house !== hc) continue;
+    if (!lineage.inInterval(month, m.from ?? null, m.to ?? null)) continue;
+    const p = state.persons[m.person];
+    if (!p || !p.alive || (p.faction !== b && p.faction !== c)) continue;
+    if (m.house === hb) membersHb.add(m.person);
+    if (m.house === hc) membersHc.add(m.person);
+  }
+  for (const pid of membersHb) {
+    if (membersHc.has(pid)) return true;
+  }
+  for (const u of state.lineage?.unions ?? []) {
+    if (!lineage.inInterval(month, u.from ?? null, u.to ?? null)) continue;
+    if (u.a === u.b) continue;
+    if ((membersHb.has(u.a) && membersHc.has(u.b)) || (membersHb.has(u.b) && membersHc.has(u.a))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function hasDeepTie(state: State, b: string, c: string, month: number): 'subordinate' | 'alliance_house_bridge' | null {
+  const kind = relationKind(state, b, c);
+  if (kind === 'subordinate') return 'subordinate';
+  if (kind === 'alliance' && hasHouseBridge(state, b, c, month)) return 'alliance_house_bridge';
+  return null;
+}
+
+/**
+ * 同盟相手が、自分と縁の深い第三国を公然と攻めた（battle または control_changed）とき、
+ * 同盟を解消して敵対へ転じる（§11-91、Issue #264）。決定式で乱数は引かない。
+ * resolveCampaignsAndBattles の直後、dissolveCollapsedAlliances の直前に実行する。
+ */
+export function resolveThirdPartyAllianceDissolutions(ctx: Context): void {
+  const { state, config: cfg, month_index: month } = ctx;
+  if (cfg.ALLIANCE_THIRD_PARTY_DISSOLUTION !== 1) return;
+
+  let start = ctx.chronicle.length;
+  while (start > 0 && ctx.chronicle[start - 1].month_index === month) start--;
+
+  const triggers = new Map<string, { aggressor: string; victim: string; event: Incident }>();
+  for (let i = start; i < ctx.chronicle.length; i++) {
+    const e = ctx.chronicle[i];
+    if (e.kind !== 'battle' && e.kind !== 'control_changed') continue;
+    const aggressor = e.roles.attacker;
+    const victim = e.roles.defender;
+    if (typeof aggressor !== 'string' || typeof victim !== 'string' || aggressor === victim) continue;
+    const key = JSON.stringify([aggressor, victim]);
+    if (!triggers.has(key)) triggers.set(key, { aggressor, victim, event: e });
+  }
+  if (triggers.size === 0) return;
+
+  const sortedTriggers = [...triggers.values()].sort((x, y) =>
+    compareTuple([x.victim, x.aggressor], [y.victim, y.aggressor]));
+  const factionIds = sortedKeys(state.factions);
+
+  type Pending = {
+    pair: [string, string];
+    observer: string;
+    aggressor: string;
+    victim: string;
+    event: Incident;
+    tie: 'subordinate' | 'alliance_house_bridge';
+  };
+  const pending = new Map<string, Pending>();
+  for (const { aggressor, victim, event } of sortedTriggers) {
+    if (!state.factions[aggressor]?.exists || isStub(state, aggressor)) continue;
+    for (const observer of factionIds) {
+      if (observer === aggressor || observer === victim) continue;
+      if (!state.factions[observer].exists || isStub(state, observer)) continue;
+      if (!canAct(state, observer) || isSettling(state, cfg, observer, month)) continue;
+      if (relationKind(state, observer, aggressor) !== 'alliance') continue;
+      const tie = hasDeepTie(state, observer, victim, month);
+      if (tie === null) continue;
+      const pair = [aggressor, observer].sort(compareStr) as [string, string];
+      const pairKey = JSON.stringify(pair);
+      if (!pending.has(pairKey)) {
+        pending.set(pairKey, { pair, observer, aggressor, victim, event, tie });
+      }
+    }
+  }
+
+  for (const item of [...pending.values()].sort((x, y) => compareTuple(x.pair, y.pair))) {
+    const [p0, p1] = item.pair;
+    if (relationKind(state, p0, p1) !== 'alliance') continue;
+    const record = ctx.emit('alliance_dissolved', {
+      regionId: item.event.region_id,
+      roles: { faction: item.observer, factions: [p0, p1], aggressor: item.aggressor, victim: item.victim },
+      causalLinks: [item.event.incident_id],
+      outcome: { reason: 'third_party_aggression', trigger_kind: item.event.kind, tie: item.tie },
+    });
+    setPairRelation(ctx, record.state_diffs, p0, p1, 'hostile');
+    addAffinity(ctx, record.state_diffs, p0, p1, -cfg.AFFINITY_DISSOLUTION_LOSS);
+  }
 }
 
 /**

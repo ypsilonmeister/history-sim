@@ -30,6 +30,7 @@ export const MECHANISM_SWITCHES: MechanismSwitch[] = [
   { key: 'LANDLESS_DISPERSAL_MONTHS', label: '無領勢力の離散（か月）', kind: 'number', group: '関係と外交', measured: 36, note: '測定値 36（§11-79）' },
   { key: 'ALLIANCE_MUTUAL_MOTIVE', label: '同盟の相互の動機（§11-86）', kind: 'flag', group: '関係と外交', note: '相手にも戦略的動機がある場合だけ提案。全国の拒否 62→0（#249）' },
   { key: 'ALLIANCE_REFUSAL_MEMORY', label: '同盟の拒否の記憶（§11-86）', kind: 'flag', group: '関係と外交', note: '事情が良くなるまで再提案しない。全国の拒否 62→4（#249）' },
+  { key: 'ALLIANCE_THIRD_PARTY_DISSOLUTION', label: '第三国への侵攻による同盟解消（§11-91）', kind: 'flag', group: '関係と外交', note: '縁の深い第三国を同盟相手が攻めたら破綻・敵対化（#264）' },
   { key: 'RELATION_GATE', label: '関係ゲート（§11-71）', kind: 'flag', group: '関係と外交', note: '測定のうえ採用見送り' },
   { key: 'AFFINITY_ENABLED', label: '友好度（§11-70）', kind: 'flag', group: '関係と外交', note: '段階1のみ。段階2は未実装' },
   { key: 'ROUTE_PASSAGE_ENABLED', label: '層A 通行', kind: 'flag', group: '目標の選定', note: 'ON/OFF で差なしを実測（#221）' },
