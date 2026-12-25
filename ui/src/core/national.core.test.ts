@@ -157,19 +157,21 @@ describe('武田の西進（Issue #46、〜1562年12月、振幅0）', () => {
     moves: r.chronicle.filter((i) => i.month_index <= ACCEPTED_END && AWAY.includes(i.region_id!)
       && ((i.kind === 'invasion_launched' && i.roles.attacker === 'takeda')
         || (i.kind === 'infiltration_started' && i.roles.actor === 'takeda'))),
-    held: WEST.filter((r2) => r.seriesStates[ACCEPTED_END].regions[r2].controller === 'takeda'),
+    taken: WEST.filter((r2) => Object.entries(r.seriesStates).some(([month, s]) =>
+      Number(month) <= ACCEPTED_END && s.regions[r2].controller === 'takeda')),
   });
 
-  it('西と南へ軍も浸透も出さず、西の支配も持たない', () => {
-    expect(westward(run)).toEqual({ moves: [], held: [] });
+  it('西と南へ軍も浸透も出さず、西の支配を一度も持たない', () => {
+    expect(westward(run)).toEqual({ moves: [], taken: [] });
   });
 
   it('対照: 上杉が動けないと、武田は西の地域を取る（牽制は上杉の存在に依る）', () => {
     // 抑えの無い世界での到達範囲は観察量。https://github.com/ypsilonmeister/history-sim/issues/67#issuecomment-7553643672
+    // 期末の保持ではなく、期間中に一度でも取ったかを見る（2026-12-25 のオーナー裁定、PR #298、§11-106）
     const control = structuredClone(worldData) as any;
     control.factions.uesugi.status = 'collapsed';
     const result = runWithNaming(control as State, { worldSeed: 0, ...ZERO, end: ACCEPTED_END });
-    expect(westward(result).held.length).toBeGreaterThan(0);
+    expect(westward(result).taken.length).toBeGreaterThan(0);
   });
 });
 

@@ -473,6 +473,8 @@ export function validateInvariants(state: State): void {
       `factions.${fid}.overlord is not another existing faction`);
     const home = f.home_region ?? null;
     require(home === null || Object.hasOwn(regions, home), `factions.${fid}.home_region is not a region`);
+    const seat = f.seat_region ?? null;
+    require(seat === null || Object.hasOwn(regions, seat), `factions.${fid}.seat_region is not a region`);
     if (!req(f, 'exists')) {
       require(req(f, 'status') === 'extinct' && head === null, `factions.${fid} extinct but has status/head`);
     }

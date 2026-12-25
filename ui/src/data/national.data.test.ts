@@ -27,6 +27,7 @@ import appraisal from '@data/national/sources/appraisal.json';
 import hojo from '@data/national/sources/hojo.json';
 import oda from '@data/national/sources/oda.json';
 import saito from '@data/national/sources/saito.json';
+import seats from '@data/national/sources/seats.json';
 import shikoku from '@data/national/sources/shikoku.json';
 import takeda from '@data/national/sources/takeda.json';
 import tanba from '@data/national/sources/tanba.json';
@@ -111,6 +112,9 @@ describe('全国版のデータ整合', () => {
         if (id === 'saito-tatsuoki') expected = { ...value, role: 'heir' };
         // Issue #254: 義龍の継承月（天文23年3月）は全国版にだけ置く
         if (section === 'factions' && id === 'saito') expected = { ...value, head_changed_month: 1554 * 12 + 3 };
+        // Issue #32（§11-106）: 本領は全国版にだけ置く
+        const seat = section === 'factions' && seats.records.find((r) => r.faction === id);
+        if (seat) expected = { ...expected, seat_region: seat.region };
         expect(world[section][id], id).toEqual(expected);
       }
     }
@@ -347,6 +351,30 @@ describe('北条・北畠・九鬼の薄い肉入れ（Issue #264 工程2）', (
       expect(world.regions[r.region].resource_bases ?? [], r.id).not.toContain(r.person);
     }
     expect(world.regions.shima_tashiro).not.toHaveProperty('resource_bases');
+  });
+});
+
+describe('本領の根拠（Issue #32、§11-106、sources/seats.json）', () => {
+  const factions = Object.entries<any>(world.factions);
+
+  it('世界の seat_region と過不足なく一致し、当主家が支配する地域に、出典のある城館を置く', () => {
+    expect(Object.fromEntries(seats.records.map((r) => [r.faction, r.region])))
+      .toEqual(Object.fromEntries(factions.filter(([, f]) => 'seat_region' in f).map(([id, f]) => [id, f.seat_region])));
+    const sources = new Set(seats.sources.map((s) => s.id));
+    for (const r of seats.records) {
+      expect((world.regions as any)[r.region].controller, r.faction).toBe(r.faction);
+      expect(r.source_ids.length, r.faction).toBeGreaterThan(0);
+      for (const id of r.source_ids) expect(sources.has(id), id).toBe(true);
+      expect(['source', 'inference']).toContain(r.basis);
+      expect(['probable', 'possible']).toContain(r.confidence);
+    }
+  });
+
+  it('内応の対象になる勢力（仮でない勢力）は、seat_region か home_region のどちらか一方を持つ', () => {
+    for (const [id, f] of factions) {
+      if (f.stub) expect(f, id).not.toHaveProperty('seat_region');
+      else expect(Number('seat_region' in f) + Number('home_region' in f), id).toBe(1);
+    }
   });
 });
 

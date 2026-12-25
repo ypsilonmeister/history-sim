@@ -3218,7 +3218,7 @@ describe('設定の一般検証（Issue #211 の監査）', () => {
   it('個別検証の無かった 0/1 フラグは 0/1 以外を弾く', () => {
     for (const key of ['AFFINITY_ENABLED', 'RELATION_GATE', 'CONCENTRATION', 'MORTALITY_AGE_INIT',
       'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
-      'INFILTRATION_KEEP_MOBILIZABLE'] as const) {
+      'INFILTRATION_KEEP_MOBILIZABLE', 'SEAT_RESIST_ENABLED'] as const) {
       expect(() => new IncidentConfig({ [key]: 2 }), key).toThrow(new RegExp(key));
       expect(() => new IncidentConfig({ [key]: -1 }), key).toThrow(new RegExp(key));
       expect(() => new IncidentConfig({ [key]: 1 }), key).not.toThrow();

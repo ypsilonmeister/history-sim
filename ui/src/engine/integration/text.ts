@@ -115,7 +115,7 @@ export const KIND_LABELS: Record<string, string> = {
   defection_succeeded: '離反', defection_failed: '離反未遂',
   intrigue_succeeded: '調略成功', intrigue_failed: '調略失敗', intrigue_exposed: '調略発覚',
   infiltration_started: '浸透開始', infiltration_progressed: '浸透進展', infiltration_stalled: '浸透停滞',
-  infiltration_exposed: '浸透発覚', infiltration_completed: '浸透完了', infiltration_aborted: '浸透中断',
+  infiltration_exposed: '浸透発覚', infiltration_completed: '浸透完了', infiltration_resisted: '浸透不成立', infiltration_aborted: '浸透中断',
   infiltration_retargeted: '浸透対象変更',
   vassal_independence: '自立', loyalty_wavered: '忠誠の揺らぎ', relation_changed: '関係の変化',
   rebellion_succeeded: '謀反', rebellion_failed: '謀反失敗', rebellion_reconciled: '謀反の和解',
@@ -164,7 +164,7 @@ export const FIELD_LABELS: Record<string, string> = {
   phase: '状況', progress: '進捗', months_active: '経過月数', target_faction: '対象勢力', last_incident_id: '直近の記録',
   dispersed_troops: '離散兵', dispersed_garrison: '離散した守備兵', dispersed_mobilizable: '離散した動員兵',
   dispersed_supply: '失った兵糧',
-  overlord: '宗主', home_region: '本拠', head_changed_month: '当主交代の月',
+  overlord: '宗主', home_region: '本拠', seat_region: '本領', head_changed_month: '当主交代の月',
   head_change_incident_id: '当主交代の記録', independent_since_month: '自立の月',
   mortality_load: '病の積算', mortality_limit: '寿命の限度', favored_heir: '寵愛する後継',
   leadership_head_changed_month: '指導者交代の月', leadership_head_change_incident_id: '指導者交代の記録',
@@ -270,6 +270,7 @@ export function incidentTitle(incident: Incident, named: Named): string {
     case 'infiltration_stalled':
     case 'infiltration_exposed':
     case 'infiltration_completed':
+    case 'infiltration_resisted':
     case 'infiltration_aborted':
     case 'infiltration_retargeted':
       return `${faction('actor')}の${KIND_LABELS[kind]}（${region}${
@@ -295,7 +296,7 @@ function valueLabel(field: string, value: unknown, state: Named): string {
   switch (field) {
     case 'faction': case 'subverted_by': case 'controller': case 'occupier': case 'target_faction': case 'overlord':
       return factionLabel(s, state);
-    case 'home_region': return regionLabel(s);
+    case 'home_region': case 'seat_region': return regionLabel(s);
     case 'favored_heir': case 'head': case 'de_facto_leader': return state.persons[s]?.name ?? s;
     case 'head_changed_month': case 'leadership_head_changed_month': case 'authority_transferred_month': case 'independent_since_month': return monthLabel(Number(value));
     case 'head_change_incident_id': case 'leadership_head_change_incident_id': case 'authority_transfer_incident_id': return 'あり';

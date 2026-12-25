@@ -90,6 +90,8 @@ export interface Faction {
   /** 従属先の勢力と、自立するときに持って出る地域。 */
   overlord?: string | null;
   home_region?: string | null;
+  /** 本領（本拠の城館がある地域）。内応への抵抗だけが読む（§11-106）。無ければ home_region を本領とみる。 */
+  seat_region?: string | null;
   head_changed_month?: number | null;
   head_change_incident_id?: string | null;
   independent_since_month?: number | null;
@@ -259,6 +261,14 @@ export interface ReasonRecord {
   month_index: number;
 }
 
+/** actor が、本領を守る other にその地域の野戦で勝った月（§11-106）。同じ組と地域は新しい1件だけを残す。 */
+export interface SeatWin {
+  actor: string;
+  other: string;
+  region: string;
+  month_index: number;
+}
+
 export interface WarGrievance {
   actor: string;
   opponent: string;
@@ -317,6 +327,8 @@ export interface State {
   war_grievances?: WarGrievance[];
   /** 記録した順。理由のない攻めへの減点がどちらも0ならキーを持たない（§11-100）。 */
   reason_records?: ReasonRecord[];
+  /** 記録した順。本領で攻め手が勝つまでキーを持たない（§11-106）。 */
+  seat_wins?: SeatWin[];
   /** 勢力ID順、1勢力に高々1件。目標維持が無効ならキーを持たない。 */
   strategic_goals?: StrategicGoal[];
   /** 記録した順。手段の比較が無効か失敗点が0ならキーを持たない（§11-76）。 */
@@ -698,6 +710,8 @@ export interface ConfigValues {
   INFILTRATION_EXPOSE_THRESHOLD: number;
   INFILTRATION_DEFECT_GARRISON_PERCENT: number;
   INFILTRATION_KEEP_MOBILIZABLE: number;
+  /** 1 なら、まとまった家の本領は内応だけでは移らない（§11-106）。 */
+  SEAT_RESIST_ENABLED: number;
   FAILED_OBJECTIVE_EXHAUSTION: number;
   LOYALTY_SLIGHTED_DECAY: number;
   LOYALTY_KINSHIP_GAIN: number;
