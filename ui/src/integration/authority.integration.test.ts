@@ -229,8 +229,10 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     //   エンジンを変えずに採り直した。変更前の入力（539fb9e）では 7848106c43a7438f:37b6a4e8547f1460:1a2f524fea706ff9。
     // 全国版は、守備の下限が隣の自領の兵を脅威に数える不具合を直した（§11-96）ため採り直した。その1行だけを戻すと
     //   d89e84fde42bf384:1b8e256c519b58ef:2ccbed707b5cddf7 に一致する。尾張・桶狭間は直す前後で同じ。
+    // 全国版は Issue #102（§11-97）で三好の資源と山城・河内・河内畠山を加えて入力が変わったため、エンジンを変えずに採り直した。
+    //   変更前の入力（312ee86）では 776bdaae2eabd7d5:c1fc1da03b6b1b3a:c2f93ec3702b2c68。
     const baseline: Record<string, string> = {
-      national_1560: '776bdaae2eabd7d5:c1fc1da03b6b1b3a:c2f93ec3702b2c68',
+      national_1560: 'f837d094f5e369ca:1bcbbb6286087a3c:0dd931051cbd0a81',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };

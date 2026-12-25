@@ -803,17 +803,17 @@
   "musashi": {
    "provinces": ["musashi"],
    "basis": "inference"
+  },
+  "yamashiro": {
+   "provinces": ["yamashiro"],
+   "basis": "inference"
+  },
+  "kawachi": {
+   "provinces": ["kawachi"],
+   "basis": "source"
   }
  },
  "neutral": {
-  "yamashiro": {
-   "name": "山城",
-   "provinces": ["yamashiro"]
-  },
-  "kawachi": {
-   "name": "河内",
-   "provinces": ["kawachi"]
-  },
   "izumi": {
    "name": "和泉",
    "provinces": ["izumi"]

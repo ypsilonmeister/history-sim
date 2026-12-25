@@ -315,7 +315,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', ...SHIKOKU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...STUB_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -803,7 +803,7 @@ describe('近江・越前・若狭（Issue #86）', () => {
       return [r.controller, r.neighbors, r.crossings];
     })).toEqual([
       ['azai', ['omi_south', 'echizen'], { echizen: 'pass' }],
-      ['rokkaku', ['omi_north', 'mino'], {}],
+      ['rokkaku', ['omi_north', 'mino', 'yamashiro'], {}],
       ['asakura', ['omi_north', 'wakasa'], { omi_north: 'pass', wakasa: 'pass' }],
       ['wakasa-takeda', ['echizen', ...STUB_NEIGHBORS.wakasa], { echizen: 'pass' }],
     ]);
@@ -863,7 +863,7 @@ describe('畿内の初期投入（Issue #88）', () => {
     expect(world.factions.miyoshi).toMatchObject({
       status: 'active', head: 'miyoshi-nagayoshi', heirs: ['miyoshi-yoshioki'],
       heir_status: 'known', house: 'miyoshi-house', home_region: 'settsu_akutagawa',
-      treasury_supply: 0, maintainable_troops: 0,
+      treasury_supply: 200, maintainable_troops: 0,
     });
     expect(world.persons['miyoshi-nagayoshi']).toMatchObject({ faction: 'miyoshi', role: 'head', birth_month: 1522 * 12 + 1 });
     expect(world.persons['miyoshi-yoshioki']).toMatchObject({ faction: 'miyoshi', role: 'heir', birth_month: 1542 * 12 + 1 });
@@ -873,11 +873,27 @@ describe('畿内の初期投入（Issue #88）', () => {
     for (const person of ['miyoshi-nagayoshi', 'miyoshi-yoshioki']) {
       expect(world.lineage.memberships).toContainEqual({ person, house: 'miyoshi-house', kind: 'birth', from: null, to: null });
     }
-    for (const id of ['settsu_akutagawa', 'yamato_shigisan']) {
-      expect(world.regions[id]).toMatchObject({ controller: 'miyoshi', neighbors: [], population: 0,
-        kokudaka: 0, supply_stock: 0, garrison: 0, mobilizable_troops: 0 });
+    expect(world.regions.yamato_shigisan).toMatchObject({ controller: 'miyoshi', neighbors: [], population: 0,
+      kokudaka: 0, supply_stock: 0, garrison: 0, mobilizable_troops: 0 });
+    // Issue #102: 芥川・山城・河内は他国と同じ標準値を持ち、南近江とつながる
+    const kinaiRegions: [string, string, string[]][] = [
+      ['settsu_akutagawa', 'miyoshi', ['yamashiro', 'kawachi']],
+      ['yamashiro', 'miyoshi', ['omi_south', 'settsu_akutagawa', 'kawachi']],
+      ['kawachi', 'hatakeyama-kawachi', ['settsu_akutagawa', 'yamashiro']],
+    ];
+    for (const [id, controller, neighbors] of kinaiRegions) {
+      expect(world.regions[id], id).toMatchObject({ controller, neighbors, population: 10000,
+        kokudaka: 3000, supply_stock: 200, garrison: 500, mobilizable_troops: 200 });
+    }
+    for (const id of ['settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi']) {
       expect(Object.keys(world.regions[id].crossings ?? {})).toEqual([]);
     }
+    expect(world.relations.filter((r: any) => r.between.includes('miyoshi'))).toEqual([
+      { between: ['miyoshi', 'rokkaku'], kind: 'truce' },
+      { between: ['miyoshi', 'hatakeyama-kawachi'], kind: 'hostile' },
+    ]);
+    expect(world.persons['hatakeyama-takamasa']).toMatchObject({ faction: 'hatakeyama-kawachi', role: 'head', birth_month: 1527 * 12 + 1 });
+    expect(world.factions['hatakeyama-kawachi']).toMatchObject({ head: 'hatakeyama-takamasa', heirs: [], heir_status: 'unknown' });
     // 三好義継は W166-R26 採用により十河側（sogo-house 出生・父十河一存）へ配置し、三好本宗家の heirs には含めない（#78 裁定4）
     expect(world.factions.miyoshi.heirs).not.toContain('miyoshi-yoshitsugu');
     expect(world.persons['miyoshi-yoshitsugu']).toMatchObject({ faction: 'miyoshi', role: 'retainer', minor: true });

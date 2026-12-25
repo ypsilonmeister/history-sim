@@ -41,6 +41,7 @@ export const FACTIONS: Record<string, FactionMeta> = {
   'ando-hiyama': { name: '檜山安東', short: '檜', main: '#205a8c', accent: '#e3eff9' },
   onodera: { name: '小野寺', short: '小', main: '#7a5a1e', accent: '#f6efd9' },
   'hatakeyama-noto': { name: '能登畠山', short: '能', main: '#3f5f4e', accent: '#e6f0ea' },
+  'hatakeyama-kawachi': { name: '河内畠山', short: '河', main: '#2f6b6b', accent: '#e2f4ef' },
   shiina: { name: '椎名', short: '椎', main: '#7d4d63', accent: '#f5e8ef' },
   // 全国の仮置き（Issue #127）の仮勢力。仮の色（本統合で紋と色を決める）
   mori: { name: '毛利', short: '毛', main: '#2d7a4a', accent: '#eef3e2' },

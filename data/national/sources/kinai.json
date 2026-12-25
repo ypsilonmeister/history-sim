@@ -178,6 +178,60 @@
       "evidence_type": "official_secondary",
       "access": "viewed",
       "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I102-tondabayashi",
+      "title": "富田林市史 第二巻（本文編Ⅱ） 三好長慶の河内占領",
+      "url": "https://adeac.jp/tondabayashi-city/texthtml/d000020/cp000002/ht000116",
+      "note": "検索結果の抜粋で確認。永禄3年5月の高政と宗房の和睦、7月の三好の河内進攻、10月の飯盛城・高屋城の開城。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I102-takatsuki-shi",
+      "title": "高槻市史 第二章 三好氏と芥川政権（705頁）",
+      "url": "https://www.library.city.takatsuki.osaka.jp/pdf/01_05/sh02.pdf",
+      "note": "検索結果の抜粋で確認。永禄3年6月末に河内十七ヵ所で合流して高屋城・飯盛城を攻め、10月に両城が開城。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I102-okamoto",
+      "title": "岡本侑樹「摂津国における三好氏の地域支配」都市文化研究26号（2024年）137-148頁",
+      "url": "https://omu.repo.nii.ac.jp/record/2001284/files/2024000631.pdf",
+      "note": "検索結果の抜粋で確認。天野忠幸の整理として、摂津上郡・摂津欠郡・河内北部・山城を三好本宗家の直轄支配とする。細川氏研究・足利将軍研究の側からの批判も紹介する。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I102-nihonjinmei",
+      "title": "デジタル版 日本人名大辞典+Plus 畠山高政（コトバンク）",
+      "url": "https://kotobank.jp/word/%E7%95%A0%E5%B1%B1%E9%AB%98%E6%94%BF-1101882",
+      "note": "大永7年（1527）生まれ、天正4年10月15日死去。河内守護。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I102-takarazuka",
+      "title": "宝塚市史 二巻 三好長慶",
+      "url": "https://adeac.jp/takarazuka-city/texthtml/d100020/mp000020-100010/ht200720",
+      "note": "検索結果の抜粋で確認。永禄元年末の義輝と長慶の講和、永禄3年の高屋城・飯盛城の攻略。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I102-kishiwada",
+      "title": "岸和田市市制施行100周年記念誌 岸和田を巡る武将たちの攻防",
+      "url": "https://www.city.kishiwada.lg.jp/kinenshi/m100th_p10-11.html",
+      "note": "検索結果の抜粋で確認。永禄4年4月の十河一存の死の後、畠山高政と六角義賢が挙兵。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-25"
     }
   ],
   "audit": [
@@ -834,6 +888,135 @@
       "in_world": false,
       "review": "ISSUE-264-KINKI",
       "note": "1560年5月の芥川山城は当主の長慶の本拠として扱う。義興へ譲る時期を照合していない。"
+    },
+    {
+      "id": "yamashiro",
+      "kind": "region",
+      "claim_id": "I102-R-yamashiro",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I102-okamoto",
+        "S3"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "山城国を1つの地域とし、三好の支配とする。将軍・細川氏綱・六角方の勢力は表していない。W159-KYOTO の「単一の軍事支配者は未確定」は京都の地点についての判定で、この地域の支配はモデルの単純化。支配の始まりの月は定めない。"
+    },
+    {
+      "id": "kawachi",
+      "kind": "region",
+      "claim_id": "I102-R-kawachi",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "I102-tondabayashi",
+        "I102-takatsuki-shi"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "1560年5月の支配は畠山高政。高政は永禄2年8月に高屋城へ復帰し、永禄3年10月に退去した。安見宗房の飯盛城を含めて1つの地域にまとめる。"
+    },
+    {
+      "id": "hatakeyama-takamasa",
+      "kind": "person",
+      "claim_id": "I102-P-takamasa",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "I102-nihonjinmei"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "生年は大永7年。月は不詳につき1月換算。",
+      "birth_year": 1527,
+      "month_assumed": true
+    },
+    {
+      "id": "hatakeyama-takamasa",
+      "kind": "stats",
+      "claim_id": "I102-S-takamasa",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "能力値は調整値。全国版で結果を測る前に置いた値から変えていない。史実の主張ではない。"
+    },
+    {
+      "id": "hatakeyama-kawachi",
+      "kind": "faction",
+      "claim_id": "I102-F-hatakeyama",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "I102-tondabayashi",
+        "I102-nihonjinmei"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "河内の畠山氏。能登畠山とは別の家。後継は確認していないので unknown。"
+    },
+    {
+      "id": "miyoshi~hatakeyama-kawachi",
+      "kind": "relation",
+      "claim_id": "I102-REL-hatakeyama",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "I102-tondabayashi",
+        "I102-takatsuki-shi"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "永禄3年5月に高政が長慶の了解なく安見宗房と和睦し、三好は6月末から7月に河内へ進攻した。1560年5月は開戦前なので war ではなく hostile とする。",
+      "value": "hostile"
+    },
+    {
+      "id": "miyoshi~rokkaku",
+      "kind": "relation",
+      "claim_id": "I102-REL-rokkaku",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "I102-takarazuka",
+        "I102-kishiwada"
+      ],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "永禄元年末の将軍義輝と長慶の講和により、義輝を支えた六角とも停戦とみなす。六角の仲介は sources/omi.json の OE-D12。永禄2年11月に勝軍山城で六角方と戦ったとする年表があり、争点として残す。永禄4年7月に六角は挙兵したが、停戦が終わる規則がエンジンに無いため、この世界では停戦が続く。",
+      "value": "truce"
+    },
+    {
+      "id": "kinai-resources",
+      "kind": "claim",
+      "claim_id": "I102-MODEL-resources",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "settsu_akutagawa・yamashiro・kawachi の人口・石高・兵力・兵糧と、三好・畠山の蓄えは、他国と同じ標準値（人口10000・石高3000・守備500・動員200・兵糧200・蓄え200）。史実の推定ではない。W159-MODEL-INITIAL の初期値0をこの範囲で置き換える。yamato_shigisan と四国の三好の拠点は0のまま。"
+    },
+    {
+      "id": "kinai-edges",
+      "kind": "claim",
+      "claim_id": "I102-MODEL-edges",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "verdict": "adopted_with_note",
+      "review": "ISSUE-102",
+      "note": "隣接は omi_south~yamashiro、yamashiro~settsu_akutagawa、yamashiro~kawachi、settsu_akutagawa~kawachi。いずれも国の境が接する（scripts/map/national/province_adjacency.json）。芥川は摂津の東端で山城に近い。丹波・播磨・大和とは結ばない。"
     }
   ],
   "observations": [
@@ -880,6 +1063,12 @@
         "person": "miyoshi-nagayoshi",
         "head_changed_month": "不明",
         "reason": "継承年が1532年（山川 日本史小辞典ほか）と1533年（ブリタニカ）で食い違う。"
+      },
+      {
+        "faction": "hatakeyama-kawachi",
+        "person": "hatakeyama-takamasa",
+        "head_changed_month": "不明",
+        "reason": "河内守護となった天文19年は分かるが、月と家督を継いだ時期を確認していない。"
       }
     ]
   },

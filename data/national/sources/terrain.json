@@ -776,6 +776,24 @@
       "basis": "豪雪閉鎖の月（旧暦11〜3月）。越前→近江の旧暦11〜3月の出兵記録1件を参考にした全国一律のモデル仮値で、辺ごとの月範囲の裏付けはない（Issue #223）",
       "source_ids": [],
       "verdict": "not_reviewed_here"
+    },
+    {
+      "id": "yamashiro",
+      "kind": "terrain",
+      "value": "plain",
+      "basis": "京都盆地・平野を国の代表とするモデル（Issue #102）",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "kawachi",
+      "kind": "terrain",
+      "value": "plain",
+      "basis": "河内の盆地・平野を国の代表とするモデル（Issue #102）",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
     }
   ]
 }

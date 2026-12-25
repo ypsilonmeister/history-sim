@@ -286,7 +286,7 @@ def load_units(path):
         for u in payload["units"]}
 
 
-NEUTRAL_IDS = ("yamashiro kawachi izumi settsu yamato iga kii izu tango tajima mimasaka oki sado iki "
+NEUTRAL_IDS = ("izumi settsu yamato iga kii izu tango tajima mimasaka oki sado iki "
                "tsushima ise_north").split()
 
 

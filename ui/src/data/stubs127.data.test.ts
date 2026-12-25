@@ -106,6 +106,10 @@ const KANTO_PERSONS = [
   'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu',
 ] as const;
 
+/** Issue #102 で足した河内畠山。 */
+const KINAI_FACTIONS = ['hatakeyama-kawachi'] as const;
+const KINAI_PERSONS = ['hatakeyama-takamasa'] as const;
+
 describe('全国の仮置き（Issue #127）', () => {
   it('新しい地域は38件で、支配者ありは4件、無支配は34件', () => {
     expect(STUB_REGIONS).toHaveLength(38);
@@ -142,8 +146,8 @@ describe('全国の仮置き（Issue #127）', () => {
   });
 
   it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・丹波・奥羽・関東追加分の完全一致で欠落が無く、mori・amago の仮勢力契約を維持する', () => {
-    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS, ...KANTO_FACTIONS].sort());
-    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS, ...HOJO_ADDED_PERSONS, ...ODA_ADDED_PERSONS, ...AZAI_THIN_PERSONS, ...MATSUDAIRA_THIN_PERSONS, ...KOSHIN_THIN_PERSONS, ...KINKI_THIN_PERSONS].sort());
+    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS, ...KANTO_FACTIONS, ...KINAI_FACTIONS].sort());
+    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS, ...KINAI_PERSONS, ...HOJO_ADDED_PERSONS, ...ODA_ADDED_PERSONS, ...AZAI_THIN_PERSONS, ...MATSUDAIRA_THIN_PERSONS, ...KOSHIN_THIN_PERSONS, ...KINKI_THIN_PERSONS].sort());
 
     for (const id of STUB_FACTIONS) {
       expect(world.factions[id], id).toMatchObject({
