@@ -62,14 +62,14 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
 // ---------------------------------------------------------------- Stage 1
 
 /**
- * 地域 n から勢力 fid へ投入されうる兵（§11-35）。n の支配者が存在し、n が占領されておらず、
+ * 地域 n から勢力 fid へ投入されうる兵（§11-35）。n の支配者が fid 以外に存在し、n が占領されておらず、
  * fid と war か hostile の関係にあるときだけ、出撃可能兵に COMMIT_RATIO_PERCENT を掛けた値。そうでなければ 0。
  * 脅威床（reserveFloor）と背後の脅威（rearTerm）が共有する。
  * read: regions, relations
  */
 function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string, targetId: string, monthIdx?: number): number {
   const other = req(state.regions, n);
-  if (other.controller === null || other.occupier !== null) return 0;
+  if (other.controller === null || other.controller === fid || other.occupier !== null) return 0;
   const hostile = state.relations.some((rel) =>
     (rel.kind === 'war' || rel.kind === 'hostile') && rel.between.includes(fid) && rel.between.includes(other.controller!));
   if (!hostile) return 0;
