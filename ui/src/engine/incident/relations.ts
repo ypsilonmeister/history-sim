@@ -94,7 +94,7 @@ export function expireReasonRecords(ctx: Context): void {
     && state.factions[r.actor]?.exists && state.factions[r.other]?.exists);
 }
 
-export type AttackReason = 'retaliation' | 'ally_enemy' | 'enemy_friend' | 'enemy_road' | 'same_overlord'
+export type AttackReason = 'retaliation' | 'ally_war' | 'enemy_friend' | 'enemy_road' | 'same_overlord'
   | 'former_overlord_war' | 'broken_alliance';
 
 /**
@@ -118,7 +118,8 @@ export function attackReasons(state: State, cfg: ConfigValues, month: number, at
   const others = sortedKeys(state.factions).filter((f) => f !== attacker && f !== holder && state.factions[f].exists);
   const found: [AttackReason, boolean][] = [
     ['retaliation', recent('attack', holder, attacker)],
-    ['ally_enemy', others.some((f) => friend(attacker, f) && (enemy(holder, f) || recent('attack', holder, f)))],
+    ['ally_war', others.some((f) => friend(attacker, f)
+      && (relationKind(state, holder, f) === 'war' || recent('attack', holder, f)))],
     ['enemy_friend', others.some((f) => enemy(attacker, f) && friend(holder, f))],
     ['enemy_road', state.regions[target].neighbors.some((n) => {
       const c = state.regions[n].occupier ?? state.regions[n].controller;
