@@ -25,32 +25,15 @@ export class InvariantViolationError extends Error {
 }
 
 /**
- * 状態を変えない区間（月ごとの判断の評価）だけで使う控え。値は控えなしの計算と同じで、必要になったときに計算する。
+ * 状態を変えない区間（月ごとの判断の評価）だけで使う、読み取り結果の控え。種類ごとに、引数をキーにして持つ。
  * 状態は期間を通して同じオブジェクトを書き換えて使うので、状態に結び付けて区間の外へ残してはいけない。
  */
-interface ReadCache {
-  state: State;
-  active?: [string, Campaign][];
-  infiltrations?: [string, Infiltration][];
-  heads?: Set<string | null>;
-  troops: Map<string, number>;
-  collapsed: Map<string, boolean>;
-  enemies: Map<string, Set<string | null>>;
-  friendly: Map<string, Map<string, boolean>>;
-  /** 勢力ごとの、前線に抑えられているか。仮勢力の前線だけを見る判定と、一般の判定。 */
-  pinned: Map<string, boolean>;
-  pinnedGeneral: Map<string, boolean>;
-}
-
-let readCache: ReadCache | null = null;
+let readCache: { state: State; memos: Record<string, Map<string, unknown>> } | null = null;
 
 /** fn の間だけ state の読み取り結果を控える。fn は state を書き換えてはいけない。 */
 export function withReadCache<T>(state: State, fn: () => T): T {
   const outer = readCache;
-  readCache = {
-    state, troops: new Map(), collapsed: new Map(), enemies: new Map(), friendly: new Map(),
-    pinned: new Map(), pinnedGeneral: new Map(),
-  };
+  readCache = { state, memos: {} };
   try {
     return fn();
   } finally {
@@ -58,16 +41,12 @@ export function withReadCache<T>(state: State, fn: () => T): T {
   }
 }
 
-const cacheOf = (state: State): ReadCache | null => (readCache?.state === state ? readCache : null);
-
-function remember<K, V>(memo: Map<K, V> | undefined, key: K, compute: () => V): V {
-  if (!memo) return compute();
-  let value = memo.get(key);
-  if (value === undefined) {
-    value = compute();
-    memo.set(key, value);
-  }
-  return value;
+/** 区間の中なら kind と key の控えを返し、なければ計算して控える。区間の外と別の状態では毎回計算する。 */
+export function cached<T>(state: State, kind: string, key: string, compute: () => T): T {
+  if (readCache?.state !== state) return compute();
+  const memo = readCache.memos[kind] ??= new Map();
+  if (!memo.has(key)) memo.set(key, compute());
+  return memo.get(key) as T;
 }
 
 /** 仮勢力（史実の予定で動く勢力）かどうか。判定はこれだけで、固有名や年では分けない。 */
@@ -78,7 +57,7 @@ export const isNominalHouse = (state: State, fid: string | null | undefined): bo
   fid != null && !!state.factions[fid]?.nominal_house;
 
 /** 崩壊: 存続しているが、領地も進行中の作戦も無い。名義の家は除く。 */
-export const isCollapsed = (state: State, fid: string): boolean => remember(cacheOf(state)?.collapsed, fid, () =>
+export const isCollapsed = (state: State, fid: string): boolean => cached(state, 'collapsed', fid, () =>
   req(state.factions, fid).exists && !isNominalHouse(state, fid)
   && !Object.values(state.regions).some((r) => r.controller === fid)
   && !activeCampaigns(state).some(([, c]) => c.attacker === fid));
@@ -91,15 +70,12 @@ export const isAdrift = (state: State, fid: string): boolean => {
 
 /** [campaign_id, campaign] を ID 順で返す（呼び出し時点の一覧。要素は生きた参照）。返した配列は書き換えない。 */
 export function activeCampaigns(state: State): readonly [string, Campaign][] {
-  const cache = cacheOf(state);
-  return cache ? (cache.active ??= listActiveCampaigns(state)) : listActiveCampaigns(state);
-}
-
-function listActiveCampaigns(state: State): [string, Campaign][] {
-  // 終わった作戦は期間とともに増え続けるので、絞り込んでから並べる（並びは全件を並べてから絞るのと同じ）
-  const campaigns = state.campaigns;
-  const active = Object.keys(campaigns).filter((cid) => ACTIVE_PHASES.includes(req(campaigns[cid], 'phase')));
-  return active.sort(compareStr).map((cid): [string, Campaign] => [cid, campaigns[cid]]);
+  return cached(state, 'active', '', () => {
+    // 終わった作戦は期間とともに増え続けるので、絞り込んでから並べる（並びは全件を並べてから絞るのと同じ）
+    const campaigns = state.campaigns;
+    const active = Object.keys(campaigns).filter((cid) => ACTIVE_PHASES.includes(req(campaigns[cid], 'phase')));
+    return active.sort(compareStr).map((cid): [string, Campaign] => [cid, campaigns[cid]]);
+  });
 }
 
 /** 攻囲されている地域（§11-90）。 */
@@ -119,33 +95,24 @@ export function campaignSplit(c: Campaign, amount: number): [string, number][] {
 }
 
 export function factionTotalTroops(state: State, fid: string): number {
-  return remember(cacheOf(state)?.troops, fid, () => sumFactionTroops(state, fid));
-}
-
-function sumFactionTroops(state: State, fid: string): number {
-  let total = 0;
-  for (const r of Object.values(state.regions)) {
-    if (r.controller === fid) total = safeInt(total + safeInt(r.garrison + r.mobilizable_troops));
-  }
-  for (const [, c] of activeCampaigns(state)) {
-    if (c.attacker === fid) total = safeInt(total + c.troops_active);
-  }
-  return total;
+  return cached(state, 'troops', fid, () => {
+    let total = 0;
+    for (const r of Object.values(state.regions)) {
+      if (r.controller === fid) total = safeInt(total + safeInt(r.garrison + r.mobilizable_troops));
+    }
+    for (const [, c] of activeCampaigns(state)) {
+      if (c.attacker === fid) total = safeInt(total + c.troops_active);
+    }
+    return total;
+  });
 }
 
 export function isFriendly(state: State, a: string, b: string): boolean {
-  const cache = cacheOf(state);
-  return cache
-    ? remember(remember(cache.friendly, a, () => new Map<string, boolean>()), b, () => findFriendly(state, a, b))
-    : findFriendly(state, a, b);
-}
-
-function findFriendly(state: State, a: string, b: string): boolean {
-  return req(state, 'relations').some((rel) => {
+  return cached(state, 'friendly', `${a}|${b}`, () => req(state, 'relations').some((rel) => {
     if (!FRIENDLY_KINDS.includes(req(rel, 'kind'))) return false;
     const between = req(rel, 'between');
     return between.includes(a) && between.includes(b) && between.every((x) => x === a || x === b);
-  });
+  }));
 }
 
 /**
@@ -157,21 +124,16 @@ export function heldByStubFront(state: State, actor: string, holder: string | nu
   // 無視できる弱さの相手は「前線」と数えない（§11-64）。前線抑制は対等な相手との二正面を避けるためのもの。
   if (negligiblePercent > 0
     && factionTotalTroops(state, holder) * 100 < factionTotalTroops(state, actor) * negligiblePercent) return false;
-  const cache = cacheOf(state);
-  const enemies = remember(cache?.enemies, actor, () => new Set<string | null>(req(state, 'relations')
+  const enemies = cached(state, 'enemies', actor, () => new Set<string | null>(req(state, 'relations')
     .filter((rel) => rel.kind === 'war' && rel.between.includes(actor))
     .flatMap((rel) => rel.between.filter((fid) => fid !== actor))));
   if (enemies.has(holder)) return false;
   // ここから先は相手に依らない
-  return remember(general ? cache?.pinnedGeneral : cache?.pinned, actor, () => facesInvader(state, actor, enemies, general));
-}
-
-/** 交戦中の相手 enemies と接する自領があり、その相手が出兵してきたことがあるか。 */
-function facesInvader(state: State, actor: string, enemies: Set<string | null>, general: boolean): boolean {
-  return Object.values(state.regions).some((r) => r.controller === actor && req(r, 'neighbors').some((n) => {
-    const neighbor = req(state.regions, n).controller;
-    return enemies.has(neighbor) && (general || isStub(state, neighbor)) && hasMarchedOn(state, neighbor!, actor);
-  }));
+  return cached(state, general ? 'pinnedGeneral' : 'pinned', actor, () =>
+    Object.values(state.regions).some((r) => r.controller === actor && req(r, 'neighbors').some((n) => {
+      const neighbor = req(state.regions, n).controller;
+      return enemies.has(neighbor) && (general || isStub(state, neighbor)) && hasMarchedOn(state, neighbor!, actor);
+    })));
 }
 
 /** 終わった作戦も含め、attacker が actor の前線（今の支配地域に隣接する地域）または actor かその同盟相手の今の支配地域へ出兵した記録があるか。予定は読まない。 */
@@ -193,10 +155,8 @@ export const loyaltyOf = (person: Person): number => {
 
 /** role の表記がずれた入力でも当主を当主として扱う。 */
 export function isFactionHead(state: State, pid: string): boolean {
-  if (req(req(state.persons, pid), 'role') === 'head') return true;
-  const cache = cacheOf(state);
-  if (cache) return (cache.heads ??= new Set(Object.values(state.factions).map((f) => f.head))).has(pid);
-  return Object.values(state.factions).some((f) => f.head === pid);
+  return req(req(state.persons, pid), 'role') === 'head'
+    || cached(state, 'head', pid, () => Object.values(state.factions).some((f) => f.head === pid));
 }
 
 /** 指定が有効な間だけ、当主に代わって出陣を判断する。 */
@@ -234,15 +194,12 @@ export const isAutonomousLord = (state: State, pid: string): boolean =>
 
 /** [infiltration_id, infiltration] を ID 順で返す（呼び出し時点の一覧。要素は生きた参照）。返した配列は書き換えない。 */
 export function activeInfiltrations(state: State): readonly [string, Infiltration][] {
-  const cache = cacheOf(state);
-  return cache ? (cache.infiltrations ??= listActiveInfiltrations(state)) : listActiveInfiltrations(state);
-}
-
-function listActiveInfiltrations(state: State): [string, Infiltration][] {
-  const all = state.infiltrations ?? {};
-  return sortedKeys(all)
-    .map((iid): [string, Infiltration] => [iid, all[iid]])
-    .filter(([, i]) => req(i, 'phase') === 'active');
+  return cached(state, 'infiltrations', '', () => {
+    const all = state.infiltrations ?? {};
+    return sortedKeys(all)
+      .map((iid): [string, Infiltration] => [iid, all[iid]])
+      .filter(([, i]) => req(i, 'phase') === 'active');
+  });
 }
 
 export const isActiveInfiltrationAgent = (state: State, pid: string): boolean =>

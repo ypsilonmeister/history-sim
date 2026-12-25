@@ -20,13 +20,13 @@ import { recordMeansFailure } from './meansFailures.ts';
 import { edgeClosed, isClosedVacancy } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
-  ACTIVE_PHASES, activeCampaigns, activeInfiltrations, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed,
+  ACTIVE_PHASES, activeCampaigns, activeInfiltrations, cached, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed,
   isAdrift, isFactionHead, isFriendly, heldByStubFront,
   isNominalHouse, isStub, loyaltyOf, NON_AGENT_ROLES, validateInvariants,
   effectiveAuthority, latestLeadershipChange,
 } from './state.ts';
 import type {
-  AllianceProposalIntent, Campaign, ConfigValues, DefectionIntent, Faction, Incident, Infiltration,
+  AllianceProposalIntent, ConfigValues, DefectionIntent, Faction, Incident, Infiltration,
   InfiltrationIntent, IntrigueIntent, InvasionIntent, Membership, RebellionIntent, RepertoireIntent, RngTrace, State,
   StateDiff, VassalIndependenceIntent,
 } from './types.ts';
@@ -145,10 +145,9 @@ export function advanceAffinity(ctx: Context): void {
 }
 
 /** 相手の支配・占領地域へ向けて進軍中または占領中の作戦 ID。 */
-function campaignsBetween(state: State, a: string, b: string,
-  active: readonly [string, Campaign][] = activeCampaigns(state)): string[] {
+function campaignsBetween(state: State, a: string, b: string): string[] {
   const found: string[] = [];
-  for (const [cid, c] of active) {
+  for (const [cid, c] of activeCampaigns(state)) {
     if (c.phase === 'retreating' || (c.attacker !== a && c.attacker !== b)) continue;
     const other = c.attacker === a ? b : a;
     const r = req(state.regions, req(c, 'target'));
@@ -265,14 +264,12 @@ export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, am
   month: number, probe?: Context['decisionProbe'],
   compare?: (fid: string, plans: MeansPlan[]) => Map<MeansPlan['kind'], PlanIssue>): RepertoireIntent[] {
   const intents: RepertoireIntent[] = [];
-  // 状態は評価の間変わらないので、勢力ごとの兵力・敵・隣接をこの呼び出しの間だけ控える
-  const motives = newMotiveCache();
   for (const fid of sortedKeys(snapshot.factions)) {
     if (isStub(snapshot, fid) || !canAct(snapshot, fid)) continue;
     // 乱数の消費順は 同盟 → 調略 → 浸透
     const plans = [
-      proposeAlliance(snapshot, cfg, rng, amplitude, fid, month, motives),
-      planIntrigue(snapshot, cfg, rng, amplitude, fid, month, motives),
+      proposeAlliance(snapshot, cfg, rng, amplitude, fid, month),
+      planIntrigue(snapshot, cfg, rng, amplitude, fid, month),
       planInfiltration(snapshot, cfg, rng, amplitude, fid, month),
     ];
     const issues = compare?.(fid, plans);
@@ -293,32 +290,18 @@ export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, am
 }
 
 function enemiesOf(state: State, fid: string): string[] {
-  return Object.keys(state.factions).filter(
-    (other) => other !== fid && state.factions[other].exists && ENEMY_KINDS.includes(relationKind(state, fid, other)));
-}
-
-/**
- * 勢力ごとの兵力・敵の一覧・隣接する支配者の控え。状態を変えない区間（1 回の評価）の中だけで使う。
- * 勢力数の 3 乗で効く再計算を避けるためのもので、値は控えなしの計算と同じ。
- */
-type MotiveCache = {
-  troops: Map<string, number>; enemies: Map<string, string[]>; adjacent: Map<string, Set<string | null>>;
-  active?: readonly [string, Campaign][]; factionIds?: string[]; intrigueTargets?: string[];
-};
-const newMotiveCache = (): MotiveCache => ({ troops: new Map(), enemies: new Map(), adjacent: new Map() });
-function remember<T>(memo: Map<string, T>, key: string, compute: () => T): T {
-  if (!memo.has(key)) memo.set(key, compute());
-  return memo.get(key)!;
+  return cached(state, 'hostile', fid, () => Object.keys(state.factions).filter(
+    (other) => other !== fid && state.factions[other].exists && ENEMY_KINDS.includes(relationKind(state, fid, other))));
 }
 
 /** a から見た [b との共通の強敵がいる, 隣接する敵の合計が自軍を上回る]。 */
-function strategicMotives(state: State, a: string, b: string, memo: MotiveCache = newMotiveCache()): [boolean, boolean] {
-  const troops = (fid: string) => remember(memo.troops, fid, () => factionTotalTroops(state, fid));
+function strategicMotives(state: State, a: string, b: string): [boolean, boolean] {
+  const troops = (fid: string) => factionTotalTroops(state, fid);
   const own = troops(a);
-  const enemies = remember(memo.enemies, a, () => enemiesOf(state, a));
-  const theirs = new Set(remember(memo.enemies, b, () => enemiesOf(state, b)));
+  const enemies = enemiesOf(state, a);
+  const theirs = new Set(enemiesOf(state, b));
   const common = enemies.some((e) => theirs.has(e) && e !== a && e !== b && troops(e) > own);
-  const adjacent = remember(memo.adjacent, a, () => {
+  const adjacent = cached(state, 'adjacent', a, () => {
     const regions = state.regions;
     const found = new Set<string | null>();
     for (const r of Object.values(regions)) {
@@ -336,9 +319,9 @@ function strategicMotives(state: State, a: string, b: string, memo: MotiveCache 
 }
 
 /** a から見た b との同盟の点と内訳。 */
-function allianceTerms(state: State, cfg: ConfigValues, a: string, b: string, memo?: MotiveCache,
+function allianceTerms(state: State, cfg: ConfigValues, a: string, b: string,
   stat: (name: string) => number = (name) => headStat(cfg, state, a, name)): AllianceTerms {
-  const [common, adjacent] = strategicMotives(state, a, b, memo);
+  const [common, adjacent] = strategicMotives(state, a, b);
   const politics = stat('politics');
   const hostile = isHostile(state, a, b);
   const ambition = stat('ambition');
@@ -350,12 +333,12 @@ function allianceTerms(state: State, cfg: ConfigValues, a: string, b: string, me
   return { politics, ambition, common_enemy: common, adjacent_threat: adjacent, hostile, score };
 }
 
-export const allianceScore = (state: State, cfg: ConfigValues, a: string, b: string, memo?: MotiveCache): number =>
-  allianceTerms(state, cfg, a, b, memo).score;
+export const allianceScore = (state: State, cfg: ConfigValues, a: string, b: string): number =>
+  allianceTerms(state, cfg, a, b).score;
 
 /** a の人柄を代替値にした承諾点。公に見える関係と兵力だけから出す（§11-76 の見込み）。 */
 export const publicAllianceScore = (state: State, cfg: ConfigValues, a: string, b: string): number =>
-  allianceTerms(state, cfg, a, b, undefined, () => cfg.REGENCY_DEFAULT_STAT).score;
+  allianceTerms(state, cfg, a, b, () => cfg.REGENCY_DEFAULT_STAT).score;
 
 const best = <T extends (number | string)[]>(candidates: T[]): T | null =>
   (candidates.length ? [...candidates].sort(compareTuple)[0] : null);
@@ -367,10 +350,10 @@ function isSettling(state: State, cfg: ConfigValues, fid: string, month: number)
 }
 
 /** 断られた相手に、断られたときより事情が良くなっていないか（§11-86）。 */
-function stillRefused(state: State, a: string, b: string, memo: MotiveCache): boolean {
+function stillRefused(state: State, a: string, b: string): boolean {
   const past = state.alliance_refusals?.find((r) => r.proposer === a && r.target === b);
   if (!past || state.factions[b].head !== past.target_head) return false;
-  const [common, adjacent] = strategicMotives(state, b, a, memo);
+  const [common, adjacent] = strategicMotives(state, b, a);
   return !(common && !past.common_enemy) && !(adjacent && !past.adjacent_threat)
     && !(past.hostile && !isHostile(state, a, b));
 }
@@ -384,8 +367,7 @@ function rememberRefusal(state: State, proposer: string, target: string, terms: 
   ];
 }
 
-function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, a: string, month: number,
-  memo: MotiveCache = newMotiveCache()): MeansPlan {
+function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, a: string, month: number): MeansPlan {
   if (isSettling(state, cfg, a, month) || isCollapsed(state, a)) {
     return gated('alliance', a, cfg.ALLIANCE_PROPOSE_THRESHOLD,
       isSettling(state, cfg, a, month) ? 'settling' : 'collapsed');
@@ -394,17 +376,15 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
   const mutual = cfg.ALLIANCE_MUTUAL_MOTIVE === 1;
   const remembers = cfg.ALLIANCE_REFUSAL_MEMORY === 1;
   const excluded = { no_motive: 0, refused: 0 };
-  memo.active ??= activeCampaigns(state);
-  memo.factionIds ??= sortedKeys(state.factions);
-  for (const b of memo.factionIds) {
+  for (const b of cached(state, 'factionIds', '', () => sortedKeys(state.factions))) {
     if (b === a || isStub(state, b) || !canAct(state, b) || isCollapsed(state, b)
       || isFriendly(state, a, b) || relationKind(state, a, b) === 'war'
-      || campaignsBetween(state, a, b, memo.active).length || !strategicMotives(state, a, b, memo).some(Boolean)) continue;
-    const score = safeInt(allianceScore(state, cfg, a, b, memo)
+      || campaignsBetween(state, a, b).length || !strategicMotives(state, a, b).some(Boolean)) continue;
+    const score = safeInt(allianceScore(state, cfg, a, b)
       + rngDelta(rng, amplitude, 'alliance_decision', `${a}:${b}`, 5000));
     // 乱数を引いた後に外す。外れた候補が後で戻ったときの通し番号を、規則がない場合とそろえる（§11-86）
-    if (mutual && !strategicMotives(state, b, a, memo).some(Boolean)) excluded.no_motive++;
-    else if (remembers && stillRefused(state, a, b, memo)) excluded.refused++;
+    if (mutual && !strategicMotives(state, b, a).some(Boolean)) excluded.no_motive++;
+    else if (remembers && stillRefused(state, a, b)) excluded.refused++;
     else candidates.push([safeInt(-score), b]);
   }
   return {
@@ -419,8 +399,7 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
   };
 }
 
-function planIntrigue(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string, month:number,
-  memo: MotiveCache = newMotiveCache()): MeansPlan {
+function planIntrigue(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string, month:number): MeansPlan {
   const faction = state.factions[actor];
   if (faction.treasury_supply < cfg.INTRIGUE_MIN_TREASURY || faction.exhaustion >= cfg.MAX_EXHAUSTION_FOR_COVERT) {
     return gated('intrigue', actor, cfg.INTRIGUE_THRESHOLD,
@@ -435,8 +414,8 @@ function planIntrigue(state: State, cfg: ConfigValues, rng: Rng, amplitude: numb
     candidates.push([safeInt(-score), kind, targetId]);
   };
 
-  memo.intrigueTargets ??= sortedKeys(state.persons).filter((pid) => intrigueTargetBaseOk(state, pid));
-  for (const pid of memo.intrigueTargets) {
+  for (const pid of cached(state, 'intrigueTargets', '',
+    () => sortedKeys(state.persons).filter((id) => intrigueTargetBaseOk(state, id)))) {
     const p = state.persons[pid];
     if (p.faction !== actor && !isFriendly(state, actor, p.faction!) && loyaltyOf(p) <= cfg.INTRIGUE_MAX_TARGET_LOYALTY
       && !(cfg.INTRIGUE_SUBVERTED_EXCLUSION > 0 && loyaltyOf(p) <= cfg.DEFECTION_LOYALTY_THRESHOLD)) {
