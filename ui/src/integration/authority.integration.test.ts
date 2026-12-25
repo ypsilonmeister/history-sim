@@ -232,14 +232,15 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };
-    const cfg = new IncidentConfig();
+    // 同盟の提案側の規則（§11-93 で採用、既定1）は切って比べる。基準は採用前のまま
+    const cfg = new IncidentConfig({ ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0 });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
     const worlds: [string, unknown][] = [
       ['national_1560', national], ['owari_1552', owariData], ['okehazama', okehazamaData],
     ];
     for (const [name, w] of worlds) {
-      const e = new IncidentEngine(w as State, { amplitude: 0, worldSeed: 0, config: new IncidentConfig() });
+      const e = new IncidentEngine(w as State, { amplitude: 0, worldSeed: 0, config: cfg });
       e.run();
       expect(`${h(e.chronicle)}:${h(e.decisionLog)}:${canonicalStateHash(e.state).slice(0, 16)}`, name).toBe(baseline[name]);
     }

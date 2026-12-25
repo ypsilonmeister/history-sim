@@ -15,8 +15,9 @@ import { evaluateIntents, resolveAlliances, type MeansPlan } from './repertoire.
 import type { AllianceProposalIntent, AllianceRefusal } from './types.ts';
 
 const M = START;
-const MUTUAL: Partial<ConfigValues> = { ALLIANCE_MUTUAL_MOTIVE: 1 };
-const MEMORY: Partial<ConfigValues> = { ALLIANCE_REFUSAL_MEMORY: 1 };
+const OFF: Partial<ConfigValues> = { ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0 };
+const MUTUAL: Partial<ConfigValues> = { ...OFF, ALLIANCE_MUTUAL_MOTIVE: 1 };
+const MEMORY: Partial<ConfigValues> = { ...OFF, ALLIANCE_REFUSAL_MEMORY: 1 };
 
 /**
  * a と c は大勢力 e に隣接して敵対する（隣接脅威の動機がある）。b と d には敵がいない。
@@ -48,7 +49,7 @@ function world(): State {
 }
 
 /** a の同盟の採点と計測。 */
-function plan(state: State, overrides: Partial<ConfigValues> = {}, rng = new PurposeRNG(0), amplitude = 0) {
+function plan(state: State, overrides: Partial<ConfigValues> = OFF, rng = new PurposeRNG(0), amplitude = 0) {
   let found: MeansPlan | undefined;
   const events: DecisionProbeEvent[] = [];
   const intents = evaluateIntents(state, new IncidentConfig(overrides), rng, amplitude, M,
@@ -82,21 +83,21 @@ function propose(state: State, proposals: AllianceProposalIntent[], overrides: P
 const pairs = (state: State) => (state.alliance_refusals ?? []).map((r) => `${r.proposer}>${r.target}`).sort();
 
 describe('設定', () => {
-  it('既定は無効で、0/1 以外を拒否する', () => {
-    expect(new IncidentConfig()).toMatchObject({ ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0 });
+  it('既定は有効（§11-93）で、0/1 以外を拒否する', () => {
+    expect(new IncidentConfig()).toMatchObject({ ALLIANCE_MUTUAL_MOTIVE: 1, ALLIANCE_REFUSAL_MEMORY: 1 });
     for (const config of [{ ALLIANCE_MUTUAL_MOTIVE: 2 }, { ALLIANCE_REFUSAL_MEMORY: -1 }]) {
       expect(() => new IncidentConfig(config)).toThrow(IncidentValueError);
     }
   });
 
-  it('既定では候補・点・命令が従来どおりで、記録のキーを持たない', () => {
+  it('無効なら候補・点・命令が規則の導入前と同じで、記録のキーを持たない', () => {
     const state = world();
     const before = plan(state);
     expect(before.ranked.map((c) => [c.target, c.score]))
       .toEqual([['c', 160], ['b', 120], ['d', 120], ['e', 70]]);
     expect(before.intents).toEqual([expect.objectContaining({ target_id: 'c', priority_score: 160 })]);
     expect(before.excluded).toBeUndefined();
-    propose(state, [proposal('a', 'b')], {});
+    propose(state, [proposal('a', 'b')], OFF);
     expect(state).not.toHaveProperty('alliance_refusals');
     expect(plan(state).targets).toEqual(before.targets);
   });
@@ -240,7 +241,7 @@ describe('拒否の記憶', () => {
         const second = plan(state, config, rng, 40);
         return { first, second, counters: rng.counters };
       };
-      const off = run({});
+      const off = run(OFF);
       const on = run(overrides);
       expect(on.first.targets).not.toContain('b');
       expect(off.first.targets).toContain('b');
@@ -291,7 +292,7 @@ describe('保存・匿名化・不変条件', () => {
   });
 
   it('記憶が無効で再開すると、キーが消える', () => {
-    expect(new IncidentEngine(seeded()).state).not.toHaveProperty('alliance_refusals');
+    expect(new IncidentEngine(seeded(), { config: new IncidentConfig(OFF) }).state).not.toHaveProperty('alliance_refusals');
     expect(new IncidentEngine(seeded(), { config: new IncidentConfig(MEMORY) }).state.alliance_refusals)
       .toHaveLength(1);
   });
@@ -364,7 +365,7 @@ describe('計測', () => {
     const collapsed = world();
     collapsed.regions.ra.controller = 'e';
     for (const state of [settling, collapsed]) {
-      const { event } = plan(state, { ...MUTUAL, ...MEMORY });
+      const { event } = plan(state, { ALLIANCE_MUTUAL_MOTIVE: 1, ALLIANCE_REFUSAL_MEMORY: 1 });
       expect(event.gate).toBeDefined();
       expect(event).not.toHaveProperty('excluded');
     }

@@ -18,8 +18,8 @@ const UNHISTORICAL_LAYER = 3;
 const VIOLENT = ['battle', 'wipeout', 'lord_killed', 'rebellion'];
 
 const POINTS: [string, Partial<ConfigValues>][] = [
-  ['current', {}],
-  ['third_party', { ALLIANCE_THIRD_PARTY_DISSOLUTION: 1 }],
+  ['current', { ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0 }],
+  ['third_party', { ALLIANCE_THIRD_PARTY_DISSOLUTION: 1, ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0 }],
   ['third_party_motive', {
     ALLIANCE_THIRD_PARTY_DISSOLUTION: 1,
     ALLIANCE_MUTUAL_MOTIVE: 1,

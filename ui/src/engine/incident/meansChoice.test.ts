@@ -463,7 +463,8 @@ describe('失敗の記録', () => {
   ] as const)('同盟の拒否（%s）は提案ごとに記録する', (_, proposals, expected) => {
     const state = twoSides();
     state.relations = [];
-    const ctx = context(state, { ...MEANS, ALLIANCE_ACCEPT_THRESHOLD: 999 });
+    // 拒否の記憶（既定で有効、§11-93）は同じ拒否を失敗補正に入れないので、ここでは切る
+    const ctx = context(state, { ...MEANS, ALLIANCE_REFUSAL_MEMORY: 0, ALLIANCE_ACCEPT_THRESHOLD: 999 });
     resolveAlliances(ctx, [...proposals], new Set());
     expect((state.means_failures ?? []).map((f) => `${f.faction}>${f.target}`).sort()).toEqual([...expected]);
   });
