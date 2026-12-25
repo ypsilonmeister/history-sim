@@ -10,7 +10,7 @@ import { applyBattleLoyalty, membersOf } from './loyalty.ts';
 import { compareStr, compareTuple, floorDiv, IncidentValueError, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
   battlefieldDefense, crossingSupplyPercent, edgeClosed, isClosedVacancy, routeClosed, snowClosed,
-  occupationMonthlySupply, routeOf, routeTroops, marchSupplyNeed,
+  occupationMonthlySupply, routeOf, routeTroops, marchSupplyNeed, rearEasePercent,
 } from './terrain.ts';
 import { isRelated, type MeansOffer, offerValue, rankOffers } from './meansChoice.ts';
 import { recordMeansFailure } from './meansFailures.ts';
@@ -1730,7 +1730,7 @@ interface RearDraw { rid: string; mobilizable: number; garrison: number }
 
 /**
  * 後方からの合力（§11-90、Issue #32）。起点に隣接する内地の自領から、動員可能兵と守備兵を
- * それぞれ COMMIT_RATIO_PERCENT まで寄せる。上限は指揮官の掌握限度から起点の兵（と経路の通行上限）を
+ * それぞれ COMMIT_RATIO_PERCENT に動かしやすさ（§11-98）を掛けた分まで寄せる。上限は指揮官の掌握限度から起点の兵（と経路の通行上限）を
  * 引いた残りで、地域ID順に、地域内では動員可能兵から引く。
  * read: regions, factions, persons, relations, campaigns
  */
@@ -1752,7 +1752,8 @@ export function rearLevy(state: State, cfg: ConfigValues, fid: string, originId:
     return holder === null ? isClosedVacancy(cfg, other) : holder === fid || isFriendly(state, fid, holder);
   });
   const share = (rid: string, held: number) =>
-    expeditionTroops(state, cfg, fid, rid, floorDiv(safeInt(held * cfg.COMMIT_RATIO_PERCENT), 100));
+    expeditionTroops(state, cfg, fid, rid, floorDiv(
+      safeInt(held * cfg.COMMIT_RATIO_PERCENT * rearEasePercent(cfg, regions, rid, originId)), 10000));
   const out: RearDraw[] = [];
   for (const rid of [...req(origin, 'neighbors')].sort(compareStr)) {
     if (left <= 0) break;
