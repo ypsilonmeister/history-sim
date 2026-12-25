@@ -5,9 +5,9 @@ import targets from '@data/national/trace_targets.json';
 import reference from '@data/national/reference.json';
 import { windows } from './score.ts';
 
-it('背骨項目を前提順に並べ、保留・格下げを除く（13項目目は2026-12-22裁定、14〜24は #265 第1弾の裁定で追加）', () => {
+it('背骨項目を前提順に並べ、保留・格下げを除く（13項目目は2026-12-22裁定、14〜24は #265 第1弾、25〜31は #265 第2弾）', () => {
   const ids = data.items.map(i => i.id);
-  expect(ids).toEqual(Array.from({ length: 24 }, (_, i) => 'spine-' + String(i + 1).padStart(2, '0')));
+  expect(ids).toEqual(Array.from({ length: 31 }, (_, i) => 'spine-' + String(i + 1).padStart(2, '0')));
   expect(data.items.filter(i => i.required).map(i => i.id.slice(-2))).toEqual(['04', '06', '07', '08', '11', '12', '21']);
   const excluded = ['A12', 'A15', 'A16', 'A17', 'A18', 'B02', 'B03', 'B16', 'B17', 'B18'];
   for (const [index, item] of data.items.entries()) {
