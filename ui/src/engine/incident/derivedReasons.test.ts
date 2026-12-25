@@ -38,10 +38,14 @@ describe('攻める理由の導出（§11-100、Issue #291）', () => {
     expect(reasons(world())).toEqual([]);
   });
 
+  it('味方と敵対しているだけで戦っていない相手は、攻める理由にならない', () => {
+    expect(reasons(world((s) => { tie('a', 'c', 'alliance')(s); tie('b', 'c', 'hostile')(s); }))).toEqual([]);
+  });
+
   it.each([
     ['攻められた', 'retaliation', [record('attack', 'b', 'a')]],
-    ['味方の敵', 'ally_enemy', [tie('a', 'c', 'alliance'), tie('b', 'c', 'war')]],
-    ['味方を攻めた相手', 'ally_enemy', [tie('a', 'c', 'alliance'), record('attack', 'b', 'c')]],
+    ['味方と戦争中の相手', 'ally_war', [tie('a', 'c', 'alliance'), tie('b', 'c', 'war')]],
+    ['味方を攻めた相手', 'ally_war', [tie('a', 'c', 'alliance'), record('attack', 'b', 'c')]],
     ['敵の味方', 'enemy_friend', [tie('a', 'c', 'hostile'), tie('b', 'c', 'subordinate')]],
     ['旧主の戦', 'former_overlord_war', [record('subordinate', 'a', 'c'), tie('b', 'c', 'war')]],
     ['切れた同盟', 'broken_alliance', [record('alliance', 'a', 'b')]],
