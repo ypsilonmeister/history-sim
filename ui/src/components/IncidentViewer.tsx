@@ -14,13 +14,10 @@ import { IncidentCutIn } from './incident/CutIn';
 import { IncidentDeck } from './incident/Deck';
 import { IncidentHud } from './incident/Hud';
 import { IncidentPanel, type IncidentTab } from './incident/Panel';
-import { IncidentEndingModal } from './IncidentEndingModal';
-import { IncidentToolDialog } from './IncidentToolDialog';
-import { IncidentSpecimenBoxModal } from './SpecimenBoxModal';
+import { DialogStandIn } from './DialogStandIn';
 import { MapOverlayControls } from './MapOverlayControls';
 import { Modal } from './Modal';
 import { ALL_LAYERS, fullView, IncidentMap, type GhostLevel, type Selection, type View } from './StrategicMap';
-import { WorldCompareModal } from './WorldCompareModal';
 
 type Panel =
   | null
@@ -32,6 +29,8 @@ type Panel =
 type Start = { settings: IncidentSettings; notice: string };
 type LoadChubu = typeof loadChubuGeo;
 type LoadNational = typeof loadNationalGeo;
+const importDialogs = () => import('./dialogs.ts');
+export type LoadDialogs = typeof importDialogs;
 
 /** 同期のシミュレーションが始まる前に、描画の機会を1回挟む。 */
 function Computing({ onReady }: { onReady: () => void }) {
@@ -48,8 +47,9 @@ function Computing({ onReady }: { onReady: () => void }) {
  * 持ち越さない）。別の世界の標本を復元するときは、その条件を持って作り直す。
  * 読み込みが終わるまでは元の世界を載せたままにし、失敗しても手入れと表示月を失わない。
  */
-export function IncidentViewer({ worlds, loadChubu = loadChubuGeo, loadNational = loadNationalGeo }: {
-  worlds: WorldSource; loadChubu?: LoadChubu; loadNational?: LoadNational;
+export function IncidentViewer({ worlds, loadChubu = loadChubuGeo, loadNational = loadNationalGeo,
+  loadDialogs = importDialogs }: {
+  worlds: WorldSource; loadChubu?: LoadChubu; loadNational?: LoadNational; loadDialogs?: LoadDialogs;
 }) {
   const [initialId] = useState(() => worlds.initialId());
   const [current, setCurrent] = useState<{ def: WorldDef; seq: number; start?: Start; computing?: boolean } | null>(() => {
@@ -90,13 +90,13 @@ export function IncidentViewer({ worlds, loadChubu = loadChubuGeo, loadNational 
     }
   };
   return (
-    <IncidentWorldView worlds={worlds} loadChubu={loadChubu} loadNational={loadNational} key={`${current.def.id}-${current.seq}`} def={current.def}
+    <IncidentWorldView worlds={worlds} loadChubu={loadChubu} loadNational={loadNational} loadDialogs={loadDialogs} key={`${current.def.id}-${current.seq}`} def={current.def}
       start={current.start} onWorld={switchWorld} onStay={() => { latest.current += 1; }} />
   );
 }
 
-function IncidentWorldView({ worlds, loadChubu, loadNational, def, start, onWorld, onStay }: {
-  worlds: WorldSource; loadChubu: LoadChubu; loadNational: LoadNational; def: WorldDef; start?: Start;
+function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, start, onWorld, onStay }: {
+  worlds: WorldSource; loadChubu: LoadChubu; loadNational: LoadNational; loadDialogs: LoadDialogs; def: WorldDef; start?: Start;
   onWorld: (id: string, start: Start) => Promise<void>;
   /** 今の世界を選び直したので、読み込み中の切り替えを捨てる */
   onStay: () => void;
@@ -124,6 +124,20 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, def, start, onWorl
     loadNational().then(setNationalGeo, () => sim.notify(
       '国の境界を読み込めませんでした。ページを再読み込みしてください', true));
   }, []);
+  const [dialogs, setDialogs] = useState<Awaited<ReturnType<LoadDialogs>> | null>(null);
+  const [dialogsFailed, setDialogsFailed] = useState(false);
+  const requestDialogs = () => {
+    setDialogsFailed(false);
+    loadDialogs().then(setDialogs, () => setDialogsFailed(true));
+  };
+  const standIn: [title: string, onClose: () => void] | null = dialogs ? null
+    : panel?.kind === 'tool' && sim.targetMonth !== null ? ['手入れ', () => setPanel(null)]
+      : panel?.kind === 'specimens' ? ['標本箱', () => setPanel(null)]
+        : panel?.kind === 'compare' ? ['世界線の比較', () => setPanel(null)]
+          : sim.ending && !panel ? ['この世界の結末', sim.closeEnding] : null;
+  // 地図を出した後に先読みする。失敗していたら、画面を開いたときに読み直す
+  const waiting = standIn !== null;
+  useEffect(() => { if (!dialogs) requestDialogs(); }, [waiting]);
   const geo = hasMapSheets && mapSheet === 'chubu' && chubuGeo ? chubuGeo : nationalGeo ?? def.geo;
   const eventPoint = sim.cutIn && sim.cutIn.type !== 'succession' ? cutInPoint(sim.cutIn, geo) : null;
   const defaultView = fullView(geo);
@@ -249,8 +263,9 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, def, start, onWorl
 
       <IncidentDeck sim={sim} onTool={() => tool()} />
 
-      {panel?.kind === 'tool' && sim.targetMonth !== null && (
-        <IncidentToolDialog state={state} targetMonth={sim.targetMonth} initial={panel.initial} onClose={() => setPanel(null)}
+      {standIn && <DialogStandIn title={standIn[0]} onClose={standIn[1]} failed={dialogsFailed} onRetry={requestDialogs} />}
+      {dialogs && panel?.kind === 'tool' && sim.targetMonth !== null && (
+        <dialogs.IncidentToolDialog state={state} targetMonth={sim.targetMonth} initial={panel.initial} onClose={() => setPanel(null)}
           onCommit={(iv) => { sim.intervene(iv); setPanel(null); }} />
       )}
       {panel?.kind === 'settings' && (
@@ -321,8 +336,8 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, def, start, onWorl
           </p>
         </Modal>
       )}
-      {panel?.kind === 'specimens' && (
-        <IncidentSpecimenBoxModal specimens={specimens}
+      {dialogs && panel?.kind === 'specimens' && (
+        <dialogs.IncidentSpecimenBoxModal specimens={specimens}
           persistent={isPersistent()} lookup={lookup} loading={loading} onClose={() => setPanel((p) => (p?.kind === 'specimens' ? null : p))}
           onDelete={(id) => void deleteSpecimen(id).then(reload)}
           onCompare={(s) => setPanel({ kind: 'compare', left: s.id })}
@@ -341,12 +356,12 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, def, start, onWorl
             }
           }} />
       )}
-      {panel?.kind === 'compare' && (
-        <WorldCompareModal choices={choices()} initialLeft={panel.left} lookup={lookup} label={worlds.label} loading={loading}
+      {dialogs && panel?.kind === 'compare' && (
+        <dialogs.WorldCompareModal choices={choices()} initialLeft={panel.left} lookup={lookup} label={worlds.label} loading={loading}
           onClose={() => setPanel(null)} />
       )}
-      {sim.ending && !panel && (
-        <IncidentEndingModal run={run} baseline={baseline} def={def}
+      {dialogs && sim.ending && !panel && (
+        <dialogs.IncidentEndingModal run={run} baseline={baseline} def={def}
           interventions={settings.interventions.length} savedNote={savedNote} onSave={() => void save()}
           onCompare={() => { sim.closeEnding(); setPanel({ kind: 'compare' }); }}
           onReplay={() => { sim.closeEnding(); sim.togglePlay(); }}
