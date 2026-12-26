@@ -20,7 +20,10 @@
     "golden": "node scripts/run-ts.mjs scripts/update-golden.ts",
     "spine": "node scripts/run-ts.mjs scripts/score-spine.ts",
     "sensitivity": "node scripts/run-ts.mjs scripts/measure-sensitivity.ts",
-    "worldline": "node scripts/run-ts.mjs scripts/worldline-record.ts"
+    "worldline": "node scripts/run-ts.mjs scripts/worldline-record.ts",
+    "diff": "node scripts/run-ts.mjs scripts/diff-runs.ts",
+    "preflight": "node scripts/preflight.mjs",
+    "section": "node scripts/run-ts.mjs scripts/design-section.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

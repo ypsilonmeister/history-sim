@@ -22,6 +22,33 @@ npm run preview    # dist/ を配信
 - `src/engine/` は UI に依存しないエンジンの**正本**（DESIGN.md §12）。Python の `engine/` は凍結した参照実装で、更新しない。
 - `src/engine/incident/` は発生型エンジン。詳しくは「発生型エンジン」の節。
 
+## 開発の道具
+
+### 走行の比較 `npm run diff`
+
+2つの走行を比べ、背骨の合否の変化、最初に分かれた月の出来事と判断、盤面が最初に違う月、期末の支配・当主・生死、出来事の件数を出す。
+
+```sh
+npm run diff -- --set WAR_STALEMATE_MONTHS=36          # 現行の既定と、設定を変えた走行
+npm run diff -- --base origin/main                     # 指定の版と、作業ツリー（コード・データの変更の影響）
+npm run diff -- --set KEY=VALUE --seeds 0:20 --controls --out report.md
+```
+
+- `--config '<JSON>'` でまとめて指定できる。設定は作業ツリー側にだけ適用する。表の値（`CROSSING_DEFENSE` など）は書いた欄だけを既定に重ねる。
+- `--seeds` を付けると、振幅を振った分布（既定は振幅10）の項目ごとの合格数も比べる。
+- `--controls` は匿名化・時間ずらし・中断再開の一致を確かめる。
+- `--world owari_1552` などで他の世界も比べられる（背骨は全国版だけ）。
+- `--base` は一時の git worktree にその版を展開して走らせる。依存は手元の `node_modules` を使うので、依存を変えた版どうしの比較には向かない。
+- 多数の設定を順位表にするのは `scripts/sweep-params.ts`。
+
+### PR 前の確認 `npm run preflight`
+
+型チェック、`npm test`、`bundle:check`、golden と世界線レコードのずれ、Python のデータ検証を順に実行し、落ちても最後まで走って結果を一覧にする。`-- --full` は `test:ui` と `test:integration` も実行する。`-- --fix` は先に世界線レコードを再生成する。golden は `origin/main` との分岐点から `RULE_VERSION` を変えたときだけ再生成する。
+
+### 節番号 `npm run section`
+
+origin の未マージのブランチも見て、DESIGN_11.md の次の空き番号を出す。番号が重なったら `npm run section -- --move <旧> <新>` で、このブランチで足した行だけを付け替える（世界線レコードは対象外なので作り直す）。
+
 ## 読み込みの分割
 
 世界ごとのデータと「中部」シートの地形は、必要になったときに動的 import で読み込む（`src/data/worldSource.ts`）。`main.tsx` から届くモジュールは `src/data/worlds.ts`（全世界を静的に束ねる、テストと CLI 用の窓口）を import しない。世界を足すときは `worldCatalog.ts`・`worlds/`・`worldSource.ts`・`worlds.ts` と `scripts/check-bundle.mjs` の配置表を更新する。
