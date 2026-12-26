@@ -247,7 +247,7 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     //   エンジンを変えずに採り直した。c74700e の全国版は 2d44ab9dcab421ce:9c137b17aa038254:a5eb3e7048e38138 で、年代記と判断ログは変わらない。
     // #226 で関東4家＋里見を全国版盤面へ配置・非仮置き化して入力が変わったため、エンジンを変えずに採り直した。
     const baseline: Record<string, string> = {
-      national_1560: 'ec187f43ca7b4154:228d2517a2f21306:360e7e86b6e30f9a',
+      national_1560: 'ec187f43ca7b4154:228d2517a2f21306:f39e3e9a056347b5',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };

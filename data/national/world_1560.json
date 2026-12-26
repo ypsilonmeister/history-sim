@@ -5778,6 +5778,13 @@
         "satake"
       ],
       "kind": "hostile"
+    },
+    {
+      "between": [
+        "uesugi",
+        "yura"
+      ],
+      "kind": "alliance"
     }
   ],
   "campaigns": {},
