@@ -25,8 +25,38 @@ const FACT_LABELS: Record<string, string> = {
 };
 
 const NAME_ONLY = new Set(['time_window', 'location']);
-const UNNAMED_PRIORITY: Record<string, number> = { faction_extinct: 0, faction_dispersed: 0, person_died: 1, control_changed: 2, vassal_independence: 2, battle: 3,
-  rebellion_succeeded: 1, rebellion_failed: 2, rebellion_reconciled: 3 };
+const LEADER_ROLES: unknown[] = ['head', 'de_facto_leader'];
+
+/**
+ * 命名されなかった大事件の重み（小さいほど先）。勢力の存続や支配が変わった出来事を、合戦や人物の死より先に置く（Issue #306）。
+ * 支配変化は、勢力から取って期末まで残ったものだけを重く見る（取り返された往復は軽い）。
+ */
+function unnamedWeights(chronicle: readonly Incident[], state: State): (i: Incident) => number {
+  const first = new Map<string, unknown>();
+  const last = new Map<string, string>();
+  for (const i of chronicle) {
+    if (i.kind !== 'control_changed' || !i.region_id) continue;
+    const diff = i.state_diffs.find((d) => d.path === `regions.${i.region_id}.controller`);
+    if (!diff) continue;
+    if (!first.has(i.region_id)) first.set(i.region_id, diff.before);
+    last.set(i.region_id, i.incident_id);
+  }
+  const lasting = (i: Incident) => {
+    const region = i.region_id!;
+    const before = first.get(region);
+    return last.get(region) === i.incident_id && !!before && state.regions[region]?.controller !== before;
+  };
+  return (i) => {
+    switch (i.kind) {
+      case 'faction_extinct': case 'faction_dispersed': return 0;
+      case 'rebellion_succeeded': case 'vassal_independence': return 1;
+      case 'control_changed': return lasting(i) ? 1 : 3;
+      case 'person_died':
+        return i.state_diffs.some((d) => d.path.endsWith('.role') && LEADER_ROLES.includes(d.before)) ? 2 : 5;
+      default: return 4; // 合戦と、実らなかった謀反
+    }
+  };
+}
 
 function factWindowStart(reference: Reference, id: string): number {
   let fact = reference.reference_facts.find((f) => f.id === id);
@@ -91,6 +121,7 @@ export function historyDeviations(
   }
 
   // 3. 命名されなかった大事件
+  const weight = unnamedWeights(run.chronicle, state);
   const keys = matchKeys(run.chronicle);
   const traced = new Set(Object.values(assigned).flatMap((a) => a.incident_ids));
   for (const i of run.chronicle) {
@@ -98,7 +129,7 @@ export function historyDeviations(
       continue;
     }
     out.push({
-      rank: [3, UNNAMED_PRIORITY[i.kind], i.month_index, keys.get(i.incident_id)!],
+      rank: [3, weight(i), i.month_index, keys.get(i.incident_id)!],
       title: `史実にない大事件: ${incidentTitle(i, state)}`,
       detail: monthLabel(i.month_index),
     });

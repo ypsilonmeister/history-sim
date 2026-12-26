@@ -192,10 +192,12 @@ export function incidentTitle(incident: Incident, named: Named): string {
   const role = (key: string) => text(incident.roles[key]);
   const faction = (key: string) => factionLabel(role(key), state);
   const person = (key: string) => personLabel(state, role(key));
+  // 支配勢力のいない地域の守り手は勢力を持たない
+  const defender = () => (role('defender') ? faction('defender') : '在地の守兵');
   const intrigueTarget = () => (role('target_kind') === 'person' ? person('target') : regionLabel(role('target')));
   switch (kind) {
     case 'battle':
-      return `${region}の合戦（${faction('attacker')}対${faction('defender')}・${OUTCOME_LABELS[String(outcome.battle_outcome)] ?? '結果不明'}${
+      return `${region}の合戦（${faction('attacker')}対${defender()}・${OUTCOME_LABELS[String(outcome.battle_outcome)] ?? '結果不明'}${
         typeof outcome.attacker_losses === 'number' ? `・損害 ${outcome.attacker_losses}/${outcome.defender_losses}` : ''}）`;
     case 'person_died':
       return `${person('person')}の${REASON_LABELS[String(outcome.reason)] ?? '死亡'}`;
@@ -222,7 +224,7 @@ export function incidentTitle(incident: Incident, named: Named): string {
     case 'succession':
       return `${factionFullLabel(role('faction'), state)}の継承: ${person('successor')}`;
     case 'siege_surrendered':
-      return `${region}の開城（${faction('defender')}対${faction('attacker')}）`;
+      return `${region}の開城（${defender()}対${faction('attacker')}）`;
     case 'siege_lifted':
       return `${faction('attacker')}が${region}の囲みを解く`;
     case 'supply_exhausted':

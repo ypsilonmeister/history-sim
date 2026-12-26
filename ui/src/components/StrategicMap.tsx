@@ -3,6 +3,7 @@ import { useId, type KeyboardEvent } from 'react';
 import { OKEHAZAMA_GEO, sitePoint, type GeoSet, type Point, type Site } from '../data/geography';
 import { FACTIONS } from '../data/metadata';
 import { factionAnchor } from '../adapter/incidentView.ts';
+import { NEAR_REGION_OFFSETS, PERSON_OFFSETS, REGION_OFFSETS, gapTo, placeBox, type Box } from './chipLayout.ts';
 import { IncidentConfig, type Incident, type State } from '../engine/incident/index.ts';
 import { factionLabel, RELATION_LABELS, regionLabel } from '../engine/integration/text.ts';
 import { CrestMark } from './Crest';
@@ -190,38 +191,15 @@ export function IncidentMap(p: IncidentMapProps) {
   };
   const chipWidth = (text: string): number =>
     Array.from(text).reduce((w, ch) => w + (ch.codePointAt(0)! > 0xff ? 11.5 : 6.5), 18);
-  // 当主と選択中の人物。同じ代表点に重なる分は上へ積む。
-  // 全国の俯瞰では、代表点が近い別勢力の人物チップ同士も上へずらして避ける。
-  const stacked: Record<string, number> = {};
-  const rawChips = Object.entries(state.factions).filter(([, f]) => f.exists).flatMap(([fid, f]) => {
-    const at = factionAnchor(state, fid, geo);
-    if (!at) return [];
-    return Object.entries(state.persons)
-      .filter(([id, m]) => m.faction === fid && m.alive
-        && (id === f.head || (p.selection?.kind === 'person' && p.selection.id === id)))
-      .map(([id, m]) => {
-        const n = (stacked[at.join()] = (stacked[at.join()] ?? 0) + 1) - 1;
-        return { id, fid, name: m.name ?? id, x: at[0] - 30, y: at[1] - 46 - n * 20 };
-      });
+  // 全国の俯瞰では、地域と人物の名札をまとめて、重ならない位置へずらす（Issue #311）。
+  // 領地を示す地域の名札を先に置いて拠点の近くに保ち、人物の名札はその後で空きへ置く。
+  const bounds = { width: geo.width, height };
+  // 城名は動かせないので、先に障害物として置く。
+  const castleNames: Box[] = Object.values(geo.sites).filter((site) => site.showCastleName).map((site) => {
+    const hw = chipWidth(site.name) / 2;
+    return { x: site.display[0] + (site.label === 'left' ? -28 - hw : 28 + hw), y: site.display[1] - 16, hw, hh: 9 };
   });
-  const personBox = (c: { name: string; x: number; y: number }) => ({
-    x: c.x + (c.name.length * 6 + 3) * chipScale,
-    y: c.y,
-    hw: (c.name.length * 6 + 13) * chipScale,
-  });
-  const chips: typeof rawChips = [];
-  const settledPersonBoxes: { x: number; y: number; hw: number }[] = [];
-  for (const c of rawChips) {
-    if (!geo.overview) { chips.push(c); continue; }
-    const box = personBox(c);
-    let { y } = c;
-    for (let bump = 0; bump < 4; bump++) {
-      if (!settledPersonBoxes.some((ob) => Math.abs(ob.x - box.x) < ob.hw + box.hw && Math.abs(ob.y - y) < 18 * chipScale)) break;
-      y -= 20;
-    }
-    chips.push({ ...c, y });
-    settledPersonBoxes.push({ ...box, y });
-  }
+  const placed: Box[] = [...castleNames];
   const visibleChips = ((): Map<string, [number, number]> | null => {
     if (!geo.overview) return null;
     const tier = k < 1.4 ? 3 : 4;
@@ -234,50 +212,44 @@ export function IncidentMap(p: IncidentMapProps) {
     const entries = Object.entries(state.regions)
       .filter(([id, r]) => geo.sites[id] && priority(id, r) <= tier)
       .sort((a, b) => priority(a[0], a[1]) - priority(b[0], b[1]) || (a[0] < b[0] ? -1 : 1));
-    // 人物チップの場所は先に障害物として置く（地域チップが人物に被らないように）。
-    const placed: { x: number; y: number; hw: number }[] = layers.persons ? [...settledPersonBoxes] : [];
     const visible = new Map<string, [number, number]>();
-    // 重なる場合はずらして置く（人物チップの積み上げと同じ発想）。上下だけでは
-    // 密集地（近江・美濃・四国）で置き場が尽きるため、斜めも候補に入れる。
-    // 本拠など優先度の高いものも重なり検査の対象にし、ずらし切れない場合だけ
-    // 元の位置に重ねて出す（隠すより読める）。それ以外は、ずらし切れない分を隠す。
-    const offsets: [number, number][] = [
-      [0, 0], [0, 26], [0, -26], [34, 14], [-34, 14], [34, -14], [-34, -14], [0, 52], [0, -52],
-    ];
     for (const [id, r] of entries) {
       const [x, y] = geo.sites[id].display;
-      const hw = (chipWidth(chipText(id, r)) / 2 + 3) * chipScale;
       const pri = priority(id, r);
-      let done = false;
-      let best: { odx: number; ody: number; score: number } | null = null;
-      for (const [odx, ody] of offsets) {
-        const cx = x + odx * chipScale;
-        const cy = y + 26 + ody * chipScale;
-        // 重なり量（面積）も数える。空きが無いときの置き場所選びに使う。
-        let score = 0;
-        for (const q of placed) {
-          const ox = q.hw + hw - Math.abs(q.x - cx);
-          const oy = 26 * chipScale - Math.abs(q.y - cy);
-          if (ox > 0 && oy > 0) score += ox * oy;
-        }
-        if (score === 0) {
-          placed.push({ x: cx, y: cy, hw });
-          visible.set(id, [odx * chipScale, ody * chipScale]);
-          done = true;
-          break;
-        }
-        if (!best || score < best.score) best = { odx, ody, score };
-      }
-      if (!done && pri <= 3 && best) {
-        // 空きが無い場合は、最も重なりの小さい位置に置く（元の位置に重ねるより読める）。
-        // 支配下の地域（優先度3）までを対象にする。南信濃のように、空きが無いだけで
-        // 名前が消えると、どの勢力の領地か分からなくなるため。
-        placed.push({ x: x + best.odx * chipScale, y: y + 26 + best.ody * chipScale, hw });
-        visible.set(id, [best.odx * chipScale, best.ody * chipScale]);
+      const base = { x, y: y + 26, hw: (chipWidth(chipText(id, r)) / 2 + 3) * chipScale, hh: 12.5 * chipScale };
+      const { offset, box, free } = placeBox(base, pri <= 3 ? REGION_OFFSETS : NEAR_REGION_OFFSETS, chipScale, placed, bounds);
+      // 空きが無い場合は、支配下の地域（優先度3）までを最も重なりの小さい位置に置く。
+      // 名前が消えると、どの勢力の領地か分からなくなるため。それ以外は隠す。
+      if (free || pri <= 3) {
+        if (layers.castles) placed.push(box);
+        visible.set(id, [offset[0], offset[1]]);
       }
     }
     return visible;
   })();
+  // 当主と選択中の人物。同じ代表点に重なる分は上へ積む。
+  const stacked: Record<string, number> = {};
+  const chips = Object.entries(state.factions).filter(([, f]) => f.exists).flatMap(([fid, f]) => {
+    const at = factionAnchor(state, fid, geo);
+    if (!at) return [];
+    return Object.entries(state.persons)
+      .filter(([id, m]) => m.faction === fid && m.alive
+        && (id === f.head || (p.selection?.kind === 'person' && p.selection.id === id)))
+      .map(([id, m]) => {
+        const n = (stacked[at.join()] = (stacked[at.join()] ?? 0) + 1) - 1;
+        return { id, fid, name: m.name ?? id, x: at[0] - 30, y: at[1] - 46 - n * 20 };
+      });
+  }).map((c) => {
+    if (!geo.overview) return { ...c, leader: null };
+    const center = (c.name.length * 6 + 3) * chipScale;
+    const base = { x: c.x + center, y: c.y, hw: (c.name.length * 6 + 14) * chipScale, hh: 10 * chipScale };
+    const { box } = placeBox(base, PERSON_OFFSETS, chipScale, placed, bounds);
+    placed.push(box);
+    // 大きくずらした名札は、元の位置から線を引く
+    const far = gapTo(box, base.x, base.y) > 18 * chipScale;
+    const leader: [number, number, number, number] | null = far ? [base.x, base.y, box.x, box.y] : null;
+    return { ...c, x: box.x - center, y: box.y, leader };
+  });
 
   return (
     <svg ref={svgRef} className={dragging ? 'map dragging' : 'map'} viewBox={`0 0 ${geo.width} ${height}`} role="group"
@@ -402,10 +374,14 @@ export function IncidentMap(p: IncidentMapProps) {
                 const [cdx, cdy] = visibleChips?.get(id) ?? [0, 0];
                 const dy = 26 + cdy;
                 return (
-                  <g className="chip" transform={`translate(${cdx} ${dy}) scale(${visibleChips ? chipScale : 1})`}>
-                    <rect x={-w / 2} y="-11" width={w} height="22" rx="3" />
-                    <text textAnchor="middle" y="4">{text}</text>
-                  </g>
+                  <>
+                    {/* 大きくずらした名札は、どの拠点のものか線で示す */}
+                    {gapTo({ x: cdx, y: dy, hw: (w / 2) * chipScale, hh: 11 * chipScale }, 0, 0) > 26 * chipScale && <line className="chip-leader" x1="0" y1="0" x2={cdx} y2={dy} />}
+                    <g className="chip" transform={`translate(${cdx} ${dy}) scale(${visibleChips ? chipScale : 1})`}>
+                      <rect x={-w / 2} y="-11" width={w} height="22" rx="3" />
+                      <text textAnchor="middle" y="4">{text}</text>
+                    </g>
+                  </>
                 );
               })()}
               {r.occupier && (
@@ -437,6 +413,10 @@ export function IncidentMap(p: IncidentMapProps) {
             </g>
           );
         })}
+
+        {layers.persons && chips.map((c) => c.leader && (
+          <line key={`leader-${c.id}`} className="chip-leader" x1={c.leader[0]} y1={c.leader[1]} x2={c.leader[2]} y2={c.leader[3]} />
+        ))}
 
         {layers.persons && chips.map((c) => (
           <g key={c.id} transform={`translate(${c.x} ${c.y})${visibleChips ? ` scale(${chipScale})` : ''}`}
