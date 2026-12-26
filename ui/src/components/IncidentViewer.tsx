@@ -148,6 +148,8 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
   const [ghostLevel, setGhostLevel] = useState<GhostLevel>('標準');
   const [diffOnly, setDiffOnly] = useState(false);
   const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
+  // スマホ縦と横（layout.css の切り替え幅と同じ）
+  const compact = useMedia('(max-width: 768px), (max-height: 500px) and (orientation: landscape)');
   const [lessMotion, setLessMotion] = useState(false);
   const reducedMotion = lessMotion || systemReduced;
 
@@ -227,7 +229,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
         <IncidentMap focus={eventPoint} key={mapSheet} state={state} geo={geo} monthEvents={monthEvents(run.chronicle)}
           changedRegions={settings.interventions.length ? sim.changed.regions : []}
           ghost={sim.baselineState} ghostEvents={monthEvents(baseline.chronicle)} ghostLevel={ghostLevel}
-          diffOnly={diffOnly} layers={layers} view={view} onView={setView} selection={selection} onSelect={open}
+          diffOnly={diffOnly} layers={layers} view={view} onView={setView} selection={selection} onSelect={open} compact={compact}
           onRelation={(between) => open({ kind: 'faction', id: between[0] })} />
         <MapOverlayControls mapSheet={hasMapSheets ? mapSheet : undefined} onMapSheet={selectSheet} chubuBusy={chubuBusy} view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
           onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
