@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { chronicleEntries, EXPOSURE_KINDS } from '../adapter/chronicleDetail.ts';
+import { chronicleEntries, EXPOSURE_KINDS, foldRepulsed } from '../adapter/chronicleDetail.ts';
 import { namingOfIncident } from '../adapter/incidentView.ts';
 import type { Incident } from '../engine/incident/index.ts';
 import { isMajorKind, type HighlightMark } from '../engine/integration/compare.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
 import { diffLabel, formatDiff, incidentTitle, KIND_LABELS, monthLabel } from '../engine/integration/text.ts';
+import { confidenceLabel, evidenceLabel, scopeLabel } from './sourceLabels.ts';
 import type { PatternMatch, PatternRegistry } from '../engine/naming/index.ts';
 
 const MARK_LABELS: Record<HighlightMark, string> = {
@@ -15,7 +16,10 @@ const FILTERS = ['すべて', '大事件と命名', '無介入との差'] as con
 function Naming({ match, run, registry }: { match: PatternMatch; run: IntegrationResult; registry: PatternRegistry }) {
   const pattern = registry.patterns.find((p) => p.pattern_id === match.pattern_id)!;
   const accepted = match.resolution_state === 'accepted';
-  const conflict = run.namingReport?.conflicts.find((c) => c.match_ids.includes(match.match_id));
+  const contested = match.resolution_state === 'contested';
+  // 競合は、同じ度合いで当てはまる照合の数だけを伝える（照合器の理由の文は内部向けの英語）
+  const rivals = contested ? run.namingReport!.matches.filter((m) => m.resolution_state === 'contested'
+    && run.namingReport!.conflicts.some((c) => c.match_ids.includes(m.match_id) && c.match_ids.includes(match.match_id))).length : 0;
   const source = match.source_confidence;
   return (
     <div className="iv-naming" data-status={match.status} data-resolution={match.resolution_state}>
@@ -29,19 +33,45 @@ function Naming({ match, run, registry }: { match: PatternMatch; run: Integratio
         <ul>{match.diffs.map((d) => <li key={d.predicate_id}>{formatDiff(d.expected, d.observed, run.state)}</li>)}</ul>
       )}
       {!accepted && (
-        <p className="note">理由: {conflict?.reason ?? match.missing_info.map((m) => `${m.field}（${m.reason}）`).join('、')}</p>
+        <p className="note">{contested ? `候補${rivals}件が同じ度合いで当てはまり、どれとも決めていません` : '判定に必要な記録が足りません'}</p>
       )}
       <details>
         <summary>史料と確度</summary>
         <ul className="note">
-          <li>証拠の種類: {source.evidence_type}／史料の確度: {source.confidence}／根拠: {source.claims_ref.join('、')}</li>
+          <li>証拠の種類: {evidenceLabel(source.evidence_type)}／史料の確度: {confidenceLabel(source.confidence)}／根拠: {source.claims_ref.join('、')}</li>
           <li>{source.source_note}</li>
           <li>照合の確度: {match.match_confidence}</li>
           {[...run.unverifiedScope, ...(run.namingReport?.unverified_scope ?? [])
-            .filter((s) => s.startsWith(match.pattern_id))].map((s) => <li key={s}>未検証: {s}</li>)}
+            .filter((s) => s.startsWith(match.pattern_id))].map((s) => <li key={s}>未検証: {scopeLabel(s)}</li>)}
         </ul>
       </details>
     </div>
+  );
+}
+
+/** 撃退に終わった出兵の行。繰り返しは回数と期間にまとめ、内訳は開いて読む。 */
+function Repulsed({ battles, run }: { battles: Incident[]; run: IntegrationResult }) {
+  const first = battles[0];
+  const last = battles[battles.length - 1];
+  const many = battles.length > 1;
+  const title = incidentTitle(last, run.state);
+  return (
+    <li data-kind="battle">
+      <p>
+        <time className="num">{first.month_index === last.month_index ? monthLabel(last.month_index)
+          : `${monthLabel(first.month_index)}〜${monthLabel(last.month_index)}`}</time>{' '}
+        <span className="iv-badge unnamed">無名の大事件</span>
+        <span>{many ? `${title.replace(/・(?:[^・]*勝利|引き分け)(?:・損害 [^・）]*)?）$/, '）')} ${battles.length}回とも撃退` : title}</span>
+      </p>
+      {many && (
+        <details>
+          <summary>内訳</summary>
+          <ul className="note">
+            {battles.map((b) => <li key={b.incident_id}>{monthLabel(b.month_index)} {incidentTitle(b, run.state)}</li>)}
+          </ul>
+        </details>
+      )}
+    </li>
   );
 }
 
@@ -55,6 +85,12 @@ export function IncidentChronicle({ run, registry, viewMonth, marks, detail, onD
   const named = (i: Incident) => !!run.namingReport?.incident_annotations[i.incident_id];
   const entries = chronicleEntries(run.chronicle, detail).filter((i) => i.month_index <= viewMonth && (
     filter === 'すべて' || (filter === '大事件と命名' ? isMajorKind(i.kind) || named(i) : marks.has(i.incident_id))));
+  // ログ詳細がオフの間は、撃退に終わった出兵を畳む。命名・手入れとの差がある出来事は畳まない
+  const rows = detail ? entries.map((incident) => ({ type: 'incident' as const, incident }))
+    : foldRepulsed(entries, (i) => {
+      const { matches, partOf } = namingOfIncident(run, i);
+      return marks.has(i.incident_id) || named(i) || matches.length > 0 || partOf.length > 0;
+    });
 
   useEffect(() => {
     const el = list.current;
@@ -71,8 +107,10 @@ export function IncidentChronicle({ run, registry, viewMonth, marks, detail, onD
         </select>
       </div>
       <ol ref={list} tabIndex={0}>
-        {!entries.length && <li className="note">まだ出来事はありません</li>}
-        {entries.map((i) => {
+        {!rows.length && <li className="note">まだ出来事はありません</li>}
+        {rows.map((row) => {
+          if (row.type === 'repulsed') return <Repulsed key={row.battles[0].incident_id} battles={row.battles} run={run} />;
+          const i = row.incident;
           const mark = marks.get(i.incident_id);
           const { matches, partOf } = namingOfIncident(run, i);
           // 発覚の題だけでは勢力間関係が変わったことが分からないので併記する
