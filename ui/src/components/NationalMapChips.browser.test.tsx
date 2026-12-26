@@ -27,6 +27,8 @@ const overlaps = (a: DOMRect, b: DOMRect) =>
 
 describe('全国マップのラベル配置', () => {
   it('南信濃の地域チップが武田信玄の人物チップに重ならず、西上野と東上野の地域チップ同士も重ならない', async () => {
+    // 仮勢力の名札はスマホ幅の標準ズームでは隠れるので、広い画面で重なりを確かめる
+    await page.viewport(1366, 900);
     host = document.body.appendChild(document.createElement('div'));
     host.id = 'root';
     root = createRoot(host);

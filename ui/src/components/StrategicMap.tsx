@@ -137,6 +137,8 @@ interface IncidentMapProps {
   onView?: (v: View) => void;
   selection?: Selection;
   onSelect?: (s: Selection) => void;
+  /** スマホ幅の画面。全国の俯瞰では、拡大するまで小勢力の名札を出さない。 */
+  compact?: boolean;
   onRelation?: (between: string[]) => void;
 }
 
@@ -194,12 +196,23 @@ export function IncidentMap(p: IncidentMapProps) {
   // 全国の俯瞰では、地域と人物の名札をまとめて、重ならない位置へずらす（Issue #311）。
   // 領地を示す地域の名札を先に置いて拠点の近くに保ち、人物の名札はその後で空きへ置く。
   const bounds = { width: geo.width, height };
+  // 狭い画面では、拡大するまで小勢力（領地が1つ以下の仮勢力）の名札を隠す。実行中に生まれた独立勢力は世界線の変化なので隠さない。
+  // 選んだ地域・人物・勢力と、手入れで変化した地域の名札は隠さない。
+  const hideMinor = !!p.compact && !!geo.overview && k < 1.4;
+  const holdings: Record<string, number> = {};
+  for (const r of Object.values(state.regions)) if (r.controller) holdings[r.controller] = (holdings[r.controller] ?? 0) + 1;
+  const hidden = (faction: string) => hideMinor && (holdings[faction] ?? 0) <= 1
+    && !(p.selection?.kind === 'faction' && p.selection.id === faction)
+    && state.factions[faction]?.stub != null;
   // 城名は動かせないので、先に障害物として置く。
   const castleNames: Box[] = Object.values(geo.sites).filter((site) => site.showCastleName).map((site) => {
     const hw = chipWidth(site.name) / 2;
     return { x: site.display[0] + (site.label === 'left' ? -28 - hw : 28 + hw), y: site.display[1] - 16, hw, hh: 9 };
   });
-  const placed: Box[] = [...castleNames];
+  // 狭い画面では名札が相対的に大きいので、城の印も覆わないようにする。
+  const castleIcons: Box[] = p.compact && geo.overview
+    ? Object.values(geo.sites).map((site) => ({ x: site.display[0], y: site.display[1] - 2, hw: 12, hh: 11 })) : [];
+  const placed: Box[] = [...castleNames, ...castleIcons];
   const visibleChips = ((): Map<string, [number, number]> | null => {
     if (!geo.overview) return null;
     const tier = k < 1.4 ? 3 : 4;
@@ -210,7 +223,8 @@ export function IncidentMap(p: IncidentMapProps) {
       return r.controller ? 3 : 4;
     };
     const entries = Object.entries(state.regions)
-      .filter(([id, r]) => geo.sites[id] && priority(id, r) <= tier)
+      .filter(([id, r]) => geo.sites[id] && priority(id, r) <= tier
+        && !(r.controller && priority(id, r) > 1 && hidden(r.controller)))
       .sort((a, b) => priority(a[0], a[1]) - priority(b[0], b[1]) || (a[0] < b[0] ? -1 : 1));
     const visible = new Map<string, [number, number]>();
     for (const [id, r] of entries) {
@@ -234,7 +248,7 @@ export function IncidentMap(p: IncidentMapProps) {
     if (!at) return [];
     return Object.entries(state.persons)
       .filter(([id, m]) => m.faction === fid && m.alive
-        && (id === f.head || (p.selection?.kind === 'person' && p.selection.id === id)))
+        && ((id === f.head && !hidden(fid)) || (p.selection?.kind === 'person' && p.selection.id === id)))
       .map(([id, m]) => {
         const n = (stacked[at.join()] = (stacked[at.join()] ?? 0) + 1) - 1;
         return { id, fid, name: m.name ?? id, x: at[0] - 30, y: at[1] - 46 - n * 20 };

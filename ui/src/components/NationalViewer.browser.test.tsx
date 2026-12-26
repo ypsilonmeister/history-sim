@@ -26,7 +26,8 @@ const mount = () => {
   root = createRoot(host);
   root.render(<App worlds={fixtureSource(NAT, OKEHAZAMA_SHORT())} />);
 };
-beforeEach(async () => { await clearSpecimens(); });
+// 画面幅で名札の出し方が変わるので、各テストは既定のスマホ幅から始める
+beforeEach(async () => { await page.viewport(414, 896); await clearSpecimens(); });
 afterEach(() => {
   root.unmount();
   host.remove();
@@ -128,7 +129,8 @@ describe('全国版の表示', () => {
     }
   });
 
-  it('全国シートに四国10拠点と8仮勢力（「（仮）」付き）を表示し、中部シートには出ない（Issue #92 V9）', async () => {
+  it('広い画面の全国シートに四国10拠点と8仮勢力（「（仮）」付き）を表示し、中部シートには出ない（Issue #92 V9）', async () => {
+    await page.viewport(1366, 900);
     mount();
     await expect.element(button('設定')).toBeInTheDocument();
     const map = host.querySelector<SVGSVGElement>('svg.map')!;
@@ -156,6 +158,23 @@ describe('全国版の表示', () => {
     for (const [id] of shikokuExpected) {
       expect(chubuMap.querySelector(`[data-region="${id}"]`), id).toBeNull();
     }
+  });
+
+  it('スマホ幅では、拡大するまで領地1つの仮勢力の名札を隠す（DESIGN_11.md §11-114）', async () => {
+    await page.viewport(414, 896);
+    mount();
+    await expect.element(button('設定')).toBeInTheDocument();
+    const map = host.querySelector<SVGSVGElement>('svg.map')!;
+    const region = (id: string) => map.querySelector(`[data-region="${id}"]`)!.textContent;
+    // 拠点は残り、名札と当主の札だけを出さない
+    expect(region('tosa_motoyama')).not.toContain('本山周辺（本山（仮））');
+    expect(map.querySelector('[aria-label="本山茂辰を見る"]')).toBeNull();
+    expect(region('awa_shozui')).toContain('勝瑞周辺（三好）');
+    await button('近接').click();
+    await expect.poll(() => region('tosa_motoyama')).toContain('本山周辺（本山（仮））');
+    expect(map.querySelector('[aria-label="本山茂辰を見る"]')).not.toBeNull();
+    await button('標準').click();
+    await expect.poll(() => region('tosa_motoyama')).not.toContain('本山周辺（本山（仮））');
   });
 
   it('支配者のいない地域の境界も描き、「勢力」の表示を切ると消える。破線はなく、中部シートには境界線の層がない（Issue #134）', async () => {
