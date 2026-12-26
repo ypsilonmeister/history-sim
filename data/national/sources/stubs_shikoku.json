@@ -74,22 +74,6 @@
         "shikoku": 11
       }
     },
-    "awa": {
-      "controller": "miyoshi",
-      "controller_basis": "source（Issue #102。sources/kinai.json の I102-R-awa）",
-      "neighbors": [
-        "iyo",
-        "sanuki",
-        "tosa",
-        "awaji"
-      ],
-      "adopted_places": {
-        "shikoku": 4
-      },
-      "total_places": {
-        "shikoku": 6
-      }
-    },
     "sanuki": {
       "controller": null,
       "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",

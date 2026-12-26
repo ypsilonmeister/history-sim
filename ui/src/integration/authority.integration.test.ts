@@ -243,8 +243,10 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     // 全国版は §11-113（Issue #312）で病死の初期値の圧縮を既定にしたため採り直した。MORTALITY_INIT_KNEE_MONTHS=0 を
     //   指定すると 9fed15c09208942d:009310716e07039c:84ee6b93649967ac に一致する。尾張は両方の値で同じ。
     //   桶狭間は年代記・判断ログが同じで、状態は今川義元の mortality_load だけが違う（圧縮なしでは d7a455879bbfb4a4）。
+    // #264 §11-111（分割採用）で阿波の仮置きを解き三好実休を一門指揮官・阿波拠点へ移して入力が変わったため、
+    //   エンジンを変えずに採り直した。c74700e の全国版は 2d44ab9dcab421ce:9c137b17aa038254:a5eb3e7048e38138 で、年代記と判断ログは変わらない。
     const baseline: Record<string, string> = {
-      national_1560: '2d44ab9dcab421ce:9c137b17aa038254:a5eb3e7048e38138',
+      national_1560: '2d44ab9dcab421ce:9c137b17aa038254:78220a46cc24a836',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };

@@ -870,6 +870,15 @@
       "evidence_type": "model",
       "confidence": "model",
       "source_ids": []
+    },
+    {
+      "id": "awa",
+      "kind": "terrain",
+      "value": "plain",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
     }
   ]
 }

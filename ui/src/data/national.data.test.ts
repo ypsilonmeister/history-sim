@@ -320,7 +320,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, ...STUB_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -863,8 +863,17 @@ describe('朝倉・六角・三好・能登畠山の薄い肉入れ（Issue #264
   const bases = records.filter((r) => r.kind === 'resource_base');
   const placed = bases.filter((r) => r.in_world);
 
+  it('実休は勝瑞と阿波に重複せず、三好の指揮候補に入る（§11-111）', () => {
+    expect(world.regions.awa_shozui).not.toHaveProperty('resource_bases');
+    expect(world.regions.awa.resource_bases).toEqual(['miyoshi-jikkyu']);
+    expect(world.persons['miyoshi-jikkyu']).not.toHaveProperty('birth_month');
+    expect(freeCommanders(world, 'miyoshi')).toEqual([
+      'miyoshi-nagayoshi', 'matsunaga-hisahide', 'miyoshi-jikkyu', 'miyoshi-yoshioki',
+    ]);
+  });
+
   it('拠点は出典の記録と一致し、保留した人物の拠点を置かない', () => {
-    const regions = ['echizen', 'omi_south', 'yamato_shigisan', 'awa_shozui', 'sanuki_sogo', 'noto_nanao', 'settsu_akutagawa'];
+    const regions = ['echizen', 'omi_south', 'yamato_shigisan', 'awa', 'sanuki_sogo', 'noto_nanao', 'settsu_akutagawa'];
     const actual = regions.flatMap((rid) => (world.regions[rid].resource_bases ?? []).map((p: string) => `${rid}:${p}`));
     expect(actual.sort()).toEqual(placed.map((r) => r.id).sort());
     const castles = sidecars.flatMap((doc) => doc.castles ?? []);
@@ -1554,7 +1563,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       'saionji-sanekiyo': 'head',
       'utsunomiya-toyotsuna': 'head',
       'kagawa-yukikage': 'head',
-      'miyoshi-jikkyu': 'lord',
+      'miyoshi-jikkyu': 'retainer',
       'sogo-kazumasa': 'lord',
       'atagi-fuyuyasu': 'lord',
       'miyoshi-yoshitsugu': 'retainer',
