@@ -132,6 +132,26 @@
       "access": "viewed",
       "checked_on": "2026-12-25",
       "note": "九鬼泰隆が居城を築き、浄隆の死後に落城し、数年後に奪回したとする。1560年5月に九鬼が在城したかは記さない。"
+    },
+    {
+      "id": "W165-S01",
+      "title": "安芸高田市 毛利氏関係史跡",
+      "url": "https://www.akitakata.jp/ja/hakubutsukan/assets/mouri/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "郡山城、隆元当主、元就との関係",
+      "publisher": "安芸高田市"
+    },
+    {
+      "id": "W165-S07",
+      "title": "安来市観光協会 月山富田城",
+      "url": "https://yasugi-kankou.com/spot/gassan-toda-castle-ruins/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-14",
+      "note": "1554新宮党、1566開城、1569再興、1570布部山、1578上月",
+      "publisher": "安来市観光協会"
     }
   ],
   "records": [
@@ -267,6 +287,28 @@
       "confidence": "probable",
       "source_ids": [
         "SEAT-OBAMA"
+      ]
+    },
+    {
+      "faction": "mori",
+      "region": "aki",
+      "castle": "吉田郡山城",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W165-S01"
+      ]
+    },
+    {
+      "faction": "amago",
+      "region": "izumo",
+      "castle": "月山富田城",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W165-S07"
       ]
     }
   ]

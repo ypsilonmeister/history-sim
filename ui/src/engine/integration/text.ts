@@ -22,6 +22,7 @@ const REGIONS: Record<string, string> = {
 };
 const FACTION_NAMES: Record<string, string> = {
   oda_yamato:'清洲織田',oda_ise:'岩倉織田',shiba:'斯波',mizuno:'水野',
+  mori: '毛利', amago: '尼子',
   oda: '織田', imagawa: '今川', saito: '斎藤', matsudaira: '松平', takeda: '武田', hojo: '北条',
   kitabatake: '北畠', kuki: '九鬼', miyoshi: '三好',
   azai: '浅井', asakura: '朝倉', rokkaku: '六角', 'wakasa-takeda': '若狭武田',

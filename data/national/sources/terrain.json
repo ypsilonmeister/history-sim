@@ -816,6 +816,60 @@
       "evidence_type": "model",
       "confidence": "model",
       "source_ids": []
+    },
+    {
+      "id": "aki",
+      "kind": "terrain",
+      "value": "plain",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "suo",
+      "kind": "terrain",
+      "value": "plain",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "nagato",
+      "kind": "terrain",
+      "value": "plain",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "izumo",
+      "kind": "terrain",
+      "value": "plain",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "iwami",
+      "kind": "terrain",
+      "value": "plain",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
+    },
+    {
+      "id": "bingo",
+      "kind": "terrain",
+      "value": "plain",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": []
     }
   ]
 }

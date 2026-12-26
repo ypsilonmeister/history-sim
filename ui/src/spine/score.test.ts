@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { monthIndex as m } from '../engine/incident/lineage.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
-import { battleTrace, observe } from './observe.ts';
+import { battleTrace, observe, patternBattleTrace } from './observe.ts';
 import { score, type Incident, type SpineObservation } from './score.ts';
 
 const first = m(1560, 5);
@@ -22,6 +22,7 @@ function incident(kind: string, month_index: number, roles: Incident['roles'] = 
 // 全項目の条件を満たす小さな月末系列から、検査する条件だけを変える。
 function fixture() {
   const transfers: Record<string, [string, number, string]> = {
+    izumo: ['amago', m(1566, 11), 'mori'],
     mikawa: ['imagawa', first + 1, 'matsudaira'], mino: ['saito', mino, 'oda'],
     omi_south: ['rokkaku', south, 'oda'], suruga: ['imagawa', m(1568, 12), 'takeda'],
     omi_north: ['azai', m(1573, 8), 'oda'], echizen: ['asakura', m(1573, 8), 'oda'],
@@ -57,7 +58,8 @@ function fixture() {
   const extinction = incident('faction_extinct', m(1569, 5), { faction: 'imagawa' });
   const alliance = incident('alliance_formed', m(1569, 6), { factions: ['hojo', 'uesugi'] });
   const revolt = incident('test_uprising', m(1563, 9), { faction: 'matsudaira' }, 'mikawa');
-  chronicle.push(extinction, alliance, revolt,
+  const ishiyama = incident('test_uprising', m(1570, 9), { faction: 'oda' }, 'settsu_akutagawa');
+  chronicle.push(extinction, alliance, revolt, ishiyama,
     incident('faction_dispersed', m(1573, 8), { faction: 'asakura' }),
     incident('house_absorbed', m(1573, 8), { defender: 'azai' }),
     incident('alliance_formed', m(1571, 12), { factions: ['takeda', 'hojo'] }),
@@ -71,7 +73,10 @@ function fixture() {
     },
     factionExists: (id, t) => id === 'imagawa' ? t < extinction.month_index
       : !['asakura', 'azai'].includes(id) || t < m(1573, 8),
-    uprising: () => ({ month: revolt.month_index, incident_ids: [revolt.incident_id] }),
+    uprising: region => {
+      const hit = region === 'mikawa' ? revolt : ishiyama;
+      return { month: hit.month_index, incident_ids: [hit.incident_id] };
+    },
     alive: (id, t) => t < deaths[id],
     head: (id, t) => t < deaths[heads[id]] ? heads[id] : 'heir',
     relation: (a, b, t) => {
@@ -82,7 +87,8 @@ function fixture() {
       if (a === 'takeda' && b === 'oda') return t >= m(1572, 10) ? 'war' : null;
       return a === 'oda' && b === 'kitabatake' && t >= m(1569, 8) ? 'war' : null;
     },
-    trace: id => ({ month: id.includes('1560') ? first : m(1561, 10), incident_ids: [], scheduled_dependency: false }),
+    trace: id => ({ month: id.endsWith('mikatagahara') ? m(1572, 12)
+      : id.endsWith('anegawa') ? m(1570, 6) : id.endsWith('kanegasaki') ? turn : id.includes('1560') ? first : m(1561, 10), incident_ids: [], scheduled_dependency: false }),
     referenceFact: () => true,
   };
   function move(region: string, when: number) {
@@ -97,7 +103,7 @@ function fixture() {
 
 it('合成例で全件成立。一般則の病死や無侵攻の保持にも入力の印を付けない', () => {
   const result = score(fixture().o);
-  expect(result.summary).toEqual({ passed: 38, required: 7, optional: 31, input: 0, failed: 0, truncated: 0, unknown: 0 });
+  expect(result.summary).toEqual({ passed: 43, required: 9, optional: 34, input: 0, failed: 0, truncated: 0, unknown: 0 });
   expect(result.rows.every(r => !r.signals.length && !r.inputs.length && r.fdm === null)).toBe(true);
 });
 
@@ -522,6 +528,10 @@ describe('一揆の発生（uprising）', () => {
     const { o, row, revolt } = fixture();
     const hit = { month: revolt.month_index, incident_ids: [revolt.incident_id], reason: '蜂起', scheduled_dependency: true };
     o.uprising = (region, faction) => {
+      if (region === 'settsu_akutagawa') {
+        expect(faction).toBe('oda');
+        return null;
+      }
       expect([region, faction]).toEqual(['mikawa', 'matsudaira']);
       return hit;
     };
@@ -534,5 +544,47 @@ describe('一揆の発生（uprising）', () => {
     revolt.causal_links.push(cause.incident_id);
     o.chronicle.push(cause);
     expect(row(38).status).toBe(input);
+  });
+});
+
+describe('中国の支配移行と受け入れ期間外の照合（§11-110）', () => {
+  it('出雲の移行は基準の12か月前を含み、石山は一揆観測がなければ測れない', () => {
+    const { o, row, move } = fixture();
+    move('izumo', m(1565, 11));
+    expect(row(39)).toMatchObject({ status: full, offset: -12 });
+    move('izumo', m(1565, 10));
+    expect(row(39).status).toBe('不合格');
+    delete o.uprising;
+    expect(row(41)).toMatchObject({ status: '測れない', fdm: null, notes: ['一揆機構未実装'] });
+  });
+
+  it('三方ヶ原の窓内で武田が敗れた候補は勝敗不一致とする', () => {
+    const { o, row } = fixture();
+    o.trace = () => null;
+    const month = m(1572, 12);
+    o.chronicle.push(incident('battle', month, { attacker: 'takeda', defender: 'matsudaira' },
+      'mikawa', [], { battle_outcome: 'defender_victory' }));
+    expect(row(40).reasons).toContainEqual({ month, reason: '候補（勝敗不一致）' });
+  });
+
+  it('採用済み exact の最初の通常勢力戦を選び、因果リンクを遡って予定を検出する', () => {
+    const targets = { targets: [{ event_id: 'event', order: 1, tier: 'excluded' as const,
+      in_digest: false, pattern_id: 'pattern' }] };
+    const ids = ['stub', 'partial', 'contested', 'first', 'last'];
+    const chronicle = ids.map((id, i) => ({ ...incident('battle', turn + i,
+      { attacker: id === 'stub' ? 'stub' : 'oda', defender: 'asakura' }), incident_id: id,
+      causal_links: id === 'first' ? ['cause'] : [] }));
+    const matches = ids.map(id => ({ match_id: id, pattern_id: 'pattern', primary_incident_id: id,
+      candidate_incident_ids: [id], status: id === 'partial' ? 'partial' : 'exact',
+      resolution_state: id === 'contested' ? 'contested' : 'accepted' })).reverse();
+    const run = { chronicle: [...chronicle, { incident_id: 'cause', causal_links: ['first', 'root'], outcome: {} },
+      { incident_id: 'root', causal_links: [], outcome: { scheduled: true } }],
+      state: { factions: { stub: { stub: {} }, oda: {}, asakura: {} } }, namingReport: { matches } } as unknown as IntegrationResult;
+    expect(patternBattleTrace(run, 'event', targets)).toEqual({
+      month: turn + 3, incident_ids: ['first'], scheduled_dependency: true,
+    });
+    expect(patternBattleTrace(run, 'other', targets)).toBeNull();
+    run.abortedOnInvariantViolation = true;
+    expect(patternBattleTrace(run, 'event', targets)).toBeNull();
   });
 });

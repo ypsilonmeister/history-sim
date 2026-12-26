@@ -132,6 +132,314 @@
           }
         }
       ]
+    },
+    {
+      "pattern_id": "pat-1572-mikatagahara",
+      "version": "0.1",
+      "display_name": "三方ヶ原の戦い",
+      "partial_display_template": "三方ヶ原の戦いに相当する出来事",
+      "primary_kind": "battle",
+      "unique_per_world": true,
+      "source_confidence": {
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "claims_ref": [
+          "https://www.city.hamamatsu.shizuoka.jp/documents/133742/04dai2shou01.pdf#page=20"
+        ],
+        "source_note": "浜松市「遠州大念仏」元亀3年12月22日。遠江の代用に松平領の三河を用いる。"
+      },
+      "predicates": [
+        {
+          "id": "p_battle_kind",
+          "category": "incident_kind",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "kind": "battle"
+          }
+        },
+        {
+          "id": "p_attacker_faction",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "attacker",
+            "entity": "factions",
+            "equals": "takeda"
+          }
+        },
+        {
+          "id": "p_defender_faction",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "defender",
+            "entity": "factions",
+            "equals": "matsudaira"
+          }
+        },
+        {
+          "id": "p_time_window",
+          "category": "time_window",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "start_month_index": 18865,
+            "end_month_index": 18888
+          }
+        },
+        {
+          "id": "p_time_near",
+          "category": "time_window",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "start_month_index": 18875,
+            "end_month_index": 18877
+          }
+        },
+        {
+          "id": "p_location",
+          "category": "location",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "exact_regions": [
+              "mikawa"
+            ],
+            "allow_neighbor_hops": 0
+          }
+        },
+        {
+          "id": "p_battle_outcome",
+          "category": "outcome",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "type": "battle_outcome",
+            "equals": "attacker_victory"
+          }
+        },
+        {
+          "id": "p_pre_state",
+          "category": "pre_state",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "relation_not_friendly": [
+              [
+                "takeda",
+                "matsudaira"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat-1570-anegawa",
+      "version": "0.1",
+      "display_name": "姉川の戦い",
+      "partial_display_template": "姉川の戦いに相当する出来事",
+      "primary_kind": "battle",
+      "unique_per_world": true,
+      "source_confidence": {
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "claims_ref": [
+          "A6",
+          "W172-S02"
+        ],
+        "source_note": "omi.json OE-E12 長浜城歴史博物館。元亀元年6月28日。連合軍は主当事者で代表。"
+      },
+      "predicates": [
+        {
+          "id": "p_battle_kind",
+          "category": "incident_kind",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "kind": "battle"
+          }
+        },
+        {
+          "id": "p_attacker_faction",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "attacker",
+            "entity": "factions",
+            "equals": "oda"
+          }
+        },
+        {
+          "id": "p_defender_faction",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "defender",
+            "entity": "factions",
+            "equals": "azai"
+          }
+        },
+        {
+          "id": "p_time_window",
+          "category": "time_window",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "start_month_index": 18841,
+            "end_month_index": 18852
+          }
+        },
+        {
+          "id": "p_time_near",
+          "category": "time_window",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "start_month_index": 18845,
+            "end_month_index": 18847
+          }
+        },
+        {
+          "id": "p_location",
+          "category": "location",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "exact_regions": [
+              "omi_north"
+            ],
+            "allow_neighbor_hops": 0
+          }
+        },
+        {
+          "id": "p_battle_outcome",
+          "category": "outcome",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "type": "battle_outcome",
+            "equals": "attacker_victory"
+          }
+        },
+        {
+          "id": "p_pre_state",
+          "category": "pre_state",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "relation_not_friendly": [
+              [
+                "oda",
+                "azai"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat-1570-kanegasaki",
+      "version": "0.1",
+      "display_name": "金ヶ崎の戦い",
+      "partial_display_template": "金ヶ崎の戦いに相当する出来事",
+      "primary_kind": "battle",
+      "unique_per_world": true,
+      "source_confidence": {
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "claims_ref": [
+          "https://www.town.fukui-mihama.lg.jp/uploaded/attachment/5330.pdf",
+          "B7",
+          "W172-S25"
+        ],
+        "source_note": "omi.json kanegasaki・福井県美浜町。元亀元年4月、開城後に退却したため勝敗不問。"
+      },
+      "predicates": [
+        {
+          "id": "p_battle_kind",
+          "category": "incident_kind",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "kind": "battle"
+          }
+        },
+        {
+          "id": "p_attacker_faction",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "attacker",
+            "entity": "factions",
+            "equals": "oda"
+          }
+        },
+        {
+          "id": "p_defender_faction",
+          "category": "party_role",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "role": "defender",
+            "entity": "factions",
+            "equals": "asakura"
+          }
+        },
+        {
+          "id": "p_time_window",
+          "category": "time_window",
+          "exact_required": true,
+          "partial_core": true,
+          "params": {
+            "start_month_index": 18841,
+            "end_month_index": 18852
+          }
+        },
+        {
+          "id": "p_time_near",
+          "category": "time_window",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "start_month_index": 18843,
+            "end_month_index": 18845
+          }
+        },
+        {
+          "id": "p_location",
+          "category": "location",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "exact_regions": [
+              "echizen"
+            ],
+            "allow_neighbor_hops": 0
+          }
+        },
+        {
+          "id": "p_pre_state",
+          "category": "pre_state",
+          "exact_required": true,
+          "partial_core": false,
+          "params": {
+            "relation_not_friendly": [
+              [
+                "oda",
+                "asakura"
+              ]
+            ]
+          }
+        }
+      ]
     }
   ]
 }

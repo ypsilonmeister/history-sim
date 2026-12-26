@@ -6,7 +6,8 @@ type Transfer = { region: string; from: string; to: string };
 type Item = {
   id: string; label: string; required: boolean; anchor: string[]; after?: string;
 } & (
-  | { kind: 'event'; params: { target: string; region: string; attacker: string; defender: string; fact?: string };
+  | { kind: 'event'; params: { target: string; region: string; attacker: string; defender: string; fact?: string;
+      outcome?: 'attacker_victory' | 'defender_victory' };
       exact_window: string[]; observation_window: string[] }
   | ({ tolerance_months: number } & (
     | { kind: 'region_transition' | 'independence'; params: Transfer }
@@ -368,7 +369,7 @@ function personDeath(o: SpineObservation, e: Evidence, person: string) {
 }
 
 function battle(o: SpineObservation, e: Evidence, item: Extract<Item, { kind: 'event' }>) {
-  const { target, fact, region, attacker, defender } = item.params;
+  const { target, fact, region, attacker, defender, outcome } = item.params;
   const trace = o.trace(target);
   const exact = span(item.exact_window);
   const observation = span(item.observation_window);
@@ -382,7 +383,9 @@ function battle(o: SpineObservation, e: Evidence, item: Extract<Item, { kind: 'e
   const candidates = o.chronicle.filter(i => i.kind === 'battle' && contains(observation, i.month_index)
     && i.region_id === region && i.roles.attacker === attacker && i.roles.defender === defender);
   for (const i of candidates) {
-    const reason = !contains(exact, i.month_index) ? 'exact 窓外' : !factOK ? '義元の戦死なし' : 'exact 条件不足';
+    const reason = !contains(exact, i.month_index) ? 'exact 窓外'
+      : !factOK ? (fact === 'yoshimoto_died_in_owari_battle' ? '義元の戦死なし' : '参照条件未達')
+      : outcome && i.outcome.battle_outcome !== outcome ? '勝敗不一致' : 'exact 条件不足';
     e.fail(i.month_index, `候補（${reason}）`);
   }
   if (!candidates.length) e.notes.push('観測窓に候補なし');

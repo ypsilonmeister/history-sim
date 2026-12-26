@@ -9,13 +9,15 @@ import kanto from '@data/national/sources/stubs_kanto.json';
 
 export const STUB_SIDECARS = { tanba, chugoku, shikoku, kyushu, ou, hokuriku, kanto } as Record<string, any>;
 export const STUB_REGIONS: string[] = Object.values(STUB_SIDECARS).flatMap((s) => Object.keys(s.regions));
-export const STUB_FACTIONS = ['mori', 'amago'];
+export const STUB_FACTIONS: string[] = [];
 
 /**
  * 仮置きが既存地域の neighbors に足した辺（既存側）。ここに無い既存×新規の辺は、各サイドカーの excluded_edges に
  * 計測つきで記録してある（既存18地域の振幅0を変えるため、または局地拠点の形を守るために外した）。
  */
 export const STUB_NEIGHBORS: Record<string, string[]> = {
+  izumo: ['hoki'],
+  bingo: ['bitchu', 'hoki'],
   mino: ['hida'],
   shinano_north: ['etchu'],
   echigo: ['dewa', 'etchu', 'mutsu'],

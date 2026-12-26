@@ -268,7 +268,8 @@
       "order": 120,
       "tier": "excluded",
       "reason": "観察目標。連合軍の援軍が未実装で、織田が北近江に接する経路は美濃の攻略（evt-1567-inabayama、excluded）に依存する。",
-      "in_digest": false
+      "in_digest": false,
+      "pattern_id": "pat-1570-anegawa"
     },
     {
       "event_id": "evt-1573-azai-asakura-fall",
@@ -297,6 +298,22 @@
       "tier": "excluded",
       "reason": "1560-09 の上野撤収は別作戦。小田原からの撤退の表現は #87 で導入。",
       "in_digest": false
+    },
+    {
+      "event_id": "evt-1572-mikatagahara",
+      "order": 150,
+      "tier": "excluded",
+      "reason": "1567年末の受け入れ線より後のため背骨で観測（§11-110）。",
+      "in_digest": false,
+      "pattern_id": "pat-1572-mikatagahara"
+    },
+    {
+      "event_id": "evt-1570-kanegasaki",
+      "order": 140,
+      "tier": "excluded",
+      "reason": "1567年末の受け入れ線より後のため背骨で観測（§11-110）。",
+      "in_digest": false,
+      "pattern_id": "pat-1570-kanegasaki"
     }
   ]
 }

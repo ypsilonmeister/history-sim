@@ -104,8 +104,8 @@
       {
         "id": "R-4",
         "judgment_id": "W165-R20",
-        "status": "unplaced",
-        "summary": "1560-05時点の尼子↔毛利関係をwarとするかhostile留保とするか"
+        "status": "adopted",
+        "summary": "§11-110 敵対を hostile とし、1560-05 の開戦は仮定しない"
       },
       {
         "id": "R-5",
@@ -1072,13 +1072,13 @@
     {
       "judgment_id": "W165-R20",
       "target": "relations.amago~mori",
-      "allowed": false,
-      "value": null,
+      "allowed": true,
+      "value": "hostile",
       "source_ids": [
         "W165-S03",
         "W165-S08"
       ],
-      "basis": "敵対関係自体は採用だが、1560-05開始時点をwarとするかhostile留保とするかが裁定リストR-4で未裁定のためworld.relationsには置かない",
+      "basis": "W165-R20 の敵対を hostile と翻訳（§11-110）",
       "adjudication": "R-4"
     },
     {
@@ -3715,7 +3715,7 @@
       ],
       "relation_type": "hostile",
       "temporal_phase": "initial_candidate",
-      "in_world": false,
+      "in_world": true,
       "verdict": "adopted",
       "source_strength": "high",
       "content_confidence": "probable",
@@ -3726,7 +3726,7 @@
         "W165-S03",
         "W165-S08"
       ],
-      "note": "石見銀山等を巡る尼子・毛利の敵対関係を確認（初期war翻訳可否は要裁定注記）。",
+      "note": "石見銀山等を巡る尼子・毛利の敵対関係を確認（§11-110 で初期 hostile を採用）。",
       "adjudication": "R-4"
     },
     {
