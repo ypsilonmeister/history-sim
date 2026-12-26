@@ -36,7 +36,7 @@
       "file": "scripts/map/national/province_adjacency.json",
       "source": "CODH 旧国・旧郡境界データセット（幕末の国境。人間文化研究機構「幕末明治地勢地図境界データ」を加工、doi:10.20676/00000454、CC BY-NC 4.0）",
       "basis": "inference",
-      "min_shared_km": 8.0
+      "min_shared_km": 8
     },
     "map_sites_note": "新しい地域の座標は CODH 国ポリゴンの代表点（小数3桁）。同データの派生値",
     "excluded_edges": [
@@ -57,8 +57,8 @@
   },
   "regions": {
     "hitachi": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
+      "controller": "satake",
+      "controller_basis": "satake（Issue #226、2026-12-27 オーナー裁定。関東4家＋里見の盤面配置・非仮置き化。kanto.json 常陸太田城 hitachi-ota 根拠。複合支配の注記は places 側に維持）",
       "neighbors": [
         "mutsu",
         "shimotsuke",
@@ -72,8 +72,8 @@
       }
     },
     "shimotsuke": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
+      "controller": "yuki",
+      "controller_basis": "yuki（Issue #226、2026-12-27 オーナー裁定。関東4家＋里見の盤面配置・非仮置き化。1国1地域盤面における北関東代表配置。本拠結城城は下総・下野境。複合支配の注記は places 側に維持）",
       "neighbors": [
         "hitachi",
         "kozuke_north",
@@ -89,8 +89,8 @@
       }
     },
     "shimousa": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
+      "controller": "chiba",
+      "controller_basis": "chiba（Issue #226、2026-12-27 オーナー裁定。関東4家＋里見の盤面配置・非仮置き化。kanto.json 本佐倉城 motosakura S02/S03 根拠。複合支配の注記は places 側に維持）",
       "neighbors": [
         "hitachi",
         "kazusa",
@@ -133,8 +133,8 @@
       }
     },
     "musashi": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
+      "controller": "ota-iwatsuki",
+      "controller_basis": "ota-iwatsuki（Issue #226、2026-12-27 オーナー裁定。関東4家＋里見の盤面配置・非仮置き化。kanto.json 岩付城 iwatsuki S12/S13 根拠。複合支配の注記は places 側に維持）",
       "neighbors": [
         "kozuke_west",
         "kozuke_east",

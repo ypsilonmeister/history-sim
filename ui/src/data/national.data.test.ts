@@ -2449,8 +2449,12 @@ describe('関東残部データの統合（Issue #96）', () => {
           if (f.head !== p.value.head || f.house !== p.value.house || f.home_region !== p.value.home_region) {
             errors.push(`faction mismatch: ${fid}`);
           }
-          if (!f.stub || f.stub.replace_with !== fid || f.stub.schedule.length !== 0) {
-            errors.push(`faction stub mismatch: ${fid}`);
+          if (p.value.stub) {
+            if (!f.stub || f.stub.replace_with !== fid || f.stub.schedule.length !== 0) {
+              errors.push(`faction stub mismatch: ${fid}`);
+            }
+          } else if (f.stub !== undefined) {
+            errors.push(`faction expected non-stub: ${fid}`);
           }
         }
       } else if (/^persons\.[^.]+\.birth_month$/.test(p.target)) {

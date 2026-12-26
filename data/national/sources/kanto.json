@@ -587,7 +587,7 @@
         "heir_status": "known",
         "house": "satake-house",
         "home_region": "hitachi",
-        "stub": true
+        "stub": false
       },
       "basis": "採用系当主を無領仮勢力（stub, schedule空）として配置（#96）。"
     },
@@ -617,7 +617,7 @@
         "heir_status": "unknown",
         "house": "yuki-house",
         "home_region": "shimousa",
-        "stub": true
+        "stub": false
       },
       "basis": "採用系当主を無領仮勢力（stub, schedule空）として配置（#96）。"
     },
@@ -649,7 +649,7 @@
         "heir_status": "known",
         "house": "chiba-house",
         "home_region": "shimousa",
-        "stub": true
+        "stub": false
       },
       "basis": "採用系当主を無領仮勢力（stub, schedule空）として配置（#96）。"
     },
@@ -711,7 +711,7 @@
         "heir_status": "unknown",
         "house": "ota-iwatsuki-house",
         "home_region": "musashi",
-        "stub": true
+        "stub": false
       },
       "basis": "採用系当主を無領仮勢力（stub, schedule空）として配置（#96）。"
     },
@@ -1134,7 +1134,7 @@
         "heir_status": "unknown",
         "house": "satomi-house",
         "home_region": "kazusa",
-        "stub": true
+        "stub": false
       },
       "basis": "2026-12-27 オーナー裁定（#291・§11-101）: 上総・安房の里見氏を仮勢力（stub, schedule空）として配置し、相模〜上総海路と北条との交戦を置く。"
     },

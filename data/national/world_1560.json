@@ -603,14 +603,10 @@
       ],
       "house": "satake-house",
       "home_region": "hitachi",
-      "treasury_supply": 0,
+      "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "佐竹",
-      "stub": {
-        "replace_with": "satake",
-        "schedule": []
-      }
+      "name": "佐竹"
     },
     "oda-hitachi": {
       "exists": true,
@@ -638,14 +634,10 @@
       "heirs": [],
       "house": "yuki-house",
       "home_region": "shimousa",
-      "treasury_supply": 0,
+      "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "結城",
-      "stub": {
-        "replace_with": "yuki",
-        "schedule": []
-      }
+      "name": "結城"
     },
     "nasu": {
       "exists": true,
@@ -676,14 +668,11 @@
       ],
       "house": "chiba-house",
       "home_region": "shimousa",
-      "treasury_supply": 0,
+      "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "千葉",
-      "stub": {
-        "replace_with": "chiba",
-        "schedule": []
-      }
+      "overlord": "hojo"
     },
     "nagano-minowa": {
       "exists": true,
@@ -746,14 +735,10 @@
       "heirs": [],
       "house": "ota-iwatsuki-house",
       "home_region": "musashi",
-      "treasury_supply": 0,
+      "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "岩付太田",
-      "stub": {
-        "replace_with": "ota-iwatsuki",
-        "schedule": []
-      }
+      "name": "岩付太田"
     },
     "narita": {
       "exists": true,
@@ -914,14 +899,10 @@
       "heirs": [],
       "house": "satomi-house",
       "home_region": "kazusa",
-      "treasury_supply": 0,
+      "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "里見",
-      "stub": {
-        "replace_with": "satomi",
-        "schedule": []
-      }
+      "name": "里見"
     }
   },
   "persons": {
@@ -5399,7 +5380,7 @@
       "appraised_kokudaka": 38000
     },
     "hitachi": {
-      "controller": null,
+      "controller": "satake",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
@@ -5419,7 +5400,7 @@
       "appraised_kokudaka": 530008
     },
     "shimotsuke": {
-      "controller": null,
+      "controller": "yuki",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
@@ -5441,7 +5422,7 @@
       "appraised_kokudaka": 374083
     },
     "shimousa": {
-      "controller": null,
+      "controller": "chiba",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
@@ -5500,7 +5481,7 @@
       "appraised_kokudaka": 45045
     },
     "musashi": {
-      "controller": null,
+      "controller": "ota-iwatsuki",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
@@ -5776,6 +5757,27 @@
         "satomi"
       ],
       "kind": "war"
+    },
+    {
+      "between": [
+        "chiba",
+        "hojo"
+      ],
+      "kind": "subordinate"
+    },
+    {
+      "between": [
+        "hojo",
+        "ota-iwatsuki"
+      ],
+      "kind": "hostile"
+    },
+    {
+      "between": [
+        "hojo",
+        "satake"
+      ],
+      "kind": "hostile"
     }
   ],
   "campaigns": {},
