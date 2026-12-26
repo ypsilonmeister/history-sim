@@ -486,17 +486,28 @@ describe('自然死', () => {
       expect(engine.state.persons.head_a.mortality_load).toBe(360 * 20 + 20);
     });
 
-    it('月齢500の normal は帯をまたいで初期化される（480×20 + 20×40 + 当月40）', () => {
+    it('月齢500の normal は、帯をまたいだ積算の35歳超過分を圧縮して始まる（§11-113）', () => {
+      // 素の積算 480×20 + 20×40 = 10400、境目420か月の積算 8400。超過 2000 は 7200×2000÷9200＝1565 になる
       const engine = playInit(aging(500), 1);
-      expect(engine.state.persons.head_a.mortality_load).toBe(480 * 20 + 20 * 40 + 40);
+      expect(engine.state.persons.head_a.mortality_load).toBe(8400 + 1565 + 40);
     });
 
-    it('初期値が限度を超える高齢者は最初の月に病死し、継承が起きる', () => {
-      // 月齢720の normal: 初期値 480×20 + 240×40 = 19200 ≥ 15600
-      const engine = playInit(aging(720), 1);
+    it('高齢者は最初の月には死なず、残りの積算が尽きた月に病死して継承が起きる（§11-113）', () => {
+      // 月齢720の normal: 素の積算 19200、超過 10800 は 4320 になり、初期値 12720。月100で29か月目に 15600 へ届く
+      const early = playInit(aging(720), 28);
+      expect(ofKind(early, 'person_died')).toStrictEqual([]);
+      const engine = playInit(aging(720), 29);
       const [death] = ofKind(engine, 'person_died');
-      expect(death).toMatchObject({ month_index: START, roles: { person: 'head_a' }, outcome: { reason: 'illness' } });
+      expect(death).toMatchObject({ month_index: START + 28, roles: { person: 'head_a' }, outcome: { reason: 'illness' } });
       expect(engine.state.factions.a.head).toBe('heir_a');
+    });
+
+    it('圧縮を切る（0）と、初期値が限度を超える高齢者は最初の月に病死する（§11-62）', () => {
+      const engine = new IncidentEngine(aging(720), {
+        interventions: [], config: new IncidentConfig({ MORTALITY_INIT_KNEE_MONTHS: 0 }),
+      });
+      engine.stepMonth(START);
+      expect(ofKind(engine, 'person_died')[0]).toMatchObject({ month_index: START, roles: { person: 'head_a' } });
     });
 
     it('保存済みの積算がある人物は初期化で上書きされない', () => {
