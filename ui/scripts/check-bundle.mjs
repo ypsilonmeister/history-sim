@@ -3,6 +3,7 @@
  * ビルド結果のチャンクを、含むモジュールと静的 import で調べる（ファイル名のハッシュには頼らない）。
  * 使い方: npm run bundle:check
  */
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
@@ -76,6 +77,12 @@ for (const chunk of chunks) {
       failures.push(`${id}: 配布物に含めないモジュールが ${chunk.fileName} にあります`);
     }
   }
+}
+
+// 世界データの調査メモは、ビルドのときに外す（scripts/strip-data-notes.ts、Issue #314）
+const meta = JSON.parse(readFileSync(new URL('../../data/national/world_1560.json', import.meta.url), 'utf-8')).meta;
+for (const [key, text] of Object.entries(meta).filter(([k]) => k.endsWith('_note'))) {
+  if (chunks.some((c) => c.code.includes(text.slice(0, 30)))) failures.push(`${key}: 世界データの調査メモが配布物にあります`);
 }
 
 const sizes = [['入口', gzip(entry), ENTRY_LIMIT], ['入口+全国版', gzip(entry) + gzip(national), NATIONAL_LIMIT]];

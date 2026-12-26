@@ -1,10 +1,11 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { stripDataNotes } from './scripts/strip-data-notes.ts';
 
 export default defineConfig({
   base: './',
-  plugins: [react()],
+  plugins: [react(), stripDataNotes()],
   resolve: {
     alias: {
       '@data': fileURLToPath(new URL('../data', import.meta.url)),
