@@ -160,7 +160,7 @@ describe('全国版の表示', () => {
     }
   });
 
-  it('スマホ幅では、拡大するまで領地1つの仮勢力の名札を隠す（DESIGN_11.md §11-114）', async () => {
+  it('スマホ幅では、拡大するまで領地1つの仮勢力の名札を隠す（docs/decisions/2026-12-26_compact-map-labels.md）', async () => {
     await page.viewport(414, 896);
     mount();
     await expect.element(button('設定')).toBeInTheDocument();
