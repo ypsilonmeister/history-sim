@@ -1,6 +1,6 @@
-# 戦国箱庭 — S0 ビューア
+# 戦国箱庭 — エンジン & ビューア
 
-`data/` の JSON を読み込んで動く静的アプリ（Vite + React + TypeScript）。画面は発生型ビューア（`data/integration/`・`data/patterns/`）。
+`data/` の JSON（`data/national/`・`data/owari/`・`data/integration/`・`data/patterns/`）を読み込んで動く静的アプリ（Vite + React + TypeScript）。画面は発生型ビューア。
 
 ```sh
 npm ci
