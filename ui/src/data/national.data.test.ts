@@ -2400,16 +2400,16 @@ describe('関東残部データの統合（Issue #96）', () => {
   const KANTO_DATA = kanto as any;
   const KANTO_FACTIONS = [
     'satake', 'oda-hitachi', 'yuki', 'nasu', 'chiba',
-    'nagano-minowa', 'yura', 'numata', 'ota-iwatsuki', 'narita',
+    'nagano-minowa', 'yura', 'numata', 'ota-iwatsuki', 'narita', 'satomi',
   ] as const;
   const KANTO_PERSONS = [
     'satake-yoshiaki', 'satake-yoshishige', 'oda-ujiharu', 'yuki-harutomo', 'nasu-suketane',
     'ozeki-takamasu', 'chiba-tanetomi', 'chiba-kunitane', 'nagano-narimasa', 'nagano-narimori',
-    'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu',
+    'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu', 'satomi-yoshihiro',
   ] as const;
   const UNPLACED_ADOPTED_PERSONS = [
     'otawara-sukekiyo', 'otawara-tsunakiyo', 'sano-toyotsuna', 'sano-masatsuna',
-    'satomi-yoshitaka', 'satomi-yoshihiro', 'ashikaga-yoshiuji', 'ashikaga-fujiuji',
+    'satomi-yoshitaka', 'ashikaga-yoshiuji', 'ashikaga-fujiuji',
     'yanada-harusuke', 'ota-ujisuke', 'narita-ujinaga', 'yuki-masakatsu',
   ] as const;
   const HELD_PERSONS = [
@@ -2575,6 +2575,7 @@ describe('関東残部データの統合（Issue #96）', () => {
       'nagano-narimasa': 1499 * 12 + 1,
       'yura-narishige': 1506 * 12 + 1,
       'ota-sukemasa': 1522 * 12 + 1,
+      'satomi-yoshihiro': 1530 * 12 + 1,
     });
     // month_assumed はサイドカーにあり world に無い（義重は false、他3名は true）
     const pRec = (id: string) => KANTO_DATA.records.find((r: any) => r.kind === 'person' && r.id === id);

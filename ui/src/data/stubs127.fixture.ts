@@ -25,7 +25,7 @@ export const STUB_NEIGHBORS: Record<string, string[]> = {
   kozuke_west: ['musashi'],
   kozuke_north: ['mutsu', 'shimotsuke'],
   kozuke_east: ['musashi', 'shimotsuke'],
-  sagami: ['musashi'],
+  sagami: ['musashi', 'kazusa'],
   wakasa: ['tamba'],
   settsu_akutagawa: ['awaji'],
 };

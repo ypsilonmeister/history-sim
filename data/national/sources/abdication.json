@@ -302,6 +302,14 @@
         "kanto.json#W170-S10"
       ],
       "note": "開始前の家督譲渡と存命の前当主の実権残存を示す判定が無い（Issue #96）。"
+    },
+    "satomi-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "kanto.json#W170-S01",
+        "kanto.json#W170-S15"
+      ],
+      "note": "義堯・義弘の共同権力は確認されるが正式な家督譲渡時点が未確定（R-05、2026-12-27 #291 配置）。"
     }
   }
 }

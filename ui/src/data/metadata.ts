@@ -66,6 +66,7 @@ export const FACTIONS: Record<string, FactionMeta> = {
   numata: { name: '沼田', short: '沼', main: '#3b6659', accent: '#e8f3ef' },
   'ota-iwatsuki': { name: '岩付太田', short: '岩', main: '#48527a', accent: '#eceef7' },
   narita: { name: '成田', short: '成', main: '#66496b', accent: '#f3ecf5' },
+  satomi: { name: '里見', short: '里', main: '#7d4432', accent: '#f8ece6' },
 };
 
 export const ROLE_LABELS: Record<string, string> = {

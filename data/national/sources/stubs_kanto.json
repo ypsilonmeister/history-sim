@@ -105,11 +105,12 @@
       }
     },
     "kazusa": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
+      "controller": "satomi",
+      "controller_basis": "satomi（Issue #291、2026-12-27 オーナー裁定。kanto.json R-05 久留里城 S01/S15 による1560年5月時点の北条包囲下の在城根拠）",
       "neighbors": [
         "awa_boso",
-        "shimousa"
+        "shimousa",
+        "sagami"
       ],
       "adopted_places": {
         "kanto": 2
@@ -119,8 +120,8 @@
       }
     },
     "awa_boso": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
+      "controller": "satomi",
+      "controller_basis": "satomi（Issue #291、2026-12-27 オーナー裁定。安房国 claimed_by=satomi および kanto.json R-05 根拠）",
       "neighbors": [
         "kazusa"
       ],
@@ -587,9 +588,9 @@
       "province": "上総",
       "kind": "province",
       "candidates": {
-        "claimed_by": null,
-        "local_control_candidate": null,
-        "controller": null
+        "claimed_by": "satomi",
+        "local_control_candidate": "satomi",
+        "controller": "satomi"
       },
       "verdict": "採用",
       "evidence_type": "official_summary",
