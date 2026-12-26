@@ -3,7 +3,7 @@
 プレイヤーが介入しないと歴史通りに進む、歴史シミュレーション（箱庭）。
 史実を「正解データ（オラクル）」として持ち、初期値（史実シード）では史実どおりに動作し、シードや条件を少し変えると歴史が少し変わる。
 
-- 設計書: [DESIGN.md](DESIGN.md)（v0.9。§11 全文は [DESIGN_11.md](DESIGN_11.md)。本文と §11 が矛盾する場合は §11 を優先）
+- 設計書: [DESIGN.md](DESIGN.md)（v0.9。§11 アーカイブは [docs/design_11/](docs/design_11/README.md)、以後の設計・裁定記録は [docs/decisions/](docs/decisions/README.md)。本文と矛盾する場合は後者を優先）
 - レビュー統合メモ: [reviews/REVIEW_SYNTHESIS.md](reviews/REVIEW_SYNTHESIS.md)
 - シナリオと構成（2026-12-26 時点）: 発生型エンジン（E1〜E4・命名器・統合）とブラウザのビューアを実装済み。桶狭間版（1560〜1562）・尾張版（1552〜1560）・全国版（1560〜1573、背骨43項目）のデータを持つ。
 
@@ -26,7 +26,6 @@ npm run gates -- --seeds 20:120   # 4軸ゲートの実測（--deaths で戦死�
 npm run fit                       # パラメータのフィッティング
 npm run diff -- --set KEY=VALUE   # 設定や版（--base origin/main）の違いで、何が変わりどこから分かれたか
 npm run preflight                 # PR 前の確認を一括（-- --fix で世界線レコードを作り直してから）
-npm run section                   # DESIGN_11 の次の節番号（-- --move <旧> <新> で付け替え）
 ```
 
 データ検証は Python のまま（リポジトリのルートで実行する）。
@@ -38,7 +37,7 @@ python3 -m unittest tests.test_resources tests.test_map_paths
 
 ## ディレクトリ
 
-- `DESIGN.md`・`DESIGN_11.md` — 設計書（正本。§11 全文を `DESIGN_11.md` に分離）
+- `DESIGN.md` — 設計書（正本。§11 アーカイブは `docs/design_11/`、新規の設計・裁定記録は `docs/decisions/`）
 - `AGENTS.md` — エージェント向けの作業規約
 - `ui/` — エンジン（正本）・計測 CLI・ビューア（[ui/README.md](ui/README.md)）
 - `data/` — 構造化データと出典台帳

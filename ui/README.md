@@ -45,10 +45,6 @@ npm run diff -- --set KEY=VALUE --seeds 0:20 --controls --out report.md
 
 型チェック、`npm test`、`bundle:check`、golden と世界線レコードのずれ、Python のデータ検証を順に実行し、落ちても最後まで走って結果を一覧にする。`-- --full` は `test:ui` と `test:integration` も実行する。`-- --fix` は先に世界線レコードを再生成する。golden は `origin/main` との分岐点から `RULE_VERSION` を変えたときだけ再生成する。
 
-### 節番号 `npm run section`
-
-origin の未マージのブランチも見て、DESIGN_11.md の次の空き番号を出す。番号が重なったら `npm run section -- --move <旧> <新>` で、このブランチで足した行だけを付け替える（世界線レコードは対象外なので作り直す）。
-
 ## 読み込みの分割
 
 世界ごとのデータと「中部」シートの地形は、必要になったときに動的 import で読み込む（`src/data/worldSource.ts`）。`main.tsx` から届くモジュールは `src/data/worlds.ts`（全世界を静的に束ねる、テストと CLI 用の窓口）を import しない。世界を足すときは `worldCatalog.ts`・`worlds/`・`worldSource.ts`・`worlds.ts` と `scripts/check-bundle.mjs` の配置表を更新する。
