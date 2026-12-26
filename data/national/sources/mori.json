@@ -1435,6 +1435,18 @@
       ],
       "basis": "最終判定で保留（held）のため未配置",
       "adjudication": null
+    },
+    {
+      "judgment_id": "W165-R21",
+      "target": "relations.mori~otomo",
+      "allowed": true,
+      "value": "hostile",
+      "source_ids": [
+        "W165-S06",
+        "W165-S13"
+      ],
+      "basis": "W165-R21 と W167-R26 を照合（§11-111）",
+      "adjudication": null
     }
   ],
   "records": [
@@ -3737,9 +3749,9 @@
         "mori",
         "otomo"
       ],
-      "relation_type": "hostile_candidate",
+      "relation_type": "hostile",
       "temporal_phase": "initial_candidate",
-      "in_world": false,
+      "in_world": true,
       "verdict": "adopted_with_note",
       "source_strength": "high",
       "content_confidence": "probable",
@@ -3750,7 +3762,7 @@
         "W165-S06",
         "W165-S13"
       ],
-      "note": "北九州市『善行寺文書』で1561年の毛利・大友対峙を確認。1560-05時点の対立強度はW-167と照合要。"
+      "note": "門司での対峙と W167-R26 から初期敵対を推定。1560年5月の交戦強度は不明（§11-111）。"
     },
     {
       "id": "W165-R22",

@@ -1,10 +1,9 @@
 {
   "meta": {
     "issue": 136,
-    "comment": "全国版の侵攻評価（層B、§11-50）で土地の相対的な豊かさを表す参照石高（appraised_kokudaka）。1598年（慶長3年）太閤検地高で1560年の相対的な豊かさを代用する固定の地理量であり、年次推移は入れない（§11-6）。生産・徴募・扶養の kokudaka は変えない。局地拠点（kokudaka=0 の15地域）および尾張八圏・桶狭間の世界には書かない。",
+    "comment": "全国版の侵攻評価（層B、§11-50）で土地の相対的な豊かさを表す参照石高（appraised_kokudaka）。1598年（慶長3年）太閤検地高で1560年の相対的な豊かさを代用する固定の地理量であり、年次推移は入れない（§11-6）。生産・徴募・扶養の kokudaka は変えない。局地拠点（kokudaka=0 の14地域）および尾張八圏・桶狭間の世界には書かない。",
     "credit": "出典: 史料部屋（Gohshi 氏運営）『慶長三年国別石高』 https://shiryobeya.com/shokuho/keicho3kokudaka.html （典拠記載: 国立公文書館デジタルアーカイブ『日本国総目録【日本國六拾余州御検地御蔵納金銀納高目録】』）。同サイトの出典明記の求めに従い記す。",
     "excluded_local_regions": [
-      "ise_south",
       "shima_tashiro",
       "yamato_shigisan",
       "tosa_okou",
@@ -1118,6 +1117,25 @@
       "confidence": null,
       "basis": "model",
       "note": "摂津一国の慶長3年石高を上郡・下郡で折半（356066 / 2 = 178033）。芥川の地域を摂津上郡の代わりとするモデル（Issue #102）。"
+    },
+    {
+      "id": "ise_south",
+      "provinces": [
+        "伊勢国"
+      ],
+      "rs1_no": [
+        27
+      ],
+      "raw_kokudaka": 567105,
+      "divisor": 2,
+      "appraised_kokudaka": 283552,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "model",
+      "note": "伊勢国を南北で折半し端数を切り捨てる。南部の実高は不明（§11-111）。"
     }
   ]
 }

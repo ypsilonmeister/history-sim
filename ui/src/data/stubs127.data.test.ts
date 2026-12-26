@@ -13,7 +13,7 @@ const world = worldData as any;
 const ADOPTED = ['採用', '注記つき採用'];
 /** 支配者を持つ新しい地域。国の地点の支配候補が単一の勢力で、検証が採用したものだけ（設計 G4）。 */
 const CONTROLLERS: Record<string, string> = {
-  awa: 'miyoshi', awaji: 'miyoshi',
+  awaji: 'miyoshi',
 };
 /** 基準ツリー（origin/main = c67ad04）の全勢力 ID（16件）と全人物 ID（110件）。 */
 const BASELINE_FACTIONS = [
@@ -95,7 +95,7 @@ const KYUSHU_FACTIONS = [
 const KYUSHU_PERSONS = [
   'shimazu-takahisa', 'shimazu-yoshihisa', 'shimazu-yoshihiro', 'shimazu-tadayoshi', 'shimazu-tadamasa',
   'shimazu-tadachika', 'hongo-tokihisa', 'kimotsuki-kanetsugu', 'sagara-yoshihi', 'otomo-yoshishige',
-  'bekki-akitsura', 'munakata-ujisada', 'ryuzoji-takanobu', 'nabeshima-naoshige', 'omura-sumitada',
+  'bekki-akitsura', 'usuki-akihaya', 'yoshihiro-akimasa', 'munakata-ujisada', 'ryuzoji-takanobu', 'nabeshima-naoshige', 'omura-sumitada',
   'matsura-takanobu',
 ] as const;
 const KANTO_FACTIONS = [
@@ -113,16 +113,16 @@ const KINAI_FACTIONS = ['hatakeyama-kawachi'] as const;
 const KINAI_PERSONS = ['hatakeyama-takamasa'] as const;
 
 describe('全国の仮置き（Issue #127）', () => {
-  it('仮置きは32件で、支配者ありは2件、無支配は30件', () => {
-    expect(STUB_REGIONS).toHaveLength(32);
-    expect(new Set(STUB_REGIONS).size).toBe(32);
+  it('仮置きは29件で、支配者ありは1件、無支配は28件', () => {
+    expect(STUB_REGIONS).toHaveLength(29);
+    expect(new Set(STUB_REGIONS).size).toBe(29);
     for (const id of STUB_REGIONS) expect(world.regions, id).toHaveProperty(id);
     const owned = STUB_REGIONS.filter((id) => world.regions[id].controller !== null);
     expect(Object.fromEntries(owned.map((id) => [id, world.regions[id].controller]))).toEqual(CONTROLLERS);
-    expect(STUB_REGIONS.length - owned.length).toBe(30);
+    expect(STUB_REGIONS.length - owned.length).toBe(28);
   });
 
-  it('資源・地形は全地域で同じテンプレート値（basis=model）で、全32地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
+  it('資源・地形は全地域で同じテンプレート値（basis=model）で、全29地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
     for (const id of STUB_REGIONS) {
       const { controller: _c, neighbors: _n, crossings, appraised_kokudaka: ak, ...rest } = world.regions[id];
       expect(rest, id).toEqual({
@@ -147,12 +147,12 @@ describe('全国の仮置き（Issue #127）', () => {
     }
   });
 
-  it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・丹波・奥羽・関東追加分の完全一致で欠落が無く、毛利・尼子は通常勢力に移る', () => {
+  it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・丹波・奥羽・関東追加分の完全一致で欠落が無く、毛利・尼子・大友は通常勢力に移る', () => {
     expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS, ...KANTO_FACTIONS, ...KINAI_FACTIONS].sort());
     expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS, ...KINAI_PERSONS, ...HOJO_ADDED_PERSONS, ...ODA_ADDED_PERSONS, ...AZAI_THIN_PERSONS, ...MATSUDAIRA_THIN_PERSONS, ...KOSHIN_THIN_PERSONS, ...KINKI_THIN_PERSONS].sort());
 
     expect(STUB_FACTIONS).toEqual([]);
-    for (const id of ['mori', 'amago']) {
+    for (const id of ['mori', 'amago', 'otomo']) {
       expect(world.factions[id].stub).toBeUndefined();
       expect(world.factions[id], id).toMatchObject({
         exists: true, status: 'active', treasury_supply: 200, maintainable_troops: 0,
@@ -160,10 +160,10 @@ describe('全国の仮置き（Issue #127）', () => {
       });
     }
     for (const id of TANBA_ADDED_PERSONS) {
-      expect(['mori', 'amago'], id).not.toContain(world.persons[id].faction);
+      expect(['mori', 'amago', 'otomo'], id).not.toContain(world.persons[id].faction);
     }
-    expect(world.relations.filter((r: any) => r.between.some((f: string) => ['mori', 'amago'].includes(f))))
-      .toEqual([{ between: ['amago', 'mori'], kind: 'hostile' }]);
+    expect(world.relations.filter((r: any) => r.between.some((f: string) => ['mori', 'amago', 'otomo'].includes(f))))
+      .toEqual([{ between: ['amago', 'mori'], kind: 'hostile' }, { between: ['mori', 'otomo'], kind: 'hostile' }]);
   });
 
   it('各地域は、採用系の地点を1件以上持つ。支配者は国の地点の単一の支配候補と検証の採用に基づく（保留は入らない）', () => {

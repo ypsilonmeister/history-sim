@@ -1533,6 +1533,47 @@
       "in_world": false,
       "review": "ISSUE-264",
       "note": "2026-12-25に鳥羽市・三重県の解説とウェブ検索を調べた範囲で、1560年前後の九鬼の家臣を実名と在勤つきで示す出典は見つからない。人物は足さず、家臣は嘉隆1名のままにする。『鳥羽市史』と豊田祥三『九鬼嘉隆と九鬼水軍』は開いていない。"
+    },
+    {
+      "review": "ISSUE-264",
+      "basis": "model",
+      "confidence": "model",
+      "evidence_type": "model",
+      "id": "ise_south~owari",
+      "kind": "adjacency",
+      "source_ids": [
+        "S01",
+        "S12"
+      ],
+      "note": "W155-D07 と国境表の伊勢・尾張。北伊勢を経由する接触を1辺に集約。北伊勢の支配や初期交戦は仮定しない。",
+      "in_world": true,
+      "verdict": "adopted_with_note"
+    },
+    {
+      "review": "ISSUE-264",
+      "basis": "model",
+      "confidence": "model",
+      "evidence_type": "model",
+      "id": "ise_south~omi_south",
+      "kind": "adjacency",
+      "source_ids": [
+        "S12"
+      ],
+      "note": "W155-D04・D05 と国境表の伊勢・近江。北伊勢を経由する接触を1辺に集約。北伊勢の支配や初期交戦は仮定しない。",
+      "in_world": true,
+      "verdict": "adopted_with_note"
+    },
+    {
+      "review": "ISSUE-264",
+      "basis": "model",
+      "confidence": "model",
+      "evidence_type": "model",
+      "id": "ise_south-standard",
+      "kind": "resources",
+      "source_ids": [],
+      "note": "§11-97 の地域標準値と国庫兵糧200。参照石高は appraisal.json の伊勢国折半。",
+      "in_world": true,
+      "verdict": "adopted_with_note"
     }
   ],
   "castles": [

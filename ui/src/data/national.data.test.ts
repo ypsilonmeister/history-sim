@@ -120,7 +120,7 @@ describe('全国版のデータ整合', () => {
       }
     }
     // 美濃―南近江の辺は2026-12-19に追加（関ヶ原の接境。§11-67）
-    const added: Record<string, string[]> = { suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south', ...STUB_NEIGHBORS.mino, 'omi_south'] };
+    const added: Record<string, string[]> = { owari: ['ise_south'], suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south', ...STUB_NEIGHBORS.mino, 'omi_south'] };
     for (const [id, r] of Object.entries<any>(base.regions)) {
       const { crossings: _c, resource_bases: _rb, appraised_kokudaka: _ak, ...own } = world.regions[id];
       expect(own, id).toEqual({ ...r, neighbors: [...r.neighbors, ...(added[id] ?? [])] });
@@ -320,12 +320,15 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, ...STUB_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', 'bungo', 'buzen', ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
-        neighbors: [], population: 0, kokudaka: 0, devastation: 0, garrison: 0, mobilizable_troops: 0, supply_stock: 0 });
-      expect(world.factions[controller].treasury_supply).toBe(0);
+        devastation: 0, ...(id === 'ise_south'
+          ? { neighbors: ['owari', 'omi_south'], population: 10000, kokudaka: 3000, garrison: 500,
+              mobilizable_troops: 200, supply_stock: 200, appraised_kokudaka: 283552 }
+          : { neighbors: [], population: 0, kokudaka: 0, garrison: 0, mobilizable_troops: 0, supply_stock: 0 }) });
+      expect(world.factions[controller].treasury_supply).toBe(id === 'ise_south' ? 200 : 0);
     }
     expect(patternExtra.dictionaries.geography_hierarchy).toMatchObject({
       'tage-kitabatake-yakata': 'ise_south', 'kiriyama-ise': 'ise_south', 'tashiro-shima': 'shima_tashiro',
@@ -832,7 +835,7 @@ describe('近江・越前・若狭（Issue #86）', () => {
       return [r.controller, r.neighbors, r.crossings];
     })).toEqual([
       ['azai', ['omi_south', 'echizen'], { echizen: 'pass' }],
-      ['rokkaku', ['omi_north', 'mino', 'yamashiro'], {}],
+      ['rokkaku', ['omi_north', 'mino', 'yamashiro', 'ise_south'], {}],
       ['asakura', ['omi_north', 'wakasa'], { omi_north: 'pass', wakasa: 'pass' }],
       ['wakasa-takeda', ['echizen', ...STUB_NEIGHBORS.wakasa], { echizen: 'pass' }],
     ]);
@@ -863,8 +866,15 @@ describe('朝倉・六角・三好・能登畠山の薄い肉入れ（Issue #264
   const bases = records.filter((r) => r.kind === 'resource_base');
   const placed = bases.filter((r) => r.in_world);
 
+  it('実休は勝瑞と阿波に重複せず、三好の指揮候補に入る（§11-111）', () => {
+    expect(world.regions.awa_shozui).not.toHaveProperty('resource_bases');
+    expect(world.regions.awa.resource_bases).toEqual(['miyoshi-jikkyu']);
+    expect(world.persons['miyoshi-jikkyu']).not.toHaveProperty('birth_month');
+    expect(freeCommanders(world, 'miyoshi')).toContain('miyoshi-jikkyu');
+  });
+
   it('拠点は出典の記録と一致し、保留した人物の拠点を置かない', () => {
-    const regions = ['echizen', 'omi_south', 'yamato_shigisan', 'awa_shozui', 'sanuki_sogo', 'noto_nanao', 'settsu_akutagawa'];
+    const regions = ['echizen', 'omi_south', 'yamato_shigisan', 'awa', 'sanuki_sogo', 'noto_nanao', 'settsu_akutagawa'];
     const actual = regions.flatMap((rid) => (world.regions[rid].resource_bases ?? []).map((p: string) => `${rid}:${p}`));
     expect(actual.sort()).toEqual(placed.map((r) => r.id).sort());
     const castles = sidecars.flatMap((doc) => doc.castles ?? []);
@@ -1274,17 +1284,17 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
       }
     }
 
-    // 5. 外交関係（R-4 が未裁定なら空、許可があれば一致）
-    const relP = byTarget.get('relations.amago~mori');
-    const chugokuRels = w.relations.filter((r: any) =>
-      r.between.some((fid: string) => CHUGOKU_FACTIONS.includes(fid as any)));
-    if (relP?.allowed && (chugokuRels.length !== 1 || chugokuRels[0].kind !== relP.value
-      || [...chugokuRels[0].between].sort().join('~') !== 'amago~mori')) {
-      errors.push('amago~mori relation mismatch');
+    // 5. 中国に関わる関係を配置台帳と双方向に照合する。
+    const expected = new Map([...byTarget].filter(([k, p]) => k.startsWith('relations.') && p.allowed)
+      .map(([k, p]) => [k.slice('relations.'.length), p.value]));
+    for (const r of w.relations) {
+      if (!r.between.some((fid: string) => CHUGOKU_FACTIONS.includes(fid as any))) continue;
+      const key = [...r.between].sort().join('~');
+      if (!expected.has(key)) errors.push(`disallowed relations present: ${key}`);
+      else if (expected.get(key) !== r.kind) errors.push(`${key} relation mismatch`);
+      expected.delete(key);
     }
-    if (!relP?.allowed && chugokuRels.length > 0) {
-      errors.push(`disallowed relations present: ${JSON.stringify(chugokuRels)}`);
-    }
+    for (const key of expected.keys()) errors.push(`${key} relation mismatch`);
 
     return errors;
   }
@@ -1554,7 +1564,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       'saionji-sanekiyo': 'head',
       'utsunomiya-toyotsuna': 'head',
       'kagawa-yukikage': 'head',
-      'miyoshi-jikkyu': 'lord',
+      'miyoshi-jikkyu': 'retainer',
       'sogo-kazumasa': 'lord',
       'atagi-fuyuyasu': 'lord',
       'miyoshi-yoshitsugu': 'retainer',
@@ -2141,7 +2151,7 @@ describe('九州データの統合（Issue #93）', () => {
       errors.push(`parentage mismatch`);
     }
 
-    // 5. 外交関係（0件）
+    // 5. 外交関係（毛利・大友）
     const kyushuRels = w.relations.filter((r: any) => r.between.some((fid: string) => kyushuFactionSet.has(fid)));
     if (JSON.stringify(kyushuRels) !== JSON.stringify(placement.relations)) {
       errors.push(`relations mismatch: ${JSON.stringify(kyushuRels)}`);
@@ -2281,11 +2291,31 @@ describe('九州データの統合（Issue #93）', () => {
     }
   });
 
-  it('V4: 9国無支配・10勢力 stub 空予定・関係0・没年なし・先例10家 insufficient', () => {
-    for (const rid of KYUSHU_PROVINCES) {
-      expect(world.regions[rid].controller, rid).toBeNull();
+  it('大友の追加家臣は W-167 の保留と再照合を区別し、閲覧した資料と家臣の標準値を持つ', () => {
+    for (const id of ['usuki-akihaya', 'yoshihiro-akimasa']) {
+      const placement = kyushu.placement.persons.find(p => p.id === id);
+      expect(kyushu.records.find(r => r.id === id)).toMatchObject({ verdict: 'held', in_world: true });
+      expect(placement).toMatchObject({ allowed: true, review: 'ISSUE-264', prior_review: 'W-167',
+        source_ids: ['I264-oita', 'I264-takada'] });
+      for (const sid of placement!.source_ids!) {
+        expect(kyushu.sources.find(s => s.id === sid)).toMatchObject({ access: 'viewed', evidence_type: 'official_secondary' });
+      }
+      expect(world.persons[id]).toMatchObject({ role: 'retainer', faction: 'otomo',
+        stats: { leadership: 66, valor: 66, intellect: 69, politics: 67, loyalty: 82, ambition: 42 } });
+      expect(world.persons[id]).not.toHaveProperty('birth_month');
     }
-    for (const fid of KYUSHU_FACTIONS) {
+  });
+
+  it('V4: 豊後は大友・8国無支配・9勢力 stub 空予定・関係1・没年なし・先例10家 insufficient', () => {
+    for (const rid of KYUSHU_PROVINCES) {
+      expect(world.regions[rid].controller, rid).toBe(rid === 'bungo' ? 'otomo' : null);
+      expect(world.regions[rid].provisional, rid).toBe(['bungo', 'buzen'].includes(rid) ? undefined : true);
+    }
+    expect(world.regions.bungo.resource_bases).toEqual(['bekki-akitsura']);
+    expect(world.regions.buzen.neighbors).toEqual(['bungo', 'chikuzen', 'nagato']);
+    expect(world.regions.nagato.neighbors).toEqual(['iwami', 'suo', 'buzen']);
+    expect(world.factions.otomo.seat_region).toBe('bungo');
+    for (const fid of KYUSHU_FACTIONS.filter(f => f !== 'otomo')) {
       expect(world.factions[fid], fid).toMatchObject({
         exists: true, status: 'active', treasury_supply: 0, maintainable_troops: 0, exhaustion: 0,
         stub: { replace_with: fid, schedule: [] },
@@ -2834,7 +2864,7 @@ describe('奥羽データの統合（Issue #94）', () => {
     // 九州10家の代表点は、本拠の座標の投影（豊州島津・北郷だけ表示位置のオフセット）のまま
     const KYUSHU_HQ: Record<string, [string, number, number]> = {
       shimazu: ['kagoshima-uchijo', 0, 0], 'shimazu-hoshu': ['obi', 26, 8], hongo: ['miyakonojo', -8, -22], kimotsuki: ['kouyama', 0, 0],
-      sagara: ['hitoyoshi', 0, 0], otomo: ['funai-bungo', 0, 0], munakata: ['gakuzan', 0, 0], ryuzoji: ['saga', 0, 0],
+      sagara: ['hitoyoshi', 0, 0], otomo: ['bungo', 0, 0], munakata: ['gakuzan', 0, 0], ryuzoji: ['saga', 0, 0],
       omura: ['omura', 0, 0], matsura: ['hirado', 0, 0],
     };
     for (const [fid, [site, dx, dy]] of Object.entries(KYUSHU_HQ)) {

@@ -48,8 +48,11 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     Object.assign(w.persons['saito-tatsuoki'].stats, {
       ambition: 90, leadership: 95, valor: 90, intellect: 90, politics: 80,
     });
-    // 下準備の走行から Issue #264 工程2 の尾張・駿河・三河の拠点を外す（拠点があると 1563-02 の盤面が変わり、前提の侵攻が閾値に届かない）
-    for (const rid of ['owari', 'suruga', 'mikawa']) delete w.regions[rid].resource_bases;
+    // 合成対照の下準備では §11-111 の伊勢戦線も外し、1563-02 の尾張・美濃の兵力条件を保つ。
+    for (const id of w.regions.ise_south.neighbors) {
+      w.regions[id].neighbors = w.regions[id].neighbors.filter(n => n !== 'ise_south');
+    }
+    w.regions.ise_south.neighbors = [];
     const cfg = new IncidentConfig({ HOUSE_CONSENT_ENABLED: 1, ATTESTED_BASE_PERCENT: 20 });
     const engine = new IncidentEngine(w, { amplitude: 0, worldSeed: 0, config: cfg });
     const targetMonth = monthIndex(1563, 2);
@@ -208,7 +211,7 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     expect(on.log.map((d) => ({ ...d, factions: d.factions.map(({ cohesion: _, ...f }) => f) }))).toStrictEqual(off.log);
   }, 600_000);
 
-  it('全フラグ既定0では、全国版・尾張・桶狭間の年代記・判断ログ・状態が変更前（全国版は§11-110 の盤面、尾張・桶狭間は 04ad4df）と一致する', () => {
+  it('全フラグ既定0では、全国版・尾張・桶狭間の年代記・判断ログ・状態が変更前（全国版は§11-111 の盤面、尾張・桶狭間は 04ad4df）と一致する', () => {
     // 同じ手順（振幅0・シード0・既定設定・全期間）により、変更前のエンジンで採取したハッシュ。
     // 全国版: 年代記・判断ログは 04ad4df と main 75d8f92 で同一。状態は、PR #232 が北近江・越前に
     //   snow_edges を加えたため入力が変わっており、入力と同じ版の main 75d8f92（PR #231 を含まない）で採取した
@@ -240,8 +243,9 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     // 全国版は Issue #102（§11-108）で阿波・淡路を三好の支配にし、海路と芥川の地形を変えて入力が変わったため、エンジンを変えずに採り直した。
     //   変更前の入力（199ed70）では 52343cba2895bef1:d598b4d34d6b23d0:1f5db267bae2d041。
     // #265 §11-110 で中国6地域・毛利・尼子を通常化。3d868bb の全国版は 87928b2f21e5688b:f433586f61bf33ed:d3e9c6e02de41899
+    // #264 §11-111 で伊勢接続・実休配置・大友通常化。c209847 は 9fed15c09208942d:009310716e07039c:84ee6b93649967ac
     const baseline: Record<string, string> = {
-      national_1560: '9fed15c09208942d:009310716e07039c:84ee6b93649967ac',
+      national_1560: '134aa5961d39c125:90c108b8497a1bf4:2b9100487eb42a19',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:d7a455879bbfb4a4',
     };

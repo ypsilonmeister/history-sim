@@ -450,6 +450,24 @@
       "evidence_type": "official_secondary",
       "access": "viewed",
       "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I264-jikkyu",
+      "title": "名刀幻想辞典「三好実休」",
+      "url": "https://meitou.info/%E4%B8%89%E5%A5%BD%E5%AE%9F%E4%BC%91",
+      "access": "viewed",
+      "checked_on": "2026-12-26",
+      "evidence_type": "compiled",
+      "note": "大永7年（1527）説。民間の編纂記事。"
+    },
+    {
+      "id": "I264-kyosho",
+      "title": "志末与志「三好氏居所集成・三好実休編」",
+      "url": "https://monsterspace.hateblo.jp/entry/kyosho-miyoshijikkyu",
+      "access": "viewed",
+      "checked_on": "2026-12-26",
+      "evidence_type": "compiled",
+      "note": "kinai.json の I102B-jikkyu と同じ個人記事。堺鑑・三好系図の享年から1526・1528説を紹介。原典未照合。"
     }
   ],
   "placements": [
@@ -803,7 +821,7 @@
       "allowed": true,
       "value": {
         "faction": "miyoshi",
-        "role": "lord",
+        "role": "retainer",
         "birth_month": null,
         "health": null,
         "minor": null
@@ -812,9 +830,10 @@
         "W166-S17",
         "W166-S21",
         "W166-S27",
-        "W166-EXT-YOSHINOGAWA-PDF"
+        "W166-EXT-YOSHINOGAWA-PDF",
+        "I264-kyosho"
       ],
-      "basis": "W-159既存ID（reuse）。吉野川市資料で阿波実権者・三好義賢（実休）・1562泉州戦死を確認。W-159との二重登録なし。",
+      "basis": "W-159既存ID（reuse）。吉野川市資料で阿波実権者・三好義賢（実休）・1562泉州戦死を確認。W-159との二重登録なし。§11-111 で一門の指揮官に変更。",
       "adjudication": null
     },
     {
@@ -822,8 +841,12 @@
       "target": "persons.miyoshi-jikkyu.birth_month",
       "allowed": false,
       "value": null,
-      "source_ids": [],
-      "basis": "生年の主張なし（またはW-159で不明維持）",
+      "source_ids": [
+        "W166-S17",
+        "I264-jikkyu",
+        "I264-kyosho"
+      ],
+      "basis": "1526・1527・1528の異説があり不明（#254）。",
       "adjudication": null
     },
     {
@@ -1998,7 +2021,19 @@
       },
       "alternatives": [
         "事典1526生説、W-159は未確定のため生年変更提案のみ。"
-      ]
+      ],
+      "issue264": {
+        "review": "ISSUE-264",
+        "role": "retainer",
+        "basis": "inference",
+        "evidence_type": "compiled",
+        "confidence": "possible",
+        "source_ids": [
+          "I264-kyosho",
+          "W166-EXT-YOSHINOGAWA-PDF"
+        ],
+        "note": "阿波の実権と永禄3年6月の四国勢の渡海（kinai.json の海路判断）から、長慶と共同作戦を行う一門指揮官と解釈。生年は placements 参照。"
+      }
     },
     {
       "id": "sogo-kazumasa",
@@ -4853,9 +4888,9 @@
       "in_world": true
     },
     {
-      "id": "awa_shozui:miyoshi-jikkyu",
+      "id": "awa:miyoshi-jikkyu",
       "kind": "resource_base",
-      "region": "awa_shozui",
+      "region": "awa",
       "person": "miyoshi-jikkyu",
       "castle_id": "shozui-yakata",
       "claim_id": "I264K-R-miyoshi-jikkyu",
@@ -4870,7 +4905,7 @@
       "verdict": "adopted_with_note",
       "in_world": true,
       "review": "ISSUE-264-KINKI",
-      "note": "阿波の実権を握った実休の本拠。勝瑞は守護所でもあり、私領か守護所の掌握かは分けていない。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。"
+      "note": "阿波の実権を握った実休の本拠。勝瑞は守護所でもあり、私領か守護所の掌握かは分けていない。1560年当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。 §11-111 で勝瑞の拠点を兵力のある阿波に一元化。"
     },
     {
       "id": "sanuki_sogo:sogo-kazumasa",

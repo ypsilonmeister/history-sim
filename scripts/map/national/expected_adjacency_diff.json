@@ -1,6 +1,9 @@
 {
   "min_shared_units": 1.0,
   "edge_without_contact": [
+    {"a": "buzen", "b": "nagato", "reason": "関門海峡を渡る門司への海路（§11-111）"},
+    {"a": "ise_south", "b": "owari", "reason": "中立の北伊勢を経由する尾張からの経路（§11-111）"},
+    {"a": "ise_south", "b": "omi_south", "reason": "北伊勢を挟む近江との交通を集約（§11-111）"},
     {"a": "kozuke_east", "b": "sagami", "reason": "間に武蔵がある。中部シートは相模の面を武蔵まで伸ばして上野と接続していた"},
     {"a": "kozuke_west", "b": "sagami", "reason": "間に武蔵がある。中部シートは相模の面を武蔵まで伸ばして上野と接続していた"},
     {"a": "awa", "b": "awaji", "reason": "鳴門海峡を渡る海路（Issue #102）"},

@@ -152,6 +152,16 @@
       "checked_on": "2026-12-14",
       "note": "1554新宮党、1566開城、1569再興、1570布部山、1578上月",
       "publisher": "安来市観光協会"
+    },
+    {
+      "id": "W167-S11",
+      "draft_id": "S11",
+      "title": "大分市 大友宗麟とその時代",
+      "url": "https://www.city.oita.oita.jp/o157/bunkasports/citypromotion/1369370791117.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-15",
+      "note": ""
     }
   ],
   "records": [
@@ -309,6 +319,17 @@
       "confidence": "probable",
       "source_ids": [
         "W165-S07"
+      ]
+    },
+    {
+      "faction": "otomo",
+      "region": "bungo",
+      "castle": "府内大友氏館",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W167-S11"
       ]
     }
   ]

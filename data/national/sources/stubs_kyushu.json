@@ -86,39 +86,6 @@
         "kyushu": 6
       }
     },
-    "buzen": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
-      "neighbors": [
-        "bungo",
-        "chikuzen"
-      ],
-      "adopted_places": {
-        "chugoku": 1,
-        "kyushu": 3
-      },
-      "total_places": {
-        "chugoku": 1,
-        "kyushu": 3
-      }
-    },
-    "bungo": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
-      "neighbors": [
-        "buzen",
-        "chikugo",
-        "chikuzen",
-        "higo",
-        "hyuga"
-      ],
-      "adopted_places": {
-        "kyushu": 4
-      },
-      "total_places": {
-        "kyushu": 4
-      }
-    },
     "chikuzen": {
       "controller": null,
       "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",

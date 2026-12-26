@@ -1,7 +1,7 @@
 {
   "meta": {
     "artificial": true,
-    "provisional_note": "全国版の第1単位（Issue #46）。資源・兵力・能力値は史実の推定値ではない。出典と確度は sources/ に置く。第1単位の初期データは integration/okehazama_world.json をもとに、駿河・三河・美濃の隣接と勢力関係を追加した。今川の当主・実権者の写像は Issue #74 の裁定2を反映。",
+    "provisional_note": "全国版の第1単位（Issue #46）。資源・兵力・能力値は史実の推定値ではない。出典と確度は sources/ に置く。第1単位の初期データは integration/okehazama_world.json をもとに、駿河・三河・美濃の隣接と勢力関係を追加した。今川の当主・実権者の写像は Issue #74 の裁定2を反映。§11-111 で伊勢を接続し、実休の拠点を阿波へ移した。以下の初期統合時の記録のうち九州は大友・豊後・豊前を通常化し、毛利と敵対、家臣2名を追加した。",
     "force_ratio_note": "初期兵力の比と構図（#51）: 三河の動員を 750→1600 に上げ、今川の最初の遠征軍（動員の75%）が織田の守備（尾張 700〜800）を上回る構図にした。数値は史実の推定ではなくモデルの前提で、見るのは比と構図だけ。合戦式に『指揮の掌握限度』（統率×12人まで全力、超過は10%寄与、守備側は限度2倍。IncidentConfig の COMMAND_*）を加えたうえで、桶狭間 exact と能力値による勝敗の変化が両立する範囲として置いた。",
     "saito_note": "単元1（Issue #59）: 斎藤の人物7名を追加し、期間を1567年12月まで伸ばした。義龍の生年は出典が食い違うので置かない（frail は生年が無くても自然死の対象、DESIGN.md §11-14）。出典は sources/saito.json、実測は docs/SAITO_59.md。",
     "period_note": "期間延長（Issue #101）: 期末を1573年12月まで伸ばした。1568-01〜1573-12は観測値で受け入れ線は置かない。期末の参照事実（reference.json の final_state）は month で1567-12の状態を採点する。",
@@ -139,7 +139,7 @@
         "kitabatake-tomofusa"
       ],
       "house": "kitabatake-house",
-      "treasury_supply": 0,
+      "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
       "seat_region": "ise_south"
@@ -357,14 +357,11 @@
       "heir_status": "unknown",
       "heirs": [],
       "house": "otomo-house",
-      "treasury_supply": 0,
+      "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "大友",
-      "stub": {
-        "replace_with": "otomo",
-        "schedule": []
-      }
+      "seat_region": "bungo"
     },
     "munakata": {
       "exists": true,
@@ -3252,7 +3249,7 @@
       "name": "三好実休",
       "alive": true,
       "faction": "miyoshi",
-      "role": "lord",
+      "role": "retainer",
       "active_campaign_id": null,
       "stats": {
         "leadership": 78,
@@ -4157,6 +4154,36 @@
         "ambition": 42
       },
       "active_campaign_id": null
+    },
+    "usuki-akihaya": {
+      "name": "臼杵鑑速",
+      "alive": true,
+      "faction": "otomo",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 66,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 67,
+        "loyalty": 82,
+        "ambition": 42
+      }
+    },
+    "yoshihiro-akimasa": {
+      "name": "吉弘鑑理",
+      "alive": true,
+      "faction": "otomo",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 66,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 67,
+        "loyalty": 82,
+        "ambition": 42
+      }
     }
   },
   "regions": {
@@ -4221,7 +4248,8 @@
       "occupation_months": 0,
       "neighbors": [
         "mikawa",
-        "mino"
+        "mino",
+        "ise_south"
       ],
       "terrain": "hill",
       "population": 9000,
@@ -4504,17 +4532,21 @@
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
-      "neighbors": [],
+      "neighbors": [
+        "owari",
+        "omi_south"
+      ],
       "terrain": "mountain",
-      "population": 0,
-      "kokudaka": 0,
+      "population": 10000,
+      "kokudaka": 3000,
       "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0,
+      "garrison": 500,
+      "mobilizable_troops": 200,
+      "supply_stock": 200,
       "resource_bases": [
         "kozukuri-tomomasa"
-      ]
+      ],
+      "appraised_kokudaka": 283552
     },
     "shima_tashiro": {
       "controller": "kuki",
@@ -4566,7 +4598,8 @@
       "neighbors": [
         "omi_north",
         "mino",
-        "yamashiro"
+        "yamashiro",
+        "ise_south"
       ],
       "terrain": "plain",
       "crossings": {},
@@ -4811,7 +4844,8 @@
       "occupation_months": 0,
       "neighbors": [
         "iwami",
-        "suo"
+        "suo",
+        "buzen"
       ],
       "terrain": "plain",
       "population": 10000,
@@ -5000,8 +5034,10 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "provisional": true,
-      "appraised_kokudaka": 183500
+      "appraised_kokudaka": 183500,
+      "resource_bases": [
+        "miyoshi-jikkyu"
+      ]
     },
     "sanuki": {
       "controller": null,
@@ -5106,7 +5142,8 @@
       "occupation_months": 0,
       "neighbors": [
         "bungo",
-        "chikuzen"
+        "chikuzen",
+        "nagato"
       ],
       "terrain": "plain",
       "population": 10000,
@@ -5115,11 +5152,10 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "provisional": true,
       "appraised_kokudaka": 140000
     },
     "bungo": {
-      "controller": null,
+      "controller": "otomo",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
@@ -5137,8 +5173,10 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "provisional": true,
-      "appraised_kokudaka": 418313
+      "appraised_kokudaka": 418313,
+      "resource_bases": [
+        "bekki-akitsura"
+      ]
     },
     "chikuzen": {
       "controller": null,
@@ -5624,10 +5662,7 @@
       "devastation": 0,
       "garrison": 0,
       "mobilizable_troops": 0,
-      "supply_stock": 0,
-      "resource_bases": [
-        "miyoshi-jikkyu"
-      ]
+      "supply_stock": 0
     },
     "noto_nanao": {
       "controller": "hatakeyama-noto",
@@ -5733,6 +5768,13 @@
       "between": [
         "amago",
         "mori"
+      ],
+      "kind": "hostile"
+    },
+    {
+      "between": [
+        "mori",
+        "otomo"
       ],
       "kind": "hostile"
     }

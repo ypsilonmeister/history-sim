@@ -602,6 +602,42 @@
       "access": "viewed",
       "checked_on": "2026-12-24",
       "note": "1550年2月の二階崩れの変と義鎮への家督譲渡を確認。"
+    },
+    {
+      "id": "I264-oita",
+      "title": "大分市「宗麟を支えた武将たち」",
+      "url": "https://www.city.oita.oita.jp/o204/bunkasports/rekishi/documents/ootomofouram2.pdf#page=20",
+      "access": "viewed",
+      "checked_on": "2026-12-26",
+      "evidence_type": "official_secondary",
+      "note": "1558〜1570年頃の加判衆に臼杵鑑速・吉弘鑑理・戸次鑑連。"
+    },
+    {
+      "id": "I264-takada",
+      "title": "豊後高田市文化財室「豊後高田市で活躍した戦国武将・吉弘統幸について」",
+      "url": "https://www.city.bungotakada.oita.jp/site/bunkazai/1988.html",
+      "access": "viewed",
+      "checked_on": "2026-12-26",
+      "evidence_type": "official_secondary",
+      "note": "鑑理（あきただ）・鑑速（あきはや）。W-167 の ID は読みと独立に維持。"
+    },
+    {
+      "id": "I264-yoroi",
+      "title": "日本歴史地名大系「鎧嶽城跡」",
+      "url": "https://kotobank.jp/word/%E9%8E%A7%E5%B6%BD%E5%9F%8E%E8%B7%A1-3104538",
+      "access": "viewed",
+      "checked_on": "2026-12-26",
+      "evidence_type": "compiled",
+      "note": "藤北の戸次氏居城と1571年の立花転封。"
+    },
+    {
+      "id": "I264-saiki",
+      "title": "佐伯市文化財調査報告書 第3集",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/47/47356/129142_1_%E4%BD%90%E4%BC%AF%E5%9F%8E%E4%B8%8B%E7%94%BA%E9%81%BA%E8%B7%A1%E5%B1%B1%E4%B8%AD%E5%AE%B6%E5%B1%8B%E6%95%B7%E8%B7%A1.pdf#page=9",
+      "access": "viewed",
+      "checked_on": "2026-12-26",
+      "evidence_type": "official_secondary",
+      "note": "惟教は1556年伊予へ逃れ1569年帰参。"
     }
   ],
   "placement": {
@@ -707,14 +743,11 @@
         "heir_status": "unknown",
         "house": "otomo-house",
         "hq": "funai-bungo",
-        "stub": {
-          "replace_with": "otomo",
-          "schedule": []
-        },
         "claim_ids": [
           "otomo-yoshishige",
           "funai"
-        ]
+        ],
+        "seat_region": "bungo"
       },
       {
         "id": "munakata",
@@ -1107,19 +1140,43 @@
       },
       {
         "id": "yoshihiro-akimasa",
-        "allowed": false,
+        "allowed": true,
         "name": "吉弘鑑理",
         "claim_id": "yoshihiro-akimasa",
-        "verdict": "held",
-        "reason": "S15（text_only）。1567年奉書以前の在勤・読みが未照合"
+        "verdict": "adopted_with_note",
+        "review": "ISSUE-264",
+        "prior_review": "W-167",
+        "stats_evidence_type": "model",
+        "source_ids": [
+          "I264-oita",
+          "I264-takada"
+        ],
+        "faction": "otomo",
+        "role": "retainer",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "note": "加判衆の在任期間から配置。1560年5月当月の勤務、生年、個人本拠は不明。能力値は工程2の家臣中央値（model）。"
       },
       {
         "id": "usuki-akihaya",
-        "allowed": false,
+        "allowed": true,
         "name": "臼杵鑑速",
         "claim_id": "usuki-akihaya",
-        "verdict": "held",
-        "reason": "S15,P01。表記揺れ（白井鑑速）と在勤の照合待ち"
+        "verdict": "adopted_with_note",
+        "review": "ISSUE-264",
+        "prior_review": "W-167",
+        "stats_evidence_type": "model",
+        "source_ids": [
+          "I264-oita",
+          "I264-takada"
+        ],
+        "faction": "otomo",
+        "role": "retainer",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "note": "加判衆の在任期間から配置。1560年5月当月の勤務、生年、個人本拠は不明。能力値は工程2の家臣中央値（model）。"
       },
       {
         "id": "yoshioka-sokan",
@@ -1581,8 +1638,16 @@
         ]
       }
     ],
-    "relations": [],
-    "relations_note": "九州の外交関係は0件配置。採用された関係も初期交戦種別が当月照合待ちの候補にとどまり、島津–肝付は1560年5月交戦が保留、一門協力は alliance に読み替えない（§3.5）。"
+    "relations": [
+      {
+        "between": [
+          "mori",
+          "otomo"
+        ],
+        "kind": "hostile"
+      }
+    ],
+    "relations_note": "W167-R26 と毛利側 W165-R21 だけを初期 hostile に採用。"
   },
   "fact_notes": [
     {
@@ -2285,7 +2350,7 @@
       "source_ids": [
         "W167-S15"
       ],
-      "in_world": false,
+      "in_world": true,
       "life_history": {
         "birth_year": null,
         "birth_month": null,
@@ -2294,7 +2359,9 @@
         "month_assumed": false
       },
       "note": "S15（1567奉書）がtext_onlyで1560-05時点の加判衆在勤・読みの照合が未完のため保留（hold妥当）。",
-      "final_check_basis": "S15（text_only）。1567年奉書以前の在勤・読みが未照合"
+      "final_check_basis": "S15（text_only）。1567年奉書以前の在勤・読みが未照合",
+      "placement_review": "ISSUE-264",
+      "placement_note": "W-167 の保留判定を保存。再照合と配置根拠は placement.persons を参照。"
     },
     {
       "id": "usuki-akihaya",
@@ -2312,7 +2379,7 @@
         "W167-S15",
         "W167-P01"
       ],
-      "in_world": false,
+      "in_world": true,
       "life_history": {
         "birth_year": null,
         "birth_month": null,
@@ -2321,7 +2388,9 @@
         "month_assumed": false
       },
       "note": "S15の表記揺れ（白井鑑速等）および1560時点在勤の照合待ちのため保留（hold妥当）。",
-      "final_check_basis": "S15,P01。表記揺れ（白井鑑速）と在勤の照合待ち"
+      "final_check_basis": "S15,P01。表記揺れ（白井鑑速）と在勤の照合待ち",
+      "placement_review": "ISSUE-264",
+      "placement_note": "W-167 の保留判定を保存。再照合と配置根拠は placement.persons を参照。"
     },
     {
       "id": "yoshioka-sokan",
@@ -3230,7 +3299,7 @@
         "W167-S15",
         "W167-S42"
       ],
-      "in_world": false,
+      "in_world": true,
       "note": "[otomo ↔ mori (hostile_candidate)] W-165との境界接続（関門・門司方面での毛利・大友抗争）。北九州市善行寺文書等で確認。"
     },
     {
@@ -5193,7 +5262,7 @@
       "heir_status": "unknown",
       "house": "otomo-house",
       "hq": "funai-bungo",
-      "stub": true,
+      "stub": false,
       "verdict": "adopted",
       "evidence_type": "official_secondary",
       "confidence": "probable",
@@ -5205,7 +5274,8 @@
         "W167-S16"
       ],
       "in_world": true,
-      "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 funai-bungo は台帳と地図代表点のみに使用。"
+      "note": "§11-111 で府内を本拠とする通常勢力へ移行。",
+      "seat_region": "bungo"
     },
     {
       "id": "munakata",
@@ -6499,5 +6569,47 @@
         "reason": "継承が1541年と1543年で食い違う。"
       }
     ]
-  }
+  },
+  "issue264": [
+    {
+      "review": "ISSUE-264",
+      "basis": "model",
+      "confidence": "model",
+      "evidence_type": "model",
+      "source_ids": [
+        "W167-S11",
+        "W167-S42"
+      ],
+      "note": "大友の本拠府内から豊後を支配とし国庫200。係争地豊前は無支配。門司攻防（mori.json W165-S13）から長門と海路で結ぶ。",
+      "relation_record": "W167-R26"
+    },
+    {
+      "review": "ISSUE-264",
+      "kind": "resource_base",
+      "region": "bungo",
+      "person": "bekki-akitsura",
+      "basis": "inference",
+      "evidence_type": "compiled",
+      "confidence": "possible",
+      "source_ids": [
+        "I264-yoroi",
+        "I264-oita"
+      ],
+      "share_basis": "model",
+      "in_world": true,
+      "note": "転封前の戸次氏居城を鑑連の地盤と推定。当月在城は不明。"
+    },
+    {
+      "review": "ISSUE-264",
+      "in_world": false,
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "I264-oita",
+        "I264-saiki"
+      ],
+      "note": "吉岡宗歓（長増）は1557年頃までの加判衆。1560年の鑑興と同一視せず名乗り・仕官不明で保留。佐伯惟教は伊予出奔中。"
+    }
+  ]
 }
