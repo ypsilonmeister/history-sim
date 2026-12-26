@@ -24,6 +24,9 @@ npm run test:all                  # 型チェック + 上の全部 + Python の�
 npm run spine                     # 全国版の背骨43項目を振幅0で採点（層C ON/OFF、-- --out <path> --json <path>）
 npm run gates -- --seeds 20:120   # 4軸ゲートの実測（--deaths で戦死率表を追加、--check で不合格なら終了コード 1）
 npm run fit                       # パラメータのフィッティング
+npm run diff -- --set KEY=VALUE   # 設定や版（--base origin/main）の違いで、何が変わりどこから分かれたか
+npm run preflight                 # PR 前の確認を一括（-- --fix で世界線レコードを作り直してから）
+npm run section                   # DESIGN_11 の次の節番号（-- --move <旧> <新> で付け替え）
 ```
 
 データ検証は Python のまま（リポジトリのルートで実行する）。
