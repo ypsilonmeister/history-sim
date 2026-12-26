@@ -1,6 +1,6 @@
-# 戦国箱庭 — S0 ビューア
+# 戦国箱庭 — エンジン & ビューア
 
-`data/` の JSON を読み込んで動く静的アプリ（Vite + React + TypeScript）。画面は発生型ビューア（`data/integration/`・`data/patterns/`）。
+`data/` の JSON（`data/national/`・`data/owari/`・`data/integration/`・`data/patterns/`）を読み込んで動く静的アプリ（Vite + React + TypeScript）。画面は発生型ビューア。
 
 ```sh
 npm ci
@@ -44,10 +44,6 @@ npm run diff -- --set KEY=VALUE --seeds 0:20 --controls --out report.md
 ### PR 前の確認 `npm run preflight`
 
 型チェック、`npm test`、`bundle:check`、golden と世界線レコードのずれ、Python のデータ検証を順に実行し、落ちても最後まで走って結果を一覧にする。`-- --full` は `test:ui` と `test:integration` も実行する。`-- --fix` は先に世界線レコードを再生成する。golden は `origin/main` との分岐点から `RULE_VERSION` を変えたときだけ再生成する。
-
-### 節番号 `npm run section`
-
-origin の未マージのブランチも見て、DESIGN_11.md の次の空き番号を出す。番号が重なったら `npm run section -- --move <旧> <新>` で、このブランチで足した行だけを付け替える（世界線レコードは対象外なので作り直す）。
 
 ## 読み込みの分割
 

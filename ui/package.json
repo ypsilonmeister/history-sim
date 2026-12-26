@@ -23,8 +23,7 @@
     "worldline": "node scripts/run-ts.mjs scripts/worldline-record.ts",
     "diff": "node scripts/run-ts.mjs scripts/diff-runs.ts",
     "measure:mortality": "node scripts/run-ts.mjs scripts/measure-mortality.ts",
-    "preflight": "node scripts/preflight.mjs",
-    "section": "node scripts/run-ts.mjs scripts/design-section.ts"
+    "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
