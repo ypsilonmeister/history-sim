@@ -54,6 +54,14 @@ function fixture() {
   for (const [id, faction] of otherDeaths) {
     chronicle.push(incident('person_died', deaths[id], { person: id, faction }, null, [], { reason: 'illness' }));
   }
+  const extinction = incident('faction_extinct', m(1569, 5), { faction: 'imagawa' });
+  const alliance = incident('alliance_formed', m(1569, 6), { factions: ['hojo', 'uesugi'] });
+  const revolt = incident('test_uprising', m(1563, 9), { faction: 'matsudaira' }, 'mikawa');
+  chronicle.push(extinction, alliance, revolt,
+    incident('faction_dispersed', m(1573, 8), { faction: 'asakura' }),
+    incident('house_absorbed', m(1573, 8), { defender: 'azai' }),
+    incident('alliance_formed', m(1571, 12), { factions: ['takeda', 'hojo'] }),
+    incident('relation_changed', m(1564, 7), { factions: ['otomo', 'mori'] }, null, [], { relation: 'truce' }));
   const o: SpineObservation = {
     first, last, chronicle,
     controller: (id, t) => {
@@ -61,12 +69,16 @@ function fixture() {
       const [from, when, to] = transfers[id];
       return t < when ? from : to;
     },
-    factionExists: () => true,
+    factionExists: (id, t) => id === 'imagawa' ? t < extinction.month_index
+      : !['asakura', 'azai'].includes(id) || t < m(1573, 8),
+    uprising: () => ({ month: revolt.month_index, incident_ids: [revolt.incident_id] }),
     alive: (id, t) => t < deaths[id],
     head: (id, t) => t < deaths[heads[id]] ? heads[id] : 'heir',
     relation: (a, b, t) => {
       if ([a, b].includes('azai')) return t >= turn ? 'war' : null;
-      if (a === 'takeda' && b === 'hojo') return t >= m(1568, 12) ? 'hostile' : 'alliance';
+      if (a === 'uesugi' && b === 'hojo') return t < alliance.month_index ? 'hostile' : 'alliance';
+      if (a === 'otomo' && b === 'mori') return t < m(1564, 7) ? 'war' : 'truce';
+      if (a === 'takeda' && b === 'hojo') return t >= m(1568, 12) && t < m(1571, 12) ? 'hostile' : 'alliance';
       if (a === 'takeda' && b === 'oda') return t >= m(1572, 10) ? 'war' : null;
       return a === 'oda' && b === 'kitabatake' && t >= m(1569, 8) ? 'war' : null;
     },
@@ -80,12 +92,12 @@ function fixture() {
   function row(no: number) { return score(o).rows[no - 1]; }
   const died = chronicle.find(i => i.roles.person === person)!;
   const heir = chronicle.find(i => i.roles.predecessor === person)!;
-  return { o, row, transfers, deaths, move, died, heir };
+  return { o, row, transfers, deaths, move, died, heir, extinction, alliance, revolt };
 }
 
 it('合成例で全件成立。一般則の病死や無侵攻の保持にも入力の印を付けない', () => {
   const result = score(fixture().o);
-  expect(result.summary).toEqual({ passed: 31, required: 7, optional: 24, input: 0, failed: 0, truncated: 0, unknown: 0 });
+  expect(result.summary).toEqual({ passed: 38, required: 7, optional: 31, input: 0, failed: 0, truncated: 0, unknown: 0 });
   expect(result.rows.every(r => !r.signals.length && !r.inputs.length && r.fdm === null)).toBe(true);
 });
 
@@ -393,4 +405,134 @@ it('初月の移転前の支配、勢力の断絶、月末外交はキーフレ�
   expect(o.controller('mino', first)).toBe('oda');
   expect(o.factionExists('saito', first)).toBe(false);
   expect(o.relation('azai', 'oda', first)).toBe('war');
+});
+
+const boundaries = [-13, -12, 12, 13];
+function checkWindow(offset: number) {
+  const inWindow = Math.abs(offset) <= 12;
+  return { offset, inWindow, status: inWindow ? full : '不合格', signals: [] };
+}
+
+describe('勢力の断絶（faction_extinct）', () => {
+  it.each(boundaries)('断絶のずれ %i か月', offset => {
+    const { row, extinction } = fixture();
+    extinction.month_index += offset;
+    expect(row(32)).toMatchObject(checkWindow(offset));
+  });
+
+  it('断絶・離散・吸収を区別し、介入の因果と指定入力を遡る', () => {
+    const { o, row, extinction } = fixture();
+    expect([32, 33, 34].map(n => row(n).notes[0])).toEqual([
+      '断絶（faction_extinct）', '断絶（faction_dispersed）', '断絶（house_absorbed）',
+    ]);
+    const cause = incident('intervention', extinction.month_index);
+    o.chronicle.push(cause);
+    extinction.causal_links.push(cause.incident_id);
+    expect(row(32).status).toBe(input);
+    extinction.causal_links = [];
+    o.specifiedInputs = { [extinction.incident_id]: '指定断絶' };
+    expect(row(32).status).toBe(input);
+  });
+
+  it('記録欠落と無領存続を区別し、存続は窓末で判定する', () => {
+    const { o, row, extinction } = fixture();
+    o.chronicle = o.chronicle.filter(i => i !== extinction);
+    expect(row(32)).toMatchObject({ status: '測れない', fdm: null, notes: ['断絶記録なし'], reasons: [] });
+    o.factionExists = () => true;
+    o.last = m(1570, 5);
+    expect(row(32).status).toBe('不合格');
+    o.last--;
+    expect(row(32).status).toBe('打ち切り未達');
+  });
+});
+
+describe('同盟の成立・関係の好転（relation_improve）', () => {
+  it.each(boundaries)('敵対から同盟へのずれ %i か月', offset => {
+    const { row, alliance } = fixture();
+    alliance.month_index += offset;
+    expect(row(35)).toMatchObject(checkWindow(offset));
+  });
+
+  it('予定打診・予定外交・介入・指定入力と一般則を区別する', () => {
+    const { o, row, alliance } = fixture();
+    expect(row(35).status).toBe(full);
+    o.specifiedInputs = { [alliance.incident_id]: '指定同盟' };
+    expect(row(35).status).toBe(input);
+    delete o.specifiedInputs;
+    alliance.outcome = { scheduled: 'offer' };
+    expect(row(35)).toMatchObject({ status: input, inputs: ['予定 offer'] });
+    alliance.kind = 'relation_changed';
+    alliance.outcome = { scheduled: 'change', relation: 'alliance' };
+    expect(row(35)).toMatchObject({ status: input, inputs: ['予定 change'] });
+    const change = incident('intervention', alliance.month_index, alliance.roles);
+    o.chronicle.push(change);
+    expect(row(35)).toMatchObject({ status: input, inputs: [`介入 ${change.incident_id}`] });
+  });
+
+  it('破綻前の再結成を飛ばし、破綻がなければ復活を認めない', () => {
+    const { o, row } = fixture();
+    const base = o.relation;
+    o.relation = (a, b, t) => t === first ? null : base(a, b, t);
+    expect(row(36)).toMatchObject({ status: full, month: m(1571, 12) });
+    o.relation = (_, __, t) => t === first ? null : 'alliance';
+    expect(row(36)).toMatchObject({ status: '不合格', month: null });
+    expect(row(36).reasons.map(r => r.reason)).toContain('前提不成立（spine-21）');
+  });
+
+  it('初期同盟の継続は成立に数えない', () => {
+    const { o, row } = fixture();
+    o.relation = () => 'alliance';
+    expect(row(35)).toMatchObject({ status: '不合格', month: null });
+    o.last = m(1570, 5);
+    expect(row(35).status).toBe('打ち切り未達');
+  });
+
+  it.each([
+    ['war', null, full], ['war', 'truce', full], ['war', 'alliance', full],
+    ['hostile', null, full], ['hostile', 'truce', full], ['hostile', 'alliance', full],
+    [null, 'truce', full], [null, 'alliance', full], ['truce', 'alliance', full],
+    ['war', 'hostile', '不合格'], ['hostile', 'war', '不合格'], ['alliance', null, '不合格'],
+    ['alliance', 'truce', '不合格'], ['war', 'subordinate', '不合格'], ['subordinate', 'alliance', '不合格'],
+  ])('和睦判定 %s → %s', (prev, curr, status) => {
+    const { o, row } = fixture();
+    o.relation = (_, __, t) => t < m(1564, 7) ? prev : curr;
+    expect(row(37)).toMatchObject({ status, month: status === full ? m(1564, 7) : null });
+  });
+});
+
+describe('一揆の発生（uprising）', () => {
+  it.each(boundaries)('2か月の基準からのずれ %i か月', offset => {
+    const { row, revolt } = fixture();
+    revolt.month_index = m(1563, offset < 0 ? 9 : 10) + offset;
+    expect(row(38)).toMatchObject(checkWindow(offset));
+  });
+
+  it('未実装と観測済みの未発生を区別する', () => {
+    const { o, row } = fixture();
+    delete o.uprising;
+    expect(row(38)).toMatchObject({ status: '測れない', fdm: null, notes: ['一揆機構未実装'], reasons: [] });
+    o.uprising = () => null;
+    o.last = m(1564, 10);
+    expect(row(38).status).toBe('不合格');
+    o.last--;
+    expect(row(38).status).toBe('打ち切り未達');
+  });
+
+  it('対象を渡し、予定依存・指定入力・介入の因果を拾う', () => {
+    const { o, row, revolt } = fixture();
+    const hit = { month: revolt.month_index, incident_ids: [revolt.incident_id], reason: '蜂起', scheduled_dependency: true };
+    o.uprising = (region, faction) => {
+      expect([region, faction]).toEqual(['mikawa', 'matsudaira']);
+      return hit;
+    };
+    expect(row(38)).toMatchObject({ status: input, inputs: ['予定依存 mikawa'], notes: ['一揆（蜂起）'] });
+    hit.scheduled_dependency = false;
+    o.specifiedInputs = { [revolt.incident_id]: '指定蜂起' };
+    expect(row(38).status).toBe(input);
+    delete o.specifiedInputs;
+    const cause = incident('intervention', first);
+    revolt.causal_links.push(cause.incident_id);
+    o.chronicle.push(cause);
+    expect(row(38).status).toBe(input);
+  });
 });
