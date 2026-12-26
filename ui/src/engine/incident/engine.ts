@@ -111,8 +111,9 @@ export class IncidentConfig {
       BATTLE_HOSTILE_WINDOW_MONTHS: 12,
       // 病死の積算を、開始時点の年齢まで生まれてから積み上がった分で初期化する（§11-62、Issue #178 の死亡再較正）。2026-12-18 既定ONで採用
       MORTALITY_AGE_INIT: 1,
-      // 開始時点でこの月齢を超える人物は、超過分の積算を限度の手前へ圧縮する（docs/MORTALITY_312.md、Issue #312）。0 で無効（既定）
-      MORTALITY_INIT_KNEE_MONTHS: 0,
+      // 開始時点でこの月齢を超える人物は、超過分の積算を限度の手前へ圧縮する（§11-113、Issue #312）。0 で無効。
+      // 2026-12-26 にオーナー裁定で 420（35歳）を既定に採用（e4-0.36）
+      MORTALITY_INIT_KNEE_MONTHS: 420,
       DEFECTION_LOYALTY_THRESHOLD: 35,
       INDEPENDENCE_MIN_AMBITION: 70,
       DEFECTION_SUCCESS_MARGIN: 20,

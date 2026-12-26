@@ -1307,7 +1307,7 @@ function variedLimit(ctx: Context, base: number, purpose: string, scope: string)
  * MORTALITY_AGE_INIT が有効なときは、積算が未保存の人物について、開始時点の年齢まで
  * 生まれてから積み上がった分を初期値とする（保存済みの積算は介入・標本の値を尊重する）。
  * frail は「あと約24か月」の予後を表す属性であり、生まれてからの蓄積ではないため初期化しない。
- * MORTALITY_INIT_KNEE_MONTHS が正なら、その月齢を超える分の初期値を限度の手前へ圧縮する（Issue #312、既定0）。
+ * MORTALITY_INIT_KNEE_MONTHS が正なら、その月齢を超える分の初期値を限度の手前へ圧縮する（§11-113、既定420）。
  * read: persons / write: persons.{mortality_load,mortality_limit,alive,died_month,death_incident_id}
  */
 /** 開始時点の年齢まで、生まれてから積み上がったはずの積算量（年齢帯ごとの増分で数える）。 */

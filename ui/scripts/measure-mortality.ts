@@ -9,10 +9,11 @@ import { worlds } from '../src/data/worlds.ts';
 import { intList } from './cli-common.ts';
 import { snapshot, type Snapshot } from './diff-snapshot.ts';
 
+// 先頭は比較の基準（§11-113 の採用前の挙動）。既定は35歳
 const VARIANTS: [string, Record<string, number>][] = [
-  ['現行', {}],
+  ['圧縮なし', { MORTALITY_INIT_KNEE_MONTHS: 0 }],
   ['圧縮・30歳から', { MORTALITY_INIT_KNEE_MONTHS: 360 }],
-  ['圧縮・35歳から', { MORTALITY_INIT_KNEE_MONTHS: 420 }],
+  ['圧縮・35歳から（既定）', { MORTALITY_INIT_KNEE_MONTHS: 420 }],
   ['圧縮・40歳から', { MORTALITY_INIT_KNEE_MONTHS: 480 }],
   ['圧縮・45歳から', { MORTALITY_INIT_KNEE_MONTHS: 540 }],
   ['初期化なし', { MORTALITY_AGE_INIT: 0 }],
@@ -51,10 +52,10 @@ export function main(args: string[]): void {
   const amplitude = Number(values.amplitude);
   let base: Snapshot | null = null;
   console.log('## 振幅0\n');
-  console.log('| 案 | 背骨 | 必須 | 病死 | うち初月 | 同じ満年齢に最多 | 史実より5年超早い | 没年の誤差(中央値) | 現行と合否が違う項目 |');
+  console.log('| 案 | 背骨 | 必須 | 病死 | うち初月 | 同じ満年齢に最多 | 史実より5年超早い | 没年の誤差(中央値) | 圧縮なしと合否が違う項目 |');
   console.log('|---|---|---|---|---|---|---|---|---|');
   const spread: string[] = [];
-  // --only は案の番号（0 起点）。現行との合否の差を出すため、現行は常に走らせる
+  // --only は案の番号（0 起点）。合否の差を出すため、基準（先頭）は常に走らせる
   const only = values.only === undefined ? null : new Set(intList(values.only));
   for (const [index, [name, config]] of VARIANTS.entries()) {
     if (only && index !== 0 && !only.has(index)) continue;
