@@ -452,6 +452,15 @@
       "checked_on": "2026-12-25"
     },
     {
+      "id": "I264-sakai",
+      "title": "堺市博物館 企画展「妙國寺の歴史と名宝を訪ねて―堺の寺町再発見―」",
+      "url": "https://www.city.sakai.lg.jp/kanko/hakubutsukan/exhibition/kikaku_tokubetsu/kako/H28tenzi.files/H28tenzi.pdf#page=3",
+      "access": "viewed",
+      "checked_on": "2026-12-26",
+      "evidence_type": "official_secondary",
+      "note": "PDF 3頁左段冒頭。長慶の弟の三好実休を1527～62年とする。W166-S17 の1526年説と異なるため、生年は確定しない。"
+    },
+    {
       "id": "I264-jikkyu",
       "title": "名刀幻想辞典「三好実休」",
       "url": "https://meitou.info/%E4%B8%89%E5%A5%BD%E5%AE%9F%E4%BC%91",
@@ -843,6 +852,7 @@
       "value": null,
       "source_ids": [
         "W166-S17",
+        "I264-sakai",
         "I264-jikkyu",
         "I264-kyosho"
       ],
