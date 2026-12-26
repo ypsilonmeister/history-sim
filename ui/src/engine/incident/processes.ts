@@ -639,6 +639,11 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
      */
     const breakable = (holder: string) => cfg.ALLIANCE_BREAK_ENABLED === 1 && cfg.STRATEGIC_GOAL_ENABLED !== 1
       && relationKind(snapshot, fid, holder) === 'alliance' && !isStub(snapshot, fid) && !isStub(snapshot, holder);
+    // §11-112 占領自領の奪還は新しい戦線を開かない。両巡で同じ条件を使う。
+    const frontSuppressed = (target: Region, holder: string | null) =>
+      !(cfg.FRONT_SUPPRESSION_RECENT_MONTHS > 0 && target.controller === fid && target.occupier !== null)
+      && heldByStubFront(snapshot, fid, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1,
+        cfg.FRONT_NEGLIGIBLE_PERCENT, cfg.FRONT_SUPPRESSION_RECENT_MONTHS, month);
     const goalCandidates: GoalCandidate[] = [];
     const ownSieges = new Set(Object.values(snapshot.campaigns)
       .filter((c) => c.attacker === fid && c.phase === 'besieging').map((c) => c.target));
@@ -672,7 +677,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
           if (!routeClosed(cfg, regions, originId, targetId)) snowClosureProbe?.('candidate', month, fid, originId, targetId);
           continue;
         }
-        if (heldByStubFront(snapshot, fid, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1, cfg.FRONT_NEGLIGIBLE_PERCENT)) {
+        if (frontSuppressed(target, holder)) {
           stubFrontRejectionProbe?.(month, fid, originId, targetId);
           continue;
         }
@@ -743,7 +748,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
             block(targetId, 'closed');
             continue;
           }
-          if (heldByStubFront(snapshot, fid, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1, cfg.FRONT_NEGLIGIBLE_PERCENT)) {
+          if (frontSuppressed(target, holder)) {
             block(targetId, 'front_suppressed');
             continue;
           }
@@ -2177,9 +2182,11 @@ function resolveMarching(ctx: Context, cid: string): void {
   if (cfg.BATTLE_HOSTILE_DERIVATION > 0 && defFaction !== null && defFaction !== attacker
     && relationKind(state, attacker, defFaction) === null) {
     const since = ctx.month_index - cfg.BATTLE_HOSTILE_WINDOW_MONTHS;
-    const battles = ctx.chronicle.filter((e) => e.kind === 'battle' && e.month_index > since
-      && ((e.roles.attacker === attacker && e.roles.defender === defFaction)
-        || (e.roles.attacker === defFaction && e.roles.defender === attacker))).length;
+    let battles = 0;
+    for (const e of ctx.battlesSince(since)) {
+      if ((e.attacker === attacker && e.defender === defFaction)
+        || (e.attacker === defFaction && e.defender === attacker)) battles++;
+    }
     if (battles >= cfg.BATTLE_HOSTILE_MIN_BATTLES) {
       setPairRelation(ctx, diffs, attacker, defFaction, 'hostile');
     }
@@ -2190,12 +2197,9 @@ function resolveMarching(ctx: Context, cid: string): void {
     repertoire.addAffinity(ctx, diffs, attacker, defFaction, -cfg.AFFINITY_BATTLE_LOSS);
     const since = ctx.month_index - cfg.AFFINITY_COMMON_ENEMY_WINDOW_MONTHS;
     const partners = new Set<string>();
-    for (const e of ctx.chronicle) {
-      if (e.kind !== 'battle' || e.month_index <= since) continue;
-      const ea = e.roles.attacker;
-      const ed = e.roles.defender;
-      if (ea === defFaction && typeof ed === 'string' && ed !== attacker && ed !== defFaction) partners.add(ed);
-      if (ed === defFaction && typeof ea === 'string' && ea !== attacker && ea !== defFaction) partners.add(ea);
+    for (const { attacker: ea, defender: ed } of ctx.battlesSince(since)) {
+      if (ea === defFaction && ed !== attacker && ed !== defFaction) partners.add(ed);
+      if (ed === defFaction && ea !== attacker && ea !== defFaction) partners.add(ea);
     }
     for (const b of partners) repertoire.addAffinity(ctx, diffs, attacker, b, cfg.AFFINITY_COMMON_ENEMY_GAIN);
   }

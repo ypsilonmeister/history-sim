@@ -94,3 +94,19 @@ describe('compareStr', () => {
     expect(wrong).toEqual([]);
   });
 });
+
+it('前線抑制の直近窓と評価月を同じ読み取り区間で切り替えられる', () => {
+  const s = twoSides();
+  s.campaigns.old = { attacker: 'b', commander: 'head_b', origin: 'r2', target: 'r1', phase: 'completed',
+    troops_active: 0, supply_carried: 0, supply_line_ok: false, contested: false, objective_outcome: null,
+    launch_month: 10, last_incident_id: null };
+  withReadCache(s, () => {
+    const pinned = (window: number, month: number) => heldByStubFront(s, 'a', 'c', true, 0, window, month);
+    expect(pinned(12, 22)).toBe(true);
+    expect(pinned(11, 22)).toBe(false);
+    expect(pinned(12, 23)).toBe(false);
+    expect(pinned(0, 23)).toBe(true);
+  });
+  s.campaigns.old.phase = 'marching';
+  expect(heldByStubFront(s, 'a', 'c', true, 0, 12, 23)).toBe(true);
+});

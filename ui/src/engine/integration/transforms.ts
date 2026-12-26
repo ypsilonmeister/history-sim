@@ -209,6 +209,16 @@ const shift = (value: number | null, offset: number) => (value === null ? null :
 export function timeShiftedWorld(world: State, yearOffset = 100, interventions: Intervention[] = []) {
   const out = structuredClone(world) as unknown as Rec;
   const offset = yearOffset * 12;
+  for (const rel of out.relations ?? []) {
+    for (const key of ['since_month', 'expires_month', 'last_month']) {
+      if (typeof rel[key] === 'number') rel[key] += offset;
+    }
+    const progress = rel.war_progress;
+    if (progress) {
+      progress.last_month += offset;
+      for (const key of ['attacks_a', 'attacks_b']) progress[key] = progress[key].map((m: number) => m + offset);
+    }
+  }
   for (const key of ['start', 'end']) out.period[key] = [out.period[key][0] + yearOffset, out.period[key][1]];
   const lineage = out.lineage || {};
   const targets: [Rec[], string[]][] = [
@@ -269,6 +279,9 @@ export function restoreMonths<T>(value: T, yearOffset = 100): T {
       if ('period' in out) {
         out.period = Object.fromEntries(Object.entries<number[]>(out.period)
           .map(([k, [y, m]]) => [k, [y - yearOffset, m]]));
+      }
+      for (const key of ['attacks_a', 'attacks_b']) {
+        if (Array.isArray(out[key])) out[key] = out[key].map((m: number) => m + offset);
       }
       if ('window' in out) out.window = out.window.map((m: number) => m + offset);
       if (typeof out.path === 'string' && MONTH_KEYS.includes(out.path.split('.').at(-1)!)) {

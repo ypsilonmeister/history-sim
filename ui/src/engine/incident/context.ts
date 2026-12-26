@@ -1,5 +1,5 @@
 /** 過程が共有する実行文脈と、状態の書込み。 */
-import type { RngTrace, Incident, State, ConfigValues, StateDiff, RetainerPressurePair } from './types.ts';
+import type { RecentBattle, RngTrace, Incident, State, ConfigValues, StateDiff, RetainerPressurePair } from './types.ts';
 import type {
   AllianceProbeEvent, CapacityProbeEvent, DecisionProbeEvent, EconomyProbeEvent, InvasionCandidate, InvasionEvaluation, MarginProbeEvent,
   ProbeEvent, ResourceProbeEvent, StrategyProbeEvent,
@@ -30,6 +30,20 @@ export class Context {
   rng: Rng;
   amplitude: number;
   chronicle: Incident[];
+  // 履歴を省いた保存からの再開でも、反復交戦と友好度の窓を切らない。
+  priorBattles: RecentBattle[] = [];
+
+  *battlesSince(since: number): Generator<RecentBattle> {
+    for (const battle of this.priorBattles) if (battle.month_index > since) yield battle;
+    for (const e of this.chronicle) {
+      if (e.kind !== 'battle' || e.month_index <= since) continue;
+      const { attacker, defender } = e.roles;
+      if (typeof attacker === 'string' && typeof defender === 'string') {
+        yield { month_index: e.month_index, attacker, defender };
+      }
+    }
+  }
+
   next_incident_seq: number;
   appraisedRef: number | null;
   month_index = null as unknown as number;
