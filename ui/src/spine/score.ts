@@ -14,6 +14,9 @@ type Item = {
     | { kind: 'relation_turn'; params: { pair: string[] } }
     | { kind: 'head_change'; params: { faction: string; person: string } }
     | { kind: 'person_alive'; params: { person: string } }
+    | { kind: 'faction_extinct'; params: { faction: string } }
+    | { kind: 'relation_improve'; params: { pair: string[]; goal: 'alliance' | 'peace' } }
+    | { kind: 'uprising'; params: { region: string; faction?: string } }
     | { kind: 'person_death'; params: { person: string } }
   ))
 );
@@ -38,6 +41,10 @@ export interface SpineObservation {
   relation(a: string, b: string, m: number): string | null;
   chronicle: Incident[];
   trace(id: string): { month: number; incident_ids: string[]; scheduled_dependency: boolean } | null;
+  /** 観測口なしは機構未実装、null は観測期間中の発生なし。 */
+  uprising?(region: string, faction?: string): {
+    month: number; incident_ids: string[]; reason?: string; scheduled_dependency?: boolean;
+  } | null;
   referenceFact(id: string): boolean;
   /** 結果を直接指定した入力 ID を事件 ID で引く。没月指定のない全国版では空。 */
   specifiedInputs?: Record<string, string>;
@@ -140,7 +147,9 @@ function inputEvidence(o: SpineObservation, ids: string[]) {
     if (!i) continue;
     if (ids.includes(id) && o.specifiedInputs?.[id]) evidence.add(`指定 ${o.specifiedInputs[id]} → ${id}`);
     if (i.kind === 'intervention' || i.outcome.reason === 'intervention') evidence.add(`介入 ${id}`);
-    if (i.kind === 'relation_changed' && i.outcome.scheduled != null) evidence.add(`予定 ${i.outcome.scheduled}`);
+    if ((i.kind === 'relation_changed' || i.kind === 'alliance_formed') && i.outcome.scheduled != null) {
+      evidence.add(`予定 ${i.outcome.scheduled}`);
+    }
     queue.push(...i.causal_links);
   }
   return [...evidence];
@@ -207,7 +216,72 @@ function transfer(o: SpineObservation, e: Evidence, item: Extract<Item, { params
 function relationChange(o: SpineObservation, a: string, b: string, m: number, relation: string | null) {
   return o.chronicle.slice().reverse().find(i => i.month_index === m && Array.isArray(i.roles.factions)
     && i.roles.factions.includes(a) && i.roles.factions.includes(b)
-    && (i.kind === 'intervention' || (i.kind === 'relation_changed' && i.outcome.relation === relation)));
+    && (i.kind === 'intervention' || (relation === 'alliance' && i.kind === 'alliance_formed')
+      || (i.kind === 'relation_changed' && i.outcome.relation === relation)));
+}
+
+const relationTier = (r: string | null): number | null =>
+  r === 'war' || r === 'hostile' ? 0
+  : r === null ? 1
+  : r === 'truce' ? 2
+  : r === 'alliance' ? 3
+  : null;
+
+function improved(prev: string | null, curr: string | null, goal: 'alliance' | 'peace'): boolean {
+  if (goal === 'alliance') return curr === 'alliance' && prev !== 'alliance';
+  const before = relationTier(prev);
+  const after = relationTier(curr);
+  return before !== null && after !== null && after > before;
+}
+
+function relationImprove(o: SpineObservation, e: Evidence,
+  { pair: [a, b], goal }: Extract<Item, { kind: 'relation_improve' }>['params'], start: number | null) {
+  const initial = o.relation(a, b, o.first - 1);
+  e.notes.push(`初期は ${initial ?? '関係なし'}。${goal === 'alliance' ? '同盟成立' : '関係の好転'}で判定`);
+  if (start === null) return;
+  for (let m = Math.max(o.first, start); m <= o.last; m++) {
+    const prev = o.relation(a, b, m - 1);
+    const curr = o.relation(a, b, m);
+    if (!improved(prev, curr, goal)) continue;
+    e.month = m;
+    e.notes.push(`${prev ?? '関係なし'}→${curr ?? '関係なし'}`);
+    const cause = relationChange(o, a, b, m, curr);
+    if (cause) e.use(cause);
+    return;
+  }
+}
+
+function factionExtinct(o: SpineObservation, e: Evidence, faction: string) {
+  const extinct = o.chronicle.find(i =>
+    ((i.kind === 'faction_extinct' || i.kind === 'faction_dispersed') && i.roles.faction === faction)
+    || (i.kind === 'house_absorbed' && i.roles.defender === faction));
+  if (extinct) {
+    e.month = extinct.month_index;
+    e.use(extinct);
+    e.notes.push(`断絶（${extinct.kind}）`);
+    return;
+  }
+  for (let m = o.first; m <= o.last; m++) {
+    if (!o.factionExists(faction, m)) {
+      e.unknown = true;
+      e.notes.push('断絶記録なし');
+      return;
+    }
+  }
+}
+
+function uprising(o: SpineObservation, e: Evidence, region: string, faction?: string) {
+  if (!o.uprising) {
+    e.unknown = true;
+    e.notes.push('一揆機構未実装');
+    return;
+  }
+  const hit = o.uprising(region, faction);
+  if (!hit) return;
+  e.month = hit.month;
+  e.ids.push(...hit.incident_ids);
+  if (hit.scheduled_dependency) e.inputs.push(`予定依存 ${region}`);
+  if (hit.reason) e.notes.push(`一揆（${hit.reason}）`);
 }
 
 function hostility(o: SpineObservation, e: Evidence, [a, b]: string[]) {
@@ -319,7 +393,17 @@ function scoreItem(o: SpineObservation, item: Item, previous: Row[], invasions: 
   const { id, label, required, kind } = item;
   const { anchor, window, observation } = windows(item);
   const e = new Evidence();
+  const before = item.after ? previous.find(r => r.id === item.after)! : undefined;
   switch (item.kind) {
+    case 'faction_extinct':
+      factionExtinct(o, e, item.params.faction);
+      break;
+    case 'relation_improve':
+      relationImprove(o, e, item.params, before ? before.month : o.first);
+      break;
+    case 'uprising':
+      uprising(o, e, item.params.region, item.params.faction);
+      break;
     case 'event':
       battle(o, e, item);
       break;
@@ -371,14 +455,13 @@ function scoreItem(o: SpineObservation, item: Item, previous: Row[], invasions: 
   const missing = month === null && kind !== 'region_hold' && kind !== 'event';
   if (missing && !e.unknown && window[1] <= o.last) e.failed = true;
   if (inWindow === false) e.fail(month!, '窓外');
-  if (kind !== 'event' && kind !== 'region_hold' && kind !== 'person_alive' && (missing || offset !== 0)) {
+  if (kind !== 'event' && kind !== 'region_hold' && kind !== 'person_alive' && !e.unknown && (missing || offset !== 0)) {
     const early = month !== null && month < anchor[0];
     const limit = anchor[1] + 1 > o.last;
     const reason = early ? '史実より早い移行' : limit ? '観測限界' : missing ? '移行なし' : '史実より遅い移行';
     reasons.push({ month: early ? month : Math.min(anchor[1] + 1, o.last), reason });
   }
-  if (item.after) {
-    const before = previous.find(r => r.id === item.after)!;
+  if (before) {
     if (before.fdm !== null) e.fail(before.fdm, `前提不成立（${before.id}）`);
     if (before.status === '測れない') {
       e.unknown = true;

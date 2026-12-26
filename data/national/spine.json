@@ -3,7 +3,7 @@
     "issue": 176,
     "calendar": "wareki_month",
     "period_end": "1573-12",
-    "source": "#161 W-434 最終チェック判定（2026-12-17）、かなめの12項目（W-525）、なぎの負例と入力・発生の区別（W-524）、みおの層C差分（W-523）。spine-14〜24 は #265 の候補コメント（第1弾、オーナー裁定）。spine-25〜31 は #265 第2弾（person_death）",
+    "source": "#161 W-434 最終チェック判定（2026-12-17）、かなめの12項目（W-525）、なぎの負例と入力・発生の区別（W-524）、みおの層C差分（W-523）。spine-14〜24 は #265 の候補コメント（第1弾、オーナー裁定）。spine-25〜31 は #265 第2弾（person_death）。spine-32〜38 は #265 第2弾（断絶・関係好転・一揆発生、§11-109）",
     "note": "計測専用。エンジンの入力にしない。窓の両端を含む。#161 の保留9件と格下げの B03 は使わない。"
   },
   "items": [
@@ -196,6 +196,48 @@
       "params": { "person": "atagi-fuyuyasu" },
       "anchor": ["1564-05", "1564-05"], "tolerance_months": 12,
       "sources": [{"issue": 265, "candidate": "幕府K18", "note": "永禄7年5月9日殺害（コトバンク「安宅冬康」-14344）"}]
+    },
+    {
+      "id": "spine-32", "label": "今川氏の滅亡", "required": false, "kind": "faction_extinct",
+      "params": { "faction": "imagawa" },
+      "anchor": ["1569-05", "1569-05"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "転機T09", "note": "掛川市公式資料・国立公文書館・奈良文化財研究所（永禄12年5月掛川城開城により戦国大名今川氏が実質滅亡）"}]
+    },
+    {
+      "id": "spine-33", "label": "朝倉本宗家の滅亡", "required": false, "kind": "faction_extinct",
+      "params": { "faction": "asakura" },
+      "anchor": ["1573-08", "1573-08"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "転機T10", "note": "omi.json#B4『福井県史』通史編2中世「朝倉氏の滅亡」・福井県立一乗谷朝倉氏遺跡博物館（天正元年8月20日朝倉義景自刃、W-172採用済み）"}]
+    },
+    {
+      "id": "spine-34", "label": "浅井本宗家の滅亡", "required": false, "kind": "faction_extinct",
+      "params": { "faction": "azai" },
+      "anchor": ["1573-08", "1573-09"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "転機T11", "note": "滋賀県公式資料・長浜市公式資料（天正元年9月、織田信長による小谷城総攻撃で落城し浅井久政・長政が自刃、浅井氏滅亡。8月末〜9月1日の諸説と既存 spine-11 に合わせ2か月アンカー）"}]
+    },
+    {
+      "id": "spine-35", "label": "越相同盟の成立", "required": false, "kind": "relation_improve",
+      "params": { "pair": ["uesugi", "hojo"], "goal": "alliance" },
+      "anchor": ["1569-06", "1569-06"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "関東K8", "note": "神奈川県立公文書館「北条氏康書状」・米沢市上杉博物館「上杉家文書」・太田市・ADEAC（永禄12年閏5月に一応合意、6月に正式成立）"}]
+    },
+    {
+      "id": "spine-36", "label": "甲相同盟の復活", "required": false, "kind": "relation_improve",
+      "params": { "pair": ["takeda", "hojo"], "goal": "alliance" },
+      "anchor": ["1571-12", "1571-12"], "tolerance_months": 12, "after": "spine-21",
+      "sources": [{"issue": 265, "candidate": "関東K9", "note": "龍谷大学学術機関リポジトリ・岐阜県・身延町資料（元亀2年10月の氏康没を経て12月に甲相一和・再締結。±12 窓で10月・12月の双方を包含）"}]
+    },
+    {
+      "id": "spine-37", "label": "大友・毛利の和睦", "required": false, "kind": "relation_improve",
+      "params": { "pair": ["otomo", "mori"], "goal": "peace" },
+      "anchor": ["1564-07", "1564-07"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "西国C", "note": "ADEAC 公的デジタルアーカイブ（自治体史: 永禄7年7月、将軍足利義輝仲介による豊芸和睦成立。6月説も ±12 窓内に包含）"}]
+    },
+    {
+      "id": "spine-38", "label": "三河一向一揆の蜂起", "required": false, "kind": "uprising",
+      "params": { "region": "mikawa", "faction": "matsudaira" },
+      "anchor": ["1563-09", "1563-10"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "一揆H6", "note": "安城市・岡崎市公式資料・ADEAC（永禄6年秋・9月〜10月頃、三河三か寺を中心に松平家康に対し蜂起）"}]
     }
   ],
   "negative_signals": {
