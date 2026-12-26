@@ -499,6 +499,16 @@ describe('自然死', () => {
       expect(engine.state.factions.a.head).toBe('heir_a');
     });
 
+    it('圧縮を有効にすると、高齢者の超過分は限度の手前に収まり、最初の月には死なない（Issue #312）', () => {
+      // 境目420か月の積算 8400、月齢720の積算 19200。超過 10800 は 7200×10800÷18000＝4320 になる
+      const engine = new IncidentEngine(aging(720), {
+        interventions: [], config: new IncidentConfig({ MORTALITY_INIT_KNEE_MONTHS: 420 }),
+      });
+      engine.stepMonth(START);
+      expect(engine.state.persons.head_a.mortality_load).toBe(8400 + 4320 + 100);
+      expect(ofKind(engine, 'person_died')).toStrictEqual([]);
+    });
+
     it('保存済みの積算がある人物は初期化で上書きされない', () => {
       const state = aging(600);
       state.persons.head_a = { ...state.persons.head_a, mortality_load: 100 };

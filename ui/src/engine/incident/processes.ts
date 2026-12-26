@@ -1307,17 +1307,26 @@ function variedLimit(ctx: Context, base: number, purpose: string, scope: string)
  * MORTALITY_AGE_INIT が有効なときは、積算が未保存の人物について、開始時点の年齢まで
  * 生まれてから積み上がった分を初期値とする（保存済みの積算は介入・標本の値を尊重する）。
  * frail は「あと約24か月」の予後を表す属性であり、生まれてからの蓄積ではないため初期化しない。
+ * MORTALITY_INIT_KNEE_MONTHS が正なら、その月齢を超える分の初期値を限度の手前へ圧縮する（Issue #312、既定0）。
  * read: persons / write: persons.{mortality_load,mortality_limit,alive,died_month,death_incident_id}
  */
 /** 開始時点の年齢まで、生まれてから積み上がったはずの積算量（年齢帯ごとの増分で数える）。 */
-function initialMortalityLoad(ctx: Context, health: string | undefined, born: number): number {
+function initialMortalityLoad(ctx: Context, health: string | undefined, born: number, limit: number): number {
   const lived = ctx.month_index - born;
   if (lived <= 0) return 0;
   const inc = MORTALITY_INCREMENTS[health ?? 'normal'];
-  const band0 = Math.min(lived, 480);
-  const band1 = Math.min(Math.max(lived - 480, 0), 240);
-  const band2 = Math.max(lived - 720, 0);
-  return safeInt(inc[0] * band0 + inc[1] * band1 + inc[2] * band2);
+  const loadAt = (months: number) => safeInt(inc[0] * Math.min(months, 480)
+    + inc[1] * Math.min(Math.max(months - 480, 0), 240) + inc[2] * Math.max(months - 720, 0));
+  let load = loadAt(lived);
+  // 開始時点で生きている人物は限度に達していない。超過分 x を room*x/(room+x) に写す（傾きは境目で1、限度未満）。
+  const knee = ctx.config.MORTALITY_INIT_KNEE_MONTHS;
+  if (knee > 0 && lived > knee) {
+    const floor = loadAt(knee);
+    const room = limit - floor;
+    const excess = load - floor;
+    if (room > 0) load = floor + floorDiv(room * excess, room + excess);
+  }
+  return load;
 }
 
 export function advanceMortality(ctx: Context): void {
@@ -1326,10 +1335,10 @@ export function advanceMortality(ctx: Context): void {
     const born = p.birth_month ?? null;
     if (!p.alive || (born === null && p.health !== 'frail')) continue;
     const band = born === null ? 0 : ctx.month_index - born < 480 ? 0 : ctx.month_index - born < 720 ? 1 : 2;
-    const base = p.mortality_load
-      ?? (ctx.config.MORTALITY_AGE_INIT > 0 && born !== null && p.health !== 'frail' ? initialMortalityLoad(ctx, p.health, born) : 0);
-    const load = safeInt(base + MORTALITY_INCREMENTS[p.health ?? 'normal'][band]);
     const limit = mortalityLimit(ctx, pid);
+    const base = p.mortality_load
+      ?? (ctx.config.MORTALITY_AGE_INIT > 0 && born !== null && p.health !== 'frail' ? initialMortalityLoad(ctx, p.health, born, limit) : 0);
+    const load = safeInt(base + MORTALITY_INCREMENTS[p.health ?? 'normal'][band]);
     ctx.set(null, 'persons', pid, 'mortality_load', load);
     if (load >= limit) killPerson(ctx, pid, null, 'illness');
   }
