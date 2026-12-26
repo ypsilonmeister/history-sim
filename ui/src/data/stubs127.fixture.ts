@@ -16,6 +16,7 @@ export const STUB_FACTIONS: string[] = [];
  * 計測つきで記録してある（既存18地域の振幅0を変えるため、または局地拠点の形を守るために外した）。
  */
 export const STUB_NEIGHBORS: Record<string, string[]> = {
+  awa: ['iyo', 'sanuki', 'tosa', 'awaji'],
   izumo: ['hoki'],
   bingo: ['bitchu', 'hoki'],
   mino: ['hida'],
@@ -30,4 +31,4 @@ export const STUB_NEIGHBORS: Record<string, string[]> = {
 };
 
 /** Issue #102: 国の接し方の表には無い、新しい地域どうしの海路。 */
-export const STUB_SEA_EDGES = ['awa~awaji'];
+export const STUB_SEA_EDGES: string[] = [];

@@ -13,7 +13,7 @@ const world = worldData as any;
 const ADOPTED = ['採用', '注記つき採用'];
 /** 支配者を持つ新しい地域。国の地点の支配候補が単一の勢力で、検証が採用したものだけ（設計 G4）。 */
 const CONTROLLERS: Record<string, string> = {
-  awa: 'miyoshi', awaji: 'miyoshi',
+  awaji: 'miyoshi',
 };
 /** 基準ツリー（origin/main = c67ad04）の全勢力 ID（16件）と全人物 ID（110件）。 */
 const BASELINE_FACTIONS = [
@@ -113,16 +113,16 @@ const KINAI_FACTIONS = ['hatakeyama-kawachi'] as const;
 const KINAI_PERSONS = ['hatakeyama-takamasa'] as const;
 
 describe('全国の仮置き（Issue #127）', () => {
-  it('仮置きは32件で、支配者ありは2件、無支配は30件', () => {
-    expect(STUB_REGIONS).toHaveLength(32);
-    expect(new Set(STUB_REGIONS).size).toBe(32);
+  it('仮置きは31件で、支配者ありは1件、無支配は30件', () => {
+    expect(STUB_REGIONS).toHaveLength(31);
+    expect(new Set(STUB_REGIONS).size).toBe(31);
     for (const id of STUB_REGIONS) expect(world.regions, id).toHaveProperty(id);
     const owned = STUB_REGIONS.filter((id) => world.regions[id].controller !== null);
     expect(Object.fromEntries(owned.map((id) => [id, world.regions[id].controller]))).toEqual(CONTROLLERS);
     expect(STUB_REGIONS.length - owned.length).toBe(30);
   });
 
-  it('資源・地形は全地域で同じテンプレート値（basis=model）で、全32地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
+  it('資源・地形は全地域で同じテンプレート値（basis=model）で、全31地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
     for (const id of STUB_REGIONS) {
       const { controller: _c, neighbors: _n, crossings, appraised_kokudaka: ak, ...rest } = world.regions[id];
       expect(rest, id).toEqual({

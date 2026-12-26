@@ -1217,5 +1217,13 @@
       "controller_candidate": "miyoshi",
       "quantities": {}
     }
-  ]
+  ],
+  "issue264_izumi": {
+    "review": "ISSUE-264",
+    "basis": "model",
+    "confidence": "model",
+    "evidence_type": "model",
+    "in_world": false,
+    "note": "W159-TRACE-1562 は保留。1560年5月の一国支配は不明。紀伊・根来衆が未配置で、和泉を足しても方面指揮は決まらず、支配者の資源だけを増やすため見送る。"
+  }
 }
