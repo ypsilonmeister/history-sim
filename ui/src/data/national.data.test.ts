@@ -55,6 +55,7 @@ import { } from '../engine/integration/trace';
 
 const world = worldData as any;
 const base = baseWorld as any;
+const CHUGOKU_ACTIVE_REGIONS = ['aki', 'suo', 'nagato', 'izumo', 'iwami', 'bingo'];
 const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
 const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira] as any[];
@@ -319,7 +320,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...STUB_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -842,7 +843,8 @@ describe('近江・越前・若狭（Issue #86）', () => {
     ]);
     for (const t of targets) {
       expect(t).toMatchObject({ tier: 'excluded', in_digest: false });
-      expect(t).not.toHaveProperty('pattern_id');
+      if (t.event_id === 'evt-1570-anegawa') expect(t.pattern_id).toBe('pat-1570-anegawa');
+      else expect(t).not.toHaveProperty('pattern_id');
     }
     for (const faction of factions) {
       const house = `${faction}-house` as keyof typeof abdication.houses;
@@ -1276,6 +1278,10 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
     const relP = byTarget.get('relations.amago~mori');
     const chugokuRels = w.relations.filter((r: any) =>
       r.between.some((fid: string) => CHUGOKU_FACTIONS.includes(fid as any)));
+    if (relP?.allowed && (chugokuRels.length !== 1 || chugokuRels[0].kind !== relP.value
+      || [...chugokuRels[0].between].sort().join('~') !== 'amago~mori')) {
+      errors.push('amago~mori relation mismatch');
+    }
     if (!relP?.allowed && chugokuRels.length > 0) {
       errors.push(`disallowed relations present: ${JSON.stringify(chugokuRels)}`);
     }
@@ -1399,23 +1405,33 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
     expect(verifyMoriPlacements(world, abdication, branchBPlacements, MORI_DATA.sources))
       .toContainEqual(expect.stringContaining('disallowed prior_split_authority on mori-house'));
 
-    // 反例4: 裁定対象 R-4 の尼子↔毛利関係を world.relations に入れると失敗する
-    const badRelWorld = structuredClone(world);
-    badRelWorld.relations.push({ between: ['amago', 'mori'], kind: 'hostile' });
-    expect(verifyMoriPlacements(badRelWorld, abdication, MORI_DATA.placements, MORI_DATA.sources))
+    // 反例4: R-4 の配置が許可されていなければ失敗する
+    const denied = MORI_DATA.placements.map((p: any) => p.target === 'relations.amago~mori'
+      ? { ...p, allowed: false, value: null } : p);
+    expect(verifyMoriPlacements(world, abdication, denied, MORI_DATA.sources))
       .toContainEqual(expect.stringContaining('disallowed relations present'));
   });
 
   it('V4: 重点の構造（隆元・元就・晴久・義久・系譜・没年除外）と輝元の幼少・指揮官除外（生年あり/なし両方）', () => {
     expect(world.factions.mori).toMatchObject({
       head: 'mori-takamoto', heirs: ['mori-terumoto'], heir_status: 'partial', house: 'mori-house',
-      stub: { replace_with: 'mori', schedule: [] },
+      seat_region: 'aki',
     });
+    const controllers: Record<string, string | null> = {
+      aki: 'mori', suo: 'mori', nagato: 'mori', izumo: 'amago', iwami: null, bingo: null,
+    };
+    for (const id of CHUGOKU_ACTIVE_REGIONS) {
+      expect(world.regions[id], id).toMatchObject({
+        controller: controllers[id], terrain: 'plain', population: 10000, kokudaka: 3000,
+        garrison: 500, mobilizable_troops: 200, supply_stock: 200,
+      });
+    }
+    for (const id of CHUGOKU_FACTIONS) expect(world.factions[id].stub).toBeUndefined();
     expect(world.factions.mori.de_facto_leader).toBeUndefined();
     expect(world.persons['mori-motonari'].role).toBe('retainer');
     expect(world.factions.amago).toMatchObject({
       head: 'amago-haruhisa', heirs: ['amago-yoshihisa'], heir_status: 'partial', house: 'amago-house',
-      stub: { replace_with: 'amago', schedule: [] },
+      seat_region: 'izumo',
     });
     for (const hid of CHUGOKU_HOUSES) expect(world.lineage.houses, hid).toHaveProperty(hid);
     expect(world.lineage.houses['mori-house'].prior_split_authority).toBeDefined();

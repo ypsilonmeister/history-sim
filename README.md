@@ -21,7 +21,7 @@ npm test                          # 速い層: エンジン(L1)・データ検�
 npm run test:ui                   # UI 部品（Chromium）
 npm run test:integration          # 統合(L4): 実データの全走行・4軸ゲートの合否・App を通した再生
 npm run test:all                  # 型チェック + 上の全部 + Python のデータ検証
-npm run spine                     # 全国版の背骨38項目を振幅0で採点（層C ON/OFF、-- --out <path> --json <path>）
+npm run spine                     # 全国版の背骨43項目を振幅0で採点（層C ON/OFF、-- --out <path> --json <path>）
 npm run gates -- --seeds 20:120   # 4軸ゲートの実測（--deaths で戦死率表を追加、--check で不合格なら終了コード 1）
 npm run fit                       # パラメータのフィッティング
 ```

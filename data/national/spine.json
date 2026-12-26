@@ -3,7 +3,7 @@
     "issue": 176,
     "calendar": "wareki_month",
     "period_end": "1573-12",
-    "source": "#161 W-434 最終チェック判定（2026-12-17）、かなめの12項目（W-525）、なぎの負例と入力・発生の区別（W-524）、みおの層C差分（W-523）。spine-14〜24 は #265 の候補コメント（第1弾、オーナー裁定）。spine-25〜31 は #265 第2弾（person_death）。spine-32〜38 は #265 第2弾（断絶・関係好転・一揆発生、§11-109）",
+    "source": "#161 W-434 最終チェック判定（2026-12-17）、かなめの12項目（W-525）、なぎの負例と入力・発生の区別（W-524）、みおの層C差分（W-523）。spine-14〜24 は #265 の候補コメント（第1弾、オーナー裁定）。spine-25〜31 は #265 第2弾（person_death）。spine-32〜38 は #265 第2弾（断絶・関係好転・一揆発生、§11-109）。spine-39〜43 は #265 第3弾（§11-110）",
     "note": "計測専用。エンジンの入力にしない。窓の両端を含む。#161 の保留9件と格下げの B03 は使わない。"
   },
   "items": [
@@ -238,11 +238,41 @@
       "params": { "region": "mikawa", "faction": "matsudaira" },
       "anchor": ["1563-09", "1563-10"], "tolerance_months": 12,
       "sources": [{"issue": 265, "candidate": "一揆H6", "note": "安城市・岡崎市公式資料・ADEAC（永禄6年秋・9月〜10月頃、三河三か寺を中心に松平家康に対し蜂起）"}]
+    },
+    {
+      "id": "spine-39", "label": "出雲 尼子→毛利", "required": true, "kind": "region_transition",
+      "params": {"region": "izumo", "from": "amago", "to": "mori"},
+      "anchor": ["1566-11", "1566-11"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "出雲 尼子→毛利", "note": "mori.json W165-S07・S08（月山富田城開城、永禄9年11月）"}]
+    },
+    {
+      "id": "spine-40", "label": "三方ヶ原", "required": true, "kind": "event",
+      "params": {"target": "evt-1572-mikatagahara", "region": "mikawa", "attacker": "takeda", "defender": "matsudaira", "outcome": "attacker_victory"},
+      "anchor": ["1572-12", "1572-12"], "exact_window": ["1572-11", "1573-01"], "observation_window": ["1572-01", "1573-12"],
+      "sources": [{"trace": "evt-1572-mikatagahara"}, {"issue": 265, "candidate": "三方ヶ原", "note": "浜松市「遠州大念仏」元亀3年12月22日。遠江の代用に松平領の三河を用いる。"}]
+    },
+    {
+      "id": "spine-41", "label": "石山本願寺の挙兵", "required": false, "kind": "uprising",
+      "params": {"region": "settsu_akutagawa", "faction": "oda"},
+      "anchor": ["1570-09", "1570-09"], "tolerance_months": 12,
+      "sources": [{"issue": 265, "candidate": "石山本願寺の挙兵", "note": "西本願寺「本願寺の歴史」（hokuriku.json W179-NISHIHONGANJI）、本願寺史料研究所報27号 p.10（https://shiryoken.hongwanji.or.jp/project/report/pdf/syohou_27.pdf#page=10）元亀元年9月12日石山合戦開始。摂津で代表。"}]
+    },
+    {
+      "id": "spine-42", "label": "姉川", "required": false, "kind": "event",
+      "params": {"target": "evt-1570-anegawa", "region": "omi_north", "attacker": "oda", "defender": "azai", "outcome": "attacker_victory"},
+      "anchor": ["1570-06", "1570-06"], "exact_window": ["1570-05", "1570-07"], "observation_window": ["1570-01", "1570-12"],
+      "sources": [{"trace": "evt-1570-anegawa"}, {"issue": 265, "candidate": "姉川", "note": "omi.json OE-E12 長浜城歴史博物館。元亀元年6月28日。連合軍は主当事者で代表。"}]
+    },
+    {
+      "id": "spine-43", "label": "金ヶ崎", "required": false, "kind": "event",
+      "params": {"target": "evt-1570-kanegasaki", "region": "echizen", "attacker": "oda", "defender": "asakura"},
+      "anchor": ["1570-04", "1570-04"], "exact_window": ["1570-03", "1570-05"], "observation_window": ["1570-01", "1570-12"],
+      "sources": [{"trace": "evt-1570-kanegasaki"}, {"issue": 265, "candidate": "金ヶ崎", "note": "omi.json kanegasaki・福井県美浜町。元亀元年4月、開城後に退却したため勝敗不問。"}]
     }
   ],
   "negative_signals": {
     "allowed": {
-      "owari": ["oda"], "kai": ["takeda"], "echigo": ["uesugi"],
+      "izumo": ["amago", "mori"], "owari": ["oda"], "kai": ["takeda"], "echigo": ["uesugi"],
       "mikawa": ["imagawa", "matsudaira"], "mino": ["saito", "oda"], "omi_south": ["rokkaku", "oda"],
       "suruga": ["imagawa", "takeda"], "omi_north": ["azai", "oda"], "echizen": ["asakura", "oda"],
       "kozuke_west": ["nagano-minowa", "takeda"], "kozuke_north": ["hojo", "uesugi"], "settsu_akutagawa": ["miyoshi", "oda"],

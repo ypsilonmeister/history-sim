@@ -47,3 +47,8 @@ describe('地域名ラベル（regionLabel）', () => {
     expect(regionLabel('awa_boso')).toBe('安房');
   });
 });
+
+it('通常勢力になった毛利・尼子を仮表示なしで呼ぶ', () => {
+  expect(factionLabel('mori', world1560)).toBe('毛利');
+  expect(factionLabel('amago', world1560)).toBe('尼子');
+});

@@ -632,6 +632,528 @@
           "resolution_state": "deferred"
         }
       ]
+    },
+    {
+      "id": "1572-mikatagahara-positive",
+      "category": "positive",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18876,
+          "campaign_id": "cmp-k",
+          "region_id": "mikawa",
+          "roles": {
+            "attacker": "takeda",
+            "defender": "matsudaira"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "mikawa": {
+            "neighbors": []
+          }
+        },
+        "observation": {
+          "observed_through_month": 18888,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18876": {
+              "persons": {},
+              "relations": [
+                {
+                  "between": [
+                    "takeda",
+                    "matsudaira"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1572-mikatagahara",
+          "primary_incident_id": "k1",
+          "status": "exact",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "1572-mikatagahara-near_negative",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18864,
+          "campaign_id": "cmp-k",
+          "region_id": "mikawa",
+          "roles": {
+            "attacker": "takeda",
+            "defender": "matsudaira"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "mikawa": {
+            "neighbors": []
+          }
+        },
+        "observation": {
+          "observed_through_month": 18888,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18864": {
+              "persons": {},
+              "relations": [
+                {
+                  "between": [
+                    "takeda",
+                    "matsudaira"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1572-mikatagahara",
+          "primary_incident_id": "k1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "1572-mikatagahara-partial",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18876,
+          "campaign_id": "cmp-k",
+          "region_id": "mikawa",
+          "roles": {
+            "attacker": "takeda",
+            "defender": "matsudaira"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "defender_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "mikawa": {
+            "neighbors": []
+          }
+        },
+        "observation": {
+          "observed_through_month": 18888,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18876": {
+              "persons": {},
+              "relations": [
+                {
+                  "between": [
+                    "takeda",
+                    "matsudaira"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1572-mikatagahara",
+          "primary_incident_id": "k1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "1570-anegawa-positive",
+      "category": "positive",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18846,
+          "campaign_id": "cmp-k",
+          "region_id": "omi_north",
+          "roles": {
+            "attacker": "oda",
+            "defender": "azai"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "omi_north": {
+            "neighbors": []
+          }
+        },
+        "observation": {
+          "observed_through_month": 18852,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18846": {
+              "persons": {},
+              "relations": [
+                {
+                  "between": [
+                    "oda",
+                    "azai"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1570-anegawa",
+          "primary_incident_id": "k1",
+          "status": "exact",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "1570-anegawa-near_negative",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18840,
+          "campaign_id": "cmp-k",
+          "region_id": "omi_north",
+          "roles": {
+            "attacker": "oda",
+            "defender": "azai"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "omi_north": {
+            "neighbors": []
+          }
+        },
+        "observation": {
+          "observed_through_month": 18852,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18840": {
+              "persons": {},
+              "relations": [
+                {
+                  "between": [
+                    "oda",
+                    "azai"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1570-anegawa",
+          "primary_incident_id": "k1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "1570-anegawa-partial",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18846,
+          "campaign_id": "cmp-k",
+          "region_id": "omi_north",
+          "roles": {
+            "attacker": "oda",
+            "defender": "azai"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "defender_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "omi_north": {
+            "neighbors": []
+          }
+        },
+        "observation": {
+          "observed_through_month": 18852,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18846": {
+              "persons": {},
+              "relations": [
+                {
+                  "between": [
+                    "oda",
+                    "azai"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1570-anegawa",
+          "primary_incident_id": "k1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "1570-kanegasaki-positive",
+      "category": "positive",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18844,
+          "campaign_id": "cmp-k",
+          "region_id": "echizen",
+          "roles": {
+            "attacker": "oda",
+            "defender": "asakura"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "echizen": {
+            "neighbors": []
+          }
+        },
+        "observation": {
+          "observed_through_month": 18852,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18844": {
+              "persons": {},
+              "relations": [
+                {
+                  "between": [
+                    "oda",
+                    "asakura"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1570-kanegasaki",
+          "primary_incident_id": "k1",
+          "status": "exact",
+          "resolution_state": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "1570-kanegasaki-near_negative",
+      "category": "near_negative",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18840,
+          "campaign_id": "cmp-k",
+          "region_id": "echizen",
+          "roles": {
+            "attacker": "oda",
+            "defender": "asakura"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "attacker_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "echizen": {
+            "neighbors": []
+          }
+        },
+        "observation": {
+          "observed_through_month": 18852,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18840": {
+              "persons": {},
+              "relations": [
+                {
+                  "between": [
+                    "oda",
+                    "asakura"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1570-kanegasaki",
+          "primary_incident_id": "k1",
+          "status": "non_match",
+          "resolution_state": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "1570-kanegasaki-partial",
+      "category": "partial",
+      "incidents": [
+        {
+          "incident_id": "k1",
+          "kind": "battle",
+          "month_index": 18846,
+          "campaign_id": "cmp-k",
+          "region_id": "echizen",
+          "roles": {
+            "attacker": "oda",
+            "defender": "asakura"
+          },
+          "causal_links": [],
+          "pre_state_ref": {},
+          "outcome": {
+            "battle_outcome": "defender_victory"
+          }
+        }
+      ],
+      "world_ref": {
+        "regions": {
+          "echizen": {
+            "neighbors": []
+          }
+        },
+        "observation": {
+          "observed_through_month": 18852,
+          "death_records_complete": true
+        },
+        "pre_state_snapshots": {
+          "by_month": {
+            "18846": {
+              "persons": {},
+              "relations": [
+                {
+                  "between": [
+                    "oda",
+                    "asakura"
+                  ],
+                  "kind": "war"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "registry_override": null,
+      "expected": [
+        {
+          "pattern_id": "pat-1570-kanegasaki",
+          "primary_incident_id": "k1",
+          "status": "partial",
+          "resolution_state": "accepted"
+        }
+      ]
     }
   ]
 }

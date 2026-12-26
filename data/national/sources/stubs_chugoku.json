@@ -43,99 +43,6 @@
     "rules": "G1 令制国1地域 / G2 採用系の地点がある国だけ / G3 既存地域の国は足さない / G4 国の地点が単一勢力かつ採用系のときだけ controller / G5 地域を持つ勢力だけ仮勢力 / G6 境界にまたがる地点は数えない（DESIGN §2）"
   },
   "regions": {
-    "aki": {
-      "controller": "mori",
-      "controller_basis": "source（国の地点の支配候補が単一で、検証が採用）",
-      "neighbors": [
-        "bingo",
-        "iwami",
-        "suo"
-      ],
-      "adopted_places": {
-        "chugoku": 7
-      },
-      "total_places": {
-        "chugoku": 9
-      }
-    },
-    "suo": {
-      "controller": "mori",
-      "controller_basis": "source（国の地点の支配候補が単一で、検証が採用）",
-      "neighbors": [
-        "aki",
-        "iwami",
-        "nagato"
-      ],
-      "adopted_places": {
-        "chugoku": 2
-      },
-      "total_places": {
-        "chugoku": 3
-      }
-    },
-    "nagato": {
-      "controller": "mori",
-      "controller_basis": "source（国の地点の支配候補が単一で、検証が採用）",
-      "neighbors": [
-        "iwami",
-        "suo"
-      ],
-      "adopted_places": {
-        "chugoku": 1
-      },
-      "total_places": {
-        "chugoku": 2
-      }
-    },
-    "izumo": {
-      "controller": "amago",
-      "controller_basis": "source（国の地点の支配候補が単一で、検証が採用）",
-      "neighbors": [
-        "bingo",
-        "hoki",
-        "iwami"
-      ],
-      "adopted_places": {
-        "chugoku": 2
-      },
-      "total_places": {
-        "chugoku": 3
-      }
-    },
-    "bingo": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
-      "neighbors": [
-        "aki",
-        "bitchu",
-        "hoki",
-        "iwami",
-        "izumo"
-      ],
-      "adopted_places": {
-        "chugoku": 3
-      },
-      "total_places": {
-        "chugoku": 3
-      }
-    },
-    "iwami": {
-      "controller": null,
-      "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
-      "neighbors": [
-        "aki",
-        "bingo",
-        "izumo",
-        "nagato",
-        "suo"
-      ],
-      "adopted_places": {
-        "chugoku": 3
-      },
-      "total_places": {
-        "chugoku": 3
-      }
-    },
     "hoki": {
       "controller": null,
       "controller_basis": "無支配。下書きが国単位の支配を保留したので、城・郡から推定しない",
@@ -702,26 +609,5 @@
       "placed_in": "harima"
     }
   ],
-  "boundary_or_existing_places": [],
-  "factions": {
-    "mori": {
-      "name": "毛利",
-      "stub": {
-        "replace_with": "mori",
-        "schedule": []
-      },
-      "head": null,
-      "basis": "source（W-165 faction_identity_candidates の当主候補は置かない）"
-    },
-    "amago": {
-      "name": "尼子",
-      "stub": {
-        "replace_with": "amago",
-        "schedule": []
-      },
-      "head": null,
-      "basis": "source（W-165 faction_identity_candidates の当主候補は置かない）"
-    }
-  },
-  "relations_not_placed": "新しい仮勢力は人物も予定も無く、関係（relations）を置かない。採用された関係の判定は圏ごとの本統合で置く"
+  "boundary_or_existing_places": []
 }
