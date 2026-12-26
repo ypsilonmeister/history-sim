@@ -14,6 +14,8 @@ const ADOPTED = ['採用', '注記つき採用'];
 /** 支配者を持つ新しい地域。国の地点の支配候補が単一の勢力で、検証が採用したものだけ（設計 G4）。 */
 const CONTROLLERS: Record<string, string> = {
   awaji: 'miyoshi',
+  kazusa: 'satomi',
+  awa_boso: 'satomi',
 };
 /** 基準ツリー（origin/main = c67ad04）の全勢力 ID（16件）と全人物 ID（110件）。 */
 const BASELINE_FACTIONS = [
@@ -100,12 +102,12 @@ const KYUSHU_PERSONS = [
 ] as const;
 const KANTO_FACTIONS = [
   'satake', 'oda-hitachi', 'yuki', 'nasu', 'chiba',
-  'nagano-minowa', 'yura', 'numata', 'ota-iwatsuki', 'narita',
+  'nagano-minowa', 'yura', 'numata', 'ota-iwatsuki', 'narita', 'satomi',
 ] as const;
 const KANTO_PERSONS = [
   'satake-yoshiaki', 'satake-yoshishige', 'oda-ujiharu', 'yuki-harutomo', 'nasu-suketane',
   'ozeki-takamasu', 'chiba-tanetomi', 'chiba-kunitane', 'nagano-narimasa', 'nagano-narimori',
-  'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu',
+  'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu', 'satomi-yoshihiro',
 ] as const;
 
 /** Issue #102 で足した河内畠山。 */
@@ -113,13 +115,13 @@ const KINAI_FACTIONS = ['hatakeyama-kawachi'] as const;
 const KINAI_PERSONS = ['hatakeyama-takamasa'] as const;
 
 describe('全国の仮置き（Issue #127）', () => {
-  it('仮置きは31件で、支配者ありは1件、無支配は30件', () => {
+  it('仮置きは31件で、支配者ありは3件、無支配は28件', () => {
     expect(STUB_REGIONS).toHaveLength(31);
     expect(new Set(STUB_REGIONS).size).toBe(31);
     for (const id of STUB_REGIONS) expect(world.regions, id).toHaveProperty(id);
     const owned = STUB_REGIONS.filter((id) => world.regions[id].controller !== null);
     expect(Object.fromEntries(owned.map((id) => [id, world.regions[id].controller]))).toEqual(CONTROLLERS);
-    expect(STUB_REGIONS.length - owned.length).toBe(30);
+    expect(STUB_REGIONS.length - owned.length).toBe(28);
   });
 
   it('資源・地形は全地域で同じテンプレート値（basis=model）で、全31地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
@@ -174,7 +176,7 @@ describe('全国の仮置き（Issue #127）', () => {
         expect(Object.values<number>(info.adopted_places).reduce((a, b) => a + b, 0), id).toBeGreaterThan(0);
         expect(info.controller, id).toBe(world.regions[id].controller);
         if (info.controller !== null) {
-          const point = sc.places.find((p: any) => p.id === id);
+          const point = sc.places.find((p: any) => p.id === id || (p.placed_in === id && p.kind === 'province'));
           expect(point?.verdict, id).toSatisfy((v: string) => ADOPTED.includes(v));
           expect(Object.values(point.candidates), id).toContain(info.controller);
         }

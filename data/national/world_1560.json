@@ -905,6 +905,23 @@
         "replace_with": "onodera",
         "schedule": []
       }
+    },
+    "satomi": {
+      "exists": true,
+      "status": "active",
+      "head": "satomi-yoshihiro",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "satomi-house",
+      "home_region": "kazusa",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "里見",
+      "stub": {
+        "replace_with": "satomi",
+        "schedule": []
+      }
     }
   },
   "persons": {
@@ -4157,6 +4174,22 @@
         "ambition": 42
       },
       "active_campaign_id": null
+    },
+    "satomi-yoshihiro": {
+      "name": "里見義弘",
+      "alive": true,
+      "faction": "satomi",
+      "role": "head",
+      "active_campaign_id": null,
+      "birth_month": 18361,
+      "stats": {
+        "leadership": 72,
+        "valor": 68,
+        "intellect": 72,
+        "politics": 74,
+        "loyalty": 70,
+        "ambition": 62
+      }
     }
   },
   "regions": {
@@ -4480,7 +4513,8 @@
         "kozuke_west",
         "kozuke_east",
         "suruga",
-        "musashi"
+        "musashi",
+        "kazusa"
       ],
       "terrain": "plain",
       "crossings": {
@@ -5428,13 +5462,14 @@
       "appraised_kokudaka": 393255
     },
     "kazusa": {
-      "controller": null,
+      "controller": "satomi",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
       "neighbors": [
         "awa_boso",
-        "shimousa"
+        "shimousa",
+        "sagami"
       ],
       "terrain": "plain",
       "population": 10000,
@@ -5447,7 +5482,7 @@
       "appraised_kokudaka": 378892
     },
     "awa_boso": {
-      "controller": null,
+      "controller": "satomi",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
@@ -5734,6 +5769,13 @@
         "mori"
       ],
       "kind": "hostile"
+    },
+    {
+      "between": [
+        "hojo",
+        "satomi"
+      ],
+      "kind": "war"
     }
   ],
   "campaigns": {},
@@ -5836,7 +5878,8 @@
       "igawa-house": {},
       "kozaki-house": {},
       "wakasa-yamagata-house": {},
-      "wakasa-shirai-house": {}
+      "wakasa-shirai-house": {},
+      "satomi-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -7009,6 +7052,13 @@
       {
         "person": "hatakeyama-takamasa",
         "house": "hatakeyama-kawachi-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "satomi-yoshihiro",
+        "house": "satomi-house",
         "kind": "birth",
         "from": null,
         "to": null

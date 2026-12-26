@@ -1125,11 +1125,47 @@
     },
     {
       "judgment_id": "satomi-yoshihiro",
+      "target": "factions.satomi",
+      "allowed": true,
+      "value": {
+        "name": "里見",
+        "head": "satomi-yoshihiro",
+        "heirs": [],
+        "heir_status": "unknown",
+        "house": "satomi-house",
+        "home_region": "kazusa",
+        "stub": true
+      },
+      "basis": "2026-12-27 オーナー裁定（#291・§11-101）: 上総・安房の里見氏を仮勢力（stub, schedule空）として配置し、相模〜上総海路と北条との交戦を置く。"
+    },
+    {
+      "judgment_id": "satomi-yoshihiro",
       "target": "persons.satomi-yoshihiro",
-      "allowed": false,
-      "value": null,
-      "adjudication": "R-05",
-      "basis": "義堯との正式家督時点・分担が未確定（R-05）"
+      "allowed": true,
+      "value": {
+        "faction": "satomi",
+        "role": "head"
+      },
+      "source_ids": [
+        "W170-S01",
+        "W170-S15"
+      ],
+      "basis": "2026-12-27 オーナー裁定（#291・R-05 部分解決）: S01・S15で1560年久留里の実働を確認。仮勢力当主として配置。"
+    },
+    {
+      "judgment_id": "satomi-yoshihiro",
+      "target": "persons.satomi-yoshihiro.birth_month",
+      "allowed": true,
+      "value": 18361,
+      "adjudication": null,
+      "basis": "享禄3年（1530年）生説を採用（大永5年・1525年異説あり）。月不詳のため1月仮置き。"
+    },
+    {
+      "judgment_id": "satomi-yoshihiro",
+      "target": "lineage.houses.satomi-house",
+      "allowed": true,
+      "value": {},
+      "basis": "里見氏配置に伴う家レコード。"
     },
     {
       "judgment_id": "satomi-yoshitaka",
@@ -2380,11 +2416,13 @@
         "W170-S01",
         "W170-S15"
       ],
-      "in_world": false,
+      "in_world": true,
       "life_history": {
-        "birth_year": null,
+        "birth_year": 1530,
         "death_year": null,
-        "alternatives": []
+        "alternatives": [
+          1525
+        ]
       },
       "final_check": {
         "verdict": "注記つき採用",
@@ -2394,7 +2432,7 @@
         "basis": "S01・S15で1558晴氏支持・1560久留里の実働を確認。父子分担は保留。裁定リストR-05"
       },
       "adjudication": "R-05",
-      "note": "S01・S15で1558晴氏支持・1560久留里の実働を確認。父子分担は保留。裁定リストR-05 未配置: 義堯との正式家督時点・分担が未確定（R-05）"
+      "note": "S01・S15で1558晴氏支持・1560久留里の実働を確認。2026-12-27 オーナー裁定（#291）により仮勢力（stub）当主として配置。生年は1530年説を採用（1525年異説あり、月不詳のため1月仮置き）。"
     },
     {
       "id": "satomi-yoshihiro",
@@ -7253,6 +7291,12 @@
         "person": "narita-nagayasu",
         "head_changed_month": "不明",
         "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "satomi",
+        "person": "satomi-yoshihiro",
+        "head_changed_month": "不明",
+        "reason": "義堯との共同権力期で正式な家督継承の月が未確定（R-05）。"
       }
     ]
   }
