@@ -13,5 +13,5 @@ describe('命名されなかった大事件の順位（Issue #306）', () => {
     // 重みは昇順で、同じ重みの中は月の順
     const order = unnamed.map((d) => [d.rank[1] as number, d.rank[2] as number]);
     expect(order).toStrictEqual([...order].sort((a, b) => a[0] - b[0] || a[1] - b[1]));
-  });
+  }, 60_000); // 全国版を通しで1回実行するので、既定の5秒では CI で足りない
 });
