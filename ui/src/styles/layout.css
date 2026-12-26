@@ -52,6 +52,7 @@
 .chip { cursor: pointer; & rect { fill: #f2ead9e8; stroke: #6d5a2c; } & text { font-size: 11.5px; fill: var(--ink); } &.selected rect { fill: #ffe9a3; stroke-width: 2.5; } }
 /* 地域の名札は密集地でずれて隣の拠点に重なる。名札自体は操作を持たないので、下の拠点へ通す */
 .castle .chip { pointer-events: none; }
+.chip-leader { stroke: #675440; stroke-width: 1.5; pointer-events: none; }
 
 .map-controls { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; z-index: 2; pointer-events: none; }
 .map-controls > * { pointer-events: auto; }
