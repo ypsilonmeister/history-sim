@@ -1,5 +1,5 @@
 /** 勢力間の関係・遺恨・名分の読み書き。 */
-import type { Faction, State, ConfigValues, ReasonRecord, StateDiff } from './types.ts';
+import type { Relation, Faction, State, ConfigValues, ReasonRecord, StateDiff } from './types.ts';
 import { floorDiv, safeInt, sortedKeys, req, compareStr } from './pycompat.ts';
 import { isFriendly } from './state.ts';
 import type { Context } from './context.ts';
@@ -159,7 +159,8 @@ export function isUnmotivated(state: State, cfg: ConfigValues, month: number, at
 }
 
 /** ペア {a, b} の関係を kind の 1 件に置き換える（null なら削除）。 */
-export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: string, kind: string | null): void {
+export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: string, kind: string | null,
+  options: { addGrievance?: boolean; expiresMonth?: number } = {}): void {
   const state = ctx.state;
   const old = req(state, 'relations').filter((rel) => samePair(rel.between, a, b));
   if (kind === null ? old.length === 0 : old.length === 1 && old[0].kind === kind) return;
@@ -170,16 +171,19 @@ export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: 
       recordReason(ctx, rel.kind, b, a);
     }
   }
-  const created = kind === null ? null : { between: pair, kind };
+  const created: Relation | null = kind === null ? null : { between: pair, kind };
+  if (created?.kind === 'war' && ctx.config.WAR_STALEMATE_MONTHS) created.since_month = ctx.month_index;
+  if (created?.kind === 'hostile' && ctx.config.HOSTILE_SOFTEN_MONTHS) created.last_month = ctx.month_index;
+  if (created?.kind === 'truce' && options.expiresMonth !== undefined) created.expires_month = options.expiresMonth;
   state.relations = state.relations.filter((rel) => !samePair(rel.between, a, b));
   if (created !== null) state.relations.push(created);
   // 新しく敵対した組には遺恨が生じる（Issue #71。WAR_GRIEVANCE_EVENT_POINTS が 0 なら何もしない）。
-  if (kind === 'hostile' && !old.some((rel) => rel.kind === 'hostile')) {
+  if (kind === 'hostile' && options.addGrievance !== false && !old.some((rel) => rel.kind === 'hostile')) {
     addWarGrievance(ctx, a, b);
     addWarGrievance(ctx, b, a);
   }
-  const before = old.length ? { ...old[0], between: [...pair] } : null;
-  diffs.push({ path: 'relations', before, after: created ? { between: [...pair], kind } : null });
+  const before = old.length ? structuredClone({ ...old[0], between: pair }) : null;
+  diffs.push({ path: 'relations', before, after: structuredClone(created) });
 }
 
 /**

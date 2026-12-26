@@ -242,6 +242,12 @@ export class IncidentConfig {
       HOSTILE_PRETEXT_PENALTY: 8,
       // 理由のない攻めへの減点（§11-100、Issue #291）。basis=model。既定は無効。
       UNMOTIVATED_INVASION_PENALTY: 0,
+      // §11-112 停戦・前線抑制・敵対軟化はそれぞれ期間 0 で無効。
+      WAR_STALEMATE_MONTHS: 0,
+      WAR_STALEMATE_MIN_BATTLES_EACH: 2,
+      TRUCE_DURATION_MONTHS: 36,
+      FRONT_SUPPRESSION_RECENT_MONTHS: 0,
+      HOSTILE_SOFTEN_MONTHS: 0,
       UNMOTIVATED_INFILTRATION_PENALTY: 0,
       REASON_WINDOW_MONTHS: 24,
       FRONT_CONTINUITY_PENALTY: 0,
@@ -303,69 +309,45 @@ export class IncidentConfig {
       if (!Number.isSafeInteger(v) || v < 0 || (key === 'LORD_KILL_ENABLED' && v > 1)
         || (key === 'REBELLION_BASE_PERCENT' && v > 100)) throw new IncidentValueError(key);
     }
-    const w = this.LEVY_LABOR_WEIGHT_PERCENT;
-    if (!Number.isSafeInteger(w) || w < 0) throw new IncidentValueError('LEVY_LABOR_WEIGHT_PERCENT must be a non-negative safe integer');
-    if (this.FORAGE_ENABLED !== 0 && this.FORAGE_ENABLED !== 1) throw new IncidentValueError('FORAGE_ENABLED must be 0 or 1');
-    const p = this.FORAGE_LOSS_PERCENT;
-    if (!Number.isInteger(p) || p < 0 || p > 99) throw new IncidentValueError('FORAGE_LOSS_PERCENT must be an integer in 0..99');
-    for (const key of ['DEFENDER_LEVY_RETURN_PERCENT', 'RESERVE_THREAT_FLOOR_PERCENT'] as const) {
-      const v = this[key];
-      if (!Number.isInteger(v) || v < 0 || v > 100) throw new IncidentValueError(`${key} must be an integer in 0..100`);
+    for (const key of [
+      'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
+      'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'SEAT_RESIST_ENABLED', 'CONCENTRATION',
+      'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
+      'ALLIANCE_BREAK_ENABLED',
+      'ALLIANCE_MUTUAL_MOTIVE', 'ALLIANCE_REFUSAL_MEMORY', 'INVASION_ODDS_ENABLED', 'RETAINER_BURDEN_ENABLED',
+      'REAR_LEVY_ENABLED', 'DEFENSE_RELIEF_ENABLED', 'ALLIANCE_THIRD_PARTY_DISSOLUTION',
+      'FORAGE_ENABLED', 'INFILTRATION_MOTIVE', 'FRONT_SUPPRESSION_GENERAL', 'RESERVE_THREAT_SHARED',
+      'DISBAND_GARRISON_SURPLUS_FIRST', 'HOUSE_CONSENT_ENABLED', 'AGING_ENABLED', 'TENURE_AUTHORITY_ENABLED',
+      'PROVISIONAL_VACANCY_CLOSED', 'ROUTE_PASSAGE_ENABLED', 'SNOW_CLOSURE_ENABLED', 'TARGET_VALUE_IN_THRESHOLD',
+    ] as const) {
+      if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
-    if (!Number.isInteger(this.REAR_THREAT_PERCENT) || this.REAR_THREAT_PERCENT < 0 || this.REAR_THREAT_PERCENT > 200) {
-      throw new IncidentValueError('REAR_THREAT_PERCENT must be an integer in 0..200');
-    }
-    for (const key of ['FRONT_CONTINUITY_PENALTY', 'FRONT_CONTINUITY_MONTHS', 'FRONT_CONTINUITY_MIN_LAUNCHES'] as const) {
-      const min = key === 'FRONT_CONTINUITY_PENALTY' ? 0 : 1;
-      if (!Number.isSafeInteger(this[key]) || this[key] < min) {
-        throw new IncidentValueError(`${key} must be a safe integer >= ${min}`);
+    for (const key of [
+      'SIEGE_MONTHS', 'LANDLESS_LOYALTY_DECAY', 'LANDLESS_DISPERSAL_MONTHS', 'INVASION_ODDS_LEVEL',
+      'LEVY_LABOR_WEIGHT_PERCENT', 'HOSTILE_PRETEXT_PENALTY', 'FORAGE_DEVASTATION',
+      'TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT', 'TARGET_ATTRITION_WEIGHT',
+    ] as const) {
+      if (!Number.isSafeInteger(this[key]) || this[key] < 0) {
+        throw new IncidentValueError(`${key} must be a non-negative safe integer`);
       }
     }
-    for (const key of ['UNMOTIVATED_INVASION_PENALTY', 'UNMOTIVATED_INFILTRATION_PENALTY', 'REASON_WINDOW_MONTHS'] as const) {
-      const min = key === 'REASON_WINDOW_MONTHS' ? 1 : 0;
-      if (!Number.isSafeInteger(this[key]) || this[key] < min) {
-        throw new IncidentValueError(`${key} must be a safe integer >= ${min}`);
+    const atLeast = (min: number, ...keys: (keyof ConfigValues)[]) => {
+      for (const key of keys) {
+        const value = this[key];
+        if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < min) {
+          throw new IncidentValueError(`${key} must be a safe integer >= ${min}`);
+        }
       }
-    }
-    if (!Number.isSafeInteger(this.HOSTILE_PRETEXT_PENALTY) || this.HOSTILE_PRETEXT_PENALTY < 0) {
-      throw new IncidentValueError('HOSTILE_PRETEXT_PENALTY must be a non-negative safe integer');
-    }
-    if (!Number.isInteger(this.ORDERLY_RETREAT_PERCENT) || this.ORDERLY_RETREAT_PERCENT < 1 || this.ORDERLY_RETREAT_PERCENT > 100) {
-      throw new IncidentValueError('ORDERLY_RETREAT_PERCENT must be an integer in 1..100');
-    }
+    };
+    atLeast(0, 'FRONT_CONTINUITY_PENALTY', 'UNMOTIVATED_INVASION_PENALTY', 'UNMOTIVATED_INFILTRATION_PENALTY',
+      'WAR_STALEMATE_MONTHS', 'FRONT_SUPPRESSION_RECENT_MONTHS', 'HOSTILE_SOFTEN_MONTHS');
+    atLeast(1, 'MEANS_FAILURE_MONTHS', 'FRONT_CONTINUITY_MONTHS', 'FRONT_CONTINUITY_MIN_LAUNCHES', 'REASON_WINDOW_MONTHS',
+      'WAR_STALEMATE_MIN_BATTLES_EACH', 'TRUCE_DURATION_MONTHS');
     for (const key of ['MOTIVE_REQUEST_POINTS', 'MOTIVE_JUSTIFICATION_POINTS', 'DERIVED_REQUEST_POINTS'] as const) {
       if (!Number.isInteger(this[key]) || this[key] < 0) throw new IncidentValueError(`${key} must be a non-negative integer`);
     }
     if (!Number.isInteger(this.MOTIVE_MONTHS) || this.MOTIVE_MONTHS < 1) {
       throw new IncidentValueError('MOTIVE_MONTHS must be a positive integer');
-    }
-    if (this.INFILTRATION_MOTIVE !== 0 && this.INFILTRATION_MOTIVE !== 1) {
-      throw new IncidentValueError('INFILTRATION_MOTIVE must be 0 or 1');
-    }
-    if (this.FRONT_SUPPRESSION_GENERAL !== 0 && this.FRONT_SUPPRESSION_GENERAL !== 1) {
-      throw new IncidentValueError('FRONT_SUPPRESSION_GENERAL must be 0 or 1');
-    }
-    if (this.RESERVE_THREAT_SHARED !== 0 && this.RESERVE_THREAT_SHARED !== 1) {
-      throw new IncidentValueError('RESERVE_THREAT_SHARED must be 0 or 1');
-    }
-    if (this.DISBAND_GARRISON_SURPLUS_FIRST !== 0 && this.DISBAND_GARRISON_SURPLUS_FIRST !== 1) {
-      throw new IncidentValueError('DISBAND_GARRISON_SURPLUS_FIRST must be 0 or 1');
-    }
-    if (!Number.isSafeInteger(this.FORAGE_DEVASTATION) || this.FORAGE_DEVASTATION < 0) {
-      throw new IncidentValueError('FORAGE_DEVASTATION must be a non-negative safe integer');
-    }
-    if (this.HOUSE_CONSENT_ENABLED !== 0 && this.HOUSE_CONSENT_ENABLED !== 1) {
-      throw new IncidentValueError('HOUSE_CONSENT_ENABLED must be 0 or 1');
-    }
-    if (!Number.isInteger(this.ATTESTED_BASE_PERCENT) || this.ATTESTED_BASE_PERCENT < 0 || this.ATTESTED_BASE_PERCENT > 100) {
-      throw new IncidentValueError('ATTESTED_BASE_PERCENT must be an integer in 0..100');
-    }
-    const withheld = this.VASSAL_LEVY_WITHHELD_PERCENT;
-    if (!Number.isInteger(withheld) || withheld < 0 || withheld > 100) {
-      throw new IncidentValueError('VASSAL_LEVY_WITHHELD_PERCENT must be an integer in 0..100');
-    }
-    for (const key of ['AGING_ENABLED', 'TENURE_AUTHORITY_ENABLED'] as const) {
-      if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
     const intIn = (key: keyof ConfigValues, lo: number, hi: number) => {
       const v = this[key] as number;
@@ -373,6 +355,13 @@ export class IncidentConfig {
         throw new IncidentValueError(`${key} must be an integer in ${lo}..${hi}`);
       }
     };
+    intIn('FORAGE_LOSS_PERCENT', 0, 99);
+    intIn('DEFENDER_LEVY_RETURN_PERCENT', 0, 100);
+    intIn('RESERVE_THREAT_FLOOR_PERCENT', 0, 100);
+    intIn('REAR_THREAT_PERCENT', 0, 200);
+    intIn('ORDERLY_RETREAT_PERCENT', 1, 100);
+    intIn('ATTESTED_BASE_PERCENT', 0, 100);
+    intIn('VASSAL_LEVY_WITHHELD_PERCENT', 0, 100);
     intIn('AGING_YOUTH_PERCENT', 0, 100);
     intIn('AGING_PRIME_START_AGE', this.ADULT_AGE, 120);
     intIn('AGING_PRIME_END_AGE', this.AGING_PRIME_START_AGE, 120);
@@ -381,15 +370,6 @@ export class IncidentConfig {
     intIn('TENURE_MATURE_MONTHS', 1, 1200);
     intIn('TENURE_SETTLED_PERCENT', 0, 100);
     intIn('REPULSED_DEVASTATION_RELIEF_PERCENT', 0, 100);
-    if (this.PROVISIONAL_VACANCY_CLOSED !== 0 && this.PROVISIONAL_VACANCY_CLOSED !== 1) {
-      throw new IncidentValueError('PROVISIONAL_VACANCY_CLOSED must be 0 or 1');
-    }
-    if (this.ROUTE_PASSAGE_ENABLED !== 0 && this.ROUTE_PASSAGE_ENABLED !== 1) {
-      throw new IncidentValueError('ROUTE_PASSAGE_ENABLED must be 0 or 1');
-    }
-    if (this.SNOW_CLOSURE_ENABLED !== 0 && this.SNOW_CLOSURE_ENABLED !== 1) {
-      throw new IncidentValueError('SNOW_CLOSURE_ENABLED must be 0 or 1');
-    }
     if (!Array.isArray(this.SNOW_CLOSURE_MONTHS)
       || this.SNOW_CLOSURE_MONTHS.some((m) => !Number.isInteger(m) || m < 1 || m > 12)
       || new Set(this.SNOW_CLOSURE_MONTHS).size !== this.SNOW_CLOSURE_MONTHS.length) {
@@ -401,15 +381,6 @@ export class IncidentConfig {
       if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > 100) {
         throw new IncidentValueError(`REAR_LEVY_EASE_PERCENT.${k} must be an integer in 0..100`);
       }
-    }
-    for (const key of ['TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT', 'TARGET_ATTRITION_WEIGHT'] as const) {
-      const v = this[key];
-      if (!Number.isSafeInteger(v) || v < 0) {
-        throw new IncidentValueError(`${key} must be a non-negative safe integer`);
-      }
-    }
-    if (this.TARGET_VALUE_IN_THRESHOLD !== 0 && this.TARGET_VALUE_IN_THRESHOLD !== 1) {
-      throw new IncidentValueError('TARGET_VALUE_IN_THRESHOLD must be 0 or 1');
     }
     // 一般検証（Issue #211 の監査）: 個別検証のないキーを含め、全キーについて
     // 既定値と同じ型であることと、数値キーの整数性を担保する。範囲はキーごとに
@@ -434,38 +405,13 @@ export class IncidentConfig {
         throw new IncidentValueError(`${key} must be a safe integer`);
       }
     }
-    // 個別検証の無かった 0/1 フラグ（既定が 0/1 で、消費側も 0/1 として読む）。
-    for (const key of [
-      'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
-      'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'SEAT_RESIST_ENABLED', 'CONCENTRATION',
-      'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
-      'ALLIANCE_BREAK_ENABLED', 'INVASION_ODDS_ENABLED',
-      'ALLIANCE_MUTUAL_MOTIVE', 'ALLIANCE_REFUSAL_MEMORY', 'INVASION_ODDS_ENABLED', 'RETAINER_BURDEN_ENABLED',
-      'REAR_LEVY_ENABLED', 'DEFENSE_RELIEF_ENABLED', 'ALLIANCE_THIRD_PARTY_DISSOLUTION',
-    ] as const) {
-      if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
-    }
-    if (this.SIEGE_MONTHS < 0) throw new IncidentValueError('SIEGE_MONTHS must be a non-negative safe integer');
     if (this.REAR_LEVY_ENABLED === 1 && this.CONCENTRATION === 1) {
       throw new IncidentValueError('REAR_LEVY_ENABLED and CONCENTRATION cannot both be 1');
     }
-    for (const key of ['MEANS_FAILURE_POINTS', 'MEANS_ALLIANCE_CONTRIBUTION', 'ALLIANCE_BREAK_RELUCTANCE_PERCENT',
-      'RETAINER_BURDEN_UNATTESTED_PERCENT'] as const) {
-      if (!Number.isInteger(this[key]) || this[key] < 0 || this[key] > 100) {
-        throw new IncidentValueError(`${key} must be an integer in 0..100`);
-      }
-    }
-    for (const key of ['LANDLESS_LOYALTY_DECAY', 'LANDLESS_DISPERSAL_MONTHS'] as const) {
-      if (!Number.isSafeInteger(this[key]) || this[key] < 0) {
-        throw new IncidentValueError(`${key} must be a non-negative safe integer`);
-      }
-    }
-    if (!Number.isSafeInteger(this.INVASION_ODDS_LEVEL) || this.INVASION_ODDS_LEVEL < 0) {
-      throw new IncidentValueError('INVASION_ODDS_LEVEL must be a non-negative safe integer');
-    }
-    if (!Number.isSafeInteger(this.MEANS_FAILURE_MONTHS) || this.MEANS_FAILURE_MONTHS < 1) {
-      throw new IncidentValueError('MEANS_FAILURE_MONTHS must be a safe integer >= 1');
-    }
+    intIn('MEANS_FAILURE_POINTS', 0, 100);
+    intIn('MEANS_ALLIANCE_CONTRIBUTION', 0, 100);
+    intIn('ALLIANCE_BREAK_RELUCTANCE_PERCENT', 0, 100);
+    intIn('RETAINER_BURDEN_UNATTESTED_PERCENT', 0, 100);
   }
 }
 
@@ -604,6 +550,7 @@ export class IncidentEngine {
     relations.expireWarGrievances(ctx);
     relations.expireReasonRecords(ctx);
     relations.expireSeatWins(ctx);
+    repertoire.expireTruces(ctx);
     processes.advanceEconomyAndSupply(ctx);
     repertoire.advanceInfiltrationUpkeep(ctx);
     advanceLoyalty(ctx);
@@ -637,6 +584,8 @@ export class IncidentEngine {
     processes.resolveCampaignsAndBattles(ctx);
     repertoire.resolveThirdPartyAllianceDissolutions(ctx);
     repertoire.dissolveCollapsedAlliances(ctx);
+    repertoire.resolveWarTruces(ctx);
+    repertoire.resolveHostileSoftening(ctx);
     repertoire.advanceLandless(ctx);
     repertoire.advanceAffinity(ctx);
     processes.mobilizeReserves(ctx);
@@ -656,6 +605,12 @@ export class IncidentEngine {
   }
 
   toSnapshot(includeHistory = true): Snapshot {
+    const cfg = this.config;
+    const window = Math.max(cfg.BATTLE_HOSTILE_DERIVATION ? cfg.BATTLE_HOSTILE_WINDOW_MONTHS : 0,
+      cfg.AFFINITY_ENABLED ? Math.max(cfg.AFFINITY_COMMON_ENEMY_WINDOW_MONTHS, cfg.AFFINITY_BACK_TO_BACK_WINDOW_MONTHS) : 0);
+    const since = (this.currentMonth ?? 0) + 1 - window;
+    const recent = includeHistory ? this.ctx.priorBattles.filter(b => b.month_index > since)
+      : [...this.ctx.battlesSince(since)];
     return structuredClone({
       rule_version: RULE_VERSION,
       world_seed: this.worldSeed,
@@ -664,6 +619,7 @@ export class IncidentEngine {
       current_month: this.currentMonth,
       state: this.state,
       rng_counters: this.rngCounters,
+      ...(recent.length ? { recent_battles: recent } : {}),
       chronicle: includeHistory ? this.chronicle : [],
       decision_log: includeHistory ? this.decisionLog : [],
       interventions: this.interventions,
@@ -685,6 +641,7 @@ export class IncidentEngine {
     });
     engine.currentMonth = snap.current_month;
     engine.decisionLog = req(snap, 'decision_log');
+    engine.ctx.priorBattles = snap.recent_battles ?? [];
     engine.ctx.chronicle = req(snap, 'chronicle');
     engine.ctx.next_incident_seq = req(snap, 'next_incident_seq');
     engine.ctx.rng.counters = req(snap, 'rng_counters');

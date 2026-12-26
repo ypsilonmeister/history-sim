@@ -158,7 +158,17 @@ export interface Campaign {
   siege_months?: number;
 }
 
+export interface WarProgress {
+  last_month: number;
+  attacks_a: number[];
+  attacks_b: number[];
+}
+
 export interface Relation {
+  since_month?: number;
+  expires_month?: number;
+  war_progress?: WarProgress;
+  last_month?: number;
   between: string[];
   kind: string;
   /** 同盟の形成時（または初回観測時）の弱い方÷強い方の総兵力比（%。§11-63 の低下条件の基準） */
@@ -572,6 +582,11 @@ export interface ConfigValues {
   HOSTILE_PRETEXT_PENALTY: number;
   /** 関係も理由もない相手への出兵・浸透の点から引く量（0以上、0 = 無効。§11-100） */
   UNMOTIVATED_INVASION_PENALTY: number;
+  WAR_STALEMATE_MONTHS: number;
+  WAR_STALEMATE_MIN_BATTLES_EACH: number;
+  TRUCE_DURATION_MONTHS: number;
+  FRONT_SUPPRESSION_RECENT_MONTHS: number;
+  HOSTILE_SOFTEN_MONTHS: number;
   UNMOTIVATED_INFILTRATION_PENALTY: number;
   /** 攻められた・関係が切れたことを理由に数える月数（1以上。§11-100） */
   REASON_WINDOW_MONTHS: number;
@@ -757,7 +772,14 @@ export interface ConfigValues {
   TARGET_VALUE_IN_THRESHOLD: number;
 }
 
+export interface RecentBattle {
+  month_index: number;
+  attacker: string;
+  defender: string;
+}
+
 export interface Snapshot {
+  recent_battles?: RecentBattle[];
   rule_version: string;
   world_seed: number;
   amplitude: number;

@@ -119,7 +119,8 @@ export function isFriendly(state: State, a: string, b: string): boolean {
  * 国境を接する交戦中の仮勢力が自分か同盟相手へ出兵したことのある実勢力は、交戦していない勢力へ新しい戦線を開かない（§11-20）。
  * general が真（`FRONT_SUPPRESSION_GENERAL`、§11-52）なら、相手が仮勢力でなくてもよい。
  */
-export function heldByStubFront(state: State, actor: string, holder: string | null, general = false, negligiblePercent = 0): boolean {
+export function heldByStubFront(state: State, actor: string, holder: string | null, general = false, negligiblePercent = 0,
+  recentMonths = 0, month?: number): boolean {
   if (holder === null) return false;
   // 無視できる弱さの相手は「前線」と数えない（§11-64）。前線抑制は対等な相手との二正面を避けるためのもの。
   if (negligiblePercent > 0
@@ -129,16 +130,18 @@ export function heldByStubFront(state: State, actor: string, holder: string | nu
     .flatMap((rel) => rel.between.filter((fid) => fid !== actor))));
   if (enemies.has(holder)) return false;
   // ここから先は相手に依らない
-  return cached(state, general ? 'pinnedGeneral' : 'pinned', actor, () =>
+  return cached(state, general ? 'pinnedGeneral' : 'pinned', JSON.stringify([actor, recentMonths, month]), () =>
     Object.values(state.regions).some((r) => r.controller === actor && req(r, 'neighbors').some((n) => {
       const neighbor = req(state.regions, n).controller;
-      return enemies.has(neighbor) && (general || isStub(state, neighbor)) && hasMarchedOn(state, neighbor!, actor);
+      return enemies.has(neighbor) && (general || isStub(state, neighbor)) && hasMarchedOn(state, neighbor!, actor, recentMonths, month);
     })));
 }
 
 /** 終わった作戦も含め、attacker が actor の前線（今の支配地域に隣接する地域）または actor かその同盟相手の今の支配地域へ出兵した記録があるか。予定は読まない。 */
-export const hasMarchedOn = (state: State, attacker: string, actor: string): boolean =>
+export const hasMarchedOn = (state: State, attacker: string, actor: string, recentMonths = 0, month?: number): boolean =>
   Object.values(state.campaigns).some((c) => {
+    if (recentMonths > 0 && month !== undefined && !ACTIVE_PHASES.includes(c.phase)
+      && month - c.launch_month > recentMonths) return false;
     const target = req(state.regions, c.target);
     const holder = target.controller;
     return c.attacker === attacker && (
@@ -532,6 +535,16 @@ export function validateInvariants(state: State): void {
     const key = JSON.stringify(pair);
     require(!pairs.has(key), `duplicate relation for ${pair}`);
     pairs.add(key);
+    for (const field of ['since_month', 'expires_month', 'last_month'] as const) {
+      require(rel[field] === undefined || Number.isSafeInteger(rel[field]), `invalid ${field} for ${key}`);
+    }
+    const progress = rel.war_progress;
+    if (progress !== undefined) {
+      require(Number.isSafeInteger(progress?.last_month), `invalid war progress for ${key}`);
+      for (const months of [progress.attacks_a, progress.attacks_b]) {
+        require(Array.isArray(months) && months.every(Number.isSafeInteger), `invalid attacks for ${key}`);
+      }
+    }
   }
 
   for (const [pid, p] of Object.entries(persons)) {

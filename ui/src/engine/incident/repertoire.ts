@@ -9,7 +9,7 @@ import { afterConquest } from './succession.ts';
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import * as lineage from './lineage.ts';
 import { applyGrudge, isCloseKin, isHeirCandidate, isSlighted, membersOf } from './loyalty.ts';
-import { derivedRequest, invasionMotives, isUnmotivated, relationKind, seatOf, setPairRelation, samePair, acceptPatron } from './relations.ts';
+import { warGrievance, derivedRequest, invasionMotives, isUnmotivated, relationKind, seatOf, setPairRelation, samePair, acceptPatron } from './relations.ts';
 import type { Context, Rng } from './context.ts';
 import type { AllianceTerms, DecisionProbeEvent } from './probes.ts';
 import {
@@ -102,11 +102,8 @@ export function advanceAffinity(ctx: Context): void {
   if (cfg.AFFINITY_ENABLED !== 1) return;
   const since = ctx.month_index - cfg.AFFINITY_BACK_TO_BACK_WINDOW_MONTHS;
   const battled = new Set<string>();
-  for (const e of ctx.chronicle) {
-    if (e.kind !== 'battle' || e.month_index <= since) continue;
-    const ea = e.roles?.attacker;
-    const ed = e.roles?.defender;
-    if (typeof ea === 'string' && typeof ed === 'string' && ea !== ed) battled.add(affinityKey(ea, ed));
+  for (const { attacker: ea, defender: ed } of ctx.battlesSince(since)) {
+    if (ea !== ed) battled.add(affinityKey(ea, ed));
   }
   const embattled = new Set<string>();
   for (const rel of state.relations) {
@@ -156,8 +153,9 @@ function campaignsBetween(state: State, a: string, b: string): string[] {
   return found;
 }
 
-export function abortCampaignsBetween(ctx: Context, a: string, b: string, cause: string): void {
-  for (const cid of campaignsBetween(ctx.state, a, b)) abortCampaign(ctx, cid, cause, 'aborted_alliance_formed');
+export function abortCampaignsBetween(ctx: Context, a: string, b: string, cause: string,
+  objective = 'aborted_alliance_formed'): void {
+  for (const cid of campaignsBetween(ctx.state, a, b)) abortCampaign(ctx, cid, cause, objective);
 }
 
 /** 勢力が自分の意思で動ける: 存続・active・成人の当主が生存。 */
@@ -319,7 +317,7 @@ function strategicMotives(state: State, a: string, b: string): [boolean, boolean
 }
 
 /** a から見た b との同盟の点と内訳。 */
-function allianceTerms(state: State, cfg: ConfigValues, a: string, b: string,
+export function allianceTerms(state: State, cfg: ConfigValues, a: string, b: string,
   stat: (name: string) => number = (name) => headStat(cfg, state, a, name)): AllianceTerms {
   const [common, adjacent] = strategicMotives(state, a, b);
   const politics = stat('politics');
@@ -573,7 +571,8 @@ function infiltrationTargetProblem(state: State, cfg: ConfigValues, month: numbe
     && infiltrationMotive(state, cfg, month, actor, holder, rid) <= 0) return 'no_relation_no_motive';
   if (r.occupier !== null) return 'target_occupied';
   if (isClosedVacancy(cfg, r)) return 'provisional_vacancy';
-  if (heldByStubFront(state, actor, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1, cfg.FRONT_NEGLIGIBLE_PERCENT)) return 'stub_front';
+  if (heldByStubFront(state, actor, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1, cfg.FRONT_NEGLIGIBLE_PERCENT,
+    cfg.FRONT_SUPPRESSION_RECENT_MONTHS, month)) return 'stub_front';
   if (!adjacentToOwn(state, actor, rid)) return 'not_adjacent';
   if (activeInfiltrations(state).some(([, i]) => i.actor === actor && i.target_region === rid)) {
     return 'duplicate_infiltration';
@@ -974,20 +973,19 @@ export function resolveThirdPartyAllianceDissolutions(ctx: Context): void {
  */
 export function dissolveCollapsedAlliances(ctx: Context): void {
   const { state } = ctx;
-  const pairs = req(state, 'relations')
-    .filter((rel) => req(rel, 'kind') === 'alliance')
-    .map((rel) => [...req(rel, 'between')].sort(compareStr) as [string, string])
-    .sort(compareTuple);
-  for (const [a, b] of pairs) {
-    const collapsed = isCollapsed(state, a) ? a : isCollapsed(state, b) ? b : null;
-    if (collapsed === null) continue;
-    const record = ctx.emit('relation_changed', {
-      roles: { faction: collapsed, factions: [a, b] },
-      causalLinks: [collapseCause(ctx, collapsed)],
-      outcome: { relation: null, reason: 'collapsed' },
-    });
-    setPairRelation(ctx, record.state_diffs, a, b, null);
-  }
+  for (const { pair } of orderedRelations(state, 'alliance')) dissolveIfCollapsed(ctx, pair);
+}
+
+function dissolveIfCollapsed(ctx: Context, pair: [string, string], previous?: string): boolean {
+  const collapsed = pair.find(fid => isCollapsed(ctx.state, fid));
+  if (collapsed === undefined) return false;
+  const record = ctx.emit('relation_changed', {
+    roles: { faction: collapsed, factions: pair },
+    causalLinks: [collapseCause(ctx, collapsed)],
+    outcome: { relation: null, reason: 'collapsed', ...(previous ? { previous } : {}) },
+  });
+  setPairRelation(ctx, record.state_diffs, pair[0], pair[1], null);
+  return true;
 }
 
 /**
@@ -1003,14 +1001,7 @@ export function resolveAllianceDissolutions(ctx: Context): void {
   if (cfg.ALLIANCE_DISSOLUTION <= 0) return;
   // 解消の処理順はペアの辞書順で固定する（dissolveCollapsedAlliances と同じ作法）。
   // state.relations の挿入順に依存すると、同じ月の複数解消で結果が入力順に揺れる（Issue #208）。
-  const alliances = state.relations
-    .filter((rel) => rel.kind === 'alliance')
-    .sort((x, y) => compareTuple(
-      [...x.between].sort(compareStr) as [string, string],
-      [...y.between].sort(compareStr) as [string, string],
-    ));
-  for (const rel of alliances) {
-    const [a, b] = [...rel.between].sort(compareStr) as [string, string];
+  for (const { rel, pair: [a, b] } of orderedRelations(state, 'alliance')) {
     if (isStub(state, a) || isStub(state, b) || !canAct(state, a) || !canAct(state, b)) continue;
     if (isSettling(state, cfg, a, ctx.month_index) || isSettling(state, cfg, b, ctx.month_index)) continue;
     const troopsA = factionTotalTroops(state, a);
@@ -1757,4 +1748,118 @@ function startInfiltration(ctx: Context, intent: InfiltrationIntent): void {
   (state.infiltrations ??= {})[iid] = entry;
   diffs.push({ path: `infiltrations.${iid}`, before: null, after: { ...entry } });
   reconcileAbdication(ctx, actor, diffs);
+}
+
+// §11-112 過去の月の履歴を読まず、再開に必要な情報を関係に残す。
+function periodStartMonth(state: State): number {
+  const start = state.period.start;
+  return typeof start === 'number' ? start : lineage.monthIndex(start[0], start[1]);
+}
+
+function orderedRelations(state: State, ...kinds: string[]) {
+  return req(state, 'relations').filter(r => kinds.includes(req(r, 'kind')))
+    .map(rel => ({ rel, pair: [...req(rel, 'between')].sort(compareStr) as [string, string] }))
+    .sort((x, y) => compareTuple(x.pair, y.pair));
+}
+
+function currentIncidents(ctx: Context) {
+  let first = ctx.chronicle.length;
+  while (first && ctx.chronicle[first - 1].month_index === ctx.month_index) first--;
+  return ctx.chronicle.slice(first);
+}
+
+function infiltratingBetween(state: State, a: string, b: string) {
+  return activeInfiltrations(state).some(([, i]) =>
+    (i.actor === a && i.target_faction === b) || (i.actor === b && i.target_faction === a));
+}
+
+export function expireTruces(ctx: Context): void {
+  if (!ctx.config.WAR_STALEMATE_MONTHS) return;
+  for (const { rel, pair: [a, b] } of orderedRelations(ctx.state, 'truce')) {
+    if (rel.expires_month === undefined || rel.expires_month > ctx.month_index) continue;
+    const record = ctx.emit('relation_changed', {
+      roles: { factions: [a, b] },
+      outcome: { relation: 'hostile', previous: 'truce', reason: 'truce_expired' },
+    });
+    setPairRelation(ctx, record.state_diffs, a, b, 'hostile', { addGrievance: false });
+  }
+}
+
+export function resolveWarTruces(ctx: Context): void {
+  const { state, config: cfg, month_index: month } = ctx;
+  const window = cfg.WAR_STALEMATE_MONTHS;
+  if (!window) return;
+  const events = currentIncidents(ctx).filter(i => i.kind === 'battle' || i.kind === 'control_changed');
+  for (const { rel, pair: [a, b] } of orderedRelations(state, 'war', 'truce')) {
+    if (rel.kind === 'war') {
+      rel.since_month ??= periodStartMonth(state);
+      const p = rel.war_progress ??= { last_month: rel.since_month, attacks_a: [], attacks_b: [] };
+      for (const i of events) {
+        const { attacker, defender } = i.roles;
+        if (!(attacker === a && defender === b || attacker === b && defender === a)) continue;
+        if (i.kind === 'control_changed' || i.outcome.battle_outcome === 'attacker_victory') {
+          p.last_month = month;
+          p.attacks_a = [];
+          p.attacks_b = [];
+        } else {
+          (attacker === a ? p.attacks_a : p.attacks_b).push(month);
+        }
+      }
+      p.attacks_a = p.attacks_a.filter(m => month - m <= window);
+      p.attacks_b = p.attacks_b.filter(m => month - m <= window);
+    }
+    if (isStub(state, a) || isStub(state, b)) continue;
+    if (dissolveIfCollapsed(ctx, [a, b], rel.kind)) continue;
+    const p = rel.war_progress;
+    if (rel.kind !== 'war' || !p || month - rel.since_month! < window || month - p.last_month < window
+      || !canAct(state, a) || !canAct(state, b) || infiltratingBetween(state, a, b)) continue;
+    const campaigns = campaignsBetween(state, a, b);
+    if (campaigns.some(id => ['occupying', 'besieging'].includes(state.campaigns[id].phase))) continue;
+    const min = cfg.WAR_STALEMATE_MIN_BATTLES_EACH;
+    const stalled = p.attacks_a.length >= min && p.attacks_b.length >= min;
+    const isolated = !campaigns.length && !p.attacks_a.length && !p.attacks_b.length
+      && !Object.values(state.regions).some(r => r.controller === a && r.neighbors.some(n => state.regions[n].controller === b));
+    if (!stalled && !isolated) continue;
+    const expiresMonth = safeInt(month + cfg.TRUCE_DURATION_MONTHS);
+    const record = ctx.emit('relation_changed', {
+      roles: { factions: [a, b] },
+      outcome: { relation: 'truce', previous: 'war', reason: stalled ? 'stalemate' : 'no_contact', expires_month: expiresMonth },
+    });
+    setPairRelation(ctx, record.state_diffs, a, b, 'truce', { expiresMonth });
+    abortCampaignsBetween(ctx, a, b, record.incident_id, 'aborted_truce_formed');
+    reconcileInfiltrations(ctx, record.incident_id);
+  }
+}
+
+function publicConflict({ kind, roles, outcome }: Incident) {
+  switch (kind) {
+    case 'battle': case 'control_changed': return [roles.attacker, roles.defender];
+    case 'intrigue_exposed': case 'infiltration_exposed': return [roles.actor, roles.target_faction];
+    case 'vassal_independence': return [roles.faction, roles.overlord];
+    case 'alliance_dissolved': case 'alliance_broken':
+      if (kind === 'alliance_dissolved' && outcome.reason !== 'third_party_aggression') return;
+      if (Array.isArray(roles.factions)) return roles.factions;
+  }
+}
+
+export function resolveHostileSoftening(ctx: Context): void {
+  const { state, month_index: month } = ctx;
+  const duration = ctx.config.HOSTILE_SOFTEN_MONTHS;
+  if (!duration) return;
+  const conflicts = currentIncidents(ctx).map(publicConflict);
+  for (const { rel, pair: [a, b] } of orderedRelations(state, 'hostile')) {
+    rel.last_month ??= periodStartMonth(state);
+    if (conflicts.some(pair => pair?.includes(a) && pair.includes(b))) rel.last_month = month;
+    const elapsed = month - rel.last_month;
+    if (elapsed < Math.max(1, floorDiv(duration, 2))
+      || [a, b].some(fid => isStub(state, fid) || !canAct(state, fid) || isCollapsed(state, fid))
+      || campaignsBetween(state, a, b).length || infiltratingBetween(state, a, b)
+      || warGrievance(state, month, a, b) || warGrievance(state, month, b, a)) continue;
+    if (elapsed < duration && !(strategicMotives(state, a, b)[0] && strategicMotives(state, b, a)[0])) continue;
+    const record = ctx.emit('relation_changed', {
+      roles: { factions: [a, b] },
+      outcome: { relation: null, previous: 'hostile', reason: elapsed >= duration ? 'hostile_cooled' : 'hostile_reconciled' },
+    });
+    setPairRelation(ctx, record.state_diffs, a, b, null);
+  }
 }
