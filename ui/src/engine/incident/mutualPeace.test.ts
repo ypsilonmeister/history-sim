@@ -187,3 +187,58 @@ it('H+A+B 有効時も100年移動の結果が一致する（§11-12 年月非�
   e1.run(null, START + 1211);
   expect(restoreMonths(e1.state)).toEqual(e0.state);
 });
+
+/** 互いに接する3家。守備兵は weak < mid < strong で、関係は3組とも同じ。 */
+function triangle([weak, mid, strong]: string[], relation: Omit<State['relations'][number], 'between'>): State {
+  const names = [weak, mid, strong];
+  const w = twoSides();
+  w.factions = Object.fromEntries(names.map((n) => [n, faction(`head-${n}`)]));
+  w.persons = Object.fromEntries(names.map((n) => [`head-${n}`, person(n)]));
+  w.regions = Object.fromEntries(names.map((n, i) => [`r-${n}`,
+    region(n, names.filter((m) => m !== n).map((m) => `r-${m}`), { garrison: 500 + i * 10 })]));
+  w.relations = [[weak, mid], [weak, strong], [mid, strong]].map((pair) =>
+    ({ ...structuredClone(relation), between: [...pair].sort() as [string, string] }));
+  return w;
+}
+const ORDERS = [['a', 'b', 'c'], ['a', 'c', 'b'], ['b', 'a', 'c'], ['b', 'c', 'a'], ['c', 'a', 'b'], ['c', 'b', 'a']];
+
+it('同じ月に結ぶ和睦は、勢力 ID の付け方に依らない', () => {
+  for (const names of ORDERS) {
+    const e = new IncidentEngine(triangle(names, { kind: 'hostile' }), { config: new IncidentConfig({ MUTUAL_PEACE: 1 }) });
+    resolveMutualPeaces(e.ctx);
+    const formed = e.ctx.state.relations.filter((r) => r.kind === 'truce').length;
+    expect(formed, names.join()).toBe(3);
+  }
+});
+
+it('同じ月に解く和睦は、勢力 ID の付け方に依らない', () => {
+  for (const names of ORDERS) {
+    const world = triangle(names, { kind: 'truce', mutual_peace: { from_war: true } });
+    const e = new IncidentEngine(world, { config: new IncidentConfig({ MUTUAL_PEACE: 1, WAR_MUTUAL_PEACE: 1 }) });
+    resolveMutualPeaces(e.ctx);
+    expect(e.ctx.state.relations.map((r) => r.kind), names.join()).toEqual(['hostile', 'hostile', 'hostile']);
+  }
+});
+
+it('領地が接する前の和睦では、出兵してきただけの遠い敵を数えない', () => {
+  // d は a と b のどちらとも接しない。a へ出兵したことがあり、b の同盟相手なので、数えると a と b は結べない
+  for (const adjacent of [false, true]) {
+    const w = threeSides(!adjacent);
+    w.factions.d = { ...faction('p4'), home_region: 'r4', maintainable_troops: 1000 };
+    w.persons.p4 = person('d');
+    w.regions.r4 = region('d', ['r3'], { mobilizable_troops: 1000 });
+    w.regions.r3.neighbors = ['r1', 'r2', 'r4'];
+    w.relations = [
+      { between: ['a', 'c'], kind: 'war' },
+      { between: ['b', 'c'], kind: 'war' },
+      { between: ['a', 'd'], kind: 'hostile' },
+      { between: ['b', 'd'], kind: 'alliance' },
+    ];
+    const e = new IncidentEngine(w, {
+      config: new IncidentConfig({ MUTUAL_PEACE: 1, WAR_MUTUAL_PEACE: 1, PEACE_HOLDS: 1, PEACE_AHEAD: 1 }),
+    });
+    e.ctx.state.campaigns.past = { attacker: 'd', target: 'r1', phase: 'closed', launch_month: START } as State['campaigns'][string];
+    resolveMutualPeaces(e.ctx);
+    expect(isMutualPeace(e.ctx.state, 'a', 'b'), `adjacent=${adjacent}`).toBe(!adjacent);
+  }
+});
