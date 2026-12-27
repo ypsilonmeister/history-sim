@@ -2421,6 +2421,8 @@ describe('関東残部データの統合（Issue #96）', () => {
     'satake-yoshiaki', 'satake-yoshishige', 'oda-ujiharu', 'yuki-harutomo', 'nasu-suketane',
     'ozeki-takamasu', 'chiba-tanetomi', 'chiba-kunitane', 'nagano-narimasa', 'nagano-narimori',
     'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu', 'satomi-yoshihiro',
+    // #264 2026-12-27 肉入れDraft: 新出典付きの4人のみ。
+    'hara-tanesada', 'masaki-tokishige', 'masaki-tokitaka', 'oshima-iinosuke',
   ] as const;
   const UNPLACED_ADOPTED_PERSONS = [
     'otawara-sukekiyo', 'otawara-tsunakiyo', 'sano-toyotsuna', 'sano-masatsuna',
@@ -2429,7 +2431,7 @@ describe('関東残部データの統合（Issue #96）', () => {
   ] as const;
   const HELD_PERSONS = [
     'eda-michiyasu', 'daijo-sadakuni', 'sugaya-masatada', 'tagaya-masatsune',
-    'utsunomiya-hirotsuna', 'haga-takasada', 'masaki-tokishige', 'masaki-tokitaka', 'hara-tanesada',
+    'utsunomiya-hirotsuna', 'haga-takasada',
   ] as const;
   const allJudged = (doc: any) => [
     ...(doc.records ?? []),
@@ -2633,6 +2635,31 @@ describe('関東残部データの統合（Issue #96）', () => {
     targetNote.note = '';
     expect(verifyKantoState(world, badNoteLedger, abdication))
       .toContainEqual(expect.stringContaining(`missing note on adopted_with_note: ${targetNote.judgment_id}`));
+  });
+
+  it('#264: 関東追加4名はDraftの出典、所属、家、拠点と一致する。旧最終判定は保持する', () => {
+    const review = KANTO_DATA.review_draft_20261227;
+    expect(review.status).toBe('draft_pending_tsumugi_review');
+    expect(review.candidates.map((c: any) => c.id)).toEqual([
+      'hara-tanesada', 'masaki-tokishige', 'masaki-tokitaka', 'oshima-iinosuke',
+    ]);
+    for (const c of review.candidates) {
+      const p = world.persons[c.id];
+      expect(p).toMatchObject({ alive: true, faction: c.placement.faction, role: 'lord',
+        active_campaign_id: null, stats: c.placement.stats });
+      expect(c.placement.stats_basis).toBe('model');
+      expect(p).not.toHaveProperty('birth_month');
+      expect(world.lineage.houses[c.placement.house]).toEqual({});
+      expect(world.lineage.memberships).toContainEqual({ person: c.id, house: c.placement.house, kind: 'birth', from: null, to: null });
+      expect(c.source_ids.length).toBeGreaterThan(0);
+      for (const id of c.source_ids) expect(KANTO_DATA.sources.find((r: any) => r.id === id)).toMatchObject({ access: 'viewed', evidence_type: 'official_secondary' });
+      if (c.prior_placement) {
+        expect(c.prior_placement.allowed).toBe(false);
+        expect(KANTO_DATA.records.find((r: any) => r.id === c.id && r.kind === 'person').verdict).toBe('held');
+      }
+      const bases = Object.entries(world.regions).filter(([, r]) => (r as any).resource_bases?.includes(c.id)).map(([rid]) => rid);
+      expect(bases).toEqual(c.placement.resource_base_region ? [c.placement.resource_base_region] : []);
+    }
   });
 
   it('V4: 上杉―北条は初期hostileのままで、上杉は1560-09に北上野を取り沼田を従える（振幅0・20シード）', () => {
