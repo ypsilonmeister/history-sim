@@ -19,7 +19,8 @@
     "tokai_thin_note": "今川・織田・松平の薄い肉入れ（Issue #264 工程2）: 駿河に葛山氏元・朝比奈泰朝・井伊直盛・新野親矩、三河に鵜殿長照、尾張に柴田勝家・林秀貞の resource_bases を置いた。松平には家臣5名（酒井忠次・石川数正・石川家成・鳥居元忠・大久保忠世）を足した。能力値は浅井の試作と同じ retainer の中央値。1560年5月当月の在城・所在は未照合。天野景泰の犬居城と佐久間信盛の山崎城は保留。出典と判定は sources/imagawa.json・oda.json・matsudaira.json の review: ISSUE-264。",
     "hojo_ise_thin_note": "北条・北畠・九鬼の薄い肉入れ（Issue #264 工程2）: 相模の resource_bases に北条幻庵（久野）・北条綱成（玉縄）・内藤綱秀（津久井）、南伊勢に木造具政（木造）を置いた。人物と能力値は足していない。九鬼は拠点・家臣とも出典を確認できず追加なし。1560年当月の在城は未照合。出典と判定は sources/hojo.json・sources/ise.json の review: ISSUE-264。",
     "kinki_thin_note": "朝倉・六角・三好・能登畠山の薄い肉入れ（Issue #264 工程2）: 朝倉に堀江景忠（lord）・前波景定・河合吉統（retainer）、能登畠山に飯川光誠（retainer）を足した。拠点は越前（堀江）、南近江（蒲生定秀・後藤賢豊・進藤賢盛）、大和信貴山（松永）、阿波勝瑞（三好実休）、讃岐十河（十河一存）。能登の支配地域に置ける拠点は無い。能力値は浅井の試作と同じ雛形値。1560年5月当月の在城は未照合。出典と判定は sources/omi.json・kinai.json・shikoku.json・hokuriku.json の review: ISSUE-264-KINKI。",
-    "koshin_thin_note": "甲信越と若狭の薄い肉入れ（Issue #264 工程2）: 武田（甲斐・南信濃）、長尾（越後）、若狭武田（若狭）の resource_bases と、神前孫五郎（椎名）・山県秀政・白井勝胤（若狭武田）を足した。能力値は浅井の試作と同じ role ごとの値。神前の根拠は Wikipedia だけ。1560年5月当月の在城・在勤は未照合。出典と判定は sources/takeda.json・uesugi.json・hokuriku.json・omi.json の review: ISSUE-264。"
+    "koshin_thin_note": "甲信越と若狭の薄い肉入れ（Issue #264 工程2）: 武田（甲斐・南信濃）、長尾（越後）、若狭武田（若狭）の resource_bases と、神前孫五郎（椎名）・山県秀政・白井勝胤（若狭武田）を足した。能力値は浅井の試作と同じ role ごとの値。神前の根拠は Wikipedia だけ。1560年5月当月の在城・在勤は未照合。出典と判定は sources/takeda.json・uesugi.json・hokuriku.json・omi.json の review: ISSUE-264。",
+    "yura_mori_226_note": "由良（東上野）の非仮置き化および毛利（安芸）の拠点拡充（Issue #226）: 既に盤面配置・上杉同盟済みの yura（東上野）の stub を解除し treasury_supply=200 とした（箕輪長野は上杉関係の未裁定および西上野—相模直結による spine-04/21 低下を確認したため stub 維持）。安芸（aki）の resource_bases に mori.json 採用済みの新高山城（小早川隆景）・五龍城（宍戸隆家）を置いた（吉川元春の日山城は mori.json で保留のため欠測のまま）。"
   },
   "period": {
     "start": [
@@ -701,14 +702,10 @@
       "heirs": [],
       "house": "yura-house",
       "home_region": "kozuke_east",
-      "treasury_supply": 0,
+      "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "由良",
-      "stub": {
-        "replace_with": "yura",
-        "schedule": []
-      }
+      "name": "由良"
     },
     "numata": {
       "exists": true,
@@ -4798,7 +4795,11 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "appraised_kokudaka": 194150
+      "appraised_kokudaka": 194150,
+      "resource_bases": [
+        "kobayakawa-takakage",
+        "shishido-takaie"
+      ]
     },
     "suo": {
       "controller": "mori",

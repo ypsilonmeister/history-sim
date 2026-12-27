@@ -1484,6 +1484,21 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
     const engineNeither = new IncidentEngine(neitherWorld as State, { worldSeed: 0, amplitude: 0 });
     expect(freeCommanders(engineNeither.state, 'mori')).toContain('mori-terumoto');
   });
+
+  it('安芸の resource_bases は mori.json の resource_base 記録と整合し、保留の日山城（吉川元春）は欠測のまま残す（Issue #226）', () => {
+    const baseRecords = MORI_DATA.records.filter((r: any) => r.kind === 'resource_base');
+    expect(baseRecords).toHaveLength(3);
+    const placed = baseRecords.filter((r: any) => r.in_world);
+    expect(placed.map((r: any) => r.person)).toEqual(world.regions.aki.resource_bases);
+    expect(world.regions.aki.resource_bases).toEqual(['kobayakawa-takakage', 'shishido-takaie']);
+    for (const r of placed) {
+      expect(r).toMatchObject({ verdict: 'adopted_with_note', basis: 'inference', share_basis: 'model', region: 'aki' });
+      expect(world.persons[r.person].faction, r.person).toBe('mori');
+    }
+    expect(baseRecords.filter((r: any) => !r.in_world).map((r: any) => [r.person, r.verdict]))
+      .toEqual([['kikkawa-motoharu', 'held']]);
+    expect(world.regions.aki.resource_bases).not.toContain('kikkawa-motoharu');
+  });
 });
 
 describe('四国・長宗我部データの統合（Issue #92）', () => {

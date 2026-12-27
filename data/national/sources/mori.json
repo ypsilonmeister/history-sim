@@ -4800,6 +4800,65 @@
         "W165-S29"
       ],
       "note": "全35名・210項目の能力値（統率／武勇／知略／政治／忠誠／野望）は調整値であり史実判定の対象外。evidence_type=model、confidence=nullの宣言は適切"
+    },
+    {
+      "id": "aki:kobayakawa-takakage",
+      "kind": "resource_base",
+      "region": "aki",
+      "person": "kobayakawa-takakage",
+      "castle_id": "niitakayama",
+      "claim_id": "I226-R-kobayakawa-takakage",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "W165-S15"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-226",
+      "note": "三原市公式（W165-S15）で1552年の小早川隆景の新高山城入城（1567年三原城移転まで）を確認。1560年5月当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。",
+      "share_basis": "model"
+    },
+    {
+      "id": "aki:shishido-takaie",
+      "kind": "resource_base",
+      "region": "aki",
+      "person": "shishido-takaie",
+      "castle_id": "goryu",
+      "claim_id": "I226-R-shishido-takaie",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "W165-S16",
+        "W165-S17"
+      ],
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "review": "ISSUE-226",
+      "note": "安芸高田市『五龍城跡』（W165-S16・W165-S17）で宍戸隆家の五龍城主を確認。1560年5月当月の在城は未照合。兵数割合は共通の ATTESTED_BASE_PERCENT（basis=model）。",
+      "share_basis": "model"
+    },
+    {
+      "id": "aki:kikkawa-motoharu",
+      "kind": "resource_base",
+      "region": "aki",
+      "person": "kikkawa-motoharu",
+      "castle_id": "hinoyama-aki",
+      "claim_id": "I226-R-kikkawa-motoharu",
+      "evidence_type": "unverified",
+      "confidence": null,
+      "basis": "inference",
+      "source_ids": [
+        "W165-S10",
+        "W165-S27"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "review": "ISSUE-226",
+      "note": "日山城移転年月の一次照合が未完了（hinoyama-aki 保留）のため欠測とし、world_1560.json の resource_bases には置かない。",
+      "share_basis": "model"
     }
   ],
   "castles": [
