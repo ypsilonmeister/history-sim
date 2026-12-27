@@ -5953,6 +5953,34 @@
         "hojo"
       ],
       "kind": "alliance"
+    },
+    {
+      "between": [
+        "nasu",
+        "ashina"
+      ],
+      "kind": "hostile"
+    },
+    {
+      "between": [
+        "satake",
+        "ashina"
+      ],
+      "kind": "hostile"
+    },
+    {
+      "between": [
+        "date",
+        "soma"
+      ],
+      "kind": "hostile"
+    },
+    {
+      "between": [
+        "ashina",
+        "tamura"
+      ],
+      "kind": "hostile"
     }
   ],
   "campaigns": {},
