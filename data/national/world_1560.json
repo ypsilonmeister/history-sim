@@ -5963,6 +5963,7 @@
       "otomo-house": {},
       "munakata-house": {},
       "ryuzoji-house": {},
+      "nabeshima-hizen-house": {},
       "omura-house": {},
       "matsura-house": {},
       "arima-house": {},
@@ -6853,6 +6854,13 @@
       {
         "person": "shimazu-yoshihiro",
         "house": "shimazu-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "nabeshima-naoshige",
+        "house": "nabeshima-hizen-house",
         "kind": "birth",
         "from": null,
         "to": null

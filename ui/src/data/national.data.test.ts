@@ -2098,6 +2098,8 @@ describe('九州データの統合（Issue #93）', () => {
     { person: 'omura-sumitada', house: 'omura-house', kind: 'adoption', claim_ids: ['omura-sumitada'] },
   ] as const;
 
+  // W-167 の配置表と査読161件はそのまま。#264 の加算候補は厳密に1件に限定。
+  const DRAFT_BIRTH = { person: 'nabeshima-naoshige', house: 'nabeshima-hizen-house', kind: 'birth' };
   const REQUIRED_FACT_NOTES = [
     { target: 'shimazu-tadayoshi.birth_year', mustContain: ['独立史料', '1月'] },
     { target: 'ryuzoji-takanobu.birth_year', mustContain: ['文化遺産オンライン', '1529', '1月'] },
@@ -2202,8 +2204,9 @@ describe('九州データの統合（Issue #93）', () => {
       .filter((m: any) => kyushuPersonSet.has(m.person))
       .map(keyOf)
       .sort();
-    if (JSON.stringify(worldKyushuMem) !== JSON.stringify(fixedKeys)) {
-      errors.push(`world memberships mismatch: ${worldKyushuMem.join(',')} != ${fixedKeys.join(',')}`);
+    const worldKeys = [...fixedKeys, keyOf(DRAFT_BIRTH)].sort();
+    if (JSON.stringify(worldKyushuMem) !== JSON.stringify(worldKeys)) {
+      errors.push(`world memberships mismatch: ${worldKyushuMem.join(',')} != ${worldKeys.join(',')}`);
     }
 
     // 4. 親子4組
@@ -2354,6 +2357,45 @@ describe('九州データの統合（Issue #93）', () => {
     for (const id of ['arima-harunobu', 'shimazu-tadatsune', 'ito-yoshisuke', 'ito-yoshimasu', 'arima-yoshisada', 'arima-haruzumi']) {
       expect(world.persons, id).not.toHaveProperty(id);
     }
+  });
+
+  it('#264: 直茂の出自・主君・終了済みの小城千葉家養子を区別し、清房には役を仮置きしない', () => {
+    const draft = KYUSHU_DATA.review_draft_20261227_nabeshima;
+    expect(draft.status).toBe('reviewed_pending_owner');
+    const review = draft.historical_review;
+    expect(review).toMatchObject({
+      work_id: 'W-781',
+      reviewer: 'つむぎ',
+      review_url: 'https://github.com/ypsilonmeister/history-sim/pull/337#issuecomment-8116702517',
+      findings: {
+        birth_house: { verdict: 'adopted' },
+        former_adoption: { verdict: 'adopted' },
+        father_placement_hold: { verdict: 'adopted' },
+        distinguish_kiyofusa_from_kiyotora: {
+          verdict: 'adopted_with_note',
+          reviewer_direct_death_passage_checked: false,
+        },
+      },
+      author_followup: { source_id: 'KY264-N4', direct_printed_page_checked: true },
+    });
+    expect(draft.birth_house).toMatchObject({ ...DRAFT_BIRTH, claim_ids: ['W167-R32'], in_world: true });
+    expect(KYUSHU_DATA.records.find((r: any) => r.id === 'W167-R32')).toMatchObject({ verdict: 'adopted' });
+    expect(world.lineage.houses[DRAFT_BIRTH.house]).toEqual({});
+    expect(world.lineage.memberships.filter((m: any) => m.person === DRAFT_BIRTH.person))
+      .toEqual([{ ...DRAFT_BIRTH, from: null, to: null }]);
+    expect(world.persons[DRAFT_BIRTH.person]).toMatchObject({ faction: 'ryuzoji', role: 'retainer' });
+    expect(draft.former_adoption).toMatchObject({ adopted_year: 1541, return_year: 1551, in_world: false });
+    expect(world.lineage.houses['chiba-house']).toBeDefined(); // 関東側。直茂の所属ではない
+    expect(draft.father).toMatchObject({ person: 'nabeshima-kiyofusa', child: DRAFT_BIRTH.person, in_world: false });
+    expect(KYUSHU_DATA.records.find((r: any) => r.id === draft.father.person)).toMatchObject({ verdict: 'held' });
+    expect(world.persons).not.toHaveProperty(draft.father.person);
+    expect(world.lineage.parentage).not.toHaveProperty(DRAFT_BIRTH.person);
+    expect(Object.values(world.factions).some((f: any) => f.house === DRAFT_BIRTH.house)).toBe(false);
+    const available = [...KYUSHU_DATA.sources, ...draft.source_register].map((s: any) => s.id);
+    for (const rec of [draft.birth_house, draft.former_adoption, draft.father, ...Object.values<any>(review.findings)])
+      for (const id of rec.source_ids) expect(available).toContain(id);
+    expect(draft.birth_house.source_ids).toContain('KY264-N5');
+    expect(available).toContain(review.author_followup.source_id);
   });
 
   it('V4: 9国無支配・10勢力 stub 空予定・関係0・没年なし・先例10家 insufficient', () => {
