@@ -34,4 +34,13 @@ describe('親泰の実父と養家（#264、全国版の読込口）', () => {
     expect(draft.claims.find(c => c.field === 'succession_by_snapshot')).toMatchObject({ basis: 'inference', confidence: 'probable' });
     expect(draft.claims.find(c => c.field === 'persons.stats')?.value).toEqual(world.persons[pid].stats);
   });
+  it('W-779の史料査読とオーナー採否を区別し、保留項目を確定扱いしない', () => {
+    expect(draft.status).toBe('source_reviewed_owner_decision_pending');
+    expect(draft.independent_review).toMatchObject({
+      work_id: 'W-779', reviewer: 'つむぎ',
+      verdicts: { birth_family_and_father: 'adopt', adoptive_membership: 'adopt',
+        succession_circa_1558: 'adopt_with_note', omit_castle_and_resource_base: 'adopt', lord_mapping: 'model_only' },
+    });
+    expect(draft.independent_review.notes.succession_circa_1558).toContain('未確認');
+  });
 });

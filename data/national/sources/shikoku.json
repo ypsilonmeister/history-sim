@@ -6004,7 +6004,7 @@
   "review_draft_20261227": {
     "id": "SHIKOKU-264-CHIKAYASU",
     "scope": "旧W-166/W-176の全133判定・placementsを保存。以下は1560-05の初期盤面候補。",
-    "status": "draft_pending_independent_review",
+    "status": "source_reviewed_owner_decision_pending",
     "person": "kosokabe-chikayasu",
     "claims": [
       {
@@ -6084,6 +6084,27 @@
       "kosokabe-chikayasu",
       "W166-R03",
       "W166-R04"
-    ]
+    ],
+    "independent_review": {
+      "work_id": "W-779",
+      "reviewer": "つむぎ",
+      "date": "2026-12-27",
+      "url": "https://github.com/ypsilonmeister/history-sim/pull/335#issuecomment-8116701576",
+      "scope": "公的資料3件を査読者が直接照合した史料査読。コード・盤面・測定値の追試ではなく、採否はオーナー裁定。",
+      "verdicts": {
+        "birth_family_and_father": "adopt",
+        "adoptive_membership": "adopt",
+        "succession_circa_1558": "adopt_with_note",
+        "omit_castle_and_resource_base": "adopt",
+        "lord_mapping": "model_only"
+      },
+      "notes": {
+        "birth_family_and_father": "高知県解説が長宗我部国親の三男と明記。出生家を別の現役所属としては追加しない。",
+        "adoptive_membership": "高知県と香南市の解説が一致。親秀の養子。",
+        "succession_circa_1558": "高知大学・高知市の報告書p.24表2の「この頃」のみ。養子状・家督譲状の原本と正確な月は未確認。",
+        "omit_castle_and_resource_base": "1569年の安芸城主等を1560年5月に遡及しない。開始時の在城は確認できない。",
+        "lord_mapping": "国人の家を既存勢力内に写すモデル。直属の奉公や一国支配の史実を確定しない。"
+      }
+    }
   }
 }
