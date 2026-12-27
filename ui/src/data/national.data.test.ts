@@ -1211,6 +1211,14 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
   const CHUGOKU_FACTIONS = ['mori', 'amago'] as const;
   const CHUGOKU_HOUSES = ['mori-house', 'amago-house', 'kikkawa-house', 'kobayakawa-house', 'shishido-house'] as const;
   const MORI_DATA = mori as any;
+  // W-165 の最終判定は凍結し、新しい候補の明示的な配置だけを上乗せして照合する。
+  const draft = MORI_DATA.review_draft_20261227;
+  const draftPeople = draft.candidates.filter((c: any) => c.placement.house);
+  const effectivePlacements = [
+    ...MORI_DATA.placements.filter((p: any) => !draftPeople.some((c: any) => p.target === 'persons.' + c.id)),
+    ...draftPeople.map((c: any) => ({ target: 'persons.' + c.id, allowed: true,
+      value: { faction: c.placement.faction, role: c.placement.role }, source_ids: c.source_ids })),
+  ];
   const allJudged = [...MORI_DATA.records, ...MORI_DATA.castles, ...MORI_DATA.observations]
     .filter((r: any) => typeof r.judgment_id === 'string');
 
@@ -1403,16 +1411,16 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
   });
 
   it('V2/V5: 配置一覧と世界・先例台帳・生年規則が完全一致し、反例がすべて失敗する', () => {
-    expect(verifyMoriPlacements(world, abdication, MORI_DATA.placements, MORI_DATA.sources)).toEqual([]);
+    expect(verifyMoriPlacements(world, abdication, effectivePlacements, MORI_DATA.sources)).toEqual([]);
 
     // 反例1: 非Wikipedia出典はあるが生年が配置不可の人物（吉川元春）に生年を入れると失敗する（V5 / V2）
     const badBirthWorld = structuredClone(world);
     badBirthWorld.persons['kikkawa-motoharu'].birth_month = 1530 * 12 + 1;
-    expect(verifyMoriPlacements(badBirthWorld, abdication, MORI_DATA.placements, MORI_DATA.sources))
+    expect(verifyMoriPlacements(badBirthWorld, abdication, effectivePlacements, MORI_DATA.sources))
       .toContainEqual(expect.stringContaining('birth_month not allowed for kikkawa-motoharu'));
 
     // 反例1b: 生年だけ裁定対象にした場合、人物自体は残り生年だけを入れると失敗する
-    const adjBirthPlacements = structuredClone(MORI_DATA.placements).map((p: any) =>
+    const adjBirthPlacements = structuredClone(effectivePlacements).map((p: any) =>
       p.target === 'persons.kobayakawa-takakage.birth_month'
         ? { ...p, allowed: false, value: null, adjudication: 'SIM-BIRTH' } : p);
     expect(verifyMoriPlacements(world, abdication, adjBirthPlacements, MORI_DATA.sources))
@@ -1424,18 +1432,18 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
     // 反例2: 分岐A'で未裁定の de_facto_leader を world に入れると失敗する
     const badDeFactoWorld = structuredClone(world);
     badDeFactoWorld.factions.mori.de_facto_leader = 'mori-motonari';
-    expect(verifyMoriPlacements(badDeFactoWorld, abdication, MORI_DATA.placements, MORI_DATA.sources))
+    expect(verifyMoriPlacements(badDeFactoWorld, abdication, effectivePlacements, MORI_DATA.sources))
       .toContainEqual(expect.stringContaining('mori.de_facto_leader not allowed'));
 
     // 反例3: 分岐B（実権の事実自体が未裁定で prior_split_authority が allowed: false）なら先例を入れると失敗する
-    const branchBPlacements = structuredClone(MORI_DATA.placements).map((p: any) =>
+    const branchBPlacements = structuredClone(effectivePlacements).map((p: any) =>
       p.target === 'lineage.houses.mori-house.prior_split_authority'
         ? { ...p, allowed: false, value: null, adjudication: 'SIM-B' } : p);
     expect(verifyMoriPlacements(world, abdication, branchBPlacements, MORI_DATA.sources))
       .toContainEqual(expect.stringContaining('disallowed prior_split_authority on mori-house'));
 
     // 反例4: R-4 の配置が許可されていなければ失敗する
-    const denied = MORI_DATA.placements.map((p: any) => p.target === 'relations.amago~mori'
+    const denied = effectivePlacements.map((p: any) => p.target === 'relations.amago~mori'
       ? { ...p, allowed: false, value: null } : p);
     expect(verifyMoriPlacements(world, abdication, denied, MORI_DATA.sources))
       .toContainEqual(expect.stringContaining('disallowed relations present'));
@@ -1505,19 +1513,38 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
     expect(freeCommanders(engineNeither.state, 'mori')).toContain('mori-terumoto');
   });
 
-  it('安芸の resource_bases は mori.json の resource_base 記録と整合し、保留の日山城（吉川元春）は欠測のまま残す（Issue #226）', () => {
-    const baseRecords = MORI_DATA.records.filter((r: any) => r.kind === 'resource_base');
-    expect(baseRecords).toHaveLength(3);
-    const placed = baseRecords.filter((r: any) => r.in_world);
-    expect(placed.map((r: any) => r.person)).toEqual(world.regions.aki.resource_bases);
-    expect(world.regions.aki.resource_bases).toEqual(['kobayakawa-takakage', 'shishido-takaie']);
-    for (const r of placed) {
-      expect(r).toMatchObject({ verdict: 'adopted_with_note', basis: 'inference', share_basis: 'model', region: 'aki' });
-      expect(world.persons[r.person].faction, r.person).toBe('mori');
-    }
-    expect(baseRecords.filter((r: any) => !r.in_world).map((r: any) => [r.person, r.verdict]))
+  it('旧W-165の拠点保留を保存し、新史料の候補のみ別に照合する（#264）', () => {
+    const records = MORI_DATA.records.filter((r: any) => r.kind === 'resource_base');
+    expect(records).toHaveLength(3);
+    expect(records.filter((r: any) => !r.in_world).map((r: any) => [r.person, r.verdict]))
       .toEqual([['kikkawa-motoharu', 'held']]);
-    expect(world.regions.aki.resource_bases).not.toContain('kikkawa-motoharu');
+    expect(MORI_DATA.placements.find((p: any) => p.target === 'persons.honjo-tsunemitsu').allowed).toBe(false);
+    expect(draft.candidates.map((c: any) => c.id)).toEqual(['kikkawa-motoharu', 'honjo-tsunemitsu', 'yonehara-tsunahiro']);
+    expect(draft.status).toBe('reviewed_pending_owner');
+    expect(draft.review).toMatchObject({ id: 'W-778', reviewer: 'つむぎ' });
+    expect(draft.candidates.map((c: any) => c.review)).toEqual([
+      { person: 'adopted', resource_base: 'adopted', source_review: 'W-778' },
+      { person: 'adopted_with_note', house: 'adopted_with_note', resource_base: 'adopted_no_base', source_review: 'W-778' },
+      { person: 'adopted_with_note', house: 'adopted_with_note', resource_base: 'adopted_with_note', source_review: 'W-778' },
+    ]);
+    expect(world.regions.aki.resource_bases).toEqual(['kobayakawa-takakage', 'shishido-takaie', 'kikkawa-motoharu']);
+    expect(world.regions.izumo.resource_bases).toEqual(['yonehara-tsunahiro']);
+    expect(world.regions.iwami.resource_bases).toBeUndefined();
+    for (const c of draft.candidates) {
+      const p = c.placement;
+      expect(world.persons[c.id]).toMatchObject({ alive: true, faction: p.faction, role: p.role });
+      for (const id of c.source_ids) expect(MORI_DATA.sources.find((r: any) => r.id === id))
+        .toMatchObject({ access: 'viewed', evidence_type: 'official_secondary' });
+      const bases = Object.entries(world.regions).filter(([,r]) => (r as any).resource_bases?.includes(c.id)).map(([id]) => id);
+      expect(bases).toEqual(p.resource_base_region ? [p.resource_base_region] : []);
+      if (p.house) {
+        expect(world.persons[c.id]).toMatchObject({ stats: p.stats, active_campaign_id: null });
+        expect(world.persons[c.id]).not.toHaveProperty('birth_month');
+        expect(p.stats_basis).toBe('model');
+        expect(world.lineage.houses[p.house]).toEqual({});
+        expect(world.lineage.memberships).toContainEqual({ person: c.id, house: p.house, kind: 'birth', from: null, to: null });
+      }
+    }
   });
 });
 
@@ -1526,10 +1553,10 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
   const SHIKOKU_ADDED_PERSONS = [
     'chosokabe-kunichika', 'chosokabe-motochika', 'motoyama-shigetoki', 'aki-kunitora', 'ichijo-kanesada',
     'kono-michinobu-sakyo', 'saionji-sanekiyo', 'utsunomiya-toyotsuna', 'kagawa-yukikage',
-    'miyoshi-jikkyu', 'sogo-kazumasa', 'atagi-fuyuyasu', 'miyoshi-yoshitsugu',
+    'miyoshi-jikkyu', 'sogo-kazumasa', 'atagi-fuyuyasu', 'miyoshi-yoshitsugu', 'kosokabe-chikayasu',
   ] as const;
   const SHIKOKU_UNPLACED_PERSONS = [
-    'kira-chikasada', 'kosokabe-chikayasu', 'kosokabe-chikahide', 'tsuno-sadakatsu', 'hisatake-chikanobu',
+    'kira-chikasada', 'kosokabe-chikahide', 'tsuno-sadakatsu', 'hisatake-chikanobu',
     'fukutome-chikamasa', 'tani-tadazumi', 'kono-michinao-danjo', 'kono-michinao-ushifuku', 'kono-michiyoshi',
     'saionji-kinhiro', 'doi-kiyoyoshi', 'hiraoka-fusazane', 'miyoshi-nagaharu', 'sogo-masayasu',
     'hosokawa-saneyuki', 'shinohara-nagafusa', 'shinohara-jiton', 'kozai-yoshikiyo',
@@ -1543,7 +1570,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
   const allJudged = [...SHIKOKU_DATA.records, ...SHIKOKU_DATA.castles]
     .filter((r: any) => typeof r.judgment_id === 'string');
 
-  /** V2/V2a 用の照合器。追加13名の属性・系譜・関係・未配置除外を完全一致で検査する。 */
+  /** V2/V2a 用の照合器。旧13名と親泰の属性・系譜・関係・未配置除外を完全一致で検査する。 */
   function verifyShikokuWorld(w: any): string[] {
     const errors: string[] = [];
     const addedSet = new Set<string>(SHIKOKU_ADDED_PERSONS);
@@ -1575,7 +1602,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       if (w.lineage.unions.some((u: any) => u.a === pid || u.b === pid)) errors.push(`unplaced person present in unions: ${pid}`);
     }
 
-    // 2. V2a: 追加13名の属性マップ（キーの有無を含む完全一致）
+    // 2. V2a: 旧13名と親泰の属性マップ（キーの有無を含む完全一致）
     const expectedBirth: Record<string, number | undefined> = Object.fromEntries(
       // 国親1504・兼定1543は Issue #254 で配置（裁定 C-3 と格下げより後の指示）
       SHIKOKU_ADDED_PERSONS.map((id) => [id, ({
@@ -1591,6 +1618,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
     const expectedRole: Record<string, string> = {
       'chosokabe-kunichika': 'head',
       'chosokabe-motochika': 'heir',
+      'kosokabe-chikayasu': 'lord',
       'motoyama-shigetoki': 'head',
       'aki-kunitora': 'head',
       'ichijo-kanesada': 'head',
@@ -1606,6 +1634,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
     const expectedFaction: Record<string, string> = {
       'chosokabe-kunichika': 'chosokabe',
       'chosokabe-motochika': 'chosokabe',
+      'kosokabe-chikayasu': 'chosokabe',
       'motoyama-shigetoki': 'motoyama',
       'aki-kunitora': 'aki-tosa',
       'ichijo-kanesada': 'tosa-ichijo',
@@ -1647,20 +1676,21 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       }
     }
 
-    // 3. 父子・所属（養子なし）
+    // 3. 父子・所属（#264の親泰は養家のみ）
     const addedParentage = Object.fromEntries(
       Object.entries<any>(w.lineage.parentage).filter(([child]) => addedSet.has(child)),
     );
     const expectedParentage = {
       'chosokabe-motochika': { father: 'chosokabe-kunichika', mother: null },
       'miyoshi-yoshitsugu': { father: 'sogo-kazumasa', mother: null },
+      'kosokabe-chikayasu': { father: 'chosokabe-kunichika', mother: null },
     };
     if (JSON.stringify(addedParentage) !== JSON.stringify(expectedParentage)) {
       errors.push(`parentage mismatch: ${JSON.stringify(addedParentage)}`);
     }
     const addedMemberships = w.lineage.memberships.filter((m: any) => addedSet.has(m.person));
     for (const m of addedMemberships) {
-      if (m.kind === 'adoption') errors.push(`disallowed adoption membership: ${m.person}->${m.house}`);
+      if (m.kind === 'adoption' && !(m.person === 'kosokabe-chikayasu' && m.house === 'kosokabe-house')) errors.push(`disallowed adoption membership: ${m.person}->${m.house}`);
     }
     const expectedMemberships = [
       { person: 'chosokabe-kunichika', house: 'chosokabe-house', kind: 'birth', from: null, to: null },
@@ -1676,6 +1706,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       { person: 'sogo-kazumasa', house: 'miyoshi-house', kind: 'birth', from: null, to: null },
       { person: 'atagi-fuyuyasu', house: 'miyoshi-house', kind: 'birth', from: null, to: null },
       { person: 'miyoshi-yoshitsugu', house: 'sogo-house', kind: 'birth', from: null, to: null },
+      { person: 'kosokabe-chikayasu', house: 'kosokabe-house', kind: 'adoption', from: null, to: null },
     ];
     if (JSON.stringify(addedMemberships) !== JSON.stringify(expectedMemberships)) {
       errors.push(`memberships mismatch: ${JSON.stringify(addedMemberships)}`);
