@@ -2,7 +2,7 @@ import { incidentTitle, monthLabel } from '../../engine/integration/text.ts';
 import { SPEEDS, type IncidentSimulation, type Speed } from '../../state/useIncidentSimulation.ts';
 
 /** 各操作は DOM に1つだけ置き、画面ごとの配置は incident.css で切り替える。 */
-export function IncidentDeck({ sim, onTool }: { sim: IncidentSimulation; onTool: () => void }) {
+export function IncidentDeck({ sim, onTool, onWhatIf }: { sim: IncidentSimulation; onTool: () => void; onWhatIf: () => void }) {
   const { run, viewMonth } = sim;
   const recent = run.chronicle.filter((i) => i.month_index <= viewMonth && i.kind !== 'intervention').at(-1);
   return (
@@ -21,6 +21,7 @@ export function IncidentDeck({ sim, onTool }: { sim: IncidentSimulation; onTool:
         <select aria-label="再生速度" value={sim.speed} onChange={(e) => sim.setSpeed(e.target.value as Speed)}>
           {Object.keys(SPEEDS).map((s) => <option key={s}>{s}</option>)}
         </select>
+        <button type="button" onClick={onWhatIf}>もしも</button>
         <button type="button" className="gold" disabled={sim.targetMonth === null} onClick={onTool}>手入れ</button>
       </div>
       {sim.targetMonth === null && (

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { RULE_VERSION } from '../engine/incident/index.ts';
 import { compareWorlds, type CompareRow, type IncidentSpecimen } from '../state/specimens.ts';
 import type { WorldLookup } from '../data/worldDef.ts';
+import { DistributionPanel } from './DistributionPanel';
 import { Modal } from './Modal';
 
 /** 命名パターンの版は、標本が作られた世界の現在の版と比べる（表示中の世界ではなく）。 */
@@ -42,6 +43,8 @@ export function WorldCompareModal({ choices, initialLeft, lookup, label, loading
   choices: IncidentSpecimen[]; initialLeft?: string; onClose: () => void;
   lookup: WorldLookup; label: (id: string) => string | undefined; loading: boolean;
 }) {
+  const [distribution, setDistribution] = useState(false);
+  const current = lookup(choices[0].replay.worldId);
   const [leftId, setLeft] = useState(initialLeft ?? choices[0].id);
   const left = choices.find((c) => c.id === leftId) ?? choices[0];
   const comparable = (c: IncidentSpecimen) => c.replay.worldId === left.replay.worldId;
@@ -52,7 +55,7 @@ export function WorldCompareModal({ choices, initialLeft, lookup, label, loading
   const right = picked && comparable(picked) ? picked : firstOther ?? left;
   // 読み込めなかった世界は勢力名を引けないので、表を出さない（内部 ID を画面に出さない）
   const unavailable = lookup(left.replay.worldId).status === 'unavailable';
-  const result = loading || unavailable ? null : compareWorlds(left, right, lookup);
+  const result = distribution || loading || unavailable ? null : compareWorlds(left, right, lookup);
   const stale = loading ? [] : [left, right].flatMap((s) => staleVersions(s, lookup).map((w) => `${s.title}: ${w}`));
   const blocked = choices.some((c) => !comparable(c));
   const picker = (label: string, value: string, set: (v: string) => void, only?: (c: IncidentSpecimen) => boolean) => (
@@ -64,20 +67,27 @@ export function WorldCompareModal({ choices, initialLeft, lookup, label, loading
   );
   return (
     <Modal title="世界線の比較" onClose={onClose} className="iv-wide">
-      <div className="row">{picker('左', left.id, setLeft)}{picker('右', right.id, setRight, comparable)}</div>
-      {blocked && <p className="note">別の世界（{label(left.replay.worldId) ?? left.replay.worldId}以外）の標本は右に選べません</p>}
-      {right === left && <p className="note">同じ世界の比べる相手がありません</p>}
-      {loading && <p role="status">読み込んでいます…</p>}
-      {[...new Set(stale)].map((w) => <p key={w} className="notice warning">{w}</p>)}
-      {!loading && unavailable && <p><button type="button" onClick={() => location.reload()}>再読み込み</button></p>}
-      {result && (
-        <>
-          <Table title="年代記" rows={result.chronicle} left={left.title} right={right.title} />
-          <Table title="最終勢力図" rows={result.regions} left={left.title} right={right.title} />
-          <Table title="主要人物の生死" rows={result.persons} left={left.title} right={right.title} />
-          <Table title="勢力の断絶" rows={result.factions} left={left.title} right={right.title} />
-        </>
-      )}
+      <div className="row dist-modes" role="group" aria-label="比較方法">
+        <button type="button" aria-pressed={!distribution} onClick={() => setDistribution(false)}>標本を比べる</button>
+        <button type="button" aria-pressed={distribution} disabled={current.status !== 'ready'}
+          onClick={() => setDistribution(true)}>複数の世界線を試す</button>
+      </div>
+      {distribution && current.status === 'ready' ? <DistributionPanel def={current.def} settings={choices[0].replay} /> : <>
+        <div className="row">{picker('左', left.id, setLeft)}{picker('右', right.id, setRight, comparable)}</div>
+        {blocked && <p className="note">別の世界（{label(left.replay.worldId) ?? left.replay.worldId}以外）の標本は右に選べません</p>}
+        {right === left && <p className="note">同じ世界の比べる相手がありません</p>}
+        {loading && <p role="status">読み込んでいます…</p>}
+        {[...new Set(stale)].map((w) => <p key={w} className="notice warning">{w}</p>)}
+        {!loading && unavailable && <p><button type="button" onClick={() => location.reload()}>再読み込み</button></p>}
+        {result && (
+          <>
+            <Table title="年代記" rows={result.chronicle} left={left.title} right={right.title} />
+            <Table title="最終勢力図" rows={result.regions} left={left.title} right={right.title} />
+            <Table title="主要人物の生死" rows={result.persons} left={left.title} right={right.title} />
+            <Table title="勢力の断絶" rows={result.factions} left={left.title} right={right.title} />
+          </>
+        )}
+      </>}
     </Modal>
   );
 }

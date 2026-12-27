@@ -1,12 +1,12 @@
 import { cutInPoint } from '../adapter/incidentView';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { factionFullLabel, factionLabel, factionStatusLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
 import type { GeoSet } from '../data/geography.ts';
 import type { WorldDef, WorldSource } from '../data/worldDef.ts';
 import { loadChubuGeo, loadNationalGeo } from '../data/worldSource.ts';
 import { useWorldLookup } from '../state/useWorldLookup.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
-import { describeInterventions, makeIncidentSpecimen, type IncidentSettings, type IncidentSpecimen } from '../state/specimens.ts';
+import { describeInterventions, makeIncidentSpecimen, type IncidentSpecimen } from '../state/specimens.ts';
 import { activeMechanismLabels, MECHANISM_GROUPS, MECHANISM_SWITCHES, mechanismField, overridesFromForm } from '../state/mechanismSwitches.ts';
 import { useIncidentSimulation } from '../state/useIncidentSimulation.ts';
 import { useMedia } from '../state/useMedia';
@@ -22,11 +22,13 @@ import { ALL_LAYERS, fullView, IncidentMap, type GhostLevel, type Selection, typ
 type Panel =
   | null
   | { kind: 'tool'; initial?: { person?: string; region?: string } }
+  | { kind: 'whatIf' }
   | { kind: 'settings' }
   | { kind: 'specimens' }
   | { kind: 'compare'; left?: string };
 
-type Start = { settings: IncidentSettings; notice: string };
+type Start = NonNullable<Parameters<typeof useIncidentSimulation>[1]>;
+const ShareLinkControl = lazy(() => import('./ShareLinkControl'));
 type LoadChubu = typeof loadChubuGeo;
 type LoadNational = typeof loadNationalGeo;
 const importDialogs = () => import('./dialogs.ts');
@@ -48,11 +50,13 @@ function Computing({ onReady }: { onReady: () => void }) {
  * 読み込みが終わるまでは元の世界を載せたままにし、失敗しても手入れと表示月を失わない。
  */
 export function IncidentViewer({ worlds, loadChubu = loadChubuGeo, loadNational = loadNationalGeo,
-  loadDialogs = importDialogs }: {
+  loadDialogs = importDialogs, shared }: {
+  shared?: { def: WorldDef; start: Start };
   worlds: WorldSource; loadChubu?: LoadChubu; loadNational?: LoadNational; loadDialogs?: LoadDialogs;
 }) {
   const [initialId] = useState(() => worlds.initialId());
   const [current, setCurrent] = useState<{ def: WorldDef; seq: number; start?: Start; computing?: boolean } | null>(() => {
+    if (shared) return { ...shared, seq: 0, computing: true };
     const def = worlds.get(initialId);
     return def ? { def, seq: 0 } : null;
   });
@@ -101,10 +105,10 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
   /** 今の世界を選び直したので、読み込み中の切り替えを捨てる */
   onStay: () => void;
 }) {
-  const sim = useIncidentSimulation(def, start);
+  const [panel, setPanel] = useState<Panel>(null);
+  const sim = useIncidentSimulation(def, start, panel?.kind === 'whatIf' || panel?.kind === 'compare');
   const { run, baseline, settings, state, viewMonth } = sim;
   const registry = def.registry;
-  const [panel, setPanel] = useState<Panel>(null);
   const [specimens, setSpecimens] = useState<IncidentSpecimen[]>([]);
   const [savedNote, setSavedNote] = useState('');
   const [mode, setMode] = useState<'strategy' | 'observe'>('strategy');
@@ -132,6 +136,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
   };
   const standIn: [title: string, onClose: () => void] | null = dialogs ? null
     : panel?.kind === 'tool' && sim.targetMonth !== null ? ['手入れ', () => setPanel(null)]
+      : panel?.kind === 'whatIf' ? ['もしも', () => setPanel(null)]
       : panel?.kind === 'specimens' ? ['標本箱', () => setPanel(null)]
         : panel?.kind === 'compare' ? ['世界線の比較', () => setPanel(null)]
           : sim.ending && !panel ? ['この世界の結末', sim.closeEnding] : null;
@@ -263,15 +268,27 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
           onTool={tool} />
       </aside>
 
-      <IncidentDeck sim={sim} onTool={() => tool()} />
+      <IncidentDeck sim={sim} onTool={() => tool()} onWhatIf={() => setPanel({ kind: 'whatIf' })} />
 
       {standIn && <DialogStandIn title={standIn[0]} onClose={standIn[1]} failed={dialogsFailed} onRetry={requestDialogs} />}
       {dialogs && panel?.kind === 'tool' && sim.targetMonth !== null && (
         <dialogs.IncidentToolDialog state={state} targetMonth={sim.targetMonth} initial={panel.initial} onClose={() => setPanel(null)}
           onCommit={(iv) => { sim.intervene(iv); setPanel(null); }} />
       )}
+      {dialogs && panel?.kind === 'whatIf' && (
+        <dialogs.WhatIfDialog world={def.world} worldLabel={def.label} first={run.first} count={settings.interventions.length}
+          error={sim.notice?.error ? sim.notice.text : undefined} onApply={p => {
+            if (!sim.restart({ ...settings, interventions: p.interventions }, `「${p.title}」の手入れを開始月に入れました`, run.first)) return false;
+            onStay();
+            setPanel(null);
+            return true;
+          }} onClose={() => setPanel(null)} />
+      )}
       {panel?.kind === 'settings' && (
         <Modal title="設定" onClose={() => setPanel((p) => (p?.kind === 'settings' ? null : p))}>
+          <Suspense fallback={<p>共有リンクを準備しています…</p>}>
+            <ShareLinkControl def={def} settings={settings} run={run} />
+          </Suspense>
           <form className="form" onSubmit={(e) => {
             e.preventDefault();
             const data = new FormData(e.currentTarget);

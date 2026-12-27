@@ -1,0 +1,22 @@
+.dist-modes { padding-bottom: .65rem; border-bottom: 1px solid var(--brass); }
+.dist-panel { max-width: 48rem; }
+.dist-panel p { margin-block: .55rem; }
+.dist-panel .dist-condition { padding-inline-start: .6rem; border-inline-start: 3px solid var(--gold); }
+.dist-fields { display: flex; flex-wrap: wrap; gap: .6rem 1rem; padding: .65rem; border: 1px solid #6d5a2c; min-width: 0; }
+.dist-fields label { display: grid; gap: .2rem; min-width: 0; max-width: 100%; }
+.dist-fields select { max-width: 100%; }
+.dist-panel progress { width: min(100%, 24rem); accent-color: var(--gold); }
+.dist-findings { margin-top: .85rem; border-top: 1px solid var(--brass); padding-top: .65rem; }
+.dist-panel .note { font-size: .85rem; }
+@media (max-width: 600px) {
+  .dist-panel :is(button,select,input), .dist-modes button { min-height: 44px; }
+  .dist-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dist-fields :is(select,input[type=number]) { width: 100%; box-sizing: border-box; }
+  .dist-findings .iv-table :is(th,td) { overflow-wrap: anywhere; }
+}
+.dist-freq { padding-block: .15rem; font-variant-numeric: tabular-nums; }
+.dist-track { display: block; width: 100%; max-width: 13rem; height: .4rem; margin: .2rem 0; background: #30384d; }
+.dist-track i { display: block; height: 100%; background: #b9c8df; }
+.dist-track i.edited { background: repeating-linear-gradient(120deg, #dfbd6e 0 4px, #9b762d 4px 6px); }
+
+.dist-findings table { table-layout: fixed; }

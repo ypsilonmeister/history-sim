@@ -3,3 +3,4 @@ export { IncidentEndingModal } from './IncidentEndingModal';
 export { IncidentToolDialog } from './IncidentToolDialog';
 export { IncidentSpecimenBoxModal } from './SpecimenBoxModal';
 export { WorldCompareModal } from './WorldCompareModal';
+export { WhatIfDialog } from './WhatIfDialog';
