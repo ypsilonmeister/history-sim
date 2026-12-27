@@ -7731,7 +7731,7 @@
     }
   },
   "review_lineage_draft_20261227": {
-    "status": "pending_independent_review",
+    "status": "reviewed_pending_owner",
     "memberships": [
       {
         "membership": {
@@ -7747,7 +7747,12 @@
         "source_ids": [
           "W170-S02"
         ],
-        "note": "昌胤三男、1557年宗家継承。旧森山海上領主の前歴は注記のみ。"
+        "note": "昌胤三男、1557年宗家継承。旧森山海上領主の前歴は注記のみ。",
+        "review": {
+          "verdict": "adopted",
+          "source_review": "W-782",
+          "note": "博物館の説明が千葉昌胤の三男と明記。早期の森山海上氏の家督継承は養子縁組を示さないため、前歴注記のみとする扱いも支持。"
+        }
       },
       {
         "membership": {
@@ -7763,7 +7768,12 @@
         "source_ids": [
           "N264-KL01"
         ],
-        "note": "小山高朝の三男。家の識別用、勢力なし。"
+        "note": "小山高朝の三男。家の識別用、勢力なし。",
+        "review": {
+          "verdict": "adopted",
+          "source_review": "W-782",
+          "note": "文化財解説が小山高朝の三男と明記。出生家の識別用IDのみを配置。"
+        }
       },
       {
         "membership": {
@@ -7780,7 +7790,12 @@
           "N264-KL01",
           "W170-S04"
         ],
-        "note": "伯父結城政勝の養子となり1559年に承継。養子時点は入力しない。"
+        "note": "伯父結城政勝の養子となり1559年に承継。養子時点は入力しない。",
+        "review": {
+          "verdict": "adopted",
+          "source_review": "W-782",
+          "note": "文化財解説が伯父政勝の養子となったことを明記。養子時期は未確認。"
+        }
       },
       {
         "membership": {
@@ -7796,7 +7811,12 @@
         "source_ids": [
           "N264-KL02"
         ],
-        "note": "那須政資の二男と城主表に記載。"
+        "note": "那須政資の二男と城主表に記載。",
+        "review": {
+          "verdict": "adopted",
+          "source_review": "W-782",
+          "note": "保存活用計画33頁の城主表では政資二男、最初は森田城主、1551年に家督相続。出生家を支持。"
+        }
       },
       {
         "membership": {
@@ -7812,7 +7832,12 @@
         "source_ids": [
           "W170-S08"
         ],
-        "note": "横瀬泰繁の子。改姓は家の連続として同ID。"
+        "note": "横瀬泰繁の子。改姓は家の連続として同ID。",
+        "review": {
+          "verdict": "adopted",
+          "source_review": "W-782",
+          "note": "太田市の解説が横瀬氏と由良氏の連続および泰繁の子成繁を明記。別家への養子とは扱わない。"
+        }
       },
       {
         "membership": {
@@ -7828,7 +7853,12 @@
         "source_ids": [
           "N264-KL03"
         ],
-        "note": "市郷土資料館の略系図と1545年義篤後の継承記録から出生家へ写像。"
+        "note": "市郷土資料館の略系図と1545年義篤後の継承記録から出生家へ写像。",
+        "review": {
+          "verdict": "adopted_with_note",
+          "source_review": "W-782",
+          "note": "略系図の系線と1545年の継承記述から出生家を推定。一次文書・明示的な「義篤の子」という親子表記ではないため注記つき採用推奨。"
+        }
       }
     ],
     "house_candidate": {
@@ -7839,7 +7869,22 @@
       "source_ids": [
         "N264-KL01"
       ],
-      "note": "結城晴朝の出生家のためのID。勢力化、人物新設、養子日付固定なし。"
+      "note": "結城晴朝の出生家のためのID。勢力化、人物新設、養子日付固定なし。",
+      "review": {
+        "verdict": "adopted",
+        "source_review": "W-782",
+        "note": "小山家は所属の識別用IDのみ。新勢力や新人物を作らない判断を支持。"
+      }
+    },
+    "review": {
+      "id": "W-782",
+      "reviewer": "つむぎ",
+      "date": "2026-12-27",
+      "url": "https://github.com/ypsilonmeister/history-sim/pull/338#issuecomment-8116703067",
+      "method": "公的二次資料5点の本文を直接閲覧して独立照合（佐竹の郷土資料館新聞は頁画像）。",
+      "primary_source_originals_verified": false,
+      "membership_dates_verified": false,
+      "result": "5所属を採用推奨、佐竹義昭の出生家1所属を注記つき採用推奨。森山海上氏の前歴注記・横瀬由良の連続・小山家識別用IDのみを支持。史料面の判定でありオーナー裁定未済。"
     }
   }
 }
