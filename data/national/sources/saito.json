@@ -1517,5 +1517,553 @@
       }
     ],
     "head_succession_unknown": []
+  },
+  "review_draft_20261227_mino_castles": {
+    "issue": 63,
+    "as_of": "1560-05",
+    "checked_on": "2026-12-27",
+    "status": "unreviewed",
+    "record": "docs/decisions/2026-12-27_issue-63_mino-castles-1560.md",
+    "note": "1560年ごろの中濃・西濃の城主調査。W-158 の判定・件数は変えず、別の記録として置く。査読前で、盤面・採点・予定には使わない。search_excerpt は検索の抜粋だけで確かめたもの。",
+    "source_register": [
+      {
+        "id": "MINO63-S01",
+        "title": "岐阜県博物館調査研究報告37号 山田昭彦「織豊期・西美濃高木氏の動向」",
+        "url": "https://www.gifu-kenpaku.jp/wp-content/uploads/2022/10/%E5%B2%90%E9%98%9C%E7%9C%8C%E5%8D%9A%E7%89%A9%E9%A4%A8_%E8%AA%BF%E6%9F%BB%E7%A0%94%E7%A9%B6%E5%A0%B1%E5%91%8A_%E7%AC%AC37%E5%8F%B7%EF%BC%882016%E3%83%BB2017%EF%BC%89_%E5%B1%B1%E7%94%B0%E6%98%AD%E5%BD%A6_%E7%B9%94%E8%B1%8A%E6%9C%9F%E3%83%BB%E8%A5%BF%E7%BE%8E%E6%BF%83%E9%AB%98%E6%9C%A8%E6%B0%8F%E3%81%AE%E5%8B%95%E5%90%91.pdf",
+        "evidence_type": "official_secondary",
+        "access": "viewed",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S02",
+        "title": "福井県立図書館「信長時代の徳山氏と越前」（若越郷土研究）",
+        "url": "https://www.library-archives.pref.fukui.lg.jp/tosyo/file/614791.pdf",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S03",
+        "title": "美濃金山城跡主郭発掘調査報告書（可児市、2021）",
+        "url": "https://www.city.kani.lg.jp/secure/5020/minokaneyamajyouato_shukaku_2021.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S04",
+        "title": "可児市「美濃金山城」案内（2023）",
+        "url": "https://www.city.kani.lg.jp/secure/10134/minokaneyamajo2023.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S05",
+        "title": "可児市 年表",
+        "url": "https://www.city.kani.lg.jp/3579.htm",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S06",
+        "title": "富加町「加治田城と堂洞城」",
+        "url": "https://www.town.tomika.gifu.jp/docs/243.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S07",
+        "title": "各務原市 鵜沼城",
+        "url": "https://www.city.kakamigahara.lg.jp/kankobunka/bunkazai/1011690/1026452.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S08",
+        "title": "可児市「久々利城跡」案内",
+        "url": "http://www.city.kani.lg.jp/secure/10134/kukurijou_ippan.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S09",
+        "title": "垂井町 発掘資料（2024）",
+        "url": "https://www.town.tarui.lg.jp/uploaded/life/12066_19144_misc.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S10",
+        "title": "垂井町 旧資料",
+        "url": "https://www.town.tarui.lg.jp/uploaded/attachment/1169.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S11",
+        "title": "北方町 北方城",
+        "url": "https://www.town.kitagata.gifu.jp/soshiki/kyoiku/1/11/1/2/6/298.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S12",
+        "title": "古城の歴史 大垣城",
+        "url": "http://takayama.tonosama.jp/html/ogaki.html",
+        "evidence_type": "unverified",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S13",
+        "title": "Wikipedia「曽根藩」",
+        "url": "https://ja.wikipedia.org/wiki/曽根藩",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S14",
+        "title": "Wikipedia「市橋長利」",
+        "url": "https://ja.wikipedia.org/wiki/市橋長利",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S15",
+        "title": "美濃国諸旧記 巻之四（Wikisource）",
+        "url": "https://ja.wikisource.org/wiki/美濃国諸旧記/巻之四",
+        "evidence_type": "unverified",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S16",
+        "title": "城郭図鑑 猿啄城",
+        "url": "https://jyokakuzukan.la.coocan.jp/023gifu/034sarubami/sarubami.html",
+        "evidence_type": "unverified",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      },
+      {
+        "id": "MINO63-S17",
+        "title": "Wikipedia「肥田忠政」",
+        "url": "https://ja.wikipedia.org/wiki/肥田忠政",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-27"
+      }
+    ],
+    "observations": [
+      {
+        "id": "MINO63-F01",
+        "kind": "observation",
+        "date_label": "1556-09-20",
+        "place": "駒野",
+        "person_label": "高木氏（貞政または貞久）",
+        "label": "斎藤高政（義龍）が西駒野郷など6か所を安堵",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO63-S01"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "受け手は同じ論文の中で貞政と貞久に分かれる。宛所と日付の原文は未確認。城の在城を示すものではない"
+      },
+      {
+        "id": "MINO63-F02",
+        "kind": "observation",
+        "date_label": "1564-04-24（推定）",
+        "place": "駒野",
+        "person_label": "高木貞久",
+        "label": "信長の書状。市橋長利の仲立ちで織田に通じた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO63-S01",
+          "MINO63-S14"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "年の記載はなく、論文が1564年と推定。1563年とする見方もある"
+      },
+      {
+        "id": "MINO63-F03",
+        "kind": "observation",
+        "date_label": "1564-07-02（推定）",
+        "place": "揖斐川筋の本郷",
+        "person_label": "国枝古泰",
+        "label": "信長が越前朝倉氏への連絡を頼んだ書状",
+        "basis": "source",
+        "evidence_type": "compiled",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO63-S02",
+          "MINO63-S01"
+        ],
+        "related_claim_ids": [
+          "W158-P24"
+        ],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "花押は1560〜64年の形。年は1564年の比定。台帳の国枝大和守との関係は未確認"
+      },
+      {
+        "id": "MINO63-F04",
+        "kind": "observation",
+        "date_label": "年未確定（1564〜65年ごろまで）",
+        "place": "揖斐川筋の本郷",
+        "person_label": "国枝重元",
+        "label": "斎藤龍興が忠節をほめた書状",
+        "basis": "source",
+        "evidence_type": "compiled",
+        "confidence": "possible",
+        "source_ids": [
+          "MINO63-S02"
+        ],
+        "related_claim_ids": [
+          "W158-P24"
+        ],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "古泰の兄。弟が織田に通じた時に兄が斎藤方だったとまでは確定しない"
+      },
+      {
+        "id": "MINO63-F05",
+        "kind": "observation",
+        "date_label": "1565-04-13",
+        "place": "明知荘（可児郡）",
+        "person_label": "長井道利",
+        "label": "顔戸八幡神社の棟札に斎藤龍興の家臣、明知荘の代官とある",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO63-S03"
+        ],
+        "related_claim_ids": [
+          "W158-P10"
+        ],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "この時点の烏峰城主とするのは資料側の推論。長井衛安と統合しない"
+      },
+      {
+        "id": "MINO63-F06",
+        "kind": "observation",
+        "date_label": "1548年以後",
+        "place": "烏峰（後の金山）",
+        "person_label": "長井道利／土岐十郎左衛門",
+        "label": "前城主が討たれた後の城主・城番",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "MINO63-S04",
+          "MINO63-S05"
+        ],
+        "related_claim_ids": [
+          "W158-P10"
+        ],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "市の資料の間で両説がある。1560年の城主は決めない"
+      },
+      {
+        "id": "MINO63-F07",
+        "kind": "observation",
+        "date_label": "1565年ごろ",
+        "place": "加治田",
+        "person_label": "佐藤忠能",
+        "label": "城主として織田に内通",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO63-S06"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "1560年の在城は未確認"
+      },
+      {
+        "id": "MINO63-F08",
+        "kind": "observation",
+        "date_label": "1565年ごろ",
+        "place": "堂洞",
+        "person_label": "岸勘解由",
+        "label": "籠城して落城",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO63-S06"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "1560年の在城は未確認。「信周」の名は後世の記録"
+      },
+      {
+        "id": "MINO63-F09",
+        "kind": "observation",
+        "date_label": "1565年ごろ",
+        "place": "鵜沼",
+        "person_label": "大沢次郎左衛門",
+        "label": "織田に開城",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO63-S07"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "1560年の当主名は伝承が割れる"
+      },
+      {
+        "id": "MINO63-F10",
+        "kind": "observation",
+        "date_label": "1565年ごろ",
+        "place": "猿啄",
+        "person_label": "多治見修理",
+        "label": "落城",
+        "basis": "source",
+        "evidence_type": "unverified",
+        "confidence": "tradition",
+        "source_ids": [
+          "MINO63-S16"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "1547年に城を奪ったとするのは後世の伝承"
+      },
+      {
+        "id": "MINO63-F11",
+        "kind": "observation",
+        "date_label": "1548年〜1583年",
+        "place": "久々利",
+        "person_label": "久々利氏",
+        "label": "土岐氏の一族が居城とした",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "MINO63-S08"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "1560年の当主は未確認。市も不明な点が多いとする"
+      },
+      {
+        "id": "MINO63-F12",
+        "kind": "observation",
+        "date_label": "1560年",
+        "place": "米田",
+        "person_label": "肥田忠政",
+        "label": "築城して移ったと伝わる",
+        "basis": "source",
+        "evidence_type": "unverified",
+        "confidence": "tradition",
+        "source_ids": [
+          "MINO63-S17"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "Wikipedia のみ。城主と年代の根拠には使わない"
+      },
+      {
+        "id": "MINO63-F13",
+        "kind": "observation",
+        "date_label": "1558〜1559年",
+        "place": "菩提山",
+        "person_label": "竹中重元",
+        "label": "岩手氏を追い、翌年に城を築いた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "MINO63-S09"
+        ],
+        "related_claim_ids": [
+          "W158-R10"
+        ],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "竹中家譜などによる"
+      },
+      {
+        "id": "MINO63-F14",
+        "kind": "observation",
+        "date_label": "1560年または1562年",
+        "place": "菩提山",
+        "person_label": "竹中重元",
+        "label": "死去",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "MINO63-S09",
+          "MINO63-S10"
+        ],
+        "related_claim_ids": [
+          "W158-R10"
+        ],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "町の資料の間で割れる。1560年5月の当主が重元か重治かは決めない"
+      },
+      {
+        "id": "MINO63-F15",
+        "kind": "observation",
+        "date_label": "1559年",
+        "place": "西保",
+        "person_label": "不破光治",
+        "label": "菩提山を攻めて退けられた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "MINO63-S09"
+        ],
+        "related_claim_ids": [
+          "W158-P25"
+        ],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "後世の家譜による"
+      },
+      {
+        "id": "MINO63-F16",
+        "kind": "observation",
+        "date_label": "1559年",
+        "place": "大垣",
+        "person_label": "氏家直元",
+        "label": "入城したとされる",
+        "basis": "source",
+        "evidence_type": "unverified",
+        "confidence": "tradition",
+        "source_ids": [
+          "MINO63-S12"
+        ],
+        "related_claim_ids": [
+          "W158-R09"
+        ],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "同時代の文書は未確認。docs/AGING_TENURE_63.md の保留維持を変えない"
+      },
+      {
+        "id": "MINO63-F17",
+        "kind": "observation",
+        "date_label": "永禄年間または15世紀後半",
+        "place": "曽根",
+        "person_label": "稲葉氏",
+        "label": "築城",
+        "basis": "source",
+        "evidence_type": "unverified",
+        "confidence": "tradition",
+        "source_ids": [
+          "MINO63-S13"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "1560年の在城を示す文書は未確認"
+      },
+      {
+        "id": "MINO63-F18",
+        "kind": "observation",
+        "date_label": "1560年ごろ",
+        "place": "北方",
+        "person_label": "安藤守就",
+        "label": "代々の城の城主とされる",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "MINO63-S11"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "1560年当月の在城を示す文書は未確認"
+      },
+      {
+        "id": "MINO63-F19",
+        "kind": "observation",
+        "date_label": "1567年まで",
+        "place": "福束",
+        "person_label": "丸毛光兼",
+        "label": "斎藤龍興に属したと伝わる",
+        "basis": "source",
+        "evidence_type": "unverified",
+        "confidence": "tradition",
+        "source_ids": [
+          "MINO63-S15"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "同書は稲葉山落城を1564年とするなど年代に誤りがある"
+      }
+    ]
   }
 }
