@@ -1183,9 +1183,28 @@ export function expectedLevy(cfg: ConfigValues, target: Region): number {
   return Math.min(floorDiv(target.mobilizable_troops, 2), safeInt(target.supply_stock * cfg.TROOPS_PER_SUPPLY));
 }
 
-function expectedDefender(state: State, cfg: ConfigValues, faction: string | null, troops: number): string | null {
+function expectedDefender(
+  state: State,
+  cfg: ConfigValues,
+  faction: string | null,
+  troops: number,
+  rid?: string,
+  defendedRegion?: ReadonlyMap<string, string>,
+): string | null {
   if (faction === null || troops <= 0 || troops < cfg.MIN_NAMED_DEFENDER_TROOPS) return null;
-  return freeCommanders(state, faction)[0] ?? null;
+  let candidates = freeCommanders(state, faction);
+  if (cfg.DEFENDER_SINGLE_REGION_ENABLED === 1 && rid !== undefined && defendedRegion) {
+    candidates = candidates.filter((pid) => {
+      const used = defendedRegion.get(pid);
+      return used === undefined || used === rid;
+    });
+  }
+  if (candidates.length === 0) return null;
+  if (cfg.DEFENDER_RULER_FIRST_ENABLED === 1) {
+    const ruler = invasionDecisionMaker(state, faction);
+    if (ruler !== null && candidates.includes(ruler)) return ruler;
+  }
+  return candidates[0];
 }
 
 // ---------------------------------------------------------------- Stage 3
@@ -2052,10 +2071,11 @@ export function resolveCampaignsAndBattles(ctx: Context): void {
       byTarget.get(target)!.push(cid);
     }
   }
+  const defendedRegion = new Map<string, string>();
   const minCid = (cids: string[]) => [...cids].sort(compareStr)[0];
   for (const cids of [...byTarget.values()].sort((a, b) => compareStr(minCid(a), minCid(b)))) {
     for (const cid of initiativeOrder(state, cids)) {
-      if (state.campaigns[cid].phase === 'marching') resolveMarching(ctx, cid);
+      if (state.campaigns[cid].phase === 'marching') resolveMarching(ctx, cid, defendedRegion);
     }
   }
 
@@ -2180,7 +2200,7 @@ export function battleDevastation(cfg: ConfigValues, battleOutcome: string): num
   return floorDiv(safeInt(cfg.BATTLE_DEVASTATION * (100 - cfg.REPULSED_DEVASTATION_RELIEF_PERCENT)), 100);
 }
 
-function resolveMarching(ctx: Context, cid: string): void {
+function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string, string>): void {
   const { state, config: cfg } = ctx;
   const persons = state.persons;
   const c = state.campaigns[cid];
@@ -2249,7 +2269,10 @@ function resolveMarching(ctx: Context, cid: string): void {
           Math.max(1, floorDiv(defTroops * cfg.SUPPLY_PER_100_TROOPS, 100)));
         ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(target.supply_stock - used));
       }
-      defCommander = expectedDefender(state, cfg, defFaction, defTroops);
+      defCommander = expectedDefender(state, cfg, defFaction, defTroops, rid, defendedRegion);
+      if (defCommander !== null && defendedRegion && !defendedRegion.has(defCommander)) {
+        defendedRegion.set(defCommander, rid);
+      }
     }
   }
 
