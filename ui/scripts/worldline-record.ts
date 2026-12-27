@@ -10,6 +10,11 @@ import { localizeDeviation, worlds } from '../src/data/worlds.ts';
 import { historyDeviations } from '../src/engine/integration/digest.ts';
 import { runWithNaming } from '../src/engine/integration/runner.ts';
 import { worldlineRecord } from '../src/engine/integration/worldline.ts';
+import { controlReversalDiagnostics, formatControlReversals } from '../src/spine/controlReversals.ts';
+import { checkReferenceFacts } from '../src/engine/integration/referenceFacts.ts';
+import { assignTargets } from '../src/engine/integration/trace.ts';
+import { observe } from '../src/spine/observe.ts';
+import { score } from '../src/spine/score.ts';
 import { userPath } from './cli-common.ts';
 
 const WORLD_ID = 'national_1560';
@@ -25,13 +30,19 @@ function renderNationalWorldline(): string {
   const seeds = SEEDS.map((worldSeed) =>
     runWithNaming(def.world, { worldSeed, amplitude: 0, registry: def.registry, captureStateHashes: false }));
   const main = seeds[SEEDS.indexOf(MAIN_SEED)];
-  return worldlineRecord({
+  const record = worldlineRecord({
     worldId: def.id, worldLabel: def.label, world: def.world, reference: def.reference,
     registry: def.registry, targets: def.traceTargets, factLabels: def.factLabels,
     main, mainSeed: MAIN_SEED, seeds, seedIds: SEEDS,
     deviations: historyDeviations(main, def.reference, def.registry, def.traceTargets)
       .map((d) => localizeDeviation(d, def.factLabels)),
   });
+  // 追加走行はしない。主シードを背骨でも観測し、実際のN3b警告と照合する。
+  const facts = checkReferenceFacts(main.chronicle, def.reference, month => main.timeline.getStateAtMonth(month));
+  const observation = observe(main, assignTargets(main, def.traceTargets), facts, def.traceTargets);
+  const signals = score(observation).rows.flatMap(r => r.signals);
+  const diagnostics = controlReversalDiagnostics(observation, Object.keys(def.world.regions), signals);
+  return record + '\n' + [`## 全国の支配往復（シード${MAIN_SEED}、採点外）`, '', ...formatControlReversals(diagnostics)].join('\n');
 }
 
 export function main(argv: string[]): void {
