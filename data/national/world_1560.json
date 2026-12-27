@@ -5981,6 +5981,20 @@
         "tamura"
       ],
       "kind": "hostile"
+    },
+    {
+      "between": [
+        "uesugi",
+        "shiina"
+      ],
+      "kind": "alliance"
+    },
+    {
+      "between": [
+        "uesugi",
+        "hatakeyama-noto"
+      ],
+      "kind": "alliance"
     }
   ],
   "campaigns": {},

@@ -1956,8 +1956,11 @@ describe('北陸・飛騨データの統合（Issue #95）', () => {
       expect(world.factions, r.id).not.toHaveProperty(r.id);
       expect(world.regions, r.id).not.toHaveProperty(r.id);
     }
-    // relations に北陸の新設勢力は追加しない
-    expect(world.relations.filter((r: any) => r.between.some((f: string) => HOKURIKU_FACTIONS.includes(f as any)))).toEqual([]);
+    // 北陸の新設勢力の関係は、査読済みの2組だけ（#264、W-783）
+    expect(world.relations.filter((r: any) => r.between.some((f: string) => HOKURIKU_FACTIONS.includes(f as any)))).toEqual([
+      { between: ['uesugi', 'shiina'], kind: 'alliance' },
+      { between: ['uesugi', 'hatakeyama-noto'], kind: 'alliance' },
+    ]);
     // uesugi.json の重複整合と E-D27 の向き修正
     const uShiina = (uesugi.records as any[]).find((r) => r.id === 'shiina-yasutane');
     const uJinbo = (uesugi.records as any[]).find((r) => r.id === 'jinbo-nagamoto');
@@ -2054,7 +2057,10 @@ describe('北陸・飛騨データの統合（Issue #95）', () => {
     expect(world.persons).not.toHaveProperty('ema-tokimori');
     expect(world.relations.filter((r: any) =>
       r.between.includes('honganji') || r.between.includes('ema') || r.between.includes('hatakeyama-noto') || r.between.includes('shiina'),
-    )).toEqual([]);
+    )).toEqual([
+      { between: ['uesugi', 'shiina'], kind: 'alliance' },
+      { between: ['uesugi', 'hatakeyama-noto'], kind: 'alliance' },
+    ]);
   });
 });
 
@@ -3165,6 +3171,8 @@ describe('1560年5月の外交関係の追加（Issue #264、W-783）', () => {
       notPlaced: ['numata~hojo:subordinate', 'nasu~satake:alliance'] },
     { name: '奥羽', doc: ou as any,
       placed: ['nasu~ashina:hostile', 'satake~ashina:hostile', 'date~soma:hostile', 'ashina~tamura:hostile'], notPlaced: [] },
+    { name: '北陸', doc: hokuriku as any,
+      placed: ['uesugi~shiina:alliance', 'uesugi~hatakeyama-noto:alliance'], notPlaced: [] },
   ];
   const key = (r: any) => `${r.between.join('~')}:${r.kind}`;
 

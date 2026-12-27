@@ -261,7 +261,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       // #264 九州の外交関係3組を追加（W-783）。年代記・判断ログは同じで、期末状態だけが変わる。旧入力 b4f9ff3fd2b4772d:ebbe4af08e94470d:3ff12c3e8f148bac。
       // #264 関東の外交関係3組を追加（W-783）。結城と北条を同盟に置いたため、結城からの同盟の申し込みが断られる記録が年代記から消える。判断ログは同じ。旧入力 b4f9ff3fd2b4772d:ebbe4af08e94470d:b1a640e9c09c5a12。
       // #264 奥羽の外交関係4組を追加（W-783）。年代記・判断ログは同じで、期末状態だけが変わる。旧入力 2bdf7a81adb8a1b1:ebbe4af08e94470d:a3d2aad04a495b21。
-      national_1560: '2bdf7a81adb8a1b1:ebbe4af08e94470d:d4895c70cf1c7ca3',
+      // #264 北陸の外交関係2組を追加（W-783）。年代記・判断ログは同じで、期末状態だけが変わる。旧入力 2bdf7a81adb8a1b1:ebbe4af08e94470d:d4895c70cf1c7ca3。
+      national_1560: '2bdf7a81adb8a1b1:ebbe4af08e94470d:b71c4dc8f9919672',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };
