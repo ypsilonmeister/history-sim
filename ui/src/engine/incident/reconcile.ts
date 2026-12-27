@@ -1,4 +1,5 @@
 /** 盤面の変化を、進行中の譲渡圧と浸透へ反映する整合処理。 */
+import { regionHoldings } from './authority.ts';
 import * as lineage from './lineage.ts';
 import type { ConfigValues, State, StateDiff, RetainerPressurePair, Infiltration } from './types.ts';
 import {
@@ -44,16 +45,9 @@ export function retainerBurden(state: State, cfg: ConfigValues, fid: string, hea
   const add = (rid: string, troops: number) => {
     const r = state.regions[rid];
     if (r.controller !== fid || troops === 0) return;
-    const holder = r.resource_holder;
-    let q100: number;
-    if (holder) {
-      q100 = holder.kind === 'head' || holder.person === head ? 0 : 10000;
-    } else {
-      const bases = cfg.ATTESTED_BASE_PERCENT > 0 ? r.resource_bases ?? [] : [];
-      const vassals = bases.filter((pid) => pid !== head).length;
-      q100 = vassals * cfg.ATTESTED_BASE_PERCENT * 100
-        + (100 - bases.length * cfg.ATTESTED_BASE_PERCENT) * cfg.RETAINER_BURDEN_UNATTESTED_PERCENT;
-    }
+    const { self, unknown } = regionHoldings(r, rid, head, cfg.ATTESTED_BASE_PERCENT);
+    const vassals = 100 - self - unknown;
+    const q100 = vassals * 100 + unknown * cfg.RETAINER_BURDEN_UNATTESTED_PERCENT;
     total = safeInt(total + troops);
     weighted = safeInt(weighted + safeInt(safeInt(troops * q100) * r.devastation));
   };

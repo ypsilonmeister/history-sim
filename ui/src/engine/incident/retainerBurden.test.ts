@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { anonymizedWorld, restoreIds, restoreMonths, timeShiftedWorld } from '../integration/transforms';
 import { IncidentConfig, IncidentEngine, type ConfigValues, type State } from './index';
 import * as processes from './processes';
+import { expeditionTroops } from './authority';
 import { retainerBurden } from './reconcile';
 import * as succession from './succession';
 import { invasionDecisionMaker } from './state';
@@ -115,6 +116,22 @@ describe('負担型の生前継承（Issue #103）', () => {
     const empty = burdenWorld();
     empty.regions.r1.garrison = 0;
     expect(retainerBurden(empty, cfg, 'a', 'head_a')).toBe(0);
+  });
+
+  it('実権者自身の拠点は遠征では本人分、当主から見た負担では家臣分。端数は最後に丸める', () => {
+    const state = burdenWorld(93);
+    state.persons.regent = { ...person('a'), role: 'de_facto_leader' };
+    state.factions.a.de_facto_leader = 'regent';
+    state.regions.r1.resource_bases = ['regent'];
+    const cfg = new IncidentConfig({ ...ON, ATTESTED_BASE_PERCENT: 17,
+      RETAINER_BURDEN_UNATTESTED_PERCENT: 43, VASSAL_LEVY_WITHHELD_PERCENT: 100 });
+    expect(expeditionTroops(state, cfg, 'a', 'r1', 600)).toBe(600);
+    // 93 × (17% + 83% × 43%) = 49.0017。家臣分を先に52%へ切り捨てると48になる。
+    expect(retainerBurden(state, cfg, 'a', 'head_a')).toBe(49);
+    state.factions.a.de_facto_leader = null;
+    state.persons.regent.role = 'retainer';
+    expect(expeditionTroops(state, cfg, 'a', 'r1', 600)).toBe(498);
+    expect(retainerBurden(state, cfg, 'a', 'head_a')).toBe(49);
   });
 
   it('所領の持ち主・拠点・記録なしを兵で重み付けし、出兵中の兵は支配中の出発地に数える', () => {
