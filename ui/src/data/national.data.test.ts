@@ -2639,11 +2639,15 @@ describe('関東残部データの統合（Issue #96）', () => {
 
   it('#264: 関東追加4名はDraftの出典、所属、家、拠点と一致する。旧最終判定は保持する', () => {
     const review = KANTO_DATA.review_draft_20261227;
-    expect(review.status).toBe('draft_pending_tsumugi_review');
+    expect(review.status).toBe('reviewed_pending_owner');
+    expect(review.review).toMatchObject({ id: 'W-777', reviewer: 'つむぎ' });
     expect(review.candidates.map((c: any) => c.id)).toEqual([
       'hara-tanesada', 'masaki-tokishige', 'masaki-tokitaka', 'oshima-iinosuke',
     ]);
     for (const c of review.candidates) {
+      const verdict = c.id === 'oshima-iinosuke' ? 'adopted_with_note' : 'adopted';
+      expect(c.review).toMatchObject({ person: verdict, house: verdict, source_review: 'W-777',
+        resource_base: c.placement.resource_base_region ? 'adopted' : 'adopted_no_base' });
       const p = world.persons[c.id];
       expect(p).toMatchObject({ alive: true, faction: c.placement.faction, role: 'lord',
         active_campaign_id: null, stats: c.placement.stats });

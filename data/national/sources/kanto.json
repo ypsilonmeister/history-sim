@@ -1505,7 +1505,8 @@
         "K126-SAKURA-TANESADA",
         "K126-CHIBA-HARA"
       ],
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     },
     {
       "judgment_id": "hara-tanesada",
@@ -1520,7 +1521,8 @@
       "allowed": true,
       "value": {},
       "basis": "家系名の区別。婚姻・親子は投入しない。",
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     },
     {
       "judgment_id": "hara-tanesada",
@@ -1534,7 +1536,8 @@
         "to": null
       },
       "basis": "家の所属のモデル。年月は不明。",
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     },
     {
       "judgment_id": "masaki-tokishige",
@@ -1548,7 +1551,8 @@
       "source_ids": [
         "K126-TATEYAMA-MASAKI"
       ],
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     },
     {
       "judgment_id": "masaki-tokishige",
@@ -1563,7 +1567,8 @@
       "allowed": true,
       "value": {},
       "basis": "家系名の区別。婚姻・親子は投入しない。",
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     },
     {
       "judgment_id": "masaki-tokishige",
@@ -1577,7 +1582,8 @@
         "to": null
       },
       "basis": "家の所属のモデル。年月は不明。",
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     },
     {
       "judgment_id": "masaki-tokitaka",
@@ -1591,7 +1597,8 @@
       "source_ids": [
         "K126-TATEYAMA-MASAKI"
       ],
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     },
     {
       "judgment_id": "masaki-tokitaka",
@@ -1606,7 +1613,8 @@
       "allowed": true,
       "value": {},
       "basis": "家系名の区別。婚姻・親子は投入しない。",
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     },
     {
       "judgment_id": "masaki-tokitaka",
@@ -1620,7 +1628,8 @@
         "to": null
       },
       "basis": "家の所属のモデル。年月は不明。",
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     },
     {
       "judgment_id": "oshima-iinosuke",
@@ -1634,7 +1643,8 @@
       "source_ids": [
         "K126-KITAMOTO-OSHIMA"
       ],
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     },
     {
       "judgment_id": "oshima-iinosuke",
@@ -1649,7 +1659,8 @@
       "allowed": true,
       "value": {},
       "basis": "家系名の区別。婚姻・親子は投入しない。",
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     },
     {
       "judgment_id": "oshima-iinosuke",
@@ -1663,7 +1674,8 @@
         "to": null
       },
       "basis": "家の所属のモデル。年月は不明。",
-      "review_status": "draft_pending_tsumugi_review"
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     }
   ],
   "records": [
@@ -7502,7 +7514,7 @@
     ]
   },
   "review_draft_20261227": {
-    "status": "draft_pending_tsumugi_review",
+    "status": "reviewed_pending_owner",
     "date": "2026-12-27",
     "issue": 264,
     "note": "旧W-170最終判定156件は凍結保存。新出典を直接閲覧し、未裁定の試作4人をDraft PR内のみで提案。前の保留は新しい確認を経て検証者が裁定するまで確定させない。能力値は仮のモデル値、全員同一の通常勢力 lord の既存37名の各項中央値端数切捨て。",
@@ -7544,6 +7556,13 @@
           "value": null,
           "adjudication": null,
           "basis": "保留（held）のため未配置: S36は検索抜粋のみ。1560年時点の小弓・臼井在城の本人比定が未達"
+        },
+        "review": {
+          "person": "adopted",
+          "house": "adopted",
+          "resource_base": "adopted",
+          "source_review": "W-777",
+          "note": "自治体資料本文により配置を支持。1560-05当月の軍令・実兵数や身分のモデル近似は留保、資源持分はモデル値。"
         }
       },
       {
@@ -7582,6 +7601,13 @@
           "value": null,
           "adjudication": null,
           "basis": "保留（held）のため未配置: S01で1560香取進攻の正木氏は確認できるが、S26は検索抜粋のみで本人の指揮・世代比定の本文未取得"
+        },
+        "review": {
+          "person": "adopted",
+          "house": "adopted",
+          "resource_base": "adopted",
+          "source_review": "W-777",
+          "note": "自治体資料本文により配置を支持。1560-05当月の軍令・実兵数や身分のモデル近似は留保、資源持分はモデル値。"
         }
       },
       {
@@ -7620,6 +7646,13 @@
           "value": null,
           "adjudication": null,
           "basis": "保留（held）のため未配置: S26は検索抜粋のみ。勝浦正木氏の1560年関係は未照合"
+        },
+        "review": {
+          "person": "adopted",
+          "house": "adopted",
+          "resource_base": "adopted",
+          "source_review": "W-777",
+          "note": "自治体資料本文により配置を支持。1560-05当月の軍令・実兵数や身分のモデル近似は留保、資源持分はモデル値。"
         }
       },
       {
@@ -7651,8 +7684,23 @@
           }
         },
         "resource_base_note": "開発命令のみなので拠点は置かない",
-        "prior_placement": null
+        "prior_placement": null,
+        "review": {
+          "person": "adopted_with_note",
+          "house": "adopted_with_note",
+          "resource_base": "adopted_no_base",
+          "source_review": "W-777",
+          "note": "1559判物の原文画像未確認。1560-05の所属は推定。lordと能力値は実像より重い可能性がある。拠点なしを支持。"
+        }
       }
-    ]
+    ],
+    "review": {
+      "id": "W-777",
+      "reviewer": "つむぎ",
+      "date": "2026-12-27",
+      "url": "https://github.com/ypsilonmeister/history-sim/pull/333#issuecomment-8115970660",
+      "method": "自治体公式二次資料本文の独立照合。一次史料原文・翻刻は未確認。",
+      "result": "3人物・3家・3拠点を採用推奨。大島本人・家は注記つき採用推奨、拠点を置かない判断は採用推奨。旧W-170保留は史料面で解消。オーナー裁定未済。"
+    }
   }
 }
