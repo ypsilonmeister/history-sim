@@ -2310,6 +2310,23 @@ describe('九州データの統合（Issue #93）', () => {
 
   it('#264: 直茂の出自・主君・終了済みの小城千葉家養子を区別し、清房には役を仮置きしない', () => {
     const draft = KYUSHU_DATA.review_draft_20261227_nabeshima;
+    expect(draft.status).toBe('reviewed_pending_owner');
+    const review = draft.historical_review;
+    expect(review).toMatchObject({
+      work_id: 'W-781',
+      reviewer: 'つむぎ',
+      review_url: 'https://github.com/ypsilonmeister/history-sim/pull/337#issuecomment-8116702517',
+      findings: {
+        birth_house: { verdict: 'adopted' },
+        former_adoption: { verdict: 'adopted' },
+        father_placement_hold: { verdict: 'adopted' },
+        distinguish_kiyofusa_from_kiyotora: {
+          verdict: 'adopted_with_note',
+          reviewer_direct_death_passage_checked: false,
+        },
+      },
+      author_followup: { source_id: 'KY264-N4', direct_printed_page_checked: true },
+    });
     expect(draft.birth_house).toMatchObject({ ...DRAFT_BIRTH, claim_ids: ['W167-R32'], in_world: true });
     expect(KYUSHU_DATA.records.find((r: any) => r.id === 'W167-R32')).toMatchObject({ verdict: 'adopted' });
     expect(world.lineage.houses[DRAFT_BIRTH.house]).toEqual({});
@@ -2324,8 +2341,10 @@ describe('九州データの統合（Issue #93）', () => {
     expect(world.lineage.parentage).not.toHaveProperty(DRAFT_BIRTH.person);
     expect(Object.values(world.factions).some((f: any) => f.house === DRAFT_BIRTH.house)).toBe(false);
     const available = [...KYUSHU_DATA.sources, ...draft.source_register].map((s: any) => s.id);
-    for (const rec of [draft.birth_house, draft.former_adoption, draft.father])
+    for (const rec of [draft.birth_house, draft.former_adoption, draft.father, ...Object.values<any>(review.findings)])
       for (const id of rec.source_ids) expect(available).toContain(id);
+    expect(draft.birth_house.source_ids).toContain('KY264-N5');
+    expect(available).toContain(review.author_followup.source_id);
   });
 
   it('V4: 9国無支配・10勢力 stub 空予定・関係0・没年なし・先例10家 insufficient', () => {
