@@ -479,6 +479,51 @@
       "evidence_type": "compiled",
       "access": "viewed",
       "checked_on": "2026-12-25"
+    },
+    {
+      "id": "I102C-ishikawa-chronology",
+      "title": "石川県金沢城調査研究所「金沢城の年表」",
+      "url": "https://www.pref.ishikawa.lg.jp/kyoiku/bunkazai/kanazawazyo/history2.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-27",
+      "note": "本文の年表を閲覧。天文15年（1546）の本願寺末寺金沢坊（別称・金沢御堂、尾山御坊）設置。"
+    },
+    {
+      "id": "I102C-ishikawa-enclosure",
+      "title": "石川県金沢城公園「縄張りの変遷」",
+      "url": "https://shiro-niwa.pref.ishikawa.lg.jp/kanazawa-castle/explore/change.php",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-27",
+      "note": "本文を閲覧。金沢御堂（坊舎）の加賀一向一揆の統括機能と、近世城郭以前の立地についての記述。現在の本丸付近と伝わるが、正確な位置には確証がない。"
+    },
+    {
+      "id": "I102C-kano-1410",
+      "title": "金沢市立図書館公開『加能古文書』第1410号（『温故古文抄』所収）、p.586",
+      "url": "https://www2.lib.kanazawa.ishikawa.jp/reference/komonjo/komonjo_294.pdf",
+      "access": "viewed",
+      "evidence_type": "primary_transcription",
+      "checked_on": "2026-12-27",
+      "note": "刊本翻刻の紙面画像を閲覧（原本現物は未閲覧）。3月4日付の足利義輝から本願寺への広瀬代官職に関する文書。永禄3年への比定は編者の注記による。"
+    },
+    {
+      "id": "I102C-kano-1415",
+      "title": "金沢市立図書館公開『加能古文書』第1415号（白山比咩神社文書）、p.589（末尾はp.590）",
+      "url": "https://www2.lib.kanazawa.ishikawa.jp/reference/komonjo/komonjo_295.pdf",
+      "access": "viewed",
+      "evidence_type": "primary_transcription",
+      "checked_on": "2026-12-27",
+      "note": "刊本翻刻の紙面画像を閲覧（原本現物は未閲覧）。永禄4年2月4日付、宮永竹内彦左衛門の白山宮荘厳講への免田貢納に関する文書。p.590の続きは I102C-kano-1416 のPDFにある。"
+    },
+    {
+      "id": "I102C-kano-1416",
+      "title": "金沢市立図書館公開『加能古文書』第1416号（白山比咩神社文書）、p.590",
+      "url": "https://www2.lib.kanazawa.ishikawa.jp/reference/komonjo/komonjo_296.pdf",
+      "access": "viewed",
+      "evidence_type": "primary_transcription",
+      "checked_on": "2026-12-27",
+      "note": "刊本翻刻の紙面画像を閲覧（原本現物は未閲覧）。永禄4年2月4日付、宮永竹内八郎二郎の白山宮荘厳講への免田貢納に関する文書。同日の1415号の続きも同じ紙面に掲載。"
     }
   ],
   "placements": [
@@ -6290,6 +6335,90 @@
           "W169-T19"
         ]
       }
+    },
+    "source_followup": {
+      "issue": 102,
+      "checked_on": "2026-12-27",
+      "engine_input": false,
+      "note": "既存の5層の判定参照と最終チェック162件は変更しない。以下は新規の制度設計用補足（独立の採否判定は未実施）で、入力・採点・発火条件には使わない。W169-P03 は典拠候補をまとめた未閲覧記録のまま保持し、そのうち加能古文書の特定3文書について、金沢市立図書館の番号付き目録から刊本翻刻の紙面を開いて照合した。天文日記等の一括閲覧や、旧記録の組・郡の連署、上使派遣の照合を意味しない。",
+      "catalog_url": "https://www2.lib.kanazawa.ishikawa.jp/reference/komonjo.htm",
+      "records": [
+        {
+          "id": "I102C-oyama-gobo-evidence",
+          "kind": "claim",
+          "claim_id": "I102C-oyama-gobo-evidence",
+          "related_judgment_ids": [
+            "oyama-gobo",
+            "W169-R22",
+            "W169-T03"
+          ],
+          "date_label": "天文15年（1546）",
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "I102C-ishikawa-chronology",
+            "I102C-ishikawa-enclosure"
+          ],
+          "verdict": "not_reviewed_here",
+          "engine_input": false,
+          "in_world": false,
+          "scored_in_fitting": false,
+          "note": "金沢御堂の建立年・末寺としての制度上の位置づけを公的解説で補強。金沢城以前の本丸付近という立地は伝承・推定を含み、御堂の正確な位置は未確定。設置月・座標・施設の規模・加賀一国の排他的支配は確定しない。既存の採否と確度は変更しない。"
+        },
+        {
+          "id": "I102C-hirose-daikan-rights",
+          "kind": "claim",
+          "claim_id": "I102C-hirose-daikan-rights",
+          "date_label": "3月4日（永禄3年［1560］は編者比定）",
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "I102C-kano-1410"
+          ],
+          "verdict": "not_reviewed_here",
+          "engine_input": false,
+          "in_world": false,
+          "scored_in_fitting": false,
+          "note": "足利義輝が本願寺に能美郡広瀬代官職の菊阿への安堵を謝し、再度の尽力を求めたとする翻刻。個別権益への関与の例であって、加賀全域の排他的な領有・郡中の命令系統・当月の軍事動員を証明しない。年次には編者の比定を含み、機械判定の日付には使わない。"
+        },
+        {
+          "id": "I102C-miyanaga-1415",
+          "kind": "claim",
+          "claim_id": "I102C-miyanaga-1415",
+          "date_label": "永禄4年（1561）2月4日",
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "I102C-kano-1415",
+            "I102C-kano-1416"
+          ],
+          "verdict": "not_reviewed_here",
+          "engine_input": false,
+          "in_world": false,
+          "scored_in_fitting": false,
+          "note": "石川郡宮永竹内彦左衛門が白山宮荘厳講への免田貢納を約したとする翻刻。1416号と同日・同集落・同じ文書群の別個の権益の例。宗教上の権威、収益権、軍事的支配を同一とみなさないための材料。1560年5月の状態、国全体の年貢率・兵力・領有は確定しない。"
+        },
+        {
+          "id": "I102C-miyanaga-1416",
+          "kind": "claim",
+          "claim_id": "I102C-miyanaga-1416",
+          "date_label": "永禄4年（1561）2月4日",
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "I102C-kano-1416"
+          ],
+          "verdict": "not_reviewed_here",
+          "engine_input": false,
+          "in_world": false,
+          "scored_in_fitting": false,
+          "note": "石川郡宮永竹内八郎二郎が白山宮荘厳講への免田貢納を約したとする翻刻。1415号とは別の貢納文書だが、同日・同集落・同じ文書群であり、別地域・別時点の独立な再現例とは数えない。1560年5月への遡及や、白山宮・本願寺の一国領有、収益・兵力の数値の根拠にはしない。"
+        }
+      ]
     }
   },
   "issue254": {
