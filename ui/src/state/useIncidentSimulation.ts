@@ -46,11 +46,12 @@ const baselineFor = (
 };
 
 /** def が変わる場合は呼び出し側で key を変えて作り直す（世界ごとに状態を持ち越さない）。 */
-export function useIncidentSimulation(def: WorldDef, start?: { settings: IncidentSettings; notice: string }) {
+export function useIncidentSimulation(def: WorldDef, start?: { settings: IncidentSettings; notice: string; verify?: (run: IntegrationResult) => void }, suspendPlayback = false) {
   const run = useCallback((s: IncidentSettings) => runIn(def, s), [def]);
   const [world, setWorld] = useState<WorldState>(() => {
     const settings: IncidentSettings = start?.settings ?? { worldSeed: 0, amplitude: 0, interventions: [] };
     const result = run(settings);
+    start?.verify?.(result);
     return { settings, run: result, baseline: baselineFor(null, settings, result, run) };
   });
   const { settings, baseline } = world;
@@ -91,10 +92,10 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
 
   const waiting = cutIns.length > 0;
   useEffect(() => {
-    if (!playing || waiting) return;
+    if (!playing || waiting || suspendPlayback) return;
     const timer = setTimeout(advance, SPEEDS[speed]);
     return () => clearTimeout(timer);
-  }, [playing, waiting, speed, advance]);
+  }, [playing, waiting, suspendPlayback, speed, advance]);
 
   const togglePlay = () => {
     if (!playing && viewMonth === last) {
@@ -150,10 +151,11 @@ export function useIncidentSimulation(def: WorldDef, start?: { settings: Inciden
     if (apply({ ...settings, interventions })) setNotice({ text: index === null ? '手入れをすべて消しました' : '手入れを削除しました' });
   };
 
-  const restart = (next: IncidentSettings, text: string) => {
-    if (!apply(next)) return;
-    setViewMonth(first - 1);
+  const restart = (next: IncidentSettings, text: string, month = first - 1) => {
+    if (!apply(next)) return false;
+    setViewMonth(month);
     setNotice({ text });
+    return true;
   };
 
   // 勢力名の切替（名跡継承、§11-33）に表示月が要る。State は月を持たないので、表示用に足す（エンジンの State は変えない）

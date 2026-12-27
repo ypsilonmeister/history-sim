@@ -94,6 +94,22 @@ describe('useIncidentSimulation の実行回数', () => {
     expect(sim.baseline).toBe(sim.run);
   });
 
+  it('再実行できない場合は false を返し、元の設定・再生位置・世界線を保つ', () => {
+    mount();
+    flushSync(() => sim.goTo(FIRST + 1));
+    const oldSettings = sim.settings;
+    const oldRun = sim.run;
+    flushSync(() => {
+      expect(sim.restart({ ...oldSettings, interventions: [
+        { month_index: FIRST, ...kill('unknown-person') },
+      ] }, '成功', FIRST)).toBe(false);
+    });
+    expect(sim.settings).toBe(oldSettings);
+    expect(sim.run).toBe(oldRun);
+    expect(sim.viewMonth).toBe(FIRST + 1);
+    expect(sim.notice?.error).toBe(true);
+  });
+
   it('別シードで手入れありに再開すると 2 回実行し、baseline を新条件で更新する', () => {
     mount();
     const initial = sim.baseline;
