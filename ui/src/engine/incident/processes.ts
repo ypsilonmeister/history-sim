@@ -35,7 +35,7 @@ import type {
 } from './types.ts';
 import { Context, type EmitArgs, type Rng, type Section } from './context.ts';
 import {
-  warGrievance, invasionMotives, isUnmotivated, recordReason, recordSeatWin, relationKind, addWarGrievance, setPairRelation,
+  warGrievance, invasionMotives, isUnmotivated, recordReason, recordSeatWin, relationKind, isMutualPeace, addWarGrievance, setPairRelation,
 } from './relations.ts';
 import {
   reconcileInfiltrations, isCurrentAbdicationPair, reconcileFactionRetainerPressure, currentRetainerPressure,
@@ -639,6 +639,23 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
      */
     const breakable = (holder: string) => cfg.ALLIANCE_BREAK_ENABLED === 1 && cfg.STRATEGIC_GOAL_ENABLED !== 1
       && relationKind(snapshot, fid, holder) === 'alliance' && !isStub(snapshot, fid) && !isStub(snapshot, holder);
+    const hasAdjacentEnemy = (() => {
+      if (cfg.PEACE_BREAK !== 1 || cfg.MUTUAL_PEACE !== 1 || cfg.PEACE_HOLDS !== 1) return true;
+      for (const r of Object.values(regions)) {
+        if (r.controller !== fid) continue;
+        for (const n of req(r, 'neighbors')) {
+          const other = req(regions, n).controller;
+          if (other === null || other === fid) continue;
+          const rk = relationKind(snapshot, fid, other);
+          if (rk === 'war' || rk === 'hostile') return true;
+        }
+      }
+      return false;
+    })();
+    const peaceBreakable = (holder: string) => cfg.PEACE_BREAK === 1 && cfg.MUTUAL_PEACE === 1 && cfg.PEACE_HOLDS === 1
+      && !hasAdjacentEnemy && isMutualPeace(snapshot, fid, holder)
+      && !isStub(snapshot, fid) && !isStub(snapshot, holder)
+      && factionTotalTroops(snapshot, holder) <= factionTotalTroops(snapshot, fid);
     // §11-112 占領自領の奪還は新しい戦線を開かない。両巡で同じ条件を使う。
     const frontSuppressed = (target: Region, holder: string | null) =>
       !(cfg.FRONT_SUPPRESSION_RECENT_MONTHS > 0 && target.controller === fid && target.occupier !== null)
@@ -667,7 +684,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
       for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
         const target = req(regions, targetId);
         const holder = target.occupier !== null ? target.occupier : target.controller;
-        if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder) && !breakable(holder))) continue;
+        if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder) && !breakable(holder) && !peaceBreakable(holder))) continue;
         if (isClosedVacancy(cfg, target)) continue;
         if (ownSieges.has(targetId)) {
           block(targetId, 'besieging');
@@ -825,7 +842,10 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
         const { cause } = nominal(snapshot, cfg, month, fid, holder);
         intent = {
           ...(holder !== null && isFriendly(snapshot, fid, holder)
-            ? { breaks_alliance: { with: holder, reluctance: reluctanceOf.get(`${originId}>${targetId}`)! } } : {}),
+            ? (isMutualPeace(snapshot, fid, holder)
+              ? { breaks_peace: { with: holder, reluctance: reluctanceOf.get(`${originId}>${targetId}`)! } }
+              : { breaks_alliance: { with: holder, reluctance: reluctanceOf.get(`${originId}>${targetId}`)! } })
+            : {}),
           ...(cause ? {nominal_cause: { ...cause }} : {}),
           attacker_id: fid, deciding_head_id: head!, commander_id: commander, origin_region: originId,
           target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: total,
@@ -1596,7 +1616,9 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     // 破るのは判断の対象にした相手との同盟だけ。保持者が別の友好勢力に替わっていれば見送る（§11-79）
     const breaking = intent.breaks_alliance !== undefined && holder === intent.breaks_alliance.with
       && relationKind(state, fid, holder) === 'alliance' ? intent.breaks_alliance : null;
-    if (holder === fid || (!breaking && holder !== null && isFriendly(state, fid, holder))) {
+    const breakingPeace = intent.breaks_peace !== undefined && holder === intent.breaks_peace.with
+      && isMutualPeace(state, fid, holder) ? intent.breaks_peace : null;
+    if (holder === fid || (!breaking && !breakingPeace && holder !== null && isFriendly(state, fid, holder))) {
       reject(intent, 'target_already_friendly_or_owned');
       continue;
     }
@@ -1677,6 +1699,20 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       });
       setPairRelation(ctx, breach.state_diffs, pair[0], pair[1], 'hostile');
       repertoire.addAffinity(ctx, breach.state_diffs, pair[0], pair[1], -cfg.AFFINITY_DISSOLUTION_LOSS);
+      broken = breach.incident_id;
+    } else if (breakingPeace) {
+      const pair = [fid, breakingPeace.with].sort(compareStr);
+      const breach = ctx.emit('relation_changed', {
+        regionId: intent.target_region,
+        roles: { faction: fid, factions: pair },
+        outcome: {
+          relation: 'hostile', previous: 'truce', reason: 'peace_broken',
+          target: intent.target_region, score: intent.priority_score, reluctance: breakingPeace.reluctance,
+        },
+      });
+      setPairRelation(ctx, breach.state_diffs, pair[0], pair[1], 'hostile');
+      recordReason(ctx, 'alliance', pair[0], pair[1]);
+      recordReason(ctx, 'alliance', pair[1], pair[0]);
       broken = breach.incident_id;
     }
 

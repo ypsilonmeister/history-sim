@@ -164,11 +164,18 @@ export interface WarProgress {
   attacks_b: number[];
 }
 
+export interface MutualPeaceMeta {
+  from_war?: boolean;
+  heads?: [string | null, string | null];
+  ahead?: boolean;
+}
+
 export interface Relation {
   since_month?: number;
   expires_month?: number;
   war_progress?: WarProgress;
   last_month?: number;
+  mutual_peace?: MutualPeaceMeta;
   between: string[];
   kind: string;
   /** 同盟の形成時（または初回観測時）の弱い方÷強い方の総兵力比（%。§11-63 の低下条件の基準） */
@@ -406,6 +413,8 @@ export interface InvasionIntent {
   scheduled?: string;
   /** 同盟相手への侵攻。破る相手と、判断に使った抑止の量（§11-79）。 */
   breaks_alliance?: { with: string; reluctance: number };
+  /** 互いの別の敵へ向かう和睦を自ら破る侵攻（Issue #226 PEACE_BREAK）。 */
+  breaks_peace?: { with: string; reluctance: number };
 }
 
 export interface AllianceProposalIntent {
@@ -600,6 +609,16 @@ export interface ConfigValues {
   ALLIANCE_BREAK_ENABLED: number;
   /** 同盟相手への侵攻点から引く、同盟の点の百分率（0〜100）。 */
   ALLIANCE_BREAK_RELUCTANCE_PERCENT: number;
+  /** 0/1。互いに別の敵へ向かうための和睦（Issue #226 試作）。 */
+  MUTUAL_PEACE: number;
+  /** 0/1。交戦中の家どうし・前線へ来た敵にも和睦を広げる（Issue #226 試作）。 */
+  WAR_MUTUAL_PEACE: number;
+  /** 0/1。和睦が解ける条件を味方攻撃・代替わり等に絞る（Issue #226 試作）。 */
+  PEACE_HOLDS: number;
+  /** 0/1。領地が接する前に中間の敵を挟んで和睦する（Issue #226 試作）。 */
+  PEACE_AHEAD: number;
+  /** 0/1。別の接する敵がいなくなり支えられる相手に自分から和睦を破って出兵する（Issue #226 試作）。 */
+  PEACE_BREAK: number;
   /** 無領で漂流中の勢力の家臣の忠誠が毎月下がる量（0 = 無効）。 */
   LANDLESS_LOYALTY_DECAY: number;
   /** 無領のまま勢力が離散するまでの月数（0 = 無効）。 */

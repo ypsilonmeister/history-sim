@@ -9,7 +9,7 @@ import { afterConquest } from './succession.ts';
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import * as lineage from './lineage.ts';
 import { applyGrudge, isCloseKin, isHeirCandidate, isSlighted, membersOf } from './loyalty.ts';
-import { warGrievance, derivedRequest, invasionMotives, isUnmotivated, relationKind, seatOf, setPairRelation, samePair, acceptPatron } from './relations.ts';
+import { warGrievance, derivedRequest, invasionMotives, isUnmotivated, relationKind, isMutualPeace, hasRecentReason, seatOf, setPairRelation, samePair, acceptPatron } from './relations.ts';
 import type { Context, Rng } from './context.ts';
 import type { AllianceTerms, DecisionProbeEvent } from './probes.ts';
 import {
@@ -21,7 +21,7 @@ import { edgeClosed, isClosedVacancy } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
   ACTIVE_PHASES, activeCampaigns, activeInfiltrations, cached, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed,
-  isAdrift, isFactionHead, isFriendly, heldByStubFront,
+  isAdrift, isFactionHead, isFriendly, heldByStubFront, hasMarchedOn,
   isNominalHouse, isStub, loyaltyOf, NON_AGENT_ROLES, validateInvariants,
   effectiveAuthority, latestLeadershipChange,
 } from './state.ts';
@@ -376,7 +376,7 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
   const excluded = { no_motive: 0, refused: 0 };
   for (const b of cached(state, 'factionIds', '', () => sortedKeys(state.factions))) {
     if (b === a || isStub(state, b) || !canAct(state, b) || isCollapsed(state, b)
-      || isFriendly(state, a, b) || relationKind(state, a, b) === 'war'
+      || (isFriendly(state, a, b) && !(cfg.MUTUAL_PEACE === 1 && isMutualPeace(state, a, b))) || relationKind(state, a, b) === 'war'
       || campaignsBetween(state, a, b).length || !strategicMotives(state, a, b).some(Boolean)) continue;
     const score = safeInt(allianceScore(state, cfg, a, b)
       + rngDelta(rng, amplitude, 'alliance_decision', `${a}:${b}`, 5000));
@@ -754,7 +754,7 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
   const rank = ({ pair, list }: Entry) => [-Math.max(...list.map((p) => p.priority_score)), ...pair];
   for (const [key, { pair, list }] of [...pairs].sort((x, y) => compareTuple(rank(x[1]), rank(y[1])))) {
     const [a, b] = pair;
-    if (isFriendly(state, a, b)) {
+    if (isFriendly(state, a, b) && !(cfg.MUTUAL_PEACE === 1 && isMutualPeace(state, a, b))) {
       // 予定の打診は、先の打診で同盟が成った後でも見送りの理由を残す（§11-18）
       for (const { proposer_id: faction, scheduled } of list) {
         if (scheduled === undefined) continue;
@@ -1828,6 +1828,192 @@ export function resolveWarTruces(ctx: Context): void {
     setPairRelation(ctx, record.state_diffs, a, b, 'truce', { expiresMonth });
     abortCampaignsBetween(ctx, a, b, record.incident_id, 'aborted_truce_formed');
     reconcileInfiltrations(ctx, record.incident_id);
+  }
+}
+
+function adjacentFactionSet(state: State, fid: string): Set<string> {
+  const found = new Set<string>();
+  for (const r of Object.values(state.regions)) {
+    if (r.controller !== fid) continue;
+    for (const n of req(r, 'neighbors')) {
+      const other = req(state.regions, n).controller;
+      if (other !== null && other !== fid) found.add(other);
+    }
+  }
+  return found;
+}
+
+function isAllyOrSub(state: State, a: string, b: string): boolean {
+  const k = relationKind(state, a, b);
+  return k === 'alliance' || k === 'subordinate';
+}
+
+function otherEnemiesForPeace(state: State, cfg: ConfigValues, fid: string, exclude: string): string[] {
+  const adj = adjacentFactionSet(state, fid);
+  return sortedKeys(state.factions).filter((e) => {
+    if (e === fid || e === exclude || !state.factions[e].exists) return false;
+    if (!ENEMY_KINDS.includes(relationKind(state, fid, e))) return false;
+    if (adj.has(e)) return true;
+    return cfg.WAR_MUTUAL_PEACE === 1 && hasMarchedOn(state, e, fid);
+  });
+}
+
+function sharesBridgeRegion(state: State, a: string, b: string): boolean {
+  for (const r of Object.values(state.regions)) {
+    const c = r.controller;
+    if (c === null || c === a || c === b || !state.factions[c]?.exists) continue;
+    const neighbors = req(r, 'neighbors');
+    let touchesA = false;
+    let touchesB = false;
+    for (const n of neighbors) {
+      const nc = req(state.regions, n).controller;
+      if (nc === a) touchesA = true;
+      else if (nc === b) touchesB = true;
+    }
+    if (!touchesA || !touchesB) continue;
+    if (ENEMY_KINDS.includes(relationKind(state, a, c)) || ENEMY_KINDS.includes(relationKind(state, b, c))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function mutualPeaceEligible(state: State, cfg: ConfigValues, month: number, a: string, b: string,
+  allowExisting: boolean): { ok: boolean; ahead: boolean } {
+  if (isStub(state, a) || isStub(state, b) || !canAct(state, a) || !canAct(state, b)
+    || isCollapsed(state, a) || isCollapsed(state, b)
+    || isSettling(state, cfg, a, month) || isSettling(state, cfg, b, month)
+    || campaignsBetween(state, a, b).length > 0) {
+    return { ok: false, ahead: false };
+  }
+  if (!allowExisting && cfg.PEACE_HOLDS === 1 && hasRecentReason(state, cfg, month, 'alliance', a, b)) {
+    return { ok: false, ahead: false };
+  }
+  const adjA = adjacentFactionSet(state, a);
+  const adjacent = adjA.has(b);
+  const rel = relationKind(state, a, b);
+  let ahead = false;
+  if (allowExisting && isMutualPeace(state, a, b)) {
+    if (!adjacent) {
+      if (cfg.PEACE_AHEAD !== 1 || !sharesBridgeRegion(state, a, b)) return { ok: false, ahead: false };
+      ahead = true;
+    }
+  } else if (adjacent) {
+    const okRel = rel === null || rel === 'hostile' || (cfg.WAR_MUTUAL_PEACE === 1 && rel === 'war');
+    if (!okRel) return { ok: false, ahead: false };
+  } else if (cfg.PEACE_AHEAD === 1) {
+    if (rel !== null || !sharesBridgeRegion(state, a, b)) return { ok: false, ahead: false };
+    ahead = true;
+  } else {
+    return { ok: false, ahead: false };
+  }
+  const enemiesA = otherEnemiesForPeace(state, cfg, a, b);
+  const enemiesB = otherEnemiesForPeace(state, cfg, b, a);
+  if (!enemiesA.length || !enemiesB.length) return { ok: false, ahead };
+  if (enemiesA.some((e) => isAllyOrSub(state, b, e)) || enemiesB.some((e) => isAllyOrSub(state, a, e))) {
+    return { ok: false, ahead };
+  }
+  const troopsA = factionTotalTroops(state, a);
+  const troopsB = factionTotalTroops(state, b);
+  const sumA = enemiesA.reduce((acc, e) => safeInt(acc + factionTotalTroops(state, e)), 0);
+  const sumB = enemiesB.reduce((acc, e) => safeInt(acc + factionTotalTroops(state, e)), 0);
+  const overA = safeInt(sumA + troopsB) > troopsA;
+  const overB = safeInt(sumB + troopsA) > troopsB;
+  const ok = ahead ? (overA || overB) : (overA && overB);
+  return { ok, ahead };
+}
+
+/**
+ * 互いに別の敵へ向かうための和睦（Issue #226 試作）。
+ * MUTUAL_PEACE / WAR_MUTUAL_PEACE / PEACE_HOLDS / PEACE_AHEAD を扱う。
+ */
+export function resolveMutualPeaces(ctx: Context): void {
+  const { state, config: cfg, month_index: month } = ctx;
+  if (cfg.MUTUAL_PEACE !== 1) return;
+
+  const events = currentIncidents(ctx).filter((i) => i.kind === 'battle' || i.kind === 'control_changed');
+  const attacked = new Set<string>();
+  for (const e of events) {
+    const ag = e.roles.attacker;
+    const vi = e.roles.defender;
+    if (typeof ag === 'string' && typeof vi === 'string' && ag !== vi) {
+      attacked.add(`${ag}>${vi}`);
+    }
+  }
+  const attackedAllyOf = (aggressor: string, observer: string): boolean =>
+    sortedKeys(state.factions).some((v) =>
+      v !== aggressor && v !== observer && isAllyOrSub(state, observer, v) && attacked.has(`${aggressor}>${v}`));
+
+  // 1. 既存の相互和睦の解消判定
+  for (const { rel, pair: [a, b] } of orderedRelations(state, 'truce')) {
+    if (!rel.mutual_peace) continue;
+    const mp = rel.mutual_peace;
+    const fallbackKind = mp.from_war ? 'hostile' : null;
+    if (isCollapsed(state, a) || isCollapsed(state, b) || !canAct(state, a) || !canAct(state, b)) {
+      const record = ctx.emit('relation_changed', {
+        roles: { factions: [a, b] },
+        outcome: { relation: fallbackKind, previous: 'truce', reason: 'mutual_peace_ended' },
+      });
+      setPairRelation(ctx, record.state_diffs, a, b, fallbackKind, { addGrievance: false });
+      continue;
+    }
+    if (cfg.PEACE_HOLDS === 1) {
+      if (attackedAllyOf(a, b) || attackedAllyOf(b, a)) {
+        const record = ctx.emit('relation_changed', {
+          roles: { factions: [a, b] },
+          outcome: { relation: 'hostile', previous: 'truce', reason: 'mutual_peace_ally_attacked' },
+        });
+        setPairRelation(ctx, record.state_diffs, a, b, 'hostile');
+        continue;
+      }
+      const curHeads: [string | null, string | null] = [state.factions[a].head ?? null, state.factions[b].head ?? null];
+      if (mp.heads && (mp.heads[0] !== curHeads[0] || mp.heads[1] !== curHeads[1])) {
+        const check = mutualPeaceEligible(state, cfg, month, a, b, true);
+        if (check.ok) {
+          mp.heads = curHeads;
+          mp.ahead = check.ahead;
+        } else {
+          const record = ctx.emit('relation_changed', {
+            roles: { factions: [a, b] },
+            outcome: { relation: fallbackKind, previous: 'truce', reason: 'mutual_peace_head_changed' },
+          });
+          setPairRelation(ctx, record.state_diffs, a, b, fallbackKind, { addGrievance: false });
+        }
+      }
+    } else {
+      const check = mutualPeaceEligible(state, cfg, month, a, b, true);
+      if (!check.ok) {
+        const record = ctx.emit('relation_changed', {
+          roles: { factions: [a, b] },
+          outcome: { relation: fallbackKind, previous: 'truce', reason: 'mutual_peace_ended' },
+        });
+        setPairRelation(ctx, record.state_diffs, a, b, fallbackKind, { addGrievance: false });
+      }
+    }
+  }
+
+  // 2. 新規の相互和睦の成立判定
+  const fids = sortedKeys(state.factions);
+  for (let i = 0; i < fids.length; i++) {
+    for (let j = i + 1; j < fids.length; j++) {
+      const a = fids[i], b = fids[j];
+      const check = mutualPeaceEligible(state, cfg, month, a, b, false);
+      if (!check.ok) continue;
+      const prev = relationKind(state, a, b);
+      const fromWar = prev === 'war';
+      const record = ctx.emit('relation_changed', {
+        roles: { factions: [a, b] },
+        outcome: { relation: 'truce', previous: prev, reason: check.ahead ? 'mutual_peace_ahead' : 'mutual_peace' },
+      });
+      setPairRelation(ctx, record.state_diffs, a, b, 'truce', {
+        mutualPeace: {
+          from_war: fromWar,
+          heads: [state.factions[a].head ?? null, state.factions[b].head ?? null],
+          ahead: check.ahead,
+        },
+      });
+      reconcileInfiltrations(ctx, record.incident_id);
+    }
   }
 }
 
