@@ -206,6 +206,103 @@ describe('攻囲', () => {
     expect(kinds(engine)).toContain('supply_exhausted');
     expect(engine.state.campaigns.c1.phase).toBe('retreated');
   });
+
+  function withThirdParty(allyWithA = false): State {
+    const state = besiegeable();
+    state.factions.c = { exists: true, status: 'active', head: 'head_c', heir_status: 'known', heirs: [], treasury_supply: 500, maintainable_troops: 2000, exhaustion: 0 };
+    state.persons.head_c = { ...person('c'), stats: { ...person('c').stats, leadership: 100, valor: 70, intellect: 70 } };
+    state.regions.r4 = region('c', ['r2'], { garrison: 300, mobilizable_troops: 0, supply_stock: 300 });
+    state.regions.r2.neighbors.push('r4');
+    if (allyWithA) state.relations.push({ between: ['a', 'c'], kind: 'alliance' });
+    return state;
+  }
+
+  it('攻囲中へ第三者が侵攻すると城守備ではなく攻囲軍と交戦し、撃退されれば攻囲が続く', () => {
+    const state = withThirdParty();
+    const engine = engineOf(state, SIEGE);
+    resolveCampaignsAndBattles(engine.ctx);
+    expect(engine.state.campaigns.c1.phase).toBe('besieging');
+    const garrisonBefore = engine.state.regions.r2.garrison;
+
+    engine.state.campaigns.c2 = {
+      attacker: 'c', commander: 'head_c', origin: 'r4', target: 'r2', troops_active: 300, supply_carried: 500,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START + 1,
+    };
+    engine.state.persons.head_c.active_campaign_id = 'c2';
+    step(engine);
+
+    const c2Battle = engine.chronicle.find((i) => i.kind === 'battle' && i.campaign_id === 'c2')!;
+    expect(c2Battle.roles).toMatchObject({ attacker: 'c', defender: 'a' });
+    expect(c2Battle.outcome).toMatchObject({ battle_outcome: 'defender_victory', objective_outcome: 'repulsed' });
+    expect(engine.state.regions.r2.garrison).toBe(garrisonBefore);
+    expect(engine.state.campaigns.c1.phase).toBe('besieging');
+    expect(engine.state.campaigns.c2.phase).toBe('retreated');
+  });
+
+  it('第三者が攻囲軍を破ると攻囲は解けるが、城守備は未交戦のため横取り占領しない', () => {
+    const state = withThirdParty();
+    state.persons.head_c.stats = { ...state.persons.head_c.stats, leadership: 100, valor: 100, intellect: 100 };
+    const engine = engineOf(state, SIEGE);
+    resolveCampaignsAndBattles(engine.ctx);
+    engine.state.campaigns.c1.troops_active = 500;
+    const garrisonBefore = engine.state.regions.r2.garrison;
+
+    engine.state.campaigns.c2 = {
+      attacker: 'c', commander: 'head_c', origin: 'r4', target: 'r2', troops_active: 1200, supply_carried: 500,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START + 1,
+    };
+    engine.state.persons.head_c.active_campaign_id = 'c2';
+    step(engine);
+
+    const c2Battle = engine.chronicle.find((i) => i.kind === 'battle' && i.campaign_id === 'c2')!;
+    expect(c2Battle.roles).toMatchObject({ attacker: 'c', defender: 'a' });
+    expect(c2Battle.outcome).toMatchObject({ battle_outcome: 'attacker_victory', objective_outcome: 'failed_garrison_held' });
+    const lifted = engine.chronicle.find((i) => i.kind === 'siege_lifted' && i.campaign_id === 'c1')!;
+    expect(lifted.outcome).toMatchObject({ reason: 'driven_off' });
+    expect(engine.state.campaigns.c1.phase).toBe('retreated');
+    expect(engine.state.campaigns.c2.phase).toBe('retreated');
+    expect(engine.state.regions.r2).toMatchObject({ controller: 'b', occupier: null, garrison: garrisonBefore });
+  });
+
+  it('被攻囲側の救援軍が攻囲軍を破ると、攻囲が解けて守備に合流する', () => {
+    const state = besiegeable();
+    state.persons.relief_b = { ...person('b'), stats: { ...person('b').stats, leadership: 100, valor: 100, intellect: 100 } };
+    const engine = engineOf(state, SIEGE);
+    resolveCampaignsAndBattles(engine.ctx);
+    engine.state.campaigns.c1.troops_active = 500;
+    const garrisonBefore = engine.state.regions.r2.garrison;
+
+    engine.state.campaigns.c2 = {
+      attacker: 'b', commander: 'relief_b', origin: 'r3', target: 'r2', troops_active: 1200, supply_carried: 500,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START + 1,
+    };
+    engine.state.persons.relief_b.active_campaign_id = 'c2';
+    step(engine);
+
+    const c2Battle = engine.chronicle.find((i) => i.kind === 'battle' && i.campaign_id === 'c2')!;
+    expect(c2Battle.roles).toMatchObject({ attacker: 'b', defender: 'a' });
+    expect(c2Battle.outcome).toMatchObject({ battle_outcome: 'attacker_victory', objective_outcome: 'liberated' });
+    expect(engine.state.campaigns.c1.phase).toBe('retreated');
+    expect(engine.state.campaigns.c2.phase).toBe('completed');
+    expect(engine.state.regions.r2.garrison).toBeGreaterThan(garrisonBefore);
+  });
+
+  it('攻囲軍の同盟勢力が進軍した場合は交戦せず引き揚げ、攻囲は続く', () => {
+    const state = withThirdParty(true);
+    const engine = engineOf(state, SIEGE);
+    resolveCampaignsAndBattles(engine.ctx);
+
+    engine.state.campaigns.c2 = {
+      attacker: 'c', commander: 'head_c', origin: 'r4', target: 'r2', troops_active: 500, supply_carried: 500,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START + 1,
+    };
+    engine.state.persons.head_c.active_campaign_id = 'c2';
+    step(engine);
+
+    expect(engine.chronicle.filter((i) => i.kind === 'battle' && i.campaign_id === 'c2')).toHaveLength(0);
+    expect(engine.state.campaigns.c2).toMatchObject({ phase: 'retreated', objective_outcome: 'aborted_ally_occupied' });
+    expect(engine.state.campaigns.c1.phase).toBe('besieging');
+  });
 });
 
 describe('守る側の援軍（§11-99）', () => {
