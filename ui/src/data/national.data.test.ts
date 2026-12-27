@@ -3154,6 +3154,9 @@ describe('1560年5月の外交関係の追加（Issue #264、W-783）', () => {
     { name: '九州', doc: kyushu as any,
       placed: ['mori~otomo:hostile', 'munakata~otomo:hostile', 'kimotsuki~shimazu-hoshu:hostile'],
       notPlaced: ['munakata~mori:alliance', 'shimazu~shimazu-hoshu:alliance', 'hongo~shimazu-hoshu:alliance', 'shimazu~hongo:alliance'] },
+    { name: '関東', doc: kanto as any,
+      placed: ['narita~hojo:subordinate', 'yuki~oda-hitachi:hostile', 'yuki~hojo:alliance'],
+      notPlaced: ['numata~hojo:subordinate', 'nasu~satake:alliance'] },
   ];
   const key = (r: any) => `${r.between.join('~')}:${r.kind}`;
 
