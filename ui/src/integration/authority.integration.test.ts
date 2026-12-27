@@ -258,7 +258,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       // #264 関東既存5名の出生家・養家6所属（小山家識別ID1件）を追加。単独入力の旧状態 e18f836c94867e93 → 47b896e60fb680b7。
       // 累積main 3ffc88cの旧入力 b4f9ff3fd2b4772d:ebbe4af08e94470d:4d9bd103064aaa88。
       // 年代記・判断ログ不変。期末状態から今回の6所属・1家を除くと旧状態のhashと完全一致。
-      national_1560: 'b4f9ff3fd2b4772d:ebbe4af08e94470d:3ff12c3e8f148bac',
+      // #264 九州の外交関係3組を追加（W-783）。年代記・判断ログは同じで、期末状態だけが変わる。旧入力 b4f9ff3fd2b4772d:ebbe4af08e94470d:3ff12c3e8f148bac。
+      national_1560: 'b4f9ff3fd2b4772d:ebbe4af08e94470d:b1a640e9c09c5a12',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };

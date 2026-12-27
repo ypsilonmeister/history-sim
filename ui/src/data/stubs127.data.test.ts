@@ -182,7 +182,7 @@ describe('全国の仮置き（Issue #127）', () => {
       expect(['mori', 'amago'], id).not.toContain(world.persons[id].faction);
     }
     expect(world.relations.filter((r: any) => r.between.some((f: string) => ['mori', 'amago'].includes(f))))
-      .toEqual([{ between: ['amago', 'mori'], kind: 'hostile' }]);
+      .toEqual([{ between: ['amago', 'mori'], kind: 'hostile' }, { between: ['mori', 'otomo'], kind: 'hostile' }]);
   });
 
   it('各地域は、採用系の地点を1件以上持つ。支配者は国の地点の単一の支配候補と検証の採用に基づく（保留は入らない）', () => {

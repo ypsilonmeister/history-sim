@@ -1313,8 +1313,12 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
 
     // 5. 外交関係（R-4 が未裁定なら空、許可があれば一致）
     const relP = byTarget.get('relations.amago~mori');
-    const chugokuRels = w.relations.filter((r: any) =>
+    // 他圏との関係は、九州のサイドカーで置く毛利—大友だけ（#264、W-783）
+    const crossRegion = JSON.stringify({ between: ['mori', 'otomo'], kind: 'hostile' });
+    const allChugokuRels = w.relations.filter((r: any) =>
       r.between.some((fid: string) => CHUGOKU_FACTIONS.includes(fid as any)));
+    const chugokuRels = allChugokuRels.filter((r: any) => JSON.stringify(r) !== crossRegion);
+    if (allChugokuRels.length !== chugokuRels.length + 1) errors.push('mori~otomo relation mismatch');
     if (relP?.allowed && (chugokuRels.length !== 1 || chugokuRels[0].kind !== relP.value
       || [...chugokuRels[0].between].sort().join('~') !== 'amago~mori')) {
       errors.push('amago~mori relation mismatch');
@@ -2219,7 +2223,7 @@ describe('九州データの統合（Issue #93）', () => {
       errors.push(`parentage mismatch`);
     }
 
-    // 5. 外交関係（0件）
+    // 5. 外交関係（配置一覧と完全一致）
     const kyushuRels = w.relations.filter((r: any) => r.between.some((fid: string) => kyushuFactionSet.has(fid)));
     if (JSON.stringify(kyushuRels) !== JSON.stringify(placement.relations)) {
       errors.push(`relations mismatch: ${JSON.stringify(kyushuRels)}`);
@@ -3140,6 +3144,36 @@ describe('当主の継承月と出典記録（Issue #254）', () => {
       expect(f.head_changed_month, r.faction).toBeLessThanOrEqual(1560 * 12 + 5);
       expect(r.source_ids.some((id: string) => r.doc.sources.some((x: any) => x.id === id
         && x.access === 'viewed' && x.evidence_type === r.evidence_type && !x.url.includes('wikipedia.org'))), r.faction).toBe(true);
+    }
+  });
+});
+
+describe('1560年5月の外交関係の追加（Issue #264、W-783）', () => {
+  // 盤面に置く組と、史実の判定は採用でも置かない組。どちらも正確な一覧で固定する
+  const EXPECTED = [
+    { name: '九州', doc: kyushu as any,
+      placed: ['mori~otomo:hostile', 'munakata~otomo:hostile', 'kimotsuki~shimazu-hoshu:hostile'],
+      notPlaced: ['munakata~mori:alliance', 'shimazu~shimazu-hoshu:alliance', 'hongo~shimazu-hoshu:alliance', 'shimazu~hongo:alliance'] },
+  ];
+  const key = (r: any) => `${r.between.join('~')}:${r.kind}`;
+
+  it.each(EXPECTED)('$name: 査読で採用された組だけを記録し、置く組と置かない組が世界と一致する', ({ doc, placed, notPlaced }) => {
+    const draft = doc.review_draft_20261227_relations;
+    expect(draft).toMatchObject({ issue: 264, as_of: '1560-05', status: 'reviewed_pending_owner', review: { work_id: 'W-783' } });
+    expect(draft.relations.filter((r: any) => r.in_world).map(key)).toEqual(placed);
+    expect(draft.relations.filter((r: any) => !r.in_world).map(key)).toEqual(notPlaced);
+    const sources = draft.source_register.map((s: any) => s.id);
+    for (const r of draft.relations) {
+      expect(['adopted', 'adopted_with_note'], r.id).toContain(r.verdict);
+      expect(r.basis, r.id).toBe('inference');
+      expect(r.source_ids.length + r.related_judgment_ids.length, r.id).toBeGreaterThan(0);
+      for (const id of r.source_ids) expect(sources, r.id).toContain(id);
+      const inWorld = world.relations.filter((x: any) => r.between.every((f: string) => x.between.includes(f)));
+      expect(inWorld, r.id).toEqual(r.in_world ? [{ between: r.between, kind: r.kind }] : []);
+      expect(Boolean(r.not_placed_reason), r.id).toBe(!r.in_world);
+      if (r.kind === 'subordinate') {
+        expect(world.factions[r.between[0]].overlord ?? null, r.id).toBe(r.in_world ? r.between[1] : null);
+      }
     }
   });
 });
