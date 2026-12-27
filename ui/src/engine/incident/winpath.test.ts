@@ -363,3 +363,101 @@ describe('守る側の援軍（§11-99）', () => {
     expect(reliefLosses([['x', 3], ['y', 4]], 7, 7)).toEqual([3, 4]);
   });
 });
+
+describe('守将の同月制約と決断者優先（Issue #313）', () => {
+  it('既定はいずれも 0。0/1 以外を拒否する', () => {
+    const cfg = new IncidentConfig();
+    expect(cfg.DEFENDER_SINGLE_REGION_ENABLED).toBe(0);
+    expect(cfg.DEFENDER_RULER_FIRST_ENABLED).toBe(0);
+    expect(() => new IncidentConfig({ DEFENDER_SINGLE_REGION_ENABLED: 2 })).toThrow(IncidentValueError);
+    expect(() => new IncidentConfig({ DEFENDER_RULER_FIRST_ENABLED: -1 })).toThrow(IncidentValueError);
+  });
+
+  it('DEFENDER_SINGLE_REGION_ENABLED=1 では同月内に別地域の守将へ重複選任されない', () => {
+    const state = twoSides({ r1: { garrison: 300 }, r2: { garrison: 400 } });
+    state.regions.r3 = region('b', ['r4'], { garrison: 400 });
+    state.regions.r4 = region('a', ['r3'], { garrison: 300 });
+    state.persons.ret_a = { ...person('a'), role: 'retainer' };
+    state.persons.ret_b = { ...person('b'), role: 'retainer', stats: { ...person('b').stats, leadership: 40, valor: 40, intellect: 40 } };
+    state.persons.head_b.stats = { ...state.persons.head_b.stats, leadership: 80, valor: 80, intellect: 80 };
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 300, supply_carried: 300,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    state.campaigns.c2 = {
+      attacker: 'a', commander: 'ret_a', origin: 'r4', target: 'r3', troops_active: 300, supply_carried: 300,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    state.persons.head_a.active_campaign_id = 'c1';
+    state.persons.ret_a.active_campaign_id = 'c2';
+
+    const engine = engineOf(state, { DEFENDER_SINGLE_REGION_ENABLED: 1 });
+    resolveCampaignsAndBattles(engine.ctx);
+    const battles = engine.chronicle.filter((i) => i.kind === 'battle');
+    expect(battles).toHaveLength(2);
+    expect(battles[0].roles.defender_commander).toBe('head_b');
+    expect(battles[1].roles.defender_commander).toBe('ret_b');
+  });
+
+  it('DEFENDER_SINGLE_REGION_ENABLED=1 でも同一地域への2戦目は同じ守将が引き続き守る', () => {
+    const state = twoSides({ r1: { garrison: 300 }, r2: { garrison: 600 } });
+    state.factions.c = { exists: true, status: 'active', head: 'head_c', heir_status: 'none', treasury_supply: 100, maintainable_troops: 0, exhaustion: 0 };
+    state.persons.head_c = person('c');
+    state.regions.r4 = region('c', ['r2'], { garrison: 300 });
+    state.regions.r2.neighbors.push('r4');
+    state.persons.ret_b = { ...person('b'), role: 'retainer', stats: { ...person('b').stats, leadership: 40, valor: 40, intellect: 40 } };
+    state.persons.head_b.stats = { ...state.persons.head_b.stats, leadership: 80, valor: 80, intellect: 80 };
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 200, supply_carried: 300,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    state.campaigns.c2 = {
+      attacker: 'c', commander: 'head_c', origin: 'r4', target: 'r2', troops_active: 200, supply_carried: 300,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    state.persons.head_a.active_campaign_id = 'c1';
+    state.persons.head_c.active_campaign_id = 'c2';
+
+    const engine = engineOf(state, { DEFENDER_SINGLE_REGION_ENABLED: 1 });
+    resolveCampaignsAndBattles(engine.ctx);
+    const battles = engine.chronicle.filter((i) => i.kind === 'battle');
+    expect(battles).toHaveLength(2);
+    expect(battles[0].roles.defender_commander).toBe('head_b');
+    expect(battles[1].roles.defender_commander).toBe('head_b');
+  });
+
+  it('DEFENDER_RULER_FIRST_ENABLED=1 では能力上位の家臣がいても空いている当主が守将になる', () => {
+    const state = twoSides({ r2: { garrison: 500 } });
+    state.persons.head_b.stats = { ...state.persons.head_b.stats, leadership: 10, valor: 10, intellect: 10 };
+    state.persons.strong_ret = { ...person('b'), role: 'retainer', stats: { ...person('b').stats, leadership: 90, valor: 90, intellect: 90 } };
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 300, supply_carried: 300,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    state.persons.head_a.active_campaign_id = 'c1';
+
+    const off = engineOf(structuredClone(state), { DEFENDER_RULER_FIRST_ENABLED: 0 });
+    resolveCampaignsAndBattles(off.ctx);
+    expect(off.chronicle.find((i) => i.kind === 'battle')!.roles.defender_commander).toBe('strong_ret');
+
+    const on = engineOf(structuredClone(state), { DEFENDER_RULER_FIRST_ENABLED: 1 });
+    resolveCampaignsAndBattles(on.ctx);
+    expect(on.chronicle.find((i) => i.kind === 'battle')!.roles.defender_commander).toBe('head_b');
+  });
+
+  it('DEFENDER_RULER_FIRST_ENABLED=1 で実権者（de_facto_leader）がいれば当主より実権者が優先される', () => {
+    const state = twoSides({ r2: { garrison: 500 } });
+    state.factions.b.de_facto_leader = 'defacto_b';
+    state.persons.defacto_b = { ...person('b'), role: 'de_facto_leader', stats: { ...person('b').stats, leadership: 60, valor: 60, intellect: 60 } };
+    state.persons.strong_ret = { ...person('b'), role: 'retainer', stats: { ...person('b').stats, leadership: 95, valor: 95, intellect: 95 } };
+    state.campaigns.c1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 300, supply_carried: 300,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START,
+    };
+    state.persons.head_a.active_campaign_id = 'c1';
+
+    const engine = engineOf(state, { DEFENDER_RULER_FIRST_ENABLED: 1 });
+    resolveCampaignsAndBattles(engine.ctx);
+    expect(engine.chronicle.find((i) => i.kind === 'battle')!.roles.defender_commander).toBe('defacto_b');
+  });
+});
