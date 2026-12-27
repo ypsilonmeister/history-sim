@@ -4,6 +4,51 @@
   },
   "sources": [
     {
+      "id": "P264-GF-GEO",
+      "title": "岐阜県の地勢と気候特性",
+      "publisher": "岐阜地方気象台",
+      "url": "https://www.data.jma.go.jp/gifu/shosai/know/chisei.html",
+      "locator": "「地勢」飛騨地方と高山盆地",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P264-GF-AREA",
+      "title": "飛騨地域の概要",
+      "publisher": "岐阜県飛騨県事務所",
+      "url": "https://www.pref.gifu.lg.jp/page/324278.html",
+      "locator": "冒頭、現飛騨地域と旧国の範囲",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P264-KC-RELIEF",
+      "title": "高知県水道ビジョン（素案、第2回委員会時点）",
+      "publisher": "高知県",
+      "url": "https://www.pref.kochi.lg.jp/doc/2019122700154/file_contents/file_201811261134611_1.pdf#page=6",
+      "locator": "本文p.3「2. 一般概況 1）地形、地質、地盤」現県域の山地率83％",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P264-KC-PLAINS",
+      "title": "山村振興基本方針書（令和7年度）",
+      "publisher": "高知県",
+      "url": "https://www.pref.kochi.lg.jp/doc/2026021600195/file_contents/file_20262194111956_1.pdf#page=1",
+      "locator": "p.1「地理、地勢」高知平野と他の河川下流・海岸の小平野",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P264-SM-IWAMI",
+      "title": "石見地域の弥生時代の遺跡",
+      "publisher": "島根県文化財課",
+      "url": "https://www1.pref.shimane.lg.jp/life/bunka/bunkazai/shiseki/sanninshisekinwkaigi/shiseki-exploration/iwami-yayoi.html",
+      "locator": "冒頭、沿岸の低山・小平野・内陸の盆地を区別する景観説明",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
       "id": "P101-NAGAHAMA",
       "title": "長浜市歴史的風致維持向上計画",
       "publisher": "長浜市",
@@ -140,6 +185,48 @@
     }
   ],
   "records": [
+    {
+      "id": "hida",
+      "kind": "terrain",
+      "value": "mountain",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "P264-GF-GEO",
+        "P264-GF-AREA"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "飛騨地方の大部分が山地・山脈で平地は高山盆地などに限られる。現飛騨地域には旧飛騨国全域と旧美濃の一部を含む。面の代表値であって、峠の開閉や各城の地形ではない。"
+    },
+    {
+      "id": "tosa",
+      "kind": "terrain",
+      "value": "mountain",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "P264-KC-RELIEF",
+        "P264-KC-PLAINS"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "現県域の山地率83％は広域地勢の根拠で、1560年の国域を実測した比率ではない。高知平野や幡多の平野を含む国に代表区分を一つ置く。岡豊や中村の局地拠点には適用しない。"
+    },
+    {
+      "id": "iwami",
+      "kind": "terrain_candidate",
+      "value": "hill",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "P264-SM-IWAMI"
+      ],
+      "verdict": "held",
+      "in_world": false,
+      "note": "面の素描は山地優勢を支持するが、海岸近くの低山を全域に広げ hill とする根拠にはならない。広域の区分を識別する資料・尺度を待つ。既存の plain は model の保留値であって、平野優勢と確認した値ではない。"
+    },
     {
       "id": "suruga",
       "kind": "terrain",

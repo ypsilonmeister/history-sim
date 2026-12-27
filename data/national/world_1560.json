@@ -5033,7 +5033,7 @@
         "awa",
         "iyo"
       ],
-      "terrain": "plain",
+      "terrain": "mountain",
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
@@ -5429,7 +5429,7 @@
         "kaga",
         "mino"
       ],
-      "terrain": "plain",
+      "terrain": "mountain",
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
