@@ -478,6 +478,28 @@ export function evaluateDecisions(...args: Parameters<typeof evaluateSnapshot>):
   return withReadCache(args[0], () => evaluateSnapshot(...args));
 }
 
+function hasAdjacentHostileOrWarEnemy(state: State, fid: string): boolean {
+  for (const r of Object.values(state.regions)) {
+    if (r.controller !== fid) continue;
+    for (const n of req(r, 'neighbors')) {
+      const other = req(state.regions, n).controller;
+      if (other === null || other === fid) continue;
+      const rk = relationKind(state, fid, other);
+      if (rk === 'war' || rk === 'hostile') return true;
+    }
+  }
+  return false;
+}
+
+/** 互いの和睦を自ら破って出兵できる条件（候補生成・出陣直前の両方で共用する）。 */
+function canBreakMutualPeace(state: State, cfg: ConfigValues, fid: string, holder: string,
+  adjacentEnemy?: boolean): boolean {
+  if (cfg.PEACE_BREAK !== 1 || cfg.MUTUAL_PEACE !== 1 || cfg.PEACE_HOLDS !== 1) return false;
+  if (!isMutualPeace(state, fid, holder) || isStub(state, fid) || isStub(state, holder)) return false;
+  if (adjacentEnemy ?? hasAdjacentHostileOrWarEnemy(state, fid)) return false;
+  return factionTotalTroops(state, holder) <= factionTotalTroops(state, fid);
+}
+
 function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitude: number,
   month: number, invasionScore?: Context['invasionScore'], probe?: Context['invasionDecisionProbe'],
   stubFrontRejectionProbe?: Context['stubFrontRejectionProbe'], appraisedRef?: number | null,
@@ -639,23 +661,9 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
      */
     const breakable = (holder: string) => cfg.ALLIANCE_BREAK_ENABLED === 1 && cfg.STRATEGIC_GOAL_ENABLED !== 1
       && relationKind(snapshot, fid, holder) === 'alliance' && !isStub(snapshot, fid) && !isStub(snapshot, holder);
-    const hasAdjacentEnemy = (() => {
-      if (cfg.PEACE_BREAK !== 1 || cfg.MUTUAL_PEACE !== 1 || cfg.PEACE_HOLDS !== 1) return true;
-      for (const r of Object.values(regions)) {
-        if (r.controller !== fid) continue;
-        for (const n of req(r, 'neighbors')) {
-          const other = req(regions, n).controller;
-          if (other === null || other === fid) continue;
-          const rk = relationKind(snapshot, fid, other);
-          if (rk === 'war' || rk === 'hostile') return true;
-        }
-      }
-      return false;
-    })();
-    const peaceBreakable = (holder: string) => cfg.PEACE_BREAK === 1 && cfg.MUTUAL_PEACE === 1 && cfg.PEACE_HOLDS === 1
-      && !hasAdjacentEnemy && isMutualPeace(snapshot, fid, holder)
-      && !isStub(snapshot, fid) && !isStub(snapshot, holder)
-      && factionTotalTroops(snapshot, holder) <= factionTotalTroops(snapshot, fid);
+    const hasAdjacentEnemy = cfg.PEACE_BREAK === 1 && cfg.MUTUAL_PEACE === 1 && cfg.PEACE_HOLDS === 1
+      ? hasAdjacentHostileOrWarEnemy(snapshot, fid) : true;
+    const peaceBreakable = (holder: string) => canBreakMutualPeace(snapshot, cfg, fid, holder, hasAdjacentEnemy);
     // §11-112 占領自領の奪還は新しい戦線を開かない。両巡で同じ条件を使う。
     const frontSuppressed = (target: Region, holder: string | null) =>
       !(cfg.FRONT_SUPPRESSION_RECENT_MONTHS > 0 && target.controller === fid && target.occupier !== null)
@@ -1617,7 +1625,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     const breaking = intent.breaks_alliance !== undefined && holder === intent.breaks_alliance.with
       && relationKind(state, fid, holder) === 'alliance' ? intent.breaks_alliance : null;
     const breakingPeace = intent.breaks_peace !== undefined && holder === intent.breaks_peace.with
-      && isMutualPeace(state, fid, holder) ? intent.breaks_peace : null;
+      && canBreakMutualPeace(state, cfg, fid, holder) ? intent.breaks_peace : null;
     if (holder === fid || (!breaking && !breakingPeace && holder !== null && isFriendly(state, fid, holder))) {
       reject(intent, 'target_already_friendly_or_owned');
       continue;

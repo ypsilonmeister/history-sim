@@ -134,6 +134,44 @@ it('PEACE_BREAK は別に隣接敵がいる場合、または相手が格上の�
   expect(intents2.some((it) => 'attacker_id' in it && it.attacker_id === 'a' && it.breaks_peace?.with === 'b')).toBe(false);
 });
 
+it('PEACE_BREAK は同月内の先行出陣や判断後の兵力変動で条件が崩れたら出陣直前に見送る', () => {
+  const cfg = new IncidentConfig(HAB);
+
+  // ケース1: 同月内の出陣順（c→a が先に和睦を破って敵対すると、a は隣接敵を抱えるため a→b の和睦を破らない）
+  const w1 = twoSides({ r1: { mobilizable_troops: 1000, supply_stock: 300 }, r2: { mobilizable_troops: 400 } });
+  w1.factions.a.maintainable_troops = 1000;
+  w1.factions.c = { ...faction('p3'), home_region: 'r3', maintainable_troops: 5000 };
+  w1.persons.p3 = person('c');
+  w1.regions.r3 = region('c', ['r1'], { mobilizable_troops: 5000, supply_stock: 2000, kokudaka: 100000 });
+  w1.regions.r1.neighbors = ['r2', 'r3'];
+  w1.regions.r2.neighbors = ['r1'];
+  w1.relations = [
+    { between: ['a', 'b'], kind: 'truce', mutual_peace: {} },
+    { between: ['a', 'c'], kind: 'truce', mutual_peace: {} },
+  ];
+  const e1 = new IncidentEngine(w1, { amplitude: 0, worldSeed: 0, config: cfg });
+  e1.stepMonth(START);
+  expect(e1.chronicle.some((ev) => ev.kind === 'relation_changed' && ev.outcome?.reason === 'peace_broken' && ev.roles?.faction === 'c')).toBe(true);
+  expect(e1.chronicle.some((ev) => ev.kind === 'relation_changed' && ev.outcome?.reason === 'peace_broken' && ev.roles?.faction === 'a')).toBe(false);
+  expect(isMutualPeace(e1.state, 'a', 'b')).toBe(true);
+  expect(() => validateInvariants(e1.state)).not.toThrow();
+
+  // ケース2: 判断後の set_resource で相手 b が格上になった場合も a→b の和睦を破らない
+  const w2 = twoSides({ r1: { mobilizable_troops: 1000, supply_stock: 300 }, r2: { mobilizable_troops: 400 } });
+  w2.factions.a.maintainable_troops = 1000;
+  w2.relations = [{ between: ['a', 'b'], kind: 'truce', mutual_peace: {} }];
+  const e2 = new IncidentEngine(w2, {
+    amplitude: 0,
+    worldSeed: 0,
+    config: cfg,
+    interventions: [{ month_index: START, kind: 'set_resource', target_type: 'region', target_id: 'r2', field: 'mobilizable_troops', value: 5000 }],
+  });
+  e2.stepMonth(START);
+  expect(e2.chronicle.some((ev) => ev.kind === 'relation_changed' && ev.outcome?.reason === 'peace_broken' && ev.roles?.faction === 'a')).toBe(false);
+  expect(isMutualPeace(e2.state, 'a', 'b')).toBe(true);
+  expect(() => validateInvariants(e2.state)).not.toThrow();
+});
+
 it('H+A+B 有効時も100年移動の結果が一致する（§11-12 年月非依存）', () => {
   const base = threeSides();
   base.regions.r2.mobilizable_troops = 400;
