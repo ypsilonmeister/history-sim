@@ -20,8 +20,10 @@
     "hojo_ise_thin_note": "北条・北畠・九鬼の薄い肉入れ（Issue #264 工程2）: 相模の resource_bases に北条幻庵（久野）・北条綱成（玉縄）・内藤綱秀（津久井）、南伊勢に木造具政（木造）を置いた。人物と能力値は足していない。九鬼は拠点・家臣とも出典を確認できず追加なし。1560年当月の在城は未照合。出典と判定は sources/hojo.json・sources/ise.json の review: ISSUE-264。",
     "kinki_thin_note": "朝倉・六角・三好・能登畠山の薄い肉入れ（Issue #264 工程2）: 朝倉に堀江景忠（lord）・前波景定・河合吉統（retainer）、能登畠山に飯川光誠（retainer）を足した。拠点は越前（堀江）、南近江（蒲生定秀・後藤賢豊・進藤賢盛）、大和信貴山（松永）、阿波勝瑞（三好実休）、讃岐十河（十河一存）。能登の支配地域に置ける拠点は無い。能力値は浅井の試作と同じ雛形値。1560年5月当月の在城は未照合。出典と判定は sources/omi.json・kinai.json・shikoku.json・hokuriku.json の review: ISSUE-264-KINKI。",
     "koshin_thin_note": "甲信越と若狭の薄い肉入れ（Issue #264 工程2）: 武田（甲斐・南信濃）、長尾（越後）、若狭武田（若狭）の resource_bases と、神前孫五郎（椎名）・山県秀政・白井勝胤（若狭武田）を足した。能力値は浅井の試作と同じ role ごとの値。神前の根拠は Wikipedia だけ。1560年5月当月の在城・在勤は未照合。出典と判定は sources/takeda.json・uesugi.json・hokuriku.json・omi.json の review: ISSUE-264。",
-    "mori_bases_226_note": "毛利（安芸）の拠点拡充（Issue #226）: 安芸（aki）の resource_bases に mori.json 採用済みの新高山城（小早川隆景）・五龍城（宍戸隆家）を置いた（吉川元春の日野山城は mori.json で保留のため欠測のまま）。",
+    "mori_bases_226_note": "毛利（安芸）の拠点拡充（Issue #226）: 新高山城（小早川隆景）・五龍城（宍戸隆家）。吉川元春の日山城は旧判定保留、追加史料に基づく候補は sources/mori.json review_draft_20261227 を参照。",
     "kanto_flesh_264_draft_note": "関東4人の追加候補（Draft、2026-12-27）。原胤貞・正木時茂・正木時忠・大島大炊助。源泉・役割・所属の確度および旧保留との切り分けは sources/kanto.json review_draft_20261227。能力値は同role中央値のモデル、上総・下総のresource_basesは史実兵数ではない。地形・資源・ルール・既定値は変更しない。",
+    "chugoku_flesh_264_draft_note": "中国地方の追加候補（2026-12-27）：日山城（吉川元春）の安芸拠点、本城常光・米原綱寛（尼子lord）、高瀬城（米原）の出雲拠点。出典・留保は sources/mori.json review_draft_20261227。家臣拠点の割合・能力値はモデル。本城の石見支配・拠点は置かない。",
+    "shikoku_flesh_264_draft_note": "四国（2026-12-27提案）: 親泰の実父は国親、家所属は養家の香宗我部家。長宗我部の後継リスト・城・領国・兵数は変えない。sources/shikoku.json の review_draft_20261227 と旧W-166判定を区別する。",
     "kanto_lineage_264_draft_note": "関東既存5名の出生家・養家6所属候補（2026-12-27）。小山家は出生家識別のみ。出典は sources/kanto.json review_lineage_draft_20261227。旧156件・当主・資源・ルール・生没年は維持。"
   },
   "period": {
@@ -4234,6 +4236,51 @@
         "politics": 67,
         "loyalty": 76
       }
+    },
+    "honjo-tsunemitsu": {
+      "name": "本城常光",
+      "alive": true,
+      "faction": "amago",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 58,
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 67,
+        "politics": 67,
+        "loyalty": 76
+      }
+    },
+    "yonehara-tsunahiro": {
+      "name": "米原綱寛",
+      "alive": true,
+      "faction": "amago",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 58,
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 67,
+        "politics": 67,
+        "loyalty": 76
+      }
+    },
+    "kosokabe-chikayasu": {
+      "name": "香宗我部親泰",
+      "alive": true,
+      "faction": "chosokabe",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 58,
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 67,
+        "politics": 67,
+        "loyalty": 76
+      }
     }
   },
   "regions": {
@@ -4864,7 +4911,8 @@
       "appraised_kokudaka": 194150,
       "resource_bases": [
         "kobayakawa-takakage",
-        "shishido-takaie"
+        "shishido-takaie",
+        "kikkawa-motoharu"
       ]
     },
     "suo": {
@@ -4921,7 +4969,10 @@
       "garrison": 500,
       "mobilizable_troops": 200,
       "supply_stock": 200,
-      "appraised_kokudaka": 186650
+      "appraised_kokudaka": 186650,
+      "resource_bases": [
+        "yonehara-tsunahiro"
+      ]
     },
     "bingo": {
       "controller": null,
@@ -5034,7 +5085,7 @@
         "awa",
         "iyo"
       ],
-      "terrain": "plain",
+      "terrain": "mountain",
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
@@ -5430,7 +5481,7 @@
         "kaga",
         "mino"
       ],
-      "terrain": "plain",
+      "terrain": "mountain",
       "population": 10000,
       "kokudaka": 3000,
       "devastation": 0,
@@ -5913,6 +5964,7 @@
       "otomo-house": {},
       "munakata-house": {},
       "ryuzoji-house": {},
+      "nabeshima-hizen-house": {},
       "omura-house": {},
       "matsura-house": {},
       "arima-house": {},
@@ -5967,6 +6019,9 @@
       "masaki-odaki-house": {},
       "masaki-katsuura-house": {},
       "oshima-miyauchi-house": {},
+      "honjo-susa-house": {},
+      "yonehara-takase-house": {},
+      "kosokabe-house": {},
       "oyama-kanto-house": {}
     },
     "parentage": {
@@ -6133,6 +6188,10 @@
       "obaiin": {
         "father": "takeda-harunobu",
         "mother": "sanjo-fujin"
+      },
+      "kosokabe-chikayasu": {
+        "father": "chosokabe-kunichika",
+        "mother": null
       }
     },
     "memberships": [
@@ -6802,6 +6861,13 @@
         "to": null
       },
       {
+        "person": "nabeshima-naoshige",
+        "house": "nabeshima-hizen-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
         "person": "omura-sumitada",
         "house": "arima-house",
         "kind": "birth",
@@ -7176,6 +7242,27 @@
         "person": "oshima-iinosuke",
         "house": "oshima-miyauchi-house",
         "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "honjo-tsunemitsu",
+        "house": "honjo-susa-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yonehara-tsunahiro",
+        "house": "yonehara-takase-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kosokabe-chikayasu",
+        "house": "kosokabe-house",
+        "kind": "adoption",
         "from": null,
         "to": null
       },

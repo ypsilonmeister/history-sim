@@ -6499,5 +6499,151 @@
         "reason": "継承が1541年と1543年で食い違う。"
       }
     ]
+  },
+  "review_draft_20261227_nabeshima": {
+    "issue": 264,
+    "as_of": "1560-05",
+    "status": "reviewed_pending_owner",
+    "source_register": [
+      {
+        "id": "KY264-N1",
+        "title": "徴古館「史跡の保存」鍋島直茂誕生地・胞衣塚／高傳寺墓所",
+        "url": "https://www.nabeshima.or.jp/main/1767.html",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "KY264-N2",
+        "title": "さがの歴史・文化お宝帳「梅林庵 藩祖・鍋島直茂が修学と初陣」",
+        "url": "https://www.saga-otakara.jp/search/detail.html?cultureId=730",
+        "evidence_type": "compiled",
+        "limitation": "葉隠、佐賀市史、地域寄稿に基づく叙述。市史から独立した同時代記録ではない。"
+      },
+      {
+        "id": "KY264-N3",
+        "title": "佐賀大学地域学歴史文化研究センター『中世小城の歴史・文化と肥前千葉氏』「佐賀藩政下における千葉氏」",
+        "url": "https://www.chiikigaku.saga-u.ac.jp/pdf/chiba.pdf#page=66",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "KY264-N4",
+        "title": "東京大学史料編纂所『坊所鍋島家文書未刊分』解題、刊本127頁・PDF137頁",
+        "url": "https://www.hi.u-tokyo.ac.jp/assets/pdf/seika2020-5.pdf#page=137",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "KY264-N5",
+        "title": "佐賀市史 第一巻（1977）「五 鍋島氏の抬頭とその佐賀支配」668頁",
+        "url": "https://www.city.saga.lg.jp/material/files/group/2/s34623_20130321114054.pdf#page=9",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "KY264-N6",
+        "title": "佐賀市史 第一巻（1977）「四 戦国時代と佐賀地方」563–564頁",
+        "url": "https://www.city.saga.lg.jp/material/files/group/2/s34623_20130321113942.pdf#page=16",
+        "evidence_type": "official_secondary"
+      }
+    ],
+    "birth_house": {
+      "person": "nabeshima-naoshige",
+      "house": "nabeshima-hizen-house",
+      "kind": "birth",
+      "claim_ids": [
+        "W167-R32"
+      ],
+      "source_ids": [
+        "W167-S22",
+        "KY264-N1",
+        "KY264-N5"
+      ],
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "in_world": true,
+      "note": "本庄で清房の次男として生まれたことによる。龍造寺への臣従は出自と別。鍋島勢力・家督・兵力を意味しない。"
+    },
+    "former_adoption": {
+      "person": "nabeshima-naoshige",
+      "adoptive_parent_name": "千葉胤連",
+      "house_name": "肥前小城の千葉氏（西千葉氏）",
+      "adopted_year": 1541,
+      "return_year": 1551,
+      "return_place": "本庄",
+      "precision": "year",
+      "source_ids": [
+        "KY264-N5",
+        "KY264-N2",
+        "KY264-N3"
+      ],
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "in_world": false,
+      "note": "市史668頁は小城での縁組・1551年の本庄帰還を叙述する。記載された田地と家人が1560年まで残ったかは分からない。開始前の経歴であり、当月の養子・相続候補・下総千葉の家員としては置かない。正式な離縁日は推定しない。"
+    },
+    "father": {
+      "person": "nabeshima-kiyofusa",
+      "child": "nabeshima-naoshige",
+      "claim_ids": [
+        "W167-R32",
+        "nabeshima-kiyofusa"
+      ],
+      "source_ids": [
+        "W167-S22",
+        "KY264-N1",
+        "KY264-N4",
+        "KY264-N6"
+      ],
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "confirmed",
+      "in_world": false,
+      "note": "父子は確認・採用済み。市史563–564頁は天文17年（1548）に胤信（隆信）が胤栄を継いだ経緯で清房を後見役とする。その地位が12年後の1560年5月まで続いたかは未確認。東大史料の解題で天正12年死去とされるのは道虎の実父「清虎」で、直茂の父清房の没年とはしない。"
+    },
+    "historical_review": {
+      "work_id": "W-781",
+      "reviewer": "つむぎ",
+      "date": "2026-12-27",
+      "pr": 337,
+      "review_url": "https://github.com/ypsilonmeister/history-sim/pull/337#issuecomment-8116702517",
+      "recorded_against_head": "70fe6726ffb324d2ab3612ae1bd35d3d8e3601dd",
+      "scope": "史料面のみ。コード、盤面データの検証、実測、マージ可否は査読の対象外。オーナー裁定待ち。",
+      "findings": {
+        "birth_house": {
+          "verdict": "adopted",
+          "source_ids": [
+            "KY264-N5"
+          ],
+          "note": "査読者は市史668頁を画像で直接確認。清房の次男・本庄出自と龍造寺への奉公を分離する判断を採用。"
+        },
+        "former_adoption": {
+          "verdict": "adopted",
+          "source_ids": [
+            "KY264-N5"
+          ],
+          "note": "同頁を画像で直接確認。1541年の小城・肥前千葉胤連の養子と1551年の本庄帰還は開始前の前歴としてのみ採用。正式な離縁日、帰還後の権利・家人は未確認。"
+        },
+        "father_placement_hold": {
+          "verdict": "adopted",
+          "source_ids": [
+            "KY264-N6"
+          ],
+          "note": "市史563–564頁を画像で直接確認。1548年の後見は1560年5月時点の職掌・生存を確定しないため、清房本人を配置しない旧保留を採用。"
+        },
+        "distinguish_kiyofusa_from_kiyotora": {
+          "verdict": "adopted_with_note",
+          "source_ids": [
+            "KY264-N4"
+          ],
+          "reviewer_direct_death_passage_checked": false,
+          "note": "査読者は道虎関連文書の解題であることまで確認。清虎の没年に当たる縦書き本文の直接字句は照合できなかった。清房に没年を付けず本人も置かない扱いに影響なし。"
+        }
+      },
+      "author_followup": {
+        "source_id": "KY264-N4",
+        "date": "2026-12-27",
+        "direct_printed_page_checked": true,
+        "note": "PR作成者が解題127頁（PDF137頁）の画像下段左側を再読。道虎の実父清虎が天正12年に没した旨が記され、御家老系図等を参照していることを確認。これは編纂者の解題であり同時代原文の独立照合ではない。W-781の査読者自身の未照合という留保は変更しない。"
+      }
+    }
   }
 }

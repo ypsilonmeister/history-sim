@@ -2188,7 +2188,16 @@ function resolveMarching(ctx: Context, cid: string): void {
   const rid = req(c, 'target');
   const target = req(state.regions, rid);
 
-  let holder = target.occupier !== null ? target.occupier : target.controller;
+  const occCid = target.occupying_campaign_id;
+  const siegeEntry = occCid === null
+    ? activeCampaigns(state).find(([, other]) => other.phase === 'besieging' && other.target === rid)
+    : undefined;
+  const siegeCid = siegeEntry ? siegeEntry[0] : null;
+  const campDefCid = occCid ?? siegeCid;
+
+  let holder = target.occupier !== null
+    ? target.occupier
+    : (siegeCid !== null ? state.campaigns[siegeCid].attacker : target.controller);
   if (holder === attacker || (holder !== null && isFriendly(state, attacker, holder))) {
     retreat(ctx, cid, 'retreated', c.last_incident_id, 'aborted_ally_occupied');
     return;
@@ -2199,10 +2208,9 @@ function resolveMarching(ctx: Context, cid: string): void {
   c.last_incident_id = battleId;
   const diffs = record.state_diffs;
 
-  // 1. 守備側の特定
-  const occCid = target.occupying_campaign_id;
+  // 1. 守備側の特定（占領軍または攻囲軍がいる場合は城の守備隊ではなくその軍と交戦する）
   let defCommander: string | null = null;
-  // 守備側の退路の辺（§11-21）。占領軍だけが入ってきた辺を退路に持つ。本領の守備側は使わない
+  // 守備側の退路の辺（§11-21）。占領軍・攻囲軍だけが入ってきた辺を退路に持つ。本領の守備側は使わない
   let defRouteOrigin: string | null = null;
   let defFaction: string | null;
   let defTroops: number;
@@ -2210,13 +2218,13 @@ function resolveMarching(ctx: Context, cid: string): void {
   let levyAvailable = 0;
   let deployed = 0;
   let relief: [string, number][] = [];
-  if (occCid !== null) {
-    const occ = req(state.campaigns, occCid);
-    defFaction = target.occupier;
-    defTroops = occ.troops_active;
-    defCommander = occ.commander;
-    defHasSupply = occ.supply_carried > 0;
-    defRouteOrigin = occ.origin;
+  if (campDefCid !== null) {
+    const defCamp = req(state.campaigns, campDefCid);
+    defFaction = defCamp.attacker;
+    defTroops = defCamp.troops_active;
+    defCommander = defCamp.commander;
+    defHasSupply = defCamp.supply_carried > 0;
+    defRouteOrigin = defCamp.origin;
   } else {
     defFaction = target.controller;
     if (defFaction !== null && target.supply_stock > 0 && target.mobilizable_troops > 0) {
@@ -2358,9 +2366,9 @@ function resolveMarching(ctx: Context, cid: string): void {
 
     ctx.set(diffs, 'campaigns', cid, 'troops_active', safeInt(atkInitial - atkLosses));
     losePopulation(ctx, diffs, c, atkLosses);
-    if (occCid !== null) {
-      ctx.set(diffs, 'campaigns', occCid, 'troops_active', safeInt(defTroops - defLosses));
-      losePopulation(ctx, diffs, req(state.campaigns, occCid), defLosses);
+    if (campDefCid !== null) {
+      ctx.set(diffs, 'campaigns', campDefCid, 'troops_active', safeInt(defTroops - defLosses));
+      losePopulation(ctx, diffs, req(state.campaigns, campDefCid), defLosses);
     } else {
       const reliefLost = relief.length ? reliefLosses(relief, defTroops, defLosses) : [];
       let garrison = safeInt(defTroops - defLosses);
@@ -2422,12 +2430,15 @@ function resolveMarching(ctx: Context, cid: string): void {
   }
 
   // 6. 戦略目的の判定（戦闘中の断絶による持ち主変化を反映するため holder を取り直す）
-  holder = target.occupier !== null ? target.occupier : target.controller;
+  holder = target.occupier !== null
+    ? target.occupier
+    : (siegeCid !== null ? state.campaigns[siegeCid].attacker : target.controller);
   const liberation = target.controller === attacker;
   let objective: string;
   if (c.phase === 'aborted') objective = 'aborted_commander_died';
   else if (battleOutcome === 'stalemate') objective = 'stalemate_withdrawal';
   else if (battleOutcome === 'defender_victory') objective = 'repulsed';
+  else if (siegeCid !== null) objective = liberation ? 'liberated' : 'failed_garrison_held';
   else if (defenderRemaining > cfg.MAX_RESIDUAL_GARRISON_FOR_OCCUPATION) objective = 'failed_garrison_held';
   else if (c.troops_active < cfg.MIN_OCCUPATION_GARRISON || c.supply_carried < cfg.MIN_OCCUPATION_SUPPLY) {
     objective = 'failed_insufficient_force_or_supply';
@@ -2435,20 +2446,21 @@ function resolveMarching(ctx: Context, cid: string): void {
   else if (holder !== null && isFriendly(state, attacker, holder)) objective = 'aborted_ally_occupied';
   else objective = 'occupied';
   const succeeded = objective === 'occupied' || objective === 'liberated';
+  const droveOffBesieger = siegeCid !== null && battleOutcome === 'attacker_victory';
   // 攻囲に入れる形（§11-90）。優勢の確認は防衛招集を戻した後に行うので、失敗の記録はそこまで待つ
-  const siegeCandidate = cfg.SIEGE_MONTHS > 0 && objective === 'failed_garrison_held' && occCid === null
+  const siegeCandidate = cfg.SIEGE_MONTHS > 0 && objective === 'failed_garrison_held' && campDefCid === null
     && !liberation && c.phase === 'marching' && c.troops_active >= cfg.MIN_OCCUPATION_GARRISON
     && c.supply_carried >= cfg.MIN_OCCUPATION_SUPPLY && !besiegedRegions(state).has(rid);
   // 目的失敗の疲弊（Issue #178 候補A'）: 野戦勝利でも占領に失敗した攻めは、攻める側にも疲弊が付く。
   // 敗北（repulsed）・引き分けは既に敗者側の疲弊が付いているので対象外。量は設定値（既定0=無効）で、
   // 有効時は DEFEAT_EXHAUSTION_GAIN と同量を想定する。作戦終了の疲弊（closeCampaign）とは別に積む
-  if (cfg.FAILED_OBJECTIVE_EXHAUSTION > 0 && !siegeCandidate
+  if (cfg.FAILED_OBJECTIVE_EXHAUSTION > 0 && !siegeCandidate && !droveOffBesieger
     && (objective === 'failed_garrison_held' || objective === 'failed_insufficient_force_or_supply')) {
     ctx.set(diffs, 'factions', attacker, 'exhaustion',
       Math.min(100, safeInt(req(state.factions, attacker).exhaustion + cfg.FAILED_OBJECTIVE_EXHAUSTION)));
   }
   // 占領の3条件は、攻撃側が勝ち作戦が続いている場合だけ判定される
-  if (ctx.marginProbe && c.phase !== 'aborted' && battleOutcome === 'attacker_victory') {
+  if (ctx.marginProbe && c.phase !== 'aborted' && battleOutcome === 'attacker_victory' && siegeCid === null) {
     const at = { kind: 'occupation' as const, month: ctx.month_index, faction: attacker, target: rid, campaign: cid };
     ctx.marginProbe({ ...at, item: 'residual_garrison', value: cfg.MAX_RESIDUAL_GARRISON_FOR_OCCUPATION - defenderRemaining });
     ctx.marginProbe({ ...at, item: 'occupation_troops', value: c.troops_active - cfg.MIN_OCCUPATION_GARRISON });
@@ -2465,8 +2477,8 @@ function resolveMarching(ctx: Context, cid: string): void {
   // 奪回の失敗と、戦闘中に持ち主が替わった相手は記録しない
   const defenseFailed = ['repulsed', 'stalemate_withdrawal', 'failed_garrison_held'].includes(objective)
     || (objective === 'aborted_commander_died' && battleOutcome === 'defender_victory');
-  if ((defenseFailed || objective === 'failed_insufficient_force_or_supply') && !siegeCandidate && !liberation
-    && holder === defFaction) {
+  if ((defenseFailed || objective === 'failed_insufficient_force_or_supply') && !siegeCandidate && !droveOffBesieger
+    && !liberation && holder === defFaction) {
     recordMeansFailure(ctx, {
       faction: attacker, means: 'invasion', target_kind: 'region', target: rid, against: defFaction,
       cause: defenseFailed ? 'defense' : 'other',
@@ -2478,6 +2490,22 @@ function resolveMarching(ctx: Context, cid: string): void {
     if (succeeded || state.campaigns[occCid].troops_active < cfg.MIN_OCCUPATION_GARRISON) {
       clearOccupation(ctx, diffs, rid);
       retreat(ctx, occCid, 'retreated', battleId);
+    }
+  }
+  // 先客の攻囲軍: 野戦で敗れるか、攻囲維持の下限を割ったら囲みを解いて撤退
+  if (siegeCid !== null && state.campaigns[siegeCid].phase === 'besieging') {
+    if (battleOutcome === 'attacker_victory' || state.campaigns[siegeCid].troops_active < cfg.MIN_OCCUPATION_GARRISON) {
+      const sc = state.campaigns[siegeCid];
+      const lifted = ctx.emit('siege_lifted', {
+        campaignId: siegeCid, regionId: rid, causalLinks: [battleId],
+        roles: { attacker: sc.attacker, attacker_commander: sc.commander, defender: target.controller },
+        preStateRef: { attacker_troops: sc.troops_active, garrison: target.garrison },
+        outcome: { reason: 'driven_off', months: sc.siege_months ?? 0 },
+      });
+      sc.last_incident_id = lifted.incident_id;
+      sc.objective_outcome = 'siege_lifted';
+      siegeFailed(ctx, lifted.state_diffs, sc, target.controller);
+      retreat(ctx, siegeCid, 'retreated', lifted.incident_id);
     }
   }
 
