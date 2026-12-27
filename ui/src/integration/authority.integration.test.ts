@@ -247,7 +247,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     //   エンジンを変えずに採り直した。c74700e の全国版は 2d44ab9dcab421ce:9c137b17aa038254:a5eb3e7048e38138 で、年代記と判断ログは変わらない。
     // #226 で関東4家＋里見を全国版盤面へ配置・非仮置き化し、続けて毛利(安芸)の拠点拡充で入力が変わったため、エンジンを変えずに採り直した（年代記と判断ログは 4cc1c51 と同一）。
     const baseline: Record<string, string> = {
-      national_1560: 'ec187f43ca7b4154:228d2517a2f21306:c0272866c82753ac',
+      // #264 関東4人と3拠点のDraft入力追加。旧入力のハッシュは ec187f43ca7b4154:228d2517a2f21306:c0272866c82753ac。
+      national_1560: '9edbb48b4ea89ba8:72c14566efc6c916:e18f836c94867e93',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };

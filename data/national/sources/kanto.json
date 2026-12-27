@@ -571,6 +571,42 @@
       "access": "viewed",
       "checked_on": "2026-12-24",
       "note": "高資は天文20年1月に謀殺、資胤が高資の死去により家督を相続したことを確認。"
+    },
+    {
+      "id": "K126-SAKURA-TANESADA",
+      "title": "佐倉市の文化財-寺院（長源寺）",
+      "url": "https://www.city.sakura.lg.jp/soshiki/bunkaka/bunkazai/sakurabunkazai/genre/4778.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-27",
+      "locator": "長源寺（臼井田）。1550年12月から臼井城主、1569年5月死去と記載。"
+    },
+    {
+      "id": "K126-CHIBA-HARA",
+      "title": "千葉氏入門Q&A（Q17・Q18）",
+      "url": "https://www.city.chiba.jp/chiba-shi/about/qa.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-27",
+      "locator": "Q17 原氏は千葉家の家宰・独自支配地域を持つ。Q18 1566年の臼井城戦。1590兵力は1560へ転用しない。旧W170-S36のURL。"
+    },
+    {
+      "id": "K126-TATEYAMA-MASAKI",
+      "title": "さとみ物語・完全版 第3章2節",
+      "url": "https://www.city.tateyama.chiba.jp/satomi/kanzenban/kan_3shou/k3shou_2/k3shou_2min.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-27",
+      "locator": "正木大膳、小田喜正木氏、勝浦正木氏。初代時茂と後代同名者、時忠と内房系を区別。1544頃小田喜、1542勝浦。"
+    },
+    {
+      "id": "K126-KITAMOTO-OSHIMA",
+      "title": "北本市史 通史編 古代・中世 第6章第5節 大島大炊助等の還住",
+      "url": "https://kdas.jp/detail_display.php?acc_cd=1&aclc_cd=30&bc_cd=1&chap=6&hp_page=43&t_cd=1",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-27",
+      "locator": "表20 資料183：永禄2年3月24日太田資正判物、大島大炊助宛の郷内開発命令。1565知行宛行を1560に遡及しない。原文画像未確認。"
     }
   ],
   "placements": [
@@ -1240,30 +1276,6 @@
       "basis": "保留（held）のため未配置: S24・S29は検索抜粋のみ。1560年時点の在職・基盤未照合"
     },
     {
-      "judgment_id": "masaki-tokishige",
-      "target": "persons.masaki-tokishige",
-      "allowed": false,
-      "value": null,
-      "adjudication": null,
-      "basis": "保留（held）のため未配置: S01で1560香取進攻の正木氏は確認できるが、S26は検索抜粋のみで本人の指揮・世代比定の本文未取得"
-    },
-    {
-      "judgment_id": "masaki-tokitaka",
-      "target": "persons.masaki-tokitaka",
-      "allowed": false,
-      "value": null,
-      "adjudication": null,
-      "basis": "保留（held）のため未配置: S26は検索抜粋のみ。勝浦正木氏の1560年関係は未照合"
-    },
-    {
-      "judgment_id": "hara-tanesada",
-      "target": "persons.hara-tanesada",
-      "allowed": false,
-      "value": null,
-      "adjudication": null,
-      "basis": "保留（held）のため未配置: S36は検索抜粋のみ。1560年時点の小弓・臼井在城の本人比定が未達"
-    },
-    {
       "judgment_id": "satake-yoshiaki",
       "target": "lineage.houses.satake-house",
       "allowed": true,
@@ -1479,6 +1491,191 @@
       "target": "regions.kozuke_east.controller",
       "value": "yura",
       "basis": "Issue #159（2026-12-16 オーナー裁定、R-07）で上野を3地域に分けた。東上野（金山城）は由良（由良成繁）。金山城と由良成繁は採用系の判定（yura・kanayama-ota）による。evidence_type=model（区画はモデル）。"
+    },
+    {
+      "judgment_id": "hara-tanesada",
+      "target": "persons.hara-tanesada",
+      "allowed": true,
+      "value": {
+        "faction": "chiba",
+        "role": "lord"
+      },
+      "basis": "2026-12-27 draft_candidate: 新出典の検証待ち。旧判定記録は review_draft_20261227 に紐付けて保持。",
+      "source_ids": [
+        "K126-SAKURA-TANESADA",
+        "K126-CHIBA-HARA"
+      ],
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
+    },
+    {
+      "judgment_id": "hara-tanesada",
+      "target": "persons.hara-tanesada.birth_month",
+      "allowed": false,
+      "value": null,
+      "basis": "生年月不明。推定値を置かない。"
+    },
+    {
+      "judgment_id": "hara-tanesada",
+      "target": "lineage.houses.hara-usui-house",
+      "allowed": true,
+      "value": {},
+      "basis": "家系名の区別。婚姻・親子は投入しない。",
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
+    },
+    {
+      "judgment_id": "hara-tanesada",
+      "target": "lineage.memberships.hara-tanesada",
+      "allowed": true,
+      "value": {
+        "person": "hara-tanesada",
+        "house": "hara-usui-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "basis": "家の所属のモデル。年月は不明。",
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
+    },
+    {
+      "judgment_id": "masaki-tokishige",
+      "target": "persons.masaki-tokishige",
+      "allowed": true,
+      "value": {
+        "faction": "satomi",
+        "role": "lord"
+      },
+      "basis": "2026-12-27 draft_candidate: 新出典の検証待ち。旧判定記録は review_draft_20261227 に紐付けて保持。",
+      "source_ids": [
+        "K126-TATEYAMA-MASAKI"
+      ],
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
+    },
+    {
+      "judgment_id": "masaki-tokishige",
+      "target": "persons.masaki-tokishige.birth_month",
+      "allowed": false,
+      "value": null,
+      "basis": "生年月不明。推定値を置かない。"
+    },
+    {
+      "judgment_id": "masaki-tokishige",
+      "target": "lineage.houses.masaki-odaki-house",
+      "allowed": true,
+      "value": {},
+      "basis": "家系名の区別。婚姻・親子は投入しない。",
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
+    },
+    {
+      "judgment_id": "masaki-tokishige",
+      "target": "lineage.memberships.masaki-tokishige",
+      "allowed": true,
+      "value": {
+        "person": "masaki-tokishige",
+        "house": "masaki-odaki-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "basis": "家の所属のモデル。年月は不明。",
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
+    },
+    {
+      "judgment_id": "masaki-tokitaka",
+      "target": "persons.masaki-tokitaka",
+      "allowed": true,
+      "value": {
+        "faction": "satomi",
+        "role": "lord"
+      },
+      "basis": "2026-12-27 draft_candidate: 新出典の検証待ち。旧判定記録は review_draft_20261227 に紐付けて保持。",
+      "source_ids": [
+        "K126-TATEYAMA-MASAKI"
+      ],
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
+    },
+    {
+      "judgment_id": "masaki-tokitaka",
+      "target": "persons.masaki-tokitaka.birth_month",
+      "allowed": false,
+      "value": null,
+      "basis": "生年月不明。推定値を置かない。"
+    },
+    {
+      "judgment_id": "masaki-tokitaka",
+      "target": "lineage.houses.masaki-katsuura-house",
+      "allowed": true,
+      "value": {},
+      "basis": "家系名の区別。婚姻・親子は投入しない。",
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
+    },
+    {
+      "judgment_id": "masaki-tokitaka",
+      "target": "lineage.memberships.masaki-tokitaka",
+      "allowed": true,
+      "value": {
+        "person": "masaki-tokitaka",
+        "house": "masaki-katsuura-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "basis": "家の所属のモデル。年月は不明。",
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
+    },
+    {
+      "judgment_id": "oshima-iinosuke",
+      "target": "persons.oshima-iinosuke",
+      "allowed": true,
+      "value": {
+        "faction": "ota-iwatsuki",
+        "role": "lord"
+      },
+      "basis": "2026-12-27 draft_candidate: 新出典の検証待ち。旧判定記録は review_draft_20261227 に紐付けて保持。",
+      "source_ids": [
+        "K126-KITAMOTO-OSHIMA"
+      ],
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
+    },
+    {
+      "judgment_id": "oshima-iinosuke",
+      "target": "persons.oshima-iinosuke.birth_month",
+      "allowed": false,
+      "value": null,
+      "basis": "生年月不明。推定値を置かない。"
+    },
+    {
+      "judgment_id": "oshima-iinosuke",
+      "target": "lineage.houses.oshima-miyauchi-house",
+      "allowed": true,
+      "value": {},
+      "basis": "家系名の区別。婚姻・親子は投入しない。",
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
+    },
+    {
+      "judgment_id": "oshima-iinosuke",
+      "target": "lineage.memberships.oshima-iinosuke",
+      "allowed": true,
+      "value": {
+        "person": "oshima-iinosuke",
+        "house": "oshima-miyauchi-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      "basis": "家の所属のモデル。年月は不明。",
+      "review_status": "reviewed_pending_owner",
+      "review_id": "W-777"
     }
   ],
   "records": [
@@ -4815,6 +5012,22 @@
       "source_ids": [],
       "verdict": "not_applicable",
       "in_world": true
+    },
+    {
+      "id": "oshima-iinosuke",
+      "kind": "person",
+      "name": "大島大炊助",
+      "group": "ota-iwatsuki",
+      "role_proposal": "lord",
+      "verdict": "held",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "K126-KITAMOTO-OSHIMA"
+      ],
+      "in_world": false,
+      "note": "新規下書き。review_draft_20261227でのみ候補配置。原文画像未確認で検証待ち。"
     }
   ],
   "castles": [
@@ -7299,5 +7512,195 @@
         "reason": "義堯との共同権力期で正式な家督継承の月が未確定（R-05）。"
       }
     ]
+  },
+  "review_draft_20261227": {
+    "status": "reviewed_pending_owner",
+    "date": "2026-12-27",
+    "issue": 264,
+    "note": "旧W-170最終判定156件は凍結保存。新出典を直接閲覧し、未裁定の試作4人をDraft PR内のみで提案。前の保留は新しい確認を経て検証者が裁定するまで確定させない。能力値は仮のモデル値、全員同一の通常勢力 lord の既存37名の各項中央値端数切捨て。",
+    "candidates": [
+      {
+        "id": "hara-tanesada",
+        "name": "原胤貞",
+        "prior_claim_id": "K-P24",
+        "prior_castle_claim_id": "K-R28",
+        "source_ids": [
+          "K126-SAKURA-TANESADA",
+          "K126-CHIBA-HARA"
+        ],
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "notes": "1550年12月から臼井城主。千葉家宰原氏の地域領主を同勢力内lordと近似する。1560当月の軍令・実兵数は不明。",
+        "placement": {
+          "faction": "chiba",
+          "role": "lord",
+          "house": "hara-usui-house",
+          "resource_base_region": "shimousa",
+          "birth_month": null,
+          "stats_basis": "model",
+          "stats": {
+            "ambition": 58,
+            "leadership": 71,
+            "valor": 68,
+            "intellect": 67,
+            "politics": 67,
+            "loyalty": 76
+          }
+        },
+        "resource_base_note": "15%はエンジンの既存モデル持分、史実の兵数・所領量と無関係",
+        "prior_placement": {
+          "judgment_id": "hara-tanesada",
+          "target": "persons.hara-tanesada",
+          "allowed": false,
+          "value": null,
+          "adjudication": null,
+          "basis": "保留（held）のため未配置: S36は検索抜粋のみ。1560年時点の小弓・臼井在城の本人比定が未達"
+        },
+        "review": {
+          "person": "adopted",
+          "house": "adopted",
+          "resource_base": "adopted",
+          "source_review": "W-777",
+          "note": "自治体資料本文により配置を支持。1560-05当月の軍令・実兵数や身分のモデル近似は留保、資源持分はモデル値。"
+        }
+      },
+      {
+        "id": "masaki-tokishige",
+        "name": "正木時茂（初代大膳亮）",
+        "prior_claim_id": "K-P20",
+        "prior_castle_claim_id": "K-R37",
+        "source_ids": [
+          "K126-TATEYAMA-MASAKI"
+        ],
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "notes": "1544頃小田喜城を拠点。1561年里見義弘と小田原攻撃に参加との市史的解説。独自の地域支配を持つlordと近似。死去年月はイベントには入れない。",
+        "placement": {
+          "faction": "satomi",
+          "role": "lord",
+          "house": "masaki-odaki-house",
+          "resource_base_region": "kazusa",
+          "birth_month": null,
+          "stats_basis": "model",
+          "stats": {
+            "ambition": 58,
+            "leadership": 71,
+            "valor": 68,
+            "intellect": 67,
+            "politics": 67,
+            "loyalty": 76
+          }
+        },
+        "resource_base_note": "15%はエンジンの既存モデル持分、史実の兵数・所領量と無関係",
+        "prior_placement": {
+          "judgment_id": "masaki-tokishige",
+          "target": "persons.masaki-tokishige",
+          "allowed": false,
+          "value": null,
+          "adjudication": null,
+          "basis": "保留（held）のため未配置: S01で1560香取進攻の正木氏は確認できるが、S26は検索抜粋のみで本人の指揮・世代比定の本文未取得"
+        },
+        "review": {
+          "person": "adopted",
+          "house": "adopted",
+          "resource_base": "adopted",
+          "source_review": "W-777",
+          "note": "自治体資料本文により配置を支持。1560-05当月の軍令・実兵数や身分のモデル近似は留保、資源持分はモデル値。"
+        }
+      },
+      {
+        "id": "masaki-tokitaka",
+        "name": "正木時忠",
+        "prior_claim_id": "K-P21",
+        "prior_castle_claim_id": "K-R38",
+        "source_ids": [
+          "K126-TATEYAMA-MASAKI"
+        ],
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "notes": "1542勝浦城。1564国府台合戦後に里見から離れて北条に結ぶという市解説。1560の所属・地域支配の近似。初代時茂と兄弟だが父子は配置しない。",
+        "placement": {
+          "faction": "satomi",
+          "role": "lord",
+          "house": "masaki-katsuura-house",
+          "resource_base_region": "kazusa",
+          "birth_month": null,
+          "stats_basis": "model",
+          "stats": {
+            "ambition": 58,
+            "leadership": 71,
+            "valor": 68,
+            "intellect": 67,
+            "politics": 67,
+            "loyalty": 76
+          }
+        },
+        "resource_base_note": "15%はエンジンの既存モデル持分、史実の兵数・所領量と無関係",
+        "prior_placement": {
+          "judgment_id": "masaki-tokitaka",
+          "target": "persons.masaki-tokitaka",
+          "allowed": false,
+          "value": null,
+          "adjudication": null,
+          "basis": "保留（held）のため未配置: S26は検索抜粋のみ。勝浦正木氏の1560年関係は未照合"
+        },
+        "review": {
+          "person": "adopted",
+          "house": "adopted",
+          "resource_base": "adopted",
+          "source_review": "W-777",
+          "note": "自治体資料本文により配置を支持。1560-05当月の軍令・実兵数や身分のモデル近似は留保、資源持分はモデル値。"
+        }
+      },
+      {
+        "id": "oshima-iinosuke",
+        "name": "大島大炊助",
+        "prior_claim_id": "K126-P01",
+        "prior_castle_claim_id": null,
+        "source_ids": [
+          "K126-KITAMOTO-OSHIMA"
+        ],
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "notes": "1559年太田資正判物と市史の在地領主の説明。1560も所属していたとの推定。1559の開発命令を軍役・城の保有・1565所領の証拠にしない。",
+        "placement": {
+          "faction": "ota-iwatsuki",
+          "role": "lord",
+          "house": "oshima-miyauchi-house",
+          "resource_base_region": null,
+          "birth_month": null,
+          "stats_basis": "model",
+          "stats": {
+            "ambition": 58,
+            "leadership": 71,
+            "valor": 68,
+            "intellect": 67,
+            "politics": 67,
+            "loyalty": 76
+          }
+        },
+        "resource_base_note": "開発命令のみなので拠点は置かない",
+        "prior_placement": null,
+        "review": {
+          "person": "adopted_with_note",
+          "house": "adopted_with_note",
+          "resource_base": "adopted_no_base",
+          "source_review": "W-777",
+          "note": "1559判物の原文画像未確認。1560-05の所属は推定。lordと能力値は実像より重い可能性がある。拠点なしを支持。"
+        }
+      }
+    ],
+    "review": {
+      "id": "W-777",
+      "reviewer": "つむぎ",
+      "date": "2026-12-27",
+      "url": "https://github.com/ypsilonmeister/history-sim/pull/333#issuecomment-8115970660",
+      "method": "自治体公式二次資料本文の独立照合。一次史料原文・翻刻は未確認。",
+      "result": "3人物・3家・3拠点を採用推奨。大島本人・家は注記つき採用推奨、拠点を置かない判断は採用推奨。旧W-170保留は史料面で解消。オーナー裁定未済。"
+    }
   }
 }

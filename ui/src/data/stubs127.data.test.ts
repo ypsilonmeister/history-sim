@@ -118,6 +118,7 @@ const KANTO_PERSONS = [
   'satake-yoshiaki', 'satake-yoshishige', 'oda-ujiharu', 'yuki-harutomo', 'nasu-suketane',
   'ozeki-takamasu', 'chiba-tanetomi', 'chiba-kunitane', 'nagano-narimasa', 'nagano-narimori',
   'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu', 'satomi-yoshihiro',
+  'hara-tanesada', 'masaki-tokishige', 'masaki-tokitaka', 'oshima-iinosuke',
 ] as const;
 
 /** Issue #102 で足した河内畠山。 */
@@ -136,7 +137,12 @@ describe('全国の仮置き（Issue #127）', () => {
 
   it('資源・地形は全地域で同じテンプレート値（basis=model）で、全31地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
     for (const id of STUB_REGIONS) {
-      const { controller: _c, neighbors: _n, crossings, appraised_kokudaka: ak, ...rest } = world.regions[id];
+      const { controller: _c, neighbors: _n, crossings, appraised_kokudaka: ak, resource_bases, ...rest } = world.regions[id];
+      const draftBases: Record<string, string[]> = {
+        shimousa: ['hara-tanesada'], kazusa: ['masaki-tokishige', 'masaki-tokitaka'],
+      };
+      // #264: 仮資源値と家臣拠点を混同しない。候補3件だけを個別に検査。
+      expect(resource_bases, id).toEqual(draftBases[id]);
       expect(rest, id).toEqual({
         occupier: null, occupying_campaign_id: null, occupation_months: 0, terrain: 'plain', population: 10000,
         kokudaka: 3000, devastation: 0, garrison: 500, mobilizable_troops: 200, supply_stock: 200, provisional: true,
