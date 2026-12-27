@@ -3039,13 +3039,19 @@ describe('奥羽データの統合（Issue #94）', () => {
     }
   });
 
-  it('V2: 陸奥・出羽は無支配のまま隣接も変わらず、奥羽の勢力を含む関係は無い', () => {
+  it('V2: 陸奥・出羽は無支配のまま隣接も変わらず、奥羽の勢力を含む関係は査読済みの4組だけ', () => {
     for (const rid of ['mutsu', 'dewa']) {
       expect(world.regions[rid].controller, rid).toBeNull();
       expect(world.regions[rid].neighbors, rid).toEqual((stubsOu as any).regions[rid].neighbors);
     }
-    expect(world.relations.filter((r: any) => r.between.some((f: string) => OU_FACTION_SET.has(f)))).toEqual([]);
-    expect(OU_DATA.placement.relations).toEqual([]);
+    const expected = [
+      { between: ['nasu', 'ashina'], kind: 'hostile' },
+      { between: ['satake', 'ashina'], kind: 'hostile' },
+      { between: ['date', 'soma'], kind: 'hostile' },
+      { between: ['ashina', 'tamura'], kind: 'hostile' },
+    ];
+    expect(world.relations.filter((r: any) => r.between.some((f: string) => OU_FACTION_SET.has(f)))).toEqual(expected);
+    expect(OU_DATA.placement.relations).toEqual(expected);
   });
 
   it('V2: 実際の値の照合。表に無い父子・後継・役割を足した複製は不合格になる', () => {
@@ -3157,6 +3163,8 @@ describe('1560年5月の外交関係の追加（Issue #264、W-783）', () => {
     { name: '関東', doc: kanto as any,
       placed: ['narita~hojo:subordinate', 'yuki~oda-hitachi:hostile', 'yuki~hojo:alliance'],
       notPlaced: ['numata~hojo:subordinate', 'nasu~satake:alliance'] },
+    { name: '奥羽', doc: ou as any,
+      placed: ['nasu~ashina:hostile', 'satake~ashina:hostile', 'date~soma:hostile', 'ashina~tamura:hostile'], notPlaced: [] },
   ];
   const key = (r: any) => `${r.between.join('~')}:${r.kind}`;
 
