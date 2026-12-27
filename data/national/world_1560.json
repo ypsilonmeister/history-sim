@@ -21,7 +21,8 @@
     "kinki_thin_note": "朝倉・六角・三好・能登畠山の薄い肉入れ（Issue #264 工程2）: 朝倉に堀江景忠（lord）・前波景定・河合吉統（retainer）、能登畠山に飯川光誠（retainer）を足した。拠点は越前（堀江）、南近江（蒲生定秀・後藤賢豊・進藤賢盛）、大和信貴山（松永）、阿波勝瑞（三好実休）、讃岐十河（十河一存）。能登の支配地域に置ける拠点は無い。能力値は浅井の試作と同じ雛形値。1560年5月当月の在城は未照合。出典と判定は sources/omi.json・kinai.json・shikoku.json・hokuriku.json の review: ISSUE-264-KINKI。",
     "koshin_thin_note": "甲信越と若狭の薄い肉入れ（Issue #264 工程2）: 武田（甲斐・南信濃）、長尾（越後）、若狭武田（若狭）の resource_bases と、神前孫五郎（椎名）・山県秀政・白井勝胤（若狭武田）を足した。能力値は浅井の試作と同じ role ごとの値。神前の根拠は Wikipedia だけ。1560年5月当月の在城・在勤は未照合。出典と判定は sources/takeda.json・uesugi.json・hokuriku.json・omi.json の review: ISSUE-264。",
     "mori_bases_226_note": "毛利（安芸）の拠点拡充（Issue #226）: 安芸（aki）の resource_bases に mori.json 採用済みの新高山城（小早川隆景）・五龍城（宍戸隆家）を置いた（吉川元春の日野山城は mori.json で保留のため欠測のまま）。",
-    "kanto_flesh_264_draft_note": "関東4人の追加候補（Draft、2026-12-27）。原胤貞・正木時茂・正木時忠・大島大炊助。源泉・役割・所属の確度および旧保留との切り分けは sources/kanto.json review_draft_20261227。能力値は同role中央値のモデル、上総・下総のresource_basesは史実兵数ではない。地形・資源・ルール・既定値は変更しない。"
+    "kanto_flesh_264_draft_note": "関東4人の追加候補（Draft、2026-12-27）。原胤貞・正木時茂・正木時忠・大島大炊助。源泉・役割・所属の確度および旧保留との切り分けは sources/kanto.json review_draft_20261227。能力値は同role中央値のモデル、上総・下総のresource_basesは史実兵数ではない。地形・資源・ルール・既定値は変更しない。",
+    "kanto_lineage_264_draft_note": "関東既存5名の出生家・養家6所属候補（2026-12-27）。小山家は出生家識別のみ。出典は sources/kanto.json review_lineage_draft_20261227。旧156件・当主・資源・ルール・生没年は維持。"
   },
   "period": {
     "start": [
@@ -5965,7 +5966,8 @@
       "hara-usui-house": {},
       "masaki-odaki-house": {},
       "masaki-katsuura-house": {},
-      "oshima-miyauchi-house": {}
+      "oshima-miyauchi-house": {},
+      "oyama-kanto-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -7173,6 +7175,48 @@
       {
         "person": "oshima-iinosuke",
         "house": "oshima-miyauchi-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "chiba-tanetomi",
+        "house": "chiba-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yuki-harutomo",
+        "house": "oyama-kanto-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yuki-harutomo",
+        "house": "yuki-house",
+        "kind": "adoption",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "nasu-suketane",
+        "house": "nasu-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yura-narishige",
+        "house": "yura-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "satake-yoshiaki",
+        "house": "satake-house",
         "kind": "birth",
         "from": null,
         "to": null

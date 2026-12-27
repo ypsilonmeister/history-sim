@@ -607,6 +607,33 @@
       "evidence_type": "official_secondary",
       "checked_on": "2026-12-27",
       "locator": "表20 資料183：永禄2年3月24日太田資正判物、大島大炊助宛の郷内開発命令。1565知行宛行を1560に遡及しない。原文画像未確認。"
+    },
+    {
+      "id": "N264-KL01",
+      "title": "結城市「紙本著色結城晴朝肖像画」",
+      "url": "https://www.city.yuki.lg.jp/kosodate-kyouiku/shougaigakushuu/bunkazai/bunkazai/kenshitei/page003180.html",
+      "note": "小山高朝の三男、政勝養子を説明。",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-27"
+    },
+    {
+      "id": "N264-KL02",
+      "title": "那須烏山市「史跡烏山城跡保存活用計画」PDF33頁",
+      "url": "https://www.city.nasukarasuyama.lg.jp/data/doc/1747267643_doc_134_0.pdf#page=33",
+      "note": "城主表に那須政資二男と記載。",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-27"
+    },
+    {
+      "id": "N264-KL03",
+      "title": "常陸太田市郷土資料館「梅津新聞 中世編⑥」2020-07-10",
+      "url": "https://www.city.hitachiota.ibaraki.jp/data/doc/1594339374_doc_114_0.pdf#page=1",
+      "note": "略系図と義篤後の義昭継承。",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-27"
     }
   ],
   "placements": [
@@ -7701,6 +7728,118 @@
       "url": "https://github.com/ypsilonmeister/history-sim/pull/333#issuecomment-8115970660",
       "method": "自治体公式二次資料本文の独立照合。一次史料原文・翻刻は未確認。",
       "result": "3人物・3家・3拠点を採用推奨。大島本人・家は注記つき採用推奨、拠点を置かない判断は採用推奨。旧W-170保留は史料面で解消。オーナー裁定未済。"
+    }
+  },
+  "review_lineage_draft_20261227": {
+    "status": "pending_independent_review",
+    "memberships": [
+      {
+        "membership": {
+          "person": "chiba-tanetomi",
+          "house": "chiba-house",
+          "kind": "birth",
+          "from": null,
+          "to": null
+        },
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "W170-S02"
+        ],
+        "note": "昌胤三男、1557年宗家継承。旧森山海上領主の前歴は注記のみ。"
+      },
+      {
+        "membership": {
+          "person": "yuki-harutomo",
+          "house": "oyama-kanto-house",
+          "kind": "birth",
+          "from": null,
+          "to": null
+        },
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "N264-KL01"
+        ],
+        "note": "小山高朝の三男。家の識別用、勢力なし。"
+      },
+      {
+        "membership": {
+          "person": "yuki-harutomo",
+          "house": "yuki-house",
+          "kind": "adoption",
+          "from": null,
+          "to": null
+        },
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "N264-KL01",
+          "W170-S04"
+        ],
+        "note": "伯父結城政勝の養子となり1559年に承継。養子時点は入力しない。"
+      },
+      {
+        "membership": {
+          "person": "nasu-suketane",
+          "house": "nasu-house",
+          "kind": "birth",
+          "from": null,
+          "to": null
+        },
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "N264-KL02"
+        ],
+        "note": "那須政資の二男と城主表に記載。"
+      },
+      {
+        "membership": {
+          "person": "yura-narishige",
+          "house": "yura-house",
+          "kind": "birth",
+          "from": null,
+          "to": null
+        },
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "W170-S08"
+        ],
+        "note": "横瀬泰繁の子。改姓は家の連続として同ID。"
+      },
+      {
+        "membership": {
+          "person": "satake-yoshiaki",
+          "house": "satake-house",
+          "kind": "birth",
+          "from": null,
+          "to": null
+        },
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "N264-KL03"
+        ],
+        "note": "市郷土資料館の略系図と1545年義篤後の継承記録から出生家へ写像。"
+      }
+    ],
+    "house_candidate": {
+      "id": "oyama-kanto-house",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "N264-KL01"
+      ],
+      "note": "結城晴朝の出生家のためのID。勢力化、人物新設、養子日付固定なし。"
     }
   }
 }
