@@ -6535,6 +6535,12 @@
         "title": "佐賀市史 第一巻（1977）「五 鍋島氏の抬頭とその佐賀支配」668頁",
         "url": "https://www.city.saga.lg.jp/material/files/group/2/s34623_20130321114054.pdf#page=9",
         "evidence_type": "official_secondary"
+      },
+      {
+        "id": "KY264-N6",
+        "title": "佐賀市史 第一巻（1977）「四 戦国時代と佐賀地方」563–564頁",
+        "url": "https://www.city.saga.lg.jp/material/files/group/2/s34623_20130321113942.pdf#page=16",
+        "evidence_type": "official_secondary"
       }
     ],
     "birth_house": {
@@ -6583,13 +6589,14 @@
       "source_ids": [
         "W167-S22",
         "KY264-N1",
-        "KY264-N4"
+        "KY264-N4",
+        "KY264-N6"
       ],
       "basis": "source",
       "evidence_type": "official_secondary",
       "confidence": "confirmed",
       "in_world": false,
-      "note": "父子関係は確認・採用済み。清房の当月の役目と能力、生没年月は追加しない。東大史料の解題で天正12年死去とされるのは道虎の実父「清虎」で、同頁は直茂の父清房の没年の根拠ではない。"
+      "note": "父子は確認・採用済み。市史563–564頁は天文17年（1548）に胤信（隆信）が胤栄を継いだ経緯で清房を後見役とする。その地位が12年後の1560年5月まで続いたかは未確認。東大史料の解題で天正12年死去とされるのは道虎の実父「清虎」で、直茂の父清房の没年とはしない。"
     }
   }
 }
