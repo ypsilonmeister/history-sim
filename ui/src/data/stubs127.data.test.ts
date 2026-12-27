@@ -136,7 +136,7 @@ describe('全国の仮置き（Issue #127）', () => {
     expect(STUB_REGIONS.length - owned.length).toBe(24);
   });
 
-  it('資源・地形は全地域で同じテンプレート値（basis=model）で、全31地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
+  it('資源は全域で仮値、面地形は飛騨・土佐のみ山地で、全31地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
     for (const id of STUB_REGIONS) {
       const { controller: _c, neighbors: _n, crossings, appraised_kokudaka: ak, resource_bases, ...rest } = world.regions[id];
       const draftBases: Record<string, string[]> = {
@@ -145,7 +145,7 @@ describe('全国の仮置き（Issue #127）', () => {
       // #264: 仮資源値と家臣拠点を混同しない。候補3件だけを個別に検査。
       expect(resource_bases, id).toEqual(draftBases[id]);
       expect(rest, id).toEqual({
-        occupier: null, occupying_campaign_id: null, occupation_months: 0, terrain: 'plain', population: 10000,
+        occupier: null, occupying_campaign_id: null, occupation_months: 0, terrain: ['hida', 'tosa'].includes(id) ? 'mountain' : 'plain', population: 10000,
         kokudaka: 3000, devastation: 0, garrison: 500, mobilizable_troops: 200, supply_stock: 200, provisional: true,
       });
       expect(Number.isSafeInteger(ak) && ak > 0, id).toBe(true);
