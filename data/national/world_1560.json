@@ -760,7 +760,8 @@
       "stub": {
         "replace_with": "narita",
         "schedule": []
-      }
+      },
+      "overlord": "hojo"
     },
     "date": {
       "exists": true,
@@ -5931,6 +5932,27 @@
         "shimazu-hoshu"
       ],
       "kind": "hostile"
+    },
+    {
+      "between": [
+        "narita",
+        "hojo"
+      ],
+      "kind": "subordinate"
+    },
+    {
+      "between": [
+        "yuki",
+        "oda-hitachi"
+      ],
+      "kind": "hostile"
+    },
+    {
+      "between": [
+        "yuki",
+        "hojo"
+      ],
+      "kind": "alliance"
     }
   ],
   "campaigns": {},
