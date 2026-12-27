@@ -34,7 +34,7 @@ export function factionPower(s: State, id: string) {
  * 支配地域の兵の帰属を百分率で返す。「本人」「家臣ごと」と、残りの「帰属不明」。
  * 記録は resource_holder を優先し、無ければ basePercent が正のとき resource_bases を読む。
  */
-function regionHoldings(
+export function regionHoldings(
   r: Region,
   rid: string,
   principal: string,
