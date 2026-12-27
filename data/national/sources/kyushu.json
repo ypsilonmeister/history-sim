@@ -1581,8 +1581,30 @@
         ]
       }
     ],
-    "relations": [],
-    "relations_note": "九州の外交関係は0件配置。採用された関係も初期交戦種別が当月照合待ちの候補にとどまり、島津–肝付は1560年5月交戦が保留、一門協力は alliance に読み替えない（§3.5）。"
+    "relations": [
+      {
+        "between": [
+          "mori",
+          "otomo"
+        ],
+        "kind": "hostile"
+      },
+      {
+        "between": [
+          "munakata",
+          "otomo"
+        ],
+        "kind": "hostile"
+      },
+      {
+        "between": [
+          "kimotsuki",
+          "shimazu-hoshu"
+        ],
+        "kind": "hostile"
+      }
+    ],
+    "relations_note": "#264 の査読（W-783）を経た3件を置く。根拠と、置かない組の理由は review_draft_20261227_relations にある。records の以前の判定は書き換えていない。"
   },
   "fact_notes": [
     {
@@ -6645,5 +6667,181 @@
         "note": "PR作成者が解題127頁（PDF137頁）の画像下段左側を再読。道虎の実父清虎が天正12年に没した旨が記され、御家老系図等を参照していることを確認。これは編纂者の解題であり同時代原文の独立照合ではない。W-781の査読者自身の未照合という留保は変更しない。"
       }
     }
+  },
+  "review_draft_20261227_relations": {
+    "issue": 264,
+    "as_of": "1560-05",
+    "status": "reviewed_pending_owner",
+    "record": "docs/decisions/2026-12-27_issue-264_relations-1560.md",
+    "review": {
+      "work_id": "W-783",
+      "reviewer": "つむぎ",
+      "review_url": "https://drive.google.com/file/d/1A-f-COD_ABO1Z9aFait98F9TSK4ma8tE/view",
+      "scope": "史料面の判定。引用元の古文書の原本は確かめていない。盤面への配置と測定は含まない。"
+    },
+    "note": "以前の判定は書き換えず、W-783 を根拠とする別の記録として置く。",
+    "source_register": [
+      {
+        "id": "N264-S10",
+        "title": "豊津町史 大友宗麟と北部九州経略",
+        "url": "https://adeac.jp/miyako-hf-mus/texthtml/d200040/mp010002-200040/ht040090",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "N264-S12",
+        "title": "藤野正人「城郭から見た宗像の戦国時代」むなかた電子博物館紀要3号",
+        "url": "https://munahaku.jp/wp-content/themes/munahaku/img/kiyou/vol03/pdf/054-110.pdf",
+        "evidence_type": "scholarly_paper"
+      },
+      {
+        "id": "N264-S13",
+        "title": "戦国時代の南九州、激動の16世紀（8）",
+        "url": "https://rekishikomugae.net/entry/2022/02/12/200513",
+        "evidence_type": "secondary_web"
+      }
+    ],
+    "relations": [
+      {
+        "id": "N264-N02",
+        "between": [
+          "mori",
+          "otomo"
+        ],
+        "kind": "hostile",
+        "verdict": "adopted",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "N264-S10"
+        ],
+        "related_judgment_ids": [
+          "W167-R26",
+          "W165-R21"
+        ],
+        "in_world": true,
+        "note": "1559年の門司城争奪と1561年の攻防に挟まれる。5月の交戦は確かめていないので war にしない。"
+      },
+      {
+        "id": "N264-N03",
+        "between": [
+          "munakata",
+          "otomo"
+        ],
+        "kind": "hostile",
+        "verdict": "adopted",
+        "basis": "inference",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "source_ids": [
+          "N264-S12"
+        ],
+        "related_judgment_ids": [
+          "W167-R28"
+        ],
+        "in_world": true,
+        "note": "1559年9月に氏貞が大島へ逃れ、1560年3月28日に許斐岳城を奪い返し、8月に大友勢が攻めた。W167-R28 の保留は1560年5月の交戦状態が未確定という理由で、敵対（hostile）とする限り解けると W-783 が判定した。"
+      },
+      {
+        "id": "N264-N04",
+        "between": [
+          "munakata",
+          "mori"
+        ],
+        "kind": "alliance",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "source_ids": [
+          "N264-S12"
+        ],
+        "related_judgment_ids": [
+          "W167-R27"
+        ],
+        "in_world": false,
+        "note": "毛利の支援は庇護的で、対等な盟約の文言は無い。W167-R27 の保留は、この非対称を注記する条件で解けると W-783 が判定した。",
+        "not_placed_reason": "宗像に盤面の領地が無く、開始月に領地の無い勢力の同盟を解く規則（dissolveCollapsedAlliances）で消えて、史実に無い解消の記録が残る。領地が付くまで置かない。"
+      },
+      {
+        "id": "N264-N05",
+        "between": [
+          "shimazu",
+          "shimazu-hoshu"
+        ],
+        "kind": "alliance",
+        "verdict": "adopted",
+        "basis": "inference",
+        "evidence_type": "secondary_web",
+        "confidence": "probable",
+        "source_ids": [
+          "N264-S13"
+        ],
+        "related_judgment_ids": [
+          "W167-R09"
+        ],
+        "in_world": false,
+        "note": "1559年6月の援軍と、1560年3月の忠平（義弘）の養子入り。",
+        "not_placed_reason": "両家とも盤面に領地が無く、開始月に領地の無い勢力の同盟を解く規則（dissolveCollapsedAlliances）で消えて、史実に無い解消の記録が残る。領地が付くまで置かない。"
+      },
+      {
+        "id": "N264-N06",
+        "between": [
+          "hongo",
+          "shimazu-hoshu"
+        ],
+        "kind": "alliance",
+        "verdict": "adopted",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "confirmed",
+        "source_ids": [
+          "N264-S13"
+        ],
+        "related_judgment_ids": [
+          "W167-R10"
+        ],
+        "in_world": false,
+        "note": "豊州家の忠親は北郷時久の実父。確度は既存判定のまま。",
+        "not_placed_reason": "両家とも盤面に領地が無く、開始月に領地の無い勢力の同盟を解く規則（dissolveCollapsedAlliances）で消えて、史実に無い解消の記録が残る。領地が付くまで置かない。"
+      },
+      {
+        "id": "N264-N07",
+        "between": [
+          "shimazu",
+          "hongo"
+        ],
+        "kind": "alliance",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "secondary_web",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S13"
+        ],
+        "related_judgment_ids": [],
+        "in_world": false,
+        "note": "根拠は二次的な叙述1件のみ。",
+        "not_placed_reason": "両家とも盤面に領地が無く、開始月に領地の無い勢力の同盟を解く規則（dissolveCollapsedAlliances）で消えて、史実に無い解消の記録が残る。領地が付くまで置かない。"
+      },
+      {
+        "id": "N264-N08",
+        "between": [
+          "kimotsuki",
+          "shimazu-hoshu"
+        ],
+        "kind": "hostile",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "secondary_web",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S13"
+        ],
+        "related_judgment_ids": [],
+        "in_world": true,
+        "note": "1558年3月の宮ヶ原と10月の志布志で戦った。1560年5月まで敵対が続いていたことは推定。"
+      }
+    ]
   }
 }

@@ -5910,6 +5910,27 @@
         "yura"
       ],
       "kind": "alliance"
+    },
+    {
+      "between": [
+        "mori",
+        "otomo"
+      ],
+      "kind": "hostile"
+    },
+    {
+      "between": [
+        "munakata",
+        "otomo"
+      ],
+      "kind": "hostile"
+    },
+    {
+      "between": [
+        "kimotsuki",
+        "shimazu-hoshu"
+      ],
+      "kind": "hostile"
     }
   ],
   "campaigns": {},
