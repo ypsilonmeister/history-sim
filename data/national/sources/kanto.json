@@ -7886,5 +7886,230 @@
       "membership_dates_verified": false,
       "result": "5所属を採用推奨、佐竹義昭の出生家1所属を注記つき採用推奨。森山海上氏の前歴注記・横瀬由良の連続・小山家識別用IDのみを支持。史料面の判定でありオーナー裁定未済。"
     }
+  },
+  "review_draft_20261227_relations": {
+    "issue": 264,
+    "as_of": "1560-05",
+    "status": "reviewed_pending_owner",
+    "record": "docs/decisions/2026-12-27_issue-264_relations-1560.md",
+    "review": {
+      "work_id": "W-783",
+      "reviewer": "つむぎ",
+      "review_url": "https://drive.google.com/file/d/1A-f-COD_ABO1Z9aFait98F9TSK4ma8tE/view",
+      "scope": "史料面の判定。引用元の古文書の原本は確かめていない。盤面への配置と測定は含まない。"
+    },
+    "note": "以前の判定は書き換えず、W-783 を根拠とする別の記録として置く。",
+    "source_register": [
+      {
+        "id": "N264-S17",
+        "title": "武家家伝 成田氏",
+        "url": "http://www2.harimaya.com/sengoku/html/narita_k.html",
+        "evidence_type": "secondary_web"
+      },
+      {
+        "id": "N264-S18",
+        "title": "茨城県立歴史館 茨城県年表",
+        "url": "https://www.rekishikan.museum.ibk.ed.jp/06_jiten/rekisi/table_4.htm",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "N264-S19",
+        "title": "黒羽町誌（大田原市デジタルアーカイブ）",
+        "url": "https://adeac.jp/otawara-city/texthtml/d100070/mp000010-100070/ht021000",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "N264-S01",
+        "title": "さいたま市立博物館展示web解説（中世その1）",
+        "url": "https://www.city.saitama.lg.jp/004/005/004/005/008/shihakukaisetsu/p113258.html",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "N264-S02",
+        "title": "北本市史（北本デジタルアーカイブズ）",
+        "url": "https://kdas.jp/detail_display.php?acc_cd=1&aclc_cd=30&bc_cd=1&chap=6&hp_page=14&t_cd=1",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "N264-S03",
+        "title": "WEB歴史街道 金山城と由良氏（作家の記事）",
+        "url": "https://rekishikaido.php.co.jp/detail/8810",
+        "evidence_type": "secondary_web"
+      },
+      {
+        "id": "N264-S04",
+        "title": "太田市 由良氏の活躍",
+        "url": "https://www.city.ota.gunma.jp/page/4257.html",
+        "evidence_type": "official_secondary"
+      }
+    ],
+    "relations": [
+      {
+        "id": "N264-N11",
+        "between": [
+          "narita",
+          "hojo"
+        ],
+        "kind": "subordinate",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S17"
+        ],
+        "related_judgment_ids": [
+          "hojo-ota-narita",
+          "K-D36"
+        ],
+        "in_world": true,
+        "note": "成田 → 北条。起請文を伴う従属だが、不安定な服属とも書かれる。越山の後に上杉へ転じた。本文を読んだ出典は行田市史などを引く個人サイト。"
+      },
+      {
+        "id": "N264-N12",
+        "between": [
+          "numata",
+          "hojo"
+        ],
+        "kind": "subordinate",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [],
+        "related_judgment_ids": [
+          "K-D30",
+          "K-D31"
+        ],
+        "in_world": false,
+        "note": "沼田 → 北条。新しい出典は無く、K-D30 の採用に拠る。上杉へ帰属した月は分からない。",
+        "not_placed_reason": "置くと、沼田が本拠の回復を上杉へ求める導出（本拠を押さえる勢力に従う家は求めない）が消え、1560年9月に上杉が北上野を取る動きが無くなる。史実の沼田は北条方から上杉へ転じており、従属先を替える仕組みが先に要る。"
+      },
+      {
+        "id": "N264-N13",
+        "between": [
+          "yuki",
+          "oda-hitachi"
+        ],
+        "kind": "hostile",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S18"
+        ],
+        "related_judgment_ids": [
+          "K-D09"
+        ],
+        "in_world": true,
+        "note": "1556年の海老島と1559年の結城城で戦った。年表は編纂物で、古文書そのものではない。"
+      },
+      {
+        "id": "N264-N14",
+        "between": [
+          "yuki",
+          "hojo"
+        ],
+        "kind": "alliance",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S18"
+        ],
+        "related_judgment_ids": [
+          "K-D08"
+        ],
+        "in_world": true,
+        "note": "恒常的な同盟ではない。1556年の軍事援助を、エンジンの種類で最も近い alliance に置いた近似。1560年5月の盟約は確かめていない（K-D08 の留保を保つ）。"
+      },
+      {
+        "id": "N264-N16",
+        "between": [
+          "nasu",
+          "satake"
+        ],
+        "kind": "alliance",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S19"
+        ],
+        "related_judgment_ids": [],
+        "in_world": false,
+        "note": "情報提供と援軍の記述はあるが、盟約の成立を示す記述は無い。数年後に敵対する。",
+        "not_placed_reason": "那須に盤面の領地が無く、開始月に領地の無い勢力の同盟を解く規則（dissolveCollapsedAlliances）で消えて、史実に無い解消の記録が残る。領地が付くまで置かない。"
+      },
+      {
+        "id": "N264-OTA",
+        "between": [
+          "ota-iwatsuki",
+          "hojo"
+        ],
+        "kind": "subordinate",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "N264-S01",
+          "N264-S02"
+        ],
+        "related_judgment_ids": [
+          "K-D34"
+        ],
+        "in_world": true,
+        "replaces": {
+          "between": [
+            "hojo",
+            "ota-iwatsuki"
+          ],
+          "kind": "hostile"
+        },
+        "ruling": {
+          "by": "ゆうや",
+          "date": "2026-12-27",
+          "decision": "1560年5月は北条の従属に直す"
+        },
+        "note": "岩付太田 → 北条。次第に北条へ協力する立場になり、1560年の越山に応じて離反した。種類を従属とする根拠は北本市史の表現に拠り、査読者はその字句を再読できていない。"
+      },
+      {
+        "id": "N264-YURA",
+        "between": [
+          "yura",
+          "hojo"
+        ],
+        "kind": "subordinate",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "secondary_web",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S03",
+          "N264-S04"
+        ],
+        "related_judgment_ids": [
+          "K-D32"
+        ],
+        "in_world": true,
+        "replaces": {
+          "between": [
+            "uesugi",
+            "yura"
+          ],
+          "kind": "alliance"
+        },
+        "ruling": {
+          "by": "ゆうや",
+          "date": "2026-12-27",
+          "decision": "1560年5月は北条の従属に直す"
+        },
+        "note": "由良 → 北条。両論併記。1555年までに北条の麾下に入り、1560年9月に景虎の陣へ加わったとするのは作家の記事1件。太田市は1566年まで上杉方とするが、始まりを書いていない。K-D32 は当月の関係を保留としている。"
+      }
+    ]
   }
 }

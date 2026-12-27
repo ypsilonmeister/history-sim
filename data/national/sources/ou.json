@@ -1128,8 +1128,37 @@
         "claim_id": "W168-R07"
       }
     ],
-    "relations": [],
-    "relations_note": "関係（relations）は0件。採用された関係も、1560年5月の war・alliance に固定できる根拠が無い（伊達・相馬の競合 R05 など）。判定は records に残す。",
+    "relations": [
+      {
+        "between": [
+          "nasu",
+          "ashina"
+        ],
+        "kind": "hostile"
+      },
+      {
+        "between": [
+          "satake",
+          "ashina"
+        ],
+        "kind": "hostile"
+      },
+      {
+        "between": [
+          "date",
+          "soma"
+        ],
+        "kind": "hostile"
+      },
+      {
+        "between": [
+          "ashina",
+          "tamura"
+        ],
+        "kind": "hostile"
+      }
+    ],
+    "relations_note": "#264 の査読（W-783）を経た4件を置く。根拠と、置かない組の理由は review_draft_20261227_relations にある。records の以前の判定は書き換えていない。",
     "not_placed_persons": [
       "date-masamune",
       "tozawa-moriyasu",
@@ -7797,6 +7826,129 @@
         "person": "onodera-terumichi",
         "head_changed_month": "不明",
         "reason": "月まで示す公的資料・事典を確認できない。"
+      }
+    ]
+  },
+  "review_draft_20261227_relations": {
+    "issue": 264,
+    "as_of": "1560-05",
+    "status": "reviewed_pending_owner",
+    "record": "docs/decisions/2026-12-27_issue-264_relations-1560.md",
+    "review": {
+      "work_id": "W-783",
+      "reviewer": "つむぎ",
+      "review_url": "https://drive.google.com/file/d/1A-f-COD_ABO1Z9aFait98F9TSK4ma8tE/view",
+      "scope": "史料面の判定。引用元の古文書の原本は確かめていない。盤面への配置と測定は含まない。"
+    },
+    "note": "以前の判定は書き換えず、W-783 を根拠とする別の記録として置く。",
+    "source_register": [
+      {
+        "id": "N264-S19",
+        "title": "黒羽町誌（大田原市デジタルアーカイブ）",
+        "url": "https://adeac.jp/otawara-city/texthtml/d100070/mp000010-100070/ht021000",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "N264-S18",
+        "title": "茨城県立歴史館 茨城県年表",
+        "url": "https://www.rekishikan.museum.ibk.ed.jp/06_jiten/rekisi/table_4.htm",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "N264-S23",
+        "title": "武家家伝 相馬氏",
+        "url": "http://www2.harimaya.com/sengoku/html/souma_k.html",
+        "evidence_type": "secondary_web"
+      },
+      {
+        "id": "N264-S24",
+        "title": "武家家伝 田村氏",
+        "url": "http://www2.harimaya.com/sengoku/html/tamura_k.html",
+        "evidence_type": "secondary_web"
+      }
+    ],
+    "relations": [
+      {
+        "id": "N264-N15",
+        "between": [
+          "nasu",
+          "ashina"
+        ],
+        "kind": "hostile",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S19"
+        ],
+        "related_judgment_ids": [
+          "W168-R21",
+          "W168-R22"
+        ],
+        "in_world": true,
+        "note": "1560年3月26日の小田倉の戦いは、軍記『那須記』と、年の記載に問題がある文書に拠る。W168-R21・R22 は別の組（白河が関わる）についての関連判定。"
+      },
+      {
+        "id": "N264-N17",
+        "between": [
+          "satake",
+          "ashina"
+        ],
+        "kind": "hostile",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S19",
+          "N264-S18"
+        ],
+        "related_judgment_ids": [
+          "W168-R23"
+        ],
+        "in_world": true,
+        "note": "直接の交戦は確かめていない。白河結城をはさむ対立である。W-783 は黒羽町誌と茨城県年表に拠って判定した。"
+      },
+      {
+        "id": "N264-N18",
+        "between": [
+          "date",
+          "soma"
+        ],
+        "kind": "hostile",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "secondary_web",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S23"
+        ],
+        "related_judgment_ids": [
+          "W168-R05"
+        ],
+        "in_world": true,
+        "note": "1552年から伊具郡などを争い、1564年に交戦した。1560年5月の交戦は確かめていない。"
+      },
+      {
+        "id": "N264-N19",
+        "between": [
+          "ashina",
+          "tamura"
+        ],
+        "kind": "hostile",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "secondary_web",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S24"
+        ],
+        "related_judgment_ids": [
+          "W168-R12"
+        ],
+        "in_world": true,
+        "note": "1559年に田村が大槻城を攻め、蘆名の援軍に敗れた。W168-R12 の「5月の戦状態は保留」は、war ではなく hostile とする限り解けると W-783 が判定した。"
       }
     ]
   }
