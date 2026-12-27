@@ -440,6 +440,42 @@
       "access": "cited_only",
       "checked_on": "2026-12-14",
       "note": "W-167（九州）側の共有出典ID。同一URLの本文確認は W165-S13 側で行い、W167-S42 自体は共有参照として unverified のまま記録。"
+    },
+    {
+      "id": "N264-C01",
+      "title": "北広島町「史跡：吉川氏城館跡（日山城跡）」",
+      "url": "https://www.town.kitahiroshima.lg.jp/site/bunkazai/1709.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-27",
+      "note": "1550年の元春入城、1591年まで吉川氏本拠。"
+    },
+    {
+      "id": "N264-C02",
+      "title": "大田市「石見銀山学習資料」p4",
+      "url": "https://ginzan.city.oda.lg.jp/wp-content/uploads/2020/04/b10b1aa9502c20ae6af005a03b414f60.pdf#page=5",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-27",
+      "note": "1556年9月山吹城配置。常光は出雲須佐高矢倉城主。"
+    },
+    {
+      "id": "N264-C03",
+      "title": "島根県「世界遺産 石見銀山遺跡の調査研究10」PDF49頁：惟高詩集の研究",
+      "url": "https://www1.pref.shimane.lg.jp/life/bunka/bunkazai/ginzan/publication/researchreport/report_ginzan.data/iwamiginzan_nenpou10.pdf#page=49",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-27",
+      "note": "1559年の詩文から米原（網寛表記）の遊学・帰郷・尼子への役務、常光の山吹城配置を論じる。 W-778査読では綱寛と確認。網寛はOCR差の可能性、一次原文の表記は未確認。"
+    },
+    {
+      "id": "N264-C04",
+      "title": "斐川町教育委員会『大井城跡発掘調査報告書』（1983年3月）藤岡大拙「米原氏について」p22 / PDF30頁",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/2/2710/2182_1_%E5%A4%A7%E4%BA%95%E5%9F%8E%E8%B7%A1%E7%99%BA%E6%8E%98%E8%AA%BF%E6%9F%BB%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf#page=30",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-27",
+      "note": "米原綱寛の活動と転属を文献に基づき検討。生没年は不詳。"
     }
   ],
   "placements": [
@@ -4859,6 +4895,23 @@
       "review": "ISSUE-226",
       "note": "日山城移転年月の一次照合が未完了（hinoyama-aki 保留）のため欠測とし、world_1560.json の resource_bases には置かない。",
       "share_basis": "model"
+    },
+    {
+      "id": "yonehara-tsunahiro",
+      "kind": "person",
+      "name": "米原綱寛",
+      "faction_candidate": "amago",
+      "role_candidate": "lord",
+      "verdict": "held",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "N264-C03",
+        "N264-C04"
+      ],
+      "in_world": false,
+      "note": "新規下書き。review_draft_20261227でのみ候補配置。1560-05直接史料未確認、史料査読前。"
     }
   ],
   "castles": [
@@ -5744,5 +5797,109 @@
         "reason": "出典で分かるのは天文6年（1537）まで。月を確認できない。"
       }
     ]
+  },
+  "review_draft_20261227": {
+    "status": "reviewed_pending_owner",
+    "as_of": "1560-05",
+    "basis": "model",
+    "stats_population": 41,
+    "candidates": [
+      {
+        "id": "kikkawa-motoharu",
+        "source_ids": [
+          "N264-C01"
+        ],
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "prior_resource_base": "held",
+        "placement": {
+          "faction": "mori",
+          "role": "lord",
+          "resource_base_region": "aki",
+          "share_basis": "model"
+        },
+        "note": "1550年入城を基に1560年初期の地域拠点として写像する。兵数・個別領域・方面司令権は未確認。",
+        "review": {
+          "person": "adopted",
+          "resource_base": "adopted",
+          "source_review": "W-778"
+        }
+      },
+      {
+        "id": "honjo-tsunemitsu",
+        "source_ids": [
+          "N264-C02",
+          "N264-C03"
+        ],
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "prior_placement": "held_initial",
+        "placement": {
+          "faction": "amago",
+          "role": "lord",
+          "house": "honjo-susa-house",
+          "resource_base_region": null,
+          "stats": {
+            "ambition": 58,
+            "leadership": 71,
+            "valor": 68,
+            "intellect": 67,
+            "politics": 67,
+            "loyalty": 76
+          },
+          "stats_basis": "model"
+        },
+        "note": "1556年山吹城配置から1560年の尼子所属を推定。須佐高矢倉の既往と山吹城の役務を区別し、当月の所領・資源拠点は未配置。",
+        "review": {
+          "person": "adopted_with_note",
+          "house": "adopted_with_note",
+          "resource_base": "adopted_no_base",
+          "source_review": "W-778"
+        }
+      },
+      {
+        "id": "yonehara-tsunahiro",
+        "source_ids": [
+          "N264-C03",
+          "N264-C04"
+        ],
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "placement": {
+          "faction": "amago",
+          "role": "lord",
+          "house": "yonehara-takase-house",
+          "resource_base_region": "izumo",
+          "stats": {
+            "ambition": 58,
+            "leadership": 71,
+            "valor": 68,
+            "intellect": 67,
+            "politics": 67,
+            "loyalty": 76
+          },
+          "stats_basis": "model",
+          "share_basis": "model"
+        },
+        "note": "1559年詩文の著者による比定（網寛表記）と高瀬城主の記載を根拠に、米原綱寛を初期の尼子家臣として写像。高瀬城の当月の権利と役務は推定。石見銀山は権利と混同しない。 独立査読では論考に綱寛の表記を確認、当初の網寛は抽出文字の差の可能性がある。詩文の原本表記は未確認。",
+        "review": {
+          "person": "adopted_with_note",
+          "house": "adopted_with_note",
+          "resource_base": "adopted_with_note",
+          "source_review": "W-778"
+        }
+      }
+    ],
+    "note": "旧W-165最終148件を維持。公的二次資料・論考本文を確認した候補、詩文原本や同月文書は未確認。",
+    "review": {
+      "id": "W-778",
+      "reviewer": "つむぎ",
+      "date": "2026-12-27",
+      "url": "https://github.com/ypsilonmeister/history-sim/pull/334#issuecomment-8116496556",
+      "note": "公的二次資料・論考本文を独立照合。一次史料原本・1560-05当月の所領と職掌・網寛の原本表記は未確認。能力値・拠点持分はモデル。"
+    }
   }
 }
