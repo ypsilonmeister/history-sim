@@ -154,7 +154,9 @@ describe('全国版の振幅を振った分布（〜1562年12月）', () => {
     // C の採否には保持した地域の組み合わせを使わない。https://github.com/ypsilonmeister/history-sim/issues/71#issuecomment-7668640140
     const control = structuredClone(world);
     control.factions.uesugi.status = 'collapsed';
-    for (const amplitude of AMPLITUDES) {
+    // 振幅40は 2026-12-27 のオーナー裁定（Issue #264、岩付太田・由良の従属への訂正）で外した。
+    // 振幅0の対照は高速層の national.core.test.ts が見る
+    for (const amplitude of [10, 20]) {
       const results = SEEDS.map((worldSeed) => westward(runWithNaming(control as State, options(worldSeed, amplitude))));
       expect(results.filter((r) => r.held.length > 0).length, `amplitude ${amplitude}`).toBeGreaterThan(SEEDS.length / 2);
       expect(results.some((r) => r.moves.some((i) => i.kind === 'invasion_launched')), `amplitude ${amplitude}`).toBe(true);

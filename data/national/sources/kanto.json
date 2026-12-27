@@ -7917,6 +7917,30 @@
         "title": "黒羽町誌（大田原市デジタルアーカイブ）",
         "url": "https://adeac.jp/otawara-city/texthtml/d100070/mp000010-100070/ht021000",
         "evidence_type": "official_secondary"
+      },
+      {
+        "id": "N264-S01",
+        "title": "さいたま市立博物館展示web解説（中世その1）",
+        "url": "https://www.city.saitama.lg.jp/004/005/004/005/008/shihakukaisetsu/p113258.html",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "N264-S02",
+        "title": "北本市史（北本デジタルアーカイブズ）",
+        "url": "https://kdas.jp/detail_display.php?acc_cd=1&aclc_cd=30&bc_cd=1&chap=6&hp_page=14&t_cd=1",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "N264-S03",
+        "title": "WEB歴史街道 金山城と由良氏（作家の記事）",
+        "url": "https://rekishikaido.php.co.jp/detail/8810",
+        "evidence_type": "secondary_web"
+      },
+      {
+        "id": "N264-S04",
+        "title": "太田市 由良氏の活躍",
+        "url": "https://www.city.ota.gunma.jp/page/4257.html",
+        "evidence_type": "official_secondary"
       }
     ],
     "relations": [
@@ -8019,6 +8043,72 @@
         "in_world": false,
         "note": "情報提供と援軍の記述はあるが、盟約の成立を示す記述は無い。数年後に敵対する。",
         "not_placed_reason": "那須に盤面の領地が無く、開始月に領地の無い勢力の同盟を解く規則（dissolveCollapsedAlliances）で消えて、史実に無い解消の記録が残る。領地が付くまで置かない。"
+      },
+      {
+        "id": "N264-OTA",
+        "between": [
+          "ota-iwatsuki",
+          "hojo"
+        ],
+        "kind": "subordinate",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "N264-S01",
+          "N264-S02"
+        ],
+        "related_judgment_ids": [
+          "K-D34"
+        ],
+        "in_world": true,
+        "replaces": {
+          "between": [
+            "hojo",
+            "ota-iwatsuki"
+          ],
+          "kind": "hostile"
+        },
+        "ruling": {
+          "by": "ゆうや",
+          "date": "2026-12-27",
+          "decision": "1560年5月は北条の従属に直す"
+        },
+        "note": "岩付太田 → 北条。次第に北条へ協力する立場になり、1560年の越山に応じて離反した。種類を従属とする根拠は北本市史の表現に拠り、査読者はその字句を再読できていない。"
+      },
+      {
+        "id": "N264-YURA",
+        "between": [
+          "yura",
+          "hojo"
+        ],
+        "kind": "subordinate",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "secondary_web",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S03",
+          "N264-S04"
+        ],
+        "related_judgment_ids": [
+          "K-D32"
+        ],
+        "in_world": true,
+        "replaces": {
+          "between": [
+            "uesugi",
+            "yura"
+          ],
+          "kind": "alliance"
+        },
+        "ruling": {
+          "by": "ゆうや",
+          "date": "2026-12-27",
+          "decision": "1560年5月は北条の従属に直す"
+        },
+        "note": "由良 → 北条。両論併記。1555年までに北条の麾下に入り、1560年9月に景虎の陣へ加わったとするのは作家の記事1件。太田市は1566年まで上杉方とするが、始まりを書いていない。K-D32 は当月の関係を保留としている。"
       }
     ]
   }

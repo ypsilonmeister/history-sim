@@ -3167,7 +3167,9 @@ describe('1560年5月の外交関係の追加（Issue #264、W-783）', () => {
       placed: ['mori~otomo:hostile', 'munakata~otomo:hostile', 'kimotsuki~shimazu-hoshu:hostile'],
       notPlaced: ['munakata~mori:alliance', 'shimazu~shimazu-hoshu:alliance', 'hongo~shimazu-hoshu:alliance', 'shimazu~hongo:alliance'] },
     { name: '関東', doc: kanto as any,
-      placed: ['narita~hojo:subordinate', 'yuki~oda-hitachi:hostile', 'yuki~hojo:alliance'],
+      placed: ['narita~hojo:subordinate', 'yuki~oda-hitachi:hostile', 'yuki~hojo:alliance',
+        // ゆうやの裁定（2026-12-27）で、以前の hostile・上杉との alliance から改めた
+        'ota-iwatsuki~hojo:subordinate', 'yura~hojo:subordinate'],
       notPlaced: ['numata~hojo:subordinate', 'nasu~satake:alliance'] },
     { name: '奥羽', doc: ou as any,
       placed: ['nasu~ashina:hostile', 'satake~ashina:hostile', 'date~soma:hostile', 'ashina~tamura:hostile'], notPlaced: [] },
@@ -3193,6 +3195,7 @@ describe('1560年5月の外交関係の追加（Issue #264、W-783）', () => {
       if (r.kind === 'subordinate') {
         expect(world.factions[r.between[0]].overlord ?? null, r.id).toBe(r.in_world ? r.between[1] : null);
       }
+      if (r.replaces) expect(world.relations, r.id).not.toContainEqual(r.replaces);
     }
   });
 });
