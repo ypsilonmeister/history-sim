@@ -23,7 +23,8 @@
     "mori_bases_226_note": "毛利（安芸）の拠点拡充（Issue #226）: 新高山城（小早川隆景）・五龍城（宍戸隆家）。吉川元春の日山城は旧判定保留、追加史料に基づく候補は sources/mori.json review_draft_20261227 を参照。",
     "kanto_flesh_264_draft_note": "関東4人の追加候補（Draft、2026-12-27）。原胤貞・正木時茂・正木時忠・大島大炊助。源泉・役割・所属の確度および旧保留との切り分けは sources/kanto.json review_draft_20261227。能力値は同role中央値のモデル、上総・下総のresource_basesは史実兵数ではない。地形・資源・ルール・既定値は変更しない。",
     "chugoku_flesh_264_draft_note": "中国地方の追加候補（2026-12-27）：日山城（吉川元春）の安芸拠点、本城常光・米原綱寛（尼子lord）、高瀬城（米原）の出雲拠点。出典・留保は sources/mori.json review_draft_20261227。家臣拠点の割合・能力値はモデル。本城の石見支配・拠点は置かない。",
-    "shikoku_flesh_264_draft_note": "四国（2026-12-27提案）: 親泰の実父は国親、家所属は養家の香宗我部家。長宗我部の後継リスト・城・領国・兵数は変えない。sources/shikoku.json の review_draft_20261227 と旧W-166判定を区別する。"
+    "shikoku_flesh_264_draft_note": "四国（2026-12-27提案）: 親泰の実父は国親、家所属は養家の香宗我部家。長宗我部の後継リスト・城・領国・兵数は変えない。sources/shikoku.json の review_draft_20261227 と旧W-166判定を区別する。",
+    "kanto_lineage_264_draft_note": "関東既存5名の出生家・養家6所属候補（2026-12-27）。小山家は出生家識別のみ。出典は sources/kanto.json review_lineage_draft_20261227。旧156件・当主・資源・ルール・生没年は維持。"
   },
   "period": {
     "start": [
@@ -6020,7 +6021,8 @@
       "oshima-miyauchi-house": {},
       "honjo-susa-house": {},
       "yonehara-takase-house": {},
-      "kosokabe-house": {}
+      "kosokabe-house": {},
+      "oyama-kanto-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -7261,6 +7263,48 @@
         "person": "kosokabe-chikayasu",
         "house": "kosokabe-house",
         "kind": "adoption",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "chiba-tanetomi",
+        "house": "chiba-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yuki-harutomo",
+        "house": "oyama-kanto-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yuki-harutomo",
+        "house": "yuki-house",
+        "kind": "adoption",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "nasu-suketane",
+        "house": "nasu-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yura-narishige",
+        "house": "yura-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "satake-yoshiaki",
+        "house": "satake-house",
+        "kind": "birth",
         "from": null,
         "to": null
       }

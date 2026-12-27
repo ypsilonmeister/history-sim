@@ -2759,6 +2759,44 @@ describe('関東残部データの統合（Issue #96）', () => {
     }
   });
 
+  it('#264: 既存5名の出生家・養家6件を分離し、出典と配置を照合する', () => {
+    const pending = KANTO_DATA.review_lineage_draft_20261227;
+    expect(pending).toMatchObject({
+      status: 'reviewed_pending_owner',
+      review: {
+        id: 'W-782',
+        reviewer: 'つむぎ',
+        date: '2026-12-27',
+        url: 'https://github.com/ypsilonmeister/history-sim/pull/338#issuecomment-8116703067',
+        primary_source_originals_verified: false,
+        membership_dates_verified: false,
+      },
+      house_candidate: { review: { verdict: 'adopted', source_review: 'W-782' } },
+    });
+    expect(pending.memberships.map((r: any) => r.review.verdict)).toEqual([
+      'adopted', 'adopted', 'adopted', 'adopted', 'adopted', 'adopted_with_note',
+    ]);
+    expect(pending.memberships.map((r: any) => [r.membership.person, r.membership.house, r.membership.kind])).toEqual([
+      ['chiba-tanetomi', 'chiba-house', 'birth'],
+      ['yuki-harutomo', 'oyama-kanto-house', 'birth'],
+      ['yuki-harutomo', 'yuki-house', 'adoption'],
+      ['nasu-suketane', 'nasu-house', 'birth'],
+      ['yura-narishige', 'yura-house', 'birth'],
+      ['satake-yoshiaki', 'satake-house', 'birth'],
+    ]);
+    for (const r of pending.memberships) {
+      expect(r.review.source_review).toBe(pending.review.id);
+      expect(r.confidence).toBe('probable');
+      expect(r.membership).toMatchObject({ from: null, to: null });
+      expect(world.lineage.memberships.filter((m: any) => JSON.stringify(m) === JSON.stringify(r.membership))).toHaveLength(1);
+      expect(r.basis).toBe('inference');
+      for (const id of r.source_ids) expect(KANTO_DATA.sources.find((s: any) => s.id === id)).toMatchObject({ access: 'viewed', evidence_type: 'official_secondary' });
+    }
+    expect(world.lineage.houses[pending.house_candidate.id]).toEqual({});
+    expect(Object.values(world.factions).some((f: any) => f.house === pending.house_candidate.id)).toBe(false);
+    expect(world.lineage.memberships.filter((r: any) => r.person === 'yuki-harutomo')).toHaveLength(2);
+  });
+
   it('V4: 上杉―北条は初期hostileのままで、上杉は1560-09に北上野を取り沼田を従える（振幅0・20シード）', () => {
     const initialRel = world.relations.find((r: any) => r.between.includes('uesugi') && r.between.includes('hojo'));
     expect(initialRel.kind).toBe('hostile');
