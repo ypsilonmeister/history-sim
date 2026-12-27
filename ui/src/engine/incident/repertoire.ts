@@ -27,7 +27,7 @@ import {
 } from './state.ts';
 import type {
   AllianceProposalIntent, ConfigValues, DefectionIntent, Faction, Incident, Infiltration,
-  InfiltrationIntent, IntrigueIntent, InvasionIntent, Membership, RebellionIntent, RepertoireIntent, RngTrace, State,
+  InfiltrationIntent, IntrigueIntent, InvasionIntent, Membership, MutualPeaceMeta, RebellionIntent, RepertoireIntent, RngTrace, State,
   StateDiff, VassalIndependenceIntent,
 } from './types.ts';
 
@@ -1848,13 +1848,14 @@ function isAllyOrSub(state: State, a: string, b: string): boolean {
   return k === 'alliance' || k === 'subordinate';
 }
 
+/** `exclude` との和睦で「別の敵」に数える家。出兵してきただけの接しない敵は、`exclude` と領地が接するときだけ数える。 */
 function otherEnemiesForPeace(state: State, cfg: ConfigValues, fid: string, exclude: string): string[] {
   const adj = adjacentFactionSet(state, fid);
   return sortedKeys(state.factions).filter((e) => {
     if (e === fid || e === exclude || !state.factions[e].exists) return false;
     if (!ENEMY_KINDS.includes(relationKind(state, fid, e))) return false;
     if (adj.has(e)) return true;
-    return cfg.WAR_MUTUAL_PEACE === 1 && hasMarchedOn(state, e, fid);
+    return cfg.WAR_MUTUAL_PEACE === 1 && adj.has(exclude) && hasMarchedOn(state, e, fid);
   });
 }
 
@@ -1926,6 +1927,7 @@ function mutualPeaceEligible(state: State, cfg: ConfigValues, month: number, a: 
 /**
  * 互いに別の敵へ向かうための和睦（Issue #226 試作）。
  * MUTUAL_PEACE / WAR_MUTUAL_PEACE / PEACE_HOLDS / PEACE_AHEAD を扱う。
+ * 月末の同じ盤面で全部の組を判定してから、解く・結ぶをまとめて行う（結果が勢力 ID の順に依らない）。
  */
 export function resolveMutualPeaces(ctx: Context): void {
   const { state, config: cfg, month_index: month } = ctx;
@@ -1944,26 +1946,23 @@ export function resolveMutualPeaces(ctx: Context): void {
     sortedKeys(state.factions).some((v) =>
       v !== aggressor && v !== observer && isAllyOrSub(state, observer, v) && attacked.has(`${aggressor}>${v}`));
 
+  const changes: { pair: [string, string]; previous: string | null; next: 'truce' | 'hostile' | null; reason: string;
+    options: { addGrievance?: boolean; mutualPeace?: MutualPeaceMeta } }[] = [];
+
   // 1. 既存の相互和睦の解消判定
   for (const { rel, pair: [a, b] } of orderedRelations(state, 'truce')) {
     if (!rel.mutual_peace) continue;
     const mp = rel.mutual_peace;
-    const fallbackKind = mp.from_war ? 'hostile' : null;
+    const end = (reason: string): void => {
+      changes.push({ pair: [a, b], previous: 'truce', next: mp.from_war ? 'hostile' : null, reason, options: { addGrievance: false } });
+    };
     if (isCollapsed(state, a) || isCollapsed(state, b) || !canAct(state, a) || !canAct(state, b)) {
-      const record = ctx.emit('relation_changed', {
-        roles: { factions: [a, b] },
-        outcome: { relation: fallbackKind, previous: 'truce', reason: 'mutual_peace_ended' },
-      });
-      setPairRelation(ctx, record.state_diffs, a, b, fallbackKind, { addGrievance: false });
+      end('mutual_peace_ended');
       continue;
     }
     if (cfg.PEACE_HOLDS === 1) {
       if (attackedAllyOf(a, b) || attackedAllyOf(b, a)) {
-        const record = ctx.emit('relation_changed', {
-          roles: { factions: [a, b] },
-          outcome: { relation: 'hostile', previous: 'truce', reason: 'mutual_peace_ally_attacked' },
-        });
-        setPairRelation(ctx, record.state_diffs, a, b, 'hostile');
+        changes.push({ pair: [a, b], previous: 'truce', next: 'hostile', reason: 'mutual_peace_ally_attacked', options: {} });
         continue;
       }
       const curHeads: [string | null, string | null] = [state.factions[a].head ?? null, state.factions[b].head ?? null];
@@ -1973,22 +1972,11 @@ export function resolveMutualPeaces(ctx: Context): void {
           mp.heads = curHeads;
           mp.ahead = check.ahead;
         } else {
-          const record = ctx.emit('relation_changed', {
-            roles: { factions: [a, b] },
-            outcome: { relation: fallbackKind, previous: 'truce', reason: 'mutual_peace_head_changed' },
-          });
-          setPairRelation(ctx, record.state_diffs, a, b, fallbackKind, { addGrievance: false });
+          end('mutual_peace_head_changed');
         }
       }
-    } else {
-      const check = mutualPeaceEligible(state, cfg, month, a, b, true);
-      if (!check.ok) {
-        const record = ctx.emit('relation_changed', {
-          roles: { factions: [a, b] },
-          outcome: { relation: fallbackKind, previous: 'truce', reason: 'mutual_peace_ended' },
-        });
-        setPairRelation(ctx, record.state_diffs, a, b, fallbackKind, { addGrievance: false });
-      }
+    } else if (!mutualPeaceEligible(state, cfg, month, a, b, true).ok) {
+      end('mutual_peace_ended');
     }
   }
 
@@ -1999,21 +1987,28 @@ export function resolveMutualPeaces(ctx: Context): void {
       const a = fids[i], b = fids[j];
       const check = mutualPeaceEligible(state, cfg, month, a, b, false);
       if (!check.ok) continue;
-      const prev = relationKind(state, a, b);
-      const fromWar = prev === 'war';
-      const record = ctx.emit('relation_changed', {
-        roles: { factions: [a, b] },
-        outcome: { relation: 'truce', previous: prev, reason: check.ahead ? 'mutual_peace_ahead' : 'mutual_peace' },
-      });
-      setPairRelation(ctx, record.state_diffs, a, b, 'truce', {
-        mutualPeace: {
-          from_war: fromWar,
-          heads: [state.factions[a].head ?? null, state.factions[b].head ?? null],
-          ahead: check.ahead,
+      const previous = relationKind(state, a, b);
+      changes.push({
+        pair: [a, b], previous, next: 'truce', reason: check.ahead ? 'mutual_peace_ahead' : 'mutual_peace',
+        options: {
+          mutualPeace: {
+            from_war: previous === 'war',
+            heads: [state.factions[a].head ?? null, state.factions[b].head ?? null],
+            ahead: check.ahead,
+          },
         },
       });
-      reconcileInfiltrations(ctx, record.incident_id);
     }
+  }
+
+  // 3. まとめて反映する
+  for (const { pair: [a, b], previous, next, reason, options } of changes) {
+    const record = ctx.emit('relation_changed', {
+      roles: { factions: [a, b] },
+      outcome: { relation: next, previous, reason },
+    });
+    setPairRelation(ctx, record.state_diffs, a, b, next, options);
+    if (next === 'truce') reconcileInfiltrations(ctx, record.incident_id);
   }
 }
 
