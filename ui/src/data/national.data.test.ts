@@ -399,13 +399,19 @@ describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json�
       expect(records.find(r => r.kind === 'terrain' && r.id === id)).toMatchObject({
         value: 'mountain', basis: 'inference', evidence_type: 'official_secondary', confidence: 'probable',
         source_ids: refs, verdict: 'adopted_with_note',
+        review: { id: 'W-780', recommendation: 'adopted_with_note' },
       });
     }
     expect(records.find(r => r.kind === 'terrain_candidate' && r.id === 'iwami')).toMatchObject({
       value: 'hill', in_world: false, verdict: 'held', source_ids: ['P264-SM-IWAMI'],
+      review: { id: 'W-780', recommendation: 'retention_of_hold' },
     });
     expect(records.find(r => r.kind === 'terrain' && r.id === 'iwami')).toMatchObject({ value: 'plain', basis: 'model' });
     expect(world.regions.iwami.terrain).toBe('plain');
+    expect(terrain.meta.province_terrain_review).toMatchObject({
+      id: 'W-780', reviewer: 'つむぎ', date: '2026-12-27',
+      url: 'https://github.com/ypsilonmeister/history-sim/pull/336#issuecomment-8116702044',
+    });
   });
 
   it('豪雪の辺（kind: snow）は世界の snow_edges と過不足なく一致し、閲覧した出典を持つ（Issue #223）', () => {
