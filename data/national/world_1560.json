@@ -21,7 +21,8 @@
     "kinki_thin_note": "朝倉・六角・三好・能登畠山の薄い肉入れ（Issue #264 工程2）: 朝倉に堀江景忠（lord）・前波景定・河合吉統（retainer）、能登畠山に飯川光誠（retainer）を足した。拠点は越前（堀江）、南近江（蒲生定秀・後藤賢豊・進藤賢盛）、大和信貴山（松永）、阿波勝瑞（三好実休）、讃岐十河（十河一存）。能登の支配地域に置ける拠点は無い。能力値は浅井の試作と同じ雛形値。1560年5月当月の在城は未照合。出典と判定は sources/omi.json・kinai.json・shikoku.json・hokuriku.json の review: ISSUE-264-KINKI。",
     "koshin_thin_note": "甲信越と若狭の薄い肉入れ（Issue #264 工程2）: 武田（甲斐・南信濃）、長尾（越後）、若狭武田（若狭）の resource_bases と、神前孫五郎（椎名）・山県秀政・白井勝胤（若狭武田）を足した。能力値は浅井の試作と同じ role ごとの値。神前の根拠は Wikipedia だけ。1560年5月当月の在城・在勤は未照合。出典と判定は sources/takeda.json・uesugi.json・hokuriku.json・omi.json の review: ISSUE-264。",
     "mori_bases_226_note": "毛利（安芸）の拠点拡充（Issue #226）: 安芸（aki）の resource_bases に mori.json 採用済みの新高山城（小早川隆景）・五龍城（宍戸隆家）を置いた（吉川元春の日野山城は mori.json で保留のため欠測のまま）。",
-    "kanto_flesh_264_draft_note": "関東4人の追加候補（Draft、2026-12-27）。原胤貞・正木時茂・正木時忠・大島大炊助。源泉・役割・所属の確度および旧保留との切り分けは sources/kanto.json review_draft_20261227。能力値は同role中央値のモデル、上総・下総のresource_basesは史実兵数ではない。地形・資源・ルール・既定値は変更しない。"
+    "kanto_flesh_264_draft_note": "関東4人の追加候補（Draft、2026-12-27）。原胤貞・正木時茂・正木時忠・大島大炊助。源泉・役割・所属の確度および旧保留との切り分けは sources/kanto.json review_draft_20261227。能力値は同role中央値のモデル、上総・下総のresource_basesは史実兵数ではない。地形・資源・ルール・既定値は変更しない。",
+    "shikoku_flesh_264_draft_note": "四国（2026-12-27提案）: 親泰の実父は国親、家所属は養家の香宗我部家。長宗我部の後継リスト・城・領国・兵数は変えない。sources/shikoku.json の review_draft_20261227 と旧W-166判定を区別する。"
   },
   "period": {
     "start": [
@@ -4233,6 +4234,21 @@
         "politics": 67,
         "loyalty": 76
       }
+    },
+    "kosokabe-chikayasu": {
+      "name": "香宗我部親泰",
+      "alive": true,
+      "faction": "chosokabe",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 58,
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 67,
+        "politics": 67,
+        "loyalty": 76
+      }
     }
   },
   "regions": {
@@ -5965,7 +5981,8 @@
       "hara-usui-house": {},
       "masaki-odaki-house": {},
       "masaki-katsuura-house": {},
-      "oshima-miyauchi-house": {}
+      "oshima-miyauchi-house": {},
+      "kosokabe-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -6131,6 +6148,10 @@
       "obaiin": {
         "father": "takeda-harunobu",
         "mother": "sanjo-fujin"
+      },
+      "kosokabe-chikayasu": {
+        "father": "chosokabe-kunichika",
+        "mother": null
       }
     },
     "memberships": [
@@ -7174,6 +7195,13 @@
         "person": "oshima-iinosuke",
         "house": "oshima-miyauchi-house",
         "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "kosokabe-chikayasu",
+        "house": "kosokabe-house",
+        "kind": "adoption",
         "from": null,
         "to": null
       }

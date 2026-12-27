@@ -66,7 +66,7 @@ const HOKURIKU_ADDED_PERSONS = [
 const SHIKOKU_ADDED_PERSONS = [
   'chosokabe-kunichika', 'chosokabe-motochika', 'motoyama-shigetoki', 'aki-kunitora', 'ichijo-kanesada',
   'kono-michinobu-sakyo', 'saionji-sanekiyo', 'utsunomiya-toyotsuna', 'kagawa-yukikage',
-  'miyoshi-jikkyu', 'sogo-kazumasa', 'atagi-fuyuyasu', 'miyoshi-yoshitsugu',
+  'miyoshi-jikkyu', 'sogo-kazumasa', 'atagi-fuyuyasu', 'miyoshi-yoshitsugu', 'kosokabe-chikayasu',
 ];
 
 /** 織田家臣の登録（Issue #178 の診断フォローアップ、2026-12-18）で足した人物8名。信長・信忠は基準にある。 */

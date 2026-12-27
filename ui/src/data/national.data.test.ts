@@ -1506,10 +1506,10 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
   const SHIKOKU_ADDED_PERSONS = [
     'chosokabe-kunichika', 'chosokabe-motochika', 'motoyama-shigetoki', 'aki-kunitora', 'ichijo-kanesada',
     'kono-michinobu-sakyo', 'saionji-sanekiyo', 'utsunomiya-toyotsuna', 'kagawa-yukikage',
-    'miyoshi-jikkyu', 'sogo-kazumasa', 'atagi-fuyuyasu', 'miyoshi-yoshitsugu',
+    'miyoshi-jikkyu', 'sogo-kazumasa', 'atagi-fuyuyasu', 'miyoshi-yoshitsugu', 'kosokabe-chikayasu',
   ] as const;
   const SHIKOKU_UNPLACED_PERSONS = [
-    'kira-chikasada', 'kosokabe-chikayasu', 'kosokabe-chikahide', 'tsuno-sadakatsu', 'hisatake-chikanobu',
+    'kira-chikasada', 'kosokabe-chikahide', 'tsuno-sadakatsu', 'hisatake-chikanobu',
     'fukutome-chikamasa', 'tani-tadazumi', 'kono-michinao-danjo', 'kono-michinao-ushifuku', 'kono-michiyoshi',
     'saionji-kinhiro', 'doi-kiyoyoshi', 'hiraoka-fusazane', 'miyoshi-nagaharu', 'sogo-masayasu',
     'hosokawa-saneyuki', 'shinohara-nagafusa', 'shinohara-jiton', 'kozai-yoshikiyo',
@@ -1523,7 +1523,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
   const allJudged = [...SHIKOKU_DATA.records, ...SHIKOKU_DATA.castles]
     .filter((r: any) => typeof r.judgment_id === 'string');
 
-  /** V2/V2a 用の照合器。追加13名の属性・系譜・関係・未配置除外を完全一致で検査する。 */
+  /** V2/V2a 用の照合器。旧13名と親泰の属性・系譜・関係・未配置除外を完全一致で検査する。 */
   function verifyShikokuWorld(w: any): string[] {
     const errors: string[] = [];
     const addedSet = new Set<string>(SHIKOKU_ADDED_PERSONS);
@@ -1555,7 +1555,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       if (w.lineage.unions.some((u: any) => u.a === pid || u.b === pid)) errors.push(`unplaced person present in unions: ${pid}`);
     }
 
-    // 2. V2a: 追加13名の属性マップ（キーの有無を含む完全一致）
+    // 2. V2a: 旧13名と親泰の属性マップ（キーの有無を含む完全一致）
     const expectedBirth: Record<string, number | undefined> = Object.fromEntries(
       // 国親1504・兼定1543は Issue #254 で配置（裁定 C-3 と格下げより後の指示）
       SHIKOKU_ADDED_PERSONS.map((id) => [id, ({
@@ -1571,6 +1571,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
     const expectedRole: Record<string, string> = {
       'chosokabe-kunichika': 'head',
       'chosokabe-motochika': 'heir',
+      'kosokabe-chikayasu': 'lord',
       'motoyama-shigetoki': 'head',
       'aki-kunitora': 'head',
       'ichijo-kanesada': 'head',
@@ -1586,6 +1587,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
     const expectedFaction: Record<string, string> = {
       'chosokabe-kunichika': 'chosokabe',
       'chosokabe-motochika': 'chosokabe',
+      'kosokabe-chikayasu': 'chosokabe',
       'motoyama-shigetoki': 'motoyama',
       'aki-kunitora': 'aki-tosa',
       'ichijo-kanesada': 'tosa-ichijo',
@@ -1627,20 +1629,21 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       }
     }
 
-    // 3. 父子・所属（養子なし）
+    // 3. 父子・所属（#264の親泰は養家のみ）
     const addedParentage = Object.fromEntries(
       Object.entries<any>(w.lineage.parentage).filter(([child]) => addedSet.has(child)),
     );
     const expectedParentage = {
       'chosokabe-motochika': { father: 'chosokabe-kunichika', mother: null },
       'miyoshi-yoshitsugu': { father: 'sogo-kazumasa', mother: null },
+      'kosokabe-chikayasu': { father: 'chosokabe-kunichika', mother: null },
     };
     if (JSON.stringify(addedParentage) !== JSON.stringify(expectedParentage)) {
       errors.push(`parentage mismatch: ${JSON.stringify(addedParentage)}`);
     }
     const addedMemberships = w.lineage.memberships.filter((m: any) => addedSet.has(m.person));
     for (const m of addedMemberships) {
-      if (m.kind === 'adoption') errors.push(`disallowed adoption membership: ${m.person}->${m.house}`);
+      if (m.kind === 'adoption' && !(m.person === 'kosokabe-chikayasu' && m.house === 'kosokabe-house')) errors.push(`disallowed adoption membership: ${m.person}->${m.house}`);
     }
     const expectedMemberships = [
       { person: 'chosokabe-kunichika', house: 'chosokabe-house', kind: 'birth', from: null, to: null },
@@ -1656,6 +1659,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       { person: 'sogo-kazumasa', house: 'miyoshi-house', kind: 'birth', from: null, to: null },
       { person: 'atagi-fuyuyasu', house: 'miyoshi-house', kind: 'birth', from: null, to: null },
       { person: 'miyoshi-yoshitsugu', house: 'sogo-house', kind: 'birth', from: null, to: null },
+      { person: 'kosokabe-chikayasu', house: 'kosokabe-house', kind: 'adoption', from: null, to: null },
     ];
     if (JSON.stringify(addedMemberships) !== JSON.stringify(expectedMemberships)) {
       errors.push(`memberships mismatch: ${JSON.stringify(addedMemberships)}`);
