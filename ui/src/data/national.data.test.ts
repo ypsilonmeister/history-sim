@@ -1500,6 +1500,13 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
       .toEqual([['kikkawa-motoharu', 'held']]);
     expect(MORI_DATA.placements.find((p: any) => p.target === 'persons.honjo-tsunemitsu').allowed).toBe(false);
     expect(draft.candidates.map((c: any) => c.id)).toEqual(['kikkawa-motoharu', 'honjo-tsunemitsu', 'yonehara-tsunahiro']);
+    expect(draft.status).toBe('reviewed_pending_owner');
+    expect(draft.review).toMatchObject({ id: 'W-778', reviewer: 'つむぎ' });
+    expect(draft.candidates.map((c: any) => c.review)).toEqual([
+      { person: 'adopted', resource_base: 'adopted', source_review: 'W-778' },
+      { person: 'adopted_with_note', house: 'adopted_with_note', resource_base: 'adopted_no_base', source_review: 'W-778' },
+      { person: 'adopted_with_note', house: 'adopted_with_note', resource_base: 'adopted_with_note', source_review: 'W-778' },
+    ]);
     expect(world.regions.aki.resource_bases).toEqual(['kobayakawa-takakage', 'shishido-takaie', 'kikkawa-motoharu']);
     expect(world.regions.izumo.resource_bases).toEqual(['yonehara-tsunahiro']);
     expect(world.regions.iwami.resource_bases).toBeUndefined();

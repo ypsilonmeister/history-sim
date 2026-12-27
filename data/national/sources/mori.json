@@ -466,7 +466,7 @@
       "evidence_type": "official_secondary",
       "access": "viewed",
       "checked_on": "2026-12-27",
-      "note": "1559年の詩文から米原（網寛表記）の遊学・帰郷・尼子への役務、常光の山吹城配置を論じる。"
+      "note": "1559年の詩文から米原（網寛表記）の遊学・帰郷・尼子への役務、常光の山吹城配置を論じる。 W-778査読では綱寛と確認。網寛はOCR差の可能性、一次原文の表記は未確認。"
     },
     {
       "id": "N264-C04",
@@ -5799,7 +5799,7 @@
     ]
   },
   "review_draft_20261227": {
-    "status": "pending_independent_review",
+    "status": "reviewed_pending_owner",
     "as_of": "1560-05",
     "basis": "model",
     "stats_population": 41,
@@ -5819,7 +5819,12 @@
           "resource_base_region": "aki",
           "share_basis": "model"
         },
-        "note": "1550年入城を基に1560年初期の地域拠点として写像する。兵数・個別領域・方面司令権は未確認。"
+        "note": "1550年入城を基に1560年初期の地域拠点として写像する。兵数・個別領域・方面司令権は未確認。",
+        "review": {
+          "person": "adopted",
+          "resource_base": "adopted",
+          "source_review": "W-778"
+        }
       },
       {
         "id": "honjo-tsunemitsu",
@@ -5846,7 +5851,13 @@
           },
           "stats_basis": "model"
         },
-        "note": "1556年山吹城配置から1560年の尼子所属を推定。須佐高矢倉の既往と山吹城の役務を区別し、当月の所領・資源拠点は未配置。"
+        "note": "1556年山吹城配置から1560年の尼子所属を推定。須佐高矢倉の既往と山吹城の役務を区別し、当月の所領・資源拠点は未配置。",
+        "review": {
+          "person": "adopted_with_note",
+          "house": "adopted_with_note",
+          "resource_base": "adopted_no_base",
+          "source_review": "W-778"
+        }
       },
       {
         "id": "yonehara-tsunahiro",
@@ -5873,9 +5884,22 @@
           "stats_basis": "model",
           "share_basis": "model"
         },
-        "note": "1559年詩文の著者による比定（網寛表記）と高瀬城主の記載を根拠に、米原綱寛を初期の尼子家臣として写像。高瀬城の当月の権利と役務は推定。石見銀山は権利と混同しない。"
+        "note": "1559年詩文の著者による比定（網寛表記）と高瀬城主の記載を根拠に、米原綱寛を初期の尼子家臣として写像。高瀬城の当月の権利と役務は推定。石見銀山は権利と混同しない。 独立査読では論考に綱寛の表記を確認、当初の網寛は抽出文字の差の可能性がある。詩文の原本表記は未確認。",
+        "review": {
+          "person": "adopted_with_note",
+          "house": "adopted_with_note",
+          "resource_base": "adopted_with_note",
+          "source_review": "W-778"
+        }
       }
     ],
-    "note": "旧W-165最終148件を維持。公的二次資料・論考本文を確認した候補、詩文原本や同月文書は未確認。"
+    "note": "旧W-165最終148件を維持。公的二次資料・論考本文を確認した候補、詩文原本や同月文書は未確認。",
+    "review": {
+      "id": "W-778",
+      "reviewer": "つむぎ",
+      "date": "2026-12-27",
+      "url": "https://github.com/ypsilonmeister/history-sim/pull/334#issuecomment-8116496556",
+      "note": "公的二次資料・論考本文を独立照合。一次史料原本・1560-05当月の所領と職掌・網寛の原本表記は未確認。能力値・拠点持分はモデル。"
+    }
   }
 }
