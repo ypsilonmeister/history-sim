@@ -39,7 +39,6 @@ export const BOARD_PARTS: Record<string, (s: State) => void> = {
     s.regions.bungo.controller = 'otomo';
     s.regions.bungo.resource_bases = ['bekki-akitsura'];
     link(s, 'nagato', 'buzen');
-    s.relations.push({ between: ['mori', 'otomo'], kind: 'hostile' });
   },
   // 山吹城・銀山だけを尼子方とし、石見の残りは無支配のまま。
   ginzan(s) {
