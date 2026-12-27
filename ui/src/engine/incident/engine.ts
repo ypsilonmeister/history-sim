@@ -266,6 +266,11 @@ export class IncidentConfig {
       // 抑止の割合は破棄が有効なときだけ効く（同盟を結ぶかの点の何%を侵攻点から引くか）
       ALLIANCE_BREAK_ENABLED: 0,
       ALLIANCE_BREAK_RELUCTANCE_PERCENT: 100,
+      MUTUAL_PEACE: 0,
+      WAR_MUTUAL_PEACE: 0,
+      PEACE_HOLDS: 0,
+      PEACE_AHEAD: 0,
+      PEACE_BREAK: 0,
       LANDLESS_LOYALTY_DECAY: 0,
       LANDLESS_DISPERSAL_MONTHS: 0,
       // 手段の比較・排他化と失敗補正（§11-76、Issue #248）。既定は無効。後ろの2つは比較が有効なときだけ効く
@@ -317,6 +322,7 @@ export class IncidentConfig {
       'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'SEAT_RESIST_ENABLED', 'CONCENTRATION',
       'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
       'ALLIANCE_BREAK_ENABLED',
+      'MUTUAL_PEACE', 'WAR_MUTUAL_PEACE', 'PEACE_HOLDS', 'PEACE_AHEAD', 'PEACE_BREAK',
       'ALLIANCE_MUTUAL_MOTIVE', 'ALLIANCE_REFUSAL_MEMORY', 'INVASION_ODDS_ENABLED', 'RETAINER_BURDEN_ENABLED',
       'REAR_LEVY_ENABLED', 'DEFENSE_RELIEF_ENABLED', 'ALLIANCE_THIRD_PARTY_DISSOLUTION',
       'FORAGE_ENABLED', 'INFILTRATION_MOTIVE', 'FRONT_SUPPRESSION_GENERAL', 'RESERVE_THREAT_SHARED',
@@ -589,6 +595,7 @@ export class IncidentEngine {
     repertoire.resolveThirdPartyAllianceDissolutions(ctx);
     repertoire.dissolveCollapsedAlliances(ctx);
     repertoire.resolveWarTruces(ctx);
+    repertoire.resolveMutualPeaces(ctx);
     repertoire.resolveHostileSoftening(ctx);
     repertoire.advanceLandless(ctx);
     repertoire.advanceAffinity(ctx);

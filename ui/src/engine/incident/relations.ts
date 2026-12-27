@@ -1,5 +1,5 @@
 /** 勢力間の関係・遺恨・名分の読み書き。 */
-import type { Relation, Faction, State, ConfigValues, ReasonRecord, StateDiff } from './types.ts';
+import type { Relation, MutualPeaceMeta, Faction, State, ConfigValues, ReasonRecord, StateDiff } from './types.ts';
 import { floorDiv, safeInt, sortedKeys, req, compareStr } from './pycompat.ts';
 import { isFriendly } from './state.ts';
 import type { Context } from './context.ts';
@@ -79,10 +79,22 @@ export function relationKind(state: State, a: string, b: string): string | null 
   return rel ? req(rel, 'kind') : null;
 }
 
+export function isMutualPeace(state: State, a: string, b: string): boolean {
+  const rel = req(state, 'relations').find((r) => samePair(req(r, 'between'), a, b));
+  return rel?.kind === 'truce' && rel.mutual_peace !== undefined;
+}
+
+export function hasRecentReason(state: State, cfg: ConfigValues, month: number,
+  kind: ReasonRecord['kind'], a: string, b: string): boolean {
+  return (state.reason_records ?? []).some((r) =>
+    r.kind === kind && ((r.actor === a && r.other === b) || (r.actor === b && r.other === a))
+    && month - r.month_index <= cfg.REASON_WINDOW_MONTHS);
+}
+
 /** 理由の記録を残す（§11-100）。減点がどちらも0なら何もしない。 */
 export function recordReason(ctx: Context, kind: ReasonRecord['kind'], actor: string, other: string): void {
   const { state, config: cfg } = ctx;
-  if (actor === other || !(cfg.UNMOTIVATED_INVASION_PENALTY || cfg.UNMOTIVATED_INFILTRATION_PENALTY)) return;
+  if (actor === other || !(cfg.UNMOTIVATED_INVASION_PENALTY || cfg.UNMOTIVATED_INFILTRATION_PENALTY || cfg.PEACE_HOLDS === 1)) return;
   const others = (state.reason_records ?? []).filter((r) => r.kind !== kind || r.actor !== actor || r.other !== other);
   state.reason_records = [...others, { kind, actor, other, month_index: ctx.month_index }];
 }
@@ -160,7 +172,7 @@ export function isUnmotivated(state: State, cfg: ConfigValues, month: number, at
 
 /** ペア {a, b} の関係を kind の 1 件に置き換える（null なら削除）。 */
 export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: string, kind: string | null,
-  options: { addGrievance?: boolean; expiresMonth?: number } = {}): void {
+  options: { addGrievance?: boolean; expiresMonth?: number; mutualPeace?: MutualPeaceMeta } = {}): void {
   const state = ctx.state;
   const old = req(state, 'relations').filter((rel) => samePair(rel.between, a, b));
   if (kind === null ? old.length === 0 : old.length === 1 && old[0].kind === kind) return;
@@ -175,6 +187,7 @@ export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: 
   if (created?.kind === 'war' && ctx.config.WAR_STALEMATE_MONTHS) created.since_month = ctx.month_index;
   if (created?.kind === 'hostile' && ctx.config.HOSTILE_SOFTEN_MONTHS) created.last_month = ctx.month_index;
   if (created?.kind === 'truce' && options.expiresMonth !== undefined) created.expires_month = options.expiresMonth;
+  if (created?.kind === 'truce' && options.mutualPeace !== undefined) created.mutual_peace = options.mutualPeace;
   state.relations = state.relations.filter((rel) => !samePair(rel.between, a, b));
   if (created !== null) state.relations.push(created);
   // 新しく敵対した組には遺恨が生じる（Issue #71。WAR_GRIEVANCE_EVENT_POINTS が 0 なら何もしない）。
