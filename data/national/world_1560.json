@@ -713,7 +713,8 @@
       "stub": {
         "replace_with": "yura",
         "schedule": []
-      }
+      },
+      "overlord": "hojo"
     },
     "numata": {
       "exists": true,
@@ -743,7 +744,8 @@
       "treasury_supply": 200,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "岩付太田"
+      "name": "岩付太田",
+      "overlord": "hojo"
     },
     "narita": {
       "exists": true,
@@ -5893,10 +5895,10 @@
     },
     {
       "between": [
-        "hojo",
-        "ota-iwatsuki"
+        "ota-iwatsuki",
+        "hojo"
       ],
-      "kind": "hostile"
+      "kind": "subordinate"
     },
     {
       "between": [
@@ -5907,10 +5909,10 @@
     },
     {
       "between": [
-        "uesugi",
-        "yura"
+        "yura",
+        "hojo"
       ],
-      "kind": "alliance"
+      "kind": "subordinate"
     },
     {
       "between": [
@@ -5981,6 +5983,20 @@
         "tamura"
       ],
       "kind": "hostile"
+    },
+    {
+      "between": [
+        "uesugi",
+        "shiina"
+      ],
+      "kind": "alliance"
+    },
+    {
+      "between": [
+        "uesugi",
+        "hatakeyama-noto"
+      ],
+      "kind": "alliance"
     }
   ],
   "campaigns": {},

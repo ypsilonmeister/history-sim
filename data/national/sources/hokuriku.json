@@ -6453,5 +6453,73 @@
         "reason": "月まで示す公的資料・事典を確認できない。"
       }
     ]
+  },
+  "review_draft_20261227_relations": {
+    "issue": 264,
+    "as_of": "1560-05",
+    "status": "reviewed_pending_owner",
+    "record": "docs/decisions/2026-12-27_issue-264_relations-1560.md",
+    "review": {
+      "work_id": "W-783",
+      "reviewer": "つむぎ",
+      "review_url": "https://drive.google.com/file/d/1A-f-COD_ABO1Z9aFait98F9TSK4ma8tE/view",
+      "scope": "史料面の判定。引用元の古文書の原本は確かめていない。盤面への配置と測定は含まない。"
+    },
+    "note": "以前の判定は書き換えず、W-783 を根拠とする別の記録として置く。",
+    "source_register": [
+      {
+        "id": "N264-S25",
+        "title": "富山県公文書館 歴史講座 萩原大輔「越中の戦国時代と城館」",
+        "url": "https://sitereports.nabunken.go.jp/files/attach/58/58614/139009_2_%E9%A3%9B%E8%B6%8A%E3%81%AE%E6%88%A6%E5%9B%BD%E6%99%82%E4%BB%A3%E3%81%A8%E6%B1%9F%E9%A6%AC%E6%B0%8F%E3%81%AE%E5%9F%8E.pdf",
+        "evidence_type": "official_secondary"
+      },
+      {
+        "id": "N264-S26",
+        "title": "能登畠山家と越後勢力との対外関係",
+        "url": "https://nanao.sakura.ne.jp/special/gaiko-echigo.html",
+        "evidence_type": "secondary_web"
+      }
+    ],
+    "relations": [
+      {
+        "id": "N264-N20",
+        "between": [
+          "uesugi",
+          "shiina"
+        ],
+        "kind": "alliance",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S25"
+        ],
+        "related_judgment_ids": [
+          "W169-R02",
+          "E-D27"
+        ],
+        "in_world": true,
+        "note": "恒常的な同盟ではない。1560年3月26日から5月までの越中出兵で椎名を助けた、戦役ごとの合力を、エンジンの種類で最も近い alliance に置いた近似。5月の何日に終わったかは分からない。"
+      },
+      {
+        "id": "N264-N21",
+        "between": [
+          "uesugi",
+          "hatakeyama-noto"
+        ],
+        "kind": "alliance",
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "secondary_web",
+        "confidence": "possible",
+        "source_ids": [
+          "N264-S26"
+        ],
+        "related_judgment_ids": [],
+        "in_world": true,
+        "note": "1558年に畠山義綱が弟を人質に出し、景虎が援軍を送った。1560年5月まで続いていたことは推定。"
+      }
+    ]
   }
 }
