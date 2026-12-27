@@ -13,6 +13,7 @@
   - `{ between: ["hojo", "ota-iwatsuki"], kind: "hostile" }`（北条と岩付太田の敵対）
   - `{ between: ["hojo", "satake"], kind: "hostile" }`（北条と佐竹の敵対）
   - `{ between: ["uesugi", "yura"], kind: "alliance" }`（由良の上杉方・協調関係。`kanto.json` `K-D32` / `W170-S08` 1560–1566期の上杉傾斜に基づく。武蔵・下野の能動化に伴い東上野が摩耗した際に上杉が味方である由良を併呑する不整合を防ぐ）
+  - 岩付太田・北条と由良・上杉の2組は、ゆうやの裁定（2026-12-27）で北条の従属に改めた。根拠は `2026-12-27_issue-264_relations-1560.md` の3節と8節
 - 6地域（`musashi`, `shimousa`, `hitachi`, `shimotsuke`, `kazusa`, `awa_boso`）の資源・地形は未精密の #127 テンプレート値のまま `provisional: true` を維持する。また、`stubs_kanto.json` の `places` 側にある複合支配の注記は改変せず維持する。
 
 ## 理由
