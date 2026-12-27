@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { RULE_VERSION } from '../src/engine/incident/rng.ts';
 import { runNational } from '../src/spine/observe.ts';
+import { worlds } from '../src/data/worlds.ts';
+import { controlReversalDiagnostics } from '../src/spine/controlReversals.ts';
 import { report } from '../src/spine/report.ts';
 import { score } from '../src/spine/score.ts';
 import { configOverrides, inputHashes, userPath } from './cli-common.ts';
@@ -20,8 +22,16 @@ export function main(args: string[]) {
   const hashes = inputHashes(Object.fromEntries(files.map(name =>
     [name, fileURLToPath(new URL(`../../data/national/${name}`, import.meta.url))])));
   const config = configOverrides(values.config ?? '{}');
+  const on = runNational(true, false, config);
+  const off = runNational(false, false, config);
+  const regions = Object.keys(worlds().national_1560.world.regions);
+  const onScore = score(on), offScore = score(off);
   const results = { version: RULE_VERSION, hashes, ...(values.config ? { config } : {}),
-    on: score(runNational(true, false, config)), off: score(runNational(false, false, config)) };
+    on: onScore, off: offScore,
+    controlReversals: {
+      on: controlReversalDiagnostics(on, regions, onScore.rows.flatMap(r => r.signals)),
+      off: controlReversalDiagnostics(off, regions, offScore.rows.flatMap(r => r.signals)),
+    } };
   const markdown = report(results);
   if (values.out === undefined) process.stdout.write(markdown);
   else write(values.out, markdown);
