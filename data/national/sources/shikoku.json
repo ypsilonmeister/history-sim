@@ -477,6 +477,24 @@
       "checked_on": "2026-12-26",
       "evidence_type": "compiled",
       "note": "kinai.json の I102B-jikkyu と同じ個人記事。堺鑑・三好系図の享年から1526・1528説を紹介。原典未照合。"
+    },
+    {
+      "id": "SHIKOKU264-KONAN-HOKYOJI",
+      "title": "香南市教育委員会「宝鏡寺（香宗我部菩提寺）跡」",
+      "url": "https://www.city.kochi-konan.lg.jp/bunka_sports/rekishi_bunkazai/bunkazai/1/3536.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-27",
+      "note": "元親の弟で親秀の養子とする。開山の寺伝や墓所は1560年5月の在城の証拠にならない。"
+    },
+    {
+      "id": "SHIKOKU264-ASAKURA-I",
+      "title": "高知大学人文社会科学部考古学研究室・高知市『朝倉城跡Ⅰ―第1・2次調査報告書―』（2017年7月）p.24 表2",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/62/62127/139703_1_%E6%9C%9D%E5%80%89%E5%9F%8E%E8%B7%A1%E2%85%A0.pdf#page=34",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-27",
+      "note": "関連年表の1558年欄は「この頃」の継承。1569年の安芸城主の記事を1560年の拠点にしない。考古資料が継承年月を直接示したわけではない。"
     }
   ],
   "placements": [
@@ -5982,5 +6000,111 @@
         "reason": "月まで示す公的資料・事典を確認できない。"
       }
     ]
+  },
+  "review_draft_20261227": {
+    "id": "SHIKOKU-264-CHIKAYASU",
+    "scope": "旧W-166/W-176の全133判定・placementsを保存。以下は1560-05の初期盤面候補。",
+    "status": "source_reviewed_owner_decision_pending",
+    "person": "kosokabe-chikayasu",
+    "claims": [
+      {
+        "field": "lineage.parentage",
+        "value": {
+          "father": "chosokabe-kunichika",
+          "mother": null
+        },
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "W166-S03"
+        ],
+        "note": "高知県の解説は国親の三男とする。母は未入力。"
+      },
+      {
+        "field": "lineage.memberships",
+        "value": {
+          "house": "kosokabe-house",
+          "kind": "adoption"
+        },
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "SHIKOKU264-KONAN-HOKYOJI",
+          "W166-S03"
+        ],
+        "note": "親秀の養子。実父で出自を示し、二つの現役家所属を付けない。"
+      },
+      {
+        "field": "succession_by_snapshot",
+        "value": "1558年頃の継承から1560年5月の初期配置を提案",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "SHIKOKU264-ASAKURA-I"
+        ],
+        "note": "開始前の継承は年表からの推定であり、機械判定の日付・出来事を加えない。"
+      },
+      {
+        "field": "persons.faction/role",
+        "value": "chosokabe/lord",
+        "basis": "model",
+        "evidence_type": "model",
+        "confidence": null,
+        "source_ids": [
+          "W166-S03",
+          "SHIKOKU264-ASAKURA-I"
+        ],
+        "note": "国人の養家を既存長宗我部勢力内のlordに写像。国主化・直接家臣化を史実として断定しない。"
+      },
+      {
+        "field": "persons.stats",
+        "value": {
+          "ambition": 58,
+          "leadership": 71,
+          "valor": 68,
+          "intellect": 67,
+          "politics": 67,
+          "loyalty": 76
+        },
+        "basis": "model",
+        "evidence_type": "model",
+        "confidence": null,
+        "source_ids": [],
+        "note": "基準25431f9の生存・通常勢力の同role 41人で項目別中央値、端数切捨て。旧下書きの個人値は使わない。"
+      }
+    ],
+    "not_placed": [
+      "長宗我部の後継順位・養父親秀の人物・生没月・家督月",
+      "香宗城・後年の安芸城・土佐の国支配・兵数"
+    ],
+    "prior_judgments": [
+      "kosokabe-chikayasu",
+      "W166-R03",
+      "W166-R04"
+    ],
+    "independent_review": {
+      "work_id": "W-779",
+      "reviewer": "つむぎ",
+      "date": "2026-12-27",
+      "url": "https://github.com/ypsilonmeister/history-sim/pull/335#issuecomment-8116701576",
+      "scope": "公的資料3件を査読者が直接照合した史料査読。コード・盤面・測定値の追試ではなく、採否はオーナー裁定。",
+      "verdicts": {
+        "birth_family_and_father": "adopt",
+        "adoptive_membership": "adopt",
+        "succession_circa_1558": "adopt_with_note",
+        "omit_castle_and_resource_base": "adopt",
+        "lord_mapping": "model_only"
+      },
+      "notes": {
+        "birth_family_and_father": "高知県解説が長宗我部国親の三男と明記。出生家を別の現役所属としては追加しない。",
+        "adoptive_membership": "高知県と香南市の解説が一致。親秀の養子。",
+        "succession_circa_1558": "高知大学・高知市の報告書p.24表2の「この頃」のみ。養子状・家督譲状の原本と正確な月は未確認。",
+        "omit_castle_and_resource_base": "1569年の安芸城主等を1560年5月に遡及しない。開始時の在城は確認できない。",
+        "lord_mapping": "国人の家を既存勢力内に写すモデル。直属の奉公や一国支配の史実を確定しない。"
+      }
+    }
   }
 }

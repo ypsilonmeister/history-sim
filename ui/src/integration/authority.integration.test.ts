@@ -249,7 +249,9 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     const baseline: Record<string, string> = {
       // #264 関東4人と3拠点のDraft入力追加。旧入力のハッシュは ec187f43ca7b4154:228d2517a2f21306:c0272866c82753ac。
       // #264 中国の家臣2名と2拠点のDraft入力追加。旧入力 9edbb48b4ea89ba8:72c14566efc6c916:e18f836c94867e93。
-      national_1560: 'b4f9ff3fd2b4772d:ebbe4af08e94470d:2d08dd8648ca8326',
+      // #264 四国・親泰の人物と養家。中国反映5db8ba6では末尾2d08dd8648ca8326、四国単独ではbb8bbb101e0f7ced。
+      // 累積入力でも中国の年代記・判断ログは同じ。末尾の状態ハッシュだけを実測値にする。
+      national_1560: 'b4f9ff3fd2b4772d:ebbe4af08e94470d:369289b4fd96bc7e',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };
