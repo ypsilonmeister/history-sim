@@ -35,7 +35,8 @@ import type {
 } from './types.ts';
 import { Context, type EmitArgs, type Rng, type Section } from './context.ts';
 import {
-  warGrievance, invasionMotives, isUnmotivated, recordReason, recordSeatWin, relationKind, isMutualPeace, addWarGrievance, setPairRelation,
+  warGrievance, invasionMotives, isUnmotivated, recordReason, recordSeatWin, relationKind, isMutualPeace,
+  activePassageRequests, hasPassageRequestFor, addWarGrievance, setPairRelation,
 } from './relations.ts';
 import {
   reconcileInfiltrations, isCurrentAbdicationPair, reconcileFactionRetainerPressure, currentRetainerPressure,
@@ -511,6 +512,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
   const intents: (InvasionIntent | ScheduledIntent)[] = [];
   const trace: DecisionEntry[] = [];
   const fronts = cfg.FRONT_CONTINUITY_PENALTY > 0 ? continuingFronts(snapshot, cfg, month) : undefined;
+  const activePassage = cfg.PASSAGE_REQUEST === 1 ? activePassageRequests(snapshot, cfg, month) : [];
   const goalsEnabled = cfg.STRATEGIC_GOAL_ENABLED === 1;
   const comparisonEnabled = cfg.MEANS_COMPARISON_ENABLED === 1;
   const goals: StrategicGoal[] = [];
@@ -616,10 +618,15 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
     /** 同盟相手の候補（出発地>対象）の抑止の量。 */
     const reluctanceOf = new Map<string, number>();
     const rngTraces: RngTrace[] = [];
+    const passageRefused = (targetId: string, holder: string | null) =>
+      holder !== null && activePassage.some((p) => p.acceptor === fid && p.target === targetId && p.blocker === holder);
     const scoreCandidate = (originId: string, targetId: string, holder: string | null, troops: number,
       supply: number, originShare: number, noise: number) => {
     const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply, commander);
     const motives = invasionMotives(snapshot, cfg, month, fid, holder, targetId);
+    if (passageRefused(targetId, holder)) {
+      motives.request = safeInt(motives.request + cfg.MOTIVE_REQUEST_POINTS);
+    }
     const val = targetValueTerm(snapshot, cfg, fid, targetId, ref, month);
     const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
     const terms: InvasionEvaluation['terms'] = {
@@ -664,6 +671,10 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
     const hasAdjacentEnemy = cfg.PEACE_BREAK === 1 && cfg.MUTUAL_PEACE === 1 && cfg.PEACE_HOLDS === 1
       ? hasAdjacentHostileOrWarEnemy(snapshot, fid) : true;
     const peaceBreakable = (holder: string) => canBreakMutualPeace(snapshot, cfg, fid, holder, hasAdjacentEnemy);
+    const passagePeaceBreakable = (targetId: string, holder: string) => cfg.PASSAGE_REQUEST === 1
+      && isMutualPeace(snapshot, fid, holder)
+      && !isStub(snapshot, fid) && !isStub(snapshot, holder)
+      && passageRefused(targetId, holder);
     // §11-112 占領自領の奪還は新しい戦線を開かない。両巡で同じ条件を使う。
     const frontSuppressed = (target: Region, holder: string | null) =>
       !(cfg.FRONT_SUPPRESSION_RECENT_MONTHS > 0 && target.controller === fid && target.occupier !== null)
@@ -692,7 +703,8 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
       for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
         const target = req(regions, targetId);
         const holder = target.occupier !== null ? target.occupier : target.controller;
-        if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder) && !breakable(holder) && !peaceBreakable(holder))) continue;
+        if (holder === fid || (holder !== null && isFriendly(snapshot, fid, holder)
+          && !breakable(holder) && !peaceBreakable(holder) && !passagePeaceBreakable(targetId, holder))) continue;
         if (isClosedVacancy(cfg, target)) continue;
         if (ownSieges.has(targetId)) {
           block(targetId, 'besieging');
@@ -851,7 +863,13 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
         intent = {
           ...(holder !== null && isFriendly(snapshot, fid, holder)
             ? (isMutualPeace(snapshot, fid, holder)
-              ? { breaks_peace: { with: holder, reluctance: reluctanceOf.get(`${originId}>${targetId}`)! } }
+              ? {
+                  breaks_peace: {
+                    with: holder,
+                    reluctance: reluctanceOf.get(`${originId}>${targetId}`)!,
+                    via: passagePeaceBreakable(targetId, holder) ? 'passage_request' as const : 'peace_break' as const,
+                  },
+                }
               : { breaks_alliance: { with: holder, reluctance: reluctanceOf.get(`${originId}>${targetId}`)! } })
             : {}),
           ...(cause ? {nominal_cause: { ...cause }} : {}),
@@ -1624,8 +1642,12 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     // 破るのは判断の対象にした相手との同盟だけ。保持者が別の友好勢力に替わっていれば見送る（§11-79）
     const breaking = intent.breaks_alliance !== undefined && holder === intent.breaks_alliance.with
       && relationKind(state, fid, holder) === 'alliance' ? intent.breaks_alliance : null;
-    const breakingPeace = intent.breaks_peace !== undefined && holder === intent.breaks_peace.with
-      && canBreakMutualPeace(state, cfg, fid, holder) ? intent.breaks_peace : null;
+    const breakingPeace = intent.breaks_peace !== undefined && holder === intent.breaks_peace.with && (
+      intent.breaks_peace.via === 'passage_request'
+        ? (isMutualPeace(state, fid, holder) && !isStub(state, fid) && !isStub(state, holder)
+          && hasPassageRequestFor(state, cfg, ctx.month_index, fid, holder, intent.target_region))
+        : canBreakMutualPeace(state, cfg, fid, holder)
+    ) ? intent.breaks_peace : null;
     if (holder === fid || (!breaking && !breakingPeace && holder !== null && isFriendly(state, fid, holder))) {
       reject(intent, 'target_already_friendly_or_owned');
       continue;

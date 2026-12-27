@@ -270,6 +270,14 @@ export type InvasionMotive = MotiveBasis & (
   | { kind: 'justification'; target: string }
 );
 
+/** ある地を取り戻したい者の要請記録（Issue #226 PASSAGE_REQUEST）。 */
+export interface PassageRequest {
+  requester: string;
+  destination: string;
+  start_month: When;
+  source: string;
+}
+
 /** 出兵・浸透の理由を導くための記録（§11-100）。attack は actor が other を攻めた月、ほかは関係が切れた月。 */
 export interface ReasonRecord {
   kind: 'attack' | 'alliance' | 'subordinate';
@@ -341,6 +349,7 @@ export interface State {
   infiltrations?: Record<string, Infiltration>;
   defense_observations?: DefenseObservation[];
   invasion_motives?: InvasionMotive[];
+  passage_requests?: PassageRequest[];
   war_grievances?: WarGrievance[];
   /** 記録した順。理由のない攻めへの減点がどちらも0ならキーを持たない（§11-100）。 */
   reason_records?: ReasonRecord[];
@@ -413,8 +422,8 @@ export interface InvasionIntent {
   scheduled?: string;
   /** 同盟相手への侵攻。破る相手と、判断に使った抑止の量（§11-79）。 */
   breaks_alliance?: { with: string; reluctance: number };
-  /** 互いの別の敵へ向かう和睦を自ら破る侵攻（Issue #226 PEACE_BREAK）。 */
-  breaks_peace?: { with: string; reluctance: number };
+  /** 互いの別の敵へ向かう和睦を自ら破る侵攻（Issue #226 PEACE_BREAK / PASSAGE_REQUEST）。 */
+  breaks_peace?: { with: string; reluctance: number; via?: 'peace_break' | 'passage_request' };
 }
 
 export interface AllianceProposalIntent {
@@ -619,6 +628,8 @@ export interface ConfigValues {
   PEACE_AHEAD: number;
   /** 0/1。別の接する敵がいなくなり支えられる相手に自分から和睦を破って出兵する（Issue #226 試作）。 */
   PEACE_BREAK: number;
+  /** 0/1。ある地を取り戻したい者の要請と、道を断る相手への出兵・和睦破棄（Issue #226 試作）。 */
+  PASSAGE_REQUEST: number;
   /** 無領で漂流中の勢力の家臣の忠誠が毎月下がる量（0 = 無効）。 */
   LANDLESS_LOYALTY_DECAY: number;
   /** 無領のまま勢力が離散するまでの月数（0 = 無効）。 */

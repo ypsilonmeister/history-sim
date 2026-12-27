@@ -1,7 +1,9 @@
 /** 勢力間の関係・遺恨・名分の読み書き。 */
 import type { Relation, MutualPeaceMeta, Faction, State, ConfigValues, ReasonRecord, StateDiff } from './types.ts';
-import { floorDiv, safeInt, sortedKeys, req, compareStr } from './pycompat.ts';
-import { isFriendly } from './state.ts';
+import { floorDiv, safeInt, sortedKeys, req, compareStr, compareTuple } from './pycompat.ts';
+import { isFriendly, isCollapsed, isStub, factionTotalTroops } from './state.ts';
+import { routeClosed } from './terrain.ts';
+import { monthIndex } from './lineage.ts';
 import type { Context } from './context.ts';
 
 export function invasionMotives(state: State, cfg: ConfigValues, month: number, attacker: string,
@@ -94,9 +96,149 @@ export function hasRecentReason(state: State, cfg: ConfigValues, month: number,
 /** 理由の記録を残す（§11-100）。減点がどちらも0なら何もしない。 */
 export function recordReason(ctx: Context, kind: ReasonRecord['kind'], actor: string, other: string): void {
   const { state, config: cfg } = ctx;
-  if (actor === other || !(cfg.UNMOTIVATED_INVASION_PENALTY || cfg.UNMOTIVATED_INFILTRATION_PENALTY || cfg.PEACE_HOLDS === 1)) return;
+  if (actor === other || !(cfg.UNMOTIVATED_INVASION_PENALTY || cfg.UNMOTIVATED_INFILTRATION_PENALTY
+    || cfg.PEACE_HOLDS === 1 || cfg.PASSAGE_REQUEST === 1)) return;
   const others = (state.reason_records ?? []).filter((r) => r.kind !== kind || r.actor !== actor || r.other !== other);
   state.reason_records = [...others, { kind, actor, other, month_index: ctx.month_index }];
+}
+
+export interface ActivePassageRefusal {
+  requester: string;
+  destination: string;
+  acceptor: string;
+  target: string;
+  blocker: string;
+  holder: string;
+}
+
+/**
+ * ある地を取り戻したい者の要請を受け、最短経路上の次の地域の保持者に協力を断られた組を導出する（Issue #226 PASSAGE_REQUEST）。
+ * 名前・年月による分岐は置かない。
+ */
+export function activePassageRequests(state: State, cfg: ConfigValues, month: number): ActivePassageRefusal[] {
+  if (cfg.PASSAGE_REQUEST !== 1 || !state.passage_requests?.length) return [];
+  const results: ActivePassageRefusal[] = [];
+  const regions = state.regions;
+  const fids = sortedKeys(state.factions);
+
+  for (const pr of state.passage_requests) {
+    if (!pr.source) continue;
+    const startMonth = typeof pr.start_month === 'number'
+      ? pr.start_month
+      : monthIndex(pr.start_month[0], pr.start_month[1]);
+    if (month < startMonth) continue;
+    const destRegion = regions[pr.destination];
+    if (!destRegion) continue;
+    const holder = destRegion.occupier ?? destRegion.controller;
+    if (holder === null) continue;
+
+    // 目的地からの最短距離を BFS で求める
+    const dist = new Map<string, number>();
+    dist.set(pr.destination, 0);
+    const queue: string[] = [pr.destination];
+    for (let qi = 0; qi < queue.length; qi++) {
+      const cur = queue[qi];
+      const curDist = dist.get(cur)!;
+      const curRegion = regions[cur];
+      for (const nb of [...req(curRegion, 'neighbors')].sort(compareStr)) {
+        if (dist.has(nb) || routeClosed(cfg, regions, nb, cur)) continue;
+        dist.set(nb, curDist + 1);
+        queue.push(nb);
+      }
+    }
+
+    type Candidate = {
+      fid: string;
+      dist: number;
+      troops: number;
+      nextRid: string;
+      blocker: string | null;
+    };
+    const candidates: Candidate[] = [];
+
+    for (const fid of fids) {
+      const f = state.factions[fid];
+      if (!f.exists || isCollapsed(state, fid) || isStub(state, fid) || f.overlord) continue;
+      if (fid === holder || isFriendly(state, fid, holder)) continue;
+
+      const ownRegions = sortedKeys(regions).filter((rid) => regions[rid].controller === fid);
+      if (!ownRegions.length) continue;
+
+      let minDist = Infinity;
+      for (const rid of ownRegions) {
+        const d = dist.get(rid);
+        if (d !== undefined && d < minDist) minDist = d;
+      }
+      if (!Number.isFinite(minDist) || minDist <= 0) continue;
+
+      // 最短経路上の次の地域（dist === minDist - 1）を地域ID順で収集
+      const nextSet = new Set<string>();
+      for (const rid of ownRegions) {
+        if (dist.get(rid) !== minDist) continue;
+        for (const nb of req(regions[rid], 'neighbors')) {
+          if (dist.get(nb) === minDist - 1 && !routeClosed(cfg, regions, rid, nb)) nextSet.add(nb);
+        }
+      }
+      const nextRids = [...nextSet].sort(compareStr);
+      if (!nextRids.length) continue;
+
+      const ownTroops = factionTotalTroops(state, fid);
+      // 隣接する敵（war / hostile）の集合を事前計算
+      const adjEnemies = new Set<string>();
+      for (const rid of ownRegions) {
+        for (const nb of req(regions[rid], 'neighbors')) {
+          const other = req(regions, nb).controller;
+          if (other === null || other === fid) continue;
+          const rk = relationKind(state, fid, other);
+          if (rk === 'war' || rk === 'hostile') adjEnemies.add(other);
+        }
+      }
+
+      for (const nextRid of nextRids) {
+        const nextRegion = req(regions, nextRid);
+        const blocker = nextRegion.occupier ?? nextRegion.controller;
+        if (blocker === fid) continue;
+        // X と H のほかに接する敵がいないこと
+        let hasOtherEnemy = false;
+        for (const e of adjEnemies) {
+          if (e !== blocker && e !== holder) {
+            hasOtherEnemy = true;
+            break;
+          }
+        }
+        if (hasOtherEnemy) continue;
+        // X の総兵力が自分以下であること
+        if (blocker !== null && factionTotalTroops(state, blocker) > ownTroops) continue;
+        candidates.push({ fid, dist: minDist, troops: ownTroops, nextRid, blocker });
+        break;
+      }
+    }
+
+    if (!candidates.length) continue;
+    candidates.sort((a, b) => compareTuple([a.dist, -a.troops, a.fid], [b.dist, -b.troops, b.fid]));
+    const chosen = candidates[0];
+    const blocker = chosen.blocker;
+    // X が H と同盟・従属・停戦の関係にあるとき「断った」とみなす（MUTUAL_PEACE は数えない）
+    if (blocker !== null && blocker !== holder && blocker !== chosen.fid
+      && isFriendly(state, blocker, holder) && !isMutualPeace(state, blocker, holder)) {
+      results.push({
+        requester: pr.requester,
+        destination: pr.destination,
+        acceptor: chosen.fid,
+        target: chosen.nextRid,
+        blocker,
+        holder,
+      });
+    }
+  }
+  return results;
+}
+
+export function hasPassageRequestFor(state: State, cfg: ConfigValues, month: number,
+  attacker: string, holder: string | null, target: string): boolean {
+  if (cfg.PASSAGE_REQUEST !== 1 || holder === null) return false;
+  return activePassageRequests(state, cfg, month).some(
+    (p) => p.acceptor === attacker && p.target === target && p.blocker === holder);
 }
 
 export function expireReasonRecords(ctx: Context): void {
