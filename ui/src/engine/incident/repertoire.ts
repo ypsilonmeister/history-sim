@@ -562,8 +562,11 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
   for (const rid of sortedKeys(state.regions)) {
     if (infiltrationTargetProblem(state, cfg, month, actor, rid)) continue;
     const r = state.regions[rid];
+    const warBonus = cfg.INFILTRATION_WAR_BONUS > 0 && r.controller !== null && relationKind(state, actor, r.controller) === 'war'
+      ? cfg.INFILTRATION_WAR_BONUS : 0;
     const score = safeInt(base + infiltrationAuthority(state, cfg, month, actor, r.controller) - floorDiv(headStat(cfg, state, r.controller, 'intellect'), 2)
       - floorDiv(r.garrison, 10) + floorDiv(r.devastation, 2)
+      + warBonus
       + infiltrationMotive(state, cfg, month, actor, r.controller, rid)
       - unmotivatedInfiltration(state, cfg, month, actor, rid)
       + rngDelta(rng, amplitude, 'infiltration_decision', `${actor}:${rid}`, 5000));
