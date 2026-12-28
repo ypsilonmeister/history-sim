@@ -4,12 +4,11 @@ import { cutInsFor, type CutInCard } from '../adapter/incidentView.ts';
 import { successionCutInsFor, type SuccessionCutIn } from '../adapter/successionView.ts';
 import { IncidentConfig, type Intervention } from '../engine/incident/index.ts';
 import type { ConfigValues } from '../engine/incident/types.ts';
-import { sameOverrides } from './mechanismSwitches.ts';
 import { diffChronicles, diffSummaries, highlightIncidents, summarizeState } from '../engine/integration/compare.ts';
 import { runWithNaming, type IntegrationResult } from '../engine/integration/runner.ts';
 import { monthLabel } from '../engine/integration/text.ts';
 import type { WorldDef } from '../data/worldDef.ts';
-import { describeInterventions, type IncidentSettings } from './specimens.ts';
+import { describeInterventions, sameOverrides, type IncidentSettings } from './specimens.ts';
 import { upsertIntervention } from './interventions.ts';
 
 export const SPEEDS = { ゆっくり: 1400, 標準: 700, 速い: 250, 超速い: 100 } as const;

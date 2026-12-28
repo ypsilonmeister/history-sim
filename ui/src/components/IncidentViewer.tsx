@@ -7,7 +7,6 @@ import { loadChubuGeo, loadNationalGeo } from '../data/worldSource.ts';
 import { useWorldLookup } from '../state/useWorldLookup.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
 import { describeInterventions, makeIncidentSpecimen, type IncidentSpecimen } from '../state/specimens.ts';
-import { activeMechanismLabels, MECHANISM_GROUPS, MECHANISM_SWITCHES, mechanismField, overridesFromForm } from '../state/mechanismSwitches.ts';
 import { useIncidentSimulation } from '../state/useIncidentSimulation.ts';
 import { useMedia } from '../state/useMedia';
 import { IncidentCutIn } from './incident/CutIn';
@@ -137,6 +136,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
   const standIn: [title: string, onClose: () => void] | null = dialogs ? null
     : panel?.kind === 'tool' && sim.targetMonth !== null ? ['手入れ', () => setPanel(null)]
       : panel?.kind === 'whatIf' ? ['もしも', () => setPanel(null)]
+      : panel?.kind === 'settings' ? ['設定', () => setPanel(null)]
       : panel?.kind === 'specimens' ? ['標本箱', () => setPanel(null)]
         : panel?.kind === 'compare' ? ['世界線の比較', () => setPanel(null)]
           : sim.ending && !panel ? ['この世界の結末', sim.closeEnding] : null;
@@ -284,19 +284,12 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
             return true;
           }} onClose={() => setPanel(null)} />
       )}
-      {panel?.kind === 'settings' && (
+      {dialogs && panel?.kind === 'settings' && (
         <Modal title="設定" onClose={() => setPanel((p) => (p?.kind === 'settings' ? null : p))}>
           <Suspense fallback={<p>共有リンクを準備しています…</p>}>
             <ShareLinkControl def={def} settings={settings} run={run} />
           </Suspense>
-          <form className="form" onSubmit={(e) => {
-            e.preventDefault();
-            const data = new FormData(e.currentTarget);
-            const next = { ...settings, worldSeed: Number(data.get('seed')), amplitude: Number(data.get('amplitude')),
-              configOverrides: overridesFromForm(data) };
-            const active = activeMechanismLabels(next);
-            const suffix = active.length ? `（実験機構: ${active.join('、')}）` : '';
-            const world = String(data.get('world'));
+          <dialogs.SettingsForm settings={settings} worldId={def.id} worlds={worlds} onApply={(world, next, suffix) => {
             if (world !== def.id && worlds.ids().includes(world)) {
               // 手入れは世界の人物・地域に結びつくので、別の世界へは持ち込まない
               switchWorld(world, { settings: { ...next, interventions: [] }, notice: `${worlds.label(world)}に切り替えました${suffix}` });
@@ -306,41 +299,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
             onStay();
             sim.restart(next, `世界の設定を変えて最初から実行しました${suffix}`);
             setPanel(null);
-          }}>
-            <label>seed <input name="seed" type="number" min={0} step={1} required defaultValue={settings.worldSeed} /></label>
-            <label>世界
-              <select name="world" defaultValue={def.id}>
-                {worlds.ids().map((id) => <option key={id} value={id}>{worlds.label(id)}</option>)}
-              </select>
-            </label>
-            <label>振幅 <input name="amplitude" type="number" min={0} max={500} step={1} required defaultValue={settings.amplitude} /></label>
-            <fieldset className="mech">
-              <legend>実験機構（既定OFF）</legend>
-              {MECHANISM_GROUPS.map((group) => (
-                <div className="mech-group" key={group}>
-                  <h4>{group}</h4>
-                  {MECHANISM_SWITCHES.filter((sw) => sw.group === group).map((sw) => (
-                    <div className="mech-row" key={sw.key}>
-                      {sw.kind === 'flag' ? (
-                        <label className="mech-main">
-                          <input type="checkbox" name={mechanismField(sw.key)} defaultChecked={!!settings.configOverrides?.[sw.key]} />
-                          <span>{sw.label}</span>
-                        </label>
-                      ) : (
-                        <label className="mech-main">
-                          <span>{sw.label}</span>
-                          <input type="number" name={mechanismField(sw.key)} min={0} max={sw.max} step={1}
-                            defaultValue={settings.configOverrides?.[sw.key] ?? 0} />
-                        </label>
-                      )}
-                      <p className="mech-note">{sw.note}</p>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </fieldset>
-            <button type="submit">再実行</button>
-          </form>
+          }} />
           <p>
             <label>
               <input type="checkbox" checked={reducedMotion} disabled={systemReduced}

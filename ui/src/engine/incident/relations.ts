@@ -251,12 +251,29 @@ export function expireReasonRecords(ctx: Context): void {
 /** 勢力の本領（§11-106）。 */
 export const seatOf = (f: Faction): string | null => f.seat_region ?? f.home_region ?? null;
 
+export const remembersSeatResistance = (cfg: ConfigValues): boolean =>
+  cfg.INFILTRATION_RESIST_MEMORY === 1 && cfg.INFILTRATION_WAR_BONUS > 0 && cfg.SEAT_RESIST_ENABLED === 1;
+
+/** 支配者・占領者・相手当主の交代は Context.set、野戦勝利は recordSeatWin で解除する。 */
+export function recordSeatResistance(ctx: Context, actor: string, other: string, region: string): void {
+  if (!remembersSeatResistance(ctx.config)) return;
+  const { state } = ctx;
+  const head = req(state.factions, other).head;
+  if (head === null) return;
+  const others = (state.seat_resistances ?? []).filter(r => r.actor !== actor || r.region !== region);
+  state.seat_resistances = [...others, { actor, other, region, head }];
+}
+
 /** 本領を守る other に、actor が野戦で勝ったことを残す（§11-106）。 */
 export function recordSeatWin(ctx: Context, actor: string, other: string, region: string): void {
   const { state, config: cfg } = ctx;
   if (cfg.SEAT_RESIST_ENABLED !== 1 || seatOf(req(state.factions, other)) !== region) return;
   const others = (state.seat_wins ?? []).filter((w) => w.actor !== actor || w.other !== other || w.region !== region);
   state.seat_wins = [...others, { actor, other, region, month_index: ctx.month_index }];
+  if (state.seat_resistances) {
+    state.seat_resistances = state.seat_resistances.filter(r =>
+      r.actor !== actor || r.other !== other || r.region !== region);
+  }
 }
 
 export function expireSeatWins(ctx: Context): void {

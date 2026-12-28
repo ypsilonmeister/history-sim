@@ -49,6 +49,12 @@ export interface IncidentSpecimen {
 
 export type IncidentSettings = Pick<IncidentSpecimen['replay'], 'worldSeed' | 'amplitude' | 'interventions' | 'configOverrides'>;
 
+export function sameOverrides(a?: Record<string, number>, b?: Record<string, number>): boolean {
+  const ka = Object.keys(a ?? {});
+  const kb = Object.keys(b ?? {});
+  return ka.length === kb.length && ka.every((k) => a![k] === b![k]);
+}
+
 /** 手入れの表記。変更前の値は年代記の差分から引く。 */
 export function describeInterventions(chronicle: Incident[], state: State, interventions: Intervention[]) {
   return interventions.map((iv) => {

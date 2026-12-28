@@ -36,6 +36,7 @@ export const MECHANISM_SWITCHES: MechanismSwitch[] = [
   { key: 'UNMOTIVATED_INVASION_PENALTY', label: '理由のない出兵への減点（§11-100）', kind: 'number', group: '関係と外交', measured: 60, note: '60 で全国 9/24（現行 11/24）。浅井は北近江を保つ（#291）' },
   { key: 'UNMOTIVATED_INFILTRATION_PENALTY', label: '理由のない浸透への減点（§11-100）', kind: 'number', group: '関係と外交', measured: 60, note: '出兵への減点と組で測定（#291）' },
   { key: 'INFILTRATION_WAR_BONUS', label: '交戦相手への浸透加点（点）', kind: 'number', group: '関係と外交', measured: 10, note: '交戦状態（war）の領地への浸透評価点に加点。人物調略の門=2・敗戦軽減=50と組で全国 13/43（必須 4/9）・織田→武田 0人・木下藤吉郎が美濃を調略' },
+  { key: 'INFILTRATION_RESIST_MEMORY', label: '本領抵抗を覚える', kind: 'flag', group: '関係と外交', note: '一度内応を阻まれた本領では交戦加点を外す。支配者・占領者・相手当主の交代や自軍の現地での勝利で解除（#226）' },
   { key: 'AFFINITY_ENABLED', label: '友好度（§11-70）', kind: 'flag', group: '関係と外交', note: '段階1のみ。段階2は未実装' },
   { key: 'ROUTE_PASSAGE_ENABLED', label: '層A 通行', kind: 'flag', group: '目標の選定', note: 'ON/OFF で差なしを実測（#221）' },
   { key: 'HOUSE_CONSENT_ENABLED', label: '同意項', kind: 'flag', group: '環境と家', note: '単独では不発（#63）' },
@@ -71,10 +72,4 @@ export function activeMechanismLabels(settings: IncidentSettings): string[] {
   return MECHANISM_SWITCHES
     .filter((sw) => overrides[sw.key])
     .map((sw) => (sw.kind === 'number' ? `${sw.label} ${overrides[sw.key]}` : sw.label));
-}
-
-export function sameOverrides(a?: Record<string, number>, b?: Record<string, number>): boolean {
-  const ka = Object.keys(a ?? {});
-  const kb = Object.keys(b ?? {});
-  return ka.length === kb.length && ka.every((k) => a![k] === b![k]);
 }

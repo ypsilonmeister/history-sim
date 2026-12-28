@@ -9,7 +9,10 @@ import { afterConquest } from './succession.ts';
 import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import * as lineage from './lineage.ts';
 import { applyGrudge, isCloseKin, isHeirCandidate, isSlighted, membersOf } from './loyalty.ts';
-import { warGrievance, derivedRequest, invasionMotives, isUnmotivated, relationKind, isMutualPeace, hasRecentReason, seatOf, setPairRelation, samePair, acceptPatron } from './relations.ts';
+import {
+  warGrievance, derivedRequest, invasionMotives, isUnmotivated, relationKind, isMutualPeace, hasRecentReason,
+  seatOf, setPairRelation, samePair, acceptPatron, recordSeatResistance, remembersSeatResistance,
+} from './relations.ts';
 import type { Context, Rng } from './context.ts';
 import type { AllianceTerms, DecisionProbeEvent } from './probes.ts';
 import {
@@ -537,6 +540,15 @@ function unmotivatedInfiltration(state: State, cfg: ConfigValues, month: number,
   return isUnmotivated(state, cfg, month, actor, holder, rid, motive) ? cfg.UNMOTIVATED_INFILTRATION_PENALTY : 0;
 }
 
+/** 本領抵抗の経験はこの地域の交戦加点だけに効く。ほかの動機や実行条件には触れない。 */
+function infiltrationWarBonus(state: State, cfg: ConfigValues, actor: string, region: string): number {
+  const other = state.regions[region].controller;
+  if (!cfg.INFILTRATION_WAR_BONUS || other === null || relationKind(state, actor, other) !== 'war') return 0;
+  if (remembersSeatResistance(cfg) && state.seat_resistances?.some(e =>
+    e.actor === actor && e.region === region && e.other === other && e.head === state.factions[other].head)) return 0;
+  return cfg.INFILTRATION_WAR_BONUS;
+}
+
 function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string,
   month: number): MeansPlan {
   const faction = state.factions[actor];
@@ -562,11 +574,9 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
   for (const rid of sortedKeys(state.regions)) {
     if (infiltrationTargetProblem(state, cfg, month, actor, rid)) continue;
     const r = state.regions[rid];
-    const warBonus = cfg.INFILTRATION_WAR_BONUS > 0 && r.controller !== null && relationKind(state, actor, r.controller) === 'war'
-      ? cfg.INFILTRATION_WAR_BONUS : 0;
     const score = safeInt(base + infiltrationAuthority(state, cfg, month, actor, r.controller) - floorDiv(headStat(cfg, state, r.controller, 'intellect'), 2)
       - floorDiv(r.garrison, 10) + floorDiv(r.devastation, 2)
-      + warBonus
+      + infiltrationWarBonus(state, cfg, actor, rid)
       + infiltrationMotive(state, cfg, month, actor, r.controller, rid)
       - unmotivatedInfiltration(state, cfg, month, actor, rid)
       + rngDelta(rng, amplitude, 'infiltration_decision', `${actor}:${rid}`, 5000));
@@ -1664,6 +1674,7 @@ function resistInfiltration(ctx: Context, iid: string): void {
     outcome: { infiltration_id: iid },
   });
   const diffs = record.state_diffs;
+  recordSeatResistance(ctx, actor, controller, rid);
   ctx.set(diffs, 'infiltrations', iid, 'phase', 'aborted');
   ctx.set(diffs, 'infiltrations', iid, 'last_incident_id', record.incident_id);
   reconcileAbdication(ctx, actor, diffs);

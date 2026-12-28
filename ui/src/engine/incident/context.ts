@@ -134,6 +134,17 @@ export class Context {
       && this.state.means_failures) {
       this.state.means_failures = this.state.means_failures.filter((f) => f.target_kind !== 'region' || f.target !== key);
     }
+    // 月内の再交代でも、いったん失効した経験は復活させない（#226）。
+    if (this.state.seat_resistances) {
+      const records = this.state.seat_resistances;
+      if (section === 'regions' && (field === 'controller' || field === 'occupier')) {
+        this.state.seat_resistances = records.filter(r => r.region !== key);
+      } else if (section === 'factions' && field === 'head') {
+        this.state.seat_resistances = records.filter(r => r.other !== key);
+      } else if (section === 'factions' && field === 'exists' && !value) {
+        this.state.seat_resistances = records.filter(r => r.actor !== key && r.other !== key);
+      }
+    }
     if (diffs !== null) diffs.push({ path: `${section}.${key}.${field}`, before, after: value });
     if (section === 'persons' && (field === 'faction' || (field === 'alive' && value === false))) {
       this.set(diffs, 'persons', key, 'retainer_pressure_profile', null);

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { IncidentConfig, IncidentEngine, IncidentValueError, type InfiltrationIntent, type Relation, type State } from './index.ts';
 import { evaluateDecisions } from './processes.ts';
-import { START, twoSides } from '../../test-fixtures/twoSides.ts';
+import { faction, person, START, twoSides } from '../../test-fixtures/twoSides.ts';
 
 function infiltrationWorld(relation: Relation['kind'] | null, vacantTarget = false): State {
   const s = twoSides();
@@ -31,17 +31,62 @@ function infiltrationWorld(relation: Relation['kind'] | null, vacantTarget = fal
   return s;
 }
 
-function infiltrationIntent(state: State, bonus: number, threshold = 1): InfiltrationIntent | null {
+function infiltrationIntent(state: State, bonus: number, threshold = 1, memory = 0, region = 'r2'): InfiltrationIntent | null {
   const engine = new IncidentEngine(state, {
     config: new IncidentConfig({
       INFILTRATION_WAR_BONUS: bonus,
+      INFILTRATION_RESIST_MEMORY: memory,
       INFILTRATION_THRESHOLD: threshold,
     }),
   });
   engine.ctx.month_index = START;
   const [intents] = evaluateDecisions(engine.state, engine.config, engine.ctx.rng, 0, START);
-  return intents.find((i): i is InfiltrationIntent => i.kind === 'infiltration' && i.actor_id === 'a' && i.target_region === 'r2') ?? null;
+  return intents.find((i): i is InfiltrationIntent => i.kind === 'infiltration' && i.actor_id === 'a' && i.target_region === region) ?? null;
 }
+
+describe('本領抵抗後の交戦加点（#226）', () => {
+  const record = { actor: 'a', other: 'b', region: 'r2', head: 'head_b' };
+  it('既定は無効で0、1のみ受け付ける', () => {
+    expect(new IncidentConfig().INFILTRATION_RESIST_MEMORY).toBe(0);
+    for (const value of [-1, 0.5, 2]) {
+      expect(() => new IncidentConfig({ INFILTRATION_RESIST_MEMORY: value })).toThrow(IncidentValueError);
+    }
+  });
+
+  it('交戦加点だけを外す。素点で閾値に届く場合は同じ本領を再試行できる', () => {
+    const s = infiltrationWorld('war');
+    s.factions.b.seat_region = 'r2';
+    const base = infiltrationIntent(s, 0)!.priority_score;
+    expect(infiltrationIntent(s, 10, 1, 1)!.priority_score).toBe(base + 10);
+    s.seat_resistances = [record];
+    expect(infiltrationIntent(s, 10, base + 1, 0)!.priority_score).toBe(base + 10);
+    expect(infiltrationIntent(s, 10, base + 1, 1)).toBeNull();
+    expect(infiltrationIntent(s, 10, base, 1)).toMatchObject({ target_region: 'r2', priority_score: base });
+  });
+
+  it('同じ相手の別の地域には加点が残り、通常の順位で次点に切り替えられる', () => {
+    const s = infiltrationWorld('war');
+    s.factions.b.seat_region = 'r2';
+    s.regions.r3 = { ...s.regions.r2, garrison: s.regions.r2.garrison + 50 };
+    s.regions.r1.neighbors.push('r3');
+    expect(infiltrationIntent(s, 10, 1, 1)!.target_region).toBe('r2');
+    s.seat_resistances = [record];
+    expect(infiltrationIntent(s, 10, 1, 1, 'r3')!.target_region).toBe('r3');
+  });
+
+  it('他家が受けた抵抗では加点を外さず、交戦していないときは減点もしない', () => {
+    const s = infiltrationWorld('war');
+    s.factions.b.seat_region = 'r2';
+    s.factions.c = faction('head_c');
+    s.persons.head_c = person('c');
+    s.seat_resistances = [{ ...record, actor: 'c' }];
+    const base = infiltrationIntent(s, 0)!.priority_score;
+    expect(infiltrationIntent(s, 10, 1, 1)!.priority_score).toBe(base + 10);
+    s.seat_resistances = [record];
+    s.relations[0].kind = 'hostile';
+    expect(infiltrationIntent(s, 10, 1, 1)!.priority_score).toBe(infiltrationIntent(s, 0)!.priority_score);
+  });
+});
 
 describe('交戦相手への浸透加点（INFILTRATION_WAR_BONUS）', () => {
   it('既定は0で、負数・非整数を拒否する', () => {

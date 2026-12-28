@@ -158,6 +158,11 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(w, 'factions', 'actor', 'other');
     fields(w, 'regions', 'region');
   }
+  for (const r of out.seat_resistances ?? []) {
+    fields(r, 'factions', 'actor', 'other');
+    fields(r, 'regions', 'region');
+    fields(r, 'persons', 'head');
+  }
   const lineage = out.lineage || {};
   if (source.lineage?.houses) lineage.houses = rekey('houses', structuredClone(source.lineage.houses));
   for (const m of lineage.memberships ?? []) {
