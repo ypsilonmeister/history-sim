@@ -73,9 +73,3 @@ export function activeMechanismLabels(settings: IncidentSettings): string[] {
     .filter((sw) => overrides[sw.key])
     .map((sw) => (sw.kind === 'number' ? `${sw.label} ${overrides[sw.key]}` : sw.label));
 }
-
-export function sameOverrides(a?: Record<string, number>, b?: Record<string, number>): boolean {
-  const ka = Object.keys(a ?? {});
-  const kb = Object.keys(b ?? {});
-  return ka.length === kb.length && ka.every((k) => a![k] === b![k]);
-}

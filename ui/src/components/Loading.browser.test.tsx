@@ -215,6 +215,22 @@ describe('開く画面の読み込み', () => {
     await expect.element(button('手入れ')).toHaveFocus();
   });
 
+  it('設定の先読みが遅れても、届いたら実験機構を選んで再実行できる', async () => {
+    const { requests, loadDialogs } = later();
+    root.render(<App worlds={source()} loadDialogs={loadDialogs} />);
+    await button('設定').click();
+    await expect.poll(text).toContain('読み込んでいます…');
+    expect(host.querySelector('form.form')).toBeNull();
+    for (const r of requests) r.resolve(dialogs);
+    const memory = page.getByRole('checkbox', { name: '本領抵抗を覚える' });
+    await expect.element(memory).not.toBeChecked();
+    await memory.click();
+    await button('再実行').click();
+    await expect.poll(text).toContain('実験機構: 本領抵抗を覚える');
+    await button('設定').click();
+    await expect.element(memory).toBeChecked();
+  });
+
   it('待っている間に閉じたら、届いても開かない', async () => {
     const { requests, loadDialogs } = later();
     root.render(<App worlds={source()} loadDialogs={loadDialogs} />);

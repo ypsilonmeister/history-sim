@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { IncidentConfig } from '../engine/incident/index.ts';
 import {
-  activeMechanismLabels, MECHANISM_SWITCHES, mechanismField, overridesFromForm, sameOverrides,
+  activeMechanismLabels, MECHANISM_SWITCHES, mechanismField, overridesFromForm,
 } from './mechanismSwitches.ts';
+import { sameOverrides } from './specimens.ts';
 
 describe('実験機構スイッチ（#242）', () => {
   it('対象キーはすべて実在し、既定が 0（現行挙動）である', () => {
