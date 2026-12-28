@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { person, START, twoSides } from '../../test-fixtures/twoSides.ts';
 import { IncidentConfig, IncidentEngine, type ConfigValues, type State } from './index.ts';
-import { expireSeatWins, recordSeatWin, seatOf } from './relations.ts';
+import { expireSeatWins, recordSeatResistance, recordSeatWin, seatOf } from './relations.ts';
 
 /** a の浸透が b の本領 r2 で、この月に 100 へ届く。b の当主の統率と政治の和は 100。 */
 function world(change: (s: State) => void = () => {}) {
@@ -33,6 +33,64 @@ const kinds = (e: IncidentEngine) => e.chronicle.map((i) => i.kind);
 const win = (actor: string, age: number) => (s: State) => {
   s.seat_wins = [{ actor, other: 'b', region: 'r2', month_index: START - age }];
 };
+
+describe('本領抵抗の記憶（#226）', () => {
+  const enabled = { INFILTRATION_WAR_BONUS: 10, INFILTRATION_RESIST_MEMORY: 1 };
+  const record = { actor: 'a', other: 'b', region: 'r2', head: 'head_b' };
+
+  it('抵抗を経験した家だけが覚え、同じ組は1件。既定・加点なし・本領抵抗なしでは持たない', () => {
+    const engine = run(undefined, enabled);
+    expect(engine.state.seat_resistances).toEqual([record]);
+    recordSeatResistance(engine.ctx, 'a', 'b', 'r2');
+    expect(engine.state.seat_resistances).toEqual([record]);
+    for (const config of [{ INFILTRATION_WAR_BONUS: 10 }, { INFILTRATION_RESIST_MEMORY: 1 },
+      { ...enabled, SEAT_RESIST_ENABLED: 0 }]) {
+      expect(run(undefined, config).state).not.toHaveProperty('seat_resistances');
+      expect(new IncidentEngine(engine.state, { config: new IncidentConfig(config) }).state)
+        .not.toHaveProperty('seat_resistances');
+    }
+    expect(run(win('a', 1), enabled).state).not.toHaveProperty('seat_resistances');
+  });
+
+  it('履歴なしの保存から再開しても記憶、次月の状態と出来事が一致する', () => {
+    const engine = run(undefined, enabled);
+    const resumed = IncidentEngine.fromSnapshot(engine.toSnapshot(false));
+    expect(resumed.state.seat_resistances).toEqual([record]);
+    const offset = engine.chronicle.length;
+    for (const e of [engine, resumed]) e.stepMonth(START + 1);
+    expect(resumed.state).toEqual(engine.state);
+    expect(resumed.chronicle).toEqual(engine.chronicle.slice(offset));
+  });
+
+  it('他家の勝ち・自家の当主交代・守備兵減で消えず、自家が現地で勝てば消える', () => {
+    const { ctx } = run(undefined, enabled);
+    recordSeatWin(ctx, 'c', 'b', 'r2');
+    ctx.set(null, 'factions', 'a', 'head', 'agent');
+    ctx.set(null, 'regions', 'r2', 'garrison', 10);
+    expect(ctx.state.seat_resistances).toEqual([record]);
+    recordSeatWin(ctx, 'a', 'b', 'r2');
+    expect(ctx.state.seat_resistances).toEqual([]);
+  });
+
+  it.each([
+    ['regions', 'r2', 'controller', 'a', 'b'],
+    ['regions', 'r2', 'occupier', 'a', null],
+    ['factions', 'b', 'head', 'weak', 'head_b'],
+    ['factions', 'a', 'exists', false, true],
+  ] as const)('%s.%s.%s が変われば同月に元に戻っても忘れる', (section, key, field, changed, back) => {
+    const { ctx } = run(undefined, enabled);
+    ctx.set(null, section, key, field, changed);
+    ctx.set(null, section, key, field, back);
+    expect(ctx.state.seat_resistances).toEqual([]);
+  });
+
+  it('存在しない当主と記録の重複を検出する', () => {
+    const config = new IncidentConfig(enabled);
+    for (const list of [[{ ...record, head: 'unknown' }], [record, record]]) {
+      expect(() => new IncidentEngine({ ...world(), seat_resistances: list }, { config })).toThrow(/seat resistance/);
+    }
+  });
+});
 
 describe('本領の内応への抵抗（§11-106、Issue #32）', () => {
   it('まとまった家の本領は移らず、守備兵の一部と、忠誠の最も低い家臣だけが揺らぐ', () => {

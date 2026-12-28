@@ -378,6 +378,14 @@ export function validateInvariants(state: State): void {
     require(!refusalKeys.has(key), 'duplicate alliance refusal ' + r.proposer);
     refusalKeys.add(key);
   }
+  const resistanceKeys = new Set<string>();
+  for (const r of state.seat_resistances ?? []) {
+    require(Object.hasOwn(factions, r.actor) && Object.hasOwn(factions, r.other) && r.actor !== r.other
+      && Object.hasOwn(regions, r.region) && Object.hasOwn(persons, r.head), 'invalid seat resistance ' + r.actor);
+    const key = JSON.stringify([r.actor, r.region]);
+    require(!resistanceKeys.has(key), 'duplicate seat resistance ' + r.actor);
+    resistanceKeys.add(key);
+  }
   for (const [rid, r] of Object.entries(regions)) {
     if (r.controller) require(!isNominalHouse(state, r.controller), 'nominal domain '+rid);
     const holder=r.resource_holder;

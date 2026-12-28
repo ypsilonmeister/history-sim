@@ -172,6 +172,7 @@ export class IncidentConfig {
       INFILTRATION_THRESHOLD: 122,
       // 交戦相手（war）の領地への浸透加点（0 で無効）。荒廃・守備減を戦っている当事者が活かしやすくする
       INFILTRATION_WAR_BONUS: 0,
+      INFILTRATION_RESIST_MEMORY: 0,
       INFILTRATION_BASE_PROGRESS: 25,
       INFILTRATION_EXPOSE_THRESHOLD: 25,
       INFILTRATION_DEFECT_GARRISON_PERCENT: 30,
@@ -330,6 +331,7 @@ export class IncidentConfig {
     for (const key of [
       'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
       'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'SEAT_RESIST_ENABLED', 'CONCENTRATION',
+      'INFILTRATION_RESIST_MEMORY',
       'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
       'ALLIANCE_BREAK_ENABLED',
       'MUTUAL_PEACE', 'WAR_MUTUAL_PEACE', 'PEACE_HOLDS', 'PEACE_AHEAD', 'PEACE_BREAK', 'PASSAGE_REQUEST',
@@ -524,6 +526,7 @@ export class IncidentEngine {
     this.state.infiltrations ??= {};
     if (this.config.STRATEGIC_GOAL_ENABLED !== 1) delete this.state.strategic_goals;
     if (!recordsFailures(this.config)) delete this.state.means_failures;
+    if (!relations.remembersSeatResistance(this.config)) delete this.state.seat_resistances;
     if (!repertoire.tracksLandless(this.config)) {
       for (const faction of Object.values(this.state.factions)) delete faction.landless;
     }

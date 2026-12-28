@@ -294,6 +294,14 @@ export interface SeatWin {
   month_index: number;
 }
 
+/** 本領で内応を阻まれた側から見た相手とその当主（#226）。 */
+export interface SeatResistance {
+  actor: string;
+  other: string;
+  region: string;
+  head: string;
+}
+
 export interface WarGrievance {
   actor: string;
   opponent: string;
@@ -355,6 +363,8 @@ export interface State {
   reason_records?: ReasonRecord[];
   /** 記録した順。本領で攻め手が勝つまでキーを持たない（§11-106）。 */
   seat_wins?: SeatWin[];
+  /** 仕掛けた家・地域の組に高々1件。交戦加点の見直しが無効なら持たない。 */
+  seat_resistances?: SeatResistance[];
   /** 勢力ID順、1勢力に高々1件。目標維持が無効ならキーを持たない。 */
   strategic_goals?: StrategicGoal[];
   /** 記録した順。手段の比較が無効か失敗点が0ならキーを持たない（§11-76）。 */
@@ -759,6 +769,8 @@ export interface ConfigValues {
   INFILTRATION_THRESHOLD: number;
   /** 対象地域の支配勢力と交戦状態（war）にあるとき浸透の評価点へ足す加点。既定 0 で無効。 */
   INFILTRATION_WAR_BONUS: number;
+  /** 同じ本領で抵抗を受けた経験が続く間、交戦加点を外す。 */
+  INFILTRATION_RESIST_MEMORY: number;
   INFILTRATION_BASE_PROGRESS: number;
   INFILTRATION_EXPOSE_THRESHOLD: number;
   INFILTRATION_DEFECT_GARRISON_PERCENT: number;
