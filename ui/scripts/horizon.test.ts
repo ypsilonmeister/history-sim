@@ -1,35 +1,11 @@
 /** 手動の対照実験。実行法は docs/decisions/2026-12-28_issue-226_horizon.md。 */
 import { writeFileSync } from 'node:fs';
-import { expect, it, vi } from 'vitest';
-import { IncidentEngine, type AnyIntent } from '../src/engine/incident/index.ts';
-import * as processes from '../src/engine/incident/processes.ts';
+import { expect, it } from 'vitest';
+import { IncidentEngine } from '../src/engine/incident/index.ts';
+import { skipOnce } from './skipOnce.ts';
 import { monthLabel } from '../src/engine/integration/text.ts';
 import { national } from './measure-front-continuity.ts';
-import { compareControl, firstLaunches, launch, summarize, type Campaign, type Control } from './horizon.ts';
-
-function matches(i: AnyIntent, x: Campaign) {
-  if (i.kind === 'infiltration') {
-    return x.kind === 'infiltration' && i.actor_id === x.actor && i.target_region === x.region;
-  }
-  return (i.kind === undefined || i.kind === 'invasion') && !i.scheduled && x.kind === 'invasion'
-    && i.attacker_id === x.actor && i.target_region === x.region;
-}
-
-function skipOnce(engine: IncidentEngine, x: Campaign) {
-  const decide = processes.evaluateDecisions;
-  const spy = vi.spyOn(processes, 'evaluateDecisions').mockImplementationOnce((...args) => {
-    const [intents, trace, goals] = decide(...args);
-    const rest = intents.filter(i => !matches(i, x));
-    expect(intents.length - rest.length).toBe(1);
-    return [rest, trace, goals];
-  });
-  try {
-    engine.stepMonth(x.month);
-    expect(spy).toHaveBeenCalledTimes(1);
-  } finally {
-    spy.mockRestore();
-  }
-}
+import { compareControl, firstLaunches, launch, summarize, type Control } from './horizon.ts';
 
 it('既定の各攻略の初回命令だけを見送り、全国の月次判断を続ける', () => {
   const out = process.env.HORIZON_OUTPUT;
