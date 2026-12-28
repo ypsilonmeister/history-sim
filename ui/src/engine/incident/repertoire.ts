@@ -415,7 +415,7 @@ function planIntrigue(state: State, cfg: ConfigValues, rng: Rng, amplitude: numb
   for (const pid of cached(state, 'intrigueTargets', '',
     () => sortedKeys(state.persons).filter((id) => intrigueTargetBaseOk(state, id)))) {
     const p = state.persons[pid];
-    if (p.faction !== actor && !isFriendly(state, actor, p.faction!) && loyaltyOf(p) <= cfg.INTRIGUE_MAX_TARGET_LOYALTY
+    if (p.faction !== actor && !isFriendly(state, actor, p.faction!) && intriguePersonGateOk(state, cfg, actor, p.faction) && loyaltyOf(p) <= cfg.INTRIGUE_MAX_TARGET_LOYALTY
       && !(cfg.INTRIGUE_SUBVERTED_EXCLUSION > 0 && loyaltyOf(p) <= cfg.DEFECTION_LOYALTY_THRESHOLD)) {
       consider('person', pid, safeInt(intellect + (cfg.INTRIGUE_MAX_TARGET_LOYALTY - loyaltyOf(p)) * 2
         - floorDiv(req(p.stats, 'intellect'), 2)
@@ -454,13 +454,37 @@ export function intrigueDefense(state: State, cfg: ConfigValues, kind: 'person' 
     + Math.min(100, floorDiv(region.garrison, 5))), 2);
 }
 
+
+function factionsAdjacent(state: State, a: string, b: string): boolean {
+  for (const r of Object.values(state.regions)) {
+    if (r.controller !== a) continue;
+    for (const n of r.neighbors) {
+      if (state.regions[n]?.controller === b) return true;
+    }
+  }
+  return false;
+}
+
+/** 人物調略の門（0:なし / 1:隣接 / 2:敵対・交戦 / 3:隣接または敵対 / 4:隣接かつ敵対）。 */
+function intriguePersonGateOk(state: State, cfg: ConfigValues, actor: string, target: string | null): boolean {
+  const mode = cfg.INTRIGUE_PERSON_GATE;
+  if (mode === 0) return true;
+  if (!target) return false;
+  const adj = factionsAdjacent(state, actor, target);
+  const enemy = ENEMY_KINDS.includes(relationKind(state, actor, target));
+  if (mode === 1) return adj;
+  if (mode === 2) return enemy;
+  if (mode === 3) return adj || enemy;
+  if (mode === 4) return adj && enemy;
+  return true;
+}
 function intriguePersonOk(state: State, cfg: ConfigValues, actor: string, pid: string): boolean {
   const p = req(state.persons, pid);
   const fid = p.faction;
   // 離反可能域まで落ちた人物は既に寝返っているも同然で、調略の対象にしない（§11-61）。
   // 計画時だけでなく解決時にも見るため、同月の重なり（最初の成功で閾値を割った後の追随）も止まる
   if (cfg.INTRIGUE_SUBVERTED_EXCLUSION > 0 && loyaltyOf(p) <= cfg.DEFECTION_LOYALTY_THRESHOLD) return false;
-  return intrigueTargetBaseOk(state, pid) && fid !== actor && !isFriendly(state, actor, fid!);
+  return intrigueTargetBaseOk(state, pid) && fid !== actor && !isFriendly(state, actor, fid!) && intriguePersonGateOk(state, cfg, actor, fid);
 }
 
 /** 調略の相手になりうる人物の条件のうち、仕掛ける側に依らない部分。 */

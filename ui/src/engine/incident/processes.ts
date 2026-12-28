@@ -2434,10 +2434,10 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
       if (reason !== null) fallen.push([pid!, reason]);
     }
     const decided = battleOutcome !== 'stalemate';
-    const loyaltySides: [string, string[], boolean][] = !decided ? [] : [
-      [attacker, membersOf(state, attacker), battleOutcome === 'attacker_victory'],
+    const loyaltySides: [string, string[], boolean, string | null][] = !decided ? [] : [
+      [attacker, membersOf(state, attacker), battleOutcome === 'attacker_victory', c.commander],
       ...(defFaction === null ? [] : [
-        [defFaction, membersOf(state, defFaction), battleOutcome === 'defender_victory'] as [string, string[], boolean],
+        [defFaction, membersOf(state, defFaction), battleOutcome === 'defender_victory', defCommander] as [string, string[], boolean, string | null],
       ]),
     ];
     for (const [pid, reason] of fallen) {
@@ -2449,7 +2449,7 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
     }
     if (fallen.length) resolveDeathsAndSuccession(ctx);
     // 継承の後なので、この戦で当主になった人物は増減を受けない
-    for (const [fid, members, won] of loyaltySides) applyBattleLoyalty(ctx, diffs, fid, members, won, battleId);
+    for (const [fid, members, won, cmdr] of loyaltySides) applyBattleLoyalty(ctx, diffs, fid, members, won, battleId, cmdr);
   }
 
   // 6. 戦略目的の判定（戦闘中の断絶による持ち主変化を反映するため holder を取り直す）
