@@ -3952,5 +3952,453 @@
         "reason": "1556〜1558年の内紛を経た継承で月が定まらない。"
       }
     ]
+  },
+  "review_draft_20261228_omi_south_hold": {
+    "issue": 280,
+    "as_of": "1568-09〜1573-09",
+    "checked_on": "2026-12-28",
+    "status": "unreviewed",
+    "record": "docs/decisions/2026-12-28_issue-280_omi-south-hold.md",
+    "note": "織田が南近江を取ったあと、どう押さえたかの調査。W-160 などの判定・件数は変えず、別の記録として置く。査読前で、盤面・採点・予定には使わない。search_excerpt は検索の抜粋だけで確かめたもの。",
+    "source_register": [
+      {
+        "id": "OMI280-S01",
+        "title": "滋賀県「信長の城と戦国近江」",
+        "url": "https://www.pref.shiga.lg.jp/documents/2540/5161509_1.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S02",
+        "title": "滋賀県「特別史跡安土城跡」第3章 史跡の概要",
+        "url": "https://www.pref.shiga.lg.jp/documents/2598/5391788.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S03",
+        "title": "滋賀県文化財保護協会 新近江名所圖会 第126回（宇佐山城）",
+        "url": "https://www.shiga-bunkazai.jp/shigabun-shinbun/best-place-in-shiga/%E6%96%B0%E8%BF%91%E6%B1%9F%E5%90%8D%E6%89%80%E5%9C%96%E4%BC%9A%E3%80%80%E7%AC%AC126%E5%9B%9E%E3%80%80%E6%88%A6%E5%9B%BD%E6%99%82%E4%BB%A3%E3%81%AE%E7%9F%B3%E5%9E%A3%E3%81%8C%E6%AE%8B%E3%82%8B",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S04",
+        "title": "びわ湖大津観光協会「戦国の大津歴史舞台」（比叡山・宇佐山城）",
+        "url": "https://otsu.or.jp/sengokuotsu/hieizan",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S05",
+        "title": "高槻市立図書館『高槻市史』第三章 天下統一と高槻",
+        "url": "https://www.library.city.takatsuki.osaka.jp/pdf/01_05/sh03.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S06",
+        "title": "高槻市「続日本100名城 芥川山城跡」",
+        "url": "https://www.city.takatsuki.osaka.jp/site/history/4622.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S07",
+        "title": "大阪市文化財協会ほか 共同研究成果報告書17-3 第2章第1節",
+        "url": "https://www.osakamushis.jp/education/publication/kyodokenkyu/pdf/kyodo-17/kyodo-17_3.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S08",
+        "title": "『京都府埋蔵文化財論集』第5集「甲賀の中世城館」",
+        "url": "https://www.kyotofu-maibun.or.jp/data/kankou/kankou-pdf/ronsyuu5/5-7yagi300.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S09",
+        "title": "コトバンク「蒲生賢秀」（日本人名大辞典、世界大百科事典旧版）",
+        "url": "https://kotobank.jp/word/%E8%92%B2%E7%94%9F%E8%B3%A2%E7%A7%80-1067282",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S10",
+        "title": "ネーブルジャパン「氏郷という武将」第3回（『近江日野の歴史』を引く対談）",
+        "url": "https://naveljapan.co.jp/column/column-932",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S11",
+        "title": "湖南市立石部南小学校 郷土歴史「織田信長と石部郷」（『石部町史』を引く）",
+        "url": "http://www.edu-konan.jp/ishibeminami-el/kyoudorekishi/401010100.html",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S12",
+        "title": "Wikipedia「蒲生賢秀」「進藤賢盛」",
+        "url": "https://ja.wikipedia.org/wiki/%E8%92%B2%E7%94%9F%E8%B3%A2%E7%A7%80",
+        "evidence_type": "wikipedia",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "OMI280-S13",
+        "title": "日本史あれこれ「三好三人衆」（個人サイト）",
+        "url": "https://love-japanese-history.com/jinbutu%EF%BD%B0miyoshi3ninnsyuu",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      }
+    ],
+    "observations": [
+      {
+        "id": "OMI280-F01",
+        "kind": "observation",
+        "date_label": "1568-09",
+        "place": "観音寺城",
+        "person_label": "六角承禎・義治",
+        "label": "織田軍が南近江へ入り、六角氏は本拠の観音寺城を退いた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S01",
+          "OMI280-S05",
+          "OMI280-S08"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "退いた先は甲賀とするもの（S08）と伊賀とするもの（S05）がある"
+      },
+      {
+        "id": "OMI280-F02",
+        "kind": "observation",
+        "date_label": "1568",
+        "place": "南近江",
+        "person_label": "近江の在地領主",
+        "label": "信長に降った近江の武士は多く、従う限り旧領を認められた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S01",
+          "OMI280-S05"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "個々の家の安堵の文書は照合していない"
+      },
+      {
+        "id": "OMI280-F03",
+        "kind": "observation",
+        "date_label": "1568",
+        "place": "日野",
+        "person_label": "蒲生賢秀・氏郷",
+        "label": "六角氏の没落のあと信長に従った",
+        "basis": "source",
+        "evidence_type": "compiled",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S09"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "氏郷を人質に出したとする説明もある（建勲神社）。文書は未照合"
+      },
+      {
+        "id": "OMI280-F04",
+        "kind": "observation",
+        "date_label": "1569",
+        "place": "伊勢・大河内城",
+        "person_label": "永原重康、進藤氏、後藤氏",
+        "label": "旧六角氏の家臣が、信長の陣に名を連ねた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S01"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "後藤賢豊は1563年の観音寺騒動で死んだとされる（この台帳の既存の記録）ので、同じ人ではない。後藤氏の誰かは資料の抜粋では分からない"
+      },
+      {
+        "id": "OMI280-F05",
+        "kind": "observation",
+        "date_label": "1570-03",
+        "place": "宇佐山",
+        "person_label": "森可成",
+        "label": "信長の家臣が宇佐山城を築き始めた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S03",
+          "OMI280-S04"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "5月の配置より前。S03 は『多聞院日記』を根拠に挙げる"
+      },
+      {
+        "id": "OMI280-F06",
+        "kind": "observation",
+        "date_label": "1570-05",
+        "place": "宇佐山・守山・永原・長光寺・安土",
+        "person_label": "森可成、稲葉一鉄、佐久間信盛、柴田勝家、中川重政",
+        "label": "浅井の離反のあと、信長が京都と岐阜を結ぶ南近江の要所に家臣を置いた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S01",
+          "OMI280-S02"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "安土の守将を S04 は中川清秀とする。S02 は『信長公記』を引き中川重政とする。安土城の位置は安土山と断定できない（S02）。兵数は未確認"
+      },
+      {
+        "id": "OMI280-F07",
+        "kind": "observation",
+        "date_label": "1570-05-15",
+        "place": "日野",
+        "person_label": "蒲生賢秀・氏郷",
+        "label": "元の領地を認められ、5510石を加えられた",
+        "basis": "source",
+        "evidence_type": "compiled",
+        "confidence": "possible",
+        "source_ids": [
+          "OMI280-S10"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "朱印状の原文は未照合。対談での紹介による"
+      },
+      {
+        "id": "OMI280-F08",
+        "kind": "observation",
+        "date_label": "1570",
+        "place": "長光寺ほか",
+        "person_label": "蒲生賢秀、進藤賢盛",
+        "label": "柴田勝家・佐久間信盛の与力になった",
+        "basis": "source",
+        "evidence_type": "wikipedia",
+        "confidence": "possible",
+        "source_ids": [
+          "OMI280-S12"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "Wikipedia だけによる。進藤は1571年とする"
+      },
+      {
+        "id": "OMI280-F09",
+        "kind": "observation",
+        "date_label": "1570-06",
+        "place": "野洲川の北岸",
+        "person_label": "六角承禎",
+        "label": "甲賀から出た六角軍を、柴田勝家と佐久間信盛が破った",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S08"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "長光寺城の籠城で水瓶を割った話は伝承として扱い、根拠にしない"
+      },
+      {
+        "id": "OMI280-F10",
+        "kind": "observation",
+        "date_label": "1570-09",
+        "place": "坂本・宇佐山",
+        "person_label": "森可成",
+        "label": "浅井・朝倉軍と戦って討死したが、宇佐山城は落ちなかった",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S03",
+          "OMI280-S04"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "このあと信長が戻って対陣し、和議で双方が退いた"
+      },
+      {
+        "id": "OMI280-F11",
+        "kind": "observation",
+        "date_label": "1571",
+        "place": "野洲郡・栗太郡ほか",
+        "person_label": "佐久間信盛",
+        "label": "延暦寺の焼き討ちのあと、野洲・栗太の2郡などの支配を任された",
+        "basis": "source",
+        "evidence_type": "compiled",
+        "confidence": "possible",
+        "source_ids": [
+          "OMI280-S11"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "柴田勝家には蒲生郡内の山門領が与えられたとする。文書は未照合"
+      },
+      {
+        "id": "OMI280-F12",
+        "kind": "observation",
+        "date_label": "1573-09",
+        "place": "鯰江城",
+        "person_label": "六角義治",
+        "label": "南近江に残った六角方の城が落ち、義治が退いた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S01"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "資料は浅井の滅亡のあととして述べる"
+      },
+      {
+        "id": "OMI280-F13",
+        "kind": "observation",
+        "date_label": "1568-09〜10",
+        "place": "摂津・山城",
+        "person_label": "三好三人衆",
+        "label": "芥川城などを失い、三好勢の大半が阿波へ引き上げた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S05",
+          "OMI280-S06"
+        ],
+        "related_claim_ids": [
+          "W159-JORAKU"
+        ],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "和泉などに残った者もいる。日付は日記によって違う"
+      },
+      {
+        "id": "OMI280-F14",
+        "kind": "observation",
+        "date_label": "1568-10",
+        "place": "芥川城",
+        "person_label": "松永久秀、三好義継",
+        "label": "信長に会い、その側に付いた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S05",
+          "OMI280-S13"
+        ],
+        "related_claim_ids": [
+          "W159-JORAKU"
+        ],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "S05 は松永久秀が芥川城に来たことを記す。義継が従ったことは S13（個人サイト）による"
+      },
+      {
+        "id": "OMI280-F15",
+        "kind": "observation",
+        "date_label": "1569-01",
+        "place": "京都・本圀寺",
+        "person_label": "三好三人衆",
+        "label": "和泉に残った三好方が蜂起し、京都の足利義昭を襲ったが退けられた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S05"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "兵数は判定に使わない"
+      },
+      {
+        "id": "OMI280-F16",
+        "kind": "observation",
+        "date_label": "1570-07〜08",
+        "place": "摂津・野田、福島",
+        "person_label": "三好三人衆",
+        "label": "摂津で再び兵を挙げた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "OMI280-S07"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "三好方の再起は摂津までで、この年に南近江へ攻め込んだ記事は、読んだ範囲では見つかっていない。網羅はしていない"
+      }
+    ]
   }
 }
