@@ -48,6 +48,12 @@
 
 朝倉の侵攻を止めると六角の占領時期にも影響する。そこで侵攻・戦闘処理はそのままにし、当該家が目標で得た本領での野戦勝利を工作完了まで記録しない対照を追加。完了前に第三者が占領していた場合は抵抗判定が変わり得るため、合戦の経過と分けて読む。
 
+## 第三者の占領の対照
+
+勝利記録を除いても成功した例で、完了までに第三者が占領した合戦を特定。その合戦を起こした命令だけを除き、当事者の勝利記録あり・なしで再比較する。戦闘の関連効果も一緒に外れるので、これだけで占領のみの因果効果とはしない。
+
+六角の出兵を外すと朝倉が同月に占領したため、追加でその月だけ両家の同地域への侵攻を見送る。1月の戦闘は残し、朝倉の本領勝利記録あり・なしを再比較する。
+
 ## 追加シード
 
 荒廃のみ・勝利時の疲弊込みで振幅20のシード0〜4の合格項目を維持したため、追加のシード5〜19でも無補正と対にして比較する。途中で合格を失っても全15組を集計する。振幅20では加点する候補だけ振幅0の見積もりで絞り、実際の命令は通常の振幅20で決める。出兵数の差と合格項目の差を別々に記録する。
@@ -79,10 +85,6 @@
 
 別の21組の領有は6件延長、14件同じ、1件短縮。本領かどうかだけで分類すると、元の45件で16件、別の21組で2件の「本領だが開始時点で抵抗条件を満たさず、完了した」例を区別できない。単に本領を避ける規則にする根拠はない。
 
-## 第三者の占領の対照
-
-勝利記録を除いても成功した例で、完了までに第三者が占領した合戦を特定。その合戦を起こした命令だけを除き、当事者の勝利記録あり・なしで再比較する。戦闘の関連効果も一緒に外れるので、これだけで占領のみの因果効果とはしない。
-
 ## 通期検査
 
 |先読みと前提|振幅0 背骨 / 必須|振幅0 侵攻開始|判断|
@@ -98,21 +100,6 @@
 
 振幅0では全条件でトレース10件・参照事実6件を維持。直接浸透を通期で適用すると、6命令を追加し、美濃を1566年11月に織田、駿河を1567年4月に松平が得る。甲相同盟の破綻と出雲の毛利への移譲が不合格。個々の領有延長だけでは全国の史実再現を保証しない。敗北時の疲弊を考慮する2案は振幅20のシード0〜4でも合格項目の差がなかった。合格維持だけで採用しない。
 
-## 再現
-
-ui で以下を実行する。手動検査は別の出力を読むため記載順に実行する。出力先の指定がある検査のみを選ぶ。
-
-```sh
-export CONFIDENCE_OUTPUT=/tmp/226-confidence.json
-npx vitest run --config vite.config.ts scripts/confidence.test.ts
-export FORECAST_OUTPUT=/tmp/forecast.json
-SPREAD_OUTPUT=/tmp/spread.json RECOVERY_OUTPUT=/tmp/recovery.json DIRECT_RUN_OUTPUT=/tmp/national.json EXTENDED_OUTPUT=/tmp/extended.json npx vitest run --config vite.config.ts scripts/foresight.test.ts
-DEFEAT=1 RECOVERY_OUTPUT=/tmp/defeat.json npx vitest run --config vite.config.ts scripts/foresight.test.ts -t '疲弊を見込んだ'
-DIRECT_OUTPUT=/tmp/direct.json npx vitest run --config vite.config.ts scripts/directInfiltration.test.ts
-```
-
-六角の出兵を外すと朝倉が同月に占領したため、追加でその月だけ両家の同地域への侵攻を見送る。1月の戦闘は残し、朝倉の本領勝利記録あり・なしを再比較する。
-
 ## 北近江の2件
 
 朝倉が1562年11月または12月に北近江へ浸透を始める試行。いずれも開始時は浅井の本領抵抗条件がそろっていた。両方で1563年1月に朝倉が浅井に野戦で勝ち、守備が残った。
@@ -127,3 +114,17 @@ DIRECT_OUTPUT=/tmp/direct.json npx vitest run --config vite.config.ts scripts/di
 荒廃と勝利時の疲弊だけを見込む案は、シード0〜19の各走行で、対応する無補正走行と背骨・トレース・参照事実の合格項目が一致。侵攻開始数は11走行で変化。振幅0では無補正と同じ背骨13/43、必須4/9、トレース10/10、参照事実6/6で、合格項目も一致した。
 
 史実再現が改善した証拠はない。シード0〜4は仮説の選択にも使っており、別の盤面での再現、全月の支配・当主・生死の一致、経済的な損失や統合ゲート全体は未検証。試作の採用は見送る。エンジン、既定、データ、採点、既存のテスト期待値に変更なし。
+
+## 再現
+
+ui で以下を順に実行する。各出力先は実験用の一時ファイルとする。最後の集計はシード0〜4の無補正と疲弊込みの結果をシード5〜19の比較に合わせる。differences は合格項目の増減、changedLaunches は侵攻開始数が変わったシードの一覧。
+
+```sh
+export CONFIDENCE_OUTPUT=/tmp/226-confidence.json
+npx vitest run --config vite.config.ts scripts/confidence.test.ts
+export FORECAST_OUTPUT=/tmp/forecast.json
+SPREAD_OUTPUT=/tmp/spread.json RECOVERY_OUTPUT=/tmp/recovery.json DIRECT_RUN_OUTPUT=/tmp/national.json EXTENDED_OUTPUT=/tmp/extended.json npx vitest run --config vite.config.ts scripts/foresight.test.ts
+DEFEAT=1 RECOVERY_OUTPUT=/tmp/defeat.json npx vitest run --config vite.config.ts scripts/foresight.test.ts -t '疲弊を見込んだ'
+DIRECT_OUTPUT=/tmp/direct.json npx vitest run --config vite.config.ts scripts/directInfiltration.test.ts
+node scripts/run-ts.mjs scripts/summarize-foresight.ts /tmp/spread.json /tmp/recovery.json /tmp/extended.json
+```
