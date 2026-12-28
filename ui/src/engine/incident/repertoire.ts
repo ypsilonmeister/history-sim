@@ -607,6 +607,10 @@ function infiltrationTargetProblem(state: State, cfg: ConfigValues, month: numbe
   if (cfg.RELATION_GATE === 1 && holder !== null && relationKind(state, actor, holder) === null
     && infiltrationMotive(state, cfg, month, actor, holder, rid) <= 0) return 'no_relation_no_motive';
   if (r.occupier !== null) return 'target_occupied';
+  if (cfg.INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0 && r.last_control_change_month !== undefined
+    && month - r.last_control_change_month < cfg.INFILTRATION_CONTROL_COOLDOWN_MONTHS) {
+    return 'recent_control_change';
+  }
   if (isClosedVacancy(cfg, r)) return 'provisional_vacancy';
   if (heldByStubFront(state, actor, holder, cfg.FRONT_SUPPRESSION_GENERAL === 1, cfg.FRONT_NEGLIGIBLE_PERCENT,
     cfg.FRONT_SUPPRESSION_RECENT_MONTHS, month)) return 'stub_front';
@@ -1740,6 +1744,9 @@ function completeInfiltration(ctx: Context, iid: string): void {
     ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
   }
   ctx.set(diffs, 'regions', rid, 'controller', actor);
+  if (cfg.INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0) {
+    ctx.set(diffs, 'regions', rid, 'last_control_change_month', ctx.month_index);
+  }
   if (occupier === actor) {
     // 自軍の占領は定着させ、占領軍と携行物資を合流させる
     const c = req(state.campaigns, occCid!);
