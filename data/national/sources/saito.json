@@ -2065,5 +2065,327 @@
         "note": "同書は稲葉山落城を1564年とするなど年代に誤りがある"
       }
     ]
+  },
+  "review_draft_20261228_mino_steps": {
+    "issue": 280,
+    "as_of": "1561-05〜1567-08",
+    "checked_on": "2026-12-28",
+    "status": "unreviewed",
+    "record": "docs/decisions/2026-12-28_issue-280_mino-own-retainers.md",
+    "note": "織田が美濃を取るまでの段階と、内応を取り次いだ人の調査。既存の判定・件数は変えず、別の記録として置く。査読前で、盤面・採点・予定には使わない。search_excerpt は検索の抜粋だけで確かめたもの。",
+    "source_register": [
+      {
+        "id": "MINO280-S01",
+        "title": "富加町「加治田城と堂洞城」",
+        "url": "https://www.town.tomika.gifu.jp/docs/243.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "MINO280-S02",
+        "title": "各務原市「鵜沼城と大沢次郎左衛門」",
+        "url": "https://www.city.kakamigahara.lg.jp/kankobunka/bunkazai/1011690/1026452.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "MINO280-S03",
+        "title": "各務原市 広報（2026年5月）",
+        "url": "https://www.city.kakamigahara.lg.jp/_res/projects/default_project/_page_/001/027/058/r805mihiraki.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "MINO280-S04",
+        "title": "小牧市「史跡小牧山の沿革 織田信長の小牧山城」",
+        "url": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/komakiyama01/1/1/1/1/5408.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "MINO280-S05",
+        "title": "『信長公記』首巻（Wikisource 翻刻）",
+        "url": "https://ja.wikisource.org/wiki/%E4%BF%A1%E9%95%B7%E5%85%AC%E8%A8%98",
+        "evidence_type": "secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "MINO280-S06",
+        "title": "nobunagamaps「犬山落城と中美濃進出」（横山住雄の著書の要約を含む）",
+        "url": "https://nobunagamaps.com/560inuyama.html",
+        "evidence_type": "secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "MINO280-S07",
+        "title": "nobunagamaps「長島・北伊勢攻めと岐阜入り」（中島文書の紹介）",
+        "url": "https://nobunagamaps.com/570gifu.html",
+        "evidence_type": "secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "MINO280-S08",
+        "title": "ITmedia「麒麟がくる」時代考証担当の解説（氏家直元ら4人の書状）",
+        "url": "https://www.itmedia.co.jp/business/articles/2003/20/news016_3.html",
+        "evidence_type": "secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "MINO280-S09",
+        "title": "安八町「森部合戦の古戦場」",
+        "url": "https://www.town.anpachi.lg.jp/0000000392.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      },
+      {
+        "id": "MINO280-S10",
+        "title": "Wikipedia「新加納の戦い」",
+        "url": "https://ja.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E7%B4%8D%E3%81%AE%E6%88%A6%E3%81%84",
+        "evidence_type": "unverified",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-28"
+      }
+    ],
+    "observations": [
+      {
+        "id": "MINO280-F01",
+        "kind": "observation",
+        "date_label": "1561-05",
+        "place": "森部",
+        "person_label": "織田信長",
+        "label": "西美濃へ入り、森部で斎藤軍に勝った",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO280-S09"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "兵数は伝わる数で、幅があるため判定に使わない"
+      },
+      {
+        "id": "MINO280-F02",
+        "kind": "observation",
+        "date_label": "1563-04",
+        "place": "新加納",
+        "person_label": "織田信長・斎藤龍興",
+        "label": "織田軍が斎藤軍に敗れた",
+        "basis": "source",
+        "evidence_type": "unverified",
+        "confidence": "tradition",
+        "source_ids": [
+          "MINO280-S10"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "Wikipedia のみ。経過は軍記による可能性がある"
+      },
+      {
+        "id": "MINO280-F03",
+        "kind": "observation",
+        "date_label": "1563",
+        "place": "小牧山",
+        "person_label": "織田信長",
+        "label": "本拠を清須から小牧山へ移した",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO280-S04",
+          "MINO280-S03"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "年は同時代の書簡などの分析による通説"
+      },
+      {
+        "id": "MINO280-F04",
+        "kind": "observation",
+        "date_label": "1565年ごろ",
+        "place": "小口・黒田",
+        "person_label": "中島豊後守・和田新介",
+        "label": "犬山の家老2人が、丹羽長秀を通じて織田に付いた",
+        "basis": "source",
+        "evidence_type": "secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO280-S05",
+          "MINO280-S06"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "犬山落城の前。月は確かめていない"
+      },
+      {
+        "id": "MINO280-F05",
+        "kind": "observation",
+        "date_label": "1565",
+        "place": "犬山",
+        "person_label": "織田信清",
+        "label": "織田信長が犬山城を落とした",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO280-S02",
+          "MINO280-S03"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "1564年とする資料もある"
+      },
+      {
+        "id": "MINO280-F06",
+        "kind": "observation",
+        "date_label": "1565-07",
+        "place": "加治田",
+        "person_label": "佐藤忠能・右近右衛門",
+        "label": "丹羽長秀を通じて織田に付いた。使者は加治田の側から来た",
+        "basis": "source",
+        "evidence_type": "secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO280-S05",
+          "MINO280-S06",
+          "MINO280-S01"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "誓紙の日付（永禄8年7月10日）は横山住雄の著書の要約による。取次と使者は『信長公記』による。同じ出来事の既存の記録は MINO63-F07"
+      },
+      {
+        "id": "MINO280-F07",
+        "kind": "observation",
+        "date_label": "1565",
+        "place": "伊木山・鵜沼",
+        "person_label": "大沢次郎左衛門",
+        "label": "織田が対岸の伊木山に砦を置き、鵜沼の城主は守れないと見て降った",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO280-S02",
+          "MINO280-S03",
+          "MINO280-S05"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "木下秀吉の調略は『太閤記』の話で、確かめられていない。同じ出来事の既存の記録は MINO63-F09"
+      },
+      {
+        "id": "MINO280-F08",
+        "kind": "observation",
+        "date_label": "1565",
+        "place": "猿啄",
+        "person_label": "多治見氏・丹羽長秀",
+        "label": "丹羽長秀が先手で高所と水の手を押さえ、城は降った",
+        "basis": "source",
+        "evidence_type": "secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO280-S05",
+          "MINO280-S06"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "同じ出来事の既存の記録は MINO63-F10（後世の伝承として確度を低く置く。ここは『信長公記』による）"
+      },
+      {
+        "id": "MINO280-F09",
+        "kind": "observation",
+        "date_label": "1565-09",
+        "place": "堂洞",
+        "person_label": "岸勘解由・佐藤忠能",
+        "label": "加治田の佐藤が織田軍とともに堂洞城を攻め、落とした",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO280-S01",
+          "MINO280-S05"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "加治田の兵が攻め手に加わったことは町の解説による。同じ出来事の既存の記録は MINO63-F08"
+      },
+      {
+        "id": "MINO280-F10",
+        "kind": "observation",
+        "date_label": "1566-閏08",
+        "place": "河野島",
+        "person_label": "織田信長・斎藤龍興",
+        "label": "織田軍が木曽川の増水の中で退き、大きな損害を出した",
+        "basis": "source",
+        "evidence_type": "secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO280-S07",
+          "MINO280-S08"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "斎藤方の戦勝報告だけが伝える。割り引いて読む必要がある"
+      },
+      {
+        "id": "MINO280-F11",
+        "kind": "observation",
+        "date_label": "1566-閏08",
+        "place": "美濃",
+        "person_label": "氏家直元ら4人",
+        "label": "斎藤方の重臣として、河野島の勝利を伝える書状に名を連ねた",
+        "basis": "source",
+        "evidence_type": "secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MINO280-S08"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "翌1567年に三人衆は織田へ付く。書状の原文は見ていない"
+      }
+    ]
   }
 }
