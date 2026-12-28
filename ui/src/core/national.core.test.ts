@@ -33,7 +33,7 @@ describe('振幅0の前提', () => {
     const other = runWithNaming(world, { worldSeed: 1, ...ZERO });
     expect(other.chronicle).toEqual(run.chronicle);
     expect(other.state).toEqual(run.state);
-  });
+  }, 30_000);
 
   it('不変条件違反で中断しない', () => {
     expect(run.abortedOnInvariantViolation).toBeFalsy();

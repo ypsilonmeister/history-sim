@@ -25,8 +25,8 @@ function withRetainers(): State {
 }
 
 describe('敗戦時の非参戦家臣の忠誠低下軽減', () => {
-  it('既定は0で、不正な値を拒否する', () => {
-    expect(new IncidentConfig().LOYALTY_DEFEAT_BYSTANDER_RELIEF_PERCENT).toBe(0);
+  it('既定は50で、不正な値を拒否する', () => {
+    expect(new IncidentConfig().LOYALTY_DEFEAT_BYSTANDER_RELIEF_PERCENT).toBe(50);
     for (const v of [-1, 101, 0.5]) {
       expect(() => new IncidentConfig({ LOYALTY_DEFEAT_BYSTANDER_RELIEF_PERCENT: v })).toThrow(IncidentValueError);
     }
@@ -58,8 +58,8 @@ describe('敗戦時の非参戦家臣の忠誠低下軽減', () => {
 });
 
 describe('人物調略の門（INTRIGUE_PERSON_GATE）', () => {
-  it('既定は0で、不正な値を拒否する', () => {
-    expect(new IncidentConfig().INTRIGUE_PERSON_GATE).toBe(0);
+  it('既定は2で、不正な値を拒否する', () => {
+    expect(new IncidentConfig().INTRIGUE_PERSON_GATE).toBe(2);
     for (const v of [-1, 5, 1.5]) {
       expect(() => new IncidentConfig({ INTRIGUE_PERSON_GATE: v })).toThrow(IncidentValueError);
     }

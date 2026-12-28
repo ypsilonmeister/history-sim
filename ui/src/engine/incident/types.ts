@@ -767,7 +767,7 @@ export interface ConfigValues {
   INFILTRATION_MONTHLY_SUPPLY: number;
   INFILTRATION_MIN_AGENT_INTELLECT: number;
   INFILTRATION_THRESHOLD: number;
-  /** 対象地域の支配勢力と交戦状態（war）にあるとき浸透の評価点へ足す加点。既定 0 で無効。 */
+  /** 対象地域の支配勢力と交戦状態（war）にあるとき浸透の評価点へ足す加点。0 で無効（既定 10）。 */
   INFILTRATION_WAR_BONUS: number;
   /** 同じ本領で抵抗を受けた経験が続く間、交戦加点を外す。 */
   INFILTRATION_RESIST_MEMORY: number;

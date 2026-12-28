@@ -222,13 +222,13 @@ describe('開く画面の読み込み', () => {
     await expect.poll(text).toContain('読み込んでいます…');
     expect(host.querySelector('form.form')).toBeNull();
     for (const r of requests) r.resolve(dialogs);
-    const memory = page.getByRole('checkbox', { name: '本領抵抗を覚える' });
-    await expect.element(memory).not.toBeChecked();
-    await memory.click();
+    const sw = page.getByRole('checkbox', { name: '盟約の破棄' });
+    await expect.element(sw).not.toBeChecked();
+    await sw.click();
     await button('再実行').click();
-    await expect.poll(text).toContain('実験機構: 本領抵抗を覚える');
+    await expect.poll(text).toContain('実験機構: 盟約の破棄');
     await button('設定').click();
-    await expect.element(memory).toBeChecked();
+    await expect.element(sw).toBeChecked();
   });
 
   it('待っている間に閉じたら、届いても開かない', async () => {

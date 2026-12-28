@@ -771,8 +771,8 @@ describe('合戦と忠誠', () => {
   };
 
   it.each([
-    ['勝利と敗北', 100, 'attacker_victory', 72, 77],
-    ['敗北と勝利', 2000, 'defender_victory', 67, 82],
+    ['勝利と敗北', 100, 'attacker_victory', 72, 79],
+    ['敗北と勝利', 2000, 'defender_victory', 69, 82],
   ])('%sは家臣に反映し、差分は合戦に載る（当主は動かない）', (_name, garrison, result, ours, theirs) => {
     const engine = fight(war(garrison));
     const [battle] = ofKind(engine, 'battle');
@@ -803,11 +803,11 @@ describe('合戦と忠誠', () => {
 
   it('敗北で閾値を越えると、合戦を原因に記録する', () => {
     const state = war(2000);
-    state.persons.son.stats.loyalty = 37;
+    state.persons.son.stats.loyalty = 36;
     const engine = fight(state);
     const [record] = ofKind(engine, 'loyalty_wavered');
     expect(record).toMatchObject({
-      causal_links: [ofKind(engine, 'battle')[0].incident_id], outcome: { loyalty: 34, source: 'battle' },
+      causal_links: [ofKind(engine, 'battle')[0].incident_id], outcome: { loyalty: 35, source: 'battle' },
       state_diffs: [],
     });
   });
@@ -2811,7 +2811,7 @@ describe('調略の対象から離反可能域を外す（§11-61）', () => {
   /** a（当主の知略90）が b の家臣 ret_b（知略40）を狙える世界。ret_b の忠誠だけを差し替える。 */
   const world = (loyalty: number) => {
     const state = twoSides();
-    state.relations = [];
+    state.relations = [{ between: ['a', 'b'], kind: 'hostile' }];
     state.persons.head_a.stats.intellect = 90;
     state.persons.ret_b = {
       ...person('b'), role: 'retainer',
@@ -2842,6 +2842,7 @@ describe('調略の対象から離反可能域を外す（§11-61）', () => {
     const state = world(50);
     state.factions.c = faction('head_c');
     state.persons.head_c = { ...person('c'), stats: { ...person('c').stats, intellect: 90 } };
+    state.relations.push({ between: ['c', 'b'], kind: 'hostile' });
     const engine = new IncidentEngine(state, {
       config: new IncidentConfig({ INTRIGUE_SUBVERTED_EXCLUSION: exclusion }),
     });

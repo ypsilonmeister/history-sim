@@ -41,6 +41,7 @@ export function repulseScene(means: 'intrigue' | 'alliance'): StrategyScene {
     for (const id of ['ret_b1', 'ret_b2']) {
       state.persons[id] = someone('b', { ambition: 30, intellect: 20, loyalty: 55 }, { role: 'retainer' });
     }
+    state.relations.push({ between: ['a', 'b'], kind: 'hostile' });
   } else {
     // 同盟の相手は目標の保持者 b ではなく、b を共通の敵とする d（b と結ぶと目標そのものが消える）
     state.factions.b = stubbed('head_b');

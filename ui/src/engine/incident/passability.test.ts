@@ -738,8 +738,10 @@ describe('層A の規則: 経路の格（V6(a)〜(h)）', () => {
     }]);
     expect(eInf.chronicle.some((i) => i.kind === 'infiltration_started' && i.region_id === 'r2')).toBe(true);
 
-    // 2. 調略
-    const eInt = new IncidentEngine(structuredClone(w), { config: cfg });
+    // 2. 調略（門=2 を満たすよう a-b 敵対を置く）
+    const wInt = structuredClone(w);
+    wInt.relations.push({ between: ['a', 'b'], kind: 'hostile' });
+    const eInt = new IncidentEngine(wInt, { config: cfg });
     eInt.ctx.month_index = START;
     repertoire.resolveIntrigues(eInt.ctx, [{
       kind: 'intrigue', actor_id: 'a', deciding_head_id: 'head_a', target_kind: 'person',
