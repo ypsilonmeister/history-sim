@@ -107,6 +107,8 @@ export class IncidentConfig {
       INTRIGUE_INFILTRATION_BOOST: 20,
       // 離反可能域（忠誠が離反閾値以下）まで落ちた人物を調略の対象から外す（§11-61、Issue #181）。2026-12-18 既定ONで採用
       INTRIGUE_SUBVERTED_EXCLUSION: 1,
+      // 人物調略の門（0:なし / 1:隣接 / 2:敵対・交戦 / 3:隣接または敵対 / 4:隣接かつ敵対）。既定は無効
+      INTRIGUE_PERSON_GATE: 0,
       // 交戦した無関係の組に hostile を立てる（§11-60、Issue #178 の 1a）。2026-12-18 既定ONで採用
       BATTLE_HOSTILE_DERIVATION: 1,
       // 敵対は反復から生まれる: 窓の内にこの回数だけ交戦した組にだけ立てる（Issue #183）
@@ -184,6 +186,8 @@ export class IncidentConfig {
       LOYALTY_SUCCESSION_DECAY: 1,
       LOYALTY_VICTORY_GAIN: 2,
       LOYALTY_DEFEAT_LOSS: 3,
+      // 敗戦時の非参戦家臣の忠誠低下軽減（0〜100%、切り捨て。100で参戦指揮官のみ低下、当主が指揮官の負け戦では誰も下がらない）。既定は無効
+      LOYALTY_DEFEAT_BYSTANDER_RELIEF_PERCENT: 0,
       LOYALTY_GRUDGE_LOSS: 30,
       // 謀反: 発火の条件と、成否の分かれ目
       NOMINAL_DEFIANCE_PENALTY: 100,
@@ -385,6 +389,8 @@ export class IncidentConfig {
     intIn('TENURE_MATURE_MONTHS', 1, 1200);
     intIn('TENURE_SETTLED_PERCENT', 0, 100);
     intIn('REPULSED_DEVASTATION_RELIEF_PERCENT', 0, 100);
+    intIn('LOYALTY_DEFEAT_BYSTANDER_RELIEF_PERCENT', 0, 100);
+    intIn('INTRIGUE_PERSON_GATE', 0, 4);
     if (!Array.isArray(this.SNOW_CLOSURE_MONTHS)
       || this.SNOW_CLOSURE_MONTHS.some((m) => !Number.isInteger(m) || m < 1 || m > 12)
       || new Set(this.SNOW_CLOSURE_MONTHS).size !== this.SNOW_CLOSURE_MONTHS.length) {

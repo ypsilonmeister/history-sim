@@ -5,7 +5,7 @@ import { rebellionBase } from './authority.ts';
  */
 import * as lineage from './lineage.ts';
 import type { Context } from './context.ts';
-import { req, safeInt, sortedKeys } from './pycompat.ts';
+import { floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import { isAdrift, isFactionHead, isStub, latestLeadershipChange, loyaltyOf } from './state.ts';
 import type { State, StateDiff } from './types.ts';
 
@@ -104,11 +104,15 @@ export const membersOf = (state: State, fid: string): string[] =>
 
 /** 合戦の勝敗を、戦う前から所属していて今も家臣の人物に反映する。 */
 export function applyBattleLoyalty(ctx: Context, diffs: StateDiff[], fid: string, members: string[], won: boolean,
-  battleId: string): void {
-  const delta = won ? ctx.config.LOYALTY_VICTORY_GAIN : -ctx.config.LOYALTY_DEFEAT_LOSS;
+  battleId: string, commanderId: string | null = null): void {
+  const cfg = ctx.config;
+  const bystanderLoss = floorDiv(safeInt(cfg.LOYALTY_DEFEAT_LOSS * (100 - cfg.LOYALTY_DEFEAT_BYSTANDER_RELIEF_PERCENT)), 100);
   for (const pid of members) {
     if (ctx.state.persons[pid].faction === fid && isRetainer(ctx.state, pid)) {
-      shiftLoyalty(ctx, diffs, pid, delta, 'battle', [battleId]);
+      const delta = won
+        ? cfg.LOYALTY_VICTORY_GAIN
+        : -(pid === commanderId ? cfg.LOYALTY_DEFEAT_LOSS : bystanderLoss);
+      if (delta !== 0) shiftLoyalty(ctx, diffs, pid, delta, 'battle', [battleId]);
     }
   }
 }
