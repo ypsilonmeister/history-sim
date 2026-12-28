@@ -186,7 +186,7 @@ export class IncidentConfig {
       LOYALTY_SUCCESSION_DECAY: 1,
       LOYALTY_VICTORY_GAIN: 2,
       LOYALTY_DEFEAT_LOSS: 3,
-      // 敗戦時の非参戦家臣の忠誠低下軽減（0〜100%、100で参戦指揮官のみ）。既定は無効
+      // 敗戦時の非参戦家臣の忠誠低下軽減（0〜100%、切り捨て。100で参戦指揮官のみ低下、当主が指揮官の負け戦では誰も下がらない）。既定は無効
       LOYALTY_DEFEAT_BYSTANDER_RELIEF_PERCENT: 0,
       LOYALTY_GRUDGE_LOSS: 30,
       // 謀反: 発火の条件と、成否の分かれ目
