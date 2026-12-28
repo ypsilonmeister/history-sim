@@ -38,12 +38,13 @@ describe('本領抵抗の記憶（#226）', () => {
   const enabled = { INFILTRATION_WAR_BONUS: 10, INFILTRATION_RESIST_MEMORY: 1 };
   const record = { actor: 'a', other: 'b', region: 'r2', head: 'head_b' };
 
-  it('抵抗を経験した家だけが覚え、同じ組は1件。既定・加点なし・本領抵抗なしでは持たない', () => {
+  it('抵抗を経験した家だけが覚え、同じ組は1件。記憶なし・加点なし・本領抵抗なしでは持たない', () => {
     const engine = run(undefined, enabled);
     expect(engine.state.seat_resistances).toEqual([record]);
     recordSeatResistance(engine.ctx, 'a', 'b', 'r2');
     expect(engine.state.seat_resistances).toEqual([record]);
-    for (const config of [{ INFILTRATION_WAR_BONUS: 10 }, { INFILTRATION_RESIST_MEMORY: 1 },
+    for (const config of [{ INFILTRATION_WAR_BONUS: 10, INFILTRATION_RESIST_MEMORY: 0 },
+      { INFILTRATION_WAR_BONUS: 0, INFILTRATION_RESIST_MEMORY: 1 },
       { ...enabled, SEAT_RESIST_ENABLED: 0 }]) {
       expect(run(undefined, config).state).not.toHaveProperty('seat_resistances');
       expect(new IncidentEngine(engine.state, { config: new IncidentConfig(config) }).state)

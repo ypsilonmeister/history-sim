@@ -46,8 +46,8 @@ function infiltrationIntent(state: State, bonus: number, threshold = 1, memory =
 
 describe('本領抵抗後の交戦加点（#226）', () => {
   const record = { actor: 'a', other: 'b', region: 'r2', head: 'head_b' };
-  it('既定は無効で0、1のみ受け付ける', () => {
-    expect(new IncidentConfig().INFILTRATION_RESIST_MEMORY).toBe(0);
+  it('既定は有効（1）で、0・1のみ受け付ける', () => {
+    expect(new IncidentConfig().INFILTRATION_RESIST_MEMORY).toBe(1);
     for (const value of [-1, 0.5, 2]) {
       expect(() => new IncidentConfig({ INFILTRATION_RESIST_MEMORY: value })).toThrow(IncidentValueError);
     }
@@ -89,9 +89,9 @@ describe('本領抵抗後の交戦加点（#226）', () => {
 });
 
 describe('交戦相手への浸透加点（INFILTRATION_WAR_BONUS）', () => {
-  it('既定は0で、負数・非整数を拒否する', () => {
-    expect(new IncidentConfig().INFILTRATION_WAR_BONUS).toBe(0);
-    expect(new IncidentConfig({ INFILTRATION_WAR_BONUS: 10 }).INFILTRATION_WAR_BONUS).toBe(10);
+  it('既定は10で、負数・非整数を拒否する', () => {
+    expect(new IncidentConfig().INFILTRATION_WAR_BONUS).toBe(10);
+    expect(new IncidentConfig({ INFILTRATION_WAR_BONUS: 0 }).INFILTRATION_WAR_BONUS).toBe(0);
     for (const v of [-1, -10, 0.5, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(() => new IncidentConfig({ INFILTRATION_WAR_BONUS: v })).toThrow(IncidentValueError);
     }

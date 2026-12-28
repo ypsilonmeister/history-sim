@@ -107,8 +107,8 @@ export class IncidentConfig {
       INTRIGUE_INFILTRATION_BOOST: 20,
       // 離反可能域（忠誠が離反閾値以下）まで落ちた人物を調略の対象から外す（§11-61、Issue #181）。2026-12-18 既定ONで採用
       INTRIGUE_SUBVERTED_EXCLUSION: 1,
-      // 人物調略の門（0:なし / 1:隣接 / 2:敵対・交戦 / 3:隣接または敵対 / 4:隣接かつ敵対）。既定は無効
-      INTRIGUE_PERSON_GATE: 0,
+      // 人物調略の門（0:なし / 1:隣接 / 2:敵対・交戦 / 3:隣接または敵対 / 4:隣接かつ敵対）。e4-0.37 で既定 2
+      INTRIGUE_PERSON_GATE: 2,
       // 交戦した無関係の組に hostile を立てる（§11-60、Issue #178 の 1a）。2026-12-18 既定ONで採用
       BATTLE_HOSTILE_DERIVATION: 1,
       // 敵対は反復から生まれる: 窓の内にこの回数だけ交戦した組にだけ立てる（Issue #183）
@@ -170,9 +170,10 @@ export class IncidentConfig {
       INFILTRATION_MIN_AGENT_INTELLECT: 65,
       // 120 は振幅0で武田の越後への浸透がちょうど届く縁なので、離した（§11-96、e4-0.32）
       INFILTRATION_THRESHOLD: 122,
-      // 交戦相手（war）の領地への浸透加点（0 で無効）。荒廃・守備減を戦っている当事者が活かしやすくする
-      INFILTRATION_WAR_BONUS: 0,
-      INFILTRATION_RESIST_MEMORY: 0,
+      // 交戦相手（war）の領地への浸透加点（0 で無効）。荒廃・守備減を戦っている当事者が活かしやすくする（e4-0.37 で既定 10）
+      INFILTRATION_WAR_BONUS: 10,
+      // 本領抵抗を受けた地域・相手・当主では交戦加点を外す（e4-0.37 で既定 1）
+      INFILTRATION_RESIST_MEMORY: 1,
       INFILTRATION_BASE_PROGRESS: 25,
       INFILTRATION_EXPOSE_THRESHOLD: 25,
       INFILTRATION_DEFECT_GARRISON_PERCENT: 30,
@@ -189,8 +190,8 @@ export class IncidentConfig {
       LOYALTY_SUCCESSION_DECAY: 1,
       LOYALTY_VICTORY_GAIN: 2,
       LOYALTY_DEFEAT_LOSS: 3,
-      // 敗戦時の非参戦家臣の忠誠低下軽減（0〜100%、切り捨て。100で参戦指揮官のみ低下、当主が指揮官の負け戦では誰も下がらない）。既定は無効
-      LOYALTY_DEFEAT_BYSTANDER_RELIEF_PERCENT: 0,
+      // 敗戦時の非参戦家臣の忠誠低下軽減（0〜100%、切り捨て。50 で LOYALTY_DEFEAT_LOSS=3 に対し非参戦 -1）。e4-0.37 で既定 50
+      LOYALTY_DEFEAT_BYSTANDER_RELIEF_PERCENT: 50,
       LOYALTY_GRUDGE_LOSS: 30,
       // 謀反: 発火の条件と、成否の分かれ目
       NOMINAL_DEFIANCE_PENALTY: 100,

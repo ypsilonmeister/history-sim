@@ -222,6 +222,7 @@ function withBystander(means: 'intrigue' | 'alliance' = 'intrigue'): StrategySce
   scene.state.persons.ret_c = { ...person('c'), role: 'retainer' };
   Object.assign(scene.state.persons.ret_c.stats, { loyalty: 40, intellect: 10, ambition: 30 });
   scene.state.regions.r9 = region('c', []);
+  scene.state.relations.push({ between: ['a', 'c'], kind: 'hostile' });
   return scene;
 }
 
