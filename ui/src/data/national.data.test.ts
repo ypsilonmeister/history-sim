@@ -967,6 +967,12 @@ describe('畿内の初期投入（Issue #88）', () => {
       expect(world.persons).not.toHaveProperty(id);
       expect(world.lineage.parentage).not.toHaveProperty(id);
     }
+    // 義昭は人物として置かず、頼んだ記録だけを台帳の根拠つきで置く（Issue #226）
+    expect(world.passage_requests).toEqual([
+      { requester: 'ashikaga-yoshiaki', destination: 'yamashiro', start_month: monthIndex(1565, 8), source: 'KINAI226-F02' },
+    ]);
+    const inWorld = (kinai.yoshiaki_request_20261230.observations as any[]).filter((o) => o.in_world);
+    expect(inWorld.map((o) => [o.id, o.basis, o.date_label])).toEqual([['KINAI226-F02', 'source', '1565-08-05']]);
     for (const id of ['kyoto', 'imori', 'sakai', 'nara', 'kasuga', 'ishiyama', 'ikeda', 'itami']) {
       expect(world.regions).not.toHaveProperty(id);
     }

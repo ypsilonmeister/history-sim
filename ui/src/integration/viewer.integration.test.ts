@@ -138,19 +138,21 @@ describe('全国版の表示', () => {
     expect(factionLabel('takeda', NAT.world)).toBe('武田');
   });
 
-  it('第四次川中島: 予定ではなく、1561-10 に上杉が春日山から出陣して戦う', () => {
+  // 史実の窓（1561-08〜10）より1か月早いので、第四次川中島とは名付かない（2026-12-30 のオーナー裁定、Issue #291）
+  it('上杉は予定ではなく、1561-07 に春日山から北信濃へ出陣して武田と戦う', () => {
     const r = run(NAT);
-    expect(chronicleLines(r, 18742)).toContain('第四次川中島の戦い');
-    expect(r.chronicle.some((i) => i.month_index === 18742 && i.kind === 'invasion_launched'
-      && i.roles.attacker === 'uesugi' && i.region_id === 'shinano_north')).toBe(true);
+    for (const kind of ['invasion_launched', 'battle']) {
+      expect(r.chronicle.some((i) => i.month_index === 18739 && i.kind === kind
+        && i.roles.attacker === 'uesugi' && i.region_id === 'shinano_north'), kind).toBe(true);
+    }
   });
 
-  it('「再生」で 1560-05 から自動で進み、第四次川中島のカットインをはさんで 1573-12 に結末が出る（英語 ID が出ない）', () => {
+  it('「再生」で 1560-05 から自動で進み、桶狭間のカットインをはさんで 1573-12 に結末が出る（英語 ID が出ない）', () => {
     const r = run(NAT);
     expect(r.first).toBe(18725);
     expect(r.last).toBe(toIndex(NAT.world.period.end as [number, number]));
-    const card = cutInsFor(r, 18742);
-    expect(card.map((c) => ('title' in c ? c.title : '') + ('events' in c ? JSON.stringify(c.events) : '')).join('\n')).toContain('川中島');
+    const card = cutInsFor(r, r.first);
+    expect(card.map((c) => ('title' in c ? c.title : '') + ('events' in c ? JSON.stringify(c.events) : '')).join('\n')).toContain('桶狭間');
     const shown = [...titles(r), ...Object.keys(r.state.factions).map((f) => factionFullLabel(f, r.state))].join('\n');
     expect(shown).not.toMatch(/uesugi_|hojo|takeda_|fac_ind_|\[object|undefined/);
   });

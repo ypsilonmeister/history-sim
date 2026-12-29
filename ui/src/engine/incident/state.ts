@@ -378,6 +378,11 @@ export function validateInvariants(state: State): void {
     require(!refusalKeys.has(key), 'duplicate alliance refusal ' + r.proposer);
     refusalKeys.add(key);
   }
+  // 頼んだ者は盤上の人物とは限らない（還俗前の者・領地も兵も持たない者を記録だけで置く）
+  for (const r of state.passage_requests ?? []) {
+    require(!!r.requester && !!r.source && Object.hasOwn(regions, r.destination)
+      && Number.isSafeInteger(r.start_month), 'invalid passage request ' + r.requester);
+  }
   const resistanceKeys = new Set<string>();
   for (const r of state.seat_resistances ?? []) {
     require(Object.hasOwn(factions, r.actor) && Object.hasOwn(factions, r.other) && r.actor !== r.other

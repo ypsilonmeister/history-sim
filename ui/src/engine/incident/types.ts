@@ -278,7 +278,7 @@ export type InvasionMotive = MotiveBasis & (
 export interface PassageRequest {
   requester: string;
   destination: string;
-  start_month: When;
+  start_month: number;
   source: string;
 }
 
