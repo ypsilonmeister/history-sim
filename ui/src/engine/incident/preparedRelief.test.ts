@@ -7,14 +7,14 @@ import { defenseRelief, rearLevy, resolveCampaignsAndBattles } from './processes
 
 const on = { PREPARED_RELIEF_ENABLED: 1 };
 
-/** b の r2 を a が攻める。援軍元 r3 は敵と接する山地、r2 との間には川がある。 */
+/** b の r2 を a が攻める。援軍元 r3 は峠を挟んで敵と接する山地、r2 との間には川がある。 */
 function world() {
   const s = twoSides({
-    r1: { neighbors: ['r2', 'r3'] },
+    r1: { neighbors: ['r2', 'r3'], crossings: { r3: 'pass' } },
     r2: { neighbors: ['r1', 'r3'], garrison: 500, crossings: { r3: 'river' } },
   });
   s.regions.r3 = region('b', ['r1', 'r2'], {
-    terrain: 'mountain', mobilizable_troops: 400, crossings: { r2: 'river' },
+    terrain: 'mountain', mobilizable_troops: 400, crossings: { r1: 'pass', r2: 'river' },
   });
   s.regions.r2.relief_preparation = { phase: 'acquired', since_month: START - 1 };
   s.persons.head_a.stats.leadership = 100;
@@ -86,6 +86,17 @@ describe('新領を守り切った後の援軍', () => {
     expect(e.state.regions.r2.relief_preparation).toEqual({ phase: 'prepared', since_month: START });
   });
 
+  it('別の敵との国境が開けていれば山地でも兵を残す。峠を挟んだ側からは送れる', () => {
+    const s = world(), cfg = new IncidentConfig(on);
+    s.regions.r2.relief_preparation = { phase: 'prepared', since_month: START };
+    for (const obstacle of ['none', 'river', 'pass'] as const) {
+      s.regions.r1.crossings!.r3 = obstacle;
+      s.regions.r3.crossings!.r1 = obstacle;
+      const help = defenseRelief(s, cfg, 'b', 'r2', START + 1);
+      expect(help).toEqual(obstacle === 'pass' ? [['r3', 225]] : []);
+    }
+  });
+
   it('準備した山地は丘陵と同じ水準まで動ける。川の制約が厳しければ川に従う', () => {
     const s = world(), cfg = new IncidentConfig(on);
     s.regions.r2.relief_preparation = { phase: 'prepared', since_month: START };
@@ -93,7 +104,7 @@ describe('新領を守り切った後の援軍', () => {
     cfg.REAR_LEVY_EASE_PERCENT = { ...cfg.REAR_LEVY_EASE_PERCENT, river: 50 };
     expect(help()).toEqual([['r3', 150]]);
     delete s.regions.r2.crossings;
-    delete s.regions.r3.crossings;
+    delete s.regions.r3.crossings!.r2;
     expect(help()).toEqual([['r3', 225]]);
     s.regions.r3.terrain = 'hill';
     expect(help()).toEqual([['r3', 225]]);

@@ -10,7 +10,7 @@ import { applyBattleLoyalty, membersOf } from './loyalty.ts';
 import { compareStr, compareTuple, floorDiv, IncidentValueError, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
   battlefieldDefense, crossingSupplyPercent, edgeClosed, isClosedVacancy, routeClosed, snowClosed,
-  occupationMonthlySupply, routeOf, routeTroops, marchSupplyNeed, rearEasePercent,
+  occupationMonthlySupply, routeOf, routeTroops, marchSupplyNeed, rearEasePercent, rearEdgeEasePercent,
 } from './terrain.ts';
 import { isRelated, type MeansOffer, offerValue, rankOffers } from './meansChoice.ts';
 import { recordMeansFailure } from './meansFailures.ts';
@@ -1839,7 +1839,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
 /**
  * 兵を送れる自領（§11-90・§11-99）を地域ID順に返す。toId に隣接し、占領・攻囲されておらず、当主の代わりに
  * 個人が握っておらず、辺が開いていて、内地（隣がすべて自領・友好勢力・閉じた空白地）であること。
- * except は隣に数えない（援軍の行き先）。事前に援軍を準備した場合だけ内地の条件を外す。
+ * except は隣に数えない（援軍の行き先）。援軍を準備した場合だけ、辺の条件で同月に兵を寄せられない方面も除く。
  * toId 自身を個人が握っていれば空。
  */
 function rearSources(state: State, cfg: ConfigValues, fid: string, toId: string, monthIdx?: number,
@@ -1853,12 +1853,13 @@ function rearSources(state: State, cfg: ConfigValues, fid: string, toId: string,
   return [...req(to, 'neighbors')].sort(compareStr).filter((rid) => {
     const r = req(regions, rid);
     return r.controller === fid && r.occupier === null && !besieged.has(rid) && ownHeld(r)
-      && !edgeClosed(cfg, regions, rid, toId, monthIdx) && (preparedRelief || req(r, 'neighbors').every((n) => {
+      && !edgeClosed(cfg, regions, rid, toId, monthIdx) && req(r, 'neighbors').every((n) => {
         if (n === except) return true;
+        if (preparedRelief && rearEdgeEasePercent(cfg, regions, n, rid) === 0) return true;
         const other = req(regions, n);
         const holder = other.occupier ?? other.controller;
         return holder === null ? isClosedVacancy(cfg, other) : holder === fid || isFriendly(state, fid, holder);
-      }));
+      });
   });
 }
 

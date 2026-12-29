@@ -130,6 +130,20 @@ export function routeTroops(
   return Math.min(troops, cap);
 }
 
+/** §11-98 のうち辺の障害と経路だけを見る。両端の地形は含めない。 */
+export function rearEdgeEasePercent(
+  cfg: ConfigValues, regions: Record<string, Region>, fromId: string, toId: string,
+): number {
+  const ease = cfg.REAR_LEVY_EASE_PERCENT;
+  const obstacle = crossingOf(regions, fromId, toId);
+  const grade = routeOf(regions, fromId, toId);
+  if (grade === 'no_route') return 0;
+  return Math.min(
+    obstacle === 'none' ? 100 : ease[obstacle],
+    grade === 'mountain_road' || grade === 'trail' ? ease[grade] : 100,
+  );
+}
+
 /**
  * 自領どうしの兵の動かしやすさ（%、§11-98）。両端の地形と、辺の障害・経路の格のうち最も小さい値。
  * 重ねて掛けない。記録の無い障害と格、街道は妨げない。経路が無ければ 0。
@@ -142,17 +156,13 @@ export function rearEasePercent(
   preparedRelief = false,
 ): number {
   const ease = cfg.REAR_LEVY_EASE_PERCENT;
-  const obstacle = crossingOf(regions, fromId, toId);
-  const grade = routeOf(regions, fromId, toId);
-  if (grade === 'no_route') return 0;
   const from = req(req(regions, fromId), 'terrain');
   // #366 準備しても山地から平地の速さでは集まれない。丘陵の水準まで改善する。
   const originEase = preparedRelief && from === 'mountain' ? Math.max(ease.mountain, ease.hill) : ease[from];
   return Math.min(
     originEase,
     ease[req(req(regions, toId), 'terrain')],
-    obstacle === 'none' ? 100 : ease[obstacle],
-    grade === 'mountain_road' || grade === 'trail' ? ease[grade] : 100,
+    rearEdgeEasePercent(cfg, regions, fromId, toId),
   );
 }
 
