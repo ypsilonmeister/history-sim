@@ -31,6 +31,14 @@ function die(state: State, ...pids: string[]) {
   return engine;
 }
 
+function pendingBirth(state: State, father: string) {
+  state.lineage!.unions!.push({ a: father, b: 'wife', from: START - 30, to: null });
+  state.births = {
+    child: { status: 'pending', father, mother: 'wife', house: 'house_a', heir_to: 'a',
+      window: [START + 2, START + 2], stats: person('a').stats } as NonNullable<State['births']>[string],
+  };
+}
+
 const order = (state: State) => kinHeirs(state, 'a', 'head_a', START).map((k) => `${k.tier}:${k.person}`);
 const last = (engine: IncidentEngine, kind: string) => engine.chronicle.filter((i) => i.kind === kind).at(-1);
 
@@ -127,11 +135,36 @@ describe('後継ぎを失った家は一門から次の当主を立てる（Issu
 
   it('後継ぎの出生を待つ家は、一門がいても待つ', () => {
     const state = world({ wife: { houses: [['house_a', 'marriage']] }, brother: {} });
-    state.lineage!.unions!.push({ a: 'head_a', b: 'wife', from: START - 30, to: null });
-    state.births = {
-      child: { status: 'pending', father: 'head_a', mother: 'wife', house: 'house_a', heir_to: 'a',
-        window: [START + 2, START + 2], stats: person('a').stats } as NonNullable<State['births']>[string],
-    };
+    pendingBirth(state, 'head_a');
     expect(die(state, 'head_a').state.factions.a).toMatchObject({ status: 'regency', head: null });
+  });
+
+  it.each(['a_head', 'z_head'])('同月に二代が死亡し、出生待ちが解消したら最後の当主（%s）の子が継ぐ', (head) => {
+    const state = world({
+      [head]: {},
+      old_child: { father: 'head_a' },
+      new_child: { father: head, extra: { minor: true } },
+      wife: { houses: [['house_a', 'marriage']] },
+    });
+    state.factions.a.heirs = [head];
+    pendingBirth(state, head);
+    const engine = die(state, 'head_a');
+    expect(engine.state.factions.a.head).toBe(head);
+    killPerson(engine.ctx, head, null, 'battle');
+    resolveDeathsAndSuccession(engine.ctx);
+    expect(engine.state.factions.a).toMatchObject({ status: 'regency', head: null });
+
+    for (const e of [engine, IncidentEngine.fromSnapshot(engine.toSnapshot(false))]) {
+      e.ctx.month_index = START + 1;
+      killPerson(e.ctx, 'wife', null, 'illness');
+      resolveDeathsAndSuccession(e.ctx);
+      processes.resolveBirthsAndRegencies(e.ctx);
+      validateInvariants(e.state);
+      expect(e.state.births!.child.status).toBe('cancelled');
+      expect(e.state.factions.a.head).toBe('new_child');
+      expect(last(e, 'succession')!.outcome.kin).toEqual([
+        { person: 'new_child', tier: 1 }, { person: 'old_child', tier: 2 },
+      ]);
+    }
   });
 });
