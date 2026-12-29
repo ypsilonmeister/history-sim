@@ -739,6 +739,195 @@
       "access": "viewed",
       "checked_on": "2026-12-24",
       "note": "「天文18年2月2日死去」を確認。"
+    },
+    {
+      "id": "DATE_CITY",
+      "title": "米沢市『広報よねざわ』2026年2月号 No.1719",
+      "url": "https://www.city.yonezawa.yamagata.jp/material/files/group/45/2026-2.pdf#page=11",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "冊子p.21、PDF見開き11「よねざわ文化財散歩」第36回・桃源院 川井観音堂。1544年、所領を得て開寺。晴宗・輝宗・政宗の三代に仕えた鬼庭良直（左月斎）と明記。"
+    },
+    {
+      "id": "DATE_KUBO",
+      "title": "福島市・中央学習センター 令和4年1月号（紺野義行）",
+      "url": "https://www.city.fukushima.fukushima.jp/material/files/group/3/td20220101-tyuou1.pdf#page=2",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "p.2「令和やさしい地元学 信夫野・歴史の細道 第10回　杉目御前②」。晴宗正室、次男輝宗の母、1565年頃に夫と杉目へ移り1577年夫没後も在住。"
+    },
+    {
+      "id": "TAM_MUSEUM",
+      "title": "三春町歴史民俗資料館・藤井康「三春人物誌6　田村月斎」",
+      "url": "https://www.town.miharu.fukushima.jp/soshiki/19/06tamura.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "第2～4段落、伊達治家記録・系図・福聚寺記録の比較。月斎は号。顕頼／頼顕の両説、系図の父子・出生に矛盾あり。"
+    },
+    {
+      "id": "TAM_ENC",
+      "title": "大石直正「田村氏」平凡社『改訂新版 世界大百科事典』",
+      "url": "https://kotobank.jp/word/%E7%94%B0%E6%9D%91%E6%B0%8F-94427",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "「田村氏」第1項、執筆者・大石直正。隆顕が1541（天文10）年に稙宗の娘と婚姻。婚姻年はこの二次資料による。"
+    },
+    {
+      "id": "TAM_HI",
+      "title": "東京大学史料編纂所『大日本史料第十編之二十四』所報 第38号",
+      "url": "https://www.hi.u-tokyo.ac.jp/publication/syoho/38/pub_shiryo-10-24/",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "p.28*–29、天正2年9月6日条「田村隆顕」の伝記と引用文書の解題。稙宗女と隆顕の婚姻、天正16年（1588）政宗宛ての隆顕後室の消息。相馬顕胤女の清顕後室とは明確に別人。"
+    },
+    {
+      "id": "TAM_KOSAI",
+      "title": "三春町歴史民俗資料館「三春城の500年5」",
+      "url": "https://www.town.miharu.fukushima.jp/soshiki/19/05-masamune.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "「政宗の三春城入城」天正16年の東館訪問の段落。隆顕夫人・稙宗女を小宰相と明記。"
+    },
+    {
+      "id": "SOMA_GAZ",
+      "title": "平凡社『日本歴史地名大系』福島県 相馬市「中村城跡」",
+      "url": "https://kotobank.jp/word/%E4%B8%AD%E6%9D%91%E5%9F%8E%E8%B7%A1-3029895",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "「近世以前」第1・2段（高知県の同名項でない）。『奥相志』などの解説。1543年の二人の城代任命、1563年の両人の反逆を記載。後世の地誌に依る二次資料で同時代の城代任命状ではない。"
+    },
+    {
+      "id": "SOMA_CONTEXT",
+      "title": "南相馬市埋蔵文化財調査報告書 第6集『泉廃寺跡』",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/36/36539/70891_1_%E6%B3%89%E5%BB%83%E5%AF%BA%E8%B7%A1.pdf#page=30",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "本文p.10 末「中世以降」天文十二年条。1543年宇多郡の相馬支配・前任中村大膳／黒木弾正の退場のみの独立裏付け。新城代の人名を補強する証拠には数えない。"
+    },
+    {
+      "id": "SOMA_ARCH",
+      "title": "相馬市歴史資料収蔵館「奥相志の原本」",
+      "url": "https://www.city.soma.fukushima.jp/digital/syuuzoukan/shiryou/rekishi/3755.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "作品解説。1857年から編纂の歴史地理書。市のページは原本の所在／性質のみ。城代の異読照合なるまで原本精査済とはしない。"
+    },
+    {
+      "id": "MOG_LETTER",
+      "title": "最上義光歴史館「最上家臣余録 氏家守棟(2)」",
+      "url": "https://mogamiyoshiaki.jp/?l=268612&p=log",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "天文12・13・15年条と元亀元年の段落、注8～11。1543〜46は後世編纂『伊達正統世次考』、1570-05-15は最上義守書状（伊達家文書、『山形市史』史料編1）。氏家伊予守の宿老職の継続を解説。原文書画像未照合。"
+    },
+    {
+      "id": "MOG_IDENT",
+      "title": "最上義光歴史館・片桐繁雄「最上家をめぐる人々 #18」",
+      "url": "https://samidare.jp/yoshiaki/note.php?lid=147270&p=log",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "「氏家伊予守定直・尾張守守棟」前半、後半冒頭。伊予守＝定直、1543/44頃～1570の活動。義光側近の尾張守守棟は別人（父子は推定）。"
+    },
+    {
+      "id": "OR26-N01",
+      "title": "弘前市『新編弘前市史 通史編1』pp.449–452「南部晴政の登場と一族間の対立」",
+      "url": "https://adeac.jp/hirosaki-lib/texthtml/d100010/mp000020-100010/ht030540",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "北信愛（1523–1613）。晴政・東政勝書状（史料980～985、元亀頃に比定）から信直支持派の剣吉城主。子の北秀愛とは別。"
+    },
+    {
+      "id": "OR26-N02",
+      "title": "鹿角市『鹿角人物事典 増補版』p.87「北 信愛」",
+      "url": "https://www.city.kazuno.lg.jp/material/files/group/23/R6_3kazunojinbutsujitenzouhoban.pdf#page=87",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "剣吉の北氏を南部一門とし、信愛と後の北松斎・北尾張守を同定する。生年1523に疑問符。"
+    },
+    {
+      "id": "OR26-N03",
+      "title": "近世こもんじょ館「年表・祐清私記の世界」永禄年中条（『参考諸家系図』）",
+      "url": "https://komonjokan.net/cgi-bin/komon/kirokukan/kirokukan_view.cgi?code_no=81810&mode=details",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "後代の家譜では北信愛が永禄年間に父を継ぎ剣吉村ほかを受領。年次は1558–70の幅であり1560年に既に継承済み・城主とは断定しない。"
+    },
+    {
+      "id": "OR26-N04",
+      "title": "堀野一男（秋田大学）「米代川河口港の歴史的変遷と現代的課題」第9回日本土木史研究発表会論文集 pp.174–175　DOI:10.11532/journalhs1981.9.173",
+      "url": "https://www.jstage.jst.go.jp/article/journalhs1981/9/0/9_0_173/_pdf#page=3",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "清水家記録の採録。初代清水治郎兵衛は弘治2年（1556）米代に移住し、秋田太郎近季から知行・材木・町支配を受け、永禄の子年（1564）に長慶寺を建てたとする。原文書は未見。"
+    },
+    {
+      "id": "OR26-N05",
+      "title": "平凡社『日本歴史地名大系』秋田県「能代町」",
+      "url": "https://kotobank.jp/word/能代町-3027011",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "弘治2年の移住者を清水治郎兵衛政吉と明記。集落移転の時期は『六郡郡邑記』ほかで異同がある。人物・支配関係と町割の時期を区別。"
+    },
+    {
+      "id": "OR26-N06",
+      "title": "古河市『広報古河』2007年9月号 p.8「鮭延秀綱」（文化課学芸員 小林靖）",
+      "url": "https://www.city.ibaraki-koga.lg.jp/material/files/group/3/200709.pdf#page=8",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "祖先佐々木綱村が小野寺氏の客将となり、秀綱の父・貞綱は天文期（1532–54）に同氏南進の拠点を設けるため真室郷へ移ったとの伝え。1563年の庄内武藤氏との衝突後、小野寺・武藤の和議も記す。"
+    },
+    {
+      "id": "OR26-N07",
+      "title": "最上義光歴史館『最上家臣余録　鮭延秀綱（2）』「1、天正期の鮭延秀綱」",
+      "url": "https://mogamiyoshiaki.jp/?l=173693&p=log",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "『鮭延城記』記述の典膳が貞綱、幼い次子がのちの秀綱。1563年の事件の典拠が後代の編纂で、同年の顛末・人質説を確実な同時代記事と扱えないと指摘。最上家に属する後年の秀綱を父と混同しない。 貞綱の移住後、小野寺家中の内訌で影響力が弱まり、1563年・1565年以降には武藤の影響が強まったとする。"
+    },
+    {
+      "id": "OR26-N08",
+      "title": "最上義光歴史館『最上家臣余録　鮭延秀綱（3）』",
+      "url": "https://samidare.jp/yoshiaki/note.php?lid=175023&p=log",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "鮭延氏（佐々木氏）は長く小野寺氏の被官であったと評価。後年の最上家からの庄内・仙北への働きは秀綱のもので、貞綱に移さない。"
+    },
+    {
+      "id": "OR26-N09",
+      "title": "向井吉重撰『会津旧事雑考』会津資料保存会刊『会津資料叢書 第7』所収、天文20年11月24日条（国会図書館77コマ）",
+      "url": "https://dl.ndl.go.jp/pid/926591/1/77",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "猪苗代平太郎宛、平盛氏署判、平盛国の理髪状を収録。OCRと同コマ版面座標で文面・日付確認（https://lab.ndl.go.jp/dl/api/book/fulltext-json/926591）。刊本に日付一行を欠く異本の注。17世紀の編纂で伝わる写しであり原本の目撃とはしない。。独立査読でNDL第77コマOCR本文も確認（https://lab.ndl.go.jp/dl/api/book/fulltext-json/926591 の list[].page==77）。"
+    },
+    {
+      "id": "OR26-N10",
+      "title": "仙台市博物館 収蔵資料データベース ID2273「伊達政宗書状」『仙台市史 伊達政宗文書』3584",
+      "url": "https://jmapps.ne.jp/scm/det.html?data_id=2273",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "文書の宛先は猪苗代盛国。博物館解説に蘆名の有力一族で1589年に蘆名を離れ伊達についたと明記。1551年元服の記録と合わせて生存・所属を判断。"
     }
   ],
   "placement": {
@@ -1009,6 +1198,121 @@
         "role": "head",
         "claim_id": "onodera-terumichi",
         "verdict": "adopted"
+      },
+      {
+        "id": "oniniwa-yoshinao",
+        "allowed": true,
+        "name": "鬼庭良直",
+        "faction": "date",
+        "role": "retainer",
+        "record_id": "oniniwa-yoshinao",
+        "verdict": "adopted",
+        "source_ids": [
+          "DATE_CITY",
+          "W168-S15"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "date-kubohime",
+        "allowed": true,
+        "name": "久保姫",
+        "faction": "date",
+        "role": "wife",
+        "record_id": "date-kubohime",
+        "verdict": "adopted",
+        "source_ids": [
+          "DATE_KUBO",
+          "W168-S15"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "tamura-gessai",
+        "allowed": true,
+        "name": "田村月斎",
+        "faction": "tamura",
+        "role": "retainer",
+        "record_id": "tamura-gessai",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "W168-S14",
+          "TAM_MUSEUM"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "tamura-kosaisho",
+        "allowed": true,
+        "name": "小宰相",
+        "faction": "tamura",
+        "role": "wife",
+        "record_id": "tamura-kosaisho",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "TAM_ENC",
+          "TAM_HI",
+          "TAM_KOSAI"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "kita-nobuchika",
+        "allowed": true,
+        "name": "北信愛",
+        "faction": "nanbu",
+        "role": "retainer",
+        "record_id": "kita-nobuchika",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "OR26-N01",
+          "OR26-N02",
+          "OR26-N03"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "shimizu-masayoshi",
+        "allowed": true,
+        "name": "清水政吉",
+        "faction": "ando-hiyama",
+        "role": "retainer",
+        "record_id": "shimizu-masayoshi",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "OR26-N04",
+          "OR26-N05"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "sakenobe-sadatsuna",
+        "allowed": true,
+        "name": "鮭延貞綱",
+        "faction": "onodera",
+        "role": "retainer",
+        "record_id": "sakenobe-sadatsuna",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "OR26-N06",
+          "OR26-N07",
+          "OR26-N08"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "inawashiro-morikuni",
+        "allowed": true,
+        "name": "猪苗代盛国",
+        "faction": "ashina",
+        "role": "retainer",
+        "record_id": "inawashiro-morikuni",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "OR26-N09",
+          "OR26-N10"
+        ],
+        "batch": "roster-20261230"
       }
     ],
     "birth_months": [
@@ -5675,6 +5979,336 @@
       ],
       "in_world": true,
       "note": "奥羽統合（Issue #94）で新設する仮勢力（stub、予定は空、支配地域なし）。当主と本拠の城がともに採用系の判定を持つ組だけを置く。本拠 numadate は台帳と地図代表点のみに使い、本拠の区画（地域）と home_region は置かない。"
+    },
+    {
+      "id": "oniniwa-yoshinao",
+      "kind": "person",
+      "name": "鬼庭良直",
+      "faction": "date",
+      "role": "retainer",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "DATE_CITY",
+        "W168-S15"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "米沢市は1544年の活動と、晴宗から輝宗・政宗への連続した奉公を明記。既存台帳と別史料で同定。 1513年生との記述のみ。1560年時点の郡・知行・評定役の現任は反映しない。鬼庭綱元は別人。 独立査読：米沢市『広報よねざわ』2026年2月号 印刷p.21（PDF11頁）左下：天文13年に晴宗から所領、晴宗・輝宗・政宗の三代に仕えたとの解説。1560年の奉公に無理がない。左月斎は一人、綱元は子で別人。 不採用属性：当月の職、城、恩賞の量 能力値は同格の既存人物を参照したモデル調整値で史料値ではない。出生月未確認のため欠測。",
+      "aliases": [
+        "左月斎"
+      ],
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "date-kubohime",
+      "kind": "person",
+      "name": "久保姫",
+      "faction": "date",
+      "role": "wife",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "DATE_KUBO",
+        "W168-S15"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "1544年生の輝宗の母。福島市資料が晴宗の正室かつ1565年頃に夫と転居、その後の寡居を記述。 杉目御前は後年の居所由来の呼称。1560年の杉目在住とはしない。岩城親隆と重複しない。 独立査読：福島市『てづくり広報誌』中央 PDF p.2「杉目御前」：晴宗の正室と明記し、1565年頃の夫婦の転居、夫の没後を解説。W168-S15の輝宗出生と併せ正室として支持。杉目御前は後年の呼称。 不採用属性：1560年の杉目居住・居城・政治権限 能力値は同格の既存人物を参照したモデル調整値で史料値ではない。出生月未確認のため欠測。",
+      "aliases": [
+        "杉目御前"
+      ],
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "tamura-gessai",
+      "kind": "person",
+      "name": "田村月斎",
+      "faction": "tamura",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "W168-S14",
+        "TAM_MUSEUM"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "郡山市の市史が月斎名で隆顕方の1559年・1562年の活動を連続記述。1559年に今泉城代だが当月の城代継続は限定せず家臣にとどめる。 異名を別ID化せず号で1人。資料館が年齢矛盾を指摘するため、生年も推定父もモデルに書かない。 独立査読：郡山市史「田村氏の安積郡進出」該当箇所で1559年今泉城代と1562年の動静を確認。三春町歴史民俗資料館「三春人物誌6」では諱・親子比定が割れる。号で一人。 不採用属性：1559年の城代を1560年5月の現任としない。頼顕・顕頼を別人・確定諱とせず、父、出生、城、所領を追加しない。 能力値は同格の既存人物を参照したモデル調整値で史料値ではない。出生月未確認のため欠測。",
+      "aliases": [
+        "田村顕頼（伊達治家記録）",
+        "田村頼顕（系図）",
+        "田村宮内顕頼入道"
+      ],
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "tamura-kosaisho",
+      "kind": "person",
+      "name": "小宰相",
+      "faction": "tamura",
+      "role": "wife",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "TAM_ENC",
+        "TAM_HI",
+        "TAM_KOSAI"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "1541年に稙宗女が隆顕に嫁いだ記録と1588年に隆顕後室の書状・所在が確認でき、三春資料館で小宰相と同定。 清顕室（相馬顕胤女／愛姫の母）とは別人。清顕の母か、という独立の親子関係は追加しない。 独立査読：『世界大百科事典』田村氏＝1541年隆顕と稙宗女の婚姻。東京大学史料編纂所所報『大日本史料』第十編之二十四の田村家中の解説と三春町歴史民俗資料館「政宗の三春城入城」（3・4節）で後年の隆顕室、小宰相と同定。当月の正室と推定。 不採用属性：相馬顕胤女の清顕室とは別人。清顕の母を確定しない。俗名、戦時指揮権、1588年の権限は先取りしない。 能力値は同格の既存人物を参照したモデル調整値で史料値ではない。出生月未確認のため欠測。",
+      "aliases": [
+        "伊達稙宗女（田村隆顕室）",
+        "田村隆顕後室（後年）"
+      ],
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "kita-nobuchika",
+      "kind": "person",
+      "name": "北信愛",
+      "faction": "nanbu",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "OR26-N01",
+        "OR26-N02",
+        "OR26-N03"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "家譜は1558–70年に剣吉家を継いだとし、市史に信愛の生没と1570年前後の活動がある。南部一門の成員としてのみ推定採用。1560年5月の直参・家督・城主・晴政側を直接示す文書はなく、後年はむしろ信直支持。花巻城代・所領は置かない。1523年説に疑問符を付す公刊資料があるため、birth_monthは省略。 能力値は奥羽の同格（遠藤基信・中野宗時等）を参照したモデル調整値で、史料値ではない。 独立査読：鹿角市教委『鹿角人物事典』PDF87頁（印刷65頁）画像で北氏は南部の分流一門、本人は信直股肱、1523年に疑問符を確認。盛岡の家譜解題は家督相続を永禄年中（1558～70）とする。弘前市史通史編2は信直を支えた元亀年間頃の文書（史料980–985）を検討。したがって生存と南部氏一門としての所属は採ってよい。 不採用属性：家督を1560年以前に確定しない。1560年晴政の直臣・陣営所属・剣吉/花巻城主とする史料はない。retainerは『分流の成員』を置く既存分類に限る。現役の個別奉公の証明が必須ならこの1人は保留。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "shimizu-masayoshi",
+      "kind": "person",
+      "name": "清水政吉",
+      "faction": "ando-hiyama",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "OR26-N04",
+        "OR26-N05"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "初代清水治郎兵衛政吉。家記は当地移住、檜山安東氏（秋田太郎近季）からの給付と材木・町支配、永禄中子年の寺建立を連続して記す。後世の記録を介するため注記つき。1560年の軍役、官位、知行額は設定しない。生年未確認。 能力値は奥羽の同格（遠藤基信・中野宗時等）を参照したモデル調整値で、史料値ではない。 独立査読：学会論文（J-STAGE DOI 10.11532/journalhs1981.9.173、印刷174～175頁）の家記引用に人物・弘治2年と後の永禄年間の記事、秋田太郎近季の給付と町・材木に関する役目。対象は初代の清水治郎兵衛。『能代町』は地理の補助（沿革の年次に差）、同じ内容の独立同時代証言ではない。 不採用属性：家記は後世の伝承。城、軍役、数値知行は入れず、政務上の従属をretainerに写像。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "sakenobe-sadatsuna",
+      "kind": "person",
+      "name": "鮭延貞綱",
+      "faction": "onodera",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "OR26-N06",
+        "OR26-N07",
+        "OR26-N08"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "鮭延（佐々木）家・典膳、秀綱の父。天文期の小野寺方の真室拠点移住と永禄6年の本人の活動は後世史料に基づく推定。移住時から小野寺の影響は弱まりつつあり、1563・65年の武藤氏勢力伸長以前の、弱い被官関係と判断。客将・被官の在地家として一般家臣扱い（1560年の直属・城主・個人間の主従契約は主張しない）。後年最上家で有名な息子の秀綱も父の活動も混同しない。父の生年・居城・土地・後日の事件は未設定。 能力値は奥羽の同格（遠藤基信・中野宗時等）を参照したモデル調整値で、史料値ではない。 独立査読：古河市『広報古河』2007年9月印刷8頁は祖先佐々木綱村＝小野寺客将、天文年間の貞綱による小野寺勢南進と結び付けた真室移住、1563年頃の貞綱と幼い秀綱を記述。最上義光歴史館の2・3回は『鮭延城記』に基づく人質説および当時すでに小野寺の影響が衰えたと明示。家の旧従属が1560年も残るという弱い推定で、後の武藤の影響下に入る経過と区別。 不採用属性：貞綱個人と小野寺の直臣契約、正確な城主職、軍役、子の秀綱の最上奉公は登録しない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "inawashiro-morikuni",
+      "kind": "person",
+      "name": "猪苗代盛国",
+      "faction": "ashina",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "OR26-N09",
+        "OR26-N10"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "1551年の盛氏署判理髪状の伝来と、仙台市博物館が明記する蘆名一門から1589年の離反を突合。1551年には元服し蘆名盛氏と結びついていたと判断。独自性を持つ在地一門の所属を表す一般家臣で、城主・役職・元服年から逆算した生年・父の比定・1560年当月の指揮関係は採用しない。後年の転属は初期忠誠の史実値ではない。 能力値は奥羽の同格（遠藤基信・中野宗時等）を参照したモデル調整値で、史料値ではない。 独立査読：NDL『会津旧事雑考』第77コマのOCR自体で猪苗代盛国の加冠・元服、受取人平太郎、平盛國・平盛氏判、天文20年11月24日、日付一行を欠く別本の校異を確認。17世紀の編纂に載る写し。仙台市博物館資料2273は盛国宛書状の展示解説で、蘆名一門が1589年に伊達方へ転じたと特定。初期の一門所属は推定。 不採用属性：1551年時点の同時代原本確認、出生や城主、後年の離反に基づく初期忠誠の値。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "date-kubohime",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "ambition": 30,
+        "leadership": 25,
+        "valor": 15,
+        "intellect": 62,
+        "politics": 72,
+        "loyalty": 83
+      },
+      "note": "同格の既存人物を参照したモデル調整値。史料の数値ではない。ゲートの結果に合わせて調整しない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "inawashiro-morikuni",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "ambition": 52,
+        "leadership": 61,
+        "valor": 56,
+        "intellect": 57,
+        "politics": 55,
+        "loyalty": 67
+      },
+      "note": "同格の既存人物を参照したモデル調整値。史料の数値ではない。ゲートの結果に合わせて調整しない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "kita-nobuchika",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "ambition": 52,
+        "leadership": 58,
+        "valor": 51,
+        "intellect": 66,
+        "politics": 66,
+        "loyalty": 67
+      },
+      "note": "同格の既存人物を参照したモデル調整値。史料の数値ではない。ゲートの結果に合わせて調整しない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "oniniwa-yoshinao",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "ambition": 45,
+        "leadership": 65,
+        "valor": 67,
+        "intellect": 65,
+        "politics": 62,
+        "loyalty": 72
+      },
+      "note": "同格の既存人物を参照したモデル調整値。史料の数値ではない。ゲートの結果に合わせて調整しない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "sakenobe-sadatsuna",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "ambition": 49,
+        "leadership": 57,
+        "valor": 54,
+        "intellect": 55,
+        "politics": 55,
+        "loyalty": 68
+      },
+      "note": "同格の既存人物を参照したモデル調整値。史料の数値ではない。ゲートの結果に合わせて調整しない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "shimizu-masayoshi",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "ambition": 44,
+        "leadership": 48,
+        "valor": 44,
+        "intellect": 61,
+        "politics": 68,
+        "loyalty": 70
+      },
+      "note": "同格の既存人物を参照したモデル調整値。史料の数値ではない。ゲートの結果に合わせて調整しない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "tamura-gessai",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "ambition": 45,
+        "leadership": 62,
+        "valor": 62,
+        "intellect": 65,
+        "politics": 61,
+        "loyalty": 75
+      },
+      "note": "同格の既存人物を参照したモデル調整値。史料の数値ではない。ゲートの結果に合わせて調整しない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "tamura-kosaisho",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "stats": {
+        "ambition": 30,
+        "leadership": 25,
+        "valor": 15,
+        "intellect": 62,
+        "politics": 72,
+        "loyalty": 83
+      },
+      "note": "同格の既存人物を参照したモデル調整値。史料の数値ではない。ゲートの結果に合わせて調整しない。",
+      "batch": "roster-20261230"
     }
   ],
   "castles": [
@@ -7951,5 +8585,136 @@
         "note": "1559年に田村が大槻城を攻め、蘆名の援軍に敗れた。W168-R12 の「5月の戦状態は保留」は、war ではなく hostile とする限り解けると W-783 が判定した。"
       }
     ]
+  },
+  "roster_enrichment_20261230": {
+    "as_of": "1560-05",
+    "checked_on": "2026-12-30",
+    "base_commit": "8df0acb3a0a16bb6c72f32337917714999517b88",
+    "scope": "人物のみ。既存W-168の153件（83/21/5/44）と裁定10件を保持。新規レコードにはclaim_idを付与せず、placement.personsのrecord_idで接続する。開始月の所属は前後の史料から推定。能力値はmodel、出生月は全員欠測。領地・家督・拠点・家系・親子・外交・エンジンは変更しない。相馬2候補と最上の既存保留は未配置。",
+    "adopted_person_ids": [
+      "oniniwa-yoshinao",
+      "date-kubohime",
+      "tamura-gessai",
+      "tamura-kosaisho",
+      "kita-nobuchika",
+      "shimizu-masayoshi",
+      "sakenobe-sadatsuna",
+      "inawashiro-morikuni"
+    ],
+    "held_candidates": [
+      {
+        "id": "ujiie-sadanao",
+        "name": "氏家定直",
+        "faction": "mogami",
+        "disposition": "既存 held の再審査候補のみ、worldへ追加しない",
+        "existing_source": "W168-S25",
+        "fresh_sources": [
+          "MOG_LETTER",
+          "MOG_IDENT"
+        ],
+        "evidence": "義守の名代として働いた氏家伊予守と1570年に病床から和解を仲介した義守書状。歴史館・片桐論考は定直と同定。書状自体は実名を記さず1560年5月の添状でもない。",
+        "if_review_accepted": {
+          "name": "氏家定直",
+          "alive": true,
+          "faction": "mogami",
+          "role": "retainer",
+          "active_campaign_id": null,
+          "stats": {
+            "ambition": 45,
+            "leadership": 55,
+            "valor": 47,
+            "intellect": 69,
+            "politics": 70,
+            "loyalty": 77
+          }
+        },
+        "avoid": "同家・尾張守守棟（義光側近）、15世紀の伊予守宗政を別名扱いしない。親子・生没月とも登録しない。"
+      },
+      {
+        "name": "氏家守棟",
+        "faction": "mogami",
+        "disposition": "見送り",
+        "reason": "歴史館が永禄年間（同館換算1565年前後）の逸話を挙げるが、1560-05の奉公に遡及させない。"
+      },
+      {
+        "id": "tamura-kiyoaki",
+        "name": "田村清顕",
+        "disposition": "W-178保留のまま。小宰相や月斎を理由に当月のheirを新設しない。"
+      },
+      {
+        "id": "soma-yoshitane",
+        "name": "相馬義胤",
+        "disposition": "W-178保留のまま。1563年の参加を1560-05に遡及させない。"
+      },
+      {
+        "id": "ashina-morioki",
+        "reason": "既存保留維持。後年の家督・婚姻を1560年に先取りしない。"
+      },
+      {
+        "id": "nanbu-nobunao",
+        "reason": "既存保留維持。後の信直支持から現時点の後継を確定しない。"
+      },
+      {
+        "id": "nanbu-takanobu",
+        "reason": "既存保留維持。活動年代・位置づけを見直していない。"
+      },
+      {
+        "id": "ando-shigesue",
+        "reason": "湊安東氏。檜山の家臣にはしない。既存保留維持。"
+      },
+      {
+        "id": "sakenobe-hidetsuna",
+        "reason": "貞綱の子。最上家で後年活躍、1563年に幼児とする伝承。世代を早めて登録しない。"
+      },
+      {
+        "id": "hirata-sakyonosuke",
+        "reason": "安積をめぐる記事の平田左京亮。具体的な実名・世代と1560年5月までの時間的裏付けが未確認で保留。"
+      },
+      {
+        "id": "kusano-naokiyo",
+        "name": "草野直清",
+        "faction": "soma",
+        "reason": "平凡社『日本歴史地名大系』中村城跡の1543年・1563年記事は具体的だが後世の編纂に依存。後の中村式部との同定・在職継続は同一記事に由来。独立確認した市の考古資料は城の存在のみ。1548年文書は相馬顕胤を示し草野個人は裏付けない。",
+        "sources": [
+          "SOMA_GAZ",
+          "SOMA_CONTEXT",
+          "SOMA_ARCH"
+        ],
+        "disposition": "保留。世界への配置なし。"
+      },
+      {
+        "id": "aota-shinano",
+        "name": "青田顕治",
+        "faction": "soma",
+        "reason": "同じ辞典が1543年黒木城代の個人と1563年の青田信濃を反乱記事で結ぶ。参照された考古資料・市資料は1560年の本人に言及せず、官途名・表記と在任の継続の独立確認がまだない。",
+        "sources": [
+          "SOMA_GAZ",
+          "SOMA_CONTEXT",
+          "SOMA_ARCH"
+        ],
+        "disposition": "保留。世界への配置なし。"
+      }
+    ],
+    "source_rechecks": [
+      {
+        "source_id": "W168-S15",
+        "checked_on": "2026-12-30",
+        "part": "「鬼庭良直」「鬼庭綱元」「伊達輝宗」各項",
+        "note": "鬼庭の父子を区別し良直1513–1585、輝宗1544年生とする。既存IDを再利用。",
+        "access": "viewed"
+      },
+      {
+        "source_id": "W168-S14",
+        "checked_on": "2026-12-30",
+        "part": "p.41『2 蘆名氏の支配』、郡260・267・481、岩城文書、注（1）～（5）",
+        "note": "1559年、隆顕が今泉を奪い月斎を城代に。1562年の月斎の活動、1564年3月の岩城親隆との交戦。既存ID再利用。",
+        "access": "viewed"
+      }
+    ],
+    "review": {
+      "method": "独立査読で公的史料、地方史、原史料の写し・所蔵解説、異名と既存保留、前後の帰属を再照合。",
+      "adopted": 2,
+      "adopted_with_note": 6
+    }
   }
 }
