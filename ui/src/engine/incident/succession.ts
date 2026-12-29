@@ -395,6 +395,9 @@ export function transferControl(ctx: Context, cid: string, cause: string | null 
   disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
   ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
   ctx.set(diffs, 'regions', rid, 'controller', c.attacker);
+  if (ctx.config.INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0) {
+    ctx.set(diffs, 'regions', rid, 'last_control_change_month', ctx.month_index);
+  }
   clearOccupation(ctx, diffs, rid);
   ctx.set(diffs, 'regions', rid, 'garrison', c.troops_active);
   ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
