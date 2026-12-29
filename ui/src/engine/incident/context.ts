@@ -99,6 +99,17 @@ export class Context {
     return record;
   }
 
+  /** 占領・浸透が完了した新領。吸収や独立で移った領地は含めない。 */
+  takeControl(diffs: StateDiff[], rid: string, faction: string): void {
+    this.set(diffs, 'regions', rid, 'controller', faction);
+    if (this.config.INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0) {
+      this.set(diffs, 'regions', rid, 'last_control_change_month', this.month_index);
+    }
+    if (this.config.PREPARED_RELIEF_ENABLED === 1 && this.config.DEFENSE_RELIEF_ENABLED === 1) {
+      this.set(diffs, 'regions', rid, 'relief_preparation', { phase: 'acquired', since_month: this.month_index });
+    }
+  }
+
   /** diffs が null の場合は記録しない。 */
   set(diffs: StateDiff[] | null, section: Section, key: string, field: string, value: unknown): void {
     const entities = req(this.state, section) as Record<string, object>;
@@ -106,6 +117,9 @@ export class Context {
     const before = Object.hasOwn(target, field) ? target[field] : null;
     if (deepEqual(before, value)) return;
     target[field] = value;
+    if (section === 'regions' && field === 'controller' && target.relief_preparation != null) {
+      this.set(diffs, 'regions', key, 'relief_preparation', null);
+    }
     if (section === 'regions' && field === 'controller'
       && Array.isArray(target.resource_bases) && target.resource_bases.length > 0) {
       this.set(diffs, 'regions', key, 'resource_bases', []);

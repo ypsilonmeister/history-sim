@@ -1743,10 +1743,7 @@ function completeInfiltration(ctx: Context, iid: string): void {
     disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
     ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
   }
-  ctx.set(diffs, 'regions', rid, 'controller', actor);
-  if (cfg.INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0) {
-    ctx.set(diffs, 'regions', rid, 'last_control_change_month', ctx.month_index);
-  }
+  ctx.takeControl(diffs, rid, actor);
   if (occupier === actor) {
     // 自軍の占領は定着させ、占領軍と携行物資を合流させる
     const c = req(state.campaigns, occCid!);

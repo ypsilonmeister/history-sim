@@ -233,6 +233,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [lineage.unions ?? [], ['from', 'to']],
     [Object.values(out.factions), ['extinct_month', 'head_changed_month', 'leadership_head_changed_month', 'authority_transferred_month', 'independent_since_month']],
     [Object.values(out.regions), ['last_control_change_month']],
+    [Object.values<Rec>(out.regions).flatMap(r => r.relief_preparation ?? []), ['since_month']],
     [Object.values<Rec>(out.factions).flatMap((f) => f.retainer_pressure_progress ?? []), ['last_month']],
     [Object.values(out.campaigns), ['launch_month']],
     [Object.values(out.infiltrations || {}), ['start_month']],
