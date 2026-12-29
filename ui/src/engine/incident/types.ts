@@ -773,7 +773,7 @@ export interface ConfigValues {
   INFILTRATION_WAR_BONUS: number;
   /** 同じ本領で抵抗を受けた経験が続く間、交戦加点を外す。 */
   INFILTRATION_RESIST_MEMORY: number;
-  /** 支配交代から新規の浸透開始を抑える冷却期間（か月）。0 で無効（既定 0、Issue #280）。 */
+  /** 支配交代から新規の浸透開始を抑える冷却期間（か月）。0 で無効（既定 12、Issue #280）。 */
   INFILTRATION_CONTROL_COOLDOWN_MONTHS: number;
   INFILTRATION_BASE_PROGRESS: number;
   INFILTRATION_EXPOSE_THRESHOLD: number;

@@ -1,4 +1,4 @@
-/** 支配交代後の浸透冷却（INFILTRATION_CONTROL_COOLDOWN_MONTHS、既定OFF）。人工世界のみ。 */
+/** 支配交代後の浸透冷却（INFILTRATION_CONTROL_COOLDOWN_MONTHS、e4-0.39 で既定 12）。人工世界のみ。 */
 import { describe, expect, it } from 'vitest';
 import {
   IncidentConfig,
@@ -58,9 +58,9 @@ function intentAt(state: State, month: number, cooldown: number): InfiltrationIn
 }
 
 describe('支配交代後の浸透冷却（INFILTRATION_CONTROL_COOLDOWN_MONTHS）', () => {
-  it('既定は 0 で、負数や非整数を拒む', () => {
-    expect(new IncidentConfig().INFILTRATION_CONTROL_COOLDOWN_MONTHS).toBe(0);
-    expect(new IncidentConfig({ INFILTRATION_CONTROL_COOLDOWN_MONTHS: 12 }).INFILTRATION_CONTROL_COOLDOWN_MONTHS).toBe(12);
+  it('既定は 12 で、0 で無効化でき、負数や非整数を拒む', () => {
+    expect(new IncidentConfig().INFILTRATION_CONTROL_COOLDOWN_MONTHS).toBe(12);
+    expect(new IncidentConfig({ INFILTRATION_CONTROL_COOLDOWN_MONTHS: 0 }).INFILTRATION_CONTROL_COOLDOWN_MONTHS).toBe(0);
     for (const v of [-1, 1.5, Number.NaN]) {
       expect(() => new IncidentConfig({ INFILTRATION_CONTROL_COOLDOWN_MONTHS: v })).toThrow(IncidentValueError);
     }
