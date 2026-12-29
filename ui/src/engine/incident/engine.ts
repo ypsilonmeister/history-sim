@@ -258,12 +258,12 @@ export class IncidentConfig {
       HOSTILE_PRETEXT_PENALTY: 8,
       // 理由のない攻めへの減点（§11-100、Issue #291）。basis=model。既定は無効。
       UNMOTIVATED_INVASION_PENALTY: 0,
-      // §11-112 停戦・前線抑制・敵対軟化はそれぞれ期間 0 で無効。
+      // §11-112 停戦・前線抑制は期間 0 で無効。敵対軟化は e4-0.41 より既定 36（0 で無効）。
       WAR_STALEMATE_MONTHS: 0,
       WAR_STALEMATE_MIN_BATTLES_EACH: 2,
       TRUCE_DURATION_MONTHS: 36,
       FRONT_SUPPRESSION_RECENT_MONTHS: 0,
-      HOSTILE_SOFTEN_MONTHS: 0,
+      HOSTILE_SOFTEN_MONTHS: 36,
       UNMOTIVATED_INFILTRATION_PENALTY: 0,
       REASON_WINDOW_MONTHS: 24,
       FRONT_CONTINUITY_PENALTY: 0,

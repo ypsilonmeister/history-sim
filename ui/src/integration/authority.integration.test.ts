@@ -270,13 +270,13 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     // 同盟の提案側の規則（§11-93）と第三国への侵攻による解消（§11-94）は既定1なので切り、
     // 浸透の閾値は §11-96 で変える前の 120、後方からの合力（§11-98）・守る側の援軍（§11-99）・本領の抵抗（§11-106）、
     // e4-0.37 で既定化した人物調略の門・敗戦時非参戦軽減・交戦時浸透加点・本領抵抗記憶、
-    // e4-0.39 で既定化した支配交代後の浸透冷却は採用前の無効にして比べる
+    // e4-0.39 で既定化した支配交代後の浸透冷却、e4-0.41 で既定化した敵対の冷却期間は採用前の無効にして比べる
     const cfg = new IncidentConfig({
       ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0, ALLIANCE_THIRD_PARTY_DISSOLUTION: 0,
       INFILTRATION_THRESHOLD: 120, REAR_LEVY_ENABLED: 0, DEFENSE_RELIEF_ENABLED: 0, SEAT_RESIST_ENABLED: 0,
       INTRIGUE_PERSON_GATE: 0, LOYALTY_DEFEAT_BYSTANDER_RELIEF_PERCENT: 0,
       INFILTRATION_WAR_BONUS: 0, INFILTRATION_RESIST_MEMORY: 0,
-      INFILTRATION_CONTROL_COOLDOWN_MONTHS: 0,
+      INFILTRATION_CONTROL_COOLDOWN_MONTHS: 0, HOSTILE_SOFTEN_MONTHS: 0,
     });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);

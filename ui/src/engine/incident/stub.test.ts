@@ -307,7 +307,7 @@ describe('S5: 関係の予定', () => {
   it('同月の相反する指定は (勢力 ID, 予定 ID) 順で後が残る', () => {
     const engine = play(twoStubs([relation(START, 't', 'war', 'z')], [relation(START, 's', 'hostile', 'a')]), 1);
     expect(outcomes(ofKind(engine, 'relation_changed')).map((o) => o.relation)).toStrictEqual(['war', 'hostile']);
-    expect(engine.state.relations).toContainEqual({ between: ['s', 't'], kind: 'hostile' });
+    expect(engine.state.relations).toContainEqual({ between: ['s', 't'], kind: 'hostile', last_month: START });
   });
 
   it.each([[100, 'alliance_formed'], [10, 'alliance_rejected']])('実勢力との同盟は相手が判定する（政治 %i）', (politics, kind) => {
