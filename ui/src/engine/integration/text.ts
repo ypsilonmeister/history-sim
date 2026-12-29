@@ -167,6 +167,7 @@ export const FIELD_LABELS: Record<string, string> = {
   dispersed_supply: '失った兵糧',
   overlord: '宗主', home_region: '本拠', seat_region: '本領', head_changed_month: '当主交代の月',
   head_change_incident_id: '当主交代の記録', independent_since_month: '自立の月',
+  relief_preparation: '新領の援軍準備',
   mortality_load: '病の積算', mortality_limit: '寿命の限度', favored_heir: '寵愛する後継',
   leadership_head_changed_month: '指導者交代の月', leadership_head_change_incident_id: '指導者交代の記録',
   abdication_progress: '生前譲渡の進捗', retainer_burden_progress: '家臣団の負担の積算', de_facto_leader: '実権者', authority_transferred_month: '実権移行の月',
@@ -302,6 +303,10 @@ function valueLabel(field: string, value: unknown, state: Named): string {
     case 'home_region': case 'seat_region': return regionLabel(s);
     case 'favored_heir': case 'head': case 'de_facto_leader': return state.persons[s]?.name ?? s;
     case 'head_changed_month': case 'leadership_head_changed_month': case 'authority_transferred_month': case 'independent_since_month': return monthLabel(Number(value));
+    case 'relief_preparation': {
+      const plan = value as NonNullable<State['regions'][string]['relief_preparation']>;
+      return `${plan.phase === 'acquired' ? '取得' : '準備開始'}（${monthLabel(plan.since_month)}）`;
+    }
     case 'head_change_incident_id': case 'leadership_head_change_incident_id': case 'authority_transfer_incident_id': return 'あり';
     case 'abdication_progress': {
       const { load, limit } = value as NonNullable<State['factions'][string]['abdication_progress']>;

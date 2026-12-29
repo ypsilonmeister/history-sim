@@ -139,13 +139,17 @@ export function rearEasePercent(
   regions: Record<string, Region>,
   fromId: string,
   toId: string,
+  preparedRelief = false,
 ): number {
   const ease = cfg.REAR_LEVY_EASE_PERCENT;
   const obstacle = crossingOf(regions, fromId, toId);
   const grade = routeOf(regions, fromId, toId);
   if (grade === 'no_route') return 0;
+  const from = req(req(regions, fromId), 'terrain');
+  // #366 準備しても山地から平地の速さでは集まれない。丘陵の水準まで改善する。
+  const originEase = preparedRelief && from === 'mountain' ? Math.max(ease.mountain, ease.hill) : ease[from];
   return Math.min(
-    ease[req(req(regions, fromId), 'terrain')],
+    originEase,
     ease[req(req(regions, toId), 'terrain')],
     obstacle === 'none' ? 100 : ease[obstacle],
     grade === 'mountain_road' || grade === 'trail' ? ease[grade] : 100,

@@ -1839,10 +1839,11 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
 /**
  * 兵を送れる自領（§11-90・§11-99）を地域ID順に返す。toId に隣接し、占領・攻囲されておらず、当主の代わりに
  * 個人が握っておらず、辺が開いていて、内地（隣がすべて自領・友好勢力・閉じた空白地）であること。
- * except は隣に数えない（援軍の行き先）。toId 自身を個人が握っていれば空。
+ * except は隣に数えない（援軍の行き先）。事前に援軍を準備した場合だけ内地の条件を外す。
+ * toId 自身を個人が握っていれば空。
  */
 function rearSources(state: State, cfg: ConfigValues, fid: string, toId: string, monthIdx?: number,
-  except: string | null = null): string[] {
+  except: string | null = null, preparedRelief = false): string[] {
   const { regions } = state;
   const maker = invasionDecisionMaker(state, fid);
   const ownHeld = (r: Region) => r.resource_holder?.kind !== 'person' || r.resource_holder.person === maker;
@@ -1852,12 +1853,12 @@ function rearSources(state: State, cfg: ConfigValues, fid: string, toId: string,
   return [...req(to, 'neighbors')].sort(compareStr).filter((rid) => {
     const r = req(regions, rid);
     return r.controller === fid && r.occupier === null && !besieged.has(rid) && ownHeld(r)
-      && !edgeClosed(cfg, regions, rid, toId, monthIdx) && req(r, 'neighbors').every((n) => {
+      && !edgeClosed(cfg, regions, rid, toId, monthIdx) && (preparedRelief || req(r, 'neighbors').every((n) => {
         if (n === except) return true;
         const other = req(regions, n);
         const holder = other.occupier ?? other.controller;
         return holder === null ? isClosedVacancy(cfg, other) : holder === fid || isFriendly(state, fid, holder);
-      });
+      }));
   });
 }
 
@@ -1899,9 +1900,12 @@ export function rearLevy(state: State, cfg: ConfigValues, fid: string, originId:
 export function defenseRelief(state: State, cfg: ConfigValues, fid: string, targetId: string,
   monthIdx?: number): [string, number][] {
   const { regions } = state;
-  return rearSources(state, cfg, fid, targetId, monthIdx, targetId).map((rid): [string, number] => [rid,
+  const plan = req(regions, targetId).relief_preparation;
+  const prepared = cfg.PREPARED_RELIEF_ENABLED === 1 && cfg.DEFENSE_RELIEF_ENABLED === 1
+    && plan?.phase === 'prepared' && monthIdx !== undefined && monthIdx > plan.since_month;
+  return rearSources(state, cfg, fid, targetId, monthIdx, targetId, prepared).map((rid): [string, number] => [rid,
     routeTroops(cfg, regions, rid, targetId, floorDiv(safeInt(req(regions, rid).mobilizable_troops
-      * cfg.COMMIT_RATIO_PERCENT * rearEasePercent(cfg, regions, rid, targetId)), 10000))])
+      * cfg.COMMIT_RATIO_PERCENT * rearEasePercent(cfg, regions, rid, targetId, prepared)), 10000))])
     .filter(([, troops]) => troops > 0);
 }
 
@@ -2559,16 +2563,24 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
     }
   }
 
-  if (!siegeCandidate) return;
-  if (!siegeSuperior(ctx, c)) {
-    siegeFailed(ctx, diffs, c, holder);
-    retreat(ctx, cid, 'retreated', battleId);
+  if (siegeCandidate && siegeSuperior(ctx, c)) {
+    c.objective_outcome = 'besieged';
+    record.outcome.objective_outcome = 'besieged';
+    ctx.set(diffs, 'campaigns', cid, 'siege_months', 0);
+    ctx.set(diffs, 'campaigns', cid, 'phase', 'besieging');
     return;
   }
-  c.objective_outcome = 'besieged';
-  record.outcome.objective_outcome = 'besieged';
-  ctx.set(diffs, 'campaigns', cid, 'siege_months', 0);
-  ctx.set(diffs, 'campaigns', cid, 'phase', 'besieging');
+  if (siegeCandidate) {
+    siegeFailed(ctx, diffs, c, holder);
+    retreat(ctx, cid, 'retreated', battleId);
+  }
+  // #366 新領で防戦に敗れたが占領を防いだ。支配が続く間は最初の準備月を保つ。
+  if (cfg.PREPARED_RELIEF_ENABLED === 1 && cfg.DEFENSE_RELIEF_ENABLED === 1
+    && objective === 'failed_garrison_held' && campDefCid === null && defFaction !== null
+    && target.controller === defFaction && target.relief_preparation?.phase === 'acquired'
+    && ctx.month_index > target.relief_preparation.since_month) {
+    ctx.set(diffs, 'regions', rid, 'relief_preparation', { phase: 'prepared', since_month: ctx.month_index });
+  }
 }
 
 // ---------------------------------------------------------------- 月末の動員

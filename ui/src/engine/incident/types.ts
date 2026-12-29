@@ -126,6 +126,8 @@ export interface Region {
   occupation_months: number;
   /** 最後に支配が替わった月（INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0 のときだけ記録、Issue #280）。 */
   last_control_change_month?: number;
+  /** 新領の取得月、または防戦後に援軍の準備を始めた月。支配交代で失効（#366）。 */
+  relief_preparation?: { phase: 'acquired' | 'prepared'; since_month: number } | null;
   neighbors: string[];
   /** 豪雪で季節閉鎖する隣接先ID（対称、重複なし、Issue #223）。未記載＝豪雪辺なし。 */
   snow_edges?: string[];
@@ -685,6 +687,8 @@ export interface ConfigValues {
   REAR_LEVY_EASE_PERCENT: Record<string, number>;
   /** 0/1。本領を攻められた合戦に、隣接する内地の自領から援軍が駆けつける（§11-99、Issue #32、既定1）。 */
   DEFENSE_RELIEF_ENABLED: number;
+  /** 新領に守備が残った防戦の翌月以降、隣接自領からの援軍を準備する（既定1）。 */
+  PREPARED_RELIEF_ENABLED: number;
   /** 攻囲で開城するまでの月数（§11-90、Issue #32）。0（既定）は無効。 */
   SIEGE_MONTHS: number;
   /** 0/1。同月内に別地域の守将を務めた人物は他地域の守将に選ばない（Issue #313、既定0）。 */

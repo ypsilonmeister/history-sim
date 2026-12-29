@@ -443,6 +443,14 @@ export function validateInvariants(state: State): void {
       const fid = req(r, field);
       require(fid === null || exists(fid), `regions.${rid}.${field} is not an existing faction`);
     }
+    if (r.relief_preparation != null) {
+      const { phase, since_month } = r.relief_preparation;
+      require(
+        r.controller !== null && (phase === 'acquired' || phase === 'prepared')
+          && Number.isInteger(since_month) && since_month >= 0,
+        `regions.${rid}.relief_preparation is invalid`,
+      );
+    }
     if (r.last_control_change_month !== undefined) {
       require(
         Number.isInteger(r.last_control_change_month) && r.last_control_change_month >= 0,
