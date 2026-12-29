@@ -53,22 +53,22 @@ function tick(engine: IncidentEngine, month: number): void {
 const b = (engine: IncidentEngine) => engine.state.factions.b;
 
 describe('設定', () => {
-  it('既定は無効で、負や整数でない値を拒む', () => {
+  it('既定は忠誠減衰が無効・離散が 12 か月で、負や整数でない値を拒む', () => {
     const cfg = new IncidentConfig();
-    expect([cfg.LANDLESS_LOYALTY_DECAY, cfg.LANDLESS_DISPERSAL_MONTHS]).toEqual([0, 0]);
+    expect([cfg.LANDLESS_LOYALTY_DECAY, cfg.LANDLESS_DISPERSAL_MONTHS]).toEqual([0, 12]);
     for (const key of ['LANDLESS_LOYALTY_DECAY', 'LANDLESS_DISPERSAL_MONTHS'] as const) {
       for (const value of [-1, 0.5]) expect(() => new IncidentConfig({ [key]: value })).toThrow(IncidentValueError);
     }
   });
 
   it('両方無効なら記録を作らず、保存にあった欄も消す', () => {
-    const off = create({});
+    const off = create({ LANDLESS_DISPERSAL_MONTHS: 0 });
     move(off, START, 'r2', 'a');
     expect(b(off)).not.toHaveProperty('landless');
     const on = create(BOTH);
     move(on, START, 'r2', 'a');
     const snapshot = on.toSnapshot();
-    snapshot.config = { ...new IncidentConfig() };
+    snapshot.config = { ...new IncidentConfig({ LANDLESS_DISPERSAL_MONTHS: 0 }) };
     expect(IncidentEngine.fromSnapshot(snapshot).state.factions.b).not.toHaveProperty('landless');
   });
 });

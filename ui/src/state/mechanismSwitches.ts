@@ -29,7 +29,6 @@ export const MECHANISM_SWITCHES: MechanismSwitch[] = [
   { key: 'FRONT_SUPPRESSION_RECENT_MONTHS', label: '前線抑制の出兵履歴（か月）', kind: 'number', group: '関係と外交', measured: 12, note: '古い終了作戦と占領された自領の奪還を除外（§11-112）' },
   { key: 'ALLIANCE_BREAK_ENABLED', label: '盟約の破棄', kind: 'flag', group: '関係と外交', note: '同盟の点を引いても閾値を越える出陣で同盟を破る（§11-79）' },
   { key: 'LANDLESS_LOYALTY_DECAY', label: '無領の家臣の離散（忠誠/月）', kind: 'number', group: '関係と外交', measured: 2, note: '測定値 2（§11-79）' },
-  { key: 'LANDLESS_DISPERSAL_MONTHS', label: '無領勢力の離散（か月）', kind: 'number', group: '関係と外交', measured: 36, note: '測定値 36（§11-79）' },
   { key: 'RELATION_GATE', label: '関係ゲート（§11-71）', kind: 'flag', group: '関係と外交', note: '測定のうえ採用見送り' },
   { key: 'UNMOTIVATED_INVASION_PENALTY', label: '理由のない出兵への減点（§11-100）', kind: 'number', group: '関係と外交', measured: 60, note: '60 で全国 9/24（現行 11/24）。浅井は北近江を保つ（#291）' },
   { key: 'UNMOTIVATED_INFILTRATION_PENALTY', label: '理由のない浸透への減点（§11-100）', kind: 'number', group: '関係と外交', measured: 60, note: '出兵への減点と組で測定（#291）' },

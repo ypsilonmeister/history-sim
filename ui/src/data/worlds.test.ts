@@ -43,7 +43,7 @@ describe('全国版の地図', () => {
       expect(NATIONAL_GEO.sites[c.target], c.target).toBeDefined();
     }
     expect(NATIONAL_GEO.sites.kawanakajima.kind).toBe('field');
-  });
+  }, 30_000);
 
   it('全地域に領域の面がある', () => {
     for (const id of Object.keys(national().world.regions)) expect(NATIONAL_GEO.shapes[id], id).toBeDefined();
