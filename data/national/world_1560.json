@@ -4284,6 +4284,247 @@
         "politics": 67,
         "loyalty": 76
       }
+    },
+    "usuki-akitsugu": {
+      "name": "臼杵鑑続",
+      "alive": true,
+      "faction": "otomo",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 49,
+        "leadership": 61,
+        "valor": 52,
+        "intellect": 67,
+        "politics": 70,
+        "loyalty": 76
+      }
+    },
+    "nata-fujin": {
+      "name": "奈多夫人",
+      "alive": true,
+      "faction": "otomo",
+      "role": "wife",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 37,
+        "leadership": 32,
+        "valor": 20,
+        "intellect": 64,
+        "politics": 68,
+        "loyalty": 78
+      }
+    },
+    "ryuzoji-naganobu": {
+      "name": "龍造寺長信",
+      "alive": true,
+      "faction": "ryuzoji",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 47,
+        "leadership": 65,
+        "valor": 61,
+        "intellect": 58,
+        "politics": 59,
+        "loyalty": 77
+      }
+    },
+    "notomi-nobukage": {
+      "name": "納富信景",
+      "alive": true,
+      "faction": "ryuzoji",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 45,
+        "leadership": 57,
+        "valor": 53,
+        "intellect": 65,
+        "politics": 66,
+        "loyalty": 75
+      }
+    },
+    "kawakami-hisaaki": {
+      "name": "川上久朗",
+      "alive": true,
+      "faction": "shimazu",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 48,
+        "leadership": 65,
+        "valor": 66,
+        "intellect": 59,
+        "politics": 58,
+        "loyalty": 76
+      }
+    },
+    "kawakami-hisazumi": {
+      "name": "川上久隅",
+      "alive": true,
+      "faction": "shimazu",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 46,
+        "leadership": 58,
+        "valor": 55,
+        "intellect": 60,
+        "politics": 62,
+        "loyalty": 76
+      }
+    },
+    "kimotsuki-onami": {
+      "name": "御南",
+      "alive": true,
+      "faction": "kimotsuki",
+      "role": "wife",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 30,
+        "leadership": 30,
+        "valor": 18,
+        "intellect": 62,
+        "politics": 65,
+        "loyalty": 80
+      },
+      "birth_month": 18133
+    },
+    "sagara-higashi-danjo": {
+      "name": "東長兄",
+      "alive": true,
+      "faction": "sagara",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 45,
+        "leadership": 62,
+        "valor": 55,
+        "intellect": 68,
+        "politics": 69,
+        "loyalty": 79
+      }
+    },
+    "fukami-yorikane": {
+      "name": "深水頼金",
+      "alive": true,
+      "faction": "sagara",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 45,
+        "leadership": 62,
+        "valor": 55,
+        "intellect": 68,
+        "politics": 69,
+        "loyalty": 79
+      }
+    },
+    "koshiki-takekiyo": {
+      "name": "甑武清",
+      "alive": true,
+      "faction": "shimazu-hoshu",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 45,
+        "leadership": 63,
+        "valor": 62,
+        "intellect": 60,
+        "politics": 55,
+        "loyalty": 78
+      }
+    },
+    "tsuchimochi-yoritsuna": {
+      "name": "土持頼綱",
+      "alive": true,
+      "faction": "hongo",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 45,
+        "leadership": 63,
+        "valor": 62,
+        "intellect": 60,
+        "politics": 55,
+        "loyalty": 78
+      }
+    },
+    "koteda-yasutsune": {
+      "name": "籠手田安経",
+      "alive": true,
+      "faction": "matsura",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 55,
+        "intellect": 65,
+        "politics": 56,
+        "loyalty": 78,
+        "ambition": 45
+      }
+    },
+    "ichibu-kageyu": {
+      "name": "一部勘解由",
+      "alive": true,
+      "faction": "matsura",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 55,
+        "intellect": 65,
+        "politics": 56,
+        "loyalty": 78,
+        "ambition": 45
+      }
+    },
+    "yoshida-hidetoki": {
+      "name": "吉田秀時",
+      "alive": true,
+      "faction": "munakata",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 55,
+        "intellect": 65,
+        "politics": 56,
+        "loyalty": 78,
+        "ambition": 45
+      }
+    },
+    "ishimatsu-bizen": {
+      "name": "石松備宗",
+      "alive": true,
+      "faction": "munakata",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 55,
+        "intellect": 65,
+        "politics": 56,
+        "loyalty": 78,
+        "ambition": 45
+      }
+    },
+    "omura-tarozaemon": {
+      "name": "大村純淳",
+      "alive": true,
+      "faction": "omura",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 55,
+        "intellect": 65,
+        "politics": 56,
+        "loyalty": 78,
+        "ambition": 45
+      }
     }
   },
   "regions": {

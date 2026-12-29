@@ -602,6 +602,222 @@
       "access": "viewed",
       "checked_on": "2026-12-24",
       "note": "1550年2月の二階崩れの変と義鎮への家督譲渡を確認。"
+    },
+    {
+      "id": "KR26-M01",
+      "title": "宗像大社文書 第1巻・断簡文書224号「大友家加判衆連署状（断簡）」",
+      "url": "https://www.munakata-archives.asia/frmSearchArchiveDetail.aspx?id=1224",
+      "access": "viewed",
+      "evidence_type": "primary_transcription",
+      "checked_on": "2026-12-30",
+      "note": "署名「鑑続」。デジタルアーカイブの比定は（弘治3年）5月29日、解題は大友義鎮の奉行人連署。年号は原文にない。"
+    },
+    {
+      "id": "KR26-M02",
+      "title": "福岡市博物館 No.101「戦国時代の博多展2―都市の防衛・房州堀―」",
+      "url": "https://museum.city.fukuoka.jp/archives/leaflet/101/index.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-30",
+      "note": "臼杵安房守鑑続は義鑑・義鎮に仕える奉行人、1561年没。豊後府内で国政を担ったことと志摩郡代・柑子岳在城という旧説とを区別する。"
+    },
+    {
+      "id": "KR26-M03",
+      "title": "杵築市『広報きつき』 奈多宮の大宮司家と宗麟の妻",
+      "url": "https://www.city.kitsuki.lg.jp/material/files/group/2/540.pdf#page=5",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-30",
+      "note": "教育委員会の地域解説。宗麟の妻・奈多夫人を奈多鑑基の娘とする。ドラマの「矢乃」は用いない。"
+    },
+    {
+      "id": "KR26-M04",
+      "title": "Alan Strathern, The Many Meanings of Iconoclasm (Journal of Early Modern History 25), p.176",
+      "url": "https://brill.com/downloadpdf/journals/jemh/25/3/article-p163_1.pdf#page=14",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-30",
+      "note": "p.176、奈多家の娘との婚姻を1545年とする。開始前の婚姻を示す用途に限定し、婚姻年そのものは登録しない。"
+    },
+    {
+      "id": "KR26-M05",
+      "title": "Women in Repudiation and Divorce Cases in the Christian Mission, missionary accounts of Ōtomo Sōrin and Nata",
+      "url": "https://link.springer.com/chapter/10.1007/978-3-662-70424-0_9",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-30",
+      "note": "フロイス等の宣教師記録を用いた研究。大友宗麟と奈多氏の離縁を1578年とする。宣教師の呼称は本人の実名としない。"
+    },
+    {
+      "id": "KR26-M06",
+      "title": "さがの歴史・文化お宝帳「龍造寺隆信」",
+      "url": "https://www.saga-otakara.jp/search/detail.html?cultureId=2061&parentsId=1",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-30",
+      "note": "1551年、水ヶ江城を守った隆信の弟を家信（長信）と記す。その後隆信と一行が退去。"
+    },
+    {
+      "id": "KR26-M07",
+      "title": "多久市議会だより No.53「多久の歴史 前多久家から後多久家へ」p.10",
+      "url": "https://www.city.taku.lg.jp/uploaded/attachment/14376.pdf#page=10",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-30",
+      "note": "1562年丹坂での龍造寺方の表に納富信景。梶峰城への長信配置は同合戦以後とし、1570年の長信の軍功も述べる。"
+    },
+    {
+      "id": "KR26-M08",
+      "title": "佐賀市公開郷土資料「龍造寺隆信の生涯」pp.188–189",
+      "url": "https://www.city.saga.lg.jp/site_files/file/usefiles/downloads/s34631_20130124125403.pdf#page=3",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-30",
+      "note": "胤栄死後の隆信（胤信）の家督継承時に家事を担った人物として納富信景を挙げる。"
+    },
+    {
+      "id": "KR26-M09",
+      "title": "鹿児島県史料『旧記雑録拾遺 諸氏系譜二』解題・川上氏正統系図／忠基流の久朗条",
+      "url": "https://www.pref.kagoshima.jp/ab25/documents/6756_20221202155111-1_1.pdf",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-30",
+      "note": "近世の藩編纂系図であり同時代の日記ではない。解題・本文pp.8前後・42–43。貴久による嫡流久隅の安堵と慶長16年の死亡、別流久朗の天文22年の家老就任記事及び永禄4・11年の奉仕を別々に確認。"
+    },
+    {
+      "id": "KYS26S01",
+      "title": "大崎町教育委員会・内村憲和「肝付家の落日」『広報おおさき』2012年6月 p.22",
+      "url": "https://www.town.kagoshima-osaki.lg.jp/kh_bunkakouminkan/documents/31.pdf",
+      "evidence_type": "official_secondary",
+      "note": "妻の名の別表記・生年1511、1526～27年の婚姻、1553年の夫妻訪問、1571年の継承関与の各段。妹の御隅は別人。",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "KYS26S02",
+      "title": "志布志市埋蔵文化財センター「志布志城跡リーフレット・城主編7 肝付兼続」",
+      "url": "https://www.city.shibushi.lg.jp/uploaded/attachment/4479.pdf#page=15",
+      "evidence_type": "official_secondary",
+      "note": "城主編7 §2。島津忠良の長女御南と兼続の婚姻、1553年の良兼への譲位と兼続の実権留保を別記。",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "KYS26S03",
+      "title": "慶應義塾大学所蔵 相良家文書 午194「栗下重則他二名連署書状」",
+      "url": "https://dcollections.lib.keio.ac.jp/ja/sagara/007-194",
+      "evidence_type": "primary_catalogue",
+      "note": "1559年5月22日付と比定。東弾正忠（長兄）・深水右馬助（頼金）が宛先。所蔵者の目録で氏名同定を確認。",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "KYS26S04",
+      "title": "慶應義塾大学所蔵 相良家文書 未39「相良家老臣連署進物目録」",
+      "url": "https://dcollections.lib.keio.ac.jp/ja/sagara/008-039",
+      "evidence_type": "primary_catalogue",
+      "note": "1564年6月20日付と比定。東弾正忠長兄・赤池民部少輔長住・深水右馬助頼金の三名連署。『大日本古文書』513。",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "KYS26S05",
+      "title": "大崎町教育委員会・内村憲和「肝付氏と伊東氏」『広報おおさき』2011年6月 p.23",
+      "url": "https://www.town.kagoshima-osaki.lg.jp/kh_bunkakouminkan/documents/24.pdf",
+      "evidence_type": "official_secondary",
+      "note": "1553年、忠親の属城志布志を守った人物を甑武清（こしきたけきよ）と記す。",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "KYS26S06",
+      "title": "鹿児島県史料『旧記雑録』所収「新編伴姓肝属氏系譜」永禄三年条 p.332",
+      "url": "https://www.pref.kagoshima.jp/ab25/documents/6756_20230112081742-1_1.pdf#page=180",
+      "evidence_type": "compiled",
+      "note": "p.332（PDF180枚目）の原画像。永禄三年十二月の志布志の記事で豊州方の将「甑三郎五郎武清」とする。後世系譜の叙述で、同時代の命令状ではない。",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "KYS26S07",
+      "title": "鹿児島県史料「日向地誌備考 追録四」所引 安久鶴岡八幡棟札",
+      "url": "https://www.pref.kagoshima.jp/ab23/reimeikan/siroyu/documents/6756_20240402100726-1.pdf#page=23",
+      "evidence_type": "primary_transcription",
+      "note": "天文23年3月9日の安久鶴岡八幡棟札（印刷p.330／PDF23頁、画像上段右から左）に、再興の大旦越として忠相および忠親らを掲げ、末尾に当代官・土持摂津介田部頼綱、裏書にも同名を記載する。印刷p.325–326／PDF18–19頁（画像p.325上段左端から下段右へ続く安久村・正應寺山王再興棟、天文4年11月1日）では忠相・忠親が当郷守護と記される。同資料の印刷p.316／PDF9頁（抽出本文）も都城の中郷に安久を含め、北郷領となった経緯と文禄4年の時久移封を記す。したがって1554年の安久の代官頼綱を北郷家中とみる土地・主君両面の根拠がある。画像で確認したのは転記の印刷頁であり、棟札原物の実見ではない。",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "KYS26S08",
+      "title": "鹿児島県史料『旧記雑録』所収「新編伴姓肝属氏系譜」永禄十一年条 p.358",
+      "url": "https://www.pref.kagoshima.jp/ab23/reimeikan/siroyu/documents/6756_20230112091125-1.pdf#page=1",
+      "evidence_type": "compiled",
+      "note": "北郷時久が土持摂津介頼綱に用務を命じたとする記事。地頭興綱とは名が異なる。永禄11年（1568）を確認するが月日の相違は世界に入れない。",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "KY-R-MAT-01",
+      "title": "平戸市生月町博物館・島の館「生月島キリシタン史 その2 ガーゴ神父の布教」",
+      "url": "https://shimanoyakata.hira-shin.jp/index.php/view/109",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-30",
+      "note": "1559年のガーゴ神父の報告を紹介。ドン・アントニオを平戸松浦氏の重臣・籠手田安経と同定。一部氏との血縁は後世の記録による。"
+    },
+    {
+      "id": "KY-R-MAT-02",
+      "title": "中園成生「生月島のかくれキリシタン信仰」西南学院大学博物館 展示図録、p.26",
+      "url": "https://www.seinan-gu.ac.jp/museum/wp-content/uploads/2007/publish/2007-1.pdf#page=28",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-30",
+      "note": "籠手田安経・一部勘解由を松浦隆信の親族・重臣として説明。1558年以降の在地活動を記す。"
+    },
+    {
+      "id": "KY-R-MAT-03",
+      "title": "平戸市生月町博物館・島の館「生月島キリシタン史 その6 福田浦の海戦と籠手田・一部氏」",
+      "url": "https://shimanoyakata.hira-shin.jp/index.php/view/126",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-30",
+      "note": "1560年代半ばの書簡と、1566年に籠手田安経・一部勘解由が松浦側でともに活動したことを解説。"
+    },
+    {
+      "id": "KY-R-MUN-01",
+      "title": "むなかた電子博物館「宗像大宮司氏貞知行充行状」吉田ツヤ氏奉納文書4、永禄三年卯月三日",
+      "url": "https://munakata-archives.asia/frmSearchArchiveDetail.aspx?id=1582&langid=",
+      "access": "viewed",
+      "evidence_type": "primary_transcription",
+      "checked_on": "2026-12-30",
+      "note": "翻刻の吉田和泉守宛・石松備前守取次と、人名索引の吉田秀時・石松備宗を照合。氏貞が吉田の忠節に応じた文書。"
+    },
+    {
+      "id": "KY-R-MUN-02",
+      "title": "むなかた電子博物館「宗像氏家臣連署坪付」占部家文書3、永禄三年六月二十四日",
+      "url": "https://www.munakata-archives.asia/frmSearchArchiveDetail.aspx?id=1607&langid=",
+      "access": "viewed",
+      "evidence_type": "primary_transcription",
+      "checked_on": "2026-12-30",
+      "note": "翻刻で「吉田和泉守秀時」と「石松備前守備宗」の花押を伴う連署を確認。石松典宗とは別人。"
+    },
+    {
+      "id": "KY-R-OMU-01",
+      "title": "『大村市史』第2巻・中世編第三章「幕府要人記録に見る大村純前の上洛」326–327頁",
+      "url": "https://www.city.omura.nagasaki.jp/rekishi/kyoiku/shishi/omurashishi/dai2kan/documents/2-3syou.pdf#page=26",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "既存W167-S26と同じ巻を別箇所で実見。蜷川親俊の「親俊日記」天文七年八月二十八日、八年正月二十九日と「大村家譜」を比較して純前の家臣・弟で純伊の九男、大村太郎左衛門純淳と同定。旧W167-S26の cited_only 判定は変更しない。"
+    },
+    {
+      "id": "KY-R-OMU-02",
+      "title": "『大村市史』第2巻・中世編第五章「中世の社寺と信仰」665–667頁、表5-7「肥前日記」に記される伊勢大麻を受けた旦那衆",
+      "url": "https://www.city.omura.nagasaki.jp/rekishi/kyoiku/shishi/omurashishi/dai2kan/documents/dai2-5syou.pdf#page=59",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "神宮文庫所蔵の伊勢御師の記録「肥前日記」を整理した表。永禄四年の⑨に大村太郎左衛門宗泉。667頁で純伊の九男と同定する。宗教的贈答は知行や城の根拠に用いない。"
     }
   ],
   "placement": {
@@ -1198,6 +1414,230 @@
         "name": "島津忠恒",
         "claim_id": "W167-S03",
         "reason": "1576年生で1560年5月時点で未出生"
+      },
+      {
+        "id": "usuki-akitsugu",
+        "allowed": true,
+        "name": "臼杵鑑続",
+        "faction": "otomo",
+        "role": "retainer",
+        "record_id": "usuki-akitsugu",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KR26-M01",
+          "KR26-M02"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "nata-fujin",
+        "allowed": true,
+        "name": "奈多夫人",
+        "faction": "otomo",
+        "role": "wife",
+        "record_id": "nata-fujin",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KR26-M03",
+          "KR26-M04",
+          "KR26-M05"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "ryuzoji-naganobu",
+        "allowed": true,
+        "name": "龍造寺長信",
+        "faction": "ryuzoji",
+        "role": "retainer",
+        "record_id": "ryuzoji-naganobu",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KR26-M06",
+          "KR26-M07"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "notomi-nobukage",
+        "allowed": true,
+        "name": "納富信景",
+        "faction": "ryuzoji",
+        "role": "retainer",
+        "record_id": "notomi-nobukage",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KR26-M08",
+          "KR26-M07"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "kawakami-hisaaki",
+        "allowed": true,
+        "name": "川上久朗",
+        "faction": "shimazu",
+        "role": "retainer",
+        "record_id": "kawakami-hisaaki",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KR26-M09"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "kawakami-hisazumi",
+        "allowed": true,
+        "name": "川上久隅",
+        "faction": "shimazu",
+        "role": "retainer",
+        "record_id": "kawakami-hisazumi",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KR26-M09"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "kimotsuki-onami",
+        "allowed": true,
+        "name": "御南",
+        "faction": "kimotsuki",
+        "role": "wife",
+        "record_id": "kimotsuki-onami",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KYS26S01",
+          "KYS26S02"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "sagara-higashi-danjo",
+        "allowed": true,
+        "name": "東長兄",
+        "faction": "sagara",
+        "role": "retainer",
+        "record_id": "sagara-higashi-danjo",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KYS26S03",
+          "KYS26S04"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "fukami-yorikane",
+        "allowed": true,
+        "name": "深水頼金",
+        "faction": "sagara",
+        "role": "retainer",
+        "record_id": "fukami-yorikane",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KYS26S03",
+          "KYS26S04"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "koshiki-takekiyo",
+        "allowed": true,
+        "name": "甑武清",
+        "faction": "shimazu-hoshu",
+        "role": "retainer",
+        "record_id": "koshiki-takekiyo",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KYS26S05",
+          "KYS26S06"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "tsuchimochi-yoritsuna",
+        "allowed": true,
+        "name": "土持頼綱",
+        "faction": "hongo",
+        "role": "retainer",
+        "record_id": "tsuchimochi-yoritsuna",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KYS26S07",
+          "KYS26S08"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "koteda-yasutsune",
+        "allowed": true,
+        "name": "籠手田安経",
+        "faction": "matsura",
+        "role": "retainer",
+        "record_id": "koteda-yasutsune",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KY-R-MAT-01",
+          "KY-R-MAT-02",
+          "KY-R-MAT-03"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "ichibu-kageyu",
+        "allowed": true,
+        "name": "一部勘解由",
+        "faction": "matsura",
+        "role": "retainer",
+        "record_id": "ichibu-kageyu",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KY-R-MAT-02",
+          "KY-R-MAT-03"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "yoshida-hidetoki",
+        "allowed": true,
+        "name": "吉田秀時",
+        "faction": "munakata",
+        "role": "retainer",
+        "record_id": "yoshida-hidetoki",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KY-R-MUN-01",
+          "KY-R-MUN-02"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "ishimatsu-bizen",
+        "allowed": true,
+        "name": "石松備宗",
+        "faction": "munakata",
+        "role": "retainer",
+        "record_id": "ishimatsu-bizen",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KY-R-MUN-01",
+          "KY-R-MUN-02"
+        ],
+        "batch": "roster-20261230"
+      },
+      {
+        "id": "omura-tarozaemon",
+        "allowed": true,
+        "name": "大村純淳",
+        "faction": "omura",
+        "role": "retainer",
+        "record_id": "omura-tarozaemon",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KY-R-OMU-01",
+          "KY-R-OMU-02"
+        ],
+        "batch": "roster-20261230"
       }
     ],
     "birth_months": [
@@ -1423,6 +1863,21 @@
         ],
         "fact_note_target": null,
         "note": "Issue #254（2026-12-24）: 1529年生まれを確認して配置。月は不明のため1月仮置き。生年についての以前の保留・未配置の注記より、こちらを優先する。"
+      },
+      {
+        "person": "kimotsuki-onami",
+        "allowed": true,
+        "birth_month": 18133,
+        "birth_year": 1511,
+        "birth_month_of_year": 1,
+        "month_assumed": true,
+        "record_id": "kimotsuki-onami",
+        "birth_source_ids": [
+          "KYS26S01"
+        ],
+        "fact_note_target": null,
+        "note": "非Wikipedia閲覧済み出典の生年のみ。既存九州規約で1月仮置き。",
+        "batch": "roster-20261230"
       }
     ],
     "memberships": [
@@ -5312,6 +5767,327 @@
       ],
       "in_world": true,
       "note": "九州統合（Issue #93）で新設する仮勢力（stub、予定は空、支配地域なし）。本拠 hirado は台帳と地図代表点のみに使用。"
+    },
+    {
+      "id": "usuki-akitsugu",
+      "kind": "person",
+      "name": "臼杵鑑続",
+      "faction": "otomo",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "primary_transcription",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "KR26-M01",
+        "KR26-M02"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "義鎮の奉行人による1557年比定の連署状に署名し、博物館が義鎮に仕え1561年没とする。汎用の家臣として採用。臼杵鑑速とは別人で、同人の保留判定は維持。志摩郡代・築堀を本人に割り当てない。 生月は確認できないため、worldのbirth_monthは省略。能力値は全国版の同格・同地域の幅にそろえたモデル値であり、史料上の評定ではない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "nata-fujin",
+      "kind": "person",
+      "name": "奈多夫人",
+      "faction": "otomo",
+      "role": "wife",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "KR26-M03",
+        "KR26-M04",
+        "KR26-M05"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "奈多大宮司の娘と義鎮の婚姻は開始以前、離縁は1570年代。1560年5月は妻として登録。個人の実名・婚姻月・離縁日・信仰にもとづく性格値、将来の家督は登録しない。 生月は確認できないため、worldのbirth_monthは省略。能力値は全国版の同格・同地域の幅にそろえたモデル値であり、史料上の評定ではない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "ryuzoji-naganobu",
+      "kind": "person",
+      "name": "龍造寺長信",
+      "faction": "ryuzoji",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KR26-M06",
+        "KR26-M07"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "1551年に兄隆信側で水ヶ江城を守った家信はのちの長信。1562年丹坂後・1570年にも兄のもとで活動。開始月の任命状があるわけではなく、1560年は一門の家臣に限る。後の梶峰城主や多久支配を遡らせない。 生月は確認できないため、worldのbirth_monthは省略。能力値は全国版の同格・同地域の幅にそろえたモデル値であり、史料上の評定ではない。 開始月の所属は前後の史料からの推定であり、1560年5月付の任命状を確認したわけではない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "notomi-nobukage",
+      "kind": "person",
+      "name": "納富信景",
+      "faction": "ryuzoji",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KR26-M08",
+        "KR26-M07"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "隆信が本家を相続した際の家事執行者で、1562年丹坂でも龍造寺方に名がある。前後の同陣営での記録から家臣として採用。1560年5月の職名・知行・生没年は確定しない。 生月は確認できないため、worldのbirth_monthは省略。能力値は全国版の同格・同地域の幅にそろえたモデル値であり、史料上の評定ではない。 開始月の所属は前後の史料からの推定であり、1560年5月付の任命状を確認したわけではない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "kawakami-hisaaki",
+      "kind": "person",
+      "name": "川上久朗",
+      "faction": "shimazu",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KR26-M09"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "串木野を本領とする川上忠基流。県刊行の藩編纂系図は1553年の家老職の記事、1561年の貴久・義久の陣での活動を載せる。月時点の職階・所領は設定せず家臣として採用。久隅とは別系統の別人。 生月は確認できないため、worldのbirth_monthは省略。能力値は全国版の同格・同地域の幅にそろえたモデル値であり、史料上の評定ではない。 開始月の所属は前後の史料からの推定であり、1560年5月付の任命状を確認したわけではない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "kawakami-hisazumi",
+      "kind": "person",
+      "name": "川上久隅",
+      "faction": "shimazu",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KR26-M09"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "川上昌久の子で嫡流を継いだ人物。貴久が本領を安堵。系図は1558年の嫡子誕生と1611年の本人死亡を記す。島津への従属と開始前後の生存に限って採用し、開始月の所在地・具体的職・権益は付与しない。 生月は確認できないため、worldのbirth_monthは省略。能力値は全国版の同格・同地域の幅にそろえたモデル値であり、史料上の評定ではない。 開始月の所属は前後の史料からの推定であり、1560年5月付の任命状を確認したわけではない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "kimotsuki-onami",
+      "kind": "person",
+      "name": "御南",
+      "faction": "kimotsuki",
+      "role": "wife",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "KYS26S01",
+        "KYS26S02"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "stats_note": "既存の妻（三条夫人・早川殿・黄梅院）のレンジを用いた調整値であり実測値ではない。",
+      "note": "大崎町教育委員会は阿南（御南）を兼続の妻とし、1526～27年に婚姻、1553年の夫妻同道、1571年にも本人の活動を記す。忠良の別の娘・御隅とは別人。年以外は不詳。既存九州台帳に従い1511年1月を計算上の代理月とする（生誕月の主張ではない）。夫妻・親子の関係表追加や外交は扱わない。",
+      "life_history": {
+        "birth_year": 1511,
+        "birth_month": null,
+        "death_year": null,
+        "unverified_birth_year": null,
+        "month_assumed": true
+      },
+      "birth_month_in_world": 18133,
+      "month_assumed": true,
+      "birth_source_ids": [
+        "KYS26S01"
+      ],
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "sagara-higashi-danjo",
+      "kind": "person",
+      "name": "東長兄",
+      "faction": "sagara",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "primary_catalogue",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KYS26S03",
+        "KYS26S04"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "stats_note": "九州の成人家臣（鍋島直茂・戸次鑑連ほか）を参照した控えめな調整値。同じ役割の新規人物は共通値とし、個人の功績の数値化はしない。",
+      "note": "相良家伝来の1559年書状に東弾正忠（長兄）宛、1564年老臣連署に弾正忠長兄の花押がある。開始月の所属は両側から補間する。IDには目録の官途からdanjoを用い、諱「長兄」の訓を推測しない。政務の職名・家督・城主職・生年は付与しない。東直政とは同一視しない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "fukami-yorikane",
+      "kind": "person",
+      "name": "深水頼金",
+      "faction": "sagara",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "primary_catalogue",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KYS26S03",
+        "KYS26S04"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "stats_note": "九州の成人家臣（鍋島直茂・戸次鑑連ほか）を参照した控えめな調整値。同じ役割の新規人物は共通値とし、個人の功績の数値化はしない。",
+      "note": "相良家伝来の1559年書状に深水右馬助（頼金）宛、1564年老臣連署に同官途・実名の花押がある。開始月の所属は両側から補間する。諱は書状通り頼金。後世の役職・本拠・出生年、他の深水氏との続柄は反映しない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "koshiki-takekiyo",
+      "kind": "person",
+      "name": "甑武清",
+      "faction": "shimazu-hoshu",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KYS26S05",
+        "KYS26S06"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "stats_note": "九州の成人家臣（鍋島直茂・戸次鑑連ほか）を参照した控えめな調整値。同じ役割の新規人物は共通値とし、個人の功績の数値化はしない。",
+      "note": "町教委の1553年志布志の記事と、鹿児島県刊行の系譜にある1560年12月の豊州方・三郎五郎武清から、5月時点も忠親家臣と推定。姓と振り仮名は町教委PDFの表記。通称を別人にしない。城守備だけから城主・領主・恒常的な城代任命とはせず、生年月も付けない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "tsuchimochi-yoritsuna",
+      "kind": "person",
+      "name": "土持頼綱",
+      "faction": "hongo",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "primary_transcription",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KYS26S07",
+        "KYS26S08"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "stats_note": "九州の成人家臣（鍋島直茂・戸次鑑連ほか）を参照した控えめな調整値。同じ役割の新規人物は共通値とし、個人の功績の数値化はしない。",
+      "note": "1554年の安久鶴岡八幡棟札（p.330）は再興の大旦越に忠相・忠親らを記し、当代官および裏書に土持摂津介田部頼綱を記す。同資料p.325–326の1535年の正應寺山王再興棟は忠相・忠親を当地の守護とし、p.316は安久を都城の中郷とする。1554年の北郷家中での活動と、1568年に時久の指示を受ける同官途・同名の頼綱が連続する。1560年5月の家中所属はこの連続からの推定（1560年の在勤・代官職の直接記載は未確認）。後年他史料に見える末吉の地頭・土持興綱とは区別する。城・給地・生年月は付与しない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "koteda-yasutsune",
+      "kind": "person",
+      "name": "籠手田安経",
+      "faction": "matsura",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KY-R-MAT-01",
+        "KY-R-MAT-02",
+        "KY-R-MAT-03"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "1559年の報告に見えるドン・アントニオを博物館が安経と同定。1566年にも松浦方で活動し、開始時の一般家臣とする。生月島での権限を一国の支配・在城に読み替えない。 生年月は採用根拠で確定できず省略。能力値は九州の既存家臣を参照した控えめな共通モデル値で、史料上の評点ではない。 開始月の所属は前後の史料からの推定であり、1560年5月付の任命状を確認したわけではない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "ichibu-kageyu",
+      "kind": "person",
+      "name": "一部勘解由",
+      "faction": "matsura",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KY-R-MAT-02",
+        "KY-R-MAT-03"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "大学博物館図録が、1558年の布教期の平戸松浦氏重臣として記載。1566年の松浦方での活動も一致する。勘解由は通称で、実名・所領・家族関係は設定しない。 生年月は採用根拠で確定できず省略。能力値は九州の既存家臣を参照した控えめな共通モデル値で、史料上の評点ではない。 開始月の所属は前後の史料からの推定であり、1560年5月付の任命状を確認したわけではない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "yoshida-hidetoki",
+      "kind": "person",
+      "name": "吉田秀時",
+      "faction": "munakata",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "primary_transcription",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "KY-R-MUN-01",
+        "KY-R-MUN-02"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "永禄三年卯月三日の氏貞の宛先・吉田和泉守と、同年六月二十四日の連署・吉田和泉守秀時を照合。開始時の一般家臣として採用する。文書に記された知行をシミュレーション上の地域支配に変換しない。 生年月は採用根拠で確定できず省略。能力値は九州の既存家臣を参照した控えめな共通モデル値で、史料上の評点ではない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "ishimatsu-bizen",
+      "kind": "person",
+      "name": "石松備宗",
+      "faction": "munakata",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "primary_transcription",
+      "confidence": "confirmed",
+      "basis": "source",
+      "source_ids": [
+        "KY-R-MUN-01",
+        "KY-R-MUN-02"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "永禄三年卯月三日の取次・石松備前守と同年六月二十四日の連署・石松備前守備宗から開始時の一般家臣とする。IDは史料で裏付く官途名に拠る。石松典宗とは別人物。 生年月は採用根拠で確定できず省略。能力値は九州の既存家臣を参照した控えめな共通モデル値で、史料上の評点ではない。",
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "omura-tarozaemon",
+      "kind": "person",
+      "name": "大村純淳",
+      "faction": "omura",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KY-R-OMU-01",
+        "KY-R-OMU-02"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "別称は太郎左衛門（尉）・宗泉。『大村市史』第2巻326–327頁は「親俊日記」天文七年（1538）八月二十八日条・同八年正月二十九日条と「大村家譜」を照らし、先代純前に随行した家臣を純伊の九男・太郎左衛門純淳とする。同書665頁の「肥前日記」永禄四年（1561）分の⑨は大村太郎左衛門宗泉、667頁も純伊九男と同定する。この官途・同じ続柄・前後の記録から一人として採用。1560年5月そのものの役職は不詳のため一般家臣のみ、開始時の所領・家督順位は置かない。生年月は省略。能力値は九州の既存家臣を参照した共通モデル値で史料上の評点ではない。 開始月の所属は前後の史料からの推定であり、1560年5月付の任命状を確認したわけではない。",
+      "batch": "roster-20261230"
     }
   ],
   "castles": [
@@ -6843,5 +7619,91 @@
         "note": "1558年3月の宮ヶ原と10月の志布志で戦った。1560年5月まで敵対が続いていたことは推定。"
       }
     ]
+  },
+  "roster_enrichment_20261230": {
+    "as_of": "1560-05",
+    "checked_on": "2026-12-30",
+    "base_commit": "5b64d61e14afb0c8761ea7a4e49fd11243110335",
+    "scope": "人物のみ。旧W-167の161件・確度・保留判定を歴史的裁定として保持。新しい人物レコードは別バッチのためclaim_idを付与せず、placement.personsのrecord_idで接続。能力値はmodel。生没年は史料以外から補わず、生月不明の仮置きは既存規約に限定。勢力の当主・後継一覧・領地・家所属・親子・外交・エンジンは変更しない。",
+    "adopted_person_ids": [
+      "usuki-akitsugu",
+      "nata-fujin",
+      "ryuzoji-naganobu",
+      "notomi-nobukage",
+      "kawakami-hisaaki",
+      "kawakami-hisazumi",
+      "kimotsuki-onami",
+      "sagara-higashi-danjo",
+      "fukami-yorikane",
+      "koshiki-takekiyo",
+      "tsuchimochi-yoritsuna",
+      "koteda-yasutsune",
+      "ichibu-kageyu",
+      "yoshida-hidetoki",
+      "ishimatsu-bizen",
+      "omura-tarozaemon"
+    ],
+    "held_candidates": [
+      {
+        "id": "nabeshima-kiyofusa",
+        "reason": "1548年後見・1556年再婚と1560年の在勤は別。既存holdを維持。"
+      },
+      {
+        "id": "shimazu-toshihisa",
+        "reason": "鹿児島県観光連盟『島津義弘公の戦い（第一部）』で1554年の岩剣城初陣を確認したが、既存W167判定・テストを変更しない保留再照合候補。https://www.kagoshima-kankou.com/feature/shimadu2019/introduction2"
+      },
+      {
+        "id": "yoshioka-sokan",
+        "reason": "宗像大社文書224号で1557年比定『吉岡長増』、1561年の門司出陣をみやこ町歴史民俗博物館でも確認したが、既存W167の保留変更は別途オーナー確認。長増を別IDで追加しない。"
+      },
+      {
+        "id": "takita-akinao",
+        "reason": "1557年連署・1559年活動は確認されるが、1560年以後の生存・在勤を公的資料で特定しきれず今回は見送る。"
+      },
+      {
+        "id": "kimotsuki-yoshikane",
+        "reason": "W167保留を維持。志布志市埋蔵文化財センター城主編7 §2と大崎町教育委員会は1553年の名目家督（父は実権維持）を明記。既存headのままheirとするのは不正確。1560年における名目と実権の別裁定を要する。",
+        "source_ids": [
+          "KYS26S01",
+          "KYS26S02"
+        ]
+      },
+      {
+        "id": "hongo-sukehisa",
+        "reason": "時久の長男相久は都城市『11代 北郷忠虎』で1556年生の次男忠虎の兄かつ1579年に死亡と確認。1560生存は確実だが出生年・享年に伝承差。幼児を欠測年のまま成人同様に扱わないため今回保留（機械的な後継順追加なし）。",
+        "url": "https://www.city.miyakonojo.miyazaki.jp/site/shimazu/36616.html"
+      },
+      {
+        "id": "shimazu-yoshihiro",
+        "reason": "W167-S08は1560年3月の飫肥養子を記すが宗家の既存IDと同一。豊州人物として重複追加も所属書換もしない。"
+      },
+      {
+        "id": "omura",
+        "reason": "神浦正信は永禄九年（1566）の大村家臣化を遡及しない。福田忠兼・長崎純景は1560年5月の臣従・役割、純忠夫人は開始時点の婚姻の成立を今回照合した文献で確定できず。W167の既存判定は変更しない。"
+      }
+    ],
+    "review": {
+      "date": "2026-12-30",
+      "method": "別担当者が各候補の出典本文・原画像/翻刻または所蔵目録を確認し、同一人物・1560-05生存・所属・役割・生月・既存IDを独立照合。",
+      "adopted_person_ids": [
+        "usuki-akitsugu",
+        "nata-fujin",
+        "ryuzoji-naganobu",
+        "notomi-nobukage",
+        "kawakami-hisaaki",
+        "kawakami-hisazumi",
+        "kimotsuki-onami",
+        "sagara-higashi-danjo",
+        "fukami-yorikane",
+        "koshiki-takekiyo",
+        "tsuchimochi-yoritsuna",
+        "koteda-yasutsune",
+        "ichibu-kageyu",
+        "yoshida-hidetoki",
+        "ishimatsu-bizen",
+        "omura-tarozaemon"
+      ],
+      "notes": "土持頼綱は1554棟札表の代官・北郷造営主体、1535棟札の当地守護、1568時久の命令で再判定。大村純淳は市史が宗泉と同定。平戸2人の領地での改宗を本人の任命/布教の事実に読み替えない。旧保留・旧裁定は維持。"
+    }
   }
 }

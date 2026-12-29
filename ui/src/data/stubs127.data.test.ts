@@ -109,6 +109,13 @@ const KYUSHU_PERSONS = [
   'shimazu-tadachika', 'hongo-tokihisa', 'kimotsuki-kanetsugu', 'sagara-yoshihi', 'otomo-yoshishige',
   'bekki-akitsura', 'munakata-ujisada', 'ryuzoji-takanobu', 'nabeshima-naoshige', 'omura-sumitada',
   'matsura-takanobu',
+  // 2026-12-30 九州人物拡充（正確なID集合、オーナー承認済み）
+  'fukami-yorikane', 'ichibu-kageyu', 'ishimatsu-bizen',
+  'kawakami-hisaaki', 'kawakami-hisazumi', 'kimotsuki-onami',
+  'koshiki-takekiyo', 'koteda-yasutsune', 'nata-fujin',
+  'notomi-nobukage', 'omura-tarozaemon', 'ryuzoji-naganobu',
+  'sagara-higashi-danjo', 'tsuchimochi-yoritsuna', 'usuki-akitsugu',
+  'yoshida-hidetoki',
 ] as const;
 const KANTO_FACTIONS = [
   'satake', 'oda-hitachi', 'yuki', 'nasu', 'chiba',
