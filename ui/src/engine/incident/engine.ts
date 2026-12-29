@@ -174,8 +174,8 @@ export class IncidentConfig {
       INFILTRATION_WAR_BONUS: 10,
       // 本領抵抗を受けた地域・相手・当主では交戦加点を外す（e4-0.37 で既定 1）
       INFILTRATION_RESIST_MEMORY: 1,
-      // 支配交代から新規の浸透開始を抑える冷却期間（か月、0 で無効、Issue #280）
-      INFILTRATION_CONTROL_COOLDOWN_MONTHS: 0,
+      // 支配交代から新規の浸透開始を抑える冷却期間（か月、既定 12、0 で無効、Issue #280）
+      INFILTRATION_CONTROL_COOLDOWN_MONTHS: 12,
       INFILTRATION_BASE_PROGRESS: 25,
       INFILTRATION_EXPOSE_THRESHOLD: 25,
       INFILTRATION_DEFECT_GARRISON_PERCENT: 30,

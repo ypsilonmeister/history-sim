@@ -232,6 +232,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [lineage.memberships ?? [], ['from', 'to']],
     [lineage.unions ?? [], ['from', 'to']],
     [Object.values(out.factions), ['extinct_month', 'head_changed_month', 'leadership_head_changed_month', 'authority_transferred_month', 'independent_since_month']],
+    [Object.values(out.regions), ['last_control_change_month']],
     [Object.values<Rec>(out.factions).flatMap((f) => f.retainer_pressure_progress ?? []), ['last_month']],
     [Object.values(out.campaigns), ['launch_month']],
     [Object.values(out.infiltrations || {}), ['start_month']],
@@ -270,7 +271,7 @@ const shiftGeneratedId = (id: string, offset: number): string =>
 
 const MONTH_KEYS = [
   'month_index', 'since_month', 'birth_month', 'died_month', 'pardoned_month', 'extinct_month', 'launch_month', 'head_changed_month', 'authority_transferred_month',
-  'leadership_head_changed_month', 'independent_since_month', 'start_month', 'first_month', 'last_month', 'expires_month', 'from', 'to',
+  'leadership_head_changed_month', 'independent_since_month', 'last_control_change_month', 'start_month', 'first_month', 'last_month', 'expires_month', 'from', 'to',
 ];
 
 /** 年号シフト世界の出力（年代記・状態）の絶対月を元へ戻す。 */

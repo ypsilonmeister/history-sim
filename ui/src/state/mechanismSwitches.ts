@@ -18,7 +18,6 @@ export const MECHANISM_SWITCHES: MechanismSwitch[] = [
   { key: 'STRATEGIC_GOAL_ENABLED', label: '目標維持（段階3a）', kind: 'flag', group: '戦略と観測', note: '全国 7/13・信長が生存。尾張 S-1 は悪化（#238）' },
   { key: 'MEANS_COMPARISON_ENABLED', label: '手段の比較と排他化（段階3b）', kind: 'flag', group: '戦略と観測', note: '目標に関係する手段を評価点で比べ、月1件に絞る（#248）' },
   { key: 'MEANS_FAILURE_POINTS', label: '手段の失敗補正（点）', kind: 'number', group: '戦略と観測', measured: 50, note: '比較が有効なときだけ効く。測定値 50（#248）' },
-  { key: 'INFILTRATION_CONTROL_COOLDOWN_MONTHS', label: '支配交代後の浸透冷却（か月）', kind: 'number', group: '戦略と観測', measured: 12, note: '支配が替わった地域への新規浸透を一定期間抑える。測定値 12（#280）' },
   { key: 'INVASION_MEMORY_MONTHS', label: '守備の観測更新（か月）', kind: 'number', group: '戦略と観測', measured: 12, note: '12 か月で全国 5/13（#238・#234）' },
   { key: 'INVASION_ODDS_ENABLED', label: '両側の見積もり', kind: 'flag', group: '戦略と観測', note: '侵攻の勝算に守備側の動員・守将と攻撃側の指揮官を入れる。水準の補正 14 と組で使う。その組で全国 4/13・尾張は保つ（#71）' },
   { key: 'INVASION_ODDS_LEVEL', label: '両側の見積もりの水準の補正（点）', kind: 'number', group: '戦略と観測', measured: 14, note: '両側の見積もりが有効なときだけ効く。測定値 14（#71）' },
