@@ -98,6 +98,10 @@ const OU_PERSONS = [
   'date-harumune', 'date-terumune', 'date-tanemune', 'nakano-munetoki', 'endo-motonobu',
   'mogami-yoshimori', 'mogami-yoshiaki', 'ashina-moriuji', 'tamura-takaaki', 'soma-moritane',
   'nanbu-harumasa', 'ando-chikasue', 'onodera-terumichi',
+  // 奥羽人物拡充（厳密な追加ID、オーナー承認済み）
+  'date-kubohime', 'inawashiro-morikuni', 'kita-nobuchika',
+  'oniniwa-yoshinao', 'sakenobe-sadatsuna', 'shimizu-masayoshi',
+  'tamura-gessai', 'tamura-kosaisho',
 ] as const;
 
 const KYUSHU_FACTIONS = [

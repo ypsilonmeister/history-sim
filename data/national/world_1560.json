@@ -4525,6 +4525,126 @@
         "loyalty": 78,
         "ambition": 45
       }
+    },
+    "oniniwa-yoshinao": {
+      "name": "鬼庭良直",
+      "alive": true,
+      "faction": "date",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 45,
+        "leadership": 65,
+        "valor": 67,
+        "intellect": 65,
+        "politics": 62,
+        "loyalty": 72
+      }
+    },
+    "date-kubohime": {
+      "name": "久保姫",
+      "alive": true,
+      "faction": "date",
+      "role": "wife",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 30,
+        "leadership": 25,
+        "valor": 15,
+        "intellect": 62,
+        "politics": 72,
+        "loyalty": 83
+      }
+    },
+    "tamura-gessai": {
+      "name": "田村月斎",
+      "alive": true,
+      "faction": "tamura",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 45,
+        "leadership": 62,
+        "valor": 62,
+        "intellect": 65,
+        "politics": 61,
+        "loyalty": 75
+      }
+    },
+    "tamura-kosaisho": {
+      "name": "小宰相",
+      "alive": true,
+      "faction": "tamura",
+      "role": "wife",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 30,
+        "leadership": 25,
+        "valor": 15,
+        "intellect": 62,
+        "politics": 72,
+        "loyalty": 83
+      }
+    },
+    "kita-nobuchika": {
+      "name": "北信愛",
+      "alive": true,
+      "faction": "nanbu",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 52,
+        "leadership": 58,
+        "valor": 51,
+        "intellect": 66,
+        "politics": 66,
+        "loyalty": 67
+      }
+    },
+    "shimizu-masayoshi": {
+      "name": "清水政吉",
+      "alive": true,
+      "faction": "ando-hiyama",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 44,
+        "leadership": 48,
+        "valor": 44,
+        "intellect": 61,
+        "politics": 68,
+        "loyalty": 70
+      }
+    },
+    "sakenobe-sadatsuna": {
+      "name": "鮭延貞綱",
+      "alive": true,
+      "faction": "onodera",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 49,
+        "leadership": 57,
+        "valor": 54,
+        "intellect": 55,
+        "politics": 55,
+        "loyalty": 68
+      }
+    },
+    "inawashiro-morikuni": {
+      "name": "猪苗代盛国",
+      "alive": true,
+      "faction": "ashina",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 52,
+        "leadership": 61,
+        "valor": 56,
+        "intellect": 57,
+        "politics": 55,
+        "loyalty": 67
+      }
     }
   },
   "regions": {

@@ -2844,7 +2844,7 @@ describe('奥羽データの統合（Issue #94）', () => {
     date: 'date-harumune', mogami: 'mogami-yoshimori', ashina: 'ashina-moriuji', tamura: 'tamura-takaaki',
     soma: 'soma-moritane', nanbu: 'nanbu-harumasa', 'ando-hiyama': 'ando-chikasue', onodera: 'onodera-terumichi',
   };
-  /** §3-3: 人物13名の勢力と役割 */
+  /** §3-3: 既存13名と2026-12-30追加8名の勢力と役割 */
   const OU_PERSONS: Record<string, { faction: string; role: string }> = {
     'date-harumune': { faction: 'date', role: 'head' }, 'date-terumune': { faction: 'date', role: 'heir' },
     'date-tanemune': { faction: 'date', role: 'house_authority' }, 'nakano-munetoki': { faction: 'date', role: 'retainer' },
@@ -2853,6 +2853,15 @@ describe('奥羽データの統合（Issue #94）', () => {
     'tamura-takaaki': { faction: 'tamura', role: 'head' }, 'soma-moritane': { faction: 'soma', role: 'head' },
     'nanbu-harumasa': { faction: 'nanbu', role: 'head' }, 'ando-chikasue': { faction: 'ando-hiyama', role: 'head' },
     'onodera-terumichi': { faction: 'onodera', role: 'head' },
+    // 2026-12-30 奥羽の採用8名（オーナー承認済み）
+    'date-kubohime': { faction: 'date', role: 'wife' },
+    'inawashiro-morikuni': { faction: 'ashina', role: 'retainer' },
+    'kita-nobuchika': { faction: 'nanbu', role: 'retainer' },
+    'oniniwa-yoshinao': { faction: 'date', role: 'retainer' },
+    'sakenobe-sadatsuna': { faction: 'onodera', role: 'retainer' },
+    'shimizu-masayoshi': { faction: 'ando-hiyama', role: 'retainer' },
+    'tamura-gessai': { faction: 'tamura', role: 'retainer' },
+    'tamura-kosaisho': { faction: 'tamura', role: 'wife' },
   };
   /** §3-3: 世界に書く親子はこの3組だけ */
   const OU_PARENTAGE: Record<string, { father: string; mother: null }> = {
@@ -3105,7 +3114,7 @@ describe('奥羽データの統合（Issue #94）', () => {
     const terumune = OU_DATA.records.find((r: any) => r.kind === 'person' && r.id === 'date-tanemune');
     expect(terumune).toMatchObject({ verdict: 'adopted', confidence: null, draft_confidence: null });
     expect(terumune.review.confidence).toBe('confirmed');
-    // 能力値は model の記録（13名）
+    // 能力値は model の記録（既存13名＋追加8名）
     const stats = OU_DATA.records.filter((r: any) => r.kind === 'stats');
     expect(stats.map((r: any) => r.id).sort()).toEqual([...OU_PERSON_SET].sort());
     for (const sr of stats) {
