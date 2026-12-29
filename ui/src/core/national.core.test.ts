@@ -193,7 +193,11 @@ describe('今川の実権移行の照合（Issue #74）', () => {
     expect(battle.roles.attacker_commander).toBe('imagawa-yoshimoto');
     const independence = named.chronicle.find((i) => i.kind === 'vassal_independence' && i.roles.faction === 'matsudaira')!;
     expect(independence.causal_links).toContain(transfer.incident_id);
-    for (const series of Object.values(named.seriesStates)) expect(series.factions.imagawa.head).toBe('imagawa-ujizane');
+    // e4-0.42 で無領勢力の離散（LANDLESS_DISPERSAL_MONTHS=12）が既定化したため、今川家の離散前の全月で当主が氏真であることを確かめる
+    const dispersed = named.chronicle.find((i) => i.kind === 'faction_dispersed' && i.roles.faction === 'imagawa');
+    for (const [month, series] of Object.entries(named.seriesStates)) {
+      if (!dispersed || Number(month) < dispersed.month_index) expect(series.factions.imagawa.head, `month ${month}`).toBe('imagawa-ujizane');
+    }
     const targets = assignTargets(named, spec.traceTargets);
     expect(targets['evt-1560-okehazama'].exact).toBe(true);
     expect(targets['evt-1560-motoyasu-okazaki'].passed).toBe(true);

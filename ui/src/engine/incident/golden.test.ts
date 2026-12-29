@@ -141,10 +141,10 @@ describe('被覆', () => {
 
     expect(seen(incidents.map((i) => i.kind))).toStrictEqual([
       'alliance_formed', 'alliance_rejected', 'battle', 'birth_cancelled', 'conflict_resolved', 'control_changed',
-      'defection_failed', 'defection_succeeded', 'faction_extinct', 'foraging', 'infiltration_aborted', 'infiltration_completed',
+      'defection_failed', 'defection_succeeded', 'faction_dispersed', 'faction_extinct', 'foraging', 'infiltration_aborted', 'infiltration_completed',
       'infiltration_exposed', 'infiltration_progressed', 'infiltration_retargeted', 'infiltration_stalled',
       'infiltration_started', 'intent_rejected', 'intervention', 'intrigue_exposed', 'intrigue_failed',
-      'intrigue_succeeded', 'invasion_launched', 'loyalty_wavered', 'person_born', 'person_died', 'retreat', 'succession',
+      'intrigue_succeeded', 'invasion_launched', 'loyalty_wavered', 'person_born', 'person_died', 'relation_changed', 'retreat', 'succession',
       'succession_pending_birth', 'succession_unknown', 'supply_exhausted',
     ]);
     expect(seen(incidents.map((i) => i.outcome.objective_outcome))).toStrictEqual([

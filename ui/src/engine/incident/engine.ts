@@ -279,14 +279,14 @@ export class IncidentConfig {
       // 抑止の割合は破棄が有効なときだけ効く（同盟を結ぶかの点の何%を侵攻点から引くか）
       ALLIANCE_BREAK_ENABLED: 0,
       ALLIANCE_BREAK_RELUCTANCE_PERCENT: 100,
-      MUTUAL_PEACE: 0,
+      MUTUAL_PEACE: 1,
       WAR_MUTUAL_PEACE: 0,
       PEACE_HOLDS: 0,
       PEACE_AHEAD: 0,
       PEACE_BREAK: 0,
       PASSAGE_REQUEST: 0,
       LANDLESS_LOYALTY_DECAY: 0,
-      LANDLESS_DISPERSAL_MONTHS: 0,
+      LANDLESS_DISPERSAL_MONTHS: 12,
       // 手段の比較・排他化と失敗補正（§11-76、Issue #248）。既定は無効。後ろの2つは比較が有効なときだけ効く
       MEANS_COMPARISON_ENABLED: 0,
       MEANS_FAILURE_POINTS: 0,

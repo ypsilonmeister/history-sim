@@ -9,7 +9,12 @@ describe('命名されなかった大事件の順位（Issue #306）', () => {
     const run = runWithNaming(def.world, { worldSeed: 0, amplitude: 0, registry: def.registry, captureStateHashes: false });
     const unnamed = historyDeviations(run, def.reference, def.registry, def.traceTargets)
       .filter((d) => d.title.startsWith('史実にない大事件'));
-    expect(unnamed.slice(0, 4).every((d) => d.title.includes('の支配変化'))).toBe(true);
+    // 重み0の勢力離散（faction_dispersed）は重み1の支配変化より先に来る。支配変化は病死・合戦より先に並ぶ
+    expect(unnamed.slice(0, 4).every((d) => d.title.includes('の支配変化') || d.title.includes('の離散'))).toBe(true);
+    const firstControl = unnamed.findIndex((d) => d.title.includes('の支配変化'));
+    const firstDeathOrBattle = unnamed.findIndex((d) => d.title.includes('の病死') || d.title.includes('の合戦'));
+    expect(firstControl).toBeGreaterThanOrEqual(0);
+    expect(firstDeathOrBattle).toBeGreaterThan(firstControl);
     // 重みは昇順で、同じ重みの中は月の順
     const order = unnamed.map((d) => [d.rank[1] as number, d.rank[2] as number]);
     expect(order).toStrictEqual([...order].sort((a, b) => a[0] - b[0] || a[1] - b[1]));
