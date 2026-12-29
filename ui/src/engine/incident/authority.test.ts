@@ -23,6 +23,20 @@ const start = 18628;
 const create = (options: Partial<ConfigValues> = {}) =>
   new IncidentEngine(world as unknown as State, { config: new IncidentConfig({ NOMINAL_LEAN_LIMIT: 1, ...options }) });
 const rebel = 'oda-nobuyuki';
+/** 斯波の一覧と血縁から、当主の子の義銀を外す。返す関数で戻す。 */
+const withoutYoshikane = (state: State) => {
+  const lin = state.lineage!;
+  const memberships = lin.memberships!;
+  const parent = lin.parentage!.yoshikane;
+  lin.memberships = memberships.filter((m) => m.person !== 'yoshikane');
+  delete lin.parentage!.yoshikane;
+  state.factions.shiba.heirs = [];
+  return (to: State) => {
+    to.lineage!.memberships!.push(...memberships.filter((m) => m.person === 'yoshikane'));
+    if (parent) to.lineage!.parentage!.yoshikane = parent;
+    to.factions.shiba.heirs = ['yoshikane'];
+  };
+};
 describe('§11-39', () => {
   it.each(['death', 'defection'])('私領を当主へ戻す %s', (reason) => {
     const e = create();
@@ -202,7 +216,7 @@ describe('§11-39', () => {
   it.each(['known', 'partial', 'unknown'])('後継者不在 %s', (status) => {
     const e = create(),
       f = e.state.factions.shiba;
-    f.heirs = [];
+    const restore = withoutYoshikane(e.state);
     f.heir_status = status;
     e.stepMonth(start);
     const kill = e.chronicle.find((i) => i.kind === 'lord_killed')!;
@@ -221,7 +235,7 @@ describe('§11-39', () => {
     expect(next.chronicle.filter((i) => i.kind === 'lord_killed')).toHaveLength(1);
     expect(next.chronicle.some((i) => i.kind === 'nominal_refuge')).toBe(false);
     if (status !== 'known') {
-      next.state.factions.shiba.heirs = ['yoshikane'];
+      restore(next.state);
       next.run(null, start + 3);
       expect(next.chronicle.filter((i) => i.kind === 'nominal_refuge').map((i) => i.causal_links)).toEqual([
         [kill.incident_id],
@@ -326,7 +340,7 @@ describe('§11-39', () => {
   it.each([false, true])('出生待ちを保存し、出生または断絶後に保留を消す %s', (cancel) => {
     const e = create(),
       s = e.state;
-    s.factions.shiba.heirs = [];
+    withoutYoshikane(s);
     s.factions.shiba.heir_status = 'known';
     s.lineage!.unions!.push({ a: 'yoshimune', b: 'mother' });
     s.births!.child = {
