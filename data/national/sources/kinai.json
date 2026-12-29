@@ -1225,5 +1225,233 @@
     "evidence_type": "model",
     "in_world": false,
     "note": "W159-TRACE-1562 は保留。1560年5月の一国支配は不明。紀伊・根来衆が未配置で、和泉を足しても方面指揮は決まらず、支配者の資源だけを増やすため見送る。"
+  },
+  "review_draft_20261229_miyoshi_split": {
+    "issue": 280,
+    "as_of": "1562-03〜1567-02",
+    "checked_on": "2026-12-29",
+    "status": "unreviewed",
+    "record": "docs/decisions/2026-12-29_issue-280_miyoshi-split.md",
+    "note": "三好氏が割れた経過の調査。W-159 の判定・件数は変えず、別の記録として置く。査読前で、盤面・採点・予定には使わない。search_excerpt は検索の抜粋だけで確かめたもの。1568-10 以後は omi.json の OMI280-F13〜F16。",
+    "source_register": [
+      {
+        "id": "MIYOSHI280-S01",
+        "title": "堺市「戦国三好一族ゆかりの地を訪ねて」",
+        "url": "https://www.city.sakai.lg.jp/kanko/hakubutsukan/exhibition/kikaku_tokubetsu/kako/74549120220902185140834.files/sakai_rekishitizu.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-29"
+      },
+      {
+        "id": "MIYOSHI280-S02",
+        "title": "富田林市史 第二巻（本文編Ⅱ）教興寺の戦いの後",
+        "url": "https://adeac.jp/tondabayashi-city/texthtml/d000020/cp000002/ht000120",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-29"
+      },
+      {
+        "id": "MIYOSHI280-S03",
+        "title": "Web版尼崎地域史事典 apedia「三好三人衆」",
+        "url": "https://www.archives.city.amagasaki.hyogo.jp/apedia/index.php?key=%E4%B8%89%E5%A5%BD%E4%B8%89%E4%BA%BA%E8%A1%86",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-29"
+      },
+      {
+        "id": "MIYOSHI280-S04",
+        "title": "大東市・四條畷市 飯盛城跡の講演・解説資料",
+        "url": "https://www.city.daito.lg.jp/uploaded/attachment/26278.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-29"
+      },
+      {
+        "id": "MIYOSHI280-S05",
+        "title": "コトバンク「三好三人衆」",
+        "url": "https://kotobank.jp/word/%E4%B8%89%E5%A5%BD%E4%B8%89%E4%BA%BA%E8%A1%86-139812",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-29"
+      },
+      {
+        "id": "MIYOSHI280-S06",
+        "title": "堺市史 第七巻（三好実休の戦死、義興の死と義継の養子入り）",
+        "url": "https://adeac.jp/sakai-lib/texthtml/d100070/mp010000-100070/ht000280",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-29"
+      }
+    ],
+    "observations": [
+      {
+        "id": "MIYOSHI280-F01",
+        "kind": "observation",
+        "date_label": "1562-03",
+        "place": "和泉・久米田",
+        "person_label": "三好実休",
+        "label": "畠山高政らとの戦いで戦死した",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MIYOSHI280-S06"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": ""
+      },
+      {
+        "id": "MIYOSHI280-F02",
+        "kind": "observation",
+        "date_label": "1563-08",
+        "place": "",
+        "person_label": "三好義興",
+        "label": "長慶の嫡子の義興が死に、長慶は十河一存の子の義継を養子にして跡継ぎとした",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MIYOSHI280-S06",
+          "MIYOSHI280-S02"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "S06 は松永久秀による毒殺と書き、S02 は病没とする。死因は固定しない。養子入りの月は確かめていない"
+      },
+      {
+        "id": "MIYOSHI280-F03",
+        "kind": "observation",
+        "date_label": "1564-05",
+        "place": "飯盛城",
+        "person_label": "安宅冬康",
+        "label": "長慶が弟の冬康を殺させた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MIYOSHI280-S02",
+          "MIYOSHI280-S04"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "松永久秀の讒言によるとする説明がある（S02）"
+      },
+      {
+        "id": "MIYOSHI280-F04",
+        "kind": "observation",
+        "date_label": "1564-07",
+        "place": "飯盛城",
+        "person_label": "三好長慶",
+        "label": "病死し、養子の義継が継いだ",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MIYOSHI280-S01",
+          "MIYOSHI280-S02",
+          "MIYOSHI280-S04"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "若い義継を三好三人衆が支えた。S03 は傀儡とする"
+      },
+      {
+        "id": "MIYOSHI280-F05",
+        "kind": "observation",
+        "date_label": "1565-05",
+        "place": "京都",
+        "person_label": "三好義継、三好三人衆、松永方",
+        "label": "将軍足利義輝を討った",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MIYOSHI280-S02",
+          "MIYOSHI280-S03"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "松永久秀本人の関与には異論があり、ここでは決めない"
+      },
+      {
+        "id": "MIYOSHI280-F06",
+        "kind": "observation",
+        "date_label": "1565",
+        "place": "飯盛城・高屋城",
+        "person_label": "三好三人衆、松永久秀",
+        "label": "三人衆が飯盛城を襲い、義継に松永久秀の排除を迫って高屋城へ移した。三好方は二つに割れた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MIYOSHI280-S04",
+          "MIYOSHI280-S02"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "S03 は久秀が義継を擁して離れたと書き、順序が違う。月は公的資料で確かめていない"
+      },
+      {
+        "id": "MIYOSHI280-F07",
+        "kind": "observation",
+        "date_label": "1566-05",
+        "place": "堺",
+        "person_label": "松永久秀",
+        "label": "義継と三人衆に堺で囲まれ、退いた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MIYOSHI280-S01",
+          "MIYOSHI280-S02"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": ""
+      },
+      {
+        "id": "MIYOSHI280-F08",
+        "kind": "observation",
+        "date_label": "1567-02",
+        "place": "堺",
+        "person_label": "三好義継",
+        "label": "三人衆と不和になり、松永久秀を頼った",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "MIYOSHI280-S01",
+          "MIYOSHI280-S02"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": ""
+      }
+    ]
   }
 }

@@ -1,7 +1,7 @@
 /** 死亡・継承・断絶・支配の移転。transferControl → afterConquest → distributeFaction の相互再帰をここに閉じる。 */
 import * as lineage from './lineage.ts';
 import type { Context } from './context.ts';
-import type { Incident, StateDiff, Relation } from './types.ts';
+import type { Incident, State, StateDiff, Relation } from './types.ts';
 import { req, sortedKeys, compareStr, compareTuple, safeInt, pyJson } from './pycompat.ts';
 import { reconcileAbdication, reconcileInfiltrations } from './reconcile.ts';
 import { activeCampaigns, effectiveAuthority } from './state.ts';
@@ -29,7 +29,7 @@ export function killPerson(ctx: Context, pid: string, cause: string | null, reas
 /**
  * read: persons, factions, regions, campaigns, lineage, births, relations
  * write: factions.{head,status,exists,treasury_supply,regency_incident_id,
- * extinct_month,extinct_incident_id}, persons.{role,faction,active_campaign_id},
+ * extinct_month,extinct_incident_id}, persons.{role,faction,active_campaign_id}, lineage.memberships,
  * regions.{controller,occupier,occupying_campaign_id,occupation_months,garrison,
  * mobilizable_troops,supply_stock}, campaigns.{phase,troops_active,supply_carried},
  * relations
@@ -94,6 +94,8 @@ interface Plan {
   successor: string | null;
   candidates: lineage.HeirCandidate[];
   pending: string[] | null;
+  /** 一覧の後継ぎも前当主もなく、一門から選んだときの候補（先頭が後継）。 */
+  kin?: lineage.KinCandidate[];
 }
 
 function incOrder(incId: unknown): [number, number] | null {
@@ -119,6 +121,17 @@ export function markHeadChange(ctx: Context, diffs: StateDiff[], fid: string, in
   ctx.set(diffs, 'factions', fid, 'favored_heir', null);
 }
 
+/** 当主不在の家で、最後に死んだ当主。 */
+function lastHead(state: State, fid: string): string | null {
+  let last: string | null = null;
+  for (const pid of sortedKeys(state.persons)) {
+    const p = state.persons[pid];
+    if (p.alive || p.faction !== fid || p.role !== 'former_head') continue;
+    if (last === null || (p.died_month ?? 0) > (state.persons[last].died_month ?? 0)) last = pid;
+  }
+  return last;
+}
+
 /** 対象勢力を 4 段階（判定 → 継承・摂政 → 断絶1段 → 断絶2段）で一括処理する。 */
 export function resolveFactions(ctx: Context, targets: Map<string, Target>, bornThisMonth?: Map<string, string>): void {
   const state = ctx.state;
@@ -135,12 +148,19 @@ export function resolveFactions(ctx: Context, targets: Map<string, Target>, born
       plans.set(fid, { action: 'succeed', successor, candidates, pending: null });
       continue;
     }
+    const pending = lineage.pregnantHeirs(state, fid, ctx.month_index, ctx.config.GESTATION_MONTHS);
+    if (!pending.length) {
+      const kin = lineage.kinHeirs(state, fid, f.head ?? lastHead(state, fid), ctx.month_index);
+      if (kin.length) {
+        plans.set(fid, { action: 'succeed', successor: kin[0].person, candidates, pending: null, kin });
+        continue;
+      }
+    }
     const hs = req(f, 'heir_status');
     if (hs === 'partial' || hs === 'unknown') {
       const action = mode === 'head_died' ? 'regency_unknown' : 'stay_regency';
       plans.set(fid, { action, successor: null, candidates, pending: null });
     } else {
-      const pending = lineage.pregnantHeirs(state, fid, ctx.month_index, ctx.config.GESTATION_MONTHS);
       if (pending.length) {
         const action = mode === 'head_died' ? 'regency_pending_birth' : 'stay_regency';
         plans.set(fid, { action, successor: null, candidates, pending });
@@ -153,7 +173,7 @@ export function resolveFactions(ctx: Context, targets: Map<string, Target>, born
   // 2. 継承と摂政を fid 順に反映
   const extinctFids: string[] = [];
   for (const fid of fids) {
-    const { action, successor, candidates, pending } = plans.get(fid)!;
+    const { action, successor, candidates, pending, kin } = plans.get(fid)!;
     const f = state.factions[fid];
     const { mode, causeId } = targets.get(fid)!;
 
@@ -169,8 +189,9 @@ export function resolveFactions(ctx: Context, targets: Map<string, Target>, born
         if (bornThisMonth?.has(successor!)) links.push(bornThisMonth.get(successor!)!);
         if (f.regency_incident_id) links.push(f.regency_incident_id);
       }
-      const record = ctx.emit('succession', { roles, causalLinks: links, outcome: { candidates } });
+      const record = ctx.emit('succession', { roles, causalLinks: links, outcome: kin ? { candidates, kin } : { candidates } });
       const diffs = record.state_diffs;
+      if (kin?.[0].tier === 4) lineage.adoptInto(ctx, diffs, successor!, fid);
       ctx.set(diffs, 'factions', fid, 'head', successor);
       ctx.set(diffs, 'factions', fid, 'status', 'active');
       ctx.set(diffs, 'factions', fid, 'regency_incident_id', null);

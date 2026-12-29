@@ -1,7 +1,7 @@
 /** 系譜（血統・家所属・婚姻関係・幼少・継承資格・出生）と系譜データ合成（DESIGN.md §11-7）。 */
 import type { Context } from './context.ts';
-import { IncidentValueError, req, safeInt, sortedKeys } from './pycompat.ts';
-import type { Birth, Person, State } from './types.ts';
+import { compareTuple, IncidentValueError, req, safeInt, sortedKeys } from './pycompat.ts';
+import type { Birth, Person, State, StateDiff } from './types.ts';
 
 export const DEFAULT_HEIR_MEMBERSHIP_KINDS: readonly string[] = ['birth', 'adoption', 'founded'];
 export const VALID_MEMBERSHIP_KINDS: readonly string[] = ['birth', 'adoption', 'marriage', 'founded'];
@@ -72,15 +72,17 @@ export interface HeirCandidate {
   reason: string | null;
 }
 
+const headsElsewhere = (state: State, fid: string): Set<string | null> => new Set(
+  Object.entries(state.factions)
+    .filter(([otherFid, f]) => otherFid !== fid && f.exists && f.head !== null)
+    .map(([, f]) => f.head),
+);
+
 /** heirs を順位順に調べ、[最初の適格者 or null, 調べた候補一覧] を返す。 */
 export function evaluateHeirs(state: State, fid: string, monthIdx: number, exclude?: (pid: string) => string | null): [string | null, HeirCandidate[]] {
   const { factions, persons } = state;
   const faction = req(factions, fid);
-  const otherHeads = new Set(
-    Object.entries(factions)
-      .filter(([otherFid, f]) => otherFid !== fid && f.exists && f.head !== null)
-      .map(([, f]) => f.head),
-  );
+  const otherHeads = headsElsewhere(state, fid);
   const house = faction.house ?? null;
   const kinds = faction.heir_membership_kinds ?? DEFAULT_HEIR_MEMBERSHIP_KINDS;
 
@@ -98,6 +100,59 @@ export function evaluateHeirs(state: State, fid: string, monthIdx: number, exclu
     if (reason === null) return [pid, candidates];
   }
   return [null, candidates];
+}
+
+export interface KinCandidate {
+  person: string;
+  /** 1: 家に属する当主の子、2: 家の成人、3: 家の未成年、4: 家の外の血縁（継ぐときに養子として家に入る。養子を認めない家では選ばない）。 */
+  tier: 1 | 2 | 3 | 4;
+}
+
+/**
+ * 一覧の後継ぎも復位する前当主もいない家で、当主 head の跡を継げる一門を順位順に返す
+ * （docs/decisions/2026-12-29_issue-280_kin-succession.md）。
+ * 同じ段の中は、他家へ養子に出ていない者、成人、年長（生年不明は後）、ID の順。
+ */
+export function kinHeirs(state: State, fid: string, head: string | null, monthIdx: number): KinCandidate[] {
+  const faction = req(state.factions, fid);
+  const house = faction.house ?? null;
+  const kinds = faction.heir_membership_kinds ?? DEFAULT_HEIR_MEMBERSHIP_KINDS;
+  const memberships = state.lineage?.memberships ?? [];
+  const otherHeads = headsElsewhere(state, fid);
+  const inHouse = (pid: string) => house !== null && hasHouseMembership(state, pid, house, kinds, monthIdx);
+  // 継承を認めない所属（婚姻など）で家にいる者は、養子に入れ直さない
+  const hasHouse = (pid: string) => house !== null && hasHouseMembership(state, pid, house, VALID_MEMBERSHIP_KINDS, monthIdx);
+  const canAdopt = kinds.includes('adoption');
+  const adoptedAway = (pid: string) => memberships.some((m) =>
+    m.person === pid && m.kind === 'adoption' && m.house !== house && inInterval(monthIdx, m.from ?? null, m.to ?? null));
+
+  const ranked: { candidate: KinCandidate; order: number[] }[] = [];
+  for (const pid of sortedKeys(state.persons)) {
+    const person = state.persons[pid];
+    if (!person.alive || person.faction !== fid || pid === head || otherHeads.has(pid)) continue;
+    const entry = state.lineage?.parentage?.[pid];
+    const parents = [entry?.father, entry?.mother].filter((id): id is string => id != null);
+    const childOfHead = head !== null && parents.includes(head);
+    let tier: KinCandidate['tier'];
+    if (inHouse(pid)) tier = childOfHead ? 1 : person.minor ? 3 : 2;
+    else if (canAdopt && !hasHouse(pid) && (childOfHead || parents.some(inHouse))) tier = 4;
+    else continue;
+    ranked.push({
+      candidate: { person: pid, tier },
+      order: [tier, Number(adoptedAway(pid)), Number(!!person.minor), person.birth_month ?? Number.MAX_SAFE_INTEGER],
+    });
+  }
+  // sort は安定なので、すべて同じなら ID 順が残る
+  return ranked.sort((a, b) => compareTuple(a.order, b.order)).map((r) => r.candidate);
+}
+
+/** 家の外の血縁を、勢力の家へ養子として入れる。勢力に家がなければ何もしない。 */
+export function adoptInto(ctx: Context, diffs: StateDiff[], pid: string, fid: string): void {
+  const house = ctx.state.factions[fid].house ?? null;
+  if (house === null) return;
+  const membership = { person: pid, house, kind: 'adoption', from: ctx.month_index, to: null };
+  ((ctx.state.lineage ??= {}).memberships ??= []).push(membership);
+  diffs.push({ path: 'lineage.memberships', before: null, after: { ...membership } });
 }
 
 function windowOf(window: unknown[]): [unknown, unknown] {

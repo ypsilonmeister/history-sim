@@ -1468,6 +1468,7 @@ describe('実権と家督（Issue #74）', () => {
     const state = vassalWorld();
     state.factions.lord.heir_status = 'partial';
     state.factions.lord.heirs = [];
+    state.lineage!.parentage = {}; // 血縁がいると、その月のうちに継ぐ
     const engine = play(state, 1);
     const [regency] = ofKind(engine, 'succession_unknown');
     expect(regency).toBeDefined();
