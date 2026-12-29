@@ -443,6 +443,12 @@ export function validateInvariants(state: State): void {
       const fid = req(r, field);
       require(fid === null || exists(fid), `regions.${rid}.${field} is not an existing faction`);
     }
+    if (r.last_control_change_month !== undefined) {
+      require(
+        Number.isInteger(r.last_control_change_month) && r.last_control_change_month >= 0,
+        `regions.${rid}.last_control_change_month must be a non-negative integer`,
+      );
+    }
     const cid = req(r, 'occupying_campaign_id');
     require((r.occupier === null) === (cid === null), `regions.${rid} occupier/campaign mismatch`);
     if (r.occupier === null) {
