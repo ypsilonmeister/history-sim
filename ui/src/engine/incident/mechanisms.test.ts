@@ -184,7 +184,7 @@ describe('従属勢力の自立', () => {
     });
     expect(engine.state.regions.home.controller).toBe('v');
     expect(engine.state.factions.v).toMatchObject({ overlord: null, independent_since_month: START + 1 });
-    expect(engine.state.relations).toStrictEqual([{ between: ['lord', 'v'], kind: 'hostile' }]);
+    expect(engine.state.relations).toStrictEqual([{ between: ['lord', 'v'], kind: 'hostile', last_month: START + 2 }]);
     expect(incidentTitle(record, engine.state)).toBe('vの自立（lordから・home）');
     expect(record.state_diffs.map((d) => diffLabel(d, engine.state)).join())
       .not.toMatch(/overlord|independent_since_month|undefined/);
@@ -2497,7 +2497,7 @@ describe('崩壊勢力の同盟解消', () => {
     expect(engine.state.factions.b.exists).toBe(true);
     expect(engine.state.relations).toStrictEqual([
       { between: ['a', 'b'], kind: 'war' },
-      { between: ['b', 'd'], kind: 'hostile' },
+      { between: ['b', 'd'], kind: 'hostile', last_month: START + 1 },
       { between: ['b', 'v'], kind: 'subordinate' },
     ]);
     const [dissolved] = ofKind(engine, 'relation_changed');
