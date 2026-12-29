@@ -121,13 +121,19 @@ export function markHeadChange(ctx: Context, diffs: StateDiff[], fid: string, in
   ctx.set(diffs, 'factions', fid, 'favored_heir', null);
 }
 
-/** 当主不在の家で、最後に死んだ当主。 */
+/** 当主不在の家で、最後に死んだ当主。同月なら死亡記録の連番で比べ、同順位は ID 順。 */
 function lastHead(state: State, fid: string): string | null {
   let last: string | null = null;
+  let latest: [number, number] | null = null;
   for (const pid of sortedKeys(state.persons)) {
     const p = state.persons[pid];
     if (p.alive || p.faction !== fid || p.role !== 'former_head') continue;
-    if (last === null || (p.died_month ?? 0) > (state.persons[last].died_month ?? 0)) last = pid;
+    const death = incOrder(p.death_incident_id);
+    const order: [number, number] = [p.died_month ?? 0, death && death[0] === p.died_month ? death[1] : -1];
+    if (latest === null || compareTuple(order, latest) > 0) {
+      latest = order;
+      last = pid;
+    }
   }
   return last;
 }
