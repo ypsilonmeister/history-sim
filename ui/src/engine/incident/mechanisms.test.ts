@@ -820,15 +820,15 @@ describe('合戦と忠誠', () => {
       validateInvariants(engine.state);
       return engine;
     };
-    // 守備300: 野戦は攻側勝利だが残存守備が上限を超え failed_garrison_held
-    const off = fightWith(war(300), new IncidentConfig({ FAILED_OBJECTIVE_EXHAUSTION: 0 }));
+    // 守備300: 攻囲無効時は野戦は攻側勝利だが残存守備が上限を超え failed_garrison_held
+    const off = fightWith(war(300), new IncidentConfig({ FAILED_OBJECTIVE_EXHAUSTION: 0, SIEGE_MONTHS: 0 }));
     expect(ofKind(off, 'battle')[0].outcome).toMatchObject({
       battle_outcome: 'attacker_victory', objective_outcome: 'failed_garrison_held',
     });
     // 設定0: 攻める側は作戦終了の20だけ、守る側は敗北の20
     expect([off.state.factions.a.exhaustion, off.state.factions.b.exhaustion]).toStrictEqual([20, 20]);
 
-    const on = fightWith(war(300), new IncidentConfig({ FAILED_OBJECTIVE_EXHAUSTION: 20 }));
+    const on = fightWith(war(300), new IncidentConfig({ FAILED_OBJECTIVE_EXHAUSTION: 20, SIEGE_MONTHS: 0 }));
     // 有効時: 目的失敗の20が作戦終了の20に積み上がる。守る側は不変
     expect([on.state.factions.a.exhaustion, on.state.factions.b.exhaustion]).toStrictEqual([40, 20]);
 

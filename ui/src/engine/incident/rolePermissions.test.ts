@@ -5,8 +5,8 @@ import { freeCommanders, isNonAgentRole } from './state.ts';
 import { person, START, twoSides } from '../../test-fixtures/twoSides.ts';
 
 describe('role=wife の非戦闘・非工作員制約（#384）', () => {
-  it('既定は 0（無効）で、0/1 以外は拒否する', () => {
-    expect(new IncidentConfig().NON_COMBATANT_WIFE_ENABLED).toBe(0);
+  it('既定は 1（有効）で、0/1 以外は拒否する', () => {
+    expect(new IncidentConfig().NON_COMBATANT_WIFE_ENABLED).toBe(1);
     expect(() => new IncidentConfig({ NON_COMBATANT_WIFE_ENABLED: 2 })).toThrow(IncidentValueError);
     expect(() => new IncidentConfig({ NON_COMBATANT_WIFE_ENABLED: -1 })).toThrow(IncidentValueError);
   });

@@ -5,7 +5,7 @@ import { restoreMonths, timeShiftedWorld } from '../integration/transforms.ts';
 import { IncidentConfig, IncidentEngine, IncidentValueError, validateInvariants, type Region } from './index.ts';
 import { defenseRelief, rearLevy, resolveCampaignsAndBattles } from './processes.ts';
 
-const on = { PREPARED_RELIEF_ENABLED: 1 };
+const on = { PREPARED_RELIEF_ENABLED: 1, SIEGE_MONTHS: 0 };
 
 /** b の r2 を a が攻める。援軍元 r3 は峠を挟んで敵と接する山地、r2 との間には川がある。 */
 function world() {
@@ -38,7 +38,7 @@ describe('新領を守り切った後の援軍', () => {
   it('既定は有効。準備か通常の援軍を切れば準備しない', () => {
     expect(new IncidentConfig().PREPARED_RELIEF_ENABLED).toBe(1);
     expect(() => new IncidentConfig({ PREPARED_RELIEF_ENABLED: 2 })).toThrow(IncidentValueError);
-    for (const options of [{ PREPARED_RELIEF_ENABLED: 0 }, { ...on, DEFENSE_RELIEF_ENABLED: 0 }]) {
+    for (const options of [{ PREPARED_RELIEF_ENABLED: 0, SIEGE_MONTHS: 0 }, { ...on, DEFENSE_RELIEF_ENABLED: 0 }]) {
       const s = world();
       delete s.regions.r2.relief_preparation;
       const e = new IncidentEngine(s, { config: new IncidentConfig(options) });

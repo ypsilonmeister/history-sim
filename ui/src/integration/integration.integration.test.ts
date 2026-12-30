@@ -46,7 +46,8 @@ describe('引き戻しの体感確認（§11-10）', () => {
   it('A: 小さな手入れ1回が即座に差分になり、最終支配まで届く', () => {
     const current = run(SCENARIO_A);
     expect(baseline.state.regions.owari.controller).toBe('oda');
-    expect(current.state.regions.owari.controller).toBe('saito');
+    // e4-0.46（Issue #313）で攻囲が既定有効になり、信長弱体化時に斎藤の横取りではなく今川が尾張を直接奪取する
+    expect(current.state.regions.owari.controller).toBe('imagawa');
     const diff = diffChronicles(baseline, current);
     const marks = highlightIncidents(current.chronicle, diff);
     const marked = current.chronicle.filter((i) => marks.has(i.incident_id));
@@ -95,14 +96,12 @@ describe('ダイジェスト・標本・比較', () => {
   const registry = defaultRegistry();
 
   it('無介入のずれは目標に無い合戦だけで、手入れありは決定論的な順位で返す', () => {
-    // §11-51（e4-0.23）で駿河の合戦の月が動いた（件数は13のまま）。目標の合否は変わらない
+    // §11-51（e4-0.23）で駿河の合戦の月が動き、e4-0.46（攻囲既定化）で松平→駿河の消耗連戦4件が減った（13→9）
     expect(historyDeviations(baseline, REFERENCE, registry)
       .map((d) => `${d.detail} ${d.title.replace(/・(?:[^・]*勝利|引き分け)・損害.*$/, '）')}`)).toStrictEqual([
       ['1560-08', '美濃', '織田対斎藤'], ['1560-08', '尾張', '斎藤対織田'], ['1560-11', '尾張', '松平対織田'],
       ['1561-01', '尾張', '斎藤対織田'], ['1561-01', '駿河', '松平対今川'], ['1561-10', '駿河', '松平対今川'],
-      ['1562-01', '美濃', '織田対斎藤'], ['1562-01', '尾張', '斎藤対織田'], ['1562-01', '駿河', '松平対今川'],
-      ['1562-02', '駿河', '松平対今川'], ['1562-06', '駿河', '松平対今川'], ['1562-09', '美濃', '織田対斎藤'],
-      ['1562-10', '駿河', '松平対今川'],
+      ['1562-01', '美濃', '織田対斎藤'], ['1562-01', '尾張', '斎藤対織田'], ['1562-09', '美濃', '織田対斎藤'],
     ].map(([month, region, sides]) => `${month} 史実にない大事件: ${region}の合戦（${sides}）`));
 
     const current = run(SCENARIO_A);
@@ -110,9 +109,9 @@ describe('ダイジェスト・標本・比較', () => {
     expect(deviations.length).toBeGreaterThan(0);
     // 順位は時期窓の開始月。自立の窓は桶狭間より前に始まるので先に並ぶ
     expect(deviations[0].title).toBe('松平元康の岡崎自立は未成立');
-    // 信長の統率0なら最初の合戦は今川の勝ちで、桶狭間は部分一致でなく成立しない（#51）
+    // e4-0.46 で今川が尾張を攻囲する展開になり、桶狭間パターンは勝敗・生死差分つきの部分一致になる（DESIGN.md §4）
     expect(deviations[1].title).toBe('尾張の合戦で織田が勝たなかった');
-    expect(deviations[2].title).toBe('桶狭間の戦いは未成立');
+    expect(deviations[2].title).toBe('桶狭間の戦いは部分一致');
     expect(deviations[2].detail).toContain('勝敗: 史実は守備側の勝利、この世界は攻撃側の勝利');
     expect(deviations.map((d) => d.title)).toContain('今川義元が尾張の合戦で戦死しなかった');
     // 未検証の系列（三河の松平支配）は出さない
@@ -131,7 +130,7 @@ describe('ダイジェスト・標本・比較', () => {
     expect(specimen.namedEvents.some((e) => e.patternId === 'pat-1560-okehazama')).toBe(true);
     expect(specimen.unnamedMajorIncidents.some((i) => i.kind === 'control_changed')).toBe(true);
     expect(specimen.interventionLogs[0].label).toContain('95 → 0');
-    expect(specimen.finalSummary.regionControllers.owari).toBe('saito');
+    expect(specimen.finalSummary.regionControllers.owari).toBe('imagawa');
     expect(specimen.finalSummary.personStatuses['oda-nobunaga']).toBeDefined();
     expect(specimen.finalSummary.factionStatuses.saito.exists).toBe(true);
 
