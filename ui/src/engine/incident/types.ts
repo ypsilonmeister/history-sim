@@ -691,15 +691,15 @@ export interface ConfigValues {
   DEFENSE_RELIEF_ENABLED: number;
   /** 新領に守備が残った防戦の翌月以降、隣接自領からの援軍を準備する（既定1）。 */
   PREPARED_RELIEF_ENABLED: number;
-  /** 攻囲で開城するまでの最小月数（§11-90、Issue #32・#313）。0（既定）は無効。 */
+  /** 攻囲で開城するまでの最小月数（§11-90、Issue #32・#313、e4-0.46 で既定1）。0 は無効。 */
   SIEGE_MONTHS: number;
-  /** 攻囲の必要月数に対する守備兵/攻囲兵の比率係数（floor(garrison * ratio / troops_active)）。0（既定）で固定 SIEGE_MONTHS。 */
+  /** 攻囲の必要月数に対する守備兵/攻囲兵の比率係数（floor(garrison * ratio / troops_active)、e4-0.46 で既定75）。0 で固定 SIEGE_MONTHS。 */
   SIEGE_GARRISON_RATIO: number;
   /** 0/1。同月内に別地域の守将を務めた人物は他地域の守将に選ばない（Issue #313、e4-0.45 で既定1）。 */
   DEFENDER_SINGLE_REGION_ENABLED: number;
   /** 0/1。防衛戦の守将選任で、勢力の決断者（実権者または当主）が空いていれば優先する（Issue #313、既定0）。 */
   DEFENDER_RULER_FIRST_ENABLED: number;
-  /** 0/1。role === 'wife' を指揮官（代将・守将）および浸透工作員の候補から除外する（Issue #384、既定0）。 */
+  /** 0/1。role === 'wife' を指揮官（代将・守将）および浸透工作員の候補から除外する（Issue #384、e4-0.46 で既定1）。 */
   NON_COMBATANT_WIFE_ENABLED: number;
   LEADER_WEIGHT_AMBITION: number;
   LEADER_WEIGHT_LEADERSHIP: number;

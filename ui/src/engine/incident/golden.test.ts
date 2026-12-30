@@ -144,13 +144,14 @@ describe('被覆', () => {
       'defection_failed', 'defection_succeeded', 'faction_dispersed', 'faction_extinct', 'foraging', 'infiltration_aborted', 'infiltration_completed',
       'infiltration_exposed', 'infiltration_progressed', 'infiltration_retargeted', 'infiltration_stalled',
       'infiltration_started', 'intent_rejected', 'intervention', 'intrigue_exposed', 'intrigue_failed',
-      'intrigue_succeeded', 'invasion_launched', 'loyalty_wavered', 'person_born', 'person_died', 'relation_changed', 'retreat', 'succession',
+      'intrigue_succeeded', 'invasion_launched', 'loyalty_wavered', 'person_born', 'person_died', 'relation_changed', 'retreat',
+      'siege_lifted', 'siege_surrendered', 'succession',
       'succession_pending_birth', 'succession_unknown', 'supply_exhausted',
     ]);
     expect(seen(incidents.map((i) => i.outcome.objective_outcome))).toStrictEqual([
       'aborted_alliance_formed', 'aborted_ally_occupied', 'aborted_commander_defected', 'aborted_commander_died',
-      'aborted_control_changed', 'failed_garrison_held', 'failed_insufficient_force_or_supply', 'liberated',
-      'occupied', 'repulsed', 'stalemate_withdrawal',
+      'aborted_control_changed', 'besieged', 'failed_garrison_held', 'failed_insufficient_force_or_supply', 'liberated',
+      'occupied', 'repulsed', 'siege_lifted', 'stalemate_withdrawal',
     ]);
     expect(outcomes('alliance_rejected', 'reason')).toStrictEqual([
       'at_war', 'collapsed', 'conflicting_hostile_action', 'proposer_incapacitated', 'target_incapacitated', 'target_refused',

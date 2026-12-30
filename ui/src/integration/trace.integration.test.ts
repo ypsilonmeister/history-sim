@@ -254,9 +254,9 @@ describe('ダイジェストと表示', () => {
     historyDeviations(run, REFERENCE, registry, targets).map((d) => d.title);
 
   it('in_digest を立てた partial 目標だけを見て、割り当てがあれば逸脱にしない', () => {
-    // 無介入の逸脱は目標に無い合戦だけ（目標に割り当てた自立・和睦は出ない）
+    // 無介入の逸脱は目標に無い合戦だけ（目標に割り当てた自立・和睦は出ない）。e4-0.46 で松平→駿河の連戦4件が減った（13→9）
     const base = titles(baseline, TARGETS);
-    expect(base).toHaveLength(13);
+    expect(base).toHaveLength(9);
     expect(base.filter((t) => !t.startsWith('史実にない大事件') || !t.includes('の合戦'))).toStrictEqual([]);
     // 出兵の最小兵数を上げた世界では森部が起きない（#51 の兵力の構図の変更で、超過兵が帰らない世界でも森部が起きるようになったため差し替え）
     const unmet = runWithNaming(WORLD, { config: new IncidentConfig({ MIN_INVASION_TROOPS: 400 }) });

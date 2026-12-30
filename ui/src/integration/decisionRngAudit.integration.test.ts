@@ -19,6 +19,7 @@ describe('decisionRngAudit integration (Issue #380)', () => {
     amplitude: number,
     layerC: boolean,
     baselineValues?: ReadonlyMap<string, number>,
+    extraConfig: Partial<ConstructorParameters<typeof IncidentConfig>[0]> = {},
   ) {
     const audit = createDecisionRngAuditHook(mode, worldSeed, baselineValues);
     const run = runWithNaming(initialWorld, {
@@ -29,6 +30,7 @@ describe('decisionRngAudit integration (Issue #380)', () => {
       config: new IncidentConfig({
         PROVISIONAL_VACANCY_CLOSED: layerC ? 1 : 0,
         ROUTE_PASSAGE_ENABLED: 0,
+        ...extraConfig,
       }),
       configureEngine: (engine) => {
         engine.ctx.rngRollHook = audit.hook;
@@ -57,7 +59,29 @@ describe('decisionRngAudit integration (Issue #380)', () => {
     expect(cur.audit.totalDecisionRolls).toBe(0);
   });
 
-  it('尾崎局除去（amp=20, seed=7, 層C OFF）で現行の53地域月差が基準実抽選再生では0になる', () => {
+  it('旧既定0で尾崎局除去（amp=20, seed=7, 層C OFF）の53地域月差が基準実抽選再生では0になる', () => {
+    const withoutOzaki = structuredClone(world);
+    expect(withoutOzaki.persons['ozaki-no-tsubone']).toBeDefined();
+    delete withoutOzaki.persons['ozaki-no-tsubone'];
+
+    const legacy = { SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0, NON_COMBATANT_WIFE_ENABLED: 0 };
+    const baseCur = runAudit(world, 'current', 7, 20, false, undefined, legacy);
+    const targetCur = runAudit(withoutOzaki, 'current', 7, 20, false, undefined, legacy);
+    const diffCur = compareDecisionAudit(baseCur.run, targetCur.run, baseCur.audit, targetCur.audit, regionIds);
+
+    expect(diffCur.regionMonthDiffs).toBe(53);
+    expect(diffCur.diffsByRegion).toEqual({ iwami: 50, bitchu: 3 });
+    expect(diffCur.commonKeyMismatches).toBeGreaterThan(0);
+
+    const targetReplay = runAudit(withoutOzaki, 'baseline-replay', 7, 20, false, baseCur.audit.values, legacy);
+    const diffReplay = compareDecisionAudit(baseCur.run, targetReplay.run, baseCur.audit, targetReplay.audit, regionIds);
+
+    expect(diffReplay.commonKeyMismatches).toBe(0);
+    expect(diffReplay.regionMonthDiffs).toBe(0);
+    expect(diffReplay.endMonthDiffs).toBe(0);
+  });
+
+  it('新既定（e4-0.46）では尾崎局除去（amp=20, seed=7, 層C OFF）の地域月差が0になる', () => {
     const withoutOzaki = structuredClone(world);
     expect(withoutOzaki.persons['ozaki-no-tsubone']).toBeDefined();
     delete withoutOzaki.persons['ozaki-no-tsubone'];
@@ -66,15 +90,7 @@ describe('decisionRngAudit integration (Issue #380)', () => {
     const targetCur = runAudit(withoutOzaki, 'current', 7, 20, false);
     const diffCur = compareDecisionAudit(baseCur.run, targetCur.run, baseCur.audit, targetCur.audit, regionIds);
 
-    expect(diffCur.regionMonthDiffs).toBe(53);
-    expect(diffCur.diffsByRegion).toEqual({ iwami: 50, bitchu: 3 });
-    expect(diffCur.commonKeyMismatches).toBeGreaterThan(0);
-
-    const targetReplay = runAudit(withoutOzaki, 'baseline-replay', 7, 20, false, baseCur.audit.values);
-    const diffReplay = compareDecisionAudit(baseCur.run, targetReplay.run, baseCur.audit, targetReplay.audit, regionIds);
-
-    expect(diffReplay.commonKeyMismatches).toBe(0);
-    expect(diffReplay.regionMonthDiffs).toBe(0);
-    expect(diffReplay.endMonthDiffs).toBe(0);
+    expect(diffCur.regionMonthDiffs).toBe(0);
+    expect(diffCur.endMonthDiffs).toBe(0);
   });
 });

@@ -91,7 +91,8 @@ describe('発生型ビューア', () => {
     const effect = interventionEffect(base, r, OKE.registry);
     const finals = effect.final.regions.map((id) =>
       `最終支配: ${regionLabel(id)} ${factionLabel(base.state.regions[id].controller, base.state)} → ${factionLabel(r.state.regions[id].controller, r.state)}`);
-    expect(finals).toContain('最終支配: 尾張 織田 → 斎藤');
+    // e4-0.46（Issue #313）で攻囲が既定有効になり、信長弱体化時に今川が尾張を直接奪取する
+    expect(finals).toContain('最終支配: 尾張 織田 → 今川');
     const marks = highlightIncidents(r.chronicle, diffChronicles(base, r));
     expect(r.chronicle.some((i) => i.kind === 'control_changed' && marks.has(i.incident_id))).toBe(true);
     const lines = chronicleLines(r);
@@ -114,11 +115,12 @@ describe('発生型ビューア', () => {
   });
 
   it('出陣と同じ月に占領へ移った作戦は、占領中の矢印1本だけになる', () => {
-    const r = run(OKE, [stat('oda-nobunaga', 'leadership', 0)], 18727);
-    const saito = Object.values(r.state.campaigns).filter((c) => c.attacker === 'saito');
-    expect(saito.map((c) => c.phase)).toContain('occupying');
-    expect(r.chronicle.some((i) => i.month_index === 18727 && i.kind === 'invasion_launched'
-      && r.state.campaigns[i.campaign_id!]?.attacker === 'saito')).toBe(true);
+    // e4-0.46 の全国版無介入（1560-08: 18728）で尼子の備後侵攻が出陣同月に占領へ移る
+    const r = run(NAT, [], 18728);
+    const amago = Object.values(r.state.campaigns).filter((c) => c.attacker === 'amago');
+    expect(amago.map((c) => c.phase)).toContain('occupying');
+    expect(r.chronicle.some((i) => i.month_index === 18728 && i.kind === 'invasion_launched'
+      && r.state.campaigns[i.campaign_id!]?.attacker === 'amago')).toBe(true);
   });
 
   it('進行中の作戦を矢印で描く', () => {

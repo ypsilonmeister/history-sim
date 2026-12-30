@@ -1,6 +1,6 @@
 /** 人物のいない仮勢力（head: null・予定なし）。Issue #127 の全国仮置きが使う形。人工世界だけを使う。 */
 import { describe, expect, it } from 'vitest';
-import { IncidentEngine, validateInvariants, type Person, type Region, type State } from './index';
+import { IncidentConfig, IncidentEngine, validateInvariants, type Person, type Region, type State } from './index';
 
 const START = 12;
 
@@ -42,7 +42,7 @@ describe('人物のいない仮勢力', () => {
 
   for (const amplitude of [0, 40]) {
     it(`敵対する実勢力に攻められても例外なく進み、防衛側の指揮官は null で記録される（振幅${amplitude}）`, () => {
-      const engine = new IncidentEngine(world(), { amplitude, worldSeed: 7 });
+      const engine = new IncidentEngine(world(), { amplitude, worldSeed: 7, config: new IncidentConfig({ SIEGE_MONTHS: 0 }) });
       for (let m = START; m < START + 48; m++) engine.stepMonth(m);
       validateInvariants(engine.state);
       const battles = engine.chronicle.filter((i) => i.kind === 'battle' && i.roles.defender === 's');
