@@ -98,7 +98,7 @@ const OU_LOCAL_SITES = [
   site('mutsu_sannohe', '三戸城', 'honjo', 'mutsu_sannohe', 'right'),
   site('dewa_hiyama', '檜山城', 'honjo', 'dewa_hiyama', 'right'),
   site('dewa_numadate', '沼館城', 'honjo', 'dewa_numadate', 'right'),
-  site('hida_hagiwara', '萩原', 'honjo', 'hida_hagiwara', 'right'),
+  site('hida_hagiwara', '萩原周辺', 'area', 'hida_hagiwara', 'right'),
   site('buzen_myokendake', '妙見岳城', 'honjo', 'buzen_myokendake', 'right'),
   site('chikugo_takao', '鷹尾城', 'honjo', 'chikugo_takao', 'right'),
 ];
@@ -337,6 +337,7 @@ export const NATIONAL_BASE: GeoSet = {
     { name: '「国土数値情報（行政区域データ・大正9年）」（国土交通省）を加工して作成',
       url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html' },
     { name: '国土数値情報の利用規約', url: 'https://nlftp.mlit.go.jp/ksj/other/agreement_02.html' },
+    { name: 'CODH「歴史地名地点データセット」（CC BY 4.0、鷹尾城跡の座標を丸めて使用）', url: 'https://doi.org/10.20676/00000456' },
   ],
   note: '現代の地形を使用。境界は1920年の郡界を束ねて推定した国境。細い線は国の内側のゲーム用の区分。地域間の移動は世界データの隣接で決まる。',
 };

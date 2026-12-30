@@ -32,6 +32,8 @@ describe('2026-12-31 3局地追加',()=>{
    expect(w.relations).toContainEqual({between:['tajiri','otomo'],kind:'subordinate'});
    expect(w.factions.otomo.home_region).toBe('bungo_funai');
    expect(w.persons['miki-yoritsuna']).toBeUndefined();
+   expect(NATIONAL_GEO.sites.hida_hagiwara).toMatchObject({kind:'area',name:'萩原周辺'});
+   expect(NATIONAL_GEO.attribution?.some(a=>a.url==='https://doi.org/10.20676/00000456')).toBe(true);
    expect(w.persons['tahara-chikakata']).toBeUndefined();
    for (const id of ['miki-yoshiyori','tajiri-chikatane']){
       expect(w.persons[id]).toMatchObject({alive:true,role:'head'});
