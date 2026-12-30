@@ -55,8 +55,8 @@ function step(engine: IncidentEngine) {
 const kinds = (engine: IncidentEngine) => engine.chronicle.map((i) => i.kind);
 
 describe('設定', () => {
-  it('既定は合力が有効で攻囲が無効。不正な値と集中との併用を拒否する', () => {
-    expect(new IncidentConfig()).toMatchObject({ REAR_LEVY_ENABLED: 1, SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0 });
+  it('既定は合力と攻囲が有効（SIEGE_MONTHS=1, SIEGE_GARRISON_RATIO=70）。不正な値と集中との併用を拒否する', () => {
+    expect(new IncidentConfig()).toMatchObject({ REAR_LEVY_ENABLED: 1, SIEGE_MONTHS: 1, SIEGE_GARRISON_RATIO: 70 });
     expect(new IncidentConfig({ CONCENTRATION: 1 }).REAR_LEVY_ENABLED).toBe(0);
     const ease = new IncidentConfig().REAR_LEVY_EASE_PERCENT;
     const invalid: Partial<ConfigValues>[] = [

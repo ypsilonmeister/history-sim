@@ -91,7 +91,8 @@ describe('発生型ビューア', () => {
     const effect = interventionEffect(base, r, OKE.registry);
     const finals = effect.final.regions.map((id) =>
       `最終支配: ${regionLabel(id)} ${factionLabel(base.state.regions[id].controller, base.state)} → ${factionLabel(r.state.regions[id].controller, r.state)}`);
-    expect(finals).toContain('最終支配: 尾張 織田 → 斎藤');
+    // e4-0.46（攻囲既定化）で信長統率0の尾張は今川が落とす（#313）
+    expect(finals).toContain('最終支配: 尾張 織田 → 今川');
     const marks = highlightIncidents(r.chronicle, diffChronicles(base, r));
     expect(r.chronicle.some((i) => i.kind === 'control_changed' && marks.has(i.incident_id))).toBe(true);
     const lines = chronicleLines(r);
@@ -105,7 +106,8 @@ describe('発生型ビューア', () => {
     // 1560-07（18727）の地図は「駿河（今川氏真方）」
     const mid = run(OKE, INDEPENDENCE, 18727);
     expect(`${regionLabel('suruga')}（${factionLabel(mid.state.regions.suruga.controller, mid.state)}）`).toBe('駿河（今川氏真方）');
-    expect(`${factionFullLabel(id, r.state)}: ${factionStatusLabel(r.state, id)}`).toBe('今川氏真方: 存続');
+    // e4-0.46（攻囲既定化）で独立した今川氏真方は期間内に攻囲の末に断絶する（人物名表記の検証は維持）
+    expect(`${factionFullLabel(id, r.state)}: ${factionStatusLabel(r.state, id)}`).toBe('今川氏真方: 断絶');
     const t = chronicleLines(r);
     expect(t).toContain('今川氏真の独立（今川から・駿河）');
     // e4-0.26（§11-61）以降、この介入（氏真の忠誠0）では調略の計画自体が立たないため「調略見送り」は出ない
@@ -114,11 +116,14 @@ describe('発生型ビューア', () => {
   });
 
   it('出陣と同じ月に占領へ移った作戦は、占領中の矢印1本だけになる', () => {
-    const r = run(OKE, [stat('oda-nobunaga', 'leadership', 0)], 18727);
-    const saito = Object.values(r.state.campaigns).filter((c) => c.attacker === 'saito');
-    expect(saito.map((c) => c.phase)).toContain('occupying');
-    expect(r.chronicle.some((i) => i.month_index === 18727 && i.kind === 'invasion_launched'
-      && r.state.campaigns[i.campaign_id!]?.attacker === 'saito')).toBe(true);
+    const r = run(OKE, [
+      stat('oda-nobunaga', 'leadership', 0),
+      { month_index: FIRST, kind: 'set_resource', target_type: 'region', target_id: 'owari', field: 'garrison', value: 0 },
+    ], FIRST);
+    const imagawa = Object.values(r.state.campaigns).filter((c) => c.attacker === 'imagawa');
+    expect(imagawa.map((c) => c.phase)).toContain('occupying');
+    expect(r.chronicle.some((i) => i.month_index === FIRST && i.kind === 'invasion_launched'
+      && r.state.campaigns[i.campaign_id!]?.attacker === 'imagawa')).toBe(true);
   });
 
   it('進行中の作戦を矢印で描く', () => {

@@ -47,9 +47,10 @@ function mismatches(run: PointRun): MarginRecord[] {
           && e.outcome.reason === 'battle');
       case 'occupation': {
         const objective = battle(r).outcome.objective_outcome as string;
-        if (r.item === 'residual_garrison') return holds === (objective === 'failed_garrison_held');
+        const garrisonHeld = objective === 'failed_garrison_held' || objective === 'besieged';
+        if (r.item === 'residual_garrison') return holds === garrisonHeld;
         // 兵と兵糧は、残存守備兵の条件を通った場合にだけ結果へ現れる
-        if (objective === 'failed_garrison_held') return false;
+        if (garrisonHeld) return false;
         return !holds && objective !== 'failed_insufficient_force_or_supply';
       }
       case 'alliance_accept':

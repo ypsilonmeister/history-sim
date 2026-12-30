@@ -63,13 +63,13 @@ export class IncidentConfig {
       // 守る側の援軍（§11-99、Issue #32、e4-0.34）。動かしやすさは合力と同じ表
       DEFENSE_RELIEF_ENABLED: 1,
       PREPARED_RELIEF_ENABLED: 1, // 新領を守り切った後の援軍準備（#366）
-      // 攻囲（§11-90、Issue #32・#313）。既定は無効（0）。SIEGE_GARRISON_RATIO>0 で守備/攻囲比に応じた必要月数
-      SIEGE_MONTHS: 0,
-      SIEGE_GARRISON_RATIO: 0,
-      // 守将の同月別地域重複制限（e4-0.45 で既定1）・決断者優先（既定0）（Issue #313）・wife の非戦闘化（既定0、Issue #384）
+      // 攻囲（§11-90、Issue #32・#313、e4-0.46 で既定有効）。SIEGE_GARRISON_RATIO>0 で守備/攻囲比に応じた必要月数
+      SIEGE_MONTHS: 1,
+      SIEGE_GARRISON_RATIO: 70,
+      // 守将の同月別地域重複制限（e4-0.45 で既定1）・決断者優先（既定0）（Issue #313）・wife の非戦闘化（e4-0.46 で既定1、Issue #384）
       DEFENDER_SINGLE_REGION_ENABLED: 1,
       DEFENDER_RULER_FIRST_ENABLED: 0,
-      NON_COMBATANT_WIFE_ENABLED: 0,
+      NON_COMBATANT_WIFE_ENABLED: 1,
       // 侵攻判断の当主能力の重み（百分率）、合戦の優勢比（110 = 1.1倍）
       LEADER_WEIGHT_AMBITION: 40,
       LEADER_WEIGHT_LEADERSHIP: 30,

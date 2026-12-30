@@ -42,7 +42,9 @@ describe('人物のいない仮勢力', () => {
 
   for (const amplitude of [0, 40]) {
     it(`敵対する実勢力に攻められても例外なく進み、防衛側の指揮官は null で記録される（振幅${amplitude}）`, () => {
-      const engine = new IncidentEngine(world(), { amplitude, worldSeed: 7 });
+      const state = world();
+      state.regions.n1.garrison = 0;
+      const engine = new IncidentEngine(state, { amplitude, worldSeed: 7 });
       for (let m = START; m < START + 48; m++) engine.stepMonth(m);
       validateInvariants(engine.state);
       const battles = engine.chronicle.filter((i) => i.kind === 'battle' && i.roles.defender === 's');

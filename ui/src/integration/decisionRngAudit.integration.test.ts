@@ -19,6 +19,7 @@ describe('decisionRngAudit integration (Issue #380)', () => {
     amplitude: number,
     layerC: boolean,
     baselineValues?: ReadonlyMap<string, number>,
+    configOverrides: Record<string, number> = {},
   ) {
     const audit = createDecisionRngAuditHook(mode, worldSeed, baselineValues);
     const run = runWithNaming(initialWorld, {
@@ -29,6 +30,7 @@ describe('decisionRngAudit integration (Issue #380)', () => {
       config: new IncidentConfig({
         PROVISIONAL_VACANCY_CLOSED: layerC ? 1 : 0,
         ROUTE_PASSAGE_ENABLED: 0,
+        ...configOverrides,
       }),
       configureEngine: (engine) => {
         engine.ctx.rngRollHook = audit.hook;
@@ -58,19 +60,22 @@ describe('decisionRngAudit integration (Issue #380)', () => {
   });
 
   it('尾崎局除去（amp=20, seed=7, 層C OFF）で現行の53地域月差が基準実抽選再生では0になる', () => {
+    // e4-0.46 で NON_COMBATANT_WIFE_ENABLED=1 が既定化され尾崎局自体が出陣・工作対象から外れたため、
+    // #380 の再現条件（e4-0.45 以前）を明示して基準実抽選再生の検証を維持する
+    const pre046 = { NON_COMBATANT_WIFE_ENABLED: 0, SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0 };
     const withoutOzaki = structuredClone(world);
     expect(withoutOzaki.persons['ozaki-no-tsubone']).toBeDefined();
     delete withoutOzaki.persons['ozaki-no-tsubone'];
 
-    const baseCur = runAudit(world, 'current', 7, 20, false);
-    const targetCur = runAudit(withoutOzaki, 'current', 7, 20, false);
+    const baseCur = runAudit(world, 'current', 7, 20, false, undefined, pre046);
+    const targetCur = runAudit(withoutOzaki, 'current', 7, 20, false, undefined, pre046);
     const diffCur = compareDecisionAudit(baseCur.run, targetCur.run, baseCur.audit, targetCur.audit, regionIds);
 
     expect(diffCur.regionMonthDiffs).toBe(53);
     expect(diffCur.diffsByRegion).toEqual({ iwami: 50, bitchu: 3 });
     expect(diffCur.commonKeyMismatches).toBeGreaterThan(0);
 
-    const targetReplay = runAudit(withoutOzaki, 'baseline-replay', 7, 20, false, baseCur.audit.values);
+    const targetReplay = runAudit(withoutOzaki, 'baseline-replay', 7, 20, false, baseCur.audit.values, pre046);
     const diffReplay = compareDecisionAudit(baseCur.run, targetReplay.run, baseCur.audit, targetReplay.audit, regionIds);
 
     expect(diffReplay.commonKeyMismatches).toBe(0);
