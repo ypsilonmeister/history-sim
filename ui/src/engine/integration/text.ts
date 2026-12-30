@@ -77,8 +77,7 @@ function bareLabel(id: string | null | undefined, state?: Named): string {
   const byHouse = houseDisplayName(id, state);
   if (byHouse) return byHouse;
   if (isStubIn(id, state)) return state!.factions![id!].name ?? FACTION_NAMES[id!] ?? id!;
-  // 表に無い勢力は、状態が持つデータの名前を使う（内部 ID は画面に出さない）
-  if (!isIndependent(id)) return FACTION_NAMES[id] ?? state?.factions?.[id]?.name ?? id;
+  if (!isIndependent(id)) return FACTION_NAMES[id] ?? id;
   const pid = id.slice(INDEPENDENT.length);
   const name = state?.persons[pid]?.name ?? WORLD.persons[pid]?.name;
   return name ? `${name}方` : '独立勢力';
@@ -399,7 +398,7 @@ export function formatDiff(expected: unknown, observed: unknown, state: Named): 
   const word = (v: unknown) => {
     const s = String(v);
     if (isIndependent(s) || isStubIn(s, state)) return factionLabel(s, state);
-    return OUTCOME_LABELS[s] ?? state.persons[s]?.name ?? FACTION_NAMES[s] ?? state.factions?.[s]?.name ?? REGIONS[s] ?? s;
+    return OUTCOME_LABELS[s] ?? state.persons[s]?.name ?? FACTION_NAMES[s] ?? REGIONS[s] ?? s;
   };
   const e = expected as any;
   const o = observed as any;
