@@ -113,8 +113,10 @@ describe('全国版の表示', () => {
       expect(getComputedStyle(chip).pointerEvents).toBe('none');
     }
     const fills = map.querySelectorAll<SVGPathElement>('g[clip-path] path[fill="#704a31"]');
-    // 三好の局地拠点は畿内2（芥川・信貴山）＋四国2（十河・勝瑞）、それに山城・阿波・淡路の面を足した7面（Issue #88・#92・#102）
-    expect(fills).toHaveLength(7);
+    // 既存7地域に岸和田の局地点だけを追加。和泉の親面は三好領とみなさない。
+    expect([...fills].map(fill => fill.getAttribute('data-territory')).sort()).toEqual([
+      'awa', 'awa_shozui', 'awaji', 'izumi_kishiwada', 'sanuki_sogo', 'settsu_akutagawa', 'yamashiro', 'yamato_shigisan',
+    ].sort());
     const land = map.querySelector<SVGPathElement>('clipPath path')!;
     for (const fill of fills) {
       const { x, y, width, height } = fill.getBBox();
