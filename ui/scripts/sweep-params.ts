@@ -102,7 +102,7 @@ export function measurePoint(overrides: Overrides): Metrics {
   const point = runPoint(def.world, config, start, end, SEED, AMPLITUDE);
   if (!isDeepStrictEqual(point.chronicle, run.chronicle)) throw new Error('runPoint と採点用の走行の年代記が一致しません');
   const facts = checkReferenceFacts(run.chronicle, def.reference, (m) => run.timeline.getStateAtMonth(m));
-  const { rows, summary } = score(observe(run, assignTargets(run, def.traceTargets), facts));
+  const { rows, summary } = score(observe(run, assignTargets(run, def.traceTargets), facts, def.traceTargets));
   const passes = (id: string): boolean => {
     const row = rows.find((r) => r.id === id);
     if (!row) throw new Error(`${id} が背骨にありません`);
