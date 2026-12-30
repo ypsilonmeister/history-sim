@@ -11,7 +11,19 @@ import { STUB_FACTIONS, STUB_NEIGHBORS, STUB_REGIONS, STUB_SEA_EDGES, STUB_SIDEC
 
 const world = worldData as any;
 const ADOPTED = ['採用', '注記つき採用'];
-const KYUSHU_LOCAL: Record<string,string> = {
+const SPLIT_LOCAL: Record<string,string> = {
+  dewa_yonezawa: 'dewa',
+  dewa_yamagata: 'dewa',
+  mutsu_kurokawa: 'mutsu',
+  mutsu_miharu: 'mutsu',
+  mutsu_odaka: 'mutsu',
+  mutsu_sannohe: 'mutsu',
+  dewa_hiyama: 'dewa',
+  dewa_numadate: 'dewa',
+  hida_hagiwara: 'hida',
+  buzen_myokendake: 'buzen',
+  chikugo_takao: 'chikugo',
+
   satsuma_uchijo: 'satsuma',
   oosumi_kouyama: 'oosumi',
   hyuga_obi: 'hyuga',
@@ -169,7 +181,7 @@ describe('全国の仮置き（Issue #127）', () => {
   it('資源は全域で仮値、面地形は飛騨・土佐のみ山地で、全31地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
     for (const id of STUB_REGIONS) {
       const { controller: _c, neighbors: _n, crossings, appraised_kokudaka: ak, resource_bases, ...rest } = world.regions[id];
-      const split = Object.values(KYUSHU_LOCAL).includes(id);
+      const split = Object.values(SPLIT_LOCAL).includes(id);
       const draftBases: Record<string, string[]> = {
         shimousa: ['hara-tanesada'], kazusa: ['masaki-tokishige', 'masaki-tokitaka'],
       };
@@ -198,8 +210,8 @@ describe('全国の仮置き（Issue #127）', () => {
   });
 
   it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・丹波・奥羽・関東・中国追加分の完全一致で欠落が無く、毛利・尼子は通常勢力に移る', () => {
-    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS, ...KANTO_FACTIONS, ...KINAI_FACTIONS].sort());
-    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS, ...KINAI_PERSONS, ...HOJO_ADDED_PERSONS, ...ODA_ADDED_PERSONS, ...AZAI_THIN_PERSONS, ...MATSUDAIRA_THIN_PERSONS, ...KOSHIN_THIN_PERSONS, ...KINKI_THIN_PERSONS, ...CHUGOKU_THIN_PERSONS].sort());
+    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS, ...KANTO_FACTIONS, ...KINAI_FACTIONS, 'miki', 'tajiri'].sort());
+    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS, ...KINAI_PERSONS, ...HOJO_ADDED_PERSONS, ...ODA_ADDED_PERSONS, ...AZAI_THIN_PERSONS, ...MATSUDAIRA_THIN_PERSONS, ...KOSHIN_THIN_PERSONS, ...KINKI_THIN_PERSONS, ...CHUGOKU_THIN_PERSONS, 'miki-yoshiyori', 'tajiri-chikatane'].sort());
 
     expect(STUB_FACTIONS).toEqual([]);
     for (const id of ['mori', 'amago']) {
@@ -254,7 +266,7 @@ describe('全国の仮置き（Issue #127）', () => {
       .flatMap(([id, r]) => r.neighbors.filter((n: string) => stubs.has(n)).map((n: string) => [id, n].sort().join('~')));
     const fromTable = Object.entries(STUB_NEIGHBORS).flatMap(([id, ns]) => ns.map((n) => [id, n].sort().join('~')));
     // 九州の局地↔親の辺は歴史的な国境・経路の主張ではなく、追加された抽象的な接続。
-    expect(mixed.sort()).toEqual([...fromTable, ...Object.entries(KYUSHU_LOCAL).map(([id,p]) => [id,p].sort().join('~'))].sort());
+    expect(mixed.sort()).toEqual([...fromTable, ...Object.entries(SPLIT_LOCAL).map(([id,p]) => [id,p].sort().join('~'))].sort());
     const excluded = Object.values(STUB_SIDECARS).flatMap((s) => s.meta.excluded_edges as any[]);
     for (const e of excluded) {
       expect(world.regions[e.a].neighbors, `${e.a}~${e.b}`).not.toContain(e.b);

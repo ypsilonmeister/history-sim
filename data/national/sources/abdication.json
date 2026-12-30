@@ -310,6 +310,20 @@
         "kanto.json#W170-S15"
       ],
       "note": "義堯・義弘の共同権力は確認されるが正式な家督譲渡時点が未確定（R-05、2026-12-27 #291 配置）。"
+    },
+    "miki-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "https://sitereports.nabunken.go.jp/files/attach/50/50298/130320_1_%E5%A7%89%E5%B0%8F%E8%B7%AF%E6%B0%8F%E5%9F%8E%E9%A4%A8%E8%B7%A1.pdf#page=71"
+      ],
+      "note": "当該資料には生前譲渡と前当主実権保持の先例が確認されないため先例は付与しない。"
+    },
+    "tajiri-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "https://www.city.yanagawa.fukuoka.jp/rekishibunka/bunkazai/yanagawabunkazai/5776.html"
+      ],
+      "note": "生前譲渡と実権保持の先例未確認。"
     }
   }
 }

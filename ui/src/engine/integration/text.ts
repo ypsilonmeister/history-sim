@@ -23,6 +23,17 @@ const REGIONS: Record<string, string> = {
   hizen_omura: '大村周辺',
   hizen_hirado: '平戸周辺',
   higo_hitoyoshi: '人吉周辺',
+  dewa_yonezawa: '米沢城周辺',
+  dewa_yamagata: '山形城周辺',
+  mutsu_kurokawa: '黒川城周辺',
+  mutsu_miharu: '三春城周辺',
+  mutsu_odaka: '小高城周辺',
+  mutsu_sannohe: '三戸城周辺',
+  dewa_hiyama: '檜山城周辺',
+  dewa_numadate: '沼館城周辺',
+  hida_hagiwara: '萩原周辺',
+  buzen_myokendake: '妙見岳城周辺',
+  chikugo_takao: '鷹尾城周辺',
   tamba: '丹波', harima: '播磨', bizen: '備前', aki: '安芸', suo: '周防', nagato: '長門', izumo: '出雲',
   bingo: '備後', iwami: '石見', hoki: '伯耆', inaba: '因幡', bitchu: '備中', tosa: '土佐', iyo: '伊予',
   awa: '阿波', sanuki: '讃岐', awaji: '淡路', satsuma: '薩摩', oosumi: '大隅', hyuga: '日向', buzen: '豊前',
@@ -32,13 +43,14 @@ const REGIONS: Record<string, string> = {
 };
 const FACTION_NAMES: Record<string, string> = {
   oda_yamato:'清洲織田',oda_ise:'岩倉織田',shiba:'斯波',mizuno:'水野',
-  mori: '毛利', amago: '尼子',
+  mori: '毛利', amago: '尼子', miki: '三木（姉小路）', tajiri: '田尻',
   oda: '織田', imagawa: '今川', saito: '斎藤', matsudaira: '松平', takeda: '武田', hojo: '北条',
   kitabatake: '北畠', kuki: '九鬼', miyoshi: '三好',
   azai: '浅井', asakura: '朝倉', rokkaku: '六角', 'wakasa-takeda': '若狭武田',
   'hatakeyama-noto': '能登畠山', 'hatakeyama-kawachi': '河内畠山', shiina: '椎名', uesugi: '越後長尾',
   shimazu: '島津', 'shimazu-hoshu': '豊州島津', hongo: '北郷', kimotsuki: '肝付', sagara: '相良',
   otomo: '大友', munakata: '宗像', ryuzoji: '龍造寺', omura: '大村', matsura: '松浦',
+  date: '伊達', mogami: '最上', ashina: '蘆名', tamura: '田村', soma: '相馬', nanbu: '南部', 'ando-hiyama': '檜山安東', onodera: '小野寺',
   satake: '佐竹', yuki: '結城', chiba: '千葉', 'ota-iwatsuki': '岩付太田', satomi: '里見',
 };
 
@@ -102,8 +114,12 @@ export const factionLabel = (id: string | null | undefined, state?: Named) =>
   `${bareLabel(id, state)}${stubMark(id, state)}`;
 
 /** 「織田家」「上杉家（仮）」。独立勢力には「家」を付けない。 */
-export const factionFullLabel = (id: string | null | undefined, state?: Named) =>
-  (isIndependent(id) ? factionLabel(id, state) : `${bareLabel(id, state)}家${stubMark(id, state)}`);
+export const factionFullLabel = (id: string | null | undefined, state?: Named) => {
+  if (isIndependent(id)) return factionLabel(id, state);
+  const name = bareLabel(id, state);
+  // 仮勢力の名前には「家」まで含むものがある
+  return `${name}${name.endsWith('家') ? '' : '家'}${stubMark(id, state)}`;
+};
 
 /** 片方の世界線にしかない独立勢力は「未成立」。 */
 export const factionStatusLabel = (state: Pick<State, 'factions'>, id: string) => {
@@ -162,7 +178,7 @@ export const OUTCOME_LABELS: Record<string, string> = {
 
 export const REASON_LABELS: Record<string, string> = {
   battle: '戦死', wipeout: '全滅に伴う戦死', intervention: '手入れによる死亡', illness: '病死',
-  rebellion: '謀反による死亡',
+  rebellion: '謀反による死亡', lord_killed: '家臣による殺害',
 };
 
 export const STAT_LABELS: Record<string, string> = {
@@ -408,42 +424,43 @@ export function interventionLabel(
   return `${monthLabel(iv.month_index)} 投入: ${target} ${FIELD_LABELS[iv.field!] ?? iv.field} ${change(iv.value)}`;
 }
 
-/** 命名の差分1件を「項目: 期待=… / 実測=…」にする。項目は期待値の形から決める。 */
+/** 命名の差分1件を「項目: 史実は…、この世界は…」にする。項目は期待値の形から決める。 */
 export function formatDiff(expected: unknown, observed: unknown, state: Named): string {
   const word = (v: unknown) => {
     const s = String(v);
     if (isIndependent(s) || isStubIn(s, state)) return factionLabel(s, state);
-    return OUTCOME_LABELS[s] ?? state.persons[s]?.name ?? FACTION_NAMES[s] ?? REGIONS[s] ?? s;
+    return OUTCOME_LABELS[s] ?? state.persons[s]?.name ?? FACTION_NAMES[s] ?? REGIONS[s] ?? WORLD.persons[s]?.name ?? s;
   };
   const e = expected as any;
   const o = observed as any;
   const known = (v: unknown) => (v === null || v === undefined ? '不明' : word(v));
+  const differs = (label: string, history: string, here: string) => `${label}: 史実は${history}、この世界は${here}`;
   if (Array.isArray(e)) {
     const list = (v: unknown) => (Array.isArray(v) ? v.map(known).join('・') : known(v));
-    return `当事者: 期待=${list(e)} / 実測=${list(o)}`;
+    return differs('当事者', list(e), list(o));
   }
   if (e?.field !== undefined) {
     const [label, names] = e.field === 'reason' ? ['死因', REASON_LABELS] as const : ['結果', OUTCOME_LABELS] as const;
     const name = (v: unknown) => names[String(v)] ?? known(v);
-    return `${label}: 期待=${name(e.equals)} / 実測=${name(o)}`;
+    return differs(label, name(e.equals), name(o));
   }
   if (e?.successor !== undefined) {
     const person = (v: unknown) => (typeof v === 'string' ? state.persons[v]?.name ?? WORLD.persons[v]?.name ?? v : '不明');
     const actual = o === 'no_succession_record' ? '継承なし'
       : Array.isArray(o) ? o.map((s) => person(s.successor)).join('、') : '不明';
-    return `継承: 期待=${factionFullLabel(e.faction, state)}は${person(e.successor)} / 実測=${actual}`;
+    return differs('継承', `${factionFullLabel(e.faction, state)}を${person(e.successor)}が継ぐ`, actual);
   }
   if (e?.target_person) {
     const actual = o === 'alive' || o === 'no_death_record' ? '生存'
       : Array.isArray(o) ? o.map((d) => `${REASON_LABELS[d.reason] ?? d.reason}（別の経緯）`).join('、') : word(o);
-    return `結果: 期待=${word(e.target_person)}の戦死 / 実測=${actual}`;
+    return differs('結果', `${word(e.target_person)}が戦死`, actual);
   }
-  if (e?.exact_regions) return `場所: 期待=${e.exact_regions.map(word).join('・')} / 実測=${(o as unknown[]).map(word).join('・')}`;
+  if (e?.exact_regions) return differs('場所', e.exact_regions.map(word).join('・'), (o as unknown[]).map(word).join('・'));
   if (e?.start_month_index !== undefined) {
-    return `時期: 期待=${monthLabel(e.start_month_index)}〜${monthLabel(e.end_month_index)} / 実測=${
-      typeof o?.month_index === 'number' ? monthLabel(o.month_index) : '不明'}`;
+    return differs('時期', `${monthLabel(e.start_month_index)}〜${monthLabel(e.end_month_index)}`,
+      typeof o?.month_index === 'number' ? monthLabel(o.month_index) : '不明');
   }
-  if (e?.persons_alive) return '前提: 期待=当事者が生存し敵対している / 実測=満たしていない';
+  if (e?.persons_alive) return differs('前提', '当事者が生きていて敵対', 'そうなっていない');
   const label = OUTCOME_LABELS[String(e)] ? '勝敗' : state.persons[String(e)] ? '人物' : '当事者';
-  return `${label}: 期待=${word(e)} / 実測=${word(o)}`;
+  return differs(label, word(e), word(o));
 }

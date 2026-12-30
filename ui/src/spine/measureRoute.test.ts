@@ -68,12 +68,12 @@ describe('層A 単独計測ヘルパー（Issue #221）', () => {
     expect(synthStripped.regions.shinano_south.crossings!.kozuke_west).toBe('pass');
   });
 
-  it('countStaticUnknown は全国 96/102・感度分析 99/102・尾張 14/14 を返す', () => {
+  it('countStaticUnknown は全国 107/113・感度分析 110/113・尾張 14/14 を返す', () => {
     const nat = countStaticUnknown(nationalWorld);
-    expect(nat).toEqual({ unknown: 96, total: 102, rate: 96 / 102 });
+    expect(nat).toEqual({ unknown: 107, total: 113, rate: 107 / 113 });
 
     const sens = countStaticUnknown(stripWeakPassageEdges(nationalWorld));
-    expect(sens).toEqual({ unknown: 99, total: 102, rate: 99 / 102 });
+    expect(sens).toEqual({ unknown: 110, total: 113, rate: 110 / 113 });
 
     const owari = countStaticUnknown(owariWorld);
     expect(owari).toEqual({ unknown: 14, total: 14, rate: 1 });

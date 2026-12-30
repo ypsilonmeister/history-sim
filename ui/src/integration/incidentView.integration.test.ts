@@ -23,7 +23,7 @@ describe('cutInsFor', () => {
     const partial = changed.filter((c) => c.type === 'partial');
     // 桶狭間の部分一致と、時期の遅れた義龍の死
     expect(partial).toHaveLength(2);
-    expect(partial[0]).toMatchObject({ diffs: ['結果: 期待=今川義元の戦死 / 実測=生存'] });
+    expect(partial[0]).toMatchObject({ diffs: ['結果: 史実は今川義元が戦死、この世界は生存'] });
     // 統率30でも織田は守りきるので静かな世界になる。統率0まで下げると最初の合戦が今川の勝ちになり、無名の大事件が出る（#51）
     expect(changed.some((c) => c.type === 'unnamed')).toBe(false);
     const collapsed = all([{

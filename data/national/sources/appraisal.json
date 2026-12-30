@@ -734,14 +734,15 @@
       ],
       "raw_kokudaka": 140000,
       "divisor": 1,
-      "appraised_kokudaka": 140000,
+      "appraised_kokudaka": 126000,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
       "basis": "inference",
-      "note": "同上。"
+      "note": "同上。 2026-12-31 局地分割の親残余。",
+      "whole_province_appraised_kokudaka": 140000
     },
     {
       "id": "bungo",
@@ -793,14 +794,15 @@
       ],
       "raw_kokudaka": 265998,
       "divisor": 1,
-      "appraised_kokudaka": 265998,
+      "appraised_kokudaka": 239399,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
       "basis": "inference",
-      "note": "同上。"
+      "note": "同上。 2026-12-31 局地分割の親残余。",
+      "whole_province_appraised_kokudaka": 265998
     },
     {
       "id": "hizen",
@@ -852,14 +854,15 @@
       ],
       "raw_kokudaka": 1672358,
       "divisor": 1,
-      "appraised_kokudaka": 1672358,
+      "appraised_kokudaka": 1505123,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
-      "basis": "inference",
-      "note": "同上。"
+      "basis": "model",
+      "note": "同上。 国全体の参考値から奥羽局地へ整数配分した残余。",
+      "whole_province_appraised_kokudaka": 1672358
     },
     {
       "id": "dewa",
@@ -871,14 +874,15 @@
       ],
       "raw_kokudaka": 318095,
       "divisor": 1,
-      "appraised_kokudaka": 318095,
+      "appraised_kokudaka": 286286,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
-      "basis": "inference",
-      "note": "同上。"
+      "basis": "model",
+      "note": "同上。 国全体の参考値から奥羽局地へ整数配分した残余。",
+      "whole_province_appraised_kokudaka": 318095
     },
     {
       "id": "etchu",
@@ -947,14 +951,15 @@
       ],
       "raw_kokudaka": 38000,
       "divisor": 1,
-      "appraised_kokudaka": 38000,
+      "appraised_kokudaka": 34200,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
       "basis": "inference",
-      "note": "同上。"
+      "note": "同上。 2026-12-31 局地分割の親残余。",
+      "whole_province_appraised_kokudaka": 38000
     },
     {
       "id": "hitachi",
@@ -1316,6 +1321,221 @@
       "confidence": "model",
       "basis": "model",
       "note": "国別参考値から局地へ割り当てた人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "dewa_yonezawa",
+      "parent": "dewa",
+      "provinces": [
+        "出羽国"
+      ],
+      "rs1_no": [
+        2
+      ],
+      "whole_province_appraised_kokudaka": 318095,
+      "appraised_kokudaka": 7953,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ均等整数配分した人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "dewa_yamagata",
+      "parent": "dewa",
+      "provinces": [
+        "出羽国"
+      ],
+      "rs1_no": [
+        2
+      ],
+      "whole_province_appraised_kokudaka": 318095,
+      "appraised_kokudaka": 7952,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ均等整数配分した人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "mutsu_kurokawa",
+      "parent": "mutsu",
+      "provinces": [
+        "陸奥国"
+      ],
+      "rs1_no": [
+        1
+      ],
+      "whole_province_appraised_kokudaka": 1672358,
+      "appraised_kokudaka": 41809,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ均等整数配分した人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "mutsu_miharu",
+      "parent": "mutsu",
+      "provinces": [
+        "陸奥国"
+      ],
+      "rs1_no": [
+        1
+      ],
+      "whole_province_appraised_kokudaka": 1672358,
+      "appraised_kokudaka": 41809,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ均等整数配分した人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "mutsu_odaka",
+      "parent": "mutsu",
+      "provinces": [
+        "陸奥国"
+      ],
+      "rs1_no": [
+        1
+      ],
+      "whole_province_appraised_kokudaka": 1672358,
+      "appraised_kokudaka": 41809,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ均等整数配分した人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "mutsu_sannohe",
+      "parent": "mutsu",
+      "provinces": [
+        "陸奥国"
+      ],
+      "rs1_no": [
+        1
+      ],
+      "whole_province_appraised_kokudaka": 1672358,
+      "appraised_kokudaka": 41808,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ均等整数配分した人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "dewa_hiyama",
+      "parent": "dewa",
+      "provinces": [
+        "出羽国"
+      ],
+      "rs1_no": [
+        2
+      ],
+      "whole_province_appraised_kokudaka": 318095,
+      "appraised_kokudaka": 7952,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ均等整数配分した人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "dewa_numadate",
+      "parent": "dewa",
+      "provinces": [
+        "出羽国"
+      ],
+      "rs1_no": [
+        2
+      ],
+      "whole_province_appraised_kokudaka": 318095,
+      "appraised_kokudaka": 7952,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ均等整数配分した人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "hida_hagiwara",
+      "provinces": [
+        "飛騨国"
+      ],
+      "rs1_no": [
+        26
+      ],
+      "raw_kokudaka": 38000,
+      "divisor": 1,
+      "appraised_kokudaka": 3800,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値の10%を整数分割したモデル値。局地の実石高ではない。",
+      "whole_province_appraised_kokudaka": 38000,
+      "parent": "hida"
+    },
+    {
+      "id": "buzen_myokendake",
+      "provinces": [
+        "豊前国"
+      ],
+      "rs1_no": [
+        60
+      ],
+      "raw_kokudaka": 140000,
+      "divisor": 1,
+      "appraised_kokudaka": 14000,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値の10%を整数分割したモデル値。局地の実石高ではない。",
+      "whole_province_appraised_kokudaka": 140000,
+      "parent": "buzen"
+    },
+    {
+      "id": "chikugo_takao",
+      "provinces": [
+        "筑後国"
+      ],
+      "rs1_no": [
+        59
+      ],
+      "raw_kokudaka": 265998,
+      "divisor": 1,
+      "appraised_kokudaka": 26599,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値の10%を整数分割したモデル値。局地の実石高ではない。",
+      "whole_province_appraised_kokudaka": 265998,
+      "parent": "chikugo"
     }
   ]
 }

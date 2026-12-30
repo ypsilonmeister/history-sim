@@ -198,7 +198,7 @@
       "最終チェックは原典の再閲覧をしていない判定下書き（同ファイル冒頭）。"
     ],
     "stubs_note": "data/national/sources/stubs_ou.json は陸奥・出羽の根拠として残す。地点の判定が食い違う場合は本ファイルを正とする（最終チェックで myoujou・nakaniida・osaki-five・oura-shonai を格下げ。stubs_ou.json の採用件数は陸奥29→26、出羽18→17）。",
-    "world_form_note": "本拠の区画（地域）と home_region は置かない。支配地域は0。本拠の城は map_sites.json と本ファイルの castles にだけ記録する（九州 §11-47 と同じ形）。"
+    "world_form_note": "初回統合（Issue #94）の配置記録：本拠の区画（地域）と home_region は置かない。支配地域は0。本拠の城は map_sites.json と本ファイルの castles にだけ記録する（九州 §11-47 と同じ形）。2026-12-31 の局地本拠は local_seat_placement_20261231 を参照。"
   },
   "sources": [
     {
@@ -943,14 +943,16 @@
         "heir_status": "known",
         "house": "date-house",
         "hq": "yonezawa",
-        "stub": {
-          "replace_with": "date",
-          "schedule": []
-        },
         "claim_ids": [
           "date-harumune",
           "yonezawa"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "date",
+          "schedule": []
+        },
+        "home_region": "dewa_yonezawa",
+        "activation": "normal_faction"
       },
       {
         "id": "mogami",
@@ -963,14 +965,16 @@
         "heir_status": "known",
         "house": "mogami-house",
         "hq": "yamagata",
-        "stub": {
-          "replace_with": "mogami",
-          "schedule": []
-        },
         "claim_ids": [
           "mogami-yoshimori",
           "yamagata"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "mogami",
+          "schedule": []
+        },
+        "home_region": "dewa_yamagata",
+        "activation": "normal_faction"
       },
       {
         "id": "ashina",
@@ -981,14 +985,16 @@
         "heir_status": "unknown",
         "house": "ashina-house",
         "hq": "kurokawa-aizu",
-        "stub": {
-          "replace_with": "ashina",
-          "schedule": []
-        },
         "claim_ids": [
           "ashina-moriuji",
           "kurokawa-aizu"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "ashina",
+          "schedule": []
+        },
+        "home_region": "mutsu_kurokawa",
+        "activation": "normal_faction"
       },
       {
         "id": "tamura",
@@ -999,14 +1005,16 @@
         "heir_status": "unknown",
         "house": "tamura-house",
         "hq": "miharu",
-        "stub": {
-          "replace_with": "tamura",
-          "schedule": []
-        },
         "claim_ids": [
           "tamura-takaaki",
           "miharu"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "tamura",
+          "schedule": []
+        },
+        "home_region": "mutsu_miharu",
+        "activation": "normal_faction"
       },
       {
         "id": "soma",
@@ -1017,14 +1025,16 @@
         "heir_status": "unknown",
         "house": "soma-house",
         "hq": "odaka",
-        "stub": {
-          "replace_with": "soma",
-          "schedule": []
-        },
         "claim_ids": [
           "soma-moritane",
           "odaka"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "soma",
+          "schedule": []
+        },
+        "home_region": "mutsu_odaka",
+        "activation": "normal_faction"
       },
       {
         "id": "nanbu",
@@ -1035,14 +1045,16 @@
         "heir_status": "unknown",
         "house": "nanbu-house",
         "hq": "sannohe",
-        "stub": {
-          "replace_with": "nanbu",
-          "schedule": []
-        },
         "claim_ids": [
           "nanbu-harumasa",
           "sannohe"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "nanbu",
+          "schedule": []
+        },
+        "home_region": "mutsu_sannohe",
+        "activation": "normal_faction"
       },
       {
         "id": "ando-hiyama",
@@ -1053,14 +1065,16 @@
         "heir_status": "unknown",
         "house": "ando-hiyama-house",
         "hq": "hiyama",
-        "stub": {
-          "replace_with": "ando-hiyama",
-          "schedule": []
-        },
         "claim_ids": [
           "ando-chikasue",
           "hiyama"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "ando-hiyama",
+          "schedule": []
+        },
+        "home_region": "dewa_hiyama",
+        "activation": "normal_faction"
       },
       {
         "id": "onodera",
@@ -1071,14 +1085,16 @@
         "heir_status": "unknown",
         "house": "onodera-house",
         "hq": "numadate",
-        "stub": {
-          "replace_with": "onodera",
-          "schedule": []
-        },
         "claim_ids": [
           "onodera-terumichi",
           "numadate"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "onodera",
+          "schedule": []
+        },
+        "home_region": "dewa_numadate",
+        "activation": "normal_faction"
       }
     ],
     "persons": [
@@ -8715,6 +8731,320 @@
       "method": "独立査読で公的史料、地方史、原史料の写し・所蔵解説、異名と既存保留、前後の帰属を再照合。",
       "adopted": 2,
       "adopted_with_note": 6
+    }
+  },
+  "local_seat_placement_20261231": {
+    "basis": "source_and_model",
+    "note": "既存採用済み当主・本拠・座標を再利用。8家を通常化、陸奥・出羽はcontroller:null。史料採否・個別の実効支配・当主・予定・外交関係は維持。",
+    "parent_provinces_remain_null": [
+      "mutsu",
+      "dewa"
+    ],
+    "sites": [
+      {
+        "region": "dewa_yonezawa",
+        "parent": "dewa",
+        "faction": "date",
+        "head": "date-harumune",
+        "castle_id": "yonezawa",
+        "coordinates": [
+          37.909008,
+          140.104553
+        ],
+        "source_ids": [
+          "W168-S01",
+          "W168-S15",
+          "W168-GSI"
+        ],
+        "claim_ids": [
+          "date-harumune",
+          "yonezawa"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 250,
+          "kokudaka": 75,
+          "garrison": 13,
+          "mobilizable_troops": 5,
+          "supply_stock": 5,
+          "appraised_kokudaka": 7953
+        },
+        "neighbors": [
+          "dewa"
+        ],
+        "note": "[米沢城 (出羽置賜)] 天文の乱後に晴宗が本拠を移した米沢城を確認。 既存国テンプレートの10%を4拠点に配分するモデル値。国境・実在経路・当月占有を確定しない。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "dewa_yamagata",
+        "parent": "dewa",
+        "faction": "mogami",
+        "head": "mogami-yoshimori",
+        "castle_id": "yamagata",
+        "coordinates": [
+          38.25425,
+          140.325897
+        ],
+        "source_ids": [
+          "W168-S02",
+          "W168-GSI"
+        ],
+        "claim_ids": [
+          "mogami-yoshimori",
+          "yamagata"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 250,
+          "kokudaka": 75,
+          "garrison": 13,
+          "mobilizable_troops": 5,
+          "supply_stock": 5,
+          "appraised_kokudaka": 7952
+        },
+        "neighbors": [
+          "dewa"
+        ],
+        "note": "[山形城 (出羽村山)] 最上義守・義光の本拠・山形城を確認。 既存国テンプレートの10%を4拠点に配分するモデル値。国境・実在経路・当月占有を確定しない。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "mutsu_kurokawa",
+        "parent": "mutsu",
+        "faction": "ashina",
+        "head": "ashina-moriuji",
+        "castle_id": "kurokawa-aizu",
+        "coordinates": [
+          37.486912,
+          139.930115
+        ],
+        "source_ids": [
+          "W168-S03",
+          "W168-S05",
+          "W168-GSI"
+        ],
+        "claim_ids": [
+          "ashina-moriuji",
+          "kurokawa-aizu"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 250,
+          "kokudaka": 75,
+          "garrison": 13,
+          "mobilizable_troops": 5,
+          "supply_stock": 5,
+          "appraised_kokudaka": 41809
+        },
+        "neighbors": [
+          "mutsu"
+        ],
+        "note": "[黒川城 (陸奥会津)] 蘆名氏本拠・黒川城を確認。 既存国テンプレートの10%を4拠点に配分するモデル値。国境・実在経路・当月占有を確定しない。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "mutsu_miharu",
+        "parent": "mutsu",
+        "faction": "tamura",
+        "head": "tamura-takaaki",
+        "castle_id": "miharu",
+        "coordinates": [
+          37.455429,
+          140.471146
+        ],
+        "source_ids": [
+          "W168-S04",
+          "W178-S05",
+          "W178-S06",
+          "W168-GSI"
+        ],
+        "claim_ids": [
+          "tamura-takaaki",
+          "miharu"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 250,
+          "kokudaka": 75,
+          "garrison": 13,
+          "mobilizable_troops": 5,
+          "supply_stock": 5,
+          "appraised_kokudaka": 41809
+        },
+        "neighbors": [
+          "mutsu"
+        ],
+        "note": "[三春城 (陸奥田村)] 三春町公式で田村隆顕・清顕の三春城を確認。 既存国テンプレートの10%を4拠点に配分するモデル値。国境・実在経路・当月占有を確定しない。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "mutsu_odaka",
+        "parent": "mutsu",
+        "faction": "soma",
+        "head": "soma-moritane",
+        "castle_id": "odaka",
+        "coordinates": [
+          37.569023,
+          140.989563
+        ],
+        "source_ids": [
+          "W168-S06",
+          "W168-S26",
+          "W168-GSI"
+        ],
+        "claim_ids": [
+          "soma-moritane",
+          "odaka"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 250,
+          "kokudaka": 75,
+          "garrison": 12,
+          "mobilizable_troops": 5,
+          "supply_stock": 5,
+          "appraised_kokudaka": 41809
+        },
+        "neighbors": [
+          "mutsu"
+        ],
+        "note": "[小高城 (陸奥行方)] 南相馬市公式で相馬氏拠点・小高を確認。 既存国テンプレートの10%を4拠点に配分するモデル値。国境・実在経路・当月占有を確定しない。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "mutsu_sannohe",
+        "parent": "mutsu",
+        "faction": "nanbu",
+        "head": "nanbu-harumasa",
+        "castle_id": "sannohe",
+        "coordinates": [
+          40.380692,
+          141.264923
+        ],
+        "source_ids": [
+          "W168-S08",
+          "W178-S01",
+          "W168-GSI"
+        ],
+        "claim_ids": [
+          "nanbu-harumasa",
+          "sannohe"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 250,
+          "kokudaka": 75,
+          "garrison": 12,
+          "mobilizable_troops": 5,
+          "supply_stock": 5,
+          "appraised_kokudaka": 41808
+        },
+        "neighbors": [
+          "mutsu"
+        ],
+        "note": "[三戸城 (陸奥糠部)] 三戸町・岩手県公式で南部宗家本拠・三戸城を確認。 既存国テンプレートの10%を4拠点に配分するモデル値。国境・実在経路・当月占有を確定しない。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "dewa_hiyama",
+        "parent": "dewa",
+        "faction": "ando-hiyama",
+        "head": "ando-chikasue",
+        "castle_id": "hiyama",
+        "coordinates": [
+          40.168964,
+          140.103363
+        ],
+        "source_ids": [
+          "W168-S09",
+          "W168-S10",
+          "W178-S09",
+          "W168-GSI"
+        ],
+        "claim_ids": [
+          "ando-chikasue",
+          "hiyama"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 250,
+          "kokudaka": 75,
+          "garrison": 12,
+          "mobilizable_troops": 5,
+          "supply_stock": 5,
+          "appraised_kokudaka": 7952
+        },
+        "neighbors": [
+          "dewa"
+        ],
+        "note": "[檜山城 (出羽山本)] 能代市公式で安東愛季居城・檜山城跡を確認。 既存国テンプレートの10%を4拠点に配分するモデル値。国境・実在経路・当月占有を確定しない。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "dewa_numadate",
+        "parent": "dewa",
+        "faction": "onodera",
+        "head": "onodera-terumichi",
+        "castle_id": "numadate",
+        "coordinates": [
+          39.274982,
+          140.486084
+        ],
+        "source_ids": [
+          "W168-S21",
+          "W168-S22",
+          "W168-GSI"
+        ],
+        "claim_ids": [
+          "onodera-terumichi",
+          "numadate"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 250,
+          "kokudaka": 75,
+          "garrison": 12,
+          "mobilizable_troops": 5,
+          "supply_stock": 5,
+          "appraised_kokudaka": 7952
+        },
+        "neighbors": [
+          "dewa"
+        ],
+        "note": "[沼館城 (出羽平鹿)] 横手市講座で16世紀前半〜中期の小野寺氏居城・沼館城を確認。 既存国テンプレートの10%を4拠点に配分するモデル値。国境・実在経路・当月占有を確定しない。",
+        "activation": "normal_faction"
+      }
+    ],
+    "model_allocation": {
+      "percent_parent": 10,
+      "fields": [
+        "population",
+        "kokudaka",
+        "garrison",
+        "mobilizable_troops",
+        "supply_stock",
+        "appraised_kokudaka"
+      ],
+      "rounding": "floor parent 10%; divide among local seats; first remainder entries +1",
+      "geometry": "local point mark, not territory boundary",
+      "routing": "one abstract symmetric parent-local edge each; no other links",
+      "owner_approval": "2026-12-31 02:53 JST: 奥羽8家から進行"
     }
   }
 }
