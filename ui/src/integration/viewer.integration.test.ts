@@ -95,7 +95,7 @@ describe('発生型ビューア', () => {
     const marks = highlightIncidents(r.chronicle, diffChronicles(base, r));
     expect(r.chronicle.some((i) => i.kind === 'control_changed' && marks.has(i.incident_id))).toBe(true);
     const lines = chronicleLines(r);
-    expect(lines).toContain('結果: 期待=今川義元の戦死 / 実測=生存');
+    expect(lines).toContain('結果: 史実は今川義元が戦死、この世界は生存');
     expect(lines).toContain('無名の大事件');
   });
 

@@ -877,6 +877,33 @@
       "access": "viewed",
       "checked_on": "2026-12-30",
       "note": "刊本p.469、手嶋美作守（武州之衆／羽生之衆の見出しの前）。諱の高吉は載らない。翻刻画像。"
+    },
+    {
+      "id": "N226-HJ01",
+      "title": "さいたま市「太田窪と岩槻城 中編の下」",
+      "url": "https://www.city.saitama.lg.jp/004/005/006/013/002/p078002_d/fil/daitakuboto-chuhenn-ge.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "1559年の岩付太田は北条氏の「他国衆」。越後勢の帰国後、葛西城・岩付領・松山城が北条氏の攻略目標になったとする。抜粋で確認し、PDF全体は通読していない。"
+    },
+    {
+      "id": "N226-HJ02",
+      "title": "北本市史 通史編 古代・中世 第6章第2節「松山合戦と謙信の石戸出陣」",
+      "url": "https://kdas.jp/detail_display.php?acc_cd=1&aclc_cd=30&bc_cd=1&chap=6&hp_page=15&t_cd=1",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "1561年秋の資正の松山城占拠、1562年1〜2月の足立郡侵攻、1562-11〜1563-02の松山城包囲と開城。"
+    },
+    {
+      "id": "N226-HJ03",
+      "title": "館山市「さとみ物語 完全版」4章-2",
+      "url": "https://www.city.tateyama.chiba.jp/satomi/kanzenban/kan_4shou/k4shou_2/k4shou_2min.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "1560-05の久留里城攻撃と越山による撤退、1564年の国府台合戦後の上総侵攻。長野業正を、越山を求めた反北条方の一人に挙げる。"
     }
   ],
   "placements": [
@@ -8853,5 +8880,83 @@
         }
       }
     }
+  },
+  "issue226_hojo_fronts_20261231": {
+    "issue": 226,
+    "checked_on": "2026-12-31",
+    "status": "unreviewed",
+    "record": "docs/decisions/2026-12-31_issue-226_lord-counterattack.md",
+    "note": "北条の出兵先を盤面と比べるための調査。査読前。world には入れていない。既存の判定（K-D・N264・H08〜H10）は変えていない。",
+    "events": [
+      {
+        "id": "N226-HE01",
+        "time": "1560-05",
+        "claim": "北条氏康が里見の久留里城を攻める。長尾景虎の越山の報で退く（撤退の月は出典に書かれていない）",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "basis": "source",
+        "source_ids": [
+          "N226-HJ03"
+        ]
+      },
+      {
+        "id": "N226-HE02",
+        "time": "1562-01..1562-02",
+        "claim": "北条勢が岩付太田領の足立郡へ侵攻し、水判土・蕨・佐々目を焼く",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "basis": "source",
+        "source_ids": [
+          "N226-HJ01",
+          "N226-HJ02"
+        ]
+      },
+      {
+        "id": "N226-HE03",
+        "time": "1562-04",
+        "claim": "北条方が葛西城を落とす",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "basis": "source",
+        "source_ids": [
+          "N226-HJ01"
+        ]
+      },
+      {
+        "id": "N226-HE04",
+        "time": "1562-11..1563-02",
+        "claim": "北条が武田の来援を得て松山城を囲み、1563年2月に開城させる",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "basis": "source",
+        "source_ids": [
+          "N226-HJ01",
+          "N226-HJ02"
+        ]
+      },
+      {
+        "id": "N226-HE05",
+        "time": "1564-01",
+        "claim": "第二次国府台合戦で北条が里見・岩付太田を破り、同年に上総へ進む",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "basis": "source",
+        "source_ids": [
+          "N226-HJ01",
+          "N226-HJ03"
+        ]
+      },
+      {
+        "id": "N226-HE06",
+        "time": "1560",
+        "claim": "長野業正が、里見・佐竹とともに長尾景虎へ関東出陣を求めた。要請の月は書かれていない。北条方に降りたかと推定する高崎市の講座資料（H08）と向きが違うので、両論を残す",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "basis": "source",
+        "source_ids": [
+          "N226-HJ03"
+        ]
+      }
+    ]
   }
 }

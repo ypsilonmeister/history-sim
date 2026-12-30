@@ -29,7 +29,7 @@ export function IncidentEndingModal({ run, baseline, def, interventions, savedNo
             <p className="iv-headline"><b>{deviations[0].title}</b>｜{deviations[0].detail}</p>
             <ol>{deviations.slice(1).map((d) => <li key={d.rank.join()}>{d.title}<span className="note">（{d.detail}）</span></li>)}</ol>
           </>
-        ) : <p>参照データの範囲では、ずれは見つかりません</p>}
+        ) : <p>調べた史実の範囲では、ずれは見つかりません</p>}
         <p className="note">資源・能力値は人工の仮値で、原史料の直接照合は未実施です</p>
       </section>
       <section aria-label="手入れによる変化">
