@@ -1991,7 +1991,7 @@ function siegeFailed(ctx: Context, diffs: StateDiff[], c: Campaign, holder: stri
  * 攻囲の月次（§11-90）。月初の兵糧の消費の後、当月の合戦の後に呼ぶ。
  * count は当月より前に囲んでいた作戦だけ true（囲んだ月は数えない）。
  * read: campaigns, regions, persons, factions, relations
- * write: campaigns.*, regions.{occupier,occupying_campaign_id,occupation_months}
+ * write: campaigns.*, regions.{occupier,occupying_campaign_id,occupation_months,supply_stock}
  */
 function resolveSiege(ctx: Context, cid: string, count: boolean): void {
   const { state, config: cfg } = ctx;
@@ -2019,10 +2019,16 @@ function resolveSiege(ctx: Context, cid: string, count: boolean): void {
   }
   if (!count) return;
   c.siege_months = safeInt((c.siege_months ?? 0) + 1);
+  // 籠城の兵糧（#313）。囲まれた地域は生産が止まるので、蓄えは減るだけになる。食べる量は合戦の守備側と同じ式
+  if (cfg.SIEGE_SUPPLY_ENABLED === 1) {
+    target.supply_stock = Math.max(0, safeInt(target.supply_stock
+      - Math.max(1, floorDiv(safeInt(target.garrison * cfg.SUPPLY_PER_100_TROOPS), 100))));
+  }
+  const starved = cfg.SIEGE_SUPPLY_ENABLED === 1 && target.supply_stock === 0;
   const needed = cfg.SIEGE_GARRISON_RATIO > 0
     ? Math.max(cfg.SIEGE_MONTHS, floorDiv(safeInt(target.garrison * cfg.SIEGE_GARRISON_RATIO), Math.max(1, c.troops_active)))
     : cfg.SIEGE_MONTHS;
-  if (c.siege_months < needed) return;
+  if (!starved && c.siege_months < needed) return;
   const record = ctx.emit('siege_surrendered', {
     campaignId: cid, regionId: rid, causalLinks: [c.last_incident_id],
     roles: { attacker: c.attacker, attacker_commander: c.commander, defender: target.controller },

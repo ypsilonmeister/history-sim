@@ -61,7 +61,7 @@ describe('設定', () => {
     const ease = new IncidentConfig().REAR_LEVY_EASE_PERCENT;
     const invalid: Partial<ConfigValues>[] = [
       { REAR_LEVY_ENABLED: 2 }, { SIEGE_MONTHS: -1 }, { SIEGE_MONTHS: 0.5 },
-      { SIEGE_GARRISON_RATIO: -1 }, { SIEGE_GARRISON_RATIO: 0.5 },
+      { SIEGE_GARRISON_RATIO: -1 }, { SIEGE_GARRISON_RATIO: 0.5 }, { SIEGE_SUPPLY_ENABLED: 2 },
       { REAR_LEVY_ENABLED: 1, CONCENTRATION: 1 },
       { REAR_LEVY_EASE_PERCENT: { ...ease, hill: 101 } }, { REAR_LEVY_EASE_PERCENT: { ...ease, hill: 0.5 } },
       { REAR_LEVY_EASE_PERCENT: { plain: 100 } },
@@ -171,6 +171,26 @@ describe('攻囲', () => {
     step(engine);
     expect(kinds(engine)).toContain('siege_surrendered');
     expect(engine.state.campaigns.c1).toMatchObject({ phase: 'occupying', siege_months: 3 });
+  });
+
+  it('SIEGE_SUPPLY_ENABLED が1なら、守備兵が蓄えを食べ、尽きた月に開城する。0 なら蓄えは減らない', () => {
+    const run = (enabled: number) => {
+      const engine = engineOf(besiegeable(), { ...SIEGE, SIEGE_MONTHS: 12, SIEGE_SUPPLY_ENABLED: enabled });
+      resolveCampaignsAndBattles(engine.ctx);
+      engine.state.regions.r2.garrison = 200;
+      engine.state.regions.r2.supply_stock = 25;
+      engine.state.campaigns.c1.troops_active = 1000;
+      const stocks = [1, 2, 3].map(() => { step(engine); return engine.state.regions.r2.supply_stock; });
+      return { engine, stocks };
+    };
+    // 200人 × 5/100 = 月10。25 → 15 → 5 → 0
+    const on = run(1);
+    expect(on.stocks).toEqual([15, 5, 0]);
+    expect(kinds(on.engine)).toContain('siege_surrendered');
+    expect(on.engine.state.campaigns.c1).toMatchObject({ phase: 'occupying', siege_months: 3 });
+    const off = run(0);
+    expect(off.stocks).toEqual([25, 25, 25]);
+    expect(off.engine.state.campaigns.c1).toMatchObject({ phase: 'besieging', siege_months: 3 });
   });
 
   it('優勢なら囲み、月数で開城し、翌月に支配が移る。荒廃は合戦の1回分だけ', () => {
