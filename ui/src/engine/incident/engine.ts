@@ -573,58 +573,68 @@ export class IncidentEngine {
     }
     const ctx = this.ctx;
     ctx.month_index = idx;
+    const prevRollHook = ctx.rng.rollHook;
+    const rollHook = ctx.rngRollHook
+      ? (purpose: string, scopeId: string, original: [number, import('./types.ts').RngTrace]) =>
+        ctx.rngRollHook!(purpose, scopeId, idx, original)
+      : undefined;
+    if (rollHook) ctx.rng.rollHook = rollHook;
 
-    for (const [id,f] of Object.entries(ctx.state.factions))
-      if (f.nominal_cause && f.nominal_cause.expires_month <= idx) ctx.set(null,'factions',id,'nominal_cause',null);
-    processes.expireDefenseObservations(ctx);
-    expireMeansFailures(ctx);
-    relations.expireWarGrievances(ctx);
-    relations.expireReasonRecords(ctx);
-    relations.expireSeatWins(ctx);
-    repertoire.expireTruces(ctx);
-    processes.advanceEconomyAndSupply(ctx);
-    repertoire.advanceInfiltrationUpkeep(ctx);
-    advanceLoyalty(ctx);
-    validateInvariants(this.state);
+    try {
+      for (const [id,f] of Object.entries(ctx.state.factions))
+        if (f.nominal_cause && f.nominal_cause.expires_month <= idx) ctx.set(null,'factions',id,'nominal_cause',null);
+      processes.expireDefenseObservations(ctx);
+      expireMeansFailures(ctx);
+      relations.expireWarGrievances(ctx);
+      relations.expireReasonRecords(ctx);
+      relations.expireSeatWins(ctx);
+      repertoire.expireTruces(ctx);
+      processes.advanceEconomyAndSupply(ctx);
+      repertoire.advanceInfiltrationUpkeep(ctx);
+      advanceLoyalty(ctx);
+      validateInvariants(this.state);
 
-    const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters);
-    const [intents, trace, goals] = processes.evaluateDecisions(
-      this.state, this.config, scratch, this.amplitude, idx, ctx.invasionScore,
-      ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe, ctx.appraisedRef, ctx.decisionProbe,
-      ctx.snowClosureProbe, ctx.marginProbe, ctx.strategyProbe);
-    if (goals) this.state.strategic_goals = goals;
-    ctx.rng.counters = scratch.counters;
-    this.decisionLog.push({ month_index: idx, factions: trace });
+      const scratch = new PurposeRNG(this.worldSeed, ctx.rng.counters, rollHook);
+      const [intents, trace, goals] = processes.evaluateDecisions(
+        this.state, this.config, scratch, this.amplitude, idx, ctx.invasionScore,
+        ctx.invasionDecisionProbe, ctx.stubFrontRejectionProbe, ctx.appraisedRef, ctx.decisionProbe,
+        ctx.snowClosureProbe, ctx.marginProbe, ctx.strategyProbe);
+      if (goals) this.state.strategic_goals = goals;
+      ctx.rng.counters = scratch.counters;
+      this.decisionLog.push({ month_index: idx, factions: trace });
 
-    // 介入で死んだ当主・指揮官は直後の後始末で整合するため、この間は検査しない
-    processes.applyInterventions(ctx, this.interventions);
-    processes.advanceMortality(ctx);
-    succession.resolveDeathsAndSuccession(ctx);
-    validateInvariants(this.state);
+      // 介入で死んだ当主・指揮官は直後の後始末で整合するため、この間は検査しない
+      processes.applyInterventions(ctx, this.interventions);
+      processes.advanceMortality(ctx);
+      succession.resolveDeathsAndSuccession(ctx);
+      validateInvariants(this.state);
 
-    processes.resolveBirthsAndRegencies(ctx);
-    processes.resolveAbdications(ctx);
-    resolveNominalAuthority(ctx);
-    validateInvariants(this.state);
+      processes.resolveBirthsAndRegencies(ctx);
+      processes.resolveAbdications(ctx);
+      resolveNominalAuthority(ctx);
+      validateInvariants(this.state);
 
-    processes.resolveConflictsAndLaunch(ctx, intents);
-    processes.reconcileRetainerPressure(ctx);
-    validateInvariants(this.state);
-    processes.validateAbdicationProgress(this.state, idx);
+      processes.resolveConflictsAndLaunch(ctx, intents);
+      processes.reconcileRetainerPressure(ctx);
+      validateInvariants(this.state);
+      processes.validateAbdicationProgress(this.state, idx);
 
-    processes.resolveCampaignsAndBattles(ctx);
-    repertoire.resolveThirdPartyAllianceDissolutions(ctx);
-    repertoire.dissolveCollapsedAlliances(ctx);
-    repertoire.resolveWarTruces(ctx);
-    repertoire.resolveMutualPeaces(ctx);
-    repertoire.resolveHostileSoftening(ctx);
-    repertoire.advanceLandless(ctx);
-    repertoire.advanceAffinity(ctx);
-    processes.mobilizeReserves(ctx);
-    processes.reconcileRetainerPressure(ctx);
-    validateInvariants(this.state);
-    processes.validateAbdicationProgress(this.state, idx);
-    this.currentMonth = idx;
+      processes.resolveCampaignsAndBattles(ctx);
+      repertoire.resolveThirdPartyAllianceDissolutions(ctx);
+      repertoire.dissolveCollapsedAlliances(ctx);
+      repertoire.resolveWarTruces(ctx);
+      repertoire.resolveMutualPeaces(ctx);
+      repertoire.resolveHostileSoftening(ctx);
+      repertoire.advanceLandless(ctx);
+      repertoire.advanceAffinity(ctx);
+      processes.mobilizeReserves(ctx);
+      processes.reconcileRetainerPressure(ctx);
+      validateInvariants(this.state);
+      processes.validateAbdicationProgress(this.state, idx);
+      this.currentMonth = idx;
+    } finally {
+      ctx.rng.rollHook = prevRollHook;
+    }
   }
 
   /** start/end は月番号か [year, month]。省略時は続きの月から期間末まで。 */
