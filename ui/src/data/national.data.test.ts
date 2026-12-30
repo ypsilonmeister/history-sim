@@ -1558,6 +1558,8 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
     'chosokabe-kunichika', 'chosokabe-motochika', 'motoyama-shigetoki', 'aki-kunitora', 'ichijo-kanesada',
     'kono-michinobu-sakyo', 'saionji-sanekiyo', 'utsunomiya-toyotsuna', 'kagawa-yukikage',
     'miyoshi-jikkyu', 'sogo-kazumasa', 'atagi-fuyuyasu', 'miyoshi-yoshitsugu', 'kosokabe-chikayasu',
+    // 2026-12-30 四国の追加4名（オーナー承認済み）
+    'akiyama-hyogonosuke', 'ono-naoshige', 'tosa-ichijo-yasumasa', 'yoshida-shigetoshi',
   ] as const;
   const SHIKOKU_UNPLACED_PERSONS = [
     'kira-chikasada', 'kosokabe-chikahide', 'tsuno-sadakatsu', 'hisatake-chikanobu',
@@ -1574,7 +1576,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
   const allJudged = [...SHIKOKU_DATA.records, ...SHIKOKU_DATA.castles]
     .filter((r: any) => typeof r.judgment_id === 'string');
 
-  /** V2/V2a 用の照合器。旧13名と親泰の属性・系譜・関係・未配置除外を完全一致で検査する。 */
+  /** V2/V2a 用の照合器。旧13名・親泰と追加4名の属性・系譜・関係・未配置除外を完全一致で検査する。 */
   function verifyShikokuWorld(w: any): string[] {
     const errors: string[] = [];
     const addedSet = new Set<string>(SHIKOKU_ADDED_PERSONS);
@@ -1606,7 +1608,7 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       if (w.lineage.unions.some((u: any) => u.a === pid || u.b === pid)) errors.push(`unplaced person present in unions: ${pid}`);
     }
 
-    // 2. V2a: 旧13名と親泰の属性マップ（キーの有無を含む完全一致）
+    // 2. V2a: 旧13名・親泰と追加4名の属性マップ（キーの有無を含む完全一致）
     const expectedBirth: Record<string, number | undefined> = Object.fromEntries(
       // 国親1504・兼定1543は Issue #254 で配置（裁定 C-3 と格下げより後の指示）
       SHIKOKU_ADDED_PERSONS.map((id) => [id, ({
@@ -1634,6 +1636,10 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       'sogo-kazumasa': 'lord',
       'atagi-fuyuyasu': 'lord',
       'miyoshi-yoshitsugu': 'retainer',
+      'akiyama-hyogonosuke': 'retainer',
+      'ono-naoshige': 'retainer',
+      'tosa-ichijo-yasumasa': 'retainer',
+      'yoshida-shigetoshi': 'retainer',
     };
     const expectedFaction: Record<string, string> = {
       'chosokabe-kunichika': 'chosokabe',
@@ -1650,6 +1656,10 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       'sogo-kazumasa': 'miyoshi',
       'atagi-fuyuyasu': 'miyoshi',
       'miyoshi-yoshitsugu': 'miyoshi',
+      'akiyama-hyogonosuke': 'kagawa-sanuki',
+      'ono-naoshige': 'kono',
+      'tosa-ichijo-yasumasa': 'tosa-ichijo',
+      'yoshida-shigetoshi': 'chosokabe',
     };
 
     for (const pid of SHIKOKU_ADDED_PERSONS) {

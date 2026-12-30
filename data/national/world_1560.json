@@ -4645,6 +4645,126 @@
         "politics": 55,
         "loyalty": 67
       }
+    },
+    "ozaki-no-tsubone": {
+      "name": "尾崎局",
+      "alive": true,
+      "faction": "mori",
+      "role": "wife",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 37,
+        "leadership": 32,
+        "valor": 20,
+        "intellect": 64,
+        "politics": 68,
+        "loyalty": 78
+      }
+    },
+    "sugihara-morishige": {
+      "name": "杉原盛重",
+      "alive": true,
+      "faction": "mori",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 58,
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 67,
+        "politics": 67,
+        "loyalty": 76
+      }
+    },
+    "kawazoe-hisamori": {
+      "name": "河副久盛",
+      "alive": true,
+      "faction": "amago",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 49,
+        "leadership": 61,
+        "valor": 52,
+        "intellect": 67,
+        "politics": 70,
+        "loyalty": 76
+      }
+    },
+    "tachihara-yukitaka": {
+      "name": "立原幸隆",
+      "alive": true,
+      "faction": "amago",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 49,
+        "leadership": 61,
+        "valor": 52,
+        "intellect": 67,
+        "politics": 70,
+        "loyalty": 76
+      }
+    },
+    "yoshida-shigetoshi": {
+      "name": "吉田重俊",
+      "alive": true,
+      "faction": "chosokabe",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 45,
+        "leadership": 65,
+        "valor": 65,
+        "intellect": 61,
+        "politics": 56,
+        "loyalty": 72
+      }
+    },
+    "tosa-ichijo-yasumasa": {
+      "name": "康政",
+      "alive": true,
+      "faction": "tosa-ichijo",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 43,
+        "leadership": 47,
+        "valor": 43,
+        "intellect": 67,
+        "politics": 70,
+        "loyalty": 70
+      }
+    },
+    "akiyama-hyogonosuke": {
+      "name": "秋山兵庫助",
+      "alive": true,
+      "faction": "kagawa-sanuki",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      }
+    },
+    "ono-naoshige": {
+      "name": "大野直昌",
+      "alive": true,
+      "faction": "kono",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      }
     }
   },
   "regions": {
