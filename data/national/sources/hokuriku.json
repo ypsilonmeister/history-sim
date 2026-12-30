@@ -524,6 +524,60 @@
       "evidence_type": "primary_transcription",
       "checked_on": "2026-12-27",
       "note": "刊本翻刻の紙面画像を閲覧（原本現物は未閲覧）。永禄4年2月4日付、宮永竹内八郎二郎の白山宮荘厳講への免田貢納に関する文書。同日の1415号の続きも同じ紙面に掲載。"
+    },
+    {
+      "id": "H-EGAMI",
+      "title": "平凡社『日本歴史地名大系』上市町「江上村」",
+      "url": "https://kotobank.jp/word/%E6%B1%9F%E4%B8%8A%E6%9D%91-3049687",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "同寄進状について小間常光名で説明。同一典拠のため独立2証としない。"
+    },
+    {
+      "id": "H-FUKUNO",
+      "title": "南砺市文化芸術アーカイブズ「柴田屋村」",
+      "url": "https://culture-archives.city.nanto.toyama.jp/wiki/%E6%9F%B4%E7%94%B0%E5%B1%8B%E6%9D%91/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "福野町史通史編（1991）より蓮沼城主の家臣とする。"
+    },
+    {
+      "id": "H-HIYOSHI",
+      "title": "柴田屋日吉社 由緒",
+      "url": "https://hiyoshisha.jp/about",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "「南砺市史跡指定文化財『柴田屋古館跡』」。1560年頃、蓮沼城の出城との伝承。"
+    },
+    {
+      "id": "H-KAMIJO",
+      "title": "平凡社『日本歴史地名大系』富山市「上条」",
+      "url": "https://kotobank.jp/word/%E4%B8%8A%E6%9D%A1-233731",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "永禄元年五月廿五日「常光寄進状」極性寺文書、椎名氏被官。寄進状原本は未確認。"
+    },
+    {
+      "id": "H-NANTO",
+      "title": "南砺市文化芸術アーカイブズ「柴田屋古館跡」",
+      "url": "https://culture-archives.city.nanto.toyama.jp/culture/bunkazai/bunkazai0162/",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "解説第1・2段落。柴田久光・椎名康胤・永禄年間。"
+    },
+    {
+      "id": "H-TANE",
+      "title": "飛騨市教育委員会『姉小路氏城館跡』",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/50/50298/130320_1_%E5%A7%89%E5%B0%8F%E8%B7%AF%E6%B0%8F%E5%9F%8E%E9%A4%A8%E8%B7%A1.pdf#page=95",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "一覧327 胤珍條書写（秋田藩家蔵文書）、『岐阜県史』古代・中世補602頁。"
     }
   ],
   "placements": [
@@ -6521,5 +6575,57 @@
         "note": "1558年に畠山義綱が弟を人質に出し、景虎が援軍を送った。1560年5月まで続いていたことは推定。"
       }
     ]
+  },
+  "roster_enrichment_20261230": {
+    "as_of": "1560-05",
+    "checked_on": "2026-12-30",
+    "base_commit": "d07a665a2f448c6f87c292b2f0cf3f740d263bc8",
+    "scope": "既存考証・旧判定・旧配置を保持。新規人物のみ別バッチ、能力値model・出生月欠測。当主・領地・家系・城・拠点・外交は変更しない。北陸は保留根拠の補強のみ。",
+    "adopted_person_ids": [],
+    "held_candidates": [
+      {
+        "id": null,
+        "name": "柴田久光",
+        "reason": "南砺市の史跡解説が名と主従を明記、現地日吉社は1560年頃とする。ともに永禄年間の在地伝承。福野町史に拠る南砺市の別解説の蓮沼城主時代という文脈なら1568年以降とも取れ、1560-05の在勤を確定できない。条件が厳しい今回のworldには入れない。",
+        "source_ids": [
+          "H-NANTO",
+          "H-HIYOSHI",
+          "H-FUKUNO"
+        ]
+      },
+      {
+        "id": "ozama-tsunemitsu",
+        "name": "小間常光",
+        "reason": "hokuriku.json 既存heldを維持。平凡社『日本歴史地名大系』が、天文年間までに限らず永禄元年5月25日（1558）に「常光寄進状」〔極性寺文書〕があり、椎名氏被官と明記。天文までしか活動を示せないという既存説明への補強だが、その後の生存・康胤期の在勤を確認できず、保留解除は不要。",
+        "source_ids": [
+          "H-KAMIJO",
+          "H-EGAMI"
+        ]
+      },
+      {
+        "id": "doi-jirokuro",
+        "name": "土肥二郎九郎",
+        "reason": "hokuriku.json 既存heldを維持。初期帰属を示す新史料なし。",
+        "source_ids": []
+      },
+      {
+        "id": null,
+        "name": "胤珍",
+        "reason": "飛騨市報告書は（1568）年9月12日付文書の胤珍を椎名康胤の同族「か」とする。後年文書で、候補の苗字・主従の両方を1560年に戻さない。",
+        "source_ids": [
+          "H-TANE"
+        ]
+      }
+    ],
+    "review": {
+      "method": "独立査読で原史料刊本・自治体史料・既存IDを照合。",
+      "corrections": [
+        "柴田久光は南砺市の史跡解説に永禄年間・椎名康胤家臣と明記されるが、居館は伝承、永禄11年（1568）以降の蓮沼期も含む。実名と仕官月を混同せずhold。",
+        "小間常光（ozama-tsunemitsu）は天文までという旧説明に、極性寺文書1558-05-25寄進状を平凡社が紹介する事実だけ追加可。小間の名は同じ寄進記事で本人の1558生存・椎名被官の補強に留め、二次資料の説明を寄進状本文とは扱わず現物未確認、1560康胤配下は保留。",
+        "岩付太田は既存 ota-ujisuke が台帳上 adopted_with_note, in_world=false。既存れっきとした保留ではなく「人物記事と初期配置の判定の違い」として維持。成田氏長も同じ。",
+        "沼田朝憲は永禄9年の継承、幕注文の沼田親類は後年で初期月の役職/個人比定を保証しない。いずれも配置しない。",
+        "国宝関東幕注文に他の旧保留（菅谷政貞の官途候補等）も見えるが、推定諱や1560-05の配役へは転用しない。"
+      ]
+    }
   }
 }

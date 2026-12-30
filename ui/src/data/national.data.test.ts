@@ -2542,6 +2542,8 @@ describe('関東残部データの統合（Issue #96）', () => {
     'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu', 'satomi-yoshihiro',
     // #264 2026-12-27 肉入れDraft: 新出典付きの4人のみ。
     'hara-tanesada', 'masaki-tokishige', 'masaki-tokitaka', 'oshima-iinosuke',
+    // 2026-12-30 関東3名を先行（オーナー承認、東・水谷は検証待ち）
+    'senbon-suketoshi', 'teshima-takayoshi', 'yura-myoinni',
   ] as const;
   const UNPLACED_ADOPTED_PERSONS = [
     'otawara-sukekiyo', 'otawara-tsunakiyo', 'sano-toyotsuna', 'sano-masatsuna',
