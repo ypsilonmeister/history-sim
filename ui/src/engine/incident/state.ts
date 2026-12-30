@@ -10,7 +10,8 @@ export const TERMINAL_PHASES: readonly string[] = ['completed', 'retreated', 'ab
 export const FRIENDLY_KINDS: readonly string[] = ['alliance', 'subordinate', 'truce'];
 export const VALID_RELATION_KINDS: readonly string[] = ['war', 'alliance', 'subordinate', 'truce', 'hostile'];
 export const INFILTRATION_PHASES: readonly string[] = ['active', 'completed', 'aborted', 'exposed'];
-export const NON_AGENT_ROLES: readonly string[] = ['head', 'de_facto_leader', 'house_authority'];
+export const NON_AGENT_ROLES: readonly string[] = ['head', 'de_facto_leader', 'house_authority', 'wife'];
+export const NON_COMMANDER_ROLES: readonly string[] = ['house_authority', 'wife'];
 export const DEFAULT_LOYALTY = 80;
 export const HEALTH_KINDS: readonly string[] = ['robust', 'normal', 'frail'];
 
@@ -212,7 +213,7 @@ export const isActiveInfiltrationAgent = (state: State, pid: string): boolean =>
 export function freeCommanders(state: State, fid: string): string[] {
   return Object.entries(state.persons)
     .filter(([pid, p]) => req(p, 'alive') && p.faction === fid && p.active_campaign_id === null && !p.minor
-      && p.role !== 'house_authority' && !isActiveInfiltrationAgent(state, pid) && !isAutonomousLord(state, pid))
+      && !NON_COMMANDER_ROLES.includes(req(p, 'role')) && !isActiveInfiltrationAgent(state, pid) && !isAutonomousLord(state, pid))
     .map(([pid, p]) => {
       const s = req(p, 'stats');
       return [-req(s, 'leadership'), -req(s, 'valor'), -req(s, 'intellect'), pid] as const;
