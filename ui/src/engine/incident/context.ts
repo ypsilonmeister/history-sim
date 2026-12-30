@@ -1,5 +1,6 @@
 /** 過程が共有する実行文脈と、状態の書込み。 */
 import type { RecentBattle, RngTrace, Incident, State, ConfigValues, StateDiff, RetainerPressurePair } from './types.ts';
+import type { RngRollHook } from './rng.ts';
 import type {
   AllianceProbeEvent, CapacityProbeEvent, DecisionProbeEvent, EconomyProbeEvent, InvasionCandidate, InvasionEvaluation, MarginProbeEvent,
   ProbeEvent, ResourceProbeEvent, StrategyProbeEvent,
@@ -7,8 +8,17 @@ import type {
 import { refAppraisedKokudaka } from './targetValue.ts';
 import { req, deepEqual, sortedKeys } from './pycompat.ts';
 
+/** 年月つきの診断用乱数フック（Issue #380）。既定未設定時は通常乱数をそのまま使う。 */
+export type ContextRngRollHook = (
+  purpose: string,
+  scopeId: string,
+  monthIndex: number,
+  original: [number, RngTrace],
+) => [number, RngTrace];
+
 export interface Rng {
   counters: Record<string, number>;
+  rollHook?: RngRollHook;
   roll(purpose: string, scopeId: string): [number, RngTrace];
 }
 
@@ -49,6 +59,8 @@ export class Context {
   month_index = null as unknown as number;
   invasionProbe?: (event: ProbeEvent, state: State) => void;
   invasionScore?: (candidate: InvasionCandidate) => number;
+  /** 診断用の乱数フック（Issue #380）。既定未設定時は乱数経路に影響しない。 */
+  rngRollHook?: ContextRngRollHook;
   /** 計測用の任意フック。状態・年代記・乱数には触れない（Issue #98）。 */
   resourceProbe?: (event: ResourceProbeEvent, state: State) => void;
   economyProbe?: (event: EconomyProbeEvent) => void;
