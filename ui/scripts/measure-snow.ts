@@ -31,7 +31,7 @@ function national(snow: 0 | 1, vacancyClosed: 0 | 1) {
     configureEngine: (e) => { e.ctx.snowClosureProbe = (kind) => { probe[kind]++; }; },
   });
   const facts = checkReferenceFacts(run.chronicle, reference, (m) => run.timeline.getStateAtMonth(m));
-  const result = score(observe(run, assignTargets(run, traceTargets), facts));
+  const result = score(observe(run, assignTargets(run, traceTargets), facts, traceTargets));
 
   const controllers: Record<number, Record<string, string | null>> = {};
   for (let m = run.first; m <= run.last; m++) {
