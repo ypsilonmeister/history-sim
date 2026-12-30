@@ -476,6 +476,60 @@
       "access": "viewed",
       "checked_on": "2026-12-27",
       "note": "米原綱寛の活動と転属を文献に基づき検討。生没年は不詳。"
+    },
+    {
+      "id": "CR26-M01",
+      "title": "山口市『山口ヒストリア』第7号 特集1「毛利隆元 生誕500年」p.2（滞留日記と結婚）",
+      "url": "https://www.city.yamaguchi.lg.jp/uploaded/attachment/88643.pdf#page=2",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "天文18年（1549）頃に毛利隆元が大内義隆養女・内藤興盛実娘の尾崎局を正室に迎えたと記し、子に輝元・津和野局を挙げる。婚姻月日は不明。"
+    },
+    {
+      "id": "CR26-M02",
+      "title": "光成準治「元就と輝元―元就の孫育て―」安芸高田市歴史民俗博物館公開講座（2021）、史料①③⑩⑪",
+      "url": "https://www.akitakata.jp/akitakata-media/filer_public/9d/df/9ddf44dc-0209-4b31-baa2-a8b57b735ee8/aki-takadashi-rekishi-minzoku-hakubutsukan-dai-1kai-koukaikouza-rejume.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "史料①（1553年の輝元誕生）、③『毛利家文書』598（隆元妻宛、1557年か）、⑩同602（元就から継室中ノ丸宛。講師は尾崎局・中ノ丸が輝元の元服の準備を担ったと解説）、⑪同319（1565年の元服）。当月の直接署名ではない。"
+    },
+    {
+      "id": "CR26-M03",
+      "title": "福山市教育委員会『特別史跡 廉塾ならびに菅茶山旧宅 保存活用計画』第2章 p.29 神辺城",
+      "url": "https://www.city.fukuyama.hiroshima.jp/uploaded/attachment/148012.pdf#page=37",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "神辺城の沿革。理興没後の弘治3年（1557）に、銀山城主であった杉原盛重が神辺城主となる。"
+    },
+    {
+      "id": "CR26-M04",
+      "title": "米子市『国指定史跡 尾高城跡』「尾高城関係年表」・本文",
+      "url": "https://www.city.yonago.lg.jp/secure/51766/odaka_R6.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "永禄6年（1563）に杉原盛重を備後神辺城主と明記したうえで尾高城入城を記す。本文は毛利家臣とし、天正9年（1581）の没年が年表にある。"
+    },
+    {
+      "id": "CR26-M05",
+      "title": "「毛利の勇将 杉原盛重」『備陽史探訪』193号（2016）再録・福山大学リポジトリ PDF36頁",
+      "url": "https://fukuyama-u.repo.nii.ac.jp/record/8656/files/%E7%A6%8F%E5%B1%B1%E5%A4%A7%E5%AD%A6%20%E9%9E%86%E3%83%8E%E6%B4%A5%E8%8C%B6%E4%BC%9A%E8%A8%98.pdf#page=36",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "備後国人盛重の1557年の神辺城主継承と吉川元春配下を関連づける郷土史の解説。毛利陣営への所属を補うが、任命時の逸話・婚姻関係などは初期データ化しない。"
+    },
+    {
+      "id": "CR26-M06",
+      "title": "島根県教育委員会『石見銀山歴史文献調査報告書14』目次謙一「島根県立古代出雲歴史博物館所蔵『松浦家文書』中世史料の翻刻と紹介」第7・20号／目録171-20ほか",
+      "url": "https://www.pref.shimane.lg.jp/life/bunka/bunkazai/ginzan/publication/researchreport/report_bunken.data/bunken14.pdf",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "1557年9月28日（晴久ヵ）翻刻【七】・目録171-1、1561年8月1日（義久）翻刻【一〇】・目録171-20。両奉行人連署、河副美作守久盛・立原備前守幸隆。刊本pp.10–11（PDF16–17頁）、目録pp.66–67（PDF72–73頁）。写しの翻刻で当時の自筆原本ではない。独立査読で翻刻番号と目録番号の混同を訂正。"
     }
   ],
   "placements": [
@@ -1471,6 +1525,69 @@
       ],
       "basis": "最終判定で保留（held）のため未配置",
       "adjudication": null
+    },
+    {
+      "record_id": "ozaki-no-tsubone",
+      "target": "persons.ozaki-no-tsubone",
+      "allowed": true,
+      "value": {
+        "faction": "mori",
+        "role": "wife"
+      },
+      "source_ids": [
+        "CR26-M01",
+        "CR26-M02"
+      ],
+      "basis": "天文18年（1549）頃に隆元の正室。隆元死後にも輝元の永禄8年（1565）の元服準備に携わったと講座は解説する。前後を挟み1560-05の生存・婚姻を採用。実家の内藤氏、大内義隆の養女という来歴は別人・別所属を立てる根拠としない。元就継室の中ノ丸とは別人。 生月未確認のためbirth_monthは省略。能力値は同格既存人物に合わせたモデル調整値で、史料の人物評ではない。 独立査読：隆元の婚姻（天文18年頃）と、1553誕生・1565頃の元服準備で5月を挟む。 毛利隆元の正室。表示名「尾崎局」。家督や所領は追加しない。 不採用属性：中ノ丸（元就継室）は別人。『毛利家文書』602の宛所を尾崎局としない。  出生月欠測、能力値は史料値ではなくモデル。",
+      "adjudication": null,
+      "batch": "roster-20261230"
+    },
+    {
+      "record_id": "sugihara-morishige",
+      "target": "persons.sugihara-morishige",
+      "allowed": true,
+      "value": {
+        "faction": "mori",
+        "role": "lord"
+      },
+      "source_ids": [
+        "CR26-M03",
+        "CR26-M04",
+        "CR26-M05"
+      ],
+      "basis": "1557年の神辺城主継承と1563年にも備後神辺城主とする両市の解説が対応し、吉川元春配下の国人として毛利陣営に配置。lordは在地領主としてのモデル上の分類。譜代家臣、備後一国の支配、1560年の尾高城番・部隊は意味しない。先代の理興、子の元盛・景盛とは別人。 生月未確認のためbirth_monthは省略。能力値は同格既存人物に合わせたモデル調整値で、史料の人物評ではない。 独立査読：1557神辺城主と1563毛利方の神辺城主として尾高に入る記事で当月を挟む。 mori/lord は毛利方の地域城主を表現。 不採用属性：1560年の尾高城・伯耆支配は不可。直接の給地契約・神辺周辺の領有範囲は扱わない。  出生月欠測、能力値は史料値ではなくモデル。",
+      "adjudication": null,
+      "batch": "roster-20261230"
+    },
+    {
+      "record_id": "kawazoe-hisamori",
+      "target": "persons.kawazoe-hisamori",
+      "allowed": true,
+      "value": {
+        "faction": "amago",
+        "role": "retainer"
+      },
+      "source_ids": [
+        "CR26-M06"
+      ],
+      "basis": "1557年9月28日と1561年8月1日、晴久・義久それぞれの袖判奉書写に河副美作守久盛が連署し、交代の前後で尼子方奉行として確認できる。1560-05の生存・所属は両端を結ぶ推定。表記は翻刻に従う（川副久盛を別IDにしない）。美作守という官途から任領・居城は推定しない。 生月未確認のためbirth_monthは省略。能力値は同格既存人物に合わせたモデル調整値で、史料の人物評ではない。 独立査読：弘治3年9月28日（1557）と永禄4年8月1日（1561）両方の尼子氏奉行人連署奉書写に「河副美作守久盛」。両年代に同一の名・官途・職能。 尼子氏の奉行人。職能を一般役retainerとする。 不採用属性：後世に筆写された文書の公刊翻刻で、当時の自筆原本ではない。郡支配や在地城主は不明。美作守は官途。川副等の別表記を別人物にしない。  出生月欠測、能力値は史料値ではなくモデル。",
+      "adjudication": null,
+      "batch": "roster-20261230"
+    },
+    {
+      "record_id": "tachihara-yukitaka",
+      "target": "persons.tachihara-yukitaka",
+      "allowed": true,
+      "value": {
+        "faction": "amago",
+        "role": "retainer"
+      },
+      "source_ids": [
+        "CR26-M06"
+      ],
+      "basis": "1557年9月28日と1561年8月1日、晴久・義久それぞれの袖判奉書写に立原備前守幸隆が連署し、交代の前後で尼子方奉行として確認できる。1560-05の生存・所属は両端を結ぶ推定。名前の似た立原久綱とは区別し、備前守という官途から任領・居城は推定しない。 生月未確認のためbirth_monthは省略。能力値は同格既存人物に合わせたモデル調整値で、史料の人物評ではない。 独立査読：弘治3年9月28日（1557）と永禄4年8月1日（1561）両方の尼子氏奉行人連署奉書写に「立原備前守幸隆」。両年代に同一の名・官途・職能。 尼子氏の奉行人。職能を一般役retainerとする。 不採用属性：後世に筆写された文書の公刊翻刻で、当時の自筆原本ではない。郡支配や在地城主は不明。立原久綱を別名にしない。備前守は官途。  出生月欠測、能力値は史料値ではなくモデル。",
+      "adjudication": null,
+      "batch": "roster-20261230"
     }
   ],
   "records": [
@@ -4912,6 +5029,153 @@
       ],
       "in_world": false,
       "note": "新規下書き。review_draft_20261227でのみ候補配置。1560-05直接史料未確認、史料査読前。"
+    },
+    {
+      "id": "ozaki-no-tsubone",
+      "kind": "person",
+      "name": "尾崎局",
+      "faction": "mori",
+      "role": "wife",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "CR26-M01",
+        "CR26-M02"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "天文18年（1549）頃に隆元の正室。隆元死後にも輝元の永禄8年（1565）の元服準備に携わったと講座は解説する。前後を挟み1560-05の生存・婚姻を採用。実家の内藤氏、大内義隆の養女という来歴は別人・別所属を立てる根拠としない。元就継室の中ノ丸とは別人。 生月未確認のためbirth_monthは省略。能力値は同格既存人物に合わせたモデル調整値で、史料の人物評ではない。 独立査読：隆元の婚姻（天文18年頃）と、1553誕生・1565頃の元服準備で5月を挟む。 毛利隆元の正室。表示名「尾崎局」。家督や所領は追加しない。 不採用属性：中ノ丸（元就継室）は別人。『毛利家文書』602の宛所を尾崎局としない。  出生月欠測、能力値は史料値ではなくモデル。",
+      "batch": "roster-20261230",
+      "stats": {
+        "ambition": 37,
+        "leadership": 32,
+        "valor": 20,
+        "intellect": 64,
+        "politics": 68,
+        "loyalty": 78
+      },
+      "source_locators": [
+        {
+          "source_id": "CR26-M01",
+          "locator": "p.2「滞留日記と結婚」・p.3家系図"
+        },
+        {
+          "source_id": "CR26-M02",
+          "locator": "公開講座PDF1・3頁、史料①（誕生）・⑩『毛利家文書』602（元服準備の講師解釈）"
+        }
+      ],
+      "stats_model_reference": "奈多夫人 nata-fujin と同値。"
+    },
+    {
+      "id": "sugihara-morishige",
+      "kind": "person",
+      "name": "杉原盛重",
+      "faction": "mori",
+      "role": "lord",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "CR26-M03",
+        "CR26-M04",
+        "CR26-M05"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "1557年の神辺城主継承と1563年にも備後神辺城主とする両市の解説が対応し、吉川元春配下の国人として毛利陣営に配置。lordは在地領主としてのモデル上の分類。譜代家臣、備後一国の支配、1560年の尾高城番・部隊は意味しない。先代の理興、子の元盛・景盛とは別人。 生月未確認のためbirth_monthは省略。能力値は同格既存人物に合わせたモデル調整値で、史料の人物評ではない。 独立査読：1557神辺城主と1563毛利方の神辺城主として尾高に入る記事で当月を挟む。 mori/lord は毛利方の地域城主を表現。 不採用属性：1560年の尾高城・伯耆支配は不可。直接の給地契約・神辺周辺の領有範囲は扱わない。  出生月欠測、能力値は史料値ではなくモデル。",
+      "batch": "roster-20261230",
+      "stats": {
+        "ambition": 58,
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 67,
+        "politics": 67,
+        "loyalty": 76
+      },
+      "source_locators": [
+        {
+          "source_id": "CR26-M03",
+          "locator": "第2章p.29（PDF37頁）神辺城。Web閲覧できた公開記録で確認、Bardの同URL直接取得は404。"
+        },
+        {
+          "source_id": "CR26-M04",
+          "locator": "PDF1頁の尾高城関係年表1563・2頁城史"
+        },
+        {
+          "source_id": "CR26-M05",
+          "locator": "大学公開再録 PDF36頁、既存の補助文献（当該頁の抽出文字には字化け。本文の神辺・毛利の主根拠は福山・米子両市資料）"
+        }
+      ],
+      "stats_model_reference": "本城常光 honjo-tsunemitsu のlordモデルと同値。"
+    },
+    {
+      "id": "kawazoe-hisamori",
+      "kind": "person",
+      "name": "河副久盛",
+      "faction": "amago",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "CR26-M06"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "1557年9月28日と1561年8月1日、晴久・義久それぞれの袖判奉書写に河副美作守久盛が連署し、交代の前後で尼子方奉行として確認できる。1560-05の生存・所属は両端を結ぶ推定。表記は翻刻に従う（川副久盛を別IDにしない）。美作守という官途から任領・居城は推定しない。 生月未確認のためbirth_monthは省略。能力値は同格既存人物に合わせたモデル調整値で、史料の人物評ではない。 独立査読：弘治3年9月28日（1557）と永禄4年8月1日（1561）両方の尼子氏奉行人連署奉書写に「河副美作守久盛」。両年代に同一の名・官途・職能。 尼子氏の奉行人。職能を一般役retainerとする。 不採用属性：後世に筆写された文書の公刊翻刻で、当時の自筆原本ではない。郡支配や在地城主は不明。美作守は官途。川副等の別表記を別人物にしない。  出生月欠測、能力値は史料値ではなくモデル。",
+      "batch": "roster-20261230",
+      "stats": {
+        "ambition": 49,
+        "leadership": 61,
+        "valor": 52,
+        "intellect": 67,
+        "politics": 70,
+        "loyalty": 76
+      },
+      "source_locators": [
+        {
+          "source_id": "CR26-M06",
+          "locator": "目次謙一による翻刻 本文pp.10–11（PDF16–17頁）【七】・【一〇】。目録 本文pp.66–67（PDF72–73頁）171-1・171-20。"
+        }
+      ],
+      "stats_model_reference": "臼杵鑑速 usuki-akitsugu のretainerモデルと同値。"
+    },
+    {
+      "id": "tachihara-yukitaka",
+      "kind": "person",
+      "name": "立原幸隆",
+      "faction": "amago",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "CR26-M06"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "1557年9月28日と1561年8月1日、晴久・義久それぞれの袖判奉書写に立原備前守幸隆が連署し、交代の前後で尼子方奉行として確認できる。1560-05の生存・所属は両端を結ぶ推定。名前の似た立原久綱とは区別し、備前守という官途から任領・居城は推定しない。 生月未確認のためbirth_monthは省略。能力値は同格既存人物に合わせたモデル調整値で、史料の人物評ではない。 独立査読：弘治3年9月28日（1557）と永禄4年8月1日（1561）両方の尼子氏奉行人連署奉書写に「立原備前守幸隆」。両年代に同一の名・官途・職能。 尼子氏の奉行人。職能を一般役retainerとする。 不採用属性：後世に筆写された文書の公刊翻刻で、当時の自筆原本ではない。郡支配や在地城主は不明。立原久綱を別名にしない。備前守は官途。  出生月欠測、能力値は史料値ではなくモデル。",
+      "batch": "roster-20261230",
+      "stats": {
+        "ambition": 49,
+        "leadership": 61,
+        "valor": 52,
+        "intellect": 67,
+        "politics": 70,
+        "loyalty": 76
+      },
+      "source_locators": [
+        {
+          "source_id": "CR26-M06",
+          "locator": "目次謙一による翻刻 本文pp.10–11（PDF16–17頁）【七】・【一〇】。目録 本文pp.66–67（PDF72–73頁）171-1・171-20。"
+        }
+      ],
+      "stats_model_reference": "臼杵鑑速 usuki-akitsugu のretainerモデルと同値。"
     }
   ],
   "castles": [
@@ -5900,6 +6164,42 @@
       "date": "2026-12-27",
       "url": "https://github.com/ypsilonmeister/history-sim/pull/334#issuecomment-8116496556",
       "note": "公的二次資料・論考本文を独立照合。一次史料原本・1560-05当月の所領と職掌・網寛の原本表記は未確認。能力値・拠点持分はモデル。"
+    }
+  },
+  "roster_enrichment_20261230": {
+    "as_of": "1560-05",
+    "checked_on": "2026-12-30",
+    "base_commit": "dfcc855e92a386a4eb9c1e2668f876a121dd5a16",
+    "scope": "人物のみ。旧判定・旧placement・旧source・旧能力値集計を保持し、新規の人物はjudgment_idなしの別バッチとする。新規能力値は人物recordのstatsとstats_basis=modelに明記。生月欠測、当主・家系・領地・城・拠点・外交は補わない。",
+    "adopted_person_ids": [
+      "ozaki-no-tsubone",
+      "sugihara-morishige",
+      "kawazoe-hisamori",
+      "tachihara-yukitaka"
+    ],
+    "held_candidates": [
+      {
+        "name": "多胡辰敬",
+        "reason": "個人・尼子家臣としての活動には資料があるが、岩山城の入城・最期の年次等に伝承が交じる。当月役職未確定のため今回は見送り。"
+      },
+      {
+        "name": "牛尾幸清",
+        "reason": "1557年の晴久奉書写に連署するが、後続資料・異表記「久清」との同定を分けて検討するため今回は見送り。"
+      },
+      {
+        "name": "佐世清宗",
+        "reason": "出雲市教委による神門寺文書の連署名「清宗」の佐世清宗比定には留保があり、より直接的な2名を優先。"
+      }
+    ],
+    "review": {
+      "method": "独立担当が史料本文/翻刻・自治体刊行物・既存IDと保留を照合。",
+      "adopted_with_note": 4,
+      "corrections": [
+        "原案「1561の第20号」は翻刻番号と目録番号が混同。1557の刊本翻刻【七】（目録171-1）、1561は翻刻【一〇】（目録171-20）。写しを原本と呼ばず、目録の1557年「御袖判」についての尼子晴久ヵの比定を区別。",
+        "原案本山貞茂をheirとする提案は保留。1560生存と当月成人／後継資格を分ける。本山町の公的資料で改名と父子は別途確認できる。",
+        "奉者康政は名字を付けず、本人説等を排除済みと表現しない。大野の誓紙は直昌宛、河野との関係の典拠は別。秋山の1560文書の又介は兵庫助と同定しない。",
+        "吉田は1563個別戦功の確定でなく両代奉公の市解説を主根拠に。各役・能力は史料の直記とゲーム分類を分ける。"
+      ]
     }
   }
 }

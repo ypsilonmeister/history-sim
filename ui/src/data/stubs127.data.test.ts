@@ -67,6 +67,8 @@ const SHIKOKU_ADDED_PERSONS = [
   'chosokabe-kunichika', 'chosokabe-motochika', 'motoyama-shigetoki', 'aki-kunitora', 'ichijo-kanesada',
   'kono-michinobu-sakyo', 'saionji-sanekiyo', 'utsunomiya-toyotsuna', 'kagawa-yukikage',
   'miyoshi-jikkyu', 'sogo-kazumasa', 'atagi-fuyuyasu', 'miyoshi-yoshitsugu', 'kosokabe-chikayasu',
+  // 2026-12-30 四国拡充（オーナー承認済み）
+  'akiyama-hyogonosuke', 'ono-naoshige', 'tosa-ichijo-yasumasa', 'yoshida-shigetoshi',
 ];
 
 /** 織田家臣の登録（Issue #178 の診断フォローアップ、2026-12-18）で足した人物8名。信長・信忠は基準にある。 */
@@ -134,7 +136,10 @@ const KANTO_PERSONS = [
 
 /** Issue #102 で足した河内畠山。 */
 const KINAI_FACTIONS = ['hatakeyama-kawachi'] as const;
-const CHUGOKU_THIN_PERSONS = ['honjo-tsunemitsu', 'yonehara-tsunahiro'] as const;
+const CHUGOKU_THIN_PERSONS = ['honjo-tsunemitsu', 'yonehara-tsunahiro',
+  // 2026-12-30 中国拡充（オーナー承認済み）
+  'kawazoe-hisamori', 'ozaki-no-tsubone', 'sugihara-morishige', 'tachihara-yukitaka',
+] as const;
 const KINAI_PERSONS = ['hatakeyama-takamasa'] as const;
 
 describe('全国の仮置き（Issue #127）', () => {
