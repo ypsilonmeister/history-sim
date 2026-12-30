@@ -466,6 +466,22 @@ function continuingFronts(snapshot: State, cfg: ConfigValues, month: number) {
   return fronts;
 }
 
+function stalemateContainmentPenalty(
+  state: State, cfg: ConfigValues, attacker: string, defender: string | null, targetId: string,
+): number {
+  if (cfg.STALEMATE_CONTAIN_MIN_REPULSES <= 0 || cfg.STALEMATE_CONTAIN_PENALTY <= 0 || defender === null) return 0;
+  const counts = state.repulse_counts;
+  if (!counts) return 0;
+  const k = `${attacker}->${targetId}:${defender}`;
+  if ((counts[k] ?? 0) < cfg.STALEMATE_CONTAIN_MIN_REPULSES) return 0;
+  const target = state.regions[targetId];
+  if (!target || target.garrison < cfg.STALEMATE_CONTAIN_MIN_GARRISON) return 0;
+  const headId = state.factions[defender]?.head;
+  const headInt = headId ? (state.persons[headId]?.stats?.intellect ?? 0) : 0;
+  if (headInt < cfg.STALEMATE_CONTAIN_MIN_INTELLECT) return 0;
+  return -cfg.STALEMATE_CONTAIN_PENALTY;
+}
+
 /**
  * read: 読み取り専用の状態 / write: なし。
  * 渡された状態を書き換えず、戻り値と計測フックに渡す値は状態とオブジェクトを共有しない（§11-77）。
@@ -744,7 +760,8 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
           month, attacker: fid, defender: holder, target: targetId, origin: originId,
           troops, supply, exhaustion: f.exhaustion, score,
         };
-        terms.adjustment = invasionScore?.(candidate) ?? 0;
+        const staleAdj = stalemateContainmentPenalty(snapshot, cfg, fid, holder, targetId);
+        terms.adjustment = safeInt(staleAdj + (invasionScore?.(candidate) ?? 0));
         const total = safeInt(score + terms.adjustment);
         const thresholdScore = thresholdOf(total, val.value, terms.cost);
         const passes = thresholdScore >= cfg.INVASION_THRESHOLD;
@@ -2503,6 +2520,11 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
     attacker_losses: atkLosses, defender_losses: defLosses,
   };
   if (battleOutcome === 'attacker_victory' && defFaction !== null) recordSeatWin(ctx, attacker, defFaction, rid);
+  if (cfg.STALEMATE_CONTAIN_MIN_REPULSES > 0 && objective === 'repulsed' && defFaction !== null && !liberation && holder === defFaction) {
+    const k = `${attacker}->${rid}:${defFaction}`;
+    const counts = (state.repulse_counts ??= {});
+    counts[k] = safeInt((counts[k] ?? 0) + 1);
+  }
 
   // 手段の失敗（§11-76）。占領解除より前に書き、相手が替われば続く set() が消す。
   // 奪回の失敗と、戦闘中に持ち主が替わった相手は記録しない

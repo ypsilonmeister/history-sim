@@ -160,6 +160,13 @@ export class Context {
       && this.state.means_failures) {
       this.state.means_failures = this.state.means_failures.filter((f) => f.target_kind !== 'region' || f.target !== key);
     }
+    if (section === 'regions' && (field === 'controller' || field === 'occupier')
+      && this.state.repulse_counts) {
+      const mid = `->${key}:`;
+      for (const k of Object.keys(this.state.repulse_counts)) {
+        if (k.includes(mid)) delete this.state.repulse_counts[k];
+      }
+    }
     // 月内の再交代でも、いったん失効した経験は復活させない（#226）。
     if (this.state.seat_resistances) {
       const records = this.state.seat_resistances;

@@ -375,6 +375,8 @@ export interface State {
   means_failures?: MeansFailure[];
   /** 記録した順。拒否の記憶が無効ならキーを持たない（§11-86）。 */
   alliance_refusals?: AllianceRefusal[];
+  /** 攻め手->地域:守り手ごとの撃退（repulsed のみ、stalemate_withdrawal は含まない）累計。STALEMATE_CONTAIN_MIN_REPULSES が 0 ならキーを持たない。 */
+  repulse_counts?: Record<string, number>;
   meta?: unknown;
   flags?: unknown;
 }
@@ -783,6 +785,14 @@ export interface ConfigValues {
   INFILTRATION_RESIST_MEMORY: number;
   /** 支配交代から新規の浸透開始を抑える冷却期間（か月）。0 で無効（既定 12、Issue #280）。 */
   INFILTRATION_CONTROL_COOLDOWN_MONTHS: number;
+  /** 同一正面の撃退累計がこれ以上で膠着牽制（CONTAINMENT）へ切り替える閾値。0 で無効（既定 0）。 */
+  STALEMATE_CONTAIN_MIN_REPULSES: number;
+  /** 膠着牽制の発動に必要な相手対象地域の最低守備兵数。 */
+  STALEMATE_CONTAIN_MIN_GARRISON: number;
+  /** 膠着牽制の発動に必要な相手当主の最低知略。 */
+  STALEMATE_CONTAIN_MIN_INTELLECT: number;
+  /** 膠着牽制の発動中に侵攻評価点から引く減点。 */
+  STALEMATE_CONTAIN_PENALTY: number;
   INFILTRATION_BASE_PROGRESS: number;
   INFILTRATION_EXPOSE_THRESHOLD: number;
   INFILTRATION_DEFECT_GARRISON_PERCENT: number;

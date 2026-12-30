@@ -168,6 +168,15 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(r, 'regions', 'region');
     fields(r, 'persons', 'head');
   }
+  if (out.repulse_counts) {
+    const mapped: Record<string, number> = {};
+    for (const [key, count] of Object.entries<number>(out.repulse_counts)) {
+      const m = /^(.+)->([^:]+):(.+)$/.exec(key);
+      if (m) mapped[`${sub('factions', m[1])}->${sub('regions', m[2])}:${sub('factions', m[3])}`] = count;
+      else mapped[key] = count;
+    }
+    out.repulse_counts = mapped;
+  }
   const lineage = out.lineage || {};
   if (source.lineage?.houses) lineage.houses = rekey('houses', structuredClone(source.lineage.houses));
   for (const m of lineage.memberships ?? []) {
