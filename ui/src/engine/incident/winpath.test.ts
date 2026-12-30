@@ -56,11 +56,13 @@ const kinds = (engine: IncidentEngine) => engine.chronicle.map((i) => i.kind);
 
 describe('設定', () => {
   it('既定は合力が有効で攻囲が無効。不正な値と集中との併用を拒否する', () => {
-    expect(new IncidentConfig()).toMatchObject({ REAR_LEVY_ENABLED: 1, SIEGE_MONTHS: 0 });
+    expect(new IncidentConfig()).toMatchObject({ REAR_LEVY_ENABLED: 1, SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0 });
     expect(new IncidentConfig({ CONCENTRATION: 1 }).REAR_LEVY_ENABLED).toBe(0);
     const ease = new IncidentConfig().REAR_LEVY_EASE_PERCENT;
     const invalid: Partial<ConfigValues>[] = [
-      { REAR_LEVY_ENABLED: 2 }, { SIEGE_MONTHS: -1 }, { SIEGE_MONTHS: 0.5 }, { REAR_LEVY_ENABLED: 1, CONCENTRATION: 1 },
+      { REAR_LEVY_ENABLED: 2 }, { SIEGE_MONTHS: -1 }, { SIEGE_MONTHS: 0.5 },
+      { SIEGE_GARRISON_RATIO: -1 }, { SIEGE_GARRISON_RATIO: 0.5 },
+      { REAR_LEVY_ENABLED: 1, CONCENTRATION: 1 },
       { REAR_LEVY_EASE_PERCENT: { ...ease, hill: 101 } }, { REAR_LEVY_EASE_PERCENT: { ...ease, hill: 0.5 } },
       { REAR_LEVY_EASE_PERCENT: { plain: 100 } },
     ];
@@ -146,14 +148,29 @@ describe('後方からの合力', () => {
 });
 
 describe('攻囲', () => {
-  // 攻囲だけを見るため、合戦に駆けつける援軍（§11-99）は切る
-  const SIEGE = { SIEGE_MONTHS: 2, DEFENSE_RELIEF_ENABLED: 0 };
+  // 攻囲だけを見るため、合戦に駆けつける援軍（§11-99）は切る。固定月数テストでは比率係数を 0 にする
+  const SIEGE = { SIEGE_MONTHS: 2, SIEGE_GARRISON_RATIO: 0, DEFENSE_RELIEF_ENABLED: 0 };
 
   it('無効なら、勝っても占領できずに退く', () => {
-    const engine = engineOf(besiegeable(), {});
+    const engine = engineOf(besiegeable(), { SIEGE_MONTHS: 0 });
     resolveCampaignsAndBattles(engine.ctx);
     expect(engine.state.campaigns.c1.objective_outcome).toBe('failed_garrison_held');
     expect(engine.state.campaigns.c1.phase).toBe('retreated');
+  });
+
+  it('SIEGE_GARRISON_RATIO が正のとき、守備兵/攻囲兵の比に比例して開城月数が延びる', () => {
+    // 攻囲開始後に守備200・攻囲兵1000なら floor(200 * 15 / 1000) = 3 か月
+    const engine = engineOf(besiegeable(), { SIEGE_MONTHS: 1, SIEGE_GARRISON_RATIO: 15, DEFENSE_RELIEF_ENABLED: 0 });
+    resolveCampaignsAndBattles(engine.ctx);
+    expect(engine.state.campaigns.c1.phase).toBe('besieging');
+    engine.state.regions.r2.garrison = 200;
+    engine.state.campaigns.c1.troops_active = 1000;
+    step(engine);
+    step(engine);
+    expect(engine.state.campaigns.c1).toMatchObject({ phase: 'besieging', siege_months: 2 });
+    step(engine);
+    expect(kinds(engine)).toContain('siege_surrendered');
+    expect(engine.state.campaigns.c1).toMatchObject({ phase: 'occupying', siege_months: 3 });
   });
 
   it('優勢なら囲み、月数で開城し、翌月に支配が移る。荒廃は合戦の1回分だけ', () => {

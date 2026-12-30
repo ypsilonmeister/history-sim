@@ -2002,7 +2002,10 @@ function resolveSiege(ctx: Context, cid: string, count: boolean): void {
   }
   if (!count) return;
   c.siege_months = safeInt((c.siege_months ?? 0) + 1);
-  if (c.siege_months < cfg.SIEGE_MONTHS) return;
+  const needed = cfg.SIEGE_GARRISON_RATIO > 0
+    ? Math.max(cfg.SIEGE_MONTHS, floorDiv(safeInt(target.garrison * cfg.SIEGE_GARRISON_RATIO), Math.max(1, c.troops_active)))
+    : cfg.SIEGE_MONTHS;
+  if (c.siege_months < needed) return;
   const record = ctx.emit('siege_surrendered', {
     campaignId: cid, regionId: rid, causalLinks: [c.last_incident_id],
     roles: { attacker: c.attacker, attacker_commander: c.commander, defender: target.controller },
