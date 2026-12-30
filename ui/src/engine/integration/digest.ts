@@ -1,10 +1,10 @@
 /** 自動停止時のダイジェスト。「史実からのずれ」（参照データ基準）と「手入れによる変化」（無介入との差）を分ける。 */
 import type { Incident, State } from '../incident/index.ts';
 import { compareTuple } from '../incident/pycompat.ts';
-import type { PatternRegistry } from '../naming/index.ts';
+import type { HistoryPattern, PatternRegistry } from '../naming/index.ts';
 import { acceptedMatches, diffChronicles, diffSummaries, isMajorKind, matchKeys, summarizeState, type ChronicleDiff, type SummaryDiff } from './compare.ts';
 import { checkReferenceFacts, holds, windowMonths, type Reference } from './referenceFacts.ts';
-import { coreTimeWindow, type IntegrationResult } from './runner.ts';
+import { coreTimeWindow, type IntegrationResult, type PatternDiagnostic } from './runner.ts';
 import { factionFullLabel, factionLabel, formatDiff, incidentTitle, monthLabel, personLabel, regionLabel } from './text.ts';
 import { assignTargets, defaultTraceTargets, type TraceTargets } from './trace.ts';
 
@@ -25,6 +25,27 @@ const FACT_LABELS: Record<string, string> = {
 };
 
 const NAME_ONLY = new Set(['time_window', 'location']);
+const PARTY = new Set(['party_role', 'party_set']);
+const UNKNOWN_LABELS: Record<string, string> = {
+  incident_kind: '出来事の種類', party_role: '当事者', party_set: '当事者', location: '場所',
+  time_window: '時期', outcome: '結果', pre_state: '直前の状況',
+};
+
+/**
+ * 照合に届かなかった目標の説明。最も近い候補でも主な当事者が違えば、無関係な出来事との違いは並べない。
+ */
+function unmetDetail(pattern: HistoryPattern, failed: PatternDiagnostic['failed_predicates'], state: State): string {
+  const unrelated = failed.some((f) => f.verdict === 'violated' && PARTY.has(f.category)
+    && pattern.predicates.some((p) => p.predicate_id === f.predicate_id && p.partial_core));
+  if (unrelated || !failed.length) return '該当する出来事がありません';
+  // 時期の条件が広い窓と狭い窓の2つとも外れたら、先頭の1つだけ書く
+  const time = failed.find((f) => f.category === 'time_window');
+  return failed.filter((f) => f.category !== 'time_window' || f === time)
+    .map((f) => (f.verdict === 'violated'
+      ? formatDiff(f.expected, f.observed, state) : `${UNKNOWN_LABELS[f.category] ?? '一部の条件'}は判定できません`))
+    .join(' ／ ');
+}
+
 const LEADER_ROLES: unknown[] = ['head', 'de_facto_leader'];
 
 /**
@@ -79,7 +100,7 @@ export function historyDeviations(
     out.push({
       rank: [1, ['succession_after_death', 'authority_transfer_after_death', 'abdication_with_authority'].includes(kind) ? 1 : 0, factWindowStart(reference, id), id],
       title: FACT_LABELS[id] ?? `参照事実が未達: ${id}`,
-      detail: '参照データの史実がこの世界では成立していません',
+      detail: '史実のこの出来事は、この世界では起きていません',
     });
   }
   const assigned = assignTargets(run, targets);
@@ -93,14 +114,14 @@ export function historyDeviations(
       .filter((m) => m.pattern_id === pattern.pattern_id && m.resolution_state === 'accepted');
     if (accepted.some((m) => m.status === 'exact')) continue;
     const failed = diagnostic.failed_predicates;
-    const window = coreTimeWindow(pattern)?.[0] ?? 0;
+    const [window, windowEnd] = coreTimeWindow(pattern) ?? [0, 0];
+    // 期限がこの世界の最終月より後の出来事は、まだ起きなかったと言えない
+    if (!accepted.length && windowEnd > run.last) continue;
     const status = accepted.length ? '部分一致' : '未成立';
     out.push({
       rank: [1, accepted.length && failed.every((f) => NAME_ONLY.has(f.category)) ? 1 : 0, window, pattern.pattern_id],
       title: `${pattern.display_name}は${status}`,
-      detail: failed.length ? failed.map((f) => (f.verdict === 'violated'
-        ? formatDiff(f.expected, f.observed, state) : `判定できない条件: ${f.predicate_id}`)).join('、')
-        : '該当する出来事がありません',
+      detail: unmetDetail(pattern, failed, state),
     });
   }
 
@@ -152,7 +173,7 @@ export function interventionEffect(
       .filter((m) => m.pattern_id === patternId && m.resolution_state === 'accepted');
     if (!accepted.length) return '未成立';
     return accepted.map((m) => (m.status === 'exact' ? '完全一致'
-      : `部分一致（${m.diffs.map((d) => formatDiff(d.expected, d.observed, run.state)).join('、')}）`)).join('・');
+      : `部分一致（${m.diffs.map((d) => formatDiff(d.expected, d.observed, run.state)).join(' ／ ')}）`)).join('・');
   };
   const all = diffChronicles(baseline, current);
   const major = (i: Incident) => isMajorKind(i.kind);

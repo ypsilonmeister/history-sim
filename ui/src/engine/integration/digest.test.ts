@@ -20,3 +20,40 @@ describe('命名されなかった大事件の順位（Issue #306）', () => {
     expect(order).toStrictEqual([...order].sort((a, b) => a[0] - b[0] || a[1] - b[1]));
   }, 60_000); // 全国版を通しで1回実行するので、既定の5秒では CI で足りない
 });
+
+describe('結末の表示', () => {
+  const digest = (
+    def: ReturnType<typeof worlds>['owari_1552'], run: ReturnType<typeof runWithNaming>, targets = def.traceTargets,
+  ) => historyDeviations(run, def.reference, def.registry, targets);
+
+  it('世界の最終月より後が期限の出来事は、未成立にしない', () => {
+    const def = worlds().owari_1552;
+    const run = runWithNaming(def.world, { registry: def.registry, captureStateHashes: false });
+    // 照合そのものは行われていて、表示から外しているだけ
+    expect(run.diagnostics['pat-1561-moribe']).toBeDefined();
+    expect(digest(def, run).filter((d) => d.title.endsWith('は未成立'))).toStrictEqual([]);
+  });
+
+  it('当事者の違う出来事との差は並べず、同じ当事者の出来事との差は日本語で示す', () => {
+    const def = worlds().okehazama_world;
+    const run = runWithNaming(def.world, { registry: def.registry, captureStateHashes: false });
+    const moribe = (attacker: string) => digest(def, {
+      ...run,
+      namingReport: { ...run.namingReport!, matches: run.namingReport!.matches.filter((m) => m.pattern_id !== 'pat-1561-moribe') },
+      diagnostics: { 'pat-1561-moribe': { ...run.diagnostics['pat-1561-moribe'], failed_predicates: [
+        { predicate_id: 'p_attacker', category: 'party_role', verdict: 'violated', expected: 'oda', observed: attacker, detail: '', missing_fields: [] },
+      ] } },
+    }, { targets: [] }).find((d) => d.title === '森部の戦いは未成立')!.detail;
+    expect(moribe('hojo')).toBe('該当する出来事がありません');
+    const location = digest(def, {
+      ...run,
+      namingReport: { ...run.namingReport!, matches: [] },
+      diagnostics: { 'pat-1561-moribe': { ...run.diagnostics['pat-1561-moribe'], failed_predicates: [
+        { predicate_id: 'p_location', category: 'location', verdict: 'violated',
+          expected: { exact_regions: ['mino'], allow_neighbor_hops: 0 }, observed: ['owari'], detail: '', missing_fields: [] },
+        { predicate_id: 'p_time_near', category: 'time_window', verdict: 'indeterminate', expected: null, observed: null, detail: '', missing_fields: [] },
+      ] } },
+    }, { targets: [] }).find((d) => d.title === '森部の戦いは未成立')!.detail;
+    expect(location).toBe('場所: 史実は美濃、この世界は尾張 ／ 時期は判定できません');
+  });
+});
