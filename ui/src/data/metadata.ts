@@ -26,6 +26,13 @@ export const FACTIONS: Record<string, FactionMeta> = {
   'akamatsu-tatsuno': { name: '龍野赤松', short: '龍', main: '#45653c', accent: '#edf3e4' },
   uragami: { name: '浦上（宗景）', short: '浦', main: '#3b5f7e', accent: '#e8f1f6' },
   mimura: { name: '三村', short: '村', main: '#765c30', accent: '#f5ecda' },
+  'yukawa-hidaka': { name: '日高湯河', short: '湯', main: '#546335', accent: '#f8f0e6' },
+  'yamana-tajima': { name: '但馬山名', short: '山', main: '#6c423c', accent: '#f8f0e6' },
+  'miura-mimasaka': { name: '美作三浦', short: '三', main: '#35616f', accent: '#f8f0e6' },
+  'so-tsushima': { name: '対馬宗', short: '対', main: '#2b5960', accent: '#f8f0e6' },
+  'kanbe-ise': { name: '神戸', short: '神', main: '#704b74', accent: '#f8f0e6' },
+  'honma-hamochi': { name: '羽茂本間', short: '羽', main: '#59698a', accent: '#f8f0e6' },
+  'isshiki-tango': { name: '丹後一色', short: '一', main: '#795537', accent: '#f8f0e6' },
   // 九州の仮勢力（Issue #93）
   shimazu: { name: '島津', short: '島', main: '#2b2d42', accent: '#f2e8cf' },
   'shimazu-hoshu': { name: '豊州島津', short: '豊', main: '#4f5d75', accent: '#edf2f4' },

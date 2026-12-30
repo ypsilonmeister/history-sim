@@ -1275,6 +1275,226 @@
       "confidence": "model",
       "source_ids": [],
       "note": "親国のテンプレートを継承。局地実地形の認定ではない。"
+    },
+    {
+      "id": "izumi",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "izumi_kishiwada",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "kii",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "kii_kameyama",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "tajima",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "tajima_konosumiyama",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "mimasaka",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "mimasaka_takada",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "iki",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "tsushima",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "tsushima_kaneishi",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "izu",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "ise_north",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "ise_north_kanbe",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "iga",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "sado",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "sado_hamochi",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "oki",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "tango",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "旧国面の暫定テンプレート",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "tango_fuchu",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
     }
   ]
 }

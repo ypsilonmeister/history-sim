@@ -247,8 +247,12 @@ def check_sites(faces, table, sites):
         for province in spec.get("provinces", [spec.get("parent")]):
             by_province[province].append(faces[area])
     outside = [i for i in table["regions"] if not faces[i].covers(point[i])]
-    outside += [i for i, province in table["local_sites"].items()
-                if not union_all(by_province[province]).covers(point[i])]
+    # A point can name a specific division (e.g. Kanbe belongs to northern, not southern, Ise).
+    # The original entries that name an undivided historical province remain valid.
+    for i, parent in table["local_sites"].items():
+        footprint = faces[parent] if parent in faces else union_all(by_province[parent])
+        if not footprint.covers(point[i]):
+            outside.append(i)
     if outside:
         raise ValueError(f"Sites outside their area: {outside}")
 
@@ -286,8 +290,7 @@ def load_units(path):
         for u in payload["units"]}
 
 
-NEUTRAL_IDS = ("izumi settsu yamato iga kii izu tango tajima mimasaka oki sado iki "
-               "tsushima ise_north").split()
+NEUTRAL_IDS = ["settsu", "yamato"]
 
 
 def generate(inputs, output):

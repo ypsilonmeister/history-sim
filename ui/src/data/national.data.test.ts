@@ -23,6 +23,7 @@ import stubsKyushu from '@data/national/sources/stubs_kyushu.json';
 import stubsOu from '@data/national/sources/stubs_ou.json';
 import stubsTanba from '@data/national/sources/stubs_tanba.json';
 import abdication from '@data/national/sources/abdication.json';
+import background12 from '@data/national/sources/background12.json';
 import appraisal from '@data/national/sources/appraisal.json';
 import hojo from '@data/national/sources/hojo.json';
 import oda from '@data/national/sources/oda.json';
@@ -56,10 +57,12 @@ import { } from '../engine/integration/trace';
 const world = worldData as any;
 const base = baseWorld as any;
 const CHUGOKU_ACTIVE_REGIONS = ['aki', 'suo', 'nagato', 'izumo', 'iwami', 'bingo'];
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira, background12] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira] as any[];
+const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira, background12] as any[];
 /** 上野は Issue #159（2026-12-16 裁定、R-07）で西・北・東の3地域に分けた。 */
+const BACKGROUND_FACES = ['izumi', 'kii', 'tajima', 'mimasaka', 'iki', 'tsushima', 'izu', 'ise_north', 'iga', 'sado', 'oki', 'tango'];
+const BACKGROUND_LOCAL = ['izumi_kishiwada', 'kii_kameyama', 'tajima_konosumiyama', 'mimasaka_takada', 'tsushima_kaneishi', 'ise_north_kanbe', 'sado_hamochi', 'tango_fuchu'];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke_west', 'kozuke_north', 'kozuke_east', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const SHIKOKU_LOCAL_REGIONS = [
@@ -144,7 +147,7 @@ describe('全国版のデータ整合', () => {
       }
     }
     // 美濃―南近江の辺は2026-12-19に追加（関ヶ原の接境。§11-67）
-    const added: Record<string, string[]> = { suruga: ['kai', 'sagami'], mikawa: ['shinano_south'], mino: ['shinano_south', ...STUB_NEIGHBORS.mino, 'omi_south'] };
+    const added: Record<string, string[]> = { suruga: ['kai', 'sagami', 'izu'], owari: ['ise_north'], mikawa: ['shinano_south'], mino: ['shinano_south', ...STUB_NEIGHBORS.mino, 'omi_south', 'ise_north'] };
     for (const [id, r] of Object.entries<any>(base.regions)) {
       const { crossings: _c, resource_bases: _rb, appraised_kokudaka: _ak, ...own } = world.regions[id];
       expect(own, id).toEqual({ ...r, neighbors: [...r.neighbors, ...(added[id] ?? [])] });
@@ -344,11 +347,11 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, ...OU_LOCAL_REGIONS, 'hida_hagiwara', 'buzen_myokendake', 'chikugo_takao', 'tamba_kuroi', 'harima_tatsuno', 'bizen_tenjinyama', 'bitchu_tsurukubi', 'hoki_kawaoka', 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, ...OU_LOCAL_REGIONS, 'hida_hagiwara', 'buzen_myokendake', 'chikugo_takao', 'tamba_kuroi', 'harima_tatsuno', 'bizen_tenjinyama', 'bitchu_tsurukubi', 'hoki_kawaoka', 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS, ...BACKGROUND_FACES, ...BACKGROUND_LOCAL].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
-        neighbors: [], population: 0, kokudaka: 0, devastation: 0, garrison: 0, mobilizable_troops: 0, supply_stock: 0 });
+        neighbors: id === 'ise_south' ? ['iga', 'ise_north', 'kii'] : [], population: 0, kokudaka: 0, devastation: 0, garrison: 0, mobilizable_troops: 0, supply_stock: 0 });
       expect(world.factions[controller].treasury_supply).toBe(0);
     }
     expect(patternExtra.dictionaries.geography_hierarchy).toMatchObject({
@@ -558,10 +561,15 @@ describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json�
       expect(world.regions[rec.id].appraised_kokudaka, rec.id).toBe(rec.appraised_kokudaka);
     }
     const excluded = new Set<string>((appraisal.meta as any).excluded_local_regions);
+    const unallocated = (appraisal.meta as any).unallocated_or_unlisted;
+    expect(Object.keys(unallocated).sort()).toEqual(['iki', 'ise_north', 'ise_north_kanbe', 'tsushima', 'tsushima_kaneishi']);
     for (const [rid, r] of Object.entries<any>(world.regions)) {
       if (excluded.has(rid)) {
         expect(r, rid).not.toHaveProperty('appraised_kokudaka');
         expect(r.kokudaka, rid).toBe(0);
+      } else if (Object.hasOwn(unallocated, rid)) {
+        expect(r, rid).not.toHaveProperty('appraised_kokudaka');
+        expect(recMap.has(rid), rid).toBe(false);
       } else {
         expect(recMap.has(rid), rid).toBe(true);
       }
@@ -870,15 +878,15 @@ describe('近江・越前・若狭（Issue #86）', () => {
     }
   });
 
-  it('内側の3辺と観察目標を登録し、先例裁定を世界に対応づける', () => {
+  it('近江の隣接と観察目標を登録し、先例裁定を世界に対応づける', () => {
     expect(OMI_REGIONS.map((id) => {
       const r = world.regions[id];
       return [r.controller, r.neighbors, r.crossings];
     })).toEqual([
       ['azai', ['omi_south', 'echizen'], { echizen: 'pass' }],
-      ['rokkaku', ['omi_north', 'mino', 'yamashiro'], {}],
+      ['rokkaku', ['omi_north', 'mino', 'yamashiro', 'iga', 'ise_north'], {}],
       ['asakura', ['omi_north', 'wakasa'], { omi_north: 'pass', wakasa: 'pass' }],
-      ['wakasa-takeda', ['echizen', ...STUB_NEIGHBORS.wakasa], { echizen: 'pass' }],
+      ['wakasa-takeda', ['echizen', ...STUB_NEIGHBORS.wakasa, 'tango'], { echizen: 'pass' }],
     ]);
     const omiTargetIds = new Set(['evt-1560-azai-succession', 'evt-1570-anegawa', 'evt-1573-azai-asakura-fall']);
     const targets = targetData.targets.filter((target) => omiTargetIds.has(target.event_id));
@@ -961,8 +969,8 @@ describe('畿内の初期投入（Issue #88）', () => {
     // Issue #102: 芥川・山城・河内は他国と同じ標準値を持ち、南近江とつながる
     const kinaiRegions: [string, string, string[]][] = [
       ['settsu_akutagawa', 'miyoshi', ['yamashiro', 'kawachi', 'awaji']],
-      ['yamashiro', 'miyoshi', ['omi_south', 'settsu_akutagawa', 'kawachi']],
-      ['kawachi', 'hatakeyama-kawachi', ['settsu_akutagawa', 'yamashiro']],
+      ['yamashiro', 'miyoshi', ['omi_south', 'settsu_akutagawa', 'kawachi', 'iga']],
+      ['kawachi', 'hatakeyama-kawachi', ['settsu_akutagawa', 'yamashiro', 'izumi', 'kii']],
       // 四国勢の渡海の経路（Issue #102、§11-108）
       ['awa', 'miyoshi', ['iyo', 'sanuki', 'tosa', 'awaji']],
       ['awaji', 'miyoshi', ['awa', 'settsu_akutagawa']],

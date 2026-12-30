@@ -811,13 +811,60 @@
   "kawachi": {
    "provinces": ["kawachi"],
    "basis": "source"
+  },
+  "izumi": {
+   "provinces": ["izumi"],
+   "basis": "inference"
+  },
+  "kii": {
+   "provinces": ["kii"],
+   "basis": "inference"
+  },
+  "tajima": {
+   "provinces": ["tajima"],
+   "basis": "inference"
+  },
+  "mimasaka": {
+   "provinces": ["mimasaka"],
+   "basis": "inference"
+  },
+  "iki": {
+   "provinces": ["iki"],
+   "basis": "inference"
+  },
+  "tsushima": {
+   "provinces": ["tsushima"],
+   "basis": "inference"
+  },
+  "izu": {
+   "provinces": ["izu"],
+   "basis": "inference"
+  },
+  "ise_north": {
+   "parent": "ise",
+   "counties": {
+    "24": ["三重郡", "員弁郡", "四日市市", "安濃郡", "桑名郡", "河芸郡", "津市", "鈴鹿郡"]
+   },
+   "basis": "model"
+  },
+  "iga": {
+   "provinces": ["iga"],
+   "basis": "inference"
+  },
+  "sado": {
+   "provinces": ["sado"],
+   "basis": "inference"
+  },
+  "oki": {
+   "provinces": ["oki"],
+   "basis": "inference"
+  },
+  "tango": {
+   "provinces": ["tango"],
+   "basis": "inference"
   }
  },
  "neutral": {
-  "izumi": {
-   "name": "和泉",
-   "provinces": ["izumi"]
-  },
   "settsu": {
    "name": "摂津",
    "provinces": ["settsu"]
@@ -825,57 +872,17 @@
   "yamato": {
    "name": "大和",
    "provinces": ["yamato"]
-  },
-  "iga": {
-   "name": "伊賀",
-   "provinces": ["iga"]
-  },
-  "kii": {
-   "name": "紀伊",
-   "provinces": ["kii"]
-  },
-  "izu": {
-   "name": "伊豆",
-   "provinces": ["izu"]
-  },
-  "tango": {
-   "name": "丹後",
-   "provinces": ["tango"]
-  },
-  "tajima": {
-   "name": "但馬",
-   "provinces": ["tajima"]
-  },
-  "mimasaka": {
-   "name": "美作",
-   "provinces": ["mimasaka"]
-  },
-  "oki": {
-   "name": "隠岐",
-   "provinces": ["oki"]
-  },
-  "sado": {
-   "name": "佐渡",
-   "provinces": ["sado"]
-  },
-  "iki": {
-   "name": "壱岐",
-   "provinces": ["iki"]
-  },
-  "tsushima": {
-   "name": "対馬",
-   "provinces": ["tsushima"]
-  },
-  "ise_north": {
-   "name": "北伊勢",
-   "parent": "ise",
-   "counties": {
-    "24": ["三重郡", "員弁郡", "四日市市", "安濃郡", "桑名郡", "河芸郡", "津市", "鈴鹿郡"]
-   },
-   "basis": "model"
   }
  },
  "local_sites": {
+  "izumi_kishiwada": "izumi",
+  "kii_kameyama": "kii",
+  "tajima_konosumiyama": "tajima",
+  "mimasaka_takada": "mimasaka",
+  "tsushima_kaneishi": "tsushima",
+  "ise_north_kanbe": "ise_north",
+  "sado_hamochi": "sado",
+  "tango_fuchu": "tango",
   "tamba_kuroi": "tamba",
   "harima_tatsuno": "harima",
   "bizen_tenjinyama": "bizen",
