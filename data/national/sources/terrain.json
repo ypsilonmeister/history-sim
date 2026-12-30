@@ -1099,6 +1099,94 @@
       "confidence": "model",
       "source_ids": [],
       "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "dewa_yonezawa",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "奥羽局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "dewa_yamagata",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "奥羽局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "mutsu_kurokawa",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "奥羽局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "mutsu_miharu",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "奥羽局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "mutsu_odaka",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "奥羽局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "mutsu_sannohe",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "奥羽局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "dewa_hiyama",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "奥羽局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "dewa_numadate",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "奥羽局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
     }
   ]
 }

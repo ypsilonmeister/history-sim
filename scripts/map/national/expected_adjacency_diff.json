@@ -1,6 +1,15 @@
 {
   "min_shared_units": 1.0,
   "edge_without_contact": [
+    {"a": "dewa", "b": "dewa_yonezawa", "reason": "奥羽の局地本拠と親国を結ぶ抽象的な1辺。物理的国境・実在経路ではない。"},
+    {"a": "dewa", "b": "dewa_yamagata", "reason": "奥羽の局地本拠と親国を結ぶ抽象的な1辺。物理的国境・実在経路ではない。"},
+    {"a": "mutsu", "b": "mutsu_kurokawa", "reason": "奥羽の局地本拠と親国を結ぶ抽象的な1辺。物理的国境・実在経路ではない。"},
+    {"a": "mutsu", "b": "mutsu_miharu", "reason": "奥羽の局地本拠と親国を結ぶ抽象的な1辺。物理的国境・実在経路ではない。"},
+    {"a": "mutsu", "b": "mutsu_odaka", "reason": "奥羽の局地本拠と親国を結ぶ抽象的な1辺。物理的国境・実在経路ではない。"},
+    {"a": "mutsu", "b": "mutsu_sannohe", "reason": "奥羽の局地本拠と親国を結ぶ抽象的な1辺。物理的国境・実在経路ではない。"},
+    {"a": "dewa", "b": "dewa_hiyama", "reason": "奥羽の局地本拠と親国を結ぶ抽象的な1辺。物理的国境・実在経路ではない。"},
+    {"a": "dewa", "b": "dewa_numadate", "reason": "奥羽の局地本拠と親国を結ぶ抽象的な1辺。物理的国境・実在経路ではない。"},
+
     {"a": "kozuke_east", "b": "sagami", "reason": "間に武蔵がある。中部シートは相模の面を武蔵まで伸ばして上野と接続していた"},
     {"a": "kozuke_west", "b": "sagami", "reason": "間に武蔵がある。中部シートは相模の面を武蔵まで伸ばして上野と接続していた"},
     {"a": "awa", "b": "awaji", "reason": "鳴門海峡を渡る海路（Issue #102）"},

@@ -88,6 +88,18 @@ const KYUSHU_LOCAL_SITES = [
   site('higo_hitoyoshi', '人吉', 'honjo', 'higo_hitoyoshi', 'right'),
 ];
 
+// 奥羽8家の局地本拠。国の面を割り当てない。
+const OU_LOCAL_SITES = [
+  site('dewa_yonezawa', '米沢城', 'honjo', 'dewa_yonezawa', 'right'),
+  site('dewa_yamagata', '山形城', 'honjo', 'dewa_yamagata', 'right'),
+  site('mutsu_kurokawa', '黒川城', 'honjo', 'mutsu_kurokawa', 'right'),
+  site('mutsu_miharu', '三春城', 'honjo', 'mutsu_miharu', 'right'),
+  site('mutsu_odaka', '小高城', 'honjo', 'mutsu_odaka', 'right'),
+  site('mutsu_sannohe', '三戸城', 'honjo', 'mutsu_sannohe', 'right'),
+  site('dewa_hiyama', '檜山城', 'honjo', 'dewa_hiyama', 'right'),
+  site('dewa_numadate', '沼館城', 'honjo', 'dewa_numadate', 'right'),
+];
+
 const CHUBU_SITES = Object.fromEntries([...CASTLES, ...PLACES].map((s) => [s.id, s]));
 const via = (...ids: string[]) => path(ids.map((id) => CHUBU_SITES[id].marker));
 
@@ -185,7 +197,7 @@ function overviewSite(site: Site): Site {
   throw new Error(`全国シートに ${site.id} の表示位置を取れない`);
 }
 
-const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SITES, ...SHIKOKU_LOCAL_SITES, ...KYUSHU_LOCAL_SITES].map((source) => {
+const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SITES, ...SHIKOKU_LOCAL_SITES, ...KYUSHU_LOCAL_SITES, ...OU_LOCAL_SITES].map((source) => {
   const site = overviewSite(source);
   return [site.id, site];
 }));
@@ -283,7 +295,7 @@ const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([
 
 // 局地拠点は一国や郡の支配を示さないので、面ではなく実座標を中心とする印を置く（境界線は引かない）。
 const LOCAL_SITES = ['settsu_akutagawa', 'yamato_shigisan', 'noto_nanao', 'etchu_matsukura',
-  ...SHIKOKU_LOCAL_SITES.map(({ id }) => id), ...KYUSHU_LOCAL_SITES.map(({ id }) => id)];
+  ...SHIKOKU_LOCAL_SITES.map(({ id }) => id), ...KYUSHU_LOCAL_SITES.map(({ id }) => id), ...OU_LOCAL_SITES.map(({ id }) => id)];
 // 国の面が後から支配されても印が隠れないよう、印は面の後ろに並べる（塗りはこの順に描く）。
 const localMarks = Object.fromEntries(LOCAL_SITES.map((id) => {
   const [x, y] = overviewSites[id].marker!;

@@ -176,6 +176,14 @@ describe('全国版の表示', () => {
       ['hizen_omura', '大村周辺（大村）'],
       ['hizen_hirado', '平戸周辺（松浦）'],
       ['higo_hitoyoshi', '人吉周辺（相良）'],
+      ['dewa_yonezawa', '米沢城周辺（伊達）'],
+      ['dewa_yamagata', '山形城周辺（最上）'],
+      ['mutsu_kurokawa', '黒川城周辺（蘆名）'],
+      ['mutsu_miharu', '三春城周辺（田村）'],
+      ['mutsu_odaka', '小高城周辺（相馬）'],
+      ['mutsu_sannohe', '三戸城周辺（南部）'],
+      ['dewa_hiyama', '檜山城周辺（檜山安東）'],
+      ['dewa_numadate', '沼館城周辺（小野寺）'],
     ];
     for(const [id,label] of expected){
       const node=map.querySelector(`[data-region="${id}"]`);

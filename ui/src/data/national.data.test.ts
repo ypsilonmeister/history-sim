@@ -80,6 +80,17 @@ const KYUSHU_LOCAL = [
   ['higo_hitoyoshi', 'higo', 'sagara', 'hitoyoshi'],
 ] as const;
 const KYUSHU_LOCAL_REGIONS = KYUSHU_LOCAL.map(([id]) => id);
+const OU_LOCAL = [
+  ['dewa_yonezawa', 'dewa', 'date', 'yonezawa'],
+  ['dewa_yamagata', 'dewa', 'mogami', 'yamagata'],
+  ['mutsu_kurokawa', 'mutsu', 'ashina', 'kurokawa-aizu'],
+  ['mutsu_miharu', 'mutsu', 'tamura', 'miharu'],
+  ['mutsu_odaka', 'mutsu', 'soma', 'odaka'],
+  ['mutsu_sannohe', 'mutsu', 'nanbu', 'sannohe'],
+  ['dewa_hiyama', 'dewa', 'ando-hiyama', 'hiyama'],
+  ['dewa_numadate', 'dewa', 'onodera', 'numadate'],
+] as const;
+const OU_LOCAL_REGIONS = OU_LOCAL.map(([id]) => id);
 const SHIKOKU_STUB_FACTIONS = [
   'chosokabe', 'motoyama', 'aki-tosa', 'tosa-ichijo', 'kono', 'saionji-iyo', 'utsunomiya-iyo', 'kagawa-sanuki',
 ];
@@ -333,7 +344,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, ...OU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -2973,7 +2984,7 @@ describe('奥羽データの統合（Issue #94）', () => {
       if (JSON.stringify(f.heirs) !== JSON.stringify(heirs)) errors.push(`heirs mismatch ${fid}`);
       if (f.heir_status !== (heirs.length ? 'known' : 'unknown')) errors.push(`heir_status mismatch ${fid}`);
       if (f.house !== `${fid}-house`) errors.push(`house mismatch ${fid}`);
-      if ('home_region' in f) errors.push(`home_region must be absent ${fid}`);
+      if (f.home_region !== OU_LOCAL.find(([, , id]) => id === fid)?.[0]) errors.push(`home_region mismatch ${fid}`);
     }
     // 親子: 奥羽の人物が子または親に現れる組は §3-3 の3組だけ
     const parentage = Object.entries<any>(w.lineage.parentage)
@@ -3064,19 +3075,41 @@ describe('奥羽データの統合（Issue #94）', () => {
     }
   });
 
-  it('V2: 本拠の組・仮勢力・無支配・地図の座標・代表点が §3-1 の一覧と完全一致する', () => {
+  it('V2: 本拠の組・局地8件・通常化・地図の実座標が一覧と完全一致する', () => {
     expect(Object.keys(OU_HQ)).toEqual([...OU_FACTIONS]);
     const placedFactions = OU_DATA.placement.factions;
     expect(placedFactions.map((f: any) => [f.id, f.hq])).toEqual(Object.entries(OU_HQ));
-    for (const fid of OU_FACTIONS) {
+    for (const [rid,parent,fid,hq] of OU_LOCAL) {
       expect(world.factions[fid], fid).toMatchObject({
-        exists: true, status: 'active', treasury_supply: 0, maintainable_troops: 0, exhaustion: 0,
-        stub: { replace_with: fid, schedule: [] },
+        exists: true, status: 'active', treasury_supply: 0, maintainable_troops: 0, exhaustion: 0, home_region: rid,
       });
-      // 本拠の区画も home_region も置かず、支配地域は0
-      expect(world.factions[fid], fid).not.toHaveProperty('home_region');
-      expect(Object.values<any>(world.regions).filter((r) => r.controller === fid), fid).toEqual([]);
+      expect(world.factions[fid], fid).not.toHaveProperty('stub');
+      expect(world.regions[parent].controller, parent).toBeNull();
+      expect(world.regions[rid], rid).toMatchObject({controller:fid,neighbors:[parent],occupier:null,occupation_months:0,terrain:'plain'});
+      expect(world.regions[parent].neighbors,parent).toContain(rid);
+      expect(Object.keys(world.regions).filter(id => world.regions[id].controller === fid)).toEqual([rid]);
+      const rec = OU_DATA.castles.find((r: any) => r.id === hq);
+      const placement = OU_DATA.local_seat_placement_20261231.sites.find((r: any) => r.region === rid);
+      expect(rec.verdict).toBe('adopted');
+      expect(placement).toMatchObject({parent,faction:fid,head:world.factions[fid].head,castle_id:hq,source_ids:rec.source_ids,
+        resources:Object.fromEntries(['population','kokudaka','garrison','mobilizable_troops','supply_stock','appraised_kokudaka'].map(k=>[k,world.regions[rid][k]])),neighbors:[parent],activation:'normal_faction',basis:'model'});
+      expect(placedFactions.find((r:any)=>r.id===fid)).toMatchObject({home_region:rid,previous_stub:{replace_with:fid,schedule:[]},activation:'normal_faction'});
+      expect((mapSites as any)[rid]).toEqual((mapSites as any)[hq]);
+      expect(NATIONAL_GEO.shapes[rid]).toBeDefined();
+      expect((CHUBU_GEO.sites as any)[rid]).toBeUndefined();
     }
+    for(const parent of ['mutsu','dewa']){
+      const locals=OU_LOCAL.filter(([,p])=>p===parent).map(([id])=>world.regions[id]);
+      const original={population:10000,kokudaka:3000,garrison:500,mobilizable_troops:200,supply_stock:200,
+        appraised_kokudaka:(appraisal.records as any[]).find(r=>r.id===parent).whole_province_appraised_kokudaka};
+      for(const [field,total] of Object.entries(original)){
+        expect(Number.isSafeInteger(total), parent+':'+field).toBe(true);
+        const shared=Math.floor(total*0.1);
+        expect(world.regions[parent][field],parent+':'+field).toBe(total-shared);
+        locals.forEach((local,i)=>expect(local[field],parent+':'+field).toBe(Math.floor(shared/locals.length)+Number(i<shared%locals.length)));
+      }
+    }
+    expect(OU_DATA.local_seat_placement_20261231.sites.map((r:any)=>r.region)).toEqual(OU_LOCAL_REGIONS);
     // ワールドの地域に、奥羽の本拠の城・奥羽の勢力 ID を名前にした地域は無い
     const hqIds = Object.values(OU_HQ);
     for (const rid of Object.keys(world.regions)) expect([...hqIds, ...OU_FACTIONS], rid).not.toContain(rid);
@@ -3092,7 +3125,7 @@ describe('奥羽データの統合（Issue #94）', () => {
       expect(OU_DATA.sources.find((s: any) => s.id === c.coordinate_source_id), c.id).toBeDefined();
       expect(c.map_anchor_for).toBe(Object.keys(OU_HQ).find((f) => OU_HQ[f] === c.id));
     }
-    // 全国シートの代表点: 城の座標を投影した点。奥羽8家はオフセットなし。固定アンカーの region は陸奥・出羽
+    // 全国シートの局地本拠は城座標の投影点に一致。固定アンカーは各局地。
     const pr = (mapProjection as any).national;
     const project = makeProjector(pr.north, pr.west, pr.latUnit, pr.lonUnit);
     for (const fid of OU_FACTIONS) {
@@ -3101,9 +3134,8 @@ describe('奥羽データの統合（Issue #94）', () => {
       const [x, y] = project(...((mapSites as any)[OU_HQ[fid]] as [number, number]));
       expect(anchor.at[0], fid).toBeCloseTo(x, 6);
       expect(anchor.at[1], fid).toBeCloseTo(y, 6);
-      expect(['mutsu', 'dewa'], fid).toContain(anchor.region);
-      // 支配地域も庇護者も無いので、人物チップと関係線の起点は無い
-      expect(factionAnchor(world, fid, NATIONAL_GEO), fid).toBeNull();
+      expect(anchor.region, fid).toBe(OU_LOCAL.find(([, , id])=>id===fid)?.[0]);
+      expect(factionAnchor(world, fid, NATIONAL_GEO), fid).not.toBeNull();
     }
     // 九州10家は局地拠点を得た。固定アンカーは本拠の実座標を投影した点。
     for (const [rid, , fid, site] of KYUSHU_LOCAL) {
@@ -3115,10 +3147,10 @@ describe('奥羽データの統合（Issue #94）', () => {
     }
   });
 
-  it('V2: 陸奥・出羽は無支配のまま隣接も変わらず、奥羽の勢力を含む関係は査読済みの4組だけ', () => {
+  it('V2: 陸奥・出羽は無支配のまま局地辺だけ追加、奥羽外交4組を維持', () => {
     for (const rid of ['mutsu', 'dewa']) {
       expect(world.regions[rid].controller, rid).toBeNull();
-      expect(world.regions[rid].neighbors, rid).toEqual((stubsOu as any).regions[rid].neighbors);
+      expect(world.regions[rid].neighbors, rid).toEqual([...(stubsOu as any).regions[rid].neighbors,...OU_LOCAL.filter(([,p])=>p===rid).map(([id])=>id)]);
     }
     const expected = [
       { between: ['nasu', 'ashina'], kind: 'hostile' },
@@ -3153,7 +3185,7 @@ describe('奥羽データの統合（Issue #94）', () => {
     expect(verifyOuPlacement(extraBirth)).toContainEqual(expect.stringContaining('birth_month mismatch'));
     const homeRegion = structuredClone(world);
     homeRegion.factions.date.home_region = 'dewa';
-    expect(verifyOuPlacement(homeRegion)).toContainEqual(expect.stringContaining('home_region must be absent date'));
+    expect(verifyOuPlacement(homeRegion)).toContainEqual(expect.stringContaining('home_region mismatch date'));
     // 後継の輝宗・義光は出生所属を持つので、系譜の判定で適格になる
     const engine = new IncidentEngine(structuredClone(world) as State, { worldSeed: 0, amplitude: 0 });
     expect(evaluateHeirs(engine.state, 'date', monthIndex(1560, 5))[0]).toBe('date-terumune');

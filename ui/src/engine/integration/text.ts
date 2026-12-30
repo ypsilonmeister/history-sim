@@ -23,6 +23,14 @@ const REGIONS: Record<string, string> = {
   hizen_omura: '大村周辺',
   hizen_hirado: '平戸周辺',
   higo_hitoyoshi: '人吉周辺',
+  dewa_yonezawa: '米沢城周辺',
+  dewa_yamagata: '山形城周辺',
+  mutsu_kurokawa: '黒川城周辺',
+  mutsu_miharu: '三春城周辺',
+  mutsu_odaka: '小高城周辺',
+  mutsu_sannohe: '三戸城周辺',
+  dewa_hiyama: '檜山城周辺',
+  dewa_numadate: '沼館城周辺',
   tamba: '丹波', harima: '播磨', bizen: '備前', aki: '安芸', suo: '周防', nagato: '長門', izumo: '出雲',
   bingo: '備後', iwami: '石見', hoki: '伯耆', inaba: '因幡', bitchu: '備中', tosa: '土佐', iyo: '伊予',
   awa: '阿波', sanuki: '讃岐', awaji: '淡路', satsuma: '薩摩', oosumi: '大隅', hyuga: '日向', buzen: '豊前',
@@ -39,6 +47,7 @@ const FACTION_NAMES: Record<string, string> = {
   'hatakeyama-noto': '能登畠山', 'hatakeyama-kawachi': '河内畠山', shiina: '椎名', uesugi: '越後長尾',
   shimazu: '島津', 'shimazu-hoshu': '豊州島津', hongo: '北郷', kimotsuki: '肝付', sagara: '相良',
   otomo: '大友', munakata: '宗像', ryuzoji: '龍造寺', omura: '大村', matsura: '松浦',
+  date: '伊達', mogami: '最上', ashina: '蘆名', tamura: '田村', soma: '相馬', nanbu: '南部', 'ando-hiyama': '檜山安東', onodera: '小野寺',
   satake: '佐竹', yuki: '結城', chiba: '千葉', 'ota-iwatsuki': '岩付太田', satomi: '里見',
 };
 
