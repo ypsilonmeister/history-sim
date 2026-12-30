@@ -1,8 +1,8 @@
 name: Deploy viewer to GitHub Pages
 on:
-  push:
-    branches: [main]
-    paths: ["ui/**", "data/**", ".github/workflows/pages.yml"]
+  # test.yml が、main への push で fast・ui・integration・worldline をすべて通した後に呼ぶ
+  workflow_call:
+  # テストを待たない手動の公開（配信のやり直し・切り戻し用）
   workflow_dispatch:
 permissions:
   contents: read
