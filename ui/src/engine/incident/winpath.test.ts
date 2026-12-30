@@ -365,9 +365,9 @@ describe('守る側の援軍（§11-99）', () => {
 });
 
 describe('守将の同月制約と決断者優先（Issue #313）', () => {
-  it('既定はいずれも 0。0/1 以外を拒否する', () => {
+  it('既定は DEFENDER_SINGLE_REGION_ENABLED=1・DEFENDER_RULER_FIRST_ENABLED=0。0/1 以外を拒否する', () => {
     const cfg = new IncidentConfig();
-    expect(cfg.DEFENDER_SINGLE_REGION_ENABLED).toBe(0);
+    expect(cfg.DEFENDER_SINGLE_REGION_ENABLED).toBe(1);
     expect(cfg.DEFENDER_RULER_FIRST_ENABLED).toBe(0);
     expect(() => new IncidentConfig({ DEFENDER_SINGLE_REGION_ENABLED: 2 })).toThrow(IncidentValueError);
     expect(() => new IncidentConfig({ DEFENDER_RULER_FIRST_ENABLED: -1 })).toThrow(IncidentValueError);
