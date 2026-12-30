@@ -344,7 +344,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, ...OU_LOCAL_REGIONS, 'hida_hagiwara', 'buzen_myokendake', 'chikugo_takao', 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, ...OU_LOCAL_REGIONS, 'hida_hagiwara', 'buzen_myokendake', 'chikugo_takao', 'tamba_kuroi', 'harima_tatsuno', 'bizen_tenjinyama', 'bitchu_tsurukubi', 'hoki_kawaoka', 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -1097,7 +1097,7 @@ describe('丹波・播磨・備前の統合（Issue #89、V1・V2・V4）', () =
       verdicts: baseVerdicts, arakiMiyoshiAffiliationAllowed: false, uragamiStr02ExceptionExplicit: true, tenjinyamaCoordVerified: false,
     })).toEqual({ persons: ['naito-sokatsu'], factions: [], regions: [] });
 
-    // 実データ（STR-01 は直接奉公先未確定、STR-02 は17件一括保留）に対する配置の帰結
+    // 旧 W-164 は STR-01 直接奉公先未確定、STR-02 は17件一括保留。旧判定の帰結も固定する。
     const decided = decideTanbaPlacement({
       verdicts: verdictById,
       arakiMiyoshiAffiliationAllowed: false,
@@ -1109,7 +1109,8 @@ describe('丹波・播磨・備前の統合（Issue #89、V1・V2・V4）', () =
     // world への追加は placement.in_world と一致し、依存判定はすべて採用系
     const tanbaPersons = ledger.records.filter((r: any) => r.kind === 'person');
     const placedIds = tanbaPersons.filter((r: any) => r.placement.in_world).map((r: any) => r.id).sort();
-    expect(placedIds).toEqual(decided.persons);
+    // 2026-12-31の局地配置で追加した4人に限って上乗せ。旧判定や非採用者を丸ごと解除しない。
+    expect(placedIds).toEqual([...decided.persons, 'akai-naomasa', 'akamatsu-masahide', 'uragami-munekage', 'ukita-naoie'].sort());
     for (const p of tanbaPersons) {
       if (p.placement.in_world) {
         expect(world.persons, p.id).toHaveProperty(p.id);
@@ -1123,18 +1124,18 @@ describe('丹波・播磨・備前の統合（Issue #89、V1・V2・V4）', () =
       stats: { leadership: 77, valor: 70, intellect: 74, politics: 76, loyalty: 78, ambition: 65 },
       active_campaign_id: null,
     });
-    expect(world.factions).not.toHaveProperty('uragami');
-    expect(world.regions).not.toHaveProperty('bizen_tenjinyama');
+    expect(world.factions.uragami.head).toBe('uragami-munekage');
+    expect(world.regions.bizen_tenjinyama.controller).toBe('uragami');
     for (const rid of ['tamba', 'harima', 'bizen']) expect(world.regions[rid].controller, rid).toBeNull();
 
-    // 保留・格下げ・裁定リスト4件は world に0件
+    // 保留・格下げは world に0件。裁定リストの赤松政秀は龍野の局地運用主体に限る。
     for (const e of finalCheckEntries) {
       if (e.verdict === 'held' || e.verdict === 'downgraded') {
         expect(world.persons, e.id).not.toHaveProperty(e.id);
         expect(world.factions, e.id).not.toHaveProperty(e.id);
       }
     }
-    for (const id of ['hatano-harumichi', 'ikeda-katsumasa', 'bessho-yasuharu', 'akamatsu-masahide']) {
+    for (const id of ['hatano-harumichi', 'ikeda-katsumasa', 'bessho-yasuharu']) {
       expect(world.persons, id).not.toHaveProperty(id);
     }
 
@@ -1195,10 +1196,12 @@ describe('丹波・播磨・備前の統合（Issue #89、V1・V2・V4）', () =
   it('V4: 時代の逆流（没年・1565以降の結果・直家の独立・荒木の離反・受洗）が world に無い', () => {
     expect(world.persons['naito-sokatsu']).not.toHaveProperty('birth_month');
     expect(Object.keys(world.persons['naito-sokatsu']).filter((k) => /died|death|life_history/.test(k))).toEqual([]);
-    for (const id of ['ukita', 'araki', 'hatano', 'akai', 'akamatsu', 'bessho', 'kodera', 'matsuda', 'uragami']) {
+    for (const id of ['ukita', 'araki', 'hatano', 'akamatsu', 'bessho', 'kodera', 'matsuda']) {
       expect(world.factions, id).not.toHaveProperty(id);
     }
-    for (const id of ['araki-murashige', 'ukita-naoie', 'uragami-munekage', 'takayama-ukon', 'takayama-tomoteru', 'naito-joan']) {
+    // 宇喜多は浦上所属のまま。後年の独立勢力・確証のない城の所有権を遡及しない。
+    expect(world.persons['ukita-naoie']).toMatchObject({ faction: 'uragami', role: 'lord' });
+    for (const id of ['araki-murashige', 'takayama-ukon', 'takayama-tomoteru', 'naito-joan']) {
       expect(world.persons, id).not.toHaveProperty(id);
     }
     expect(JSON.stringify(world.persons['naito-sokatsu'])).not.toMatch(/1565|baptis|christian|rebel|defect/i);
@@ -1269,7 +1272,8 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
       .map((p) => p.target.slice('persons.'.length))
       .sort();
     const actualPersons = Object.keys(w.persons)
-      .filter((id) => CHUGOKU_FACTIONS.includes(w.persons[id].faction))
+      // W-165内の再利用IDは、局地追加後も正確な2人だけを同じ配置表で検査する。
+      .filter((id) => CHUGOKU_FACTIONS.includes(w.persons[id].faction) || ['mimura-iechika', 'ukita-naoie'].includes(id))
       .sort();
     if (JSON.stringify(actualPersons) !== JSON.stringify(allowedPersons)) {
       errors.push(`persons mismatch: actual=${actualPersons.join(',')} expected=${allowedPersons.join(',')}`);
@@ -1288,6 +1292,7 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
         errors.push(`person not allowed: ${pid}`);
         continue;
       }
+      if (person.faction !== pEntry.value.faction) errors.push(`faction mismatch for ${pid}: ${person.faction} != ${pEntry.value.faction}`);
       if (person.role !== pEntry.value.role) {
         errors.push(`role mismatch for ${pid}: ${person.role} != ${pEntry.value.role}`);
       }

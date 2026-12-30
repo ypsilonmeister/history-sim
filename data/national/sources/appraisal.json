@@ -351,14 +351,15 @@
       ],
       "raw_kokudaka": 263887,
       "divisor": 1,
-      "appraised_kokudaka": 263887,
+      "appraised_kokudaka": 237499,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
       "basis": "inference",
-      "note": "同上。"
+      "note": "同上。 2026-12-31 局地分割の親残余。",
+      "whole_province_appraised_kokudaka": 263887
     },
     {
       "id": "harima",
@@ -370,14 +371,15 @@
       ],
       "raw_kokudaka": 358534,
       "divisor": 1,
-      "appraised_kokudaka": 358534,
+      "appraised_kokudaka": 322681,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
       "basis": "inference",
-      "note": "同上。"
+      "note": "同上。 2026-12-31 局地分割の親残余。",
+      "whole_province_appraised_kokudaka": 358534
     },
     {
       "id": "bizen",
@@ -389,14 +391,15 @@
       ],
       "raw_kokudaka": 203388,
       "divisor": 1,
-      "appraised_kokudaka": 203388,
+      "appraised_kokudaka": 183050,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
       "basis": "inference",
-      "note": "同上。"
+      "note": "同上。 2026-12-31 局地分割の親残余。",
+      "whole_province_appraised_kokudaka": 203388
     },
     {
       "id": "aki",
@@ -522,14 +525,15 @@
       ],
       "raw_kokudaka": 100947,
       "divisor": 1,
-      "appraised_kokudaka": 100947,
+      "appraised_kokudaka": 90853,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
       "basis": "inference",
-      "note": "同上。"
+      "note": "同上。 2026-12-31 局地分割の親残余。",
+      "whole_province_appraised_kokudaka": 100947
     },
     {
       "id": "inaba",
@@ -560,14 +564,15 @@
       ],
       "raw_kokudaka": 176929,
       "divisor": 1,
-      "appraised_kokudaka": 176929,
+      "appraised_kokudaka": 159237,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
       "basis": "inference",
-      "note": "同上。"
+      "note": "同上。 2026-12-31 局地分割の親残余。",
+      "whole_province_appraised_kokudaka": 176929
     },
     {
       "id": "tosa",
@@ -1536,6 +1541,111 @@
       "note": "国別参考値の10%を整数分割したモデル値。局地の実石高ではない。",
       "whole_province_appraised_kokudaka": 265998,
       "parent": "chikugo"
+    },
+    {
+      "id": "tamba_kuroi",
+      "provinces": [
+        "丹波国"
+      ],
+      "rs1_no": [
+        40
+      ],
+      "raw_kokudaka": 263887,
+      "divisor": 1,
+      "appraised_kokudaka": 26388,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値の10%を整数分割したモデル値。局地の実石高ではない。",
+      "whole_province_appraised_kokudaka": 263887,
+      "parent": "tamba"
+    },
+    {
+      "id": "harima_tatsuno",
+      "provinces": [
+        "播磨国"
+      ],
+      "rs1_no": [
+        39
+      ],
+      "raw_kokudaka": 358534,
+      "divisor": 1,
+      "appraised_kokudaka": 35853,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値の10%を整数分割したモデル値。局地の実石高ではない。",
+      "whole_province_appraised_kokudaka": 358534,
+      "parent": "harima"
+    },
+    {
+      "id": "bizen_tenjinyama",
+      "provinces": [
+        "備前国"
+      ],
+      "rs1_no": [
+        47
+      ],
+      "raw_kokudaka": 203388,
+      "divisor": 1,
+      "appraised_kokudaka": 20338,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値の10%を整数分割したモデル値。局地の実石高ではない。",
+      "whole_province_appraised_kokudaka": 203388,
+      "parent": "bizen"
+    },
+    {
+      "id": "bitchu_tsurukubi",
+      "provinces": [
+        "備中国"
+      ],
+      "rs1_no": [
+        48
+      ],
+      "raw_kokudaka": 176929,
+      "divisor": 1,
+      "appraised_kokudaka": 17692,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値の10%を整数分割したモデル値。局地の実石高ではない。",
+      "whole_province_appraised_kokudaka": 176929,
+      "parent": "bitchu"
+    },
+    {
+      "id": "hoki_kawaoka",
+      "provinces": [
+        "伯耆国"
+      ],
+      "rs1_no": [
+        43
+      ],
+      "raw_kokudaka": 100947,
+      "divisor": 1,
+      "appraised_kokudaka": 10094,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値の10%を整数分割したモデル値。局地の実石高ではない。",
+      "whole_province_appraised_kokudaka": 100947,
+      "parent": "hoki"
     }
   ]
 }

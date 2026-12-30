@@ -530,6 +530,51 @@
       "access": "viewed",
       "checked_on": "2026-12-30",
       "note": "1557年9月28日（晴久ヵ）翻刻【七】・目録171-1、1561年8月1日（義久）翻刻【一〇】・目録171-20。両奉行人連署、河副美作守久盛・立原備前守幸隆。刊本pp.10–11（PDF16–17頁）、目録pp.66–67（PDF72–73頁）。写しの翻刻で当時の自筆原本ではない。独立査読で翻刻番号と目録番号の混同を訂正。"
+    },
+    {
+      "id": "WEST-TSURU-HISTORY",
+      "title": "岡山県「備中兵乱」第3巻",
+      "url": "https://www.pref.okayama.lg.jp/uploaded/attachment/402814.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "永禄4年（1561）、鶴首城から備中松山城に本拠を移す。"
+    },
+    {
+      "id": "WEST-TSURU-SURVEY",
+      "title": "岡山県中世城館跡総合調査報告書 第2冊",
+      "url": "https://adeac.jp/viewitem/okayama-pref-digioka/viewer/viewer/M2020062415384010676/data/M2020062415384010676.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "城館126、成羽鶴首城頂部の位置。"
+    },
+    {
+      "id": "WEST-KAWA-HISTORY",
+      "title": "鳥取県公文書館・岡村吉彦「第62回県史だより」",
+      "url": "https://www.pref.tottori.lg.jp/dd.aspx?menuid=156155",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "16世紀初頭の降伏は県史筆者の推定。1562年の河岡久貞の尼子離反に注2（永禄5年11月2日毛利元就書状写、『萩藩閥閲録』巻33粟屋）。"
+    },
+    {
+      "id": "WEST-KAWA-SITE",
+      "title": "米子市文化財保存活用地域計画 資料編「歴史文化遺産リスト」",
+      "url": "https://www.city.yonago.lg.jp/secure/51486/shiryohen.pdf#page=44",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "第37項 河岡城（川岡城・河岡陣小屋）跡。所在地は河岡、遺構は不明。"
+    },
+    {
+      "id": "WEST-KAWA-POINT",
+      "title": "CODH「日本歴史地名大系」地名項目・河岡村",
+      "url": "https://geoshape.ex.nii.ac.jp/nrct/resource/32/320000228300.html",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "近世村の代表点を周辺の表示に借用。16世紀の城跡位置・国境・勢力圏の確定値ではない。"
     }
   ],
   "placements": [
@@ -1351,12 +1396,15 @@
     {
       "judgment_id": "mimura-iechika",
       "target": "persons.mimura-iechika",
-      "allowed": false,
-      "value": null,
+      "allowed": true,
+      "value": {
+        "faction": "mimura",
+        "role": "head"
+      },
       "source_ids": [
         "W165-S04"
       ],
-      "basis": "該当勢力が現行worldに未設置のため未配置（サイドカー記録のみ）",
+      "basis": "翌1561年に本拠が鶴首から備中松山へ移る以前の局地。毛利への従属、周辺領有や後日の移転は設定しない。",
       "adjudication": null
     },
     {
@@ -1505,13 +1553,16 @@
     {
       "judgment_id": "ukita-naoie",
       "target": "persons.ukita-naoie",
-      "allowed": false,
-      "value": null,
+      "allowed": true,
+      "value": {
+        "faction": "uragami",
+        "role": "lord"
+      },
       "source_ids": [
         "W165-S04",
         "W165-S28"
       ],
-      "basis": "W-164（#89）担当の再利用IDであり二重登録回避のため未配置",
+      "basis": "宗景の1554–55年頃以降の本拠。直家は既存主従判定W164-R19から浦上所属とするだけで、この城への在住・派遣、後年の独立を設定しない。",
       "adjudication": null
     },
     {
@@ -2445,13 +2496,12 @@
       "source_ids": [
         "W165-S04"
       ],
-      "in_world": false,
+      "in_world": true,
       "life_history": {
         "birth_year": null,
         "death_year": 1566
       },
-      "note": "高梁市公式『備中松山城の沿革』『略史』で1560当時の成羽鶴首城主・1561小早川隆景の加勢による備中松山城攻略・1566興禅寺での暗殺を確認。",
-      "exclusion_reason": "no_faction_in_world"
+      "note": "高梁市公式『備中松山城の沿革』『略史』で1560当時の成羽鶴首城主・1561小早川隆景の加勢による備中松山城攻略・1566興禅寺での暗殺を確認。"
     },
     {
       "id": "mimura-iechika",
@@ -3151,13 +3201,13 @@
         "W165-S04",
         "W165-S28"
       ],
-      "in_world": false,
+      "in_world": true,
       "life_history": {
         "birth_year": null,
         "death_year": null
       },
       "note": "W-164検証済みID（reuse）。高梁市公式で1566三村家親暗殺・1567明禅寺合戦への関与を確認。二重登録なし。",
-      "exclusion_reason": "reuse_w164_no_faction_in_world"
+      "placement_basis": "W-164の既存ID・能力値・浦上所属を再利用。同一人物を1回だけ配置。"
     },
     {
       "id": "ukita-naoie",
@@ -5835,9 +5885,10 @@
       "source_ids": [
         "W165-S04"
       ],
-      "in_world": false,
+      "in_world": true,
       "quantities": {},
-      "note": "高梁市公式『備中松山城略史』で永禄2〜4年期の三村家親本拠（鶴首城）を確認。"
+      "note": "高梁市公式『備中松山城略史』で永禄2〜4年期の三村家親本拠（鶴首城）を確認。",
+      "world_region": "bitchu_tsurukubi"
     },
     {
       "id": "bitchu-matsuyama",
@@ -6059,6 +6110,12 @@
         "person": "amago-haruhisa",
         "head_changed_month": "不明",
         "reason": "出典で分かるのは天文6年（1537）まで。月を確認できない。"
+      },
+      {
+        "faction": "mimura",
+        "person": "mimura-iechika",
+        "head_changed_month": "不明",
+        "reason": "成羽鶴首の本拠継続と家督継承月は区別。月は未確定。"
       }
     ]
   },
@@ -6201,5 +6258,94 @@
         "吉田は1563個別戦功の確定でなく両代奉公の市解説を主根拠に。各役・能力は史料の直記とゲーム分類を分ける。"
       ]
     }
+  },
+  "local_seats_20261231": {
+    "as_of": "1560-05",
+    "model": "局地の6資源は全国テンプレートの10%（切捨て）、残りは親に保存。国単位は帰属未確定のまま。局地と親を結ぶ1辺は抽象的で、城間の距離や道路を表さない。家臣の能力は既存台帳のモデル調整値であって史料の数値ではない。",
+    "sites": [
+      {
+        "region": "bitchu_tsurukubi",
+        "parent": "bitchu",
+        "controller": "mimura",
+        "castle": "tsurukubi",
+        "head": "mimura-iechika",
+        "persons": [
+          "mimura-iechika"
+        ],
+        "source_ids": [
+          "W165-S04",
+          "WEST-TSURU-HISTORY",
+          "WEST-TSURU-SURVEY"
+        ],
+        "basis": "inference",
+        "confidence": "probable",
+        "reason": "翌1561年に本拠が鶴首から備中松山へ移る以前の局地。毛利への従属、周辺領有や後日の移転は設定しない。",
+        "geo": [
+          34.775833,
+          133.535833
+        ],
+        "point_note": "城館調査第2冊 #126、34°46′33″・133°32′09″。"
+      },
+      {
+        "region": "hoki_kawaoka",
+        "parent": "hoki",
+        "controller": "amago",
+        "castle": null,
+        "head": null,
+        "persons": [],
+        "source_ids": [
+          "WEST-KAWA-HISTORY",
+          "WEST-KAWA-SITE",
+          "WEST-KAWA-POINT"
+        ],
+        "basis": "inference",
+        "confidence": "probable",
+        "reason": "河岡を本拠とした国人が16世紀初頭に尼子へ服したとの県史の推定と、1562年の尼子離反・出雲人質への言及から連続を推定。1560年5月の直接記録ではない。河岡氏を介した局地的影響のみで、尼子の直接領有、当月の久貞の役職・在城、伯耆一国支配は主張しない。",
+        "geo": [
+          35.40825,
+          133.4029
+        ],
+        "point_note": "米子市は城の遺構不明。近世の河岡村代表点を用いた「河岡周辺」で、城址を打点しない。"
+      }
+    ],
+    "previous_placements": [
+      {
+        "id": "tsurukubi",
+        "in_world": false
+      },
+      {
+        "id": "mimura-iechika",
+        "in_world": false,
+        "exclusion_reason": "no_faction_in_world"
+      },
+      {
+        "id": "ukita-naoie",
+        "in_world": false,
+        "exclusion_reason": "reuse_w164_no_faction_in_world"
+      },
+      {
+        "judgment_id": "mimura-iechika",
+        "target": "persons.mimura-iechika",
+        "allowed": false,
+        "value": null,
+        "source_ids": [
+          "W165-S04"
+        ],
+        "basis": "該当勢力が現行worldに未設置のため未配置（サイドカー記録のみ）",
+        "adjudication": null
+      },
+      {
+        "judgment_id": "ukita-naoie",
+        "target": "persons.ukita-naoie",
+        "allowed": false,
+        "value": null,
+        "source_ids": [
+          "W165-S04",
+          "W165-S28"
+        ],
+        "basis": "W-164（#89）担当の再利用IDであり二重登録回避のため未配置",
+        "adjudication": null
+      }
+    ]
   }
 }

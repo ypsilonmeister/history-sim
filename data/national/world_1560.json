@@ -26,7 +26,8 @@
     "shikoku_flesh_264_draft_note": "四国（2026-12-27提案）: 親泰の実父は国親、家所属は養家の香宗我部家。長宗我部の後継リスト・城・領国・兵数は変えない。sources/shikoku.json の review_draft_20261227 と旧W-166判定を区別する。",
     "kanto_lineage_264_draft_note": "関東既存5名の出生家・養家6所属候補（2026-12-27）。小山家は出生家識別のみ。出典は sources/kanto.json review_lineage_draft_20261227。旧156件・当主・資源・ルール・生没年は維持。",
     "kyushu_local_seats_note": "九州の局地本拠10件を追加し既存10家を通常化。採用済み当主・本拠・既存代表座標を再利用し、地図は境界ではなく局地印。親7国の資源と参考石高の10%を均等整数配分し、親↔局地を1辺で接続。親9国のcontrollerは従来通りnull。数値・地形・隣接はモデル値であり実際の領域・人口・兵数・交通の推定ではない。元の史料・保留・外交・人物は維持。",
-    "ou_local_seats_note": "2026-12-31 奥羽8家の既存本拠を局地に配置し通常化。陸奥・出羽はcontroller:null維持。親国の6資源の10%を各4拠点に均等整数配分。実領域・兵数・交通の史実推定ではない。元の史料採否・人物・外交・保留は不変。"
+    "ou_local_seats_note": "2026-12-31 奥羽8家の既存本拠を局地に配置し通常化。陸奥・出羽はcontroller:null維持。親国の6資源の10%を各4拠点に均等整数配分。実領域・兵数・交通の史実推定ではない。元の史料採否・人物・外交・保留は不変。",
+    "west_local_seats_20261231": "丹波・播磨・備前・備中・伯耆では各1局地だけ実効勢力を置く。5親国は未確定のまま。親の6資源を10%ずつ取り分け、局地–親の抽象辺だけを追加。sources/tanba.json・mori.json の local_seats_20261231 に範囲・根拠を記録。"
   },
   "period": {
     "start": [
@@ -886,6 +887,58 @@
       "name": "田尻",
       "home_region": "chikugo_takao",
       "overlord": "otomo"
+    },
+    "akai": {
+      "exists": true,
+      "status": "active",
+      "head": "akai-naomasa",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "akai-house",
+      "home_region": "tamba_kuroi",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "赤井（黒井）"
+    },
+    "akamatsu-tatsuno": {
+      "exists": true,
+      "status": "active",
+      "head": "akamatsu-masahide",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "akamatsu-tatsuno-house",
+      "home_region": "harima_tatsuno",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "龍野赤松"
+    },
+    "uragami": {
+      "exists": true,
+      "status": "active",
+      "head": "uragami-munekage",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "uragami-house",
+      "home_region": "bizen_tenjinyama",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "浦上（宗景）"
+    },
+    "mimura": {
+      "exists": true,
+      "status": "active",
+      "head": "mimura-iechika",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "mimura-house",
+      "home_region": "bitchu_tsurukubi",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "三村"
     }
   },
   "persons": {
@@ -4815,6 +4868,81 @@
         "politics": 60,
         "loyalty": 70
       }
+    },
+    "akai-naomasa": {
+      "name": "赤井（荻野）直正",
+      "alive": true,
+      "faction": "akai",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 76,
+        "valor": 79,
+        "intellect": 65,
+        "politics": 60,
+        "loyalty": 68,
+        "ambition": 64
+      }
+    },
+    "akamatsu-masahide": {
+      "name": "赤松政秀",
+      "alive": true,
+      "faction": "akamatsu-tatsuno",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 70,
+        "valor": 69,
+        "intellect": 64,
+        "politics": 65,
+        "loyalty": 65,
+        "ambition": 58
+      }
+    },
+    "uragami-munekage": {
+      "name": "浦上宗景",
+      "alive": true,
+      "faction": "uragami",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 76,
+        "valor": 68,
+        "intellect": 74,
+        "politics": 80,
+        "loyalty": 73,
+        "ambition": 69
+      }
+    },
+    "ukita-naoie": {
+      "name": "宇喜多直家",
+      "alive": true,
+      "faction": "uragami",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 73,
+        "valor": 64,
+        "intellect": 77,
+        "politics": 75,
+        "loyalty": 65,
+        "ambition": 68
+      }
+    },
+    "mimura-iechika": {
+      "name": "三村家親",
+      "alive": true,
+      "faction": "mimura",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 74,
+        "valor": 71,
+        "intellect": 69,
+        "politics": 66,
+        "loyalty": 65,
+        "ambition": 71
+      }
     }
   },
   "regions": {
@@ -5374,17 +5502,18 @@
       "occupation_months": 0,
       "neighbors": [
         "harima",
+        "tamba_kuroi",
         "wakasa"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 263887
+      "appraised_kokudaka": 237499
     },
     "harima": {
       "controller": null,
@@ -5393,18 +5522,19 @@
       "occupation_months": 0,
       "neighbors": [
         "bizen",
+        "harima_tatsuno",
         "inaba",
         "tamba"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 358534
+      "appraised_kokudaka": 322681
     },
     "bizen": {
       "controller": null,
@@ -5413,17 +5543,18 @@
       "occupation_months": 0,
       "neighbors": [
         "bitchu",
+        "bizen_tenjinyama",
         "harima"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 203388
+      "appraised_kokudaka": 183050
     },
     "aki": {
       "controller": "mori",
@@ -5558,18 +5689,19 @@
       "neighbors": [
         "bingo",
         "bitchu",
+        "hoki_kawaoka",
         "inaba",
         "izumo"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 100947
+      "appraised_kokudaka": 90853
     },
     "inaba": {
       "controller": null,
@@ -5597,18 +5729,19 @@
       "occupation_months": 0,
       "neighbors": [
         "bingo",
+        "bitchu_tsurukubi",
         "bizen",
         "hoki"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 176929
+      "appraised_kokudaka": 159237
     },
     "tosa": {
       "controller": null,
@@ -6708,6 +6841,91 @@
       "mobilizable_troops": 20,
       "supply_stock": 20,
       "appraised_kokudaka": 26599
+    },
+    "tamba_kuroi": {
+      "controller": "akai",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "tamba"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 26388
+    },
+    "harima_tatsuno": {
+      "controller": "akamatsu-tatsuno",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "harima"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 35853
+    },
+    "bizen_tenjinyama": {
+      "controller": "uragami",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bizen"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 20338
+    },
+    "bitchu_tsurukubi": {
+      "controller": "mimura",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bitchu"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 17692
+    },
+    "hoki_kawaoka": {
+      "controller": "amago",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "hoki"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 10094
     }
   },
   "relations": [
@@ -7027,7 +7245,11 @@
       "kosokabe-house": {},
       "oyama-kanto-house": {},
       "miki-house": {},
-      "tajiri-house": {}
+      "tajiri-house": {},
+      "akai-house": {},
+      "akamatsu-tatsuno-house": {},
+      "uragami-house": {},
+      "mimura-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {

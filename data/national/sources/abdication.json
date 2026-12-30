@@ -324,6 +324,34 @@
         "https://www.city.yanagawa.fukuoka.jp/rekishibunka/bunkazai/yanagawabunkazai/5776.html"
       ],
       "note": "生前譲渡と実権保持の先例未確認。"
+    },
+    "akai-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "https://rekihaku.pref.hyogo.lg.jp/digital_museum/komonjo/about_shuin/"
+      ],
+      "note": "この局地の帰属から生前譲渡・実権分離の先例や家督順を推定しない。"
+    },
+    "akamatsu-tatsuno-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "https://www.pref.okayama.lg.jp/site/kodai/622717.html"
+      ],
+      "note": "この局地の帰属から生前譲渡・実権分離の先例や家督順を推定しない。"
+    },
+    "uragami-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "https://www.pref.okayama.lg.jp/site/kodai/622717.html"
+      ],
+      "note": "この局地の帰属から生前譲渡・実権分離の先例や家督順を推定しない。"
+    },
+    "mimura-house": {
+      "verdict": "insufficient",
+      "sources": [
+        "https://www.city.takahashi.lg.jp/site/bichu-matsuyama/enkaku.html"
+      ],
+      "note": "この局地の帰属から生前譲渡・実権分離の先例や家督順を推定しない。"
     }
   }
 }

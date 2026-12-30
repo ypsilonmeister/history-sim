@@ -160,7 +160,7 @@ describe('全国版の表示', () => {
     }
   });
 
-  it('九州10家の局地本拠を全国に表示し、通常勢力の日本語ラベルを使う', async () => {
+  it('局地拠点を全国シートだけに表示し、通常勢力の日本語ラベルを使う', async () => {
     await page.viewport(1366, 900);
     mount();
     await expect.element(button('設定')).toBeInTheDocument();
@@ -187,6 +187,11 @@ describe('全国版の表示', () => {
       ['hida_hagiwara', '萩原周辺（三木（姉小路））'],
       ['buzen_myokendake', '妙見岳城周辺（大友）'],
       ['chikugo_takao', '鷹尾城周辺（田尻）'],
+      ['tamba_kuroi', '黒井城周辺（赤井（黒井））'],
+      ['harima_tatsuno', '龍野古城周辺（龍野赤松）'],
+      ['bizen_tenjinyama', '天神山城周辺（浦上（宗景））'],
+      ['bitchu_tsurukubi', '成羽鶴首城周辺（三村）'],
+      ['hoki_kawaoka', '河岡周辺（尼子）'],
     ];
     for(const [id,label] of expected){
       const node=map.querySelector(`[data-region="${id}"]`);

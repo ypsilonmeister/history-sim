@@ -22,6 +22,10 @@ export const FACTIONS: Record<string, FactionMeta> = {
   'wakasa-takeda': { name: '若狭武田', short: '若', main: '#4a5b62', accent: '#e8f2f4' },
   miki: { name: '三木（姉小路）', short: '木', main: '#47685a', accent: '#e4f1ec' },
   tajiri: { name: '田尻', short: '尻', main: '#77536d', accent: '#f2e6ef' },
+  akai: { name: '赤井（黒井）', short: '赤', main: '#813d48', accent: '#f5e6e8' },
+  'akamatsu-tatsuno': { name: '龍野赤松', short: '龍', main: '#45653c', accent: '#edf3e4' },
+  uragami: { name: '浦上（宗景）', short: '浦', main: '#3b5f7e', accent: '#e8f1f6' },
+  mimura: { name: '三村', short: '村', main: '#765c30', accent: '#f5ecda' },
   // 九州の仮勢力（Issue #93）
   shimazu: { name: '島津', short: '島', main: '#2b2d42', accent: '#f2e8cf' },
   'shimazu-hoshu': { name: '豊州島津', short: '豊', main: '#4f5d75', accent: '#edf2f4' },

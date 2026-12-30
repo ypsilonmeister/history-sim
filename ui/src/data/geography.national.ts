@@ -103,6 +103,15 @@ const OU_LOCAL_SITES = [
   site('chikugo_takao', '鷹尾城', 'honjo', 'chikugo_takao', 'right'),
 ];
 
+// 丹波・播磨・山陽山陰の局地。河岡は城址の位置未確定につき、旧村の代表点で示す。
+const WESTERN_LOCAL_SITES = [
+  site('tamba_kuroi', '黒井城', 'honjo', 'tamba_kuroi', 'right'),
+  site('harima_tatsuno', '龍野古城（鶏籠山）', 'honjo', 'harima_tatsuno', 'right'),
+  site('bizen_tenjinyama', '天神山城', 'honjo', 'bizen_tenjinyama', 'right'),
+  site('bitchu_tsurukubi', '成羽鶴首城', 'honjo', 'bitchu_tsurukubi', 'right'),
+  site('hoki_kawaoka', '河岡周辺', 'area', 'hoki_kawaoka', 'right'),
+];
+
 const CHUBU_SITES = Object.fromEntries([...CASTLES, ...PLACES].map((s) => [s.id, s]));
 const via = (...ids: string[]) => path(ids.map((id) => CHUBU_SITES[id].marker));
 
@@ -200,7 +209,7 @@ function overviewSite(site: Site): Site {
   throw new Error(`全国シートに ${site.id} の表示位置を取れない`);
 }
 
-const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SITES, ...SHIKOKU_LOCAL_SITES, ...KYUSHU_LOCAL_SITES, ...OU_LOCAL_SITES].map((source) => {
+const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SITES, ...SHIKOKU_LOCAL_SITES, ...KYUSHU_LOCAL_SITES, ...OU_LOCAL_SITES, ...WESTERN_LOCAL_SITES].map((source) => {
   const site = overviewSite(source);
   return [site.id, site];
 }));
@@ -298,7 +307,8 @@ const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([
 
 // 局地拠点は一国や郡の支配を示さないので、面ではなく実座標を中心とする印を置く（境界線は引かない）。
 const LOCAL_SITES = ['settsu_akutagawa', 'yamato_shigisan', 'noto_nanao', 'etchu_matsukura',
-  ...SHIKOKU_LOCAL_SITES.map(({ id }) => id), ...KYUSHU_LOCAL_SITES.map(({ id }) => id), ...OU_LOCAL_SITES.map(({ id }) => id)];
+  ...SHIKOKU_LOCAL_SITES.map(({ id }) => id), ...KYUSHU_LOCAL_SITES.map(({ id }) => id), ...OU_LOCAL_SITES.map(({ id }) => id),
+  ...WESTERN_LOCAL_SITES.map(({ id }) => id)];
 // 国の面が後から支配されても印が隠れないよう、印は面の後ろに並べる（塗りはこの順に描く）。
 const localMarks = Object.fromEntries(LOCAL_SITES.map((id) => {
   const [x, y] = overviewSites[id].marker!;
@@ -337,6 +347,7 @@ export const NATIONAL_BASE: GeoSet = {
     { name: '「国土数値情報（行政区域データ・大正9年）」（国土交通省）を加工して作成',
       url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html' },
     { name: '国土数値情報の利用規約', url: 'https://nlftp.mlit.go.jp/ksj/other/agreement_02.html' },
+    { name: '『日本歴史地名大系』地名項目データセット（CODH作成、CC BY 4.0、河岡村の代表点）', url: 'https://doi.org/10.20676/00000448' },
     { name: 'CODH「歴史地名地点データセット」（CC BY 4.0、鷹尾城跡の座標を丸めて使用）', url: 'https://doi.org/10.20676/00000456' },
   ],
   note: '現代の地形を使用。境界は1920年の郡界を束ねて推定した国境。細い線は国の内側のゲーム用の区分。地域間の移動は世界データの隣接で決まる。',

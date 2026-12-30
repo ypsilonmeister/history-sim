@@ -106,6 +106,11 @@
 | 萩原周辺 (hida_hagiwara) | 三木（姉小路） (miki) | 三木（姉小路） (miki) |
 | 妙見岳城周辺 (buzen_myokendake) | 大友 (otomo) | 大友 (otomo) |
 | 鷹尾城周辺 (chikugo_takao) | 田尻 (tajiri) | 田尻 (tajiri) |
+| 黒井城周辺 (tamba_kuroi) | 赤井（黒井） (akai) | 赤井（黒井） (akai) |
+| 龍野古城周辺 (harima_tatsuno) | 龍野赤松 (akamatsu-tatsuno) | 龍野赤松 (akamatsu-tatsuno) |
+| 天神山城周辺 (bizen_tenjinyama) | 浦上（宗景） (uragami) | 浦上（宗景） (uragami) |
+| 成羽鶴首城周辺 (bitchu_tsurukubi) | 三村 (mimura) | 三村 (mimura) |
+| 河岡周辺 (hoki_kawaoka) | 尼子 (amago) | 尼子 (amago) |
 
 | 勢力 | 期末当主 | 状態 |
 |---|---|---|
@@ -125,7 +130,7 @@
 | 三好 (miyoshi) | 三好長慶 (miyoshi-nagayoshi) | 存続 |
 | 河内畠山 (hatakeyama-kawachi) | 不在 | 断絶 1564-09（extinct） |
 | 毛利 (mori) | 毛利輝元（幸鶴丸） (mori-terumoto) | 存続 |
-| 尼子 (amago) | 不在 | 断絶 1567-04（extinct） |
+| 尼子 (amago) | 尼子義久 (amago-yoshihisa) | 存続 |
 | 島津 (shimazu) | 島津義久 (shimazu-yoshihisa) | 存続 |
 | 豊州島津 (shimazu-hoshu) | 不在 | 存続（regency） |
 | 北郷 (hongo) | 北郷時久 (hongo-tokihisa) | 存続 |
@@ -167,6 +172,10 @@
 | 里見 (satomi) | 里見義弘 (satomi-yoshihiro) | 存続 |
 | 三木（姉小路） (miki) | 三木良頼 (miki-yoshiyori) | 存続 |
 | 田尻 (tajiri) | 田尻親種 (tajiri-chikatane) | 存続 |
+| 赤井（黒井） (akai) | 赤井（荻野）直正 (akai-naomasa) | 存続 |
+| 龍野赤松 (akamatsu-tatsuno) | 赤松政秀 (akamatsu-masahide) | 存続 |
+| 浦上（宗景） (uragami) | 浦上宗景 (uragami-munekage) | 存続 |
+| 三村 (mimura) | 三村家親 (mimura-iechika) | 存続 |
 
 ## 支配の推移（シード0、区間）
 
@@ -263,6 +272,11 @@
 - 萩原周辺 (hida_hagiwara): 1560-05〜1573-12 三木（姉小路） (miki)
 - 妙見岳城周辺 (buzen_myokendake): 1560-05〜1573-12 大友 (otomo)
 - 鷹尾城周辺 (chikugo_takao): 1560-05〜1573-12 田尻 (tajiri)
+- 黒井城周辺 (tamba_kuroi): 1560-05〜1573-12 赤井（黒井） (akai)
+- 龍野古城周辺 (harima_tatsuno): 1560-05〜1573-12 龍野赤松 (akamatsu-tatsuno)
+- 天神山城周辺 (bizen_tenjinyama): 1560-05〜1573-12 浦上（宗景） (uragami)
+- 成羽鶴首城周辺 (bitchu_tsurukubi): 1560-05〜1573-12 三村 (mimura)
+- 河岡周辺 (hoki_kawaoka): 1560-05〜1573-12 尼子 (amago)
 
 ## 当主の推移（シード0、区間）
 
@@ -282,7 +296,7 @@
 - 三好 (miyoshi): 1560-05〜1573-12 三好長慶 (miyoshi-nagayoshi)
 - 河内畠山 (hatakeyama-kawachi): 1560-05〜1564-08 畠山高政 (hatakeyama-takamasa)（1564-09 断絶）
 - 毛利 (mori): 1560-05〜1562-06 毛利隆元 (mori-takamoto) → 1562-07〜1573-12 毛利輝元（幸鶴丸） (mori-terumoto)
-- 尼子 (amago): 1560-05〜1567-03 尼子晴久 (amago-haruhisa)（1567-04 断絶）
+- 尼子 (amago): 1560-05〜1569-09 尼子晴久 (amago-haruhisa) → 1569-10〜1573-12 尼子義久 (amago-yoshihisa)
 - 島津 (shimazu): 1560-05〜1569-09 島津貴久 (shimazu-takahisa) → 1569-10〜1573-12 島津義久 (shimazu-yoshihisa)
 - 豊州島津 (shimazu-hoshu): 1560-05〜1565-10 島津忠親 (shimazu-tadachika) → 1565-11〜1573-12 不在
 - 北郷 (hongo): 1560-05〜1573-12 北郷時久 (hongo-tokihisa)
@@ -324,6 +338,10 @@
 - 里見 (satomi): 1560-05〜1573-12 里見義弘 (satomi-yoshihiro)
 - 三木（姉小路） (miki): 1560-05〜1573-12 三木良頼 (miki-yoshiyori)
 - 田尻 (tajiri): 1560-05〜1573-12 田尻親種 (tajiri-chikatane)
+- 赤井（黒井） (akai): 1560-05〜1573-12 赤井（荻野）直正 (akai-naomasa)
+- 龍野赤松 (akamatsu-tatsuno): 1560-05〜1573-12 赤松政秀 (akamatsu-masahide)
+- 浦上（宗景） (uragami): 1560-05〜1573-12 浦上宗景 (uragami-munekage)
+- 三村 (mimura): 1560-05〜1573-12 三村家親 (mimura-iechika)
 
 ## トレース目標（シード0）
 
@@ -357,7 +375,6 @@
 - 第四次川中島の戦いは部分一致 — 時期: 史実は1561-08〜1561-10、この世界は1561-07
 - 北畠家の当主が北畠具房でない期間 5か月 — 最初の逸脱: 1562-01
 - 史実にない大事件: 河内畠山家の離散 — 1564-09
-- 史実にない大事件: 尼子家の離散 — 1567-04
 - 史実にない大事件: 今川家の離散 — 1569-08
 - 史実にない大事件: 斎藤家の離散 — 1569-09
 - 史実にない大事件: 六角家の離散 — 1572-01
@@ -372,6 +389,7 @@
 - 史実にない大事件: 島津忠親の病死 — 1565-11
 - 史実にない大事件: 由良成繁の病死 — 1566-07
 - 史実にない大事件: 肝付兼続の病死 — 1568-09
+- 史実にない大事件: 尼子晴久の病死 — 1569-10
 - 史実にない大事件: 島津貴久の病死 — 1569-10
 - 史実にない大事件: 北条氏康の病死 — 1570-03
 - 史実にない大事件: 南部晴政の病死 — 1571-02
@@ -555,7 +573,6 @@
 - 史実にない大事件: 山本菅助の病死 — 1562-09
 - 史実にない大事件: 御南の病死 — 1568-09
 - 史実にない大事件: 真田幸綱の病死 — 1569-05
-- 史実にない大事件: 尼子晴久の病死 — 1569-10
 - 史実にない大事件: 馬場信房の病死 — 1569-10
 - 史実にない大事件: 北条綱成の病死 — 1570-03
 - 史実にない大事件: 稲葉良通の病死 — 1570-03
@@ -660,6 +677,11 @@
 | 萩原周辺 (hida_hagiwara) | 三木（姉小路） (miki) 20/20 |
 | 妙見岳城周辺 (buzen_myokendake) | 大友 (otomo) 20/20 |
 | 鷹尾城周辺 (chikugo_takao) | 田尻 (tajiri) 20/20 |
+| 黒井城周辺 (tamba_kuroi) | 赤井（黒井） (akai) 20/20 |
+| 龍野古城周辺 (harima_tatsuno) | 龍野赤松 (akamatsu-tatsuno) 20/20 |
+| 天神山城周辺 (bizen_tenjinyama) | 浦上（宗景） (uragami) 20/20 |
+| 成羽鶴首城周辺 (bitchu_tsurukubi) | 三村 (mimura) 20/20 |
+| 河岡周辺 (hoki_kawaoka) | 尼子 (amago) 20/20 |
 
 | 目標 | 成立 |
 |---|---|
@@ -688,7 +710,7 @@
 開始直前と月末の支配を連続値ごとに圧縮して A→B→A を数える（無支配も1つの値）。短期は A を失った月から戻る月まで12か月以内。同月中だけの往復は見えない。
 採点とは別の観測値であり、史実との不一致を示すものではない。N3b の発報条件とは別に、1回の往復から数える。国と局地拠点が混在する。
 
-全 93 地域中、既存 N3b 対象 15、対象外 78。
+全 98 地域中、既存 N3b 対象 15、対象外 83。
 全国の往復 1 件（短期 0 件）。
 N3b 対象地域 0 件（短期 0 件）、対象外地域 1 件（短期 0 件）。
 
@@ -699,4 +721,4 @@ N3b 対象地域 0 件（短期 0 件）、対象外地域 1 件（短期 0 件�
 | --- | --- | --- | --- | --- | --- |
 | 備後 (bingo) | 対象外 | 1 | 0 | 0 | 1 |
 
-往復0件の 92 地域は表から省略。
+往復0件の 97 地域は表から省略。

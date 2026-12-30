@@ -1,6 +1,11 @@
 {
   "min_shared_units": 1.0,
   "edge_without_contact": [
+    {"a": "tamba", "b": "tamba_kuroi", "reason": "局地拠点は面を持たない。親国との抽象的な1辺は実在経路や国境を示さない。"},
+    {"a": "harima", "b": "harima_tatsuno", "reason": "局地拠点は面を持たない。親国との抽象的な1辺は実在経路や国境を示さない。"},
+    {"a": "bizen", "b": "bizen_tenjinyama", "reason": "局地拠点は面を持たない。親国との抽象的な1辺は実在経路や国境を示さない。"},
+    {"a": "bitchu", "b": "bitchu_tsurukubi", "reason": "局地拠点は面を持たない。親国との抽象的な1辺は実在経路や国境を示さない。"},
+    {"a": "hoki", "b": "hoki_kawaoka", "reason": "局地拠点は面を持たない。親国との抽象的な1辺は実在経路や国境を示さない。"},
     {"a": "dewa", "b": "dewa_yonezawa", "reason": "奥羽の局地本拠と親国を結ぶ抽象的な1辺。物理的国境・実在経路ではない。"},
     {"a": "dewa", "b": "dewa_yamagata", "reason": "奥羽の局地本拠と親国を結ぶ抽象的な1辺。物理的国境・実在経路ではない。"},
     {"a": "mutsu", "b": "mutsu_kurokawa", "reason": "奥羽の局地本拠と親国を結ぶ抽象的な1辺。物理的国境・実在経路ではない。"},
