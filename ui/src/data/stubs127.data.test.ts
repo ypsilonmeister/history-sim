@@ -23,6 +23,11 @@ const SPLIT_LOCAL: Record<string,string> = {
   hida_hagiwara: 'hida',
   buzen_myokendake: 'buzen',
   chikugo_takao: 'chikugo',
+  tamba_kuroi: 'tamba',
+  harima_tatsuno: 'harima',
+  bizen_tenjinyama: 'bizen',
+  bitchu_tsurukubi: 'bitchu',
+  hoki_kawaoka: 'hoki',
 
   satsuma_uchijo: 'satsuma',
   oosumi_kouyama: 'oosumi',
@@ -107,7 +112,7 @@ const HOJO_ADDED_PERSONS = [
   'matsuda-chikuzen-no-kami', 'naito-tsunahide', 'kano-yasumitsu',
 ];
 
-const TANBA_ADDED_PERSONS = ['naito-sokatsu'];
+const TANBA_ADDED_PERSONS = ['naito-sokatsu', 'akai-naomasa', 'akamatsu-masahide', 'uragami-munekage', 'ukita-naoie'];
 /** 浅井の薄い肉入れ（Issue #264 工程2）で足した人物3名。 */
 const AZAI_THIN_PERSONS = ['isono-kazumasa', 'imai-sadakiyo', 'dodo-kuranosuke'];
 /** 甲信越・若狭の薄い肉入れ（Issue #264 工程2）で足した人物3名。 */
@@ -162,7 +167,7 @@ const KANTO_PERSONS = [
 
 /** Issue #102 で足した河内畠山。 */
 const KINAI_FACTIONS = ['hatakeyama-kawachi'] as const;
-const CHUGOKU_THIN_PERSONS = ['honjo-tsunemitsu', 'yonehara-tsunahiro',
+const CHUGOKU_THIN_PERSONS = ['honjo-tsunemitsu', 'yonehara-tsunahiro', 'mimura-iechika',
   // 2026-12-30 中国拡充（オーナー承認済み）
   'kawazoe-hisamori', 'ozaki-no-tsubone', 'sugihara-morishige', 'tachihara-yukitaka',
 ] as const;
@@ -201,7 +206,11 @@ describe('全国の仮置き（Issue #127）', () => {
     }
     const stubSet = new Set(STUB_REGIONS);
     for (const [id, r] of Object.entries<any>(world.regions)) {
-      if (!stubSet.has(id)) expect(r, id).not.toHaveProperty('provisional');
+      if (!stubSet.has(id)) {
+        const addedProvisional = ['izumi', 'kii', 'tajima', 'mimasaka', 'iki', 'tsushima', 'ise_north', 'iga', 'sado', 'oki', 'tango'];
+        if (addedProvisional.includes(id)) expect(r.provisional, id).toBe(true);
+        else expect(r, id).not.toHaveProperty('provisional');
+      }
     }
     for (const sc of Object.values(STUB_SIDECARS)) {
       expect(sc.meta).toMatchObject({ issue: 127, provisional: true, basis: 'model' });
@@ -210,8 +219,8 @@ describe('全国の仮置き（Issue #127）', () => {
   });
 
   it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・丹波・奥羽・関東・中国追加分の完全一致で欠落が無く、毛利・尼子は通常勢力に移る', () => {
-    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS, ...KANTO_FACTIONS, ...KINAI_FACTIONS, 'miki', 'tajiri'].sort());
-    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS, ...KINAI_PERSONS, ...HOJO_ADDED_PERSONS, ...ODA_ADDED_PERSONS, ...AZAI_THIN_PERSONS, ...MATSUDAIRA_THIN_PERSONS, ...KOSHIN_THIN_PERSONS, ...KINKI_THIN_PERSONS, ...CHUGOKU_THIN_PERSONS, 'miki-yoshiyori', 'tajiri-chikatane'].sort());
+    expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS, ...KANTO_FACTIONS, ...KINAI_FACTIONS, 'miki', 'tajiri', 'akai', 'akamatsu-tatsuno', 'uragami', 'mimura', 'yukawa-hidaka', 'yamana-tajima', 'miura-mimasaka', 'so-tsushima', 'kanbe-ise', 'honma-hamochi', 'isshiki-tango'].sort());
+    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS, ...KINAI_PERSONS, ...HOJO_ADDED_PERSONS, ...ODA_ADDED_PERSONS, ...AZAI_THIN_PERSONS, ...MATSUDAIRA_THIN_PERSONS, ...KOSHIN_THIN_PERSONS, ...KINKI_THIN_PERSONS, ...CHUGOKU_THIN_PERSONS, 'miki-yoshiyori', 'tajiri-chikatane', 'yukawa-naomitsu', 'yamana-suketoyo', 'miura-sadakatsu', 'so-yoshishige'].sort());
 
     expect(STUB_FACTIONS).toEqual([]);
     for (const id of ['mori', 'amago']) {
@@ -266,7 +275,8 @@ describe('全国の仮置き（Issue #127）', () => {
       .flatMap(([id, r]) => r.neighbors.filter((n: string) => stubs.has(n)).map((n: string) => [id, n].sort().join('~')));
     const fromTable = Object.entries(STUB_NEIGHBORS).flatMap(([id, ns]) => ns.map((n) => [id, n].sort().join('~')));
     // 九州の局地↔親の辺は歴史的な国境・経路の主張ではなく、追加された抽象的な接続。
-    expect(mixed.sort()).toEqual([...fromTable, ...Object.entries(SPLIT_LOCAL).map(([id,p]) => [id,p].sort().join('~'))].sort());
+    const promotedContacts = ['bitchu~mimasaka', 'bizen~mimasaka', 'harima~mimasaka', 'harima~tajima', 'hoki~mimasaka', 'inaba~mimasaka', 'inaba~tajima', 'tajima~tamba', 'tamba~tango'];
+    expect(mixed.sort()).toEqual([...fromTable, ...promotedContacts, ...Object.entries(SPLIT_LOCAL).map(([id,p]) => [id,p].sort().join('~'))].sort());
     const excluded = Object.values(STUB_SIDECARS).flatMap((s) => s.meta.excluded_edges as any[]);
     for (const e of excluded) {
       expect(world.regions[e.a].neighbors, `${e.a}~${e.b}`).not.toContain(e.b);
