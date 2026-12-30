@@ -578,6 +578,24 @@
       "access": "viewed",
       "checked_on": "2026-12-30",
       "note": "一覧327 胤珍條書写（秋田藩家蔵文書）、『岐阜県史』古代・中世補602頁。"
+    },
+    {
+      "id": "H-HAGIWARA-BASE",
+      "title": "飛騨市教育委員会『姉小路氏城館跡』第3章 文献史料調査 pp.58–59",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/50/50298/130320_1_%E5%A7%89%E5%B0%8F%E8%B7%AF%E6%B0%8F%E5%9F%8E%E9%A4%A8%E8%B7%A1.pdf#page=71",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31",
+      "note": "飛騨市教育委員会『姉小路氏城館跡』pp.58–59（PDF 71/本文59頁）、禅昌寺『明叔録』史料326（永禄9年、1566）・高野山不動院過去帳史料344（元亀3年、1572）を参照する。永禄9年に三木良頼が益田郡に居住したことを示す法語、過去帳の萩原という施主欄がある。同書は三木氏の旧基盤とこの時期の拠点意識を益田郡に求める。"
+    },
+    {
+      "id": "H-HAGIWARA-MAP",
+      "title": "下呂市「下呂市役所（萩原庁舎） ※兼萩原振興事務所」",
+      "url": "https://www.city.gero.lg.jp/map/8427.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31",
+      "note": "所在地：下呂市萩原町萩原1166番地8。公開HTML地図初期値 initlat=35.8790651 / initlong=137.2100031 を読取確認。現代の集落代表点に限る。歴史城郭の座標ではない。"
     }
   ],
   "placements": [
@@ -709,15 +727,20 @@
     },
     {
       "target": "persons.miki-yoshiyori",
-      "allowed": false,
+      "allowed": true,
       "judgment_id": "miki-yoshiyori",
-      "value": null,
+      "value": {
+        "faction": "miki",
+        "role": "head"
+      },
       "source_ids": [
+        "H-HAGIWARA-BASE",
+        "H-HAGIWARA-MAP",
         "W169-S03",
         "W169-S12"
       ],
-      "basis": "inference",
-      "note": "三木と桜洞（または別城）を結ぶ採用判定が無く1560年本拠も確定できないため見送り（設計 §1-1・§2-3）。"
+      "basis": "source",
+      "note": "既存の人物採用判定に萩原拠点の独立根拠 H-MIKI-HAGIWARA-BASE を追加。出生月無記載。"
     },
     {
       "target": "persons.miki-yoritsuna",
@@ -745,6 +768,23 @@
       ],
       "basis": "inference",
       "note": "sakurado（読み: さくらぼら）は地点採用のみ。勢力と結ぶ base/base_candidate 判定が無く本拠未確定のため見送り（設計 §1-1・§2-3）。"
+    },
+    {
+      "target": "regions.hida_hagiwara.controller",
+      "allowed": true,
+      "place_judgment_id": "H-HAGIWARA-16C",
+      "attribution_judgment_id": "H-MIKI-HAGIWARA-BASE",
+      "relation_type": "base_candidate",
+      "value": "miki",
+      "scope": "益田郡萩原周辺の三木氏の局地勢力圏のみ。桜洞城居館・官位に対応する飛騨全域・実効支配境界・兵数は含まない。1560-05への連続性は遡及の推定。",
+      "source_ids": [
+        "H-HAGIWARA-BASE",
+        "H-HAGIWARA-MAP",
+        "W169-S03",
+        "W169-S12"
+      ],
+      "basis": "inference",
+      "note": "直頼代以来の益田郡の基盤、1560年叙任と、1566年に益田郡居住が確認できる良頼の継続性から1560-05の萩原周辺に三木氏の局地拠点があったものと推定。旧桜洞城の当月占有・居住を証明するものではなく、三木氏の飛騨一国支配も含まない。代表座標は現代の萩原庁舎の地図中心であって、当時の城郭位置・領域境界の主張ではない。"
     }
   ],
   "records": [
@@ -1641,7 +1681,7 @@
         "W169-S22",
         "W169-P04"
       ],
-      "in_world": false,
+      "in_world": true,
       "life_history": {
         "birth_year": null,
         "death_year": null
@@ -1653,11 +1693,12 @@
         "confidence": "confirmed",
         "summary": "飛騨市（S03）・下呂市報告書（S12）・岐阜新聞（S22）で永禄3年（1560）2月の飛騨守叙任・古川家名跡継承を確認。官位・名跡と実効支配を分離する設計は妥当。生没年未確定。"
       },
-      "not_in_world_reason": "三木と桜洞（または別城）を結ぶ採用判定（base/base_candidate）が無く、1560年の本拠も確定できないため見送り（設計 §1-1・§2-3）。",
       "alternatives": [
         "飛騨守叙任・古川家名跡: 飛騨市（W169-S03）は永禄3年（1560）2月・従四位下、下呂市報告書（W169-S12）年表は永禄元年1月・従五位下。",
         "1560年時点の本拠: 下呂市報告書第2章は桜洞城、同第5章結びは示す史料無し（1554年から約25年は別所の可能性）、飛騨市は古川城とする。"
-      ]
+      ],
+      "previous_not_in_world_reason": "三木と桜洞（または別城）を結ぶ採用判定（base/base_candidate）が無く、1560年の本拠も確定できないため見送り（設計 §1-1・§2-3）。",
+      "placement_note": "萩原の局地基盤の補足考証による配置。桜洞城は保留。"
     },
     {
       "id": "miki-yoritsuna",
@@ -4105,6 +4146,47 @@
         "birth_note": "不明",
         "death_note": "不明"
       }
+    },
+    {
+      "id": "hida_hagiwara",
+      "kind": "region",
+      "claim_id": "world-region-hida_hagiwara",
+      "place_judgment_id": "H-HAGIWARA-16C",
+      "attribution_judgment_id": "H-MIKI-HAGIWARA-BASE",
+      "relation_type": "base_candidate",
+      "controller": "miki",
+      "scope": "益田郡萩原周辺の三木氏の局地勢力圏のみ。桜洞城居館・官位に対応する飛騨全域・実効支配境界・兵数は含まない。1560-05への連続性は遡及の推定。",
+      "verdict": "adopted_with_note",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "H-HAGIWARA-BASE",
+        "H-HAGIWARA-MAP",
+        "W169-S03",
+        "W169-S12"
+      ],
+      "in_world": true,
+      "note": "直頼代以来の益田郡の基盤、1560年叙任と、1566年に益田郡居住が確認できる良頼の継続性から1560-05の萩原周辺に三木氏の局地拠点があったものと推定。旧桜洞城の当月占有・居住を証明するものではなく、三木氏の飛騨一国支配も含まない。代表座標は現代の萩原庁舎の地図中心であって、当時の城郭位置・領域境界の主張ではない。"
+    },
+    {
+      "id": "miki",
+      "kind": "faction",
+      "claim_id": "world-faction-miki",
+      "head_judgment_id": "miki-yoshiyori",
+      "base_judgment_id": "H-MIKI-HAGIWARA-BASE",
+      "verdict": "adopted_with_note",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "H-HAGIWARA-BASE",
+        "H-HAGIWARA-MAP",
+        "W169-S03",
+        "W169-S12"
+      ],
+      "in_world": true,
+      "note": "既存採用済み当主を萩原周辺という別の局地基盤から配置する。光頼は見送りを維持する。桜洞城の既存保留は解除しない。"
     }
   ],
   "castles": [
@@ -6505,6 +6587,12 @@
         "person": "shiina-yasutane",
         "head_changed_month": "不明",
         "reason": "月まで示す公的資料・事典を確認できない。"
+      },
+      {
+        "faction": "miki",
+        "person": "miki-yoshiyori",
+        "head_changed_month": "不明",
+        "reason": "1560-05以前の家督月を確定できない。"
       }
     ]
   },
@@ -6627,5 +6715,189 @@
         "国宝関東幕注文に他の旧保留（菅谷政貞の官途候補等）も見えるが、推定諱や1560-05の配役へは転用しない。"
       ]
     }
+  },
+  "local_seat_placement_20261231": {
+    "basis": "source_and_model",
+    "note": "直頼代以来の益田郡の基盤、1560年叙任と、1566年に益田郡居住が確認できる良頼の継続性から1560-05の萩原周辺に三木氏の局地拠点があったものと推定。旧桜洞城の当月占有・居住を証明するものではなく、三木氏の飛騨一国支配も含まない。代表座標は現代の萩原庁舎の地図中心であって、当時の城郭位置・領域境界の主張ではない。 良頼のみ配置。光頼・桜洞城は従来の見送りを維持。",
+    "parent_provinces_remain_null": [
+      "hida",
+      "kaga"
+    ],
+    "previous_placements": [
+      {
+        "target": "persons.miki-yoshiyori",
+        "allowed": false,
+        "judgment_id": "miki-yoshiyori",
+        "value": null,
+        "source_ids": [
+          "W169-S03",
+          "W169-S12"
+        ],
+        "basis": "inference",
+        "note": "三木と桜洞（または別城）を結ぶ採用判定が無く1560年本拠も確定できないため見送り（設計 §1-1・§2-3）。"
+      },
+      {
+        "target": "persons.miki-yoritsuna",
+        "allowed": false,
+        "judgment_id": "miki-yoritsuna",
+        "value": null,
+        "source_ids": [
+          "W169-S03",
+          "W169-S04",
+          "W169-S12"
+        ],
+        "basis": "inference",
+        "note": "三木勢力・代表拠点を新設できないため見送り（設計 §2-3）。"
+      },
+      {
+        "target": "regions.hida_sakurabora.controller",
+        "allowed": false,
+        "place_judgment_id": "sakurado",
+        "attribution_judgment_id": null,
+        "relation_type": null,
+        "value": null,
+        "source_ids": [
+          "W169-S12",
+          "W169-S04"
+        ],
+        "basis": "inference",
+        "note": "sakurado（読み: さくらぼら）は地点採用のみ。勢力と結ぶ base/base_candidate 判定が無く本拠未確定のため見送り（設計 §1-1・§2-3）。"
+      }
+    ],
+    "supplemental_judgments": [
+      {
+        "id": "H-HAGIWARA-16C",
+        "judgment_id": "H-HAGIWARA-16C",
+        "kind": "district",
+        "name": "萩原周辺",
+        "province": "飛騨",
+        "controller_candidate": null,
+        "verdict": "adopted",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "confirmed",
+        "source_ids": [
+          "H-HAGIWARA-BASE",
+          "H-HAGIWARA-MAP"
+        ],
+        "in_world": true,
+        "quantities": {},
+        "note": "萩原周辺（現下呂市萩原町萩原）の場所を公的資料で同定。史料で論じられる益田郡の局地基盤を提示するモデル上の代表点。城郭の同定ではない。",
+        "final_check": {
+          "verdict": "採用",
+          "evidence_type": "official_summary",
+          "confidence": "confirmed",
+          "summary": "萩原周辺（現下呂市萩原町萩原）の場所を公的資料で同定。史料で論じられる益田郡の局地基盤を提示するモデル上の代表点。城郭の同定ではない。"
+        },
+        "world_region_id": "hida_hagiwara",
+        "coordinates": [
+          35.8790651,
+          137.2100031
+        ],
+        "coordinates_source": "H-HAGIWARA-MAP"
+      },
+      {
+        "id": "H-MIKI-HAGIWARA-BASE",
+        "judgment_id": "H-MIKI-HAGIWARA-BASE",
+        "kind": "relation",
+        "between": [
+          "miki",
+          "H-HAGIWARA-16C"
+        ],
+        "relation_type": "base_candidate",
+        "when": "1560-05（継続性の推定）",
+        "engine_input": false,
+        "in_world": false,
+        "verdict": "adopted_with_note",
+        "basis": "inference",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "H-HAGIWARA-BASE",
+          "W169-S03",
+          "W169-S12",
+          "W169-S22"
+        ],
+        "note": "直頼代以来の益田郡の基盤、1560年叙任と、1566年に益田郡居住が確認できる良頼の継続性から1560-05の萩原周辺に三木氏の局地拠点があったものと推定。旧桜洞城の当月占有・居住を証明するものではなく、三木氏の飛騨一国支配も含まない。代表座標は現代の萩原庁舎の地図中心であって、当時の城郭位置・領域境界の主張ではない。",
+        "final_check": {
+          "verdict": "注記つき採用",
+          "evidence_type": "official_summary",
+          "confidence": "probable",
+          "summary": "直頼代以来の益田郡の基盤、1560年叙任と、1566年に益田郡居住が確認できる良頼の継続性から1560-05の萩原周辺に三木氏の局地拠点があったものと推定。旧桜洞城の当月占有・居住を証明するものではなく、三木氏の飛騨一国支配も含まない。代表座標は現代の萩原庁舎の地図中心であって、当時の城郭位置・領域境界の主張ではない。"
+        }
+      }
+    ],
+    "sites": [
+      {
+        "region": "hida_hagiwara",
+        "parent": "hida",
+        "faction": "miki",
+        "head": "miki-yoshiyori",
+        "place_id": "H-HAGIWARA-16C",
+        "coordinates": [
+          35.8790651,
+          137.2100031
+        ],
+        "source_ids": [
+          "H-HAGIWARA-BASE",
+          "H-HAGIWARA-MAP",
+          "W169-S03",
+          "W169-S12"
+        ],
+        "claim_ids": [
+          "H-HAGIWARA-16C",
+          "H-MIKI-HAGIWARA-BASE"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 1000,
+          "kokudaka": 300,
+          "garrison": 50,
+          "mobilizable_troops": 20,
+          "supply_stock": 20,
+          "appraised_kokudaka": 3800
+        },
+        "note": "親国テンプレートから6資源10%整数分割（実測値ではない）。隣接も親への抽象モデルのみ。"
+      }
+    ],
+    "resource_split": {
+      "fraction": 0.1,
+      "source": "existing_model_parent_allocation",
+      "before": {
+        "population": 10000,
+        "kokudaka": 3000,
+        "garrison": 500,
+        "mobilizable_troops": 200,
+        "supply_stock": 200,
+        "appraised_kokudaka": 38000
+      },
+      "parent_after": {
+        "population": 9000,
+        "kokudaka": 2700,
+        "garrison": 450,
+        "mobilizable_troops": 180,
+        "supply_stock": 180,
+        "appraised_kokudaka": 34200
+      },
+      "local_after": {
+        "population": 1000,
+        "kokudaka": 300,
+        "garrison": 50,
+        "mobilizable_troops": 20,
+        "supply_stock": 20,
+        "appraised_kokudaka": 3800
+      }
+    },
+    "held": [
+      "regions.hida_sakurabora.controller",
+      "ema-tokimori",
+      "ema-terumori",
+      "uchigashima-ujitoshi",
+      "uchigashima-ujiyoshi",
+      "miki-yoritsuna"
+    ],
+    "kaga_note": "#102 design_inputs（engine_input:false）維持。kaga.controller=null。顕如通常head化、各IDのworld登録、領域・兵の付与は行わない。"
   }
 }

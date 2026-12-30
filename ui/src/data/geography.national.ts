@@ -98,6 +98,9 @@ const OU_LOCAL_SITES = [
   site('mutsu_sannohe', '三戸城', 'honjo', 'mutsu_sannohe', 'right'),
   site('dewa_hiyama', '檜山城', 'honjo', 'dewa_hiyama', 'right'),
   site('dewa_numadate', '沼館城', 'honjo', 'dewa_numadate', 'right'),
+  site('hida_hagiwara', '萩原', 'honjo', 'hida_hagiwara', 'right'),
+  site('buzen_myokendake', '妙見岳城', 'honjo', 'buzen_myokendake', 'right'),
+  site('chikugo_takao', '鷹尾城', 'honjo', 'chikugo_takao', 'right'),
 ];
 
 const CHUBU_SITES = Object.fromEntries([...CASTLES, ...PLACES].map((s) => [s.id, s]));
