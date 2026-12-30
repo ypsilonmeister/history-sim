@@ -26,7 +26,7 @@ import {
   ACTIVE_PHASES, activeCampaigns, activeInfiltrations, cached, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed,
   isAdrift, isFactionHead, isFriendly, heldByStubFront, hasMarchedOn,
   isNominalHouse, isStub, loyaltyOf, isNonAgentRole, validateInvariants,
-  effectiveAuthority, latestLeadershipChange,
+  effectiveAuthority, latestLeadershipChange, withReadCache,
 } from './state.ts';
 import type {
   AllianceProposalIntent, ConfigValues, DefectionIntent, Faction, Incident, Infiltration,
@@ -458,22 +458,12 @@ export function intrigueDefense(state: State, cfg: ConfigValues, kind: 'person' 
 }
 
 
-function factionsAdjacent(state: State, a: string, b: string): boolean {
-  for (const r of Object.values(state.regions)) {
-    if (r.controller !== a) continue;
-    for (const n of r.neighbors) {
-      if (state.regions[n]?.controller === b) return true;
-    }
-  }
-  return false;
-}
-
 /** 人物調略の門（0:なし / 1:隣接 / 2:敵対・交戦 / 3:隣接または敵対 / 4:隣接かつ敵対）。 */
 function intriguePersonGateOk(state: State, cfg: ConfigValues, actor: string, target: string | null): boolean {
   const mode = cfg.INTRIGUE_PERSON_GATE;
   if (mode === 0) return true;
   if (!target) return false;
-  const adj = factionsAdjacent(state, actor, target);
+  const adj = adjacentFactionSet(state, actor).has(target);
   const enemy = ENEMY_KINDS.includes(relationKind(state, actor, target));
   if (mode === 1) return adj;
   if (mode === 2) return enemy;
@@ -1873,16 +1863,19 @@ export function resolveWarTruces(ctx: Context): void {
   }
 }
 
-function adjacentFactionSet(state: State, fid: string): Set<string> {
-  const found = new Set<string>();
-  for (const r of Object.values(state.regions)) {
-    if (r.controller !== fid) continue;
-    for (const n of req(r, 'neighbors')) {
-      const other = req(state.regions, n).controller;
-      if (other !== null && other !== fid) found.add(other);
+/** fid の支配地域に隣接する他勢力。控えた集合を返すので、書き換えない。 */
+function adjacentFactionSet(state: State, fid: string): ReadonlySet<string> {
+  return cached(state, 'adjacentSet', fid, () => {
+    const found = new Set<string>();
+    for (const r of Object.values(state.regions)) {
+      if (r.controller !== fid) continue;
+      for (const n of req(r, 'neighbors')) {
+        const other = req(state.regions, n).controller;
+        if (other !== null && other !== fid) found.add(other);
+      }
     }
-  }
-  return found;
+    return found;
+  });
 }
 
 function isAllyOrSub(state: State, a: string, b: string): boolean {
@@ -2024,24 +2017,27 @@ export function resolveMutualPeaces(ctx: Context): void {
 
   // 2. 新規の相互和睦の成立判定
   const fids = sortedKeys(state.factions);
-  for (let i = 0; i < fids.length; i++) {
-    for (let j = i + 1; j < fids.length; j++) {
-      const a = fids[i], b = fids[j];
-      const check = mutualPeaceEligible(state, cfg, month, a, b, false);
-      if (!check.ok) continue;
-      const previous = relationKind(state, a, b);
-      changes.push({
-        pair: [a, b], previous, next: 'truce', reason: check.ahead ? 'mutual_peace_ahead' : 'mutual_peace',
-        options: {
-          mutualPeace: {
-            from_war: previous === 'war',
-            heads: [state.factions[a].head ?? null, state.factions[b].head ?? null],
-            ahead: check.ahead,
+  // 全組の判定は状態を書き換えないので、読み取り結果を控える（反映は次の 3.）
+  withReadCache(state, () => {
+    for (let i = 0; i < fids.length; i++) {
+      for (let j = i + 1; j < fids.length; j++) {
+        const a = fids[i], b = fids[j];
+        const check = mutualPeaceEligible(state, cfg, month, a, b, false);
+        if (!check.ok) continue;
+        const previous = relationKind(state, a, b);
+        changes.push({
+          pair: [a, b], previous, next: 'truce', reason: check.ahead ? 'mutual_peace_ahead' : 'mutual_peace',
+          options: {
+            mutualPeace: {
+              from_war: previous === 'war',
+              heads: [state.factions[a].head ?? null, state.factions[b].head ?? null],
+              ahead: check.ahead,
+            },
           },
-        },
-      });
+        });
+      }
     }
-  }
+  });
 
   // 3. まとめて反映する
   for (const { pair: [a, b], previous, next, reason, options } of changes) {
