@@ -2,14 +2,27 @@
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { it, vi } from 'vitest';
-import { IncidentEngine, type Incident } from '../src/engine/incident/index.ts';
+import { IncidentEngine, type Incident, type State } from '../src/engine/incident/index.ts';
+import { freeCommanders } from '../src/engine/incident/state.ts';
 import * as processes from '../src/engine/incident/processes.ts';
 import { controlReversalDiagnostics } from '../src/spine/controlReversals.ts';
 import { national } from './measure-front-continuity.ts';
 import { launch } from './horizon.ts';
 import { skipOnce } from './skipOnce.ts';
 
-type Mode = 'default' | 'once' | 'until' | 'counter' | 'recovering';
+const policies = {
+  default: { hold: 'never', delegate: 'never' },
+  once: { hold: 'once', delegate: 'never' },
+  until: { hold: 'until', delegate: 'never' },
+  counter: { hold: 'counter', delegate: 'never' },
+  recovering: { hold: 'recovering', delegate: 'never' },
+  delegate: { hold: 'never', delegate: 'always' },
+  both: { hold: 'counter', delegate: 'always' },
+  surpriseOnly: { hold: 'never', delegate: 'superior' },
+  surprise: { hold: 'counter', delegate: 'superior' },
+  expected: { hold: 'counter', delegate: 'notSuperior' },
+} as const;
+type Mode = keyof typeof policies;
 type Fight = {
   actor: string; region: string; defender: string; month: number; origin: string; commander: string;
   attack: number; defense: number; result: string;
@@ -53,11 +66,19 @@ function history() {
   return { read, last, fights, retries };
 }
 
+function alternative(state: State, actor: string, current: string) {
+  const modifier = (id: string) => processes.commanderModifier(state.persons[id].stats);
+  return freeCommanders(state, actor).reduce((best, id) => modifier(id) > modifier(best) ? id : best, current);
+}
+
 function play(mode: Mode) {
+  const { hold, delegate } = policies[mode];
+  const switches: { month: number; actor: string; region: string; from: string; to: string;
+    previous: Fight; attack: number; effVisible: number }[] = [];
   const h = history();
   const held = new Set<Fight>();
   const mobile = new Map<number, Record<string, number>>();
-  const scores = new Map<string, number>();
+  const scores = new Map<string, { strength: number; attack: number; effVisible: number }>();
   const deferred: { month: number; actor: string; region: string; previous: Fight;
     priorStrength: number; strength: number; counter?: Fight }[] = [];
   const decide = processes.evaluateDecisions;
@@ -71,7 +92,9 @@ function play(mode: Mode) {
         mobile.set(month, Object.fromEntries(Object.entries(state.regions).map(([id, r]) => [id, r.mobilizable_troops])));
         assert.equal(args[6], undefined);
         args[6] = v => {
-          if (v.reason === 'selected') scores.set(key(v.attacker, v.target, String(month)), v.terms.strength);
+          if (v.reason !== 'selected') return;
+          const { attack, effVisible } = v.estimate;
+          scores.set(key(v.attacker, v.target, String(month)), { strength: v.terms.strength, attack, effVisible });
         };
         const [orders, trace, goals] = decide(...args);
         const keep = orders.filter(i => {
@@ -79,16 +102,29 @@ function play(mode: Mode) {
           const actor = i.attacker_id, region = i.target_region, r = state.regions[region];
           if (!r.controller || r.occupier || r.controller === actor) return true;
           const prev = h.last.get(key(actor, region, r.controller));
-          if (prev?.result !== 'repulsed' || prev.origin !== i.origin_region || prev.commander !== i.commander_id
-            || (mode !== 'until' && held.has(prev))) return true;
-          const a = scores.get(key(actor, region, String(prev.month)));
-          const b = scores.get(key(actor, region, String(month)));
-          assert(a !== undefined && b !== undefined);
+          if (prev?.result !== 'repulsed') return true;
+          const prior = scores.get(key(actor, region, String(prev.month)));
+          assert(prior);
+          const { attack, effVisible, strength: a } = prior;
+          if (delegate === 'always' || (delegate === 'superior' && attack > effVisible)
+            || (delegate === 'notSuperior' && attack <= effVisible)) {
+            const from = i.commander_id;
+            const to = alternative(state, actor, from);
+            if (to !== from) {
+              switches.push({ month, actor, region, from, to, previous: prev, attack, effVisible });
+              i.commander_id = to;
+              return true;
+            }
+          }
+          if (hold === 'never' || prev.origin !== i.origin_region || prev.commander !== i.commander_id
+            || (hold !== 'until' && held.has(prev))) return true;
+          const b = scores.get(key(actor, region, String(month)))?.strength;
+          assert(b !== undefined);
           if (b > a) return true;
           const counter = h.fights.find(f => f.month > prev.month && f.actor === prev.defender
             && f.defender === actor && f.origin === region && f.region === prev.origin);
-          if (mode === 'counter' && !counter) return true;
-          if (mode === 'recovering') {
+          if (hold === 'counter' && !counter) return true;
+          if (hold === 'recovering') {
             const available = (m: number) => mobile.get(m)![prev.origin];
             if (available(month) <= available(month - 1) || available(month) >= available(prev.month)) return true;
           }
@@ -103,6 +139,13 @@ function play(mode: Mode) {
     h.read(run.chronicle, run.last + 1);
     assert.deepEqual(run.invariantViolations, []);
     const summary = {
+      switches: switches.map(x => {
+        const events = run.chronicle.filter(i => i.month_index === x.month && i.region_id === x.region
+          && i.roles.attacker === x.actor);
+        const launched = events.find(i => i.kind === 'invasion_launched');
+        return { ...x, actual: launched?.roles.attacker_commander ?? null,
+          rejection: events.find(i => i.kind === 'intent_rejected')?.outcome.reason };
+      }),
       mode, report, facts, goals: Object.keys(assignments).filter(k => assignments[k].passed),
       missedExact: Object.keys(assignments).filter(k => assignments[k].tier === 'exact' && !assignments[k].exact),
       control: Object.fromEntries(Object.entries(run.state.regions).map(([id, r]) => [id, r.controller])),
@@ -117,12 +160,52 @@ function play(mode: Mode) {
   }
 }
 
-function postpone(run: ReturnType<typeof national>['run'], x: Fight) {
-  if (x.month === run.last) return { x, status: 'end' };
+type Run = ReturnType<typeof national>['run'];
+
+function battle(log: Incident[], x: Fight) {
+  const b = log.find(i => i.kind === 'battle' && i.month_index === x.month
+    && i.region_id === x.region && i.roles.attacker === x.actor);
+  if (!b) return null;
+  return { commander: b.roles.attacker_commander, attack: b.pre_state_ref.attacker_troops,
+    defense: b.pre_state_ref.defender_troops, result: b.outcome.objective_outcome,
+    attackerLosses: b.outcome.attacker_losses, defenderLosses: b.outcome.defender_losses };
+}
+
+// 前月末から一度だけ指揮官を替える。出陣処理が別の指揮官を選んだ場合も実際の戦闘を返す。
+function changeCommander(run: Run, x: Fight) {
+  const frame = run.timeline.keyframes.get(x.month - 1)!;
+  const to = alternative(frame.state, x.actor, x.commander);
+  if (to === x.commander) return [];
+  const e = IncidentEngine.fromSnapshot(frame);
+  const decide = processes.evaluateDecisions;
+  const spy = vi.spyOn(processes, 'evaluateDecisions').mockImplementationOnce((...args) => {
+    const result = decide(...args);
+    let changed = 0;
+    for (const i of result[0]) {
+      if ((i.kind && i.kind !== 'invasion') || i.scheduled || i.attacker_id !== x.actor
+        || i.target_region !== x.region) continue;
+      assert.equal(i.commander_id, x.commander);
+      assert.equal(alternative(args[0], x.actor, i.commander_id), to);
+      i.commander_id = to;
+      changed++;
+    }
+    assert.equal(changed, 1);
+    return result;
+  });
+  try {
+    e.stepMonth(x.month);
+    return [{ x, to, before: battle(run.chronicle, x), after: battle(e.chronicle, x) }];
+  } finally {
+    spy.mockRestore();
+  }
+}
+
+function postpone(run: Run, x: Fight) {
   const frame = run.timeline.keyframes.get(x.month - 1)!;
   const control = IncidentEngine.fromSnapshot(frame);
   control.stepMonth(x.month);
   assert.deepEqual(control.state, run.timeline.keyframes.get(x.month)!.state);
+  if (x.month === run.last) return { x, status: 'end' };
   const e = IncidentEngine.fromSnapshot(frame);
   skipOnce(e, { ...x, kind: 'invasion' });
   e.stepMonth(x.month + 1);
@@ -139,12 +222,18 @@ it('撃退後の再挑戦を個別に延期し、兵力評価に基づく保留�
   assert(file);
   const { run, summary } = play('default');
   const pairs = summary.retries.map(x => postpone(run, x));
-  const runs = [summary, ...(['once', 'until', 'counter', 'recovering'] as const).map(mode => play(mode).summary)];
+  const changes = summary.retries.flatMap(x => changeCommander(run, x));
+  const runs = (Object.keys(policies) as Mode[]).map(mode => mode === 'default' ? summary : play(mode).summary);
   for (const r of runs) {
+    for (const s of r.switches) {
+      assert(s.previous.month < s.month && s.from !== s.to);
+      if (policies[r.mode].delegate === 'superior') assert(s.attack > s.effVisible);
+      if (policies[r.mode].delegate === 'notSuperior') assert(s.attack <= s.effVisible);
+    }
     for (const d of r.deferred) {
       assert(d.previous.month < d.month && d.strength <= d.priorStrength);
-      if (r.mode === 'counter') assert(d.counter && d.previous.month < d.counter.month && d.counter.month < d.month);
+      if (policies[r.mode].hold === 'counter') assert(d.counter && d.previous.month < d.counter.month && d.counter.month < d.month);
     }
   }
-  writeFileSync(file, JSON.stringify({ pairs, runs }, null, 2));
+  writeFileSync(file, JSON.stringify({ pairs, changes, runs }, null, 2));
 }, 900_000);
