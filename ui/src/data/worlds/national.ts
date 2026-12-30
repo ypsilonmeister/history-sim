@@ -23,6 +23,6 @@ export const nationalWorld = (): WorldDef => (cache ??= (() => {
     registryVersion: registry.registry_version, geo: NATIONAL_BASE, defaultFocus: 'takeda',
     factLabels: { ...BASE_FACT_LABELS, kitabatake_tomofusa_abdication_with_authority_in_1562: '1562年に具房への家督譲渡と具教の実権維持がそろわなかった',
       ujizane_received_imagawa_authority: '義元の戦死に続く今川氏真への実権移行が起きなかった',
-      uesugi_attacked_takeda_at_kawanakajima: '上杉が川中島で武田を攻めなかった' },
+      uesugi_attacked_takeda_at_kawanakajima: '1561年8〜10月に上杉が川中島で武田を攻めなかった' },
   };
 })());

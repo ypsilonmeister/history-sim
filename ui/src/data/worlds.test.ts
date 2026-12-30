@@ -123,4 +123,12 @@ describe('仮勢力の表示と参照事実', () => {
     const d = { rank: [1, 0, 18740, 'uesugi_attacked_takeda_at_kawanakajima'], title: '参照事実が未達: uesugi_attacked_takeda_at_kawanakajima', detail: '' };
     expect(localizeDeviation(d, national().factLabels).title).not.toMatch(/[a-z_]{8,}/);
   });
+
+  it('川中島の未達の見出しは照合する期間を言う（期間外の合戦の部分一致と矛盾しない）', () => {
+    const id = 'uesugi_attacked_takeda_at_kawanakajima';
+    const [from, to] = national().reference.reference_facts.find((f) => f.id === id)!.params.window as number[];
+    const year = Math.floor((from - 1) / 12);
+    const month = (index: number) => ((index - 1) % 12) + 1;
+    expect(national().factLabels[id]).toContain(`${year}年${month(from)}〜${month(to)}月`);
+  });
 });

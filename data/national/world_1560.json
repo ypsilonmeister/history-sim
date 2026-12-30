@@ -1325,7 +1325,7 @@
       "birth_month": 18553
     },
     "takeda-nobutoyo": {
-      "name": "武田信豊",
+      "name": "武田信豊（甲斐）",
       "alive": true,
       "faction": "takeda",
       "role": "retainer",
@@ -2661,7 +2661,7 @@
       "birth_month": 18313
     },
     "wakasa-takeda-nobutoyo": {
-      "name": "武田信豊",
+      "name": "武田信豊（若狭）",
       "alive": true,
       "faction": "wakasa-takeda",
       "role": "retainer",
