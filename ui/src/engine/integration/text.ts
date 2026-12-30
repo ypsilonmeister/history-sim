@@ -31,6 +31,9 @@ const REGIONS: Record<string, string> = {
   mutsu_sannohe: '三戸城周辺',
   dewa_hiyama: '檜山城周辺',
   dewa_numadate: '沼館城周辺',
+  hida_hagiwara: '萩原周辺',
+  buzen_myokendake: '妙見岳城周辺',
+  chikugo_takao: '鷹尾城周辺',
   tamba: '丹波', harima: '播磨', bizen: '備前', aki: '安芸', suo: '周防', nagato: '長門', izumo: '出雲',
   bingo: '備後', iwami: '石見', hoki: '伯耆', inaba: '因幡', bitchu: '備中', tosa: '土佐', iyo: '伊予',
   awa: '阿波', sanuki: '讃岐', awaji: '淡路', satsuma: '薩摩', oosumi: '大隅', hyuga: '日向', buzen: '豊前',
@@ -40,7 +43,7 @@ const REGIONS: Record<string, string> = {
 };
 const FACTION_NAMES: Record<string, string> = {
   oda_yamato:'清洲織田',oda_ise:'岩倉織田',shiba:'斯波',mizuno:'水野',
-  mori: '毛利', amago: '尼子',
+  mori: '毛利', amago: '尼子', miki: '三木（姉小路）', tajiri: '田尻',
   oda: '織田', imagawa: '今川', saito: '斎藤', matsudaira: '松平', takeda: '武田', hojo: '北条',
   kitabatake: '北畠', kuki: '九鬼', miyoshi: '三好',
   azai: '浅井', asakura: '朝倉', rokkaku: '六角', 'wakasa-takeda': '若狭武田',

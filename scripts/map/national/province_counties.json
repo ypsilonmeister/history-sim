@@ -876,6 +876,9 @@
   }
  },
  "local_sites": {
+  "hida_hagiwara": "hida",
+  "buzen_myokendake": "buzen",
+  "chikugo_takao": "chikugo",
   "dewa_yonezawa": "dewa",
   "dewa_yamagata": "dewa",
   "mutsu_kurokawa": "mutsu",

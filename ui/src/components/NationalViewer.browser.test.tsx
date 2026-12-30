@@ -184,6 +184,9 @@ describe('全国版の表示', () => {
       ['mutsu_sannohe', '三戸城周辺（南部）'],
       ['dewa_hiyama', '檜山城周辺（檜山安東）'],
       ['dewa_numadate', '沼館城周辺（小野寺）'],
+      ['hida_hagiwara', '萩原周辺（三木（姉小路））'],
+      ['buzen_myokendake', '妙見岳城周辺（大友）'],
+      ['chikugo_takao', '鷹尾城周辺（田尻）'],
     ];
     for(const [id,label] of expected){
       const node=map.querySelector(`[data-region="${id}"]`);

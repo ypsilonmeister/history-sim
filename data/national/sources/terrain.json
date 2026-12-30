@@ -1187,6 +1187,39 @@
       "confidence": "model",
       "source_ids": [],
       "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "hida_hagiwara",
+      "kind": "terrain",
+      "value": "mountain",
+      "feature": "局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親国のテンプレートを継承。局地実地形の認定ではない。"
+    },
+    {
+      "id": "buzen_myokendake",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親国のテンプレートを継承。局地実地形の認定ではない。"
+    },
+    {
+      "id": "chikugo_takao",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親国のテンプレートを継承。局地実地形の認定ではない。"
     }
   ]
 }

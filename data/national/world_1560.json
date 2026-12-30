@@ -859,6 +859,33 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "里見"
+    },
+    "miki": {
+      "exists": true,
+      "status": "active",
+      "head": "miki-yoshiyori",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "miki-house",
+      "home_region": "hida_hagiwara",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "三木（姉小路）"
+    },
+    "tajiri": {
+      "exists": true,
+      "status": "active",
+      "head": "tajiri-chikatane",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "tajiri-house",
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "田尻",
+      "home_region": "chikugo_takao",
+      "overlord": "otomo"
     }
   },
   "persons": {
@@ -4758,6 +4785,36 @@
         "politics": 67,
         "loyalty": 76
       }
+    },
+    "miki-yoshiyori": {
+      "name": "三木良頼",
+      "alive": true,
+      "faction": "miki",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 65,
+        "valor": 57,
+        "intellect": 73,
+        "politics": 79,
+        "loyalty": 65,
+        "ambition": 58
+      }
+    },
+    "tajiri-chikatane": {
+      "name": "田尻親種",
+      "alive": true,
+      "faction": "tajiri",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 60,
+        "leadership": 60,
+        "valor": 60,
+        "intellect": 60,
+        "politics": 60,
+        "loyalty": 70
+      }
     }
   },
   "regions": {
@@ -5722,17 +5779,18 @@
       "occupation_months": 0,
       "neighbors": [
         "bungo",
-        "chikuzen"
+        "chikuzen",
+        "buzen_myokendake"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 140000
+      "appraised_kokudaka": 126000
     },
     "bungo": {
       "controller": null,
@@ -5788,17 +5846,18 @@
         "bungo",
         "chikuzen",
         "higo",
-        "hizen"
+        "hizen",
+        "chikugo_takao"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 265998
+      "appraised_kokudaka": 239399
     },
     "hizen": {
       "controller": null,
@@ -5974,15 +6033,16 @@
       "neighbors": [
         "etchu",
         "kaga",
-        "mino"
+        "mino",
+        "hida_hagiwara"
       ],
       "terrain": "mountain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
       "crossings": {
         "mino": {
@@ -5990,7 +6050,7 @@
           "route": "mountain_road"
         }
       },
-      "appraised_kokudaka": 38000
+      "appraised_kokudaka": 34200
     },
     "hitachi": {
       "controller": "satake",
@@ -6597,6 +6657,57 @@
       "mobilizable_troops": 5,
       "supply_stock": 5,
       "appraised_kokudaka": 7952
+    },
+    "hida_hagiwara": {
+      "controller": "miki",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "hida"
+      ],
+      "terrain": "mountain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 3800
+    },
+    "buzen_myokendake": {
+      "controller": "otomo",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "buzen"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 14000
+    },
+    "chikugo_takao": {
+      "controller": "tajiri",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "chikugo"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 26599
     }
   },
   "relations": [
@@ -6795,6 +6906,13 @@
         "hatakeyama-noto"
       ],
       "kind": "alliance"
+    },
+    {
+      "between": [
+        "tajiri",
+        "otomo"
+      ],
+      "kind": "subordinate"
     }
   ],
   "campaigns": {},
@@ -6907,7 +7025,9 @@
       "honjo-susa-house": {},
       "yonehara-takase-house": {},
       "kosokabe-house": {},
-      "oyama-kanto-house": {}
+      "oyama-kanto-house": {},
+      "miki-house": {},
+      "tajiri-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {

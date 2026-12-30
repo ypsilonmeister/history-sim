@@ -344,7 +344,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, ...OU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, ...OU_LOCAL_REGIONS, 'hida_hagiwara', 'buzen_myokendake', 'chikugo_takao', 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -1912,6 +1912,7 @@ describe('北陸・飛騨データの統合（Issue #95）', () => {
     .filter((r: any) => typeof r.judgment_id === 'string');
   const judgedById = new Map<string, any>(allJudged.map((r: any) => [r.judgment_id, r]));
   const sourceMap = new Map<string, any>(HOKURIKU_DATA.sources.map((s: any) => [s.id, s]));
+  for (const r of HOKURIKU_DATA.local_seat_placement_20261231.supplemental_judgments) judgedById.set(r.judgment_id,r);
 
   it('V1: 162件の判定を過不足なく保持し、world 追加分が §2-2 許可表と完全一致・見送り/保留/裁定対象が0件', () => {
     expect(allJudged).toHaveLength(162);
@@ -1959,7 +1960,7 @@ describe('北陸・飛騨データの統合（Issue #95）', () => {
     // 各 controller に帰属の判定 ID と適用範囲があり、採用系かつ base / base_candidate。R04 は根拠にしない
     const controllerPlacements = HOKURIKU_DATA.placements.filter((p: any) => p.target.endsWith('.controller') && p.allowed);
     expect(controllerPlacements.map((p: any) => p.target).sort()).toEqual([
-      'regions.etchu_matsukura.controller', 'regions.noto_nanao.controller',
+      'regions.etchu_matsukura.controller', 'regions.hida_hagiwara.controller', 'regions.noto_nanao.controller',
     ]);
     for (const cp of controllerPlacements) {
       expect(typeof cp.attribution_judgment_id).toBe('string');
@@ -1974,11 +1975,11 @@ describe('北陸・飛騨データの統合（Issue #95）', () => {
       expect(['adopted', 'adopted_with_note'], cp.target).toContain(place.verdict);
     }
 
-    // 三木・桜洞・神保・増山は見送り、4か国は無支配のまま
-    for (const pid of ['miki-yoshiyori', 'miki-yoritsuna', 'jinbo-nagamoto']) {
+    // 三木の萩原周辺だけを追加し、桜洞・神保・増山と光頼は見送り、4か国は無支配のまま
+    for (const pid of ['miki-yoritsuna', 'jinbo-nagamoto']) {
       expect(world.persons, pid).not.toHaveProperty(pid);
     }
-    for (const fid of ['miki', 'jinbo']) {
+    for (const fid of ['jinbo']) {
       expect(world.factions, fid).not.toHaveProperty(fid);
     }
     for (const rid of ['hida_sakurabora', 'sakurado', 'etchu_masuyama', 'masuyama', 'toyama']) {
@@ -2108,7 +2109,7 @@ describe('九州データの統合（Issue #93）', () => {
   const KYUSHU_DATA = kyushu as any;
   const KYUSHU_FACTIONS = [
     'shimazu', 'shimazu-hoshu', 'hongo', 'kimotsuki', 'sagara',
-    'otomo', 'munakata', 'ryuzoji', 'omura', 'matsura',
+    'otomo', 'munakata', 'ryuzoji', 'omura', 'matsura', 'tajiri',
   ] as const;
   const KYUSHU_PROVINCES = [
     'satsuma', 'oosumi', 'hyuga', 'buzen', 'bungo', 'chikuzen', 'chikugo', 'hizen', 'higo',
@@ -2463,7 +2464,7 @@ describe('九州データの統合（Issue #93）', () => {
         controller: fid, neighbors: [parent], occupier: null, occupation_months: 0, terrain: 'plain',
       });
       expect(world.regions[parent].neighbors, parent).toContain(rid);
-      expect(Object.keys(world.regions).filter(id => world.regions[id].controller === fid)).toEqual([rid]);
+      expect(Object.keys(world.regions).filter(id => world.regions[id].controller === fid)).toEqual(fid === 'otomo' ? [rid, 'buzen_myokendake'] : [rid]);
       const record = KYUSHU_DATA.castles.find((r: any) => r.id === hq);
       expect(record.verdict, hq).toBe('adopted');
       const placed = KYUSHU_DATA.local_seat_placement_20261230.sites.find((r: any) => r.region === rid);

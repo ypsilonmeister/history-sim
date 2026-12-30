@@ -818,6 +818,141 @@
       "access": "viewed",
       "checked_on": "2026-12-30",
       "note": "神宮文庫所蔵の伊勢御師の記録「肥前日記」を整理した表。永禄四年の⑨に大村太郎左衛門宗泉。667頁で純伊の九男と同定する。宗教的贈答は知行や城の根拠に用いない。"
+    },
+    {
+      "id": "KY-L62-MYO-01",
+      "title": "みやこ町歴史民俗博物館デジタル『豊津町史』門司城合戦と杉隆哉",
+      "url": "https://adeac.jp/miyako-hf-mus/texthtml/d200040/mp010002-200040/ht041140",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "旧妙見岳城督杉隆哉について、弘治3年（1557）6月1日、武蔵田原親賢の入国で下城したと記す。"
+    },
+    {
+      "id": "KY-L62-MYO-02",
+      "title": "大分市歴史資料館所蔵『田原親賢書状及坪付』文化遺産オンライン",
+      "url": "https://online.bunka.go.jp/heritages/detail/175756",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "永禄4年（1561）9月20日付坪付と親賢書状（画像と所蔵館解説）。宇佐郡内の知行を預けた文書。解説が親賢（紹忍）を妙見岳城督・豊前方分とする。1560-05の在城・任期を直接証明しない。"
+    },
+    {
+      "id": "KY-L62-MYO-03",
+      "title": "行橋市デジタルアーカイブ『行橋市史』黒田孝高の豊前入部",
+      "url": "https://adeac.jp/yukuhashi-city/texthtml/d100010/mp000000-000010/ht2041201020",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "大内氏滅亡後、田原親賢が妙見岳城の城督となった旨を確認。"
+    },
+    {
+      "id": "KY-L62-MYO-04",
+      "title": "国土地理院・地名検索「妙見山」大分県宇佐市",
+      "url": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E5%A6%99%E8%A6%8B%E5%B1%B1",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "住所コード44211、dataSource 4の地点[経度131.322381,緯度33.4816517726955]。同院標高API https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon=131.322381&lat=33.4816517726955&outtype=JSON で440.3mを確認。国土地理院地図 https://maps.gsi.go.jp/#16/33.481652/131.322381/ 。山頂の地名代表点（城郭の実測境界ではない）。"
+    },
+    {
+      "id": "KY-L62-MYO-05",
+      "title": "奈良文化財研究所 全国文化財総覧・遺跡地図「妙見城跡」RecNo 273334",
+      "url": "https://heritagemap.nabunken.go.jp/statistic/273334-%E5%A6%99%E8%A6%8B%E5%9F%8E%E8%B7%A1.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "大分県遺跡地図1993 108001、宇佐市院内町香下。世界測地系33°28′53.3″,131°19′27.4″（33.481472,131.324278）。同一地区の遺構点だがGSI山頂とは約180m異なるため山頂代表点を採る。"
+    },
+    {
+      "id": "KY-L62-MYO-06",
+      "title": "平凡社『日本歴史地名大系』妙見岳城跡",
+      "url": "https://kotobank.jp/word/%E5%A6%99%E8%A6%8B%E5%B2%B3%E5%9F%8E%E8%B7%A1-3103639",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "香下の妙見山頂（標高444m）に城跡と記す。"
+    },
+    {
+      "id": "KY-L62-TAK-01",
+      "title": "柳川市指定文化財「鷹尾城主田尻親種墓碑」",
+      "url": "https://www.city.yanagawa.fukuoka.jp/rekishibunka/bunkazai/yanagawabunkazai/5776.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "大友の下で所領を広げた南筑後国人田尻氏。親種は大友から拝領した鷹尾に1548年築城・移住。1570年5月に大友に随行して戦傷、翌月没。1560年5月に親種の局地支配を推定する。"
+    },
+    {
+      "id": "KY-L62-TAK-02",
+      "title": "柳川市指定文化財「津留城跡」",
+      "url": "https://www.city.yanagawa.fukuoka.jp/rekishibunka/bunkazai/yanagawabunkazai/yanagawabunkazai_tsurujyoato.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "田尻親種は1548年大友義鑑の許しを得て鷹尾本城を築いたとする。江浦城の築城年1560の記載はあるが月は不明。同文の別段『天正12年（1560）』は年号と西暦が矛盾し、落城年の根拠に使わない。"
+    },
+    {
+      "id": "KY-L62-TAK-03",
+      "title": "柳川市指定文化財「鷹尾城跡」",
+      "url": "https://www.city.yanagawa.fukuoka.jp/rekishibunka/bunkazai/yanagawabunkazai/5769.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "史跡の所在地は柳川市大和町鷹ノ尾字七ツ家。"
+    },
+    {
+      "id": "KY-L62-TAK-04",
+      "title": "人文学オープンデータ共同利用センター（CODH）『日本歴史地名大系』施設・地点項目データセット 福岡県410000348900",
+      "url": "https://geoshape.ex.nii.ac.jp/nrct-poi/resource/41/410000348900.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "鷹尾城跡・福岡県柳川市大和町鷹ノ尾、緯度33.129882 経度130.444622（県別一覧 https://geoshape.ex.nii.ac.jp/nrct-poi/resource/41/index.html でも一致）。CC BY 4.0、クレジット：『日本歴史地名大系』施設・地点項目データセット（CODH作成）doi:10.20676/00000456。点位置は実領域を示さない。"
+    },
+    {
+      "id": "KY-L62-TAK-05",
+      "title": "平凡社『日本歴史地名大系』鷹尾村",
+      "url": "https://kotobank.jp/word/%E9%B7%B9%E5%B0%BE%E6%9D%91-3097705",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "『田尻家文書』佐賀県史料集成七の大友義鑑書状（年未詳9月3日）を1548年頃に比定。許可状の年を確定せず、築城年代の根拠を柳川市解説と区別する。"
+    },
+    {
+      "id": "KY-L62-TAK-06",
+      "title": "『国道385号三橋大川バイパス関係埋蔵文化財調査報告 第3集 東蒲池門前遺跡』PDF18頁（全国文化財総覧）",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/38/38592/58213_1_%E6%9D%B1%E8%92%B2%E6%B1%A0%E9%96%80%E5%89%8D%E9%81%BA%E8%B7%A1.pdf#page=18",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "蒲池氏と鷹尾城を本拠とする田尻氏が戦国期柳川周辺の地域を支配していたとの考古学報告。鷹尾城の局地性と国全体の支配ではないことを補強。"
+    },
+    {
+      "id": "KY-L62-MOJI-01",
+      "title": "行橋市デジタルアーカイブ『行橋市史』波多野興滋親子討ち取られる（96–97頁）",
+      "url": "https://adeac.jp/yukuhashi-city/texthtml/d100010/mp000000-000010/ht2031603040",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "1559年9月26日、大友勢による門司城攻略を述べる。1560-05の帰属を単独では決定できない。"
+    },
+    {
+      "id": "KY-L62-MOJI-02",
+      "title": "北九州市『門司の歴史』p36",
+      "url": "https://www.city.kitakyushu.lg.jp/files/000063485.pdf#page=3",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "1559年9月に大友勢が引き返したと述べ、行橋市史の叙述と不一致。"
+    },
+    {
+      "id": "KY-L62-MOJI-03",
+      "title": "北九州市立自然史・歴史博物館「毛利隆元書状」ID5042",
+      "url": "https://jmapps.ne.jp/kitakyu2/det.html?data_id=5042",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "1561年11月23日の実文書。解説は毛利方の貫助八による1559年門司攻略と記す。1560年5月当日の支配を直接は確認できない。"
     }
   ],
   "placement": {
@@ -1053,6 +1188,31 @@
         "id": "arima",
         "allowed": false,
         "reason": "当主候補（有馬義貞・晴純）が保留・裁定リスト A4 のため未配置"
+      },
+      {
+        "id": "tajiri",
+        "name": "田尻",
+        "allowed": true,
+        "head": "tajiri-chikatane",
+        "heirs": [],
+        "heir_status": "unknown",
+        "house": "tajiri-house",
+        "hq": "takao-chikugo",
+        "home_region": "chikugo_takao",
+        "activation": "normal_faction",
+        "claim_ids": [
+          "tajiri-chikatane",
+          "takao-chikugo"
+        ],
+        "source_ids": [
+          "KY-L62-TAK-01",
+          "KY-L62-TAK-02",
+          "KY-L62-TAK-03",
+          "KY-L62-TAK-04",
+          "KY-L62-TAK-05",
+          "KY-L62-TAK-06"
+        ],
+        "batch": "local-seats-20261231-kyushu"
       }
     ],
     "persons": [
@@ -1658,6 +1818,24 @@
           "KY-R-OMU-02"
         ],
         "batch": "roster-20261230"
+      },
+      {
+        "id": "tajiri-chikatane",
+        "allowed": true,
+        "name": "田尻親種",
+        "faction": "tajiri",
+        "role": "head",
+        "record_id": "tajiri-chikatane",
+        "verdict": "adopted_with_note",
+        "source_ids": [
+          "KY-L62-TAK-01",
+          "KY-L62-TAK-02",
+          "KY-L62-TAK-03",
+          "KY-L62-TAK-04",
+          "KY-L62-TAK-05",
+          "KY-L62-TAK-06"
+        ],
+        "batch": "local-seats-20261231-kyushu"
       }
     ],
     "birth_months": [
@@ -2077,6 +2255,13 @@
           "shimazu-hoshu"
         ],
         "kind": "hostile"
+      },
+      {
+        "between": [
+          "tajiri",
+          "otomo"
+        ],
+        "kind": "subordinate"
       }
     ],
     "relations_note": "#264 の査読（W-783）を経た3件を置く。根拠と、置かない組の理由は review_draft_20261227_relations にある。records の以前の判定は書き換えていない。"
@@ -6108,6 +6293,62 @@
       "stats_basis": "model",
       "note": "別称は太郎左衛門（尉）・宗泉。『大村市史』第2巻326–327頁は「親俊日記」天文七年（1538）八月二十八日条・同八年正月二十九日条と「大村家譜」を照らし、先代純前に随行した家臣を純伊の九男・太郎左衛門純淳とする。同書665頁の「肥前日記」永禄四年（1561）分の⑨は大村太郎左衛門宗泉、667頁も純伊九男と同定する。この官途・同じ続柄・前後の記録から一人として採用。1560年5月そのものの役職は不詳のため一般家臣のみ、開始時の所領・家督順位は置かない。生年月は省略。能力値は九州の既存家臣を参照した共通モデル値で史料上の評点ではない。 開始月の所属は前後の史料からの推定であり、1560年5月付の任命状を確認したわけではない。",
       "batch": "roster-20261230"
+    },
+    {
+      "id": "tajiri-chikatane",
+      "kind": "person",
+      "name": "田尻親種",
+      "faction": "tajiri",
+      "role": "head",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KY-L62-TAK-01",
+        "KY-L62-TAK-02",
+        "KY-L62-TAK-03",
+        "KY-L62-TAK-04",
+        "KY-L62-TAK-05",
+        "KY-L62-TAK-06"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "stats": {
+        "ambition": 60,
+        "leadership": 60,
+        "valor": 60,
+        "intellect": 60,
+        "politics": 60,
+        "loyalty": 70
+      },
+      "note": "1548年の鷹尾本城築城・移住と1570年の死去を結ぶ推定。大友義鑑の所領給付は上位権威であり、鷹尾の直接支配は田尻氏。1560-05の家督異動日は確認できない。独立大名または一国支配者との断定は避ける。 能力値は中立モデル（実人物の評定ではない）。出生月不明。 現行の中立モデル60、忠誠70。",
+      "batch": "local-seats-20261231-kyushu"
+    },
+    {
+      "id": "tajiri",
+      "kind": "faction",
+      "name": "田尻",
+      "head": "tajiri-chikatane",
+      "heir_status": "unknown",
+      "heirs": [],
+      "house": "tajiri-house",
+      "hq": "takao-chikugo",
+      "stub": false,
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "KY-L62-TAK-01",
+        "KY-L62-TAK-02",
+        "KY-L62-TAK-03",
+        "KY-L62-TAK-04",
+        "KY-L62-TAK-05",
+        "KY-L62-TAK-06"
+      ],
+      "in_world": true,
+      "note": "南筑後の国人領主田尻氏を局地支配のモデルとして配置。大友氏配下であるが城主家の直接支配を別モデル勢力で表現する。独立大名・筑後全域の実効支配を意味しない。"
     }
   ],
   "castles": [
@@ -7315,6 +7556,12 @@
         "person": "matsura-takanobu",
         "head_changed_month": "不明",
         "reason": "継承が1541年と1543年で食い違う。"
+      },
+      {
+        "faction": "tajiri",
+        "person": "tajiri-chikatane",
+        "head_changed_month": "不明",
+        "reason": "家督の月を確定できない。"
       }
     ]
   },
@@ -8122,5 +8369,175 @@
       "routing": "one abstract symmetric parent-local edge each; no other links",
       "owner_approval": "2026-12-30 15:48 JST: 10%分割・10家を通常化し必要な期待値を更新"
     }
+  },
+  "local_seat_batch_20261231": {
+    "basis": "source_and_model",
+    "sites": [
+      {
+        "region": "buzen_myokendake",
+        "parent": "buzen",
+        "faction": "otomo",
+        "coordinates": [
+          33.481652,
+          131.322381
+        ],
+        "resources": {
+          "population": 1000,
+          "kokudaka": 300,
+          "garrison": 50,
+          "mobilizable_troops": 20,
+          "supply_stock": 20,
+          "appraised_kokudaka": 14000
+        },
+        "basis": "model",
+        "scope": "local_seat_only",
+        "castle_id": "myokendake",
+        "source_ids": [
+          "KY-L62-MYO-01",
+          "KY-L62-MYO-02",
+          "KY-L62-MYO-03",
+          "KY-L62-MYO-04",
+          "KY-L62-MYO-05",
+          "KY-L62-MYO-06"
+        ],
+        "location_basis": "inference",
+        "confidence": "probable",
+        "evidence_type": "official_secondary",
+        "neighbors": [
+          "buzen"
+        ],
+        "note": "1557年6月1日の旧城督下城・田原入国と1561年の城督・領地預けの記録を結ぶ推定。1560-05時点の在城と任期は直接未確認。大友の城督として局地のみを代表し、門司・豊前全域の帰属を推定しない。"
+      },
+      {
+        "region": "chikugo_takao",
+        "parent": "chikugo",
+        "faction": "tajiri",
+        "coordinates": [
+          33.129882,
+          130.444622
+        ],
+        "resources": {
+          "population": 1000,
+          "kokudaka": 300,
+          "garrison": 50,
+          "mobilizable_troops": 20,
+          "supply_stock": 20,
+          "appraised_kokudaka": 26599
+        },
+        "basis": "model",
+        "scope": "local_seat_only",
+        "castle_id": "takao-chikugo",
+        "source_ids": [
+          "KY-L62-TAK-01",
+          "KY-L62-TAK-02",
+          "KY-L62-TAK-03",
+          "KY-L62-TAK-04",
+          "KY-L62-TAK-05",
+          "KY-L62-TAK-06"
+        ],
+        "location_basis": "inference",
+        "confidence": "probable",
+        "evidence_type": "official_secondary",
+        "neighbors": [
+          "chikugo"
+        ],
+        "note": "1548年の鷹尾本城築城・移住と1570年の死去を結ぶ推定。大友義鑑の所領給付は上位権威であり、鷹尾の直接支配は田尻氏。1560-05の家督異動日は確認できない。独立大名または一国支配者との断定は避ける。"
+      }
+    ],
+    "castle_records": [
+      {
+        "id": "myokendake",
+        "kind": "castle",
+        "name": "妙見岳城",
+        "province": "豊前",
+        "controller_candidate": "otomo",
+        "authority_or_contest": "otomo",
+        "verdict": "adopted_with_note",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "basis": "inference",
+        "source_ids": [
+          "KY-L62-MYO-01",
+          "KY-L62-MYO-02",
+          "KY-L62-MYO-03",
+          "KY-L62-MYO-04",
+          "KY-L62-MYO-05",
+          "KY-L62-MYO-06"
+        ],
+        "in_world": true,
+        "note": "1557年6月1日の旧城督下城・田原入国と1561年の城督・領地預けの記録を結ぶ推定。1560-05時点の在城と任期は直接未確認。大友の城督として局地のみを代表し、門司・豊前全域の帰属を推定しない。"
+      },
+      {
+        "id": "takao-chikugo",
+        "kind": "castle",
+        "name": "鷹尾城",
+        "province": "筑後",
+        "controller_candidate": "tajiri",
+        "authority_or_contest": "otomo",
+        "verdict": "adopted_with_note",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "basis": "inference",
+        "source_ids": [
+          "KY-L62-TAK-01",
+          "KY-L62-TAK-02",
+          "KY-L62-TAK-03",
+          "KY-L62-TAK-04",
+          "KY-L62-TAK-05",
+          "KY-L62-TAK-06"
+        ],
+        "in_world": true,
+        "note": "1548年の鷹尾本城築城・移住と1570年の死去を結ぶ推定。大友義鑑の所領給付は上位権威であり、鷹尾の直接支配は田尻氏。1560-05の家督異動日は確認できない。独立大名または一国支配者との断定は避ける。"
+      }
+    ],
+    "held_persons": [
+      {
+        "id": "tahara-chikakata",
+        "kind": "person",
+        "name": "田原親賢",
+        "faction": "otomo",
+        "role": "castellan",
+        "verdict": "adopted_with_note",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "basis": "inference",
+        "source_ids": [
+          "KY-L62-MYO-01",
+          "KY-L62-MYO-02",
+          "KY-L62-MYO-03"
+        ],
+        "in_world": false,
+        "stats_basis": "model",
+        "stats": {
+          "ambition": 50,
+          "leadership": 50,
+          "valor": 50,
+          "intellect": 50,
+          "politics": 50,
+          "loyalty": 70
+        },
+        "note": "1557年6月1日の旧城督下城・田原入国と1561年の城督・領地預けの記録を結ぶ推定。1560-05時点の在城と任期は直接未確認。大友の城督として局地のみを代表し、門司・豊前全域の帰属を推定しない。 能力値は中立モデル（実人物の評定ではない）。出生月不明。",
+        "batch": "local-seats-20261231-kyushu",
+        "placement_note": "1560-05における本人の在城・任期が直接未確認のため、今回は人物を初期盤面に置かない。"
+      }
+    ],
+    "note": "妙見岳の大友帰属と鷹尾の田尻の局地支配を置く。田原親賢は未配置。田尻の大友配下は柳川市資料を根拠にする。門司の当月帰属は保留。",
+    "relations": [
+      {
+        "between": [
+          "tajiri",
+          "otomo"
+        ],
+        "kind": "subordinate",
+        "basis": "inference",
+        "confidence": "probable",
+        "evidence_type": "official_secondary",
+        "source_ids": [
+          "KY-L62-TAK-01",
+          "KY-L62-TAK-02"
+        ],
+        "note": "大友義鑑からの所領給付と築城許可、親種の配下活動を根拠に、局地の直接支配と上位権威を区別する。1560年5月の個別契約形式は未確認。"
+      }
+    ]
   }
 }

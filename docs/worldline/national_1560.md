@@ -103,6 +103,9 @@
 | 山形城周辺 (dewa_yamagata) | 最上 (mogami) | 最上 (mogami) |
 | 檜山城周辺 (dewa_hiyama) | 檜山安東 (ando-hiyama) | 檜山安東 (ando-hiyama) |
 | 沼館城周辺 (dewa_numadate) | 小野寺 (onodera) | 小野寺 (onodera) |
+| 萩原周辺 (hida_hagiwara) | 三木（姉小路） (miki) | 三木（姉小路） (miki) |
+| 妙見岳城周辺 (buzen_myokendake) | 大友 (otomo) | 大友 (otomo) |
+| 鷹尾城周辺 (chikugo_takao) | 田尻 (tajiri) | 田尻 (tajiri) |
 
 | 勢力 | 期末当主 | 状態 |
 |---|---|---|
@@ -162,6 +165,8 @@
 | 檜山安東 (ando-hiyama) | 安東愛季 (ando-chikasue) | 存続 |
 | 小野寺 (onodera) | 小野寺輝道 (onodera-terumichi) | 存続 |
 | 里見 (satomi) | 里見義弘 (satomi-yoshihiro) | 存続 |
+| 三木（姉小路） (miki) | 三木良頼 (miki-yoshiyori) | 存続 |
+| 田尻 (tajiri) | 田尻親種 (tajiri-chikatane) | 存続 |
 
 ## 支配の推移（シード0、区間）
 
@@ -255,6 +260,9 @@
 - 山形城周辺 (dewa_yamagata): 1560-05〜1573-12 最上 (mogami)
 - 檜山城周辺 (dewa_hiyama): 1560-05〜1573-12 檜山安東 (ando-hiyama)
 - 沼館城周辺 (dewa_numadate): 1560-05〜1573-12 小野寺 (onodera)
+- 萩原周辺 (hida_hagiwara): 1560-05〜1573-12 三木（姉小路） (miki)
+- 妙見岳城周辺 (buzen_myokendake): 1560-05〜1573-12 大友 (otomo)
+- 鷹尾城周辺 (chikugo_takao): 1560-05〜1573-12 田尻 (tajiri)
 
 ## 当主の推移（シード0、区間）
 
@@ -314,6 +322,8 @@
 - 檜山安東 (ando-hiyama): 1560-05〜1573-12 安東愛季 (ando-chikasue)
 - 小野寺 (onodera): 1560-05〜1573-12 小野寺輝道 (onodera-terumichi)
 - 里見 (satomi): 1560-05〜1573-12 里見義弘 (satomi-yoshihiro)
+- 三木（姉小路） (miki): 1560-05〜1573-12 三木良頼 (miki-yoshiyori)
+- 田尻 (tajiri): 1560-05〜1573-12 田尻親種 (tajiri-chikatane)
 
 ## トレース目標（シード0）
 
@@ -672,6 +682,9 @@
 | 山形城周辺 (dewa_yamagata) | 最上 (mogami) 20/20 |
 | 檜山城周辺 (dewa_hiyama) | 檜山安東 (ando-hiyama) 20/20 |
 | 沼館城周辺 (dewa_numadate) | 小野寺 (onodera) 20/20 |
+| 萩原周辺 (hida_hagiwara) | 三木（姉小路） (miki) 20/20 |
+| 妙見岳城周辺 (buzen_myokendake) | 大友 (otomo) 20/20 |
+| 鷹尾城周辺 (chikugo_takao) | 田尻 (tajiri) 20/20 |
 
 | 目標 | 成立 |
 |---|---|
@@ -700,7 +713,7 @@
 開始直前と月末の支配を連続値ごとに圧縮して A→B→A を数える（無支配も1つの値）。短期は A を失った月から戻る月まで12か月以内。同月中だけの往復は見えない。
 採点とは別の観測値であり、史実との不一致を示すものではない。N3b の発報条件とは別に、1回の往復から数える。国と局地拠点が混在する。
 
-全 90 地域中、既存 N3b 対象 15、対象外 75。
+全 93 地域中、既存 N3b 対象 15、対象外 78。
 全国の往復 1 件（短期 1 件）。
 N3b 対象地域 1 件（短期 1 件）、対象外地域 0 件（短期 0 件）。
 
@@ -711,4 +724,4 @@ N3b 対象地域 1 件（短期 1 件）、対象外地域 0 件（短期 0 件�
 | --- | --- | --- | --- | --- | --- |
 | 南近江 (omi_south) | 対象 | 1 | 1 | 0 | 1 |
 
-往復0件の 89 地域は表から省略。
+往復0件の 92 地域は表から省略。
