@@ -1177,22 +1177,32 @@ export function battlePowers(cfg: ConfigValues, input: {
   atkTroops: number; atkStats: Record<string, number>; atkHasSupply: boolean;
   defTroops: number; defStats: Record<string, number>; defHasSupply: boolean;
   defense: number;
+  atkLimitLeadership?: number;
+  defLimitLeadership?: number;
 }): { atkPower: number; defEff: number } {
-  const { atkTroops: atkInitial, atkStats: a, atkHasSupply, defTroops, defStats: d, defHasSupply, defense } = input;
+  const { atkTroops: atkInitial, atkStats: a, atkHasSupply, defTroops, defStats: d, defHasSupply, defense, atkLimitLeadership, defLimitLeadership } = input;
   const modifier = commanderModifier;
   let atkMod = modifier(a);
   if (!atkHasSupply) atkMod = floorDiv(atkMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
   let defMod = safeInt(modifier(d) + defense);
   if (!defHasSupply) defMod = floorDiv(defMod * cfg.NO_SUPPLY_POWER_PERCENT, 100);
   // 指揮の掌握限度: 統率で率いきれる人数を超えた兵は、戦力への寄与が減る（損耗は実際の兵数で計算する）
-  const commanded = (troops: number, s: Record<string, number>, isDefender: boolean) => {
-    let limit = safeInt(req(s, 'leadership') * cfg.COMMAND_TROOPS_PER_LEADERSHIP);
+  const commanded = (troops: number, s: Record<string, number>, isDefender: boolean, capLead?: number) => {
+    const effLead = capLead === undefined ? req(s, 'leadership') : Math.min(req(s, 'leadership'), capLead);
+    let limit = safeInt(effLead * cfg.COMMAND_TROOPS_PER_LEADERSHIP);
     if (isDefender) limit = floorDiv(safeInt(limit * cfg.COMMAND_DEFENDER_PERCENT), 100);
     return troops <= limit ? troops : safeInt(limit + floorDiv((troops - limit) * cfg.COMMAND_EXCESS_PERCENT, 100));
   };
-  const atkPower = Math.max(1, floorDiv(commanded(atkInitial, a, false) * atkMod, 100));
-  const defEff = defTroops === 0 ? 0 : Math.max(1, floorDiv(commanded(defTroops, d, true) * defMod, 100));
+  const atkPower = Math.max(1, floorDiv(commanded(atkInitial, a, false, atkLimitLeadership) * atkMod, 100));
+  const defEff = defTroops === 0 ? 0 : Math.max(1, floorDiv(commanded(defTroops, d, true, defLimitLeadership) * defMod, 100));
   return { atkPower, defEff };
+}
+
+function lordCommandCap(state: State, cfg: ConfigValues, faction: string | null): number | undefined {
+  if (cfg.LORD_COMMAND_CAP_PERCENT <= 0 || faction === null) return undefined;
+  const ruler = invasionDecisionMaker(state, faction);
+  if (ruler === null) return undefined;
+  return floorDiv(safeInt(req(req(req(state.persons, ruler), 'stats'), 'leadership') * cfg.LORD_COMMAND_CAP_PERCENT), 100);
 }
 
 export function expectedLevy(cfg: ConfigValues, target: Region): number {
@@ -1971,6 +1981,8 @@ function siegeSuperior(ctx: Context, c: Campaign): boolean {
     defTroops, defStats: defender ? req(req(state.persons, defender), 'stats') : cfg.DEFAULT_GARRISON_COMMANDER,
     defHasSupply: target.supply_stock > 0,
     defense: battlefieldDefense(cfg, regions, c.origin, rid),
+    atkLimitLeadership: lordCommandCap(state, cfg, c.attacker),
+    defLimitLeadership: lordCommandCap(state, cfg, holder),
   });
   return atkPower > floorDiv(safeInt(defEff * cfg.BATTLE_DECISIVE_RATIO_PERCENT), 100);
 }
@@ -2373,6 +2385,8 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
       atkTroops: atkInitial, atkStats: a, atkHasSupply,
       defTroops, defStats: d, defHasSupply,
       defense: battlefieldDefense(cfg, state.regions, c.origin, rid),
+      atkLimitLeadership: lordCommandCap(state, cfg, attacker),
+      defLimitLeadership: lordCommandCap(state, cfg, defFaction),
     });
     let swing = 0;
     if (ctx.amplitude) {
