@@ -40,7 +40,15 @@
     },
     "map_sites_note": "新しい地域の座標は CODH 国ポリゴンの代表点（小数3桁）。同データの派生値",
     "excluded_edges": [],
-    "rules": "G1 令制国1地域 / G2 採用系の地点がある国だけ / G3 既存地域の国は足さない / G4 国の地点が単一勢力かつ採用系のときだけ controller / G5 地域を持つ勢力だけ仮勢力 / G6 境界にまたがる地点は数えない（DESIGN §2）"
+    "rules": "G1 令制国1地域 / G2 採用系の地点がある国だけ / G3 既存地域の国は足さない / G4 国の地点が単一勢力かつ採用系のときだけ controller / G5 地域を持つ勢力だけ仮勢力 / G6 境界にまたがる地点は数えない（DESIGN §2）",
+    "local_seats_20261231": {
+      "source": "mori.json#local_seats_20261231",
+      "note": "以下の regions.neighbors は国同士の隣接、places.placed_in は国単位の旧仮置き集計であり、局地の現行支配ではない。追加した親–子の抽象辺と帰属を別建てに記録。",
+      "regions": {
+        "bitchu_tsurukubi": "bitchu",
+        "hoki_kawaoka": "hoki"
+      }
+    }
   },
   "regions": {
     "hoki": {
