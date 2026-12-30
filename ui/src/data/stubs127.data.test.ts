@@ -132,6 +132,8 @@ const KANTO_PERSONS = [
   'ozeki-takamasu', 'chiba-tanetomi', 'chiba-kunitane', 'nagano-narimasa', 'nagano-narimori',
   'yura-narishige', 'numata-akiyasu', 'ota-sukemasa', 'narita-nagayasu', 'satomi-yoshihiro',
   'hara-tanesada', 'masaki-tokishige', 'masaki-tokitaka', 'oshima-iinosuke',
+  // 2026-12-30 関東3名を先行（オーナー承認、東・水谷は検証待ち）
+  'senbon-suketoshi', 'teshima-takayoshi', 'yura-myoinni',
 ] as const;
 
 /** Issue #102 で足した河内畠山。 */

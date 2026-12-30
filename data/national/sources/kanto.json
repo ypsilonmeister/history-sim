@@ -634,6 +634,249 @@
       "access": "viewed",
       "evidence_type": "official_secondary",
       "checked_on": "2026-12-27"
+    },
+    {
+      "id": "K-CHOUJUNJI1557",
+      "title": "「長純寺再建奉加帳」弘治3年4月26日（翻刻掲載）",
+      "url": "https://minowasyushimoda.exblog.jp/239588360/",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "梁一丁の「須賀谷」。名字のみの民間翻刻で、本人の同定・家臣身分には使わない。"
+    },
+    {
+      "id": "K-FUK",
+      "title": "土浦市立博物館 展示室だより「霞」2008年7月号",
+      "url": "https://www.city.tsuchiura.lg.jp/data/doc/1220539766_doc_44.pdf#page=3",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "PDF p.3、常陸之国部分（米沢の国宝上杉家文書の複製図）番号⑪、平塚刑部太輔。館は海老ヶ島城主に比定。最初の関東出兵の時期に位置づけ、5月の名簿とはしない。"
+    },
+    {
+      "id": "K-HARUNA173178",
+      "title": "『榛名町誌 資料編2』高崎市立図書館掲載の目次",
+      "url": "https://lib.city.takasaki.gunma.jp/viewer/info.html?g=13&id=99",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "173 長純寺記録（弘治3年4月26日）・178 関東幕注文（永禄3年と編年）。目次であって人名の翻刻そのものではない。"
+    },
+    {
+      "id": "K-KANTO-DATE",
+      "title": "高崎市『新編高崎市史 資料編4 中世2』",
+      "url": "https://lib.city.takasaki.gunma.jp/viewer/info.html?g=12&id=110",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "永禄4年「上杉謙信が関東出兵に参陣した武将の名簿を作る」。近接時の名簿だが初期月の直接証明にしない。"
+    },
+    {
+      "id": "K-KENSHO",
+      "title": "上泉伊勢守顕彰会「上泉伊勢守とは」",
+      "url": "https://www.kamiizumi.net/isenokami/isenokami.html",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "箕輪長野氏とは同盟関係とする。"
+    },
+    {
+      "id": "K-KOUHOU",
+      "title": "『広報まえばし』2020年10月1日号「上泉伊勢守・滝川一益」",
+      "url": "https://www.city.maebashi.gunma.jp/material/files/group/10/koho20201001_all.pdf#page=12",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "長野氏仕官という伝え。"
+    },
+    {
+      "id": "K-KU",
+      "title": "栃木県埋蔵文化財調査報告310集『下陰遺跡Ⅰ』",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/68/68236/24674_1_%E4%B8%8B%E9%99%B0%E9%81%BA%E8%B7%A1%E2%85%A0.pdf#page=28",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "PDF p.28「久下田城跡」正村築城に1545・1565の異説。久下田城主配置・城との関係を遡及しない理由。"
+    },
+    {
+      "id": "K-MAE",
+      "title": "前橋市「上泉信綱」",
+      "url": "https://www.city.maebashi.gunma.jp/soshiki/bunkasupotsukanko/bunkakokusai/gyomu/8/21198.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "長野業正との共闘。"
+    },
+    {
+      "id": "K-MINOWA-CLI0456",
+      "title": "東京大学史料編纂所『大日本古文書 家わけ第十二 上杉家文書之一』「関東幕注文」",
+      "url": "https://clioimg.hi.u-tokyo.ac.jp/viewer/report/view/idata/850/8500/05/1201/0456",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "刊本p.456（箕輪衆）。長野、新五郎ほか、須賀谷筑後守の名と同紋。"
+    },
+    {
+      "id": "K-NAGA",
+      "title": "群馬県立文書館目録「長純寺文書」",
+      "url": "https://archive.keiyou.jp/gpa/komonjo/104/detail",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "文書群の歴史に長野母追善・寺移鎮。姓のみの奉加者を受領名のある個人と同定する根拠にはならない。"
+    },
+    {
+      "id": "K-SEN",
+      "title": "那須烏山市『史跡烏山城跡保存活用計画』第2章 表3 烏山城主年表",
+      "url": "https://www.city.nasukarasuyama.lg.jp/data/doc/1742367157_doc_134_0.pdf#page=33",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "PDF p.33。那須高資・資晴の項で資俊の実名を前後で確認。旧年表と典拠は重なり得るため独立二証とはしない。"
+    },
+    {
+      "id": "KTE-01",
+      "title": "茨城大学リポジトリ『館と宿の中世』展示番号50・圷家文書「東義堅官途状」。永禄3年11月27日、発給者を特定。",
+      "url": "https://rose-ibadai.repo.nii.ac.jp/record/10168/files/20100010.pdf#page=14",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "展示50「東義堅官途状」冊子p.13／PDF p.14。永禄三年十一月廿七日発給・受給者圷七郎右衛門を比定する原文書図版・解説。"
+    },
+    {
+      "id": "KTE-02",
+      "title": "常陸大宮市文書館だより Vol.5（広報2015年7月21頁）立原家文書の翻刻と解説。義堅発給の知行状は弘治元年（1555）比定。",
+      "url": "https://www.city.hitachiomiya.lg.jp/data/doc/1457417921_doc_1_0.pdf#page=21",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "『広報ひたちおおみや』2015年7月 p.21、1番知行充行状（閏10月24日）の翻刻・図版・弘治元年比定。義堅と息子たちを区別。"
+    },
+    {
+      "id": "KTE-03",
+      "title": "大田原市公開『黒羽町誌』216–217頁「奥州小田倉合戦」。1560年3月の那須資胤側下那須衆中に千本。他の参戦者同様『那須記』による二次記述で、千本は姓のみ。後掲の興野文書（年記異同あり）は千本への発給文書ではない。",
+      "url": "https://adeac.jp/otawara-city/texthtml/d100070/mp000010-100070/ht021000",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "黒羽町誌 pp.216–217、永禄3年3月26日。千本を挙げる軍記『那須記』と下段の興野文書（他人宛）は別証言であり、後者で千本当人を証明しない。"
+    },
+    {
+      "id": "KTE-04",
+      "title": "筑西市埋蔵文化財調査報告書第4集『炭焼戸東遺跡』本冊9頁、海老ヶ島城の推移。1559年水谷政村を結城宿老と記し、平塚長信戦死と翌1560年小田方の別人平塚刑部大輔の着任、1569年の降伏を区別。",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/13/13378/10380_1_%E8%8C%A8%E5%9F%8E%E7%9C%8C%E7%AD%91%E8%A5%BF%E5%B8%82%E7%82%AD%E7%84%BC%E6%88%B8%E6%9D%B1%E9%81%BA%E8%B7%A1.pdf#page=13",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "印刷p.9（PDF p.13）、海老ヶ島城の時代別沿革。1559年は水谷政村・平塚長信、翌1560年は平塚刑部大輔、その次の実名は1569年正月。"
+    },
+    {
+      "id": "KTE-05",
+      "title": "筑西市広報「水谷氏の歴史的な絆」。『正村』を主表記に、政村・蟠龍斎が同一であると説明。",
+      "url": "https://www.city.chikusei.lg.jp/data/doc/1608700133_doc_385_0.pdf#page=1",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "筑西市広報「水谷氏の歴史的な絆」。『正村』を主表記に、政村・蟠龍斎が同一であると説明。"
+    },
+    {
+      "id": "KTE-06",
+      "title": "茨城大学・笠間歴史フォーラム資料「松田要害城」歴史・関連事項。永禄年間（1558–1570）の伝承を結城家臣水谷正村として記述。年の特定には用いない。",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/63/63120/139989_1_%E7%AC%AC18%E5%9B%9E%E8%8C%A8%E5%9F%8E%E5%A4%A7%E5%AD%A6%E4%BA%BA%E6%96%87%E7%A4%BE%E4%BC%9A%E7%A7%91%E5%AD%A6%E9%83%A8%E5%9C%B0%E5%9F%9F%E5%8F%B2%E3%82%B7%E3%83%B3%E3%83%9D%E3%82%B8%E3%82%A6%E3%83%A0%EF%BC%8F%E7%AC%AC%EF%BC%99%E5%9B%9E%E7%AC%A0%E9%96%93.pdf#page=60",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "茨城大学・笠間歴史フォーラム資料「松田要害城」歴史・関連事項。永禄年間（1558–1570）の伝承を結城家臣水谷正村として記述。年の特定には用いない。"
+    },
+    {
+      "id": "KTE-07",
+      "title": "筑西市広報『海老ケ島城』年表1560年の小田側回復と平塚大輔。城将着任の月は未記載。",
+      "url": "https://www.city.chikusei.lg.jp/data/doc/1611308473_doc_330_0.pdf#page=7",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "筑西市広報『海老ケ島城』年表1560年の小田側回復と平塚大輔。城将着任の月は未記載。"
+    },
+    {
+      "id": "KTE-08",
+      "title": "茨城県教育委員会『茨城県の中世城館』286頁「久下田城跡」（大谷）。結城政勝の委任と、同氏を支え続けたこと、正村の死は慶長期とする。正確な没年を盤面に入れない。",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/52/52702/131674_8_%E8%8C%A8%E5%9F%8E%E7%9C%8C%E3%81%AE%E4%B8%AD%E4%B8%96%E5%9F%8E%E9%A4%A8.pdf#page=11",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "茨城県教育委員会『茨城県の中世城館』286頁「久下田城跡」（大谷）。結城政勝の委任と、同氏を支え続けたこと、正村の死は慶長期とする。正確な没年を盤面に入れない。"
+    },
+    {
+      "id": "KW-AZ",
+      "title": "熊谷市Web博物館・室町～安土桃山地域年表 永禄4年・9年",
+      "url": "https://www.kumagaya-bunkazai.jp/museum/history/azuti.htm",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "「永禄4年」1561年手嶋氏／手嶋美作守、「永禄9年」1566年成田家での手嶋高吉（実名）。市の後世の解説であり1566年事象を初期データ化しない。"
+    },
+    {
+      "id": "KW-HEI",
+      "title": "平凡社 日本歴史地名大系「手島村」（武蔵史料銘記集引）",
+      "url": "https://kotobank.jp/word/手島村-3038675",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "平凡社 日本歴史地名大系「手島村」（武蔵史料銘記集引）"
+    },
+    {
+      "id": "KW-KYODO",
+      "title": "桐生市教育資料室『教育資料室だより』No.32、p.1右欄「由良国繁」",
+      "url": "https://www.city.kiryu.lg.jp/_res/projects/default_project/_page_/001/024/904/32.pdf#page=1",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "No.32（2026-02-20）p.1「由良成繁・由良国繁」。国繁1550–1611、母の晩年の称を明記。俗名を未確定と明記している。"
+    },
+    {
+      "id": "KW-MYO1590",
+      "title": "桐生市「前田利家新田老母宛書状」市指定文化財解説：成繁の妻・二子の母・夫没後の妙印尼号",
+      "url": "https://www.city.kiryu.lg.jp/kankou/bunkazai/1010700/shishitei/yuukei/1002069.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "天正18年（1590）前田利家の書状の現品写真・市解説。夫婦、母子の認定は市の解説、文書そのものは後年のもの。"
+    },
+    {
+      "id": "KW-NEN",
+      "title": "熊谷市Web博物館「斎藤氏・長井庄・聖天堂関連略年表」天文21年項（略縁起・棟札写）",
+      "url": "https://kumagaya-bunkazai.jp/museum/jousetu/syoudendou/nenpyou.htm",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "「天文21年」1552・資料欄＝略縁起・棟札写（武蔵国銘記集）。引用は成田父子の造営。"
+    },
+    {
+      "id": "KW-SHO",
+      "title": "熊谷市公開『妻沼町風物史話』PDF p.12「棟札書」段",
+      "url": "https://www.kumagaya-bunkazai.jp/kounanmatinoiseki/mnm_menumamatifuubutusis_web.pdf#page=12",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "『妻沼町風物史話』「聖天宮の沿革」印刷p.17（PDF p.12の左ページ）。高吉実名は著者による説明、棟札引用箇所は成田長泰と子息左衛門次郎。本文は天文21年を1532と誤記するため市Web博物館で1552と照合。"
+    },
+    {
+      "id": "O-MAKU-NARITA",
+      "title": "東京大学史料編纂所刊『大日本古文書 家わけ十二 上杉家文書之一』482 関東幕注文",
+      "url": "https://clioimg.hi.u-tokyo.ac.jp/viewer/report/view/idata/850/8500/05/1201/0468",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "刊本p.468「武州之衆」の成田下総守、親類・被官列の開始。翻刻画像。"
+    },
+    {
+      "id": "O-MAKU-TESHIMA",
+      "title": "同482 関東幕注文（続）",
+      "url": "https://clioimg.hi.u-tokyo.ac.jp/viewer/report/view/idata/850/8500/05/1201/0469",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "刊本p.469、手嶋美作守（武州之衆／羽生之衆の見出しの前）。諱の高吉は載らない。翻刻画像。"
     }
   ],
   "placements": [
@@ -1703,6 +1946,57 @@
       "basis": "家の所属のモデル。年月は不明。",
       "review_status": "reviewed_pending_owner",
       "review_id": "W-777"
+    },
+    {
+      "record_id": "teshima-takayoshi",
+      "target": "persons.teshima-takayoshi",
+      "allowed": true,
+      "value": {
+        "faction": "narita",
+        "role": "retainer"
+      },
+      "source_ids": [
+        "KW-SHO",
+        "KW-NEN",
+        "KW-HEI",
+        "KW-AZ",
+        "O-MAKU-NARITA",
+        "O-MAKU-TESHIMA"
+      ],
+      "basis": "1552年の聖天宮造営に成田氏と地頭高吉。棟札写を史料名・人物名・暦の別資料で照合。1561頃の同受領名の調査には一次史料刊本p.468–469、1566年高吉本人の名は市博物館年表に拠る。5月在勤は補間。 retainer。受領名は長朝とも重なるため、幕注文自身が「高吉」とは書くものとしない。1582分限帳の長朝の所領を本人に移さず、単なる従軍以外に1552の成田造営・1566の成田家内記事で支える。 生月欠測、能力値は史料値ではなくモデル。",
+      "batch": "roster-20261230"
+    },
+    {
+      "record_id": "yura-myoinni",
+      "target": "persons.yura-myoinni",
+      "allowed": true,
+      "value": {
+        "faction": "yura",
+        "role": "wife"
+      },
+      "source_ids": [
+        "KW-MYO1590",
+        "KW-KYODO"
+      ],
+      "basis": "市指定史料の解説が成繁の妻・国繁・顕長の母、国繁1550生。夫は1578没、彼女は1594没。夫婦の発給文書や婚姻年月が直接あったわけではないが1560の成繁室として高確度。 wifeだけ。名前は後世の通称「妙印尼」と注記、または「由良成繁室」を表示名として後年の名を台帳に置く。1578以前の出家扱い・当初からの政治軍事権限・父の比定・「赤井輝子」の実名登録は不可。 生月欠測、能力値は史料値ではなくモデル。",
+      "batch": "roster-20261230"
+    },
+    {
+      "record_id": "senbon-suketoshi",
+      "target": "persons.senbon-suketoshi",
+      "allowed": true,
+      "value": {
+        "faction": "nasu",
+        "role": "lord"
+      },
+      "source_ids": [
+        "W170-S24",
+        "W170-S23",
+        "KTE-03",
+        "K-SEN"
+      ],
+      "basis": "1549年那須家の継承争い時に資胤を庇護したとされ、双方の実名が同じ町誌に出る。1551と1585の市年表で本人の生存を挟む。1560-03の資胤側での姓「千本」だけでは資俊本人の参戦を証明できない。 lord＝那須支族の千本城主。常時直属の奉公を保証する意味を避ける。1585年の子の実名には記録間の相違もあり家系・戦闘イベントを加えない。 生月欠測、能力値は史料値ではなくモデル。",
+      "batch": "roster-20261230"
     }
   ],
   "records": [
@@ -5055,6 +5349,252 @@
       ],
       "in_world": false,
       "note": "新規下書き。review_draft_20261227でのみ候補配置。原文画像未確認で検証待ち。"
+    },
+    {
+      "id": "higashi-yoshikata",
+      "kind": "person",
+      "name": "東義堅",
+      "aliases": [
+        "佐竹義堅"
+      ],
+      "group": "satake",
+      "role_proposal": "lord",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "in_world": false,
+      "source_ids": [
+        "KTE-01",
+        "KTE-02",
+        "I254-kanto-satake_m"
+      ],
+      "source_locators": {
+        "KTE-01": "展示50「東義堅官途状」冊子p.13／PDF p.14。永禄三年十一月廿七日発給・受給者圷七郎右衛門を比定する原文書図版・解説。",
+        "KTE-02": "『広報ひたちおおみや』2015年7月 p.21、1番知行充行状（閏10月24日）の翻刻・図版・弘治元年比定。義堅と息子たちを区別。",
+        "I254-kanto-satake_m": ""
+      },
+      "note": "佐竹一家（東家2代）の文書発給権と義昭政権との関係。1555比定書状と1560-11年記有の間の生存・所属の継続が堅い。前文書は年号を書かないため必ず比定と明記。 lordは佐竹氏傘下の一門領主というモデル。佐竹宗家の当主・後継・城主を意味しない。 生月欠測、能力値は史料値ではなくモデル。 史料上の採用判定は維持。既定ONでspine35（越相同盟）を窓外化し、層C OFFでspine08（駿河）・21（甲相同盟破綻）が悪化。旧ルール固定対照ではspine04（尾張・甲斐・越後通期保持）が悪化。モデル検証待ちのため初期worldへは配置しない。",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats": {
+        "ambition": 58,
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 67,
+        "politics": 67,
+        "loyalty": 76
+      },
+      "stats_basis": "model",
+      "stats_model_reference": {
+        "basis": "model",
+        "reuse_id": "hara-tanesada",
+        "changed_from_input": false,
+        "notes": "史実の評価ではなく既存同格プリセット。"
+      },
+      "batch": "roster-20261230",
+      "not_placed_reason": "史料上の採用判定は維持。既定ONでspine35（越相同盟）を窓外化し、層C OFFでspine08（駿河）・21（甲相同盟破綻）が悪化。旧ルール固定対照ではspine04（尾張・甲斐・越後通期保持）が悪化。モデル検証待ちのため初期worldへは配置しない。"
+    },
+    {
+      "id": "mizunoya-masamura",
+      "kind": "person",
+      "name": "水谷正村",
+      "aliases": [
+        "水谷政村",
+        "蟠龍斎"
+      ],
+      "group": "yuki",
+      "role_proposal": "lord",
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "in_world": false,
+      "source_ids": [
+        "KTE-04",
+        "KTE-05",
+        "KTE-06",
+        "KTE-08",
+        "K-KU"
+      ],
+      "source_locators": {
+        "KTE-04": "印刷p.9（PDF p.13）、海老ヶ島城の時代別沿革。1559年は水谷政村・平塚長信、翌1560年は平塚刑部大輔、その次の実名は1569年正月。",
+        "KTE-05": "",
+        "KTE-06": "",
+        "KTE-08": "",
+        "K-KU": "PDF p.28「久下田城跡」正村築城に1545・1565の異説。久下田城主配置・城との関係を遡及しない理由。"
+      },
+      "note": "1559年に晴朝側で働く宿老「水谷政村」。同市資料は正村を政村・蟠龍斎と同定し、永禄年間引き続き結城側という地域考証とも整合。5月当日記録ではない。 lordは自立性のある下館水谷家当主・結城宿老のモデル。久下田城の築城時期に異説があり、初期城/所領は導出しない。出生の正月17日は年次に齟齬がある後世の『水谷蟠龍記』の夢告譚もあり確定値にしない。 生月欠測、能力値は史料値ではなくモデル。 史料上の採用判定は維持。既定のON/OFF背骨は不変だが、旧ルール固定対照でspine04（尾張・甲斐・越後通期保持）が悪化。モデル検証待ちのため初期worldへは配置しない。",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats": {
+        "ambition": 58,
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 67,
+        "politics": 67,
+        "loyalty": 76
+      },
+      "stats_basis": "model",
+      "stats_model_reference": {
+        "basis": "model",
+        "reuse_id": "hara-tanesada",
+        "changed_from_input": false,
+        "notes": "史実の評価ではなく既存同格プリセット。"
+      },
+      "batch": "roster-20261230",
+      "not_placed_reason": "史料上の採用判定は維持。既定のON/OFF背骨は不変だが、旧ルール固定対照でspine04（尾張・甲斐・越後通期保持）が悪化。モデル検証待ちのため初期worldへは配置しない。"
+    },
+    {
+      "id": "teshima-takayoshi",
+      "kind": "person",
+      "name": "手嶋高吉",
+      "aliases": [
+        "手島美作守高吉",
+        "手嶋美作守",
+        "豊島美作守高吉"
+      ],
+      "group": "narita",
+      "role_proposal": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "inference",
+      "in_world": true,
+      "source_ids": [
+        "KW-SHO",
+        "KW-NEN",
+        "KW-HEI",
+        "KW-AZ",
+        "O-MAKU-NARITA",
+        "O-MAKU-TESHIMA"
+      ],
+      "source_locators": {
+        "KW-SHO": "『妻沼町風物史話』「聖天宮の沿革」印刷p.17（PDF p.12の左ページ）。高吉実名は著者による説明、棟札引用箇所は成田長泰と子息左衛門次郎。本文は天文21年を1532と誤記するため市Web博物館で1552と照合。",
+        "KW-NEN": "「天文21年」1552・資料欄＝略縁起・棟札写（武蔵国銘記集）。引用は成田父子の造営。",
+        "KW-HEI": "",
+        "KW-AZ": "「永禄4年」1561年手嶋氏／手嶋美作守、「永禄9年」1566年成田家での手嶋高吉（実名）。市の後世の解説であり1566年事象を初期データ化しない。",
+        "O-MAKU-NARITA": "刊本p.468「武州之衆」の成田下総守、親類・被官列の開始。翻刻画像。",
+        "O-MAKU-TESHIMA": "刊本p.469、手嶋美作守（武州之衆／羽生之衆の見出しの前）。諱の高吉は載らない。翻刻画像。"
+      },
+      "note": "1552年の聖天宮造営に成田氏と地頭高吉。棟札写を史料名・人物名・暦の別資料で照合。1561頃の同受領名の調査には一次史料刊本p.468–469、1566年高吉本人の名は市博物館年表に拠る。5月在勤は補間。 retainer。受領名は長朝とも重なるため、幕注文自身が「高吉」とは書くものとしない。1582分限帳の長朝の所領を本人に移さず、単なる従軍以外に1552の成田造営・1566の成田家内記事で支える。 生月欠測、能力値は史料値ではなくモデル。",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats": {
+        "ambition": 42,
+        "leadership": 66,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 67,
+        "loyalty": 82
+      },
+      "stats_basis": "model",
+      "stats_model_reference": {
+        "basis": "model",
+        "reuse_id": "kozaki-magogoro",
+        "changed_from_input": true,
+        "notes": "手嶋のみ元案が領主テンプレだったため、同格家臣・神前孫五郎と同値に修正。"
+      },
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "yura-myoinni",
+      "kind": "person",
+      "name": "由良成繁室（後の妙印尼）",
+      "aliases": [
+        "新田老母",
+        "由良成繁室"
+      ],
+      "group": "yura",
+      "role_proposal": "wife",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "in_world": true,
+      "source_ids": [
+        "KW-MYO1590",
+        "KW-KYODO"
+      ],
+      "source_locators": {
+        "KW-MYO1590": "天正18年（1590）前田利家の書状の現品写真・市解説。夫婦、母子の認定は市の解説、文書そのものは後年のもの。",
+        "KW-KYODO": "No.32（2026-02-20）p.1「由良成繁・由良国繁」。国繁1550–1611、母の晩年の称を明記。俗名を未確定と明記している。"
+      },
+      "note": "市指定史料の解説が成繁の妻・国繁・顕長の母、国繁1550生。夫は1578没、彼女は1594没。夫婦の発給文書や婚姻年月が直接あったわけではないが1560の成繁室として高確度。 wifeだけ。名前は後世の通称「妙印尼」と注記、または「由良成繁室」を表示名として後年の名を台帳に置く。1578以前の出家扱い・当初からの政治軍事権限・父の比定・「赤井輝子」の実名登録は不可。 生月欠測、能力値は史料値ではなくモデル。",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats": {
+        "ambition": 40,
+        "leadership": 35,
+        "valor": 15,
+        "intellect": 62,
+        "politics": 73,
+        "loyalty": 78
+      },
+      "stats_basis": "model",
+      "stats_model_reference": {
+        "basis": "model",
+        "reuse_id": "sanjo-fujin",
+        "changed_from_input": false,
+        "notes": "史実の評価ではなく既存同格プリセット。"
+      },
+      "batch": "roster-20261230"
+    },
+    {
+      "id": "senbon-suketoshi",
+      "kind": "person",
+      "name": "千本資俊",
+      "aliases": [
+        "千本常陸介資俊"
+      ],
+      "group": "nasu",
+      "role_proposal": "lord",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "in_world": true,
+      "source_ids": [
+        "W170-S24",
+        "W170-S23",
+        "KTE-03",
+        "K-SEN"
+      ],
+      "source_locators": {
+        "W170-S24": "黒羽町誌、天文18年資胤の庇護と千本城主・那須支族千本常陸介資俊の記載。軍記・町誌の筋書きをworldに移さない。",
+        "W170-S23": "那須烏山市教育委員会パンフPDF p.1、烏山城主年表 高資・資晴。",
+        "KTE-03": "黒羽町誌 pp.216–217、永禄3年3月26日。千本を挙げる軍記『那須記』と下段の興野文書（他人宛）は別証言であり、後者で千本当人を証明しない。",
+        "K-SEN": "PDF p.33。那須高資・資晴の項で資俊の実名を前後で確認。旧年表と典拠は重なり得るため独立二証とはしない。"
+      },
+      "note": "1549年那須家の継承争い時に資胤を庇護したとされ、双方の実名が同じ町誌に出る。1551と1585の市年表で本人の生存を挟む。1560-03の資胤側での姓「千本」だけでは資俊本人の参戦を証明できない。 lord＝那須支族の千本城主。常時直属の奉公を保証する意味を避ける。1585年の子の実名には記録間の相違もあり家系・戦闘イベントを加えない。 生月欠測、能力値は史料値ではなくモデル。",
+      "life_history": {
+        "birth_year": null,
+        "death_year": null
+      },
+      "stats": {
+        "ambition": 58,
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 67,
+        "politics": 67,
+        "loyalty": 76
+      },
+      "stats_basis": "model",
+      "stats_model_reference": {
+        "basis": "model",
+        "reuse_id": "hara-tanesada",
+        "changed_from_input": false,
+        "notes": "史実の評価ではなく既存同格プリセット。"
+      },
+      "batch": "roster-20261230"
     }
   ],
   "castles": [
@@ -8111,5 +8651,207 @@
         "note": "由良 → 北条。両論併記。1555年までに北条の麾下に入り、1560年9月に景虎の陣へ加わったとするのは作家の記事1件。太田市は1566年まで上杉方とするが、始まりを書いていない。K-D32 は当月の関係を保留としている。"
       }
     ]
+  },
+  "roster_enrichment_20261230": {
+    "as_of": "1560-05",
+    "checked_on": "2026-12-30",
+    "base_commit": "d07a665a2f448c6f87c292b2f0cf3f740d263bc8",
+    "scope": "既存考証・旧判定・旧配置を保持。新規人物のみ別バッチ、能力値model・出生月欠測。当主・領地・家系・城・拠点・外交は変更しない。北陸は保留根拠の補強のみ。",
+    "adopted_person_ids": [
+      "teshima-takayoshi",
+      "yura-myoinni",
+      "senbon-suketoshi"
+    ],
+    "held_candidates": [
+      {
+        "id": null,
+        "name": "上泉信綱",
+        "reason": "生存は確か。前橋市広報は長野氏に仕えたとするが、同市の人物紹介は共闘、顕彰会は同盟と記述。長野氏との関係を同時代の直属家臣と確定しない。便宜上同盟者を家臣にするより不採用。",
+        "source_ids": [
+          "K-MAE",
+          "K-KOUHOU",
+          "K-KENSHO"
+        ]
+      },
+      {
+        "faction": "ota-iwatsuki",
+        "candidate": "太田氏資",
+        "existing_id": "ota-ujisuke",
+        "decision": "既存人物記事は注記つき採用、world不配置維持。W170-S12の1560年判物は写、発給年に編者疑義。",
+        "sources": [
+          "https://adeac.jp/koshigaya-city-digital-archives/texthtml/d000010/mp000010-100010/ht001220",
+          "https://kdas.jp/detail_display.php?acc_cd=1&aclc_cd=30&bc_cd=1&chap=6&hp_page=19&t_cd=1"
+        ]
+      },
+      {
+        "faction": "ota-iwatsuki",
+        "candidate": "道祖土図書助",
+        "decision": "弘治3年（1557）と永禄5年（1562）に同じ官途名の資正文書があるが、後者が親の知行に言及し『北本市史』も代替りの可能性を明示。世代合成・諱比定をせず、1557年からの一人物としては保留。",
+        "sources": [
+          "https://adeac.jp/koshigaya-city-digital-archives/texthtml/d000010/mp000010-100010/ht001220",
+          "https://kdas.jp/detail_display.php?acc_cd=2&aclc_cd=30&bc_cd=1&chap=2&hp_page=99&t_cd=1"
+        ]
+      },
+      {
+        "faction": "ota-iwatsuki",
+        "candidate": "梶原源太政景",
+        "decision": "資正の実子で1548生・1557元服だが、1558年と1560年には父の父子関係とは別に足利義氏の奉公衆・仲介者として活動する。そのまま専属岩付家臣としない。先代・梶原三郎政景とも別。",
+        "sources": [
+          "https://komazawa-u.repo.nii.ac.jp/record/2000208/files/00018744.pdf#page=8"
+        ]
+      },
+      {
+        "faction": "narita",
+        "candidate": "成田氏長",
+        "existing_id": "narita-ujinaga",
+        "decision": "既存人物記事は注記つき採用、world不配置維持。1552に成田父子の記録があり生存の追加根拠はあるが、1560当月の役割あるいは正式後継確定とは別。",
+        "sources": [
+          "https://kumagaya-bunkazai.jp/museum/jousetu/syoudendou/nenpyou.htm",
+          "https://www.city.gyoda.lg.jp/soshiki/shougaigakusyubu/bunkazaihogo/gyomu/rekishi_bunkazai/1/2296.html"
+        ]
+      },
+      {
+        "faction": "yura",
+        "candidate": "由良国繁",
+        "decision": "1550生ゆえ生存は十分。1560時点の後継指定未確認で、無確証のbirth_monthや成人家臣化を避ける。",
+        "sources": [
+          "https://www.city.kiryu.lg.jp/_res/projects/default_project/_page_/001/024/904/32.pdf#page=1"
+        ]
+      },
+      {
+        "faction": "numata",
+        "candidate": "沼田弥七郎朝憲",
+        "decision": "W170-S21は家督譲渡を1566とする（1560の条は上杉進出）。1560-05の正式後継・家臣役職を未確認。後年の家督・城主を遡及しない。",
+        "sources": [
+          "https://www.city.numata.gunma.jp/kanko/1004186/1004286/sanada/1001161.html"
+        ]
+      },
+      {
+        "faction": "numata",
+        "candidate": "沼田藤三郎・発智刑部少輔",
+        "decision": "『関東幕注文』沼田衆の親類名は上杉進出後の人員注文で、1560-05時点の顕泰直属家臣を直接示していない。諱補完せず。",
+        "sources": [
+          "https://sitereports.nabunken.go.jp/files/attach/59/59542/28779_1_%E5%B0%8F%E5%B7%9D%E5%9F%8E%E5%9D%80.pdf#page=72"
+        ]
+      },
+      {
+        "faction": "ota-iwatsuki",
+        "id_if_later_accepted": "ushioda-suketada",
+        "name": "潮田資忠",
+        "rank": "史料が実物に届くが、五月の役職を厳密に取る限り今回は保留",
+        "evidence": "W170-S13の展示で太田資正実子（第三・四子の順序には異説）、資正からの1560年所領安堵の判物が市立博物館寄託。北本市史は安堵を同年12月とする。1560年には活動し既得所領を安堵されており春の生存は堅いが、5月の単独の奉公・成人役を裏付ける文書は今回確認できない。寿能城主・領主就任や所領を5月に遡らせない。既存台帳ではW170-S13の資料注記に名前だけがありID・保留レコードはなし。",
+        "sources": [
+          "https://www.city.saitama.lg.jp/004/005/004/005/008/005/001/p113241.html",
+          "https://www.city.saitama.lg.jp/004/005/004/005/008/shihakukaisetsu/p113258.html",
+          "https://kdas.jp/detail_display.php?acc_cd=1&aclc_cd=30&bc_cd=1&chap=6&hp_page=16&t_cd=1"
+        ]
+      },
+      {
+        "id": "hiratsuka-gyobu-no-taifu",
+        "decision": "held",
+        "reason": "福井市が正月に置くのは結城城への攻撃・和睦・支城の喪失であり、海老ヶ島城も平塚の名もこの箇所にはない。筑西市調査は1560年の和議後に平塚就任を年単位で記す。土浦市博物館が国宝幕注文の記名・複製を用いて当人を小田方海老ヶ島城主に比定するのは初回関東出兵（秋以降）。原文は平塚刑部太輔。生存を否定するものではないが5月以前の着任を確認できない。 world追加なし。1559戦死の平塚長信とは別。福井市記事から任命月=1月としない。城将・所領も未登録。",
+        "source_ids": [
+          "KTE-04",
+          "KTE-07",
+          "I254-kanto-yuki_f",
+          "K-FUK"
+        ]
+      },
+      {
+        "id": "sugaya-chikugonokami",
+        "decision": "held",
+        "reason": "『上杉家文書之一』p.456 刊本画像で「箕輪衆」「須賀谷筑後守」「同紋」を確認。弘治3年奉加帳の須賀谷は姓のみ。1560秋以後～1561の軍事名簿から1560-05の当人と長野氏への主従を二重に推定することは不可。 world追加なし。箕輪衆と直臣は同義でない。菅谷政貞（常陸）や伝承上の長野一族と同定しない。",
+        "source_ids": [
+          "K-MINOWA-CLI0456",
+          "K-HARUNA173178",
+          "K-KANTO-DATE",
+          "K-CHOUJUNJI1557",
+          "K-NAGA"
+        ]
+      },
+      {
+        "id": "higashi-yoshikata",
+        "name": "東義堅",
+        "historical_verdict": "adopted",
+        "world_disposition": "model_validation_pending",
+        "reason": "史料上の採用判定は維持。既定ONでspine35（越相同盟）を窓外化し、層C OFFでspine08（駿河）・21（甲相同盟破綻）が悪化。旧ルール固定対照ではspine04（尾張・甲斐・越後通期保持）が悪化。モデル検証待ちのため初期worldへは配置しない。",
+        "source_ids": [
+          "KTE-01",
+          "KTE-02",
+          "I254-kanto-satake_m"
+        ]
+      },
+      {
+        "id": "mizunoya-masamura",
+        "name": "水谷正村",
+        "historical_verdict": "adopted",
+        "world_disposition": "model_validation_pending",
+        "reason": "史料上の採用判定は維持。既定のON/OFF背骨は不変だが、旧ルール固定対照でspine04（尾張・甲斐・越後通期保持）が悪化。モデル検証待ちのため初期worldへは配置しない。",
+        "source_ids": [
+          "KTE-04",
+          "KTE-05",
+          "KTE-06",
+          "KTE-08",
+          "K-KU"
+        ]
+      }
+    ],
+    "review": {
+      "method": "独立査読で原史料刊本・自治体史料・既存IDを照合。",
+      "corrections": [
+        "柴田久光は南砺市の史跡解説に永禄年間・椎名康胤家臣と明記されるが、居館は伝承、永禄11年（1568）以降の蓮沼期も含む。実名と仕官月を混同せずhold。",
+        "小間常光（ozama-tsunemitsu）は天文までという旧説明に、極性寺文書1558-05-25寄進状を平凡社が紹介する事実だけ追加可。小間の名は同じ寄進記事で本人の1558生存・椎名被官の補強に留め、二次資料の説明を寄進状本文とは扱わず現物未確認、1560康胤配下は保留。",
+        "岩付太田は既存 ota-ujisuke が台帳上 adopted_with_note, in_world=false。既存れっきとした保留ではなく「人物記事と初期配置の判定の違い」として維持。成田氏長も同じ。",
+        "沼田朝憲は永禄9年の継承、幕注文の沼田親類は後年で初期月の役職/個人比定を保証しない。いずれも配置しない。",
+        "国宝関東幕注文に他の旧保留（菅谷政貞の官途候補等）も見えるが、推定諱や1560-05の配役へは転用しない。"
+      ],
+      "model_diagnostics": {
+        "base_commit": "d07a665a2f448c6f87c292b2f0cf3f740d263bc8",
+        "amplitude": 0,
+        "seed": 0,
+        "candidates_tested": 5,
+        "method": "固定した同格能力値のまま単独・根拠別・一人除外12条件と旧ルール対照を確認。史料の採否は合格数で変更しない。",
+        "selected_three": {
+          "on": {
+            "spine": 15,
+            "required": 5,
+            "reversals": 3,
+            "short": 1
+          },
+          "off": {
+            "spine": 12,
+            "required": 4,
+            "reversals": 7,
+            "short": 2
+          },
+          "legacy": {
+            "spine": 9,
+            "required": 1,
+            "reversals": 40,
+            "short": 39
+          }
+        },
+        "full_five": {
+          "on": {
+            "spine": 14,
+            "required": 5,
+            "reversals": 11,
+            "short": 5
+          },
+          "off": {
+            "spine": 10,
+            "required": 2,
+            "reversals": 10,
+            "short": 4
+          },
+          "legacy": {
+            "spine": 8,
+            "required": 0,
+            "reversals": 48,
+            "short": 47
+          }
+        }
+      }
+    }
   }
 }

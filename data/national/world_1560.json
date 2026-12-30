@@ -4765,6 +4765,51 @@
         "politics": 50,
         "loyalty": 70
       }
+    },
+    "teshima-takayoshi": {
+      "name": "手嶋高吉",
+      "alive": true,
+      "faction": "narita",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 42,
+        "leadership": 66,
+        "valor": 66,
+        "intellect": 69,
+        "politics": 67,
+        "loyalty": 82
+      }
+    },
+    "yura-myoinni": {
+      "name": "由良成繁室（後の妙印尼）",
+      "alive": true,
+      "faction": "yura",
+      "role": "wife",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 40,
+        "leadership": 35,
+        "valor": 15,
+        "intellect": 62,
+        "politics": 73,
+        "loyalty": 78
+      }
+    },
+    "senbon-suketoshi": {
+      "name": "千本資俊",
+      "alive": true,
+      "faction": "nasu",
+      "role": "lord",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 58,
+        "leadership": 71,
+        "valor": 68,
+        "intellect": 67,
+        "politics": 67,
+        "loyalty": 76
+      }
     }
   },
   "regions": {
