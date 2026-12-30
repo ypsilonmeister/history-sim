@@ -7,7 +7,7 @@ import { freeCommanders } from '../src/engine/incident/state.ts';
 import * as processes from '../src/engine/incident/processes.ts';
 import { controlReversalDiagnostics } from '../src/spine/controlReversals.ts';
 import { national } from './measure-front-continuity.ts';
-import { launch } from './horizon.ts';
+import { retryHistory, type Fight } from './retryHistory.ts';
 import { skipOnce } from './skipOnce.ts';
 
 const policies = {
@@ -23,48 +23,7 @@ const policies = {
   expected: { hold: 'counter', delegate: 'notSuperior' },
 } as const;
 type Mode = keyof typeof policies;
-type Fight = {
-  actor: string; region: string; defender: string; month: number; origin: string; commander: string;
-  attack: number; defense: number; result: string;
-};
 const key = (actor: string, region: string, defender: string) => JSON.stringify([actor, region, defender]);
-
-// 初戦だけを記録する。支配・占領が変わった地域では以前の相手への記憶を使わない。
-function history() {
-  const last = new Map<string, Fight>();
-  const fights: Fight[] = [], retries: Fight[] = [];
-  let cursor = 0;
-  function read(log: Incident[], before: number) {
-    const orders = new Map<string, Incident>();
-    while (cursor < log.length && log[cursor].month_index < before) {
-      const i = log[cursor++];
-      for (const d of i.state_diffs) {
-        const region = /^regions\.(.+)\.(controller|occupier)$/.exec(d.path)?.[1];
-        if (region) for (const [k, x] of last) if (x.region === region) last.delete(k);
-      }
-      if (!i.campaign_id) continue;
-      if (launch(i)?.kind === 'invasion') orders.set(i.campaign_id, i);
-      if (i.kind !== 'battle') continue;
-      const order = orders.get(i.campaign_id);
-      orders.delete(i.campaign_id);
-      const { attacker: actor, defender } = i.roles;
-      const region = i.region_id, p = i.pre_state_ref;
-      if (!order || order.month_index !== i.month_index || !region || typeof actor !== 'string'
-        || typeof defender !== 'string' || p.controller !== defender || p.occupier) continue;
-      const x = {
-        actor, region, defender, month: i.month_index, origin: String(order.pre_state_ref.origin),
-        commander: String(order.roles.attacker_commander), attack: Number(p.attacker_troops),
-        defense: Number(p.defender_troops), result: String(i.outcome.objective_outcome),
-      };
-      assert(x.attack > 0 && x.defense >= 0);
-      const k = key(actor, region, defender);
-      if (last.get(k)?.result === 'repulsed') retries.push(x);
-      fights.push(x);
-      last.set(k, x);
-    }
-  }
-  return { read, last, fights, retries };
-}
 
 function alternative(state: State, actor: string, current: string) {
   const modifier = (id: string) => processes.commanderModifier(state.persons[id].stats);
@@ -75,7 +34,7 @@ function play(mode: Mode) {
   const { hold, delegate } = policies[mode];
   const switches: { month: number; actor: string; region: string; from: string; to: string;
     previous: Fight; attack: number; effVisible: number }[] = [];
-  const h = history();
+  const h = retryHistory();
   const held = new Set<Fight>();
   const mobile = new Map<number, Record<string, number>>();
   const scores = new Map<string, { strength: number; attack: number; effVisible: number }>();
@@ -209,7 +168,7 @@ function postpone(run: Run, x: Fight) {
   const e = IncidentEngine.fromSnapshot(frame);
   skipOnce(e, { ...x, kind: 'invasion' });
   e.stepMonth(x.month + 1);
-  const h = history();
+  const h = retryHistory();
   h.read(e.chronicle, x.month + 2);
   const y = h.fights.find(f => f.month === x.month + 1 && f.actor === x.actor
     && f.region === x.region && f.defender === x.defender);
