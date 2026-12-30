@@ -67,6 +67,19 @@ const SHIKOKU_LOCAL_REGIONS = [
   'iyo_yuzuki', 'iyo_kurose', 'iyo_jizogatake',
   'sanuki_amagiri', 'sanuki_sogo', 'awa_shozui',
 ];
+const KYUSHU_LOCAL = [
+  ['satsuma_uchijo', 'satsuma', 'shimazu', 'kagoshima-uchijo'],
+  ['oosumi_kouyama', 'oosumi', 'kimotsuki', 'kouyama'],
+  ['hyuga_obi', 'hyuga', 'shimazu-hoshu', 'obi'],
+  ['hyuga_miyakonojo', 'hyuga', 'hongo', 'miyakonojo'],
+  ['bungo_funai', 'bungo', 'otomo', 'funai-bungo'],
+  ['chikuzen_gakuzan', 'chikuzen', 'munakata', 'gakuzan'],
+  ['hizen_saga', 'hizen', 'ryuzoji', 'saga'],
+  ['hizen_omura', 'hizen', 'omura', 'omura'],
+  ['hizen_hirado', 'hizen', 'matsura', 'hirado'],
+  ['higo_hitoyoshi', 'higo', 'sagara', 'hitoyoshi'],
+] as const;
+const KYUSHU_LOCAL_REGIONS = KYUSHU_LOCAL.map(([id]) => id);
 const SHIKOKU_STUB_FACTIONS = [
   'chosokabe', 'motoyama', 'aki-tosa', 'tosa-ichijo', 'kono', 'saionji-iyo', 'utsunomiya-iyo', 'kagawa-sanuki',
 ];
@@ -320,7 +333,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -2424,16 +2437,49 @@ describe('九州データの統合（Issue #93）', () => {
     expect(available).toContain(review.author_followup.source_id);
   });
 
-  it('V4: 9国無支配・10勢力 stub 空予定・関係0・没年なし・先例10家 insufficient', () => {
+  it('V4: 9国未統合・10家の局地本拠と通常化・関係と没年・先例を維持', () => {
     for (const rid of KYUSHU_PROVINCES) {
       expect(world.regions[rid].controller, rid).toBeNull();
     }
-    for (const fid of KYUSHU_FACTIONS) {
-      expect(world.factions[fid], fid).toMatchObject({
-        exists: true, status: 'active', treasury_supply: 0, maintainable_troops: 0, exhaustion: 0,
-        stub: { replace_with: fid, schedule: [] },
+    for (const [rid, parent, fid, hq] of KYUSHU_LOCAL) {
+      const f = world.factions[fid];
+      expect(f, fid).toMatchObject({
+        exists: true, status: 'active', treasury_supply: 0, maintainable_troops: 0, exhaustion: 0, home_region: rid,
       });
+      expect(f, fid).not.toHaveProperty('stub');
+      expect(world.regions[parent].controller, parent).toBeNull();
+      expect(world.regions[rid], rid).toMatchObject({
+        controller: fid, neighbors: [parent], occupier: null, occupation_months: 0, terrain: 'plain',
+      });
+      expect(world.regions[parent].neighbors, parent).toContain(rid);
+      expect(Object.keys(world.regions).filter(id => world.regions[id].controller === fid)).toEqual([rid]);
+      const record = KYUSHU_DATA.castles.find((r: any) => r.id === hq);
+      expect(record.verdict, hq).toBe('adopted');
+      const placed = KYUSHU_DATA.local_seat_placement_20261230.sites.find((r: any) => r.region === rid);
+      expect(placed, rid).toMatchObject({parent, faction: fid, head: f.head, castle_id: hq, source_ids: record.source_ids,
+        resources: Object.fromEntries(['population','kokudaka','garrison','mobilizable_troops','supply_stock','appraised_kokudaka'].map(k => [k, world.regions[rid][k]])),
+        neighbors:[parent], activation:'normal_faction', basis:'model'});
+      expect(KYUSHU_DATA.placement.factions.find((r: any) => r.id === fid)).toMatchObject({
+        head:f.head, home_region:rid, previous_stub:{replace_with:fid, schedule:[]}, activation:'normal_faction',
+      });
+      expect((mapSites as any)[rid], rid).toEqual((mapSites as any)[hq]);
+      expect(NATIONAL_GEO.sites[rid], rid).toBeDefined();
+      expect(NATIONAL_GEO.shapes[rid], rid).toBeDefined();
+      expect((CHUBU_GEO.sites as any)[rid], rid).toBeUndefined();
     }
+    // 既存の国テンプレートを保存し、源資料の国別参考石高（生産とは別）も合計保存。
+    for (const parent of new Set(KYUSHU_LOCAL.map(([,p]) => p))) {
+      const locals = KYUSHU_LOCAL.filter(([,p]) => p === parent).map(([id]) => world.regions[id]);
+      const original = { population:10000, kokudaka:3000, garrison:500, mobilizable_troops:200, supply_stock:200,
+        appraised_kokudaka:(appraisal.records as any[]).find(r => r.id === parent).whole_province_appraised_kokudaka };
+      for (const [field, total] of Object.entries(original)) {
+        expect(Number.isSafeInteger(total), parent + ':' + field).toBe(true);
+        const share = Math.floor(total * 0.1);
+        expect(world.regions[parent][field], parent + ':' + field).toBe(total - share);
+        locals.forEach((local, i) => expect(local[field], parent + ':' + field).toBe(Math.floor(share / locals.length) + Number(i < share % locals.length)));
+      }
+    }
+    expect(KYUSHU_DATA.local_seat_placement_20261230.sites.map((r: any) => r.region)).toEqual(KYUSHU_LOCAL_REGIONS);
     expect(world.factions.shimazu).toMatchObject({
       head: 'shimazu-takahisa', heirs: ['shimazu-yoshihisa'], heir_status: 'partial',
     });
@@ -3059,16 +3105,13 @@ describe('奥羽データの統合（Issue #94）', () => {
       // 支配地域も庇護者も無いので、人物チップと関係線の起点は無い
       expect(factionAnchor(world, fid, NATIONAL_GEO), fid).toBeNull();
     }
-    // 九州10家の代表点は、本拠の座標の投影（豊州島津・北郷だけ表示位置のオフセット）のまま
-    const KYUSHU_HQ: Record<string, [string, number, number]> = {
-      shimazu: ['kagoshima-uchijo', 0, 0], 'shimazu-hoshu': ['obi', 26, 8], hongo: ['miyakonojo', -8, -22], kimotsuki: ['kouyama', 0, 0],
-      sagara: ['hitoyoshi', 0, 0], otomo: ['funai-bungo', 0, 0], munakata: ['gakuzan', 0, 0], ryuzoji: ['saga', 0, 0],
-      omura: ['omura', 0, 0], matsura: ['hirado', 0, 0],
-    };
-    for (const [fid, [site, dx, dy]] of Object.entries(KYUSHU_HQ)) {
+    // 九州10家は局地拠点を得た。固定アンカーは本拠の実座標を投影した点。
+    for (const [rid, , fid, site] of KYUSHU_LOCAL) {
       const [x, y] = project(...((mapSites as any)[site] as [number, number]));
-      expect(NATIONAL_GEO.anchors[fid].at[0], fid).toBeCloseTo(x + dx, 6);
-      expect(NATIONAL_GEO.anchors[fid].at[1], fid).toBeCloseTo(y + dy, 6);
+      expect(NATIONAL_GEO.anchors[fid].at[0], fid).toBeCloseTo(x, 6);
+      expect(NATIONAL_GEO.anchors[fid].at[1], fid).toBeCloseTo(y, 6);
+      expect(NATIONAL_GEO.anchors[fid].region, fid).toBe(rid);
+      expect(factionAnchor(world, fid, NATIONAL_GEO), fid).not.toBeNull();
     }
   });
 

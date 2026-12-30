@@ -11,6 +11,18 @@ import { STUB_FACTIONS, STUB_NEIGHBORS, STUB_REGIONS, STUB_SEA_EDGES, STUB_SIDEC
 
 const world = worldData as any;
 const ADOPTED = ['採用', '注記つき採用'];
+const KYUSHU_LOCAL: Record<string,string> = {
+  satsuma_uchijo: 'satsuma',
+  oosumi_kouyama: 'oosumi',
+  hyuga_obi: 'hyuga',
+  hyuga_miyakonojo: 'hyuga',
+  bungo_funai: 'bungo',
+  chikuzen_gakuzan: 'chikuzen',
+  hizen_saga: 'hizen',
+  hizen_omura: 'hizen',
+  hizen_hirado: 'hizen',
+  higo_hitoyoshi: 'higo',
+};
 /** 支配者を持つ新しい地域。G4（国の地点が単一勢力）と Issue #226 関東4家代表配置。 */
 const G4_CONTROLLERS: Record<string, string> = {
   awaji: 'miyoshi',
@@ -157,14 +169,15 @@ describe('全国の仮置き（Issue #127）', () => {
   it('資源は全域で仮値、面地形は飛騨・土佐のみ山地で、全31地域に provisional: true と appraised_kokudaka が付き、峠・川の障害は置かない', () => {
     for (const id of STUB_REGIONS) {
       const { controller: _c, neighbors: _n, crossings, appraised_kokudaka: ak, resource_bases, ...rest } = world.regions[id];
+      const split = Object.values(KYUSHU_LOCAL).includes(id);
       const draftBases: Record<string, string[]> = {
         shimousa: ['hara-tanesada'], kazusa: ['masaki-tokishige', 'masaki-tokitaka'],
       };
       // #264: 仮資源値と家臣拠点を混同しない。候補3件だけを個別に検査。
       expect(resource_bases, id).toEqual(draftBases[id]);
       expect(rest, id).toEqual({
-        occupier: null, occupying_campaign_id: null, occupation_months: 0, terrain: ['hida', 'tosa'].includes(id) ? 'mountain' : 'plain', population: 10000,
-        kokudaka: 3000, devastation: 0, garrison: 500, mobilizable_troops: 200, supply_stock: 200, provisional: true,
+        occupier: null, occupying_campaign_id: null, occupation_months: 0, terrain: ['hida', 'tosa'].includes(id) ? 'mountain' : 'plain', population: split ? 9000 : 10000,
+        kokudaka: split ? 2700 : 3000, devastation: 0, garrison: split ? 450 : 500, mobilizable_troops: split ? 180 : 200, supply_stock: split ? 180 : 200, provisional: true,
       });
       expect(Number.isSafeInteger(ak) && ak > 0, id).toBe(true);
       if (crossings !== undefined) {
@@ -240,7 +253,8 @@ describe('全国の仮置き（Issue #127）', () => {
     const mixed = Object.entries<any>(world.regions).filter(([id]) => !stubs.has(id))
       .flatMap(([id, r]) => r.neighbors.filter((n: string) => stubs.has(n)).map((n: string) => [id, n].sort().join('~')));
     const fromTable = Object.entries(STUB_NEIGHBORS).flatMap(([id, ns]) => ns.map((n) => [id, n].sort().join('~')));
-    expect(mixed.sort()).toEqual(fromTable.sort());
+    // 九州の局地↔親の辺は歴史的な国境・経路の主張ではなく、追加された抽象的な接続。
+    expect(mixed.sort()).toEqual([...fromTable, ...Object.entries(KYUSHU_LOCAL).map(([id,p]) => [id,p].sort().join('~'))].sort());
     const excluded = Object.values(STUB_SIDECARS).flatMap((s) => s.meta.excluded_edges as any[]);
     for (const e of excluded) {
       expect(world.regions[e.a].neighbors, `${e.a}~${e.b}`).not.toContain(e.b);

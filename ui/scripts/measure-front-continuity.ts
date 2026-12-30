@@ -31,7 +31,7 @@ export function national(overrides: Partial<ConfigValues>, configureEngine?: (en
   });
   const facts = checkReferenceFacts(run.chronicle, reference, m => run.timeline.getStateAtMonth(m));
   const assignments = assignTargets(run, traceTargets);
-  const observation = observe(run, assignments, facts);
+  const observation = observe(run, assignments, facts, traceTargets);
   const { summary, rows } = score(observation);
   let firstTakeda;
   for (let m = run.first; m <= run.last; m++) {

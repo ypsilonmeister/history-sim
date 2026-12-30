@@ -85,6 +85,16 @@
 | 勝瑞周辺 (awa_shozui) | 三好 (miyoshi) | 三好 (miyoshi) |
 | 七尾周辺 (noto_nanao) | 能登畠山 (hatakeyama-noto) | 能登畠山 (hatakeyama-noto) |
 | 松倉周辺 (etchu_matsukura) | 椎名 (shiina) | 椎名 (shiina) |
+| 鹿児島内城周辺 (satsuma_uchijo) | 島津 (shimazu) | 島津 (shimazu) |
+| 高山城周辺 (oosumi_kouyama) | 肝付 (kimotsuki) | 肝付 (kimotsuki) |
+| 飫肥周辺 (hyuga_obi) | 豊州島津 (shimazu-hoshu) | 豊州島津 (shimazu-hoshu) |
+| 都城周辺 (hyuga_miyakonojo) | 北郷 (hongo) | 北郷 (hongo) |
+| 府内周辺 (bungo_funai) | 大友 (otomo) | 大友 (otomo) |
+| 岳山城周辺 (chikuzen_gakuzan) | 宗像 (munakata) | 宗像 (munakata) |
+| 佐嘉周辺 (hizen_saga) | 龍造寺 (ryuzoji) | 龍造寺 (ryuzoji) |
+| 大村周辺 (hizen_omura) | 大村 (omura) | 大村 (omura) |
+| 平戸周辺 (hizen_hirado) | 松浦 (matsura) | 松浦 (matsura) |
+| 人吉周辺 (higo_hitoyoshi) | 相良 (sagara) | 相良 (sagara) |
 
 | 勢力 | 期末当主 | 状態 |
 |---|---|---|
@@ -105,16 +115,16 @@
 | 河内畠山 (hatakeyama-kawachi) | 不在 | 断絶 1563-03（extinct） |
 | 毛利 (mori) | 毛利輝元（幸鶴丸） (mori-terumoto) | 存続 |
 | 尼子 (amago) | 不在 | 断絶 1567-02（extinct） |
-| 島津（仮） (shimazu) | 島津義久 (shimazu-yoshihisa) | 存続 |
-| 豊州島津（仮） (shimazu-hoshu) | 不在 | 存続（regency） |
-| 北郷（仮） (hongo) | 北郷時久 (hongo-tokihisa) | 存続 |
-| 肝付（仮） (kimotsuki) | 不在 | 存続（regency） |
-| 相良（仮） (sagara) | 相良義陽 (sagara-yoshihi) | 存続 |
-| 大友（仮） (otomo) | 大友義鎮 (otomo-yoshishige) | 存続 |
-| 宗像（仮） (munakata) | 宗像氏貞 (munakata-ujisada) | 存続 |
-| 龍造寺（仮） (ryuzoji) | 龍造寺隆信 (ryuzoji-takanobu) | 存続 |
-| 大村（仮） (omura) | 大村純忠 (omura-sumitada) | 存続 |
-| 松浦（仮） (matsura) | 松浦隆信 (matsura-takanobu) | 存続 |
+| 島津 (shimazu) | 島津義久 (shimazu-yoshihisa) | 存続 |
+| 豊州島津 (shimazu-hoshu) | 不在 | 存続（regency） |
+| 北郷 (hongo) | 北郷時久 (hongo-tokihisa) | 存続 |
+| 肝付 (kimotsuki) | 不在 | 存続（regency） |
+| 相良 (sagara) | 相良義陽 (sagara-yoshihi) | 存続 |
+| 大友 (otomo) | 大友義鎮 (otomo-yoshishige) | 存続 |
+| 宗像 (munakata) | 宗像氏貞 (munakata-ujisada) | 存続 |
+| 龍造寺 (ryuzoji) | 龍造寺隆信 (ryuzoji-takanobu) | 存続 |
+| 大村 (omura) | 大村純忠 (omura-sumitada) | 存続 |
+| 松浦 (matsura) | 松浦隆信 (matsura-takanobu) | 存続 |
 | 長宗我部（仮） (chosokabe) | 長宗我部元親 (chosokabe-motochika) | 存続 |
 | 本山（仮） (motoyama) | 本山茂辰 (motoyama-shigetoki) | 存続 |
 | 安芸（仮） (aki-tosa) | 安芸国虎 (aki-kunitora) | 存続 |
@@ -219,6 +229,16 @@
 - 勝瑞周辺 (awa_shozui): 1560-05〜1573-12 三好 (miyoshi)
 - 七尾周辺 (noto_nanao): 1560-05〜1573-12 能登畠山 (hatakeyama-noto)
 - 松倉周辺 (etchu_matsukura): 1560-05〜1573-12 椎名 (shiina)
+- 鹿児島内城周辺 (satsuma_uchijo): 1560-05〜1573-12 島津 (shimazu)
+- 高山城周辺 (oosumi_kouyama): 1560-05〜1573-12 肝付 (kimotsuki)
+- 飫肥周辺 (hyuga_obi): 1560-05〜1573-12 豊州島津 (shimazu-hoshu)
+- 都城周辺 (hyuga_miyakonojo): 1560-05〜1573-12 北郷 (hongo)
+- 府内周辺 (bungo_funai): 1560-05〜1573-12 大友 (otomo)
+- 岳山城周辺 (chikuzen_gakuzan): 1560-05〜1573-12 宗像 (munakata)
+- 佐嘉周辺 (hizen_saga): 1560-05〜1573-12 龍造寺 (ryuzoji)
+- 大村周辺 (hizen_omura): 1560-05〜1573-12 大村 (omura)
+- 平戸周辺 (hizen_hirado): 1560-05〜1573-12 松浦 (matsura)
+- 人吉周辺 (higo_hitoyoshi): 1560-05〜1573-12 相良 (sagara)
 
 ## 当主の推移（シード0、区間）
 
@@ -239,16 +259,16 @@
 - 河内畠山 (hatakeyama-kawachi): 1560-05〜1563-02 畠山高政 (hatakeyama-takamasa)（1563-03 断絶）
 - 毛利 (mori): 1560-05〜1562-06 毛利隆元 (mori-takamoto) → 1562-07〜1573-12 毛利輝元（幸鶴丸） (mori-terumoto)
 - 尼子 (amago): 1560-05〜1567-01 尼子晴久 (amago-haruhisa)（1567-02 断絶）
-- 島津（仮） (shimazu): 1560-05〜1569-09 島津貴久 (shimazu-takahisa) → 1569-10〜1573-12 島津義久 (shimazu-yoshihisa)
-- 豊州島津（仮） (shimazu-hoshu): 1560-05〜1565-10 島津忠親 (shimazu-tadachika) → 1565-11〜1573-12 不在
-- 北郷（仮） (hongo): 1560-05〜1573-12 北郷時久 (hongo-tokihisa)
-- 肝付（仮） (kimotsuki): 1560-05〜1568-08 肝付兼続 (kimotsuki-kanetsugu) → 1568-09〜1573-12 不在
-- 相良（仮） (sagara): 1560-05〜1573-12 相良義陽 (sagara-yoshihi)
-- 大友（仮） (otomo): 1560-05〜1573-12 大友義鎮 (otomo-yoshishige)
-- 宗像（仮） (munakata): 1560-05〜1573-12 宗像氏貞 (munakata-ujisada)
-- 龍造寺（仮） (ryuzoji): 1560-05〜1573-12 龍造寺隆信 (ryuzoji-takanobu)
-- 大村（仮） (omura): 1560-05〜1573-12 大村純忠 (omura-sumitada)
-- 松浦（仮） (matsura): 1560-05〜1573-12 松浦隆信 (matsura-takanobu)
+- 島津 (shimazu): 1560-05〜1569-09 島津貴久 (shimazu-takahisa) → 1569-10〜1573-12 島津義久 (shimazu-yoshihisa)
+- 豊州島津 (shimazu-hoshu): 1560-05〜1565-10 島津忠親 (shimazu-tadachika) → 1565-11〜1573-12 不在
+- 北郷 (hongo): 1560-05〜1573-12 北郷時久 (hongo-tokihisa)
+- 肝付 (kimotsuki): 1560-05〜1568-08 肝付兼続 (kimotsuki-kanetsugu) → 1568-09〜1573-12 不在
+- 相良 (sagara): 1560-05〜1573-12 相良義陽 (sagara-yoshihi)
+- 大友 (otomo): 1560-05〜1573-12 大友義鎮 (otomo-yoshishige)
+- 宗像 (munakata): 1560-05〜1573-12 宗像氏貞 (munakata-ujisada)
+- 龍造寺 (ryuzoji): 1560-05〜1573-12 龍造寺隆信 (ryuzoji-takanobu)
+- 大村 (omura): 1560-05〜1573-12 大村純忠 (omura-sumitada)
+- 松浦 (matsura): 1560-05〜1573-12 松浦隆信 (matsura-takanobu)
 - 長宗我部（仮） (chosokabe): 1560-05〜1562-03 長宗我部国親 (chosokabe-kunichika) → 1562-04〜1573-12 長宗我部元親 (chosokabe-motochika)
 - 本山（仮） (motoyama): 1560-05〜1573-12 本山茂辰 (motoyama-shigetoki)
 - 安芸（仮） (aki-tosa): 1560-05〜1573-12 安芸国虎 (aki-kunitora)
@@ -618,6 +638,16 @@
 | 勝瑞周辺 (awa_shozui) | 三好 (miyoshi) 20/20 |
 | 七尾周辺 (noto_nanao) | 能登畠山 (hatakeyama-noto) 20/20 |
 | 松倉周辺 (etchu_matsukura) | 椎名 (shiina) 20/20 |
+| 鹿児島内城周辺 (satsuma_uchijo) | 島津 (shimazu) 20/20 |
+| 高山城周辺 (oosumi_kouyama) | 肝付 (kimotsuki) 20/20 |
+| 飫肥周辺 (hyuga_obi) | 豊州島津 (shimazu-hoshu) 20/20 |
+| 都城周辺 (hyuga_miyakonojo) | 北郷 (hongo) 20/20 |
+| 府内周辺 (bungo_funai) | 大友 (otomo) 20/20 |
+| 岳山城周辺 (chikuzen_gakuzan) | 宗像 (munakata) 20/20 |
+| 佐嘉周辺 (hizen_saga) | 龍造寺 (ryuzoji) 20/20 |
+| 大村周辺 (hizen_omura) | 大村 (omura) 20/20 |
+| 平戸周辺 (hizen_hirado) | 松浦 (matsura) 20/20 |
+| 人吉周辺 (higo_hitoyoshi) | 相良 (sagara) 20/20 |
 
 | 目標 | 成立 |
 |---|---|
@@ -646,7 +676,7 @@
 開始直前と月末の支配を連続値ごとに圧縮して A→B→A を数える（無支配も1つの値）。短期は A を失った月から戻る月まで12か月以内。同月中だけの往復は見えない。
 採点とは別の観測値であり、史実との不一致を示すものではない。N3b の発報条件とは別に、1回の往復から数える。国と局地拠点が混在する。
 
-全 72 地域中、既存 N3b 対象 15、対象外 57。
+全 82 地域中、既存 N3b 対象 15、対象外 67。
 全国の往復 1 件（短期 1 件）。
 N3b 対象地域 1 件（短期 1 件）、対象外地域 0 件（短期 0 件）。
 
@@ -657,4 +687,4 @@ N3b 対象地域 1 件（短期 1 件）、対象外地域 0 件（短期 0 件�
 | --- | --- | --- | --- | --- | --- |
 | 南近江 (omi_south) | 対象 | 1 | 1 | 0 | 1 |
 
-往復0件の 71 地域は表から省略。
+往復0件の 81 地域は表から省略。

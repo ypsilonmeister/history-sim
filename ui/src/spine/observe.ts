@@ -44,7 +44,7 @@ export function patternBattleTrace(run: IntegrationResult, id: string, targets: 
 }
 
 export function observe(run: IntegrationResult, assignments: Record<string, Assignment>,
-  facts: Record<string, boolean>, traceTargets?: TraceTargets): SpineObservation {
+  facts: Record<string, boolean>, traceTargets: TraceTargets): SpineObservation {
   const { first, last, chronicle, seriesStates, timeline } = run;
   const initial = timeline.getStateAtMonth(first - 1);
   const state = (m: number) => m === first - 1 ? initial : seriesStates[m];
@@ -64,7 +64,7 @@ export function observe(run: IntegrationResult, assignments: Record<string, Assi
     factionExists: (id, m) => surviving.get(m)!.has(id),
     relation: (a, b, m) => diplomacy.get(m)!.find(r => r.between.includes(a) && r.between.includes(b))?.kind ?? null,
     trace: id => assignments[id] ? battleTrace(assignments[id], chronicle)
-      : traceTargets ? patternBattleTrace(run, id, traceTargets) : null,
+      : patternBattleTrace(run, id, traceTargets),
     referenceFact: id => facts[id],
   };
 }

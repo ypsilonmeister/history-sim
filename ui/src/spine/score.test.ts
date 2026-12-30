@@ -406,7 +406,7 @@ it('初月の移転前の支配、勢力の断絶、月末外交はキーフレ�
   const o = observe({ first, last: first, chronicle: [],
     seriesStates: { [first]: { regions: { mino: { controller: 'oda' } }, factions: { saito: { head: null } } } },
     timeline: { getStateAtMonth: (t: number) => t === first - 1 ? initial : final },
-  } as unknown as IntegrationResult, {}, {});
+  } as unknown as IntegrationResult, {}, {}, { targets: [] });
   expect(o.controller('mino', first - 1)).toBe('saito');
   expect(o.controller('mino', first)).toBe('oda');
   expect(o.factionExists('saito', first)).toBe(false);
