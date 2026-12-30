@@ -160,6 +160,36 @@ describe('全国版の表示', () => {
     }
   });
 
+  it('九州10家の局地本拠を全国に表示し、通常勢力の日本語ラベルを使う', async () => {
+    await page.viewport(1366, 900);
+    mount();
+    await expect.element(button('設定')).toBeInTheDocument();
+    const map=host.querySelector<SVGSVGElement>('svg.map')!;
+    const expected: [string,string][] = [
+      ['satsuma_uchijo', '鹿児島内城周辺（島津）'],
+      ['oosumi_kouyama', '高山城周辺（肝付）'],
+      ['hyuga_obi', '飫肥周辺（豊州島津）'],
+      ['hyuga_miyakonojo', '都城周辺（北郷）'],
+      ['bungo_funai', '府内周辺（大友）'],
+      ['chikuzen_gakuzan', '岳山城周辺（宗像）'],
+      ['hizen_saga', '佐嘉周辺（龍造寺）'],
+      ['hizen_omura', '大村周辺（大村）'],
+      ['hizen_hirado', '平戸周辺（松浦）'],
+      ['higo_hitoyoshi', '人吉周辺（相良）'],
+    ];
+    for(const [id,label] of expected){
+      const node=map.querySelector(`[data-region="${id}"]`);
+      expect(node,id).not.toBeNull();
+      expect(node!.textContent,id).toContain(label);
+      expect(map.querySelector(`[data-territory="${id}"]`),id).not.toBeNull();
+    }
+    await button('府内周辺の詳細').click();
+    expect(map.querySelector('[data-region="bungo_funai"] .select-ring')).not.toBeNull();
+    await button('中部').click();
+    await expect.element(button('中部')).toHaveAttribute('aria-pressed','true');
+    for(const [id] of expected) expect(host.querySelector(`svg.map [data-region="${id}"]`),id).toBeNull();
+  });
+
   it('スマホ幅では、拡大するまで領地1つの仮勢力の名札を隠す（docs/decisions/2026-12-26_compact-map-labels.md）', async () => {
     await page.viewport(414, 896);
     mount();

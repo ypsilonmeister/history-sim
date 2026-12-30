@@ -74,6 +74,20 @@ const SHIKOKU_LOCAL_SITES = [
   site('awa_shozui', '勝瑞', 'shijo', 'awa_shozui', 'right'),
 ];
 
+/** 九州の局地本拠。国の面を割り当てず、全国シートだけに表示する。 */
+const KYUSHU_LOCAL_SITES = [
+  site('satsuma_uchijo', '鹿児島内城', 'honjo', 'satsuma_uchijo', 'right'),
+  site('oosumi_kouyama', '高山城', 'honjo', 'oosumi_kouyama', 'right'),
+  site('hyuga_obi', '飫肥城', 'honjo', 'hyuga_obi', 'right'),
+  site('hyuga_miyakonojo', '都城', 'honjo', 'hyuga_miyakonojo', 'right'),
+  site('bungo_funai', '府内', 'honjo', 'bungo_funai', 'right'),
+  site('chikuzen_gakuzan', '岳山城', 'honjo', 'chikuzen_gakuzan', 'right'),
+  site('hizen_saga', '佐嘉', 'honjo', 'hizen_saga', 'right'),
+  site('hizen_omura', '大村', 'honjo', 'hizen_omura', 'right'),
+  site('hizen_hirado', '平戸', 'honjo', 'hizen_hirado', 'right'),
+  site('higo_hitoyoshi', '人吉', 'honjo', 'higo_hitoyoshi', 'right'),
+];
+
 const CHUBU_SITES = Object.fromEntries([...CASTLES, ...PLACES].map((s) => [s.id, s]));
 const via = (...ids: string[]) => path(ids.map((id) => CHUBU_SITES[id].marker));
 
@@ -171,7 +185,7 @@ function overviewSite(site: Site): Site {
   throw new Error(`全国シートに ${site.id} の表示位置を取れない`);
 }
 
-const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SITES, ...SHIKOKU_LOCAL_SITES].map((source) => {
+const overviewSites = Object.fromEntries([...CASTLES, ...PLACES, ...PROVINCE_SITES, ...SHIKOKU_LOCAL_SITES, ...KYUSHU_LOCAL_SITES].map((source) => {
   const site = overviewSite(source);
   return [site.id, site];
 }));
@@ -269,7 +283,7 @@ const overviewAnchors = Object.fromEntries(Object.entries(world.factions).map(([
 
 // 局地拠点は一国や郡の支配を示さないので、面ではなく実座標を中心とする印を置く（境界線は引かない）。
 const LOCAL_SITES = ['settsu_akutagawa', 'yamato_shigisan', 'noto_nanao', 'etchu_matsukura',
-  ...SHIKOKU_LOCAL_SITES.map(({ id }) => id)];
+  ...SHIKOKU_LOCAL_SITES.map(({ id }) => id), ...KYUSHU_LOCAL_SITES.map(({ id }) => id)];
 // 国の面が後から支配されても印が隠れないよう、印は面の後ろに並べる（塗りはこの順に描く）。
 const localMarks = Object.fromEntries(LOCAL_SITES.map((id) => {
   const [x, y] = overviewSites[id].marker!;

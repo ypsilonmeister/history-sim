@@ -989,6 +989,116 @@
       "evidence_type": "model",
       "confidence": "model",
       "source_ids": []
+    },
+    {
+      "id": "satsuma_uchijo",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "九州局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "oosumi_kouyama",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "九州局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "hyuga_obi",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "九州局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "hyuga_miyakonojo",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "九州局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "bungo_funai",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "九州局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "chikuzen_gakuzan",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "九州局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "hizen_saga",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "九州局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "hizen_omura",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "九州局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "hizen_hirado",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "九州局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
+    },
+    {
+      "id": "higo_hitoyoshi",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "九州局地本拠",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親の仮テンプレートplainを局地でも保持。現地地形の調査・評価ではない。"
     }
   ]
 }
