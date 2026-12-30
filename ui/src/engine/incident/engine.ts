@@ -63,8 +63,9 @@ export class IncidentConfig {
       // 守る側の援軍（§11-99、Issue #32、e4-0.34）。動かしやすさは合力と同じ表
       DEFENSE_RELIEF_ENABLED: 1,
       PREPARED_RELIEF_ENABLED: 1, // 新領を守り切った後の援軍準備（#366）
-      // 攻囲（§11-90、Issue #32）。既定は無効
+      // 攻囲（§11-90、Issue #32・#313）。既定は無効（0）。SIEGE_GARRISON_RATIO>0 で守備/攻囲比に応じた必要月数
       SIEGE_MONTHS: 0,
+      SIEGE_GARRISON_RATIO: 0,
       // 守将の同月別地域重複制限（e4-0.45 で既定1）・決断者優先（既定0）（Issue #313）
       DEFENDER_SINGLE_REGION_ENABLED: 1,
       DEFENDER_RULER_FIRST_ENABLED: 0,
@@ -349,7 +350,7 @@ export class IncidentConfig {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
     for (const key of [
-      'SIEGE_MONTHS', 'LANDLESS_LOYALTY_DECAY', 'LANDLESS_DISPERSAL_MONTHS', 'INVASION_ODDS_LEVEL',
+      'SIEGE_MONTHS', 'SIEGE_GARRISON_RATIO', 'LANDLESS_LOYALTY_DECAY', 'LANDLESS_DISPERSAL_MONTHS', 'INVASION_ODDS_LEVEL',
       'LEVY_LABOR_WEIGHT_PERCENT', 'HOSTILE_PRETEXT_PENALTY', 'FORAGE_DEVASTATION',
       'TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT', 'TARGET_ATTRITION_WEIGHT',
     ] as const) {
