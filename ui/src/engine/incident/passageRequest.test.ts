@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
 import { twoSides, person, faction, region, START } from '../../test-fixtures/twoSides.ts';
-import { restoreMonths, timeShiftedWorld } from '../integration/transforms.ts';
+import { anonymizedWorld, restoreIds, restoreMonths, timeShiftedWorld } from '../integration/transforms.ts';
 import { IncidentConfig, IncidentEngine, IncidentValueError, validateInvariants } from './index.ts';
 import { evaluateDecisions, resolveConflictsAndLaunch } from './processes.ts';
 import { activePassageRequests, isMutualPeace, relationKind } from './relations.ts';
-import type { InvasionIntent, PassageRequest, State } from './types.ts';
+import type { InvasionIntent, State } from './types.ts';
 
 const HAQ = { MUTUAL_PEACE: 1, WAR_MUTUAL_PEACE: 1, PEACE_HOLDS: 1, PEACE_AHEAD: 1, PASSAGE_REQUEST: 1 };
 
@@ -36,7 +36,8 @@ function corridorWorld(bRelWithH: 'truce' | 'alliance' | 'mutual_peace' | null =
 }
 
 it('PASSAGE_REQUEST フラグの真偽値（0/1）を検証する', () => {
-  expect(new IncidentConfig({}).PASSAGE_REQUEST).toBe(0);
+  expect(new IncidentConfig({}).PASSAGE_REQUEST).toBe(1);
+  expect(new IncidentConfig({ PASSAGE_REQUEST: 0 }).PASSAGE_REQUEST).toBe(0);
   expect(new IncidentConfig({ PASSAGE_REQUEST: 1 }).PASSAGE_REQUEST).toBe(1);
   expect(() => new IncidentConfig({ PASSAGE_REQUEST: 2 })).toThrow(IncidentValueError);
   expect(() => new IncidentConfig({ PASSAGE_REQUEST: -1 })).toThrow(IncidentValueError);
@@ -47,7 +48,7 @@ it('PASSAGE_REQUEST=0 では passage_requests があっても導出・侵攻判�
   const wWithout = corridorWorld('truce');
   delete wWithout.passage_requests;
 
-  const cfg = new IncidentConfig({});
+  const cfg = new IncidentConfig({ PASSAGE_REQUEST: 0 });
   expect(activePassageRequests(wWith, cfg, START)).toEqual([]);
 
   const e1 = new IncidentEngine(wWith, { amplitude: 0, worldSeed: 0, config: cfg });
@@ -129,10 +130,7 @@ it('H+A+Q 有効時も100年移動の結果が一致する（§11-12 年月非�
   const base = corridorWorld('truce');
   const shiftMonths = 1200;
   const shifted = timeShiftedWorld(structuredClone(base)).world;
-  shifted.passage_requests = (base.passage_requests as PassageRequest[]).map((pr) => ({
-    ...pr,
-    start_month: (pr.start_month as number) + shiftMonths,
-  }));
+  expect(shifted.passage_requests![0].start_month).toBe(START + shiftMonths);
 
   const cfg = new IncidentConfig({ ...HAQ, PEACE_BREAK: 0 });
   const run1 = new IncidentEngine(structuredClone(base), { amplitude: 0, worldSeed: 0, config: cfg });
@@ -142,4 +140,18 @@ it('H+A+Q 有効時も100年移動の結果が一致する（§11-12 年月非�
     run2.stepMonth(START + shiftMonths + i);
   }
   expect(restoreMonths(run2.chronicle)).toStrictEqual(run1.chronicle);
+});
+
+it('要請の記録は匿名化の対象になり、読込検査が不正な記録を拒む', () => {
+  const base = corridorWorld('truce');
+  const { world: anon, maps } = anonymizedWorld(base);
+  expect(anon.passage_requests).toEqual([{
+    ...base.passage_requests![0], requester: maps.persons.claimant_x, destination: maps.regions.r3,
+  }]);
+  expect(restoreIds(anon.passage_requests, maps)).toEqual(base.passage_requests);
+  for (const bad of [{ destination: 'nowhere' }, { source: '' }, { requester: '' }, { start_month: 1.5 }]) {
+    const w = corridorWorld('truce');
+    Object.assign(w.passage_requests![0], bad);
+    expect(() => validateInvariants(w), JSON.stringify(bad)).toThrow();
+  }
 });

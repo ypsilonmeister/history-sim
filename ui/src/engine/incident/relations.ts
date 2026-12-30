@@ -3,7 +3,6 @@ import type { Relation, MutualPeaceMeta, Faction, State, ConfigValues, ReasonRec
 import { floorDiv, safeInt, sortedKeys, req, compareStr, compareTuple } from './pycompat.ts';
 import { isFriendly, isCollapsed, isStub, factionTotalTroops } from './state.ts';
 import { routeClosed } from './terrain.ts';
-import { monthIndex } from './lineage.ts';
 import type { Context } from './context.ts';
 
 export function invasionMotives(state: State, cfg: ConfigValues, month: number, attacker: string,
@@ -122,13 +121,8 @@ export function activePassageRequests(state: State, cfg: ConfigValues, month: nu
   const fids = sortedKeys(state.factions);
 
   for (const pr of state.passage_requests) {
-    if (!pr.source) continue;
-    const startMonth = typeof pr.start_month === 'number'
-      ? pr.start_month
-      : monthIndex(pr.start_month[0], pr.start_month[1]);
-    if (month < startMonth) continue;
-    const destRegion = regions[pr.destination];
-    if (!destRegion) continue;
+    if (month < pr.start_month) continue;
+    const destRegion = req(regions, pr.destination);
     const holder = destRegion.occupier ?? destRegion.controller;
     if (holder === null) continue;
 

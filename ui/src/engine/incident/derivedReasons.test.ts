@@ -69,8 +69,8 @@ describe('攻める理由の導出（§11-100、Issue #291）', () => {
 });
 
 describe('理由のない攻めへの減点', () => {
-  it('理由のない出兵だけ点が下がる。既定では項も現れない', () => {
-    const base = invasion(world(), {});
+  it('理由のない出兵だけ点が下がる。0 なら項も現れない', () => {
+    const base = invasion(world(), { UNMOTIVATED_INVASION_PENALTY: 0 });
     expect(base.terms).not.toHaveProperty('unmotivated');
     expect(invasion(world())).toMatchObject({ score: base.score - 60, terms: { unmotivated: -60 } });
     const answered = invasion(world(record('attack', 'b', 'a')));
@@ -123,16 +123,18 @@ describe('理由の記録', () => {
     expect(ctx.state.reason_records).toEqual([{ kind: 'alliance', actor: 'a', other: 'b', month_index: month + 2 }]);
   });
 
-  it('減点がどちらも0なら記録しない', () => {
-    const { ctx } = new IncidentEngine(world(tie('a', 'b', 'alliance')));
+  it('理由を使う規則がすべて0なら記録しない', () => {
+    const { ctx } = new IncidentEngine(world(tie('a', 'b', 'alliance')), {
+      config: new IncidentConfig({ UNMOTIVATED_INVASION_PENALTY: 0, PASSAGE_REQUEST: 0 }),
+    });
     setPairRelation(ctx, [], 'a', 'b', null);
     recordReason(ctx, 'attack', 'a', 'b');
     expect(ctx.state).not.toHaveProperty('reason_records');
   });
 
-  it('既定は無効で、範囲外の設定を拒む', () => {
+  it('既定は出兵だけ 60 で、範囲外の設定を拒む', () => {
     expect(new IncidentConfig()).toMatchObject({
-      UNMOTIVATED_INVASION_PENALTY: 0, UNMOTIVATED_INFILTRATION_PENALTY: 0, REASON_WINDOW_MONTHS: 24,
+      UNMOTIVATED_INVASION_PENALTY: 60, UNMOTIVATED_INFILTRATION_PENALTY: 0, REASON_WINDOW_MONTHS: 24,
     });
     for (const [key, bad] of [['UNMOTIVATED_INVASION_PENALTY', -1], ['UNMOTIVATED_INFILTRATION_PENALTY', 1.5],
       ['REASON_WINDOW_MONTHS', 0]] as const) {

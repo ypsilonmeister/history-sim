@@ -56,7 +56,8 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
   const out: Rec = stripDisplay(structuredClone(source));
   const ids = {
     factions: new Set(Object.keys(source.factions)),
-    persons: new Set([...Object.keys(source.persons), ...Object.keys(source.births || {})]),
+    persons: new Set([...Object.keys(source.persons), ...Object.keys(source.births || {}),
+      ...(source.passage_requests ?? []).map((r: Rec) => r.requester as string)]),
     regions: new Set(Object.keys(source.regions)),
     houses: houses(source),
   };
@@ -152,6 +153,10 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(m, 'factions', 'attacker', 'defender', 'requester');
     fields(m, 'regions', 'target');
   }
+  for (const r of out.passage_requests ?? []) {
+    fields(r, 'persons', 'requester');
+    fields(r, 'regions', 'destination');
+  }
   for (const g of out.war_grievances ?? []) fields(g, 'factions', 'actor', 'opponent');
   for (const r of out.reason_records ?? []) fields(r, 'factions', 'actor', 'other');
   for (const w of out.seat_wins ?? []) {
@@ -239,6 +244,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [Object.values(out.infiltrations || {}), ['start_month']],
     [out.defense_observations ?? [], ['month_index']],
     [out.invasion_motives ?? [], ['start_month', 'expires_month']],
+    [out.passage_requests ?? [], ['start_month']],
     [out.war_grievances ?? [], ['month_index']],
     [out.reason_records ?? [], ['month_index']],
     [out.seat_wins ?? [], ['month_index']],

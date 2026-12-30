@@ -257,8 +257,8 @@ export class IncidentConfig {
       // 戦争コア Step 2（§11-35）。秩序ある退却のみ §11-38 で既定を変更
       REAR_THREAT_PERCENT: 0,
       HOSTILE_PRETEXT_PENALTY: 8,
-      // 理由のない攻めへの減点（§11-100、Issue #291）。basis=model。既定は無効。
-      UNMOTIVATED_INVASION_PENALTY: 0,
+      // 理由のない攻めへの減点（§11-100、Issue #291）。basis=model。出兵の減点は e4-0.44 より既定 60（0 で無効）。
+      UNMOTIVATED_INVASION_PENALTY: 60,
       // §11-112 停戦・前線抑制は期間 0 で無効。敵対軟化は e4-0.41 より既定 36（0 で無効）。
       WAR_STALEMATE_MONTHS: 0,
       WAR_STALEMATE_MIN_BATTLES_EACH: 2,
@@ -285,7 +285,7 @@ export class IncidentConfig {
       PEACE_HOLDS: 0,
       PEACE_AHEAD: 0,
       PEACE_BREAK: 0,
-      PASSAGE_REQUEST: 0,
+      PASSAGE_REQUEST: 1,
       LANDLESS_LOYALTY_DECAY: 0,
       LANDLESS_DISPERSAL_MONTHS: 12,
       // 手段の比較・排他化と失敗補正（§11-76、Issue #248）。既定は無効。後ろの2つは比較が有効なときだけ効く

@@ -23,6 +23,12 @@ const run = runWithNaming(world, { worldSeed: 0, ...ZERO });
 /** 命名つきの1 run（トレース目標と参照事実の照合用）。 */
 const named = runWithNaming(world, { worldSeed: 0, amplitude: 0, registry: spec.registry, captureStateHashes: false });
 
+/**
+ * 第四次川中島は成立しない（2026-12-30 のオーナー裁定、Issue #291）。理由のない攻めの減点で武田の 1560-06 の
+ * 西上野攻めが消え、上杉の信濃攻めが窓（1561-08〜10）より早い 1561-07 に出る。ほかの目標と事実は落とさない。
+ */
+const KAWANAKAJIMA = { target: 'evt-1561-kawanakajima4', fact: 'uesugi_attacked_takeda_at_kawanakajima' };
+
 /** 受け入れた期間の終わり（Issue #46）。延長分は観測値（#101）。 */
 const ACCEPTED_END = monthIndex(1562, 12);
 const WEST = ['mikawa', 'owari', 'mino'];
@@ -42,18 +48,19 @@ describe('振幅0の前提', () => {
 });
 
 describe('全国版のトレース目標と参照事実（振幅0）', () => {
-  it('採点対象の目標がすべて成立し、exact の目標は exact で成立する', () => {
+  it('採点対象の目標が川中島を除いてすべて成立し、exact の目標は exact で成立する', () => {
     const targets = assignTargets(named, spec.traceTargets);
     expect(Object.keys(targets)).toHaveLength(10);
+    expect(Object.keys(targets).filter((id) => !targets[id].passed)).toEqual([KAWANAKAJIMA.target]);
     for (const [id, t] of Object.entries(targets)) {
-      expect(t.passed, id).toBe(true);
+      if (id === KAWANAKAJIMA.target) continue;
       if (t.tier === 'exact') expect(t.exact, id).toBe(true);
     }
   });
 
-  it('参照事実がすべて成立する', () => {
+  it('参照事実が川中島を除いてすべて成立する', () => {
     const facts = checkReferenceFacts(named.chronicle, spec.reference, (month) => named.timeline.getStateAtMonth(month));
-    for (const [id, ok] of Object.entries(facts)) expect(ok, id).toBe(true);
+    expect(Object.keys(facts).filter((id) => facts[id] !== true)).toEqual([KAWANAKAJIMA.fact]);
   });
 });
 
@@ -92,8 +99,9 @@ describe('全国版の通期（振幅0）', () => {
     expect(bad).toEqual([]);
   });
 
-  // 上杉は仮勢力の予定ではなく、一般規則で北上野を取り、川中島へ出る（Issue #87、§11-59）
-  it('北上野は1560年9月に上杉領になり、上杉は1561年8〜10月に北信濃で武田と戦う', () => {
+  // 上杉は仮勢力の予定ではなく、一般規則で北上野を取り、川中島へ出る（Issue #87、§11-59）。
+  // 史実の窓は8〜10月。1か月早い7月の出陣は 2026-12-30 の裁定で認めた（KAWANAKAJIMA の注記）
+  it('北上野は1560年9月に上杉領になり、上杉は1561年7〜10月に北信濃で武田と戦う', () => {
     expect(run.chronicle.flatMap((i) => i.outcome.scheduled ?? [])).toEqual([]);
     expect(run.chronicle.filter((i) => i.kind === 'control_changed' && i.region_id === 'kozuke_north'
       && i.roles.attacker === 'uesugi').map((i) => i.month_index)).toEqual([monthIndex(1560, 9)]);
@@ -102,7 +110,7 @@ describe('全国版の通期（振幅0）', () => {
       && i.roles.attacker === 'uesugi' && i.month_index <= monthIndex(1560, 12))).toEqual([]);
     expect(run.chronicle.some((i) => i.kind === 'battle' && i.region_id === 'shinano_north'
       && i.roles.attacker === 'uesugi' && i.roles.defender === 'takeda'
-      && i.month_index >= monthIndex(1561, 8) && i.month_index <= monthIndex(1561, 10))).toBe(true);
+      && i.month_index >= monthIndex(1561, 7) && i.month_index <= monthIndex(1561, 10))).toBe(true);
   });
 
   it('斎藤・武田の生前譲渡は0件（Issue #85）', () => {

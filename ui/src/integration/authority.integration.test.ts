@@ -269,7 +269,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       // 年代記・判断ログは不変、期末状態に追加人物8名のみ。
       // 中国四国8名（2026-12-30、オーナー承認済み）。旧入力 dfcc855: 2993385d8dfb6629:6d4808575226d39e:2df5870ad0cf7842。
       // 全フラグOFFでも旧人物の月次支配・当主・生死、背骨判定は不変。新人物による判断と年代記を再採取。
-      national_1560: 'cec5fb87314a449a:b5d0d0ac8923bb35:04fee988f4a0a5cc',
+      // #226 足利義昭の要請の記録（passage_requests）を1件追加。規則を切れば年代記・判断ログは同じで、期末状態だけが変わる。旧入力 cec5fb87314a449a:b5d0d0ac8923bb35:04fee988f4a0a5cc。
+      national_1560: 'cec5fb87314a449a:b5d0d0ac8923bb35:fdc82b118ab47644',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };
@@ -277,7 +278,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     // 浸透の閾値は §11-96 で変える前の 120、後方からの合力（§11-98）・守る側の援軍（§11-99）・本領の抵抗（§11-106）、
     // e4-0.37 で既定化した人物調略の門・敗戦時非参戦軽減・交戦時浸透加点・本領抵抗記憶、
     // e4-0.39 で既定化した支配交代後の浸透冷却、e4-0.41 で既定化した敵対の冷却期間、
-    // e4-0.42 で既定化した相互和睦・無領勢力の離散、e4-0.43 の新領の援軍準備は採用前の無効にして比べる
+    // e4-0.42 で既定化した相互和睦・無領勢力の離散、e4-0.43 の新領の援軍準備、
+    // e4-0.44 で既定化した理由のない出兵への減点・上洛の要請は採用前の無効にして比べる
     const cfg = new IncidentConfig({
       ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0, ALLIANCE_THIRD_PARTY_DISSOLUTION: 0,
       INFILTRATION_THRESHOLD: 120, REAR_LEVY_ENABLED: 0, DEFENSE_RELIEF_ENABLED: 0, SEAT_RESIST_ENABLED: 0,
@@ -285,6 +287,7 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       INFILTRATION_WAR_BONUS: 0, INFILTRATION_RESIST_MEMORY: 0,
       INFILTRATION_CONTROL_COOLDOWN_MONTHS: 0, HOSTILE_SOFTEN_MONTHS: 0,
       MUTUAL_PEACE: 0, LANDLESS_DISPERSAL_MONTHS: 0, PREPARED_RELIEF_ENABLED: 0,
+      UNMOTIVATED_INVASION_PENALTY: 0, PASSAGE_REQUEST: 0,
     });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);

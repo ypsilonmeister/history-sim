@@ -1453,5 +1453,168 @@
         "note": ""
       }
     ]
+  },
+  "yoshiaki_request_20261230": {
+    "issue": 226,
+    "as_of": "1565-07〜1568-09",
+    "checked_on": "2026-12-30",
+    "status": "unreviewed",
+    "record": "docs/decisions/2026-12-30_issue-291_unmotivated-e4-043.md",
+    "note": "足利義昭（覚慶）が諸大名に助力を求めた経過。世界データの passage_requests に置くのは F02 の1件だけで、2026-12-30 のオーナー裁定による。求めに応じた者と道を断った者は書かず、エンジンが盤面から導く。どの出典も検索の抜粋だけで確かめた。",
+    "source_register": [
+      {
+        "id": "KINAI226-S01",
+        "title": "福井県史年表（1561年〜1580年）",
+        "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/nenpyo/rekishi/chrn24.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-30"
+      },
+      {
+        "id": "KINAI226-S02",
+        "title": "東寺百合文書WEB「東寺の禁制」",
+        "url": "https://hyakugo.pref.kyoto.lg.jp/?p=301",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-30"
+      },
+      {
+        "id": "KINAI226-S03",
+        "title": "米沢市上杉博物館 上杉文華館目録「西からの手紙③～室町幕府将軍（3）足利義昭」",
+        "url": "https://www.denkoku-no-mori.yonezawa.yamagata.jp/image/uesugi_bunkakan/2026/2026bunkakanmokuroku03.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-30"
+      },
+      {
+        "id": "KINAI226-S04",
+        "title": "『福井県史』通史編2 中世「義昭の越前逗留と上洛」",
+        "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-04-04-01.htm",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-30"
+      },
+      {
+        "id": "KINAI226-S05",
+        "title": "湖南市デジタルアーカイブ『新修石部町史』通史篇",
+        "url": "https://adeac.jp/konan-lib/texthtml/d100010/mp000010-100010/ht030450",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-30"
+      },
+      {
+        "id": "KINAI226-S06",
+        "title": "滋賀県「史跡観音寺城跡の調査と整備」",
+        "url": "https://www.pref.shiga.lg.jp/sd00/2592.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2026-12-30"
+      }
+    ],
+    "observations": [
+      {
+        "id": "KINAI226-F01",
+        "kind": "observation",
+        "date_label": "1565-07-28",
+        "place": "大和・奈良〜近江・和田",
+        "person_label": "一乗院覚慶（足利義昭）",
+        "label": "奈良を逃れ、近江甲賀の和田惟政のもとへ移った",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "KINAI226-S01",
+          "KINAI226-S02"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": ""
+      },
+      {
+        "id": "KINAI226-F02",
+        "kind": "observation",
+        "date_label": "1565-08-05",
+        "place": "近江・和田",
+        "person_label": "一乗院覚慶（足利義昭）",
+        "label": "上杉氏へ書状を送った。諸大名へ書状を送って合力を求めた動きの一つ",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "KINAI226-S03"
+        ],
+        "related_claim_ids": [],
+        "verdict": "adopted_with_note",
+        "in_world": true,
+        "engine_input": true,
+        "scored_in_fitting": false,
+        "note": "月は展示目録の年月日（永禄8年8月5日）による。目録の年は丸括弧つきで、編者の年次比定。書状の本文は未確認。京都を目的地とするのは、将軍就任・入洛を求める運動だったことによる。"
+      },
+      {
+        "id": "KINAI226-F03",
+        "kind": "observation",
+        "date_label": "1565〜1566",
+        "place": "若狭・尾張・越後",
+        "person_label": "一乗院覚慶（足利義昭）・大覚寺義俊",
+        "label": "朝倉義景のほか、若狭の武田義統・尾張の織田信長にも協力を求め、越後の上杉輝虎に期待した",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "KINAI226-S04"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": ""
+      },
+      {
+        "id": "KINAI226-F04",
+        "kind": "observation",
+        "date_label": "1568-08",
+        "place": "近江・観音寺城",
+        "person_label": "織田信長・六角承禎",
+        "label": "信長が上洛への協力を求めたが、三好三人衆と結ぶ六角氏は応じなかった",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "KINAI226-S05",
+          "KINAI226-S06"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "エンジンの結果と比べるための記録。世界データには置かない。"
+      },
+      {
+        "id": "KINAI226-F05",
+        "kind": "observation",
+        "date_label": "1568-09",
+        "place": "近江・箕作山城〜観音寺城",
+        "person_label": "織田信長・六角承禎",
+        "label": "信長が箕作山城を落とし、六角父子は観音寺城を退いた",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "KINAI226-S05",
+          "KINAI226-S06"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "エンジンの結果と比べるための記録。世界データには置かない。"
+      }
+    ]
   }
 }
