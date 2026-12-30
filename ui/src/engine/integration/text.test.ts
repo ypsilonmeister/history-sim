@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import world1560 from '@data/national/world_1560.json';
+import { worlds } from '../../data/worlds.ts';
 import { factionFullLabel, factionLabel, regionLabel } from './text.ts';
 
 const m = (y: number, mo: number) => y * 12 + mo;
@@ -27,6 +28,18 @@ describe('名跡継承による勢力の表示名（STR-02、§11-33）', () => 
   it('lineage や current_month が無い状態（標本の要約など）は静的な名前（切替なし）', () => {
     expect(factionLabel('uesugi', state('uesugi-kenshin', m(1562, 1), false))).toBe('越後長尾（仮）');
     expect(factionLabel('uesugi', state('uesugi-kenshin', null))).toBe('越後長尾（仮）');
+  });
+});
+
+describe('勢力名ラベル（factionLabel）', () => {
+  it('全世界の全勢力が、内部 ID ではなく日本語の名前になる', () => {
+    for (const def of Object.values(worlds())) {
+      for (const [id, faction] of Object.entries(def.world.factions)) {
+        expect(factionLabel(id, def.world), `${def.id} ${id}`).not.toMatch(/[A-Za-z_]/);
+        // 仮勢力でない勢力は、状態を渡さない呼び出し（比較表など）でも名前になる
+        if (faction.stub == null) expect(factionLabel(id), `${def.id} ${id}`).not.toMatch(/[A-Za-z_]/);
+      }
+    }
   });
 });
 

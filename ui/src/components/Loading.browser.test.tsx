@@ -10,7 +10,7 @@ import type { GeoSet } from '../data/geography.ts';
 import * as dialogs from './dialogs.ts';
 import type { LoadDialogs } from './IncidentViewer';
 import type { WorldDef, WorldSource } from '../data/worldDef.ts';
-import { runWithNaming } from '../engine/integration/runner.ts';
+import { runWithNaming, toIndex } from '../engine/integration/runner.ts';
 import { clearSpecimens, saveSpecimen } from '../state/specimenDb.ts';
 import { makeIncidentSpecimen } from '../state/specimens.ts';
 import { independentSnapshot, NATIONAL_SHORT, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
@@ -119,6 +119,23 @@ describe('世界の切り替え', () => {
     await fail(NATIONAL);
     await expect.poll(text).toContain(`${NATIONAL.label}を読み込めませんでした`);
     expect(text()).toContain('手入れ 1 件');
+  });
+
+  it('切り替え先で計算できない条件なら、理由を出して元の世界と手入れを残す', async () => {
+    const run = runWithNaming(NATIONAL.world, { worldSeed: 0, amplitude: 0, registry: NATIONAL.registry });
+    const specimen = makeIncidentSpecimen(run, { worldSeed: 0, amplitude: 0, interventions: [] }, NATIONAL.registry,
+      new Date(), '計算できない標本', NATIONAL.id);
+    specimen.replay.interventions = [{ kind: 'kill_person', person_id: 'nobody',
+      month_index: toIndex(NATIONAL.world.period.start) }];
+    await saveSpecimen(specimen);
+    root.render(<App worlds={lazySource([FIRST, NATIONAL], [FIRST, NATIONAL]).source} />);
+    await intervene();
+    await button('標本箱（1）').click();
+    await button('この条件で再実行').click();
+    await expect.poll(text).toContain(`${NATIONAL.label}ではこの条件を計算できないため、今の世界のままです`);
+    expect(text()).toContain('手入れ 1 件');
+    await button('設定').click();
+    await expect.element(page.getByRole('combobox', { name: '世界', exact: true })).toHaveValue(FIRST.id);
   });
 
   it('続けて切り替えたら、後から届いた古い要求ではなく最後の要求を表示する', async () => {

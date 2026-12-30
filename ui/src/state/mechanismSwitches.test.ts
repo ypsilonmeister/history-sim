@@ -45,6 +45,13 @@ describe('実験機構スイッチ（#242）', () => {
     expect(() => new IncidentConfig({ VASSAL_LEVY_WITHHELD_PERCENT: 101 })).toThrow();
   });
 
+  it('数値入力の上限は、エンジンが受け付ける範囲と一致する（範囲外は画面で止める）', () => {
+    for (const sw of MECHANISM_SWITCHES.filter((x) => x.kind === 'number')) {
+      expect(() => new IncidentConfig({ [sw.key]: sw.max ?? 1_000_000 }), sw.key).not.toThrow();
+      if (sw.max !== undefined) expect(() => new IncidentConfig({ [sw.key]: sw.max! + 1 }), sw.key).toThrow();
+    }
+  });
+
   it('sameOverrides はキーと値の集合で比べる', () => {
     expect(sameOverrides(undefined, undefined)).toBe(true);
     expect(sameOverrides({ A: 1 }, { A: 1 })).toBe(true);

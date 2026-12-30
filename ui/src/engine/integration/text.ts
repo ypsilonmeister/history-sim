@@ -27,6 +27,7 @@ const FACTION_NAMES: Record<string, string> = {
   kitabatake: '北畠', kuki: '九鬼', miyoshi: '三好',
   azai: '浅井', asakura: '朝倉', rokkaku: '六角', 'wakasa-takeda': '若狭武田',
   'hatakeyama-noto': '能登畠山', 'hatakeyama-kawachi': '河内畠山', shiina: '椎名', uesugi: '越後長尾',
+  satake: '佐竹', yuki: '結城', chiba: '千葉', 'ota-iwatsuki': '岩付太田', satomi: '里見',
 };
 
 export const regionLabel = (id: string | null | undefined) => (id ? REGIONS[id] ?? id : '所在不明');
@@ -76,7 +77,8 @@ function bareLabel(id: string | null | undefined, state?: Named): string {
   const byHouse = houseDisplayName(id, state);
   if (byHouse) return byHouse;
   if (isStubIn(id, state)) return state!.factions![id!].name ?? FACTION_NAMES[id!] ?? id!;
-  if (!isIndependent(id)) return FACTION_NAMES[id] ?? id;
+  // 表に無い勢力は、状態が持つデータの名前を使う（内部 ID は画面に出さない）
+  if (!isIndependent(id)) return FACTION_NAMES[id] ?? state?.factions?.[id]?.name ?? id;
   const pid = id.slice(INDEPENDENT.length);
   const name = state?.persons[pid]?.name ?? WORLD.persons[pid]?.name;
   return name ? `${name}方` : '独立勢力';
@@ -397,7 +399,7 @@ export function formatDiff(expected: unknown, observed: unknown, state: Named): 
   const word = (v: unknown) => {
     const s = String(v);
     if (isIndependent(s) || isStubIn(s, state)) return factionLabel(s, state);
-    return OUTCOME_LABELS[s] ?? state.persons[s]?.name ?? FACTION_NAMES[s] ?? REGIONS[s] ?? s;
+    return OUTCOME_LABELS[s] ?? state.persons[s]?.name ?? FACTION_NAMES[s] ?? state.factions?.[s]?.name ?? REGIONS[s] ?? s;
   };
   const e = expected as any;
   const o = observed as any;
