@@ -288,10 +288,10 @@ describe('ダイジェストと表示', () => {
         }
       }
     }
-    expect(lines).toContain('死因: 期待=病死 / 実測=戦死');
-    expect(lines).toContain('継承: 期待=斎藤家は斎藤龍興 / 実測=織田信長');
-    expect(lines).toContain('継承: 期待=斎藤家は斎藤龍興 / 実測=継承なし');
-    expect(lines).toContain('当事者: 期待=松平・織田 / 実測=織田・斎藤');
+    expect(lines).toContain('死因: 史実は病死、この世界は戦死');
+    expect(lines).toContain('継承: 史実は斎藤家を斎藤龍興が継ぐ、この世界は織田信長');
+    expect(lines).toContain('継承: 史実は斎藤家を斎藤龍興が継ぐ、この世界は継承なし');
+    expect(lines).toContain('当事者: 史実は松平・織田、この世界は織田・斎藤');
     expect(lines.filter((l) => /undefined|\[object|saito-|illness|_/.test(l))).toStrictEqual([]);
   });
 

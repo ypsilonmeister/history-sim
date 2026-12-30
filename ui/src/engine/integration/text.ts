@@ -102,8 +102,12 @@ export const factionLabel = (id: string | null | undefined, state?: Named) =>
   `${bareLabel(id, state)}${stubMark(id, state)}`;
 
 /** 「織田家」「上杉家（仮）」。独立勢力には「家」を付けない。 */
-export const factionFullLabel = (id: string | null | undefined, state?: Named) =>
-  (isIndependent(id) ? factionLabel(id, state) : `${bareLabel(id, state)}家${stubMark(id, state)}`);
+export const factionFullLabel = (id: string | null | undefined, state?: Named) => {
+  if (isIndependent(id)) return factionLabel(id, state);
+  const name = bareLabel(id, state);
+  // 仮勢力の名前には「家」まで含むものがある
+  return `${name}${name.endsWith('家') ? '' : '家'}${stubMark(id, state)}`;
+};
 
 /** 片方の世界線にしかない独立勢力は「未成立」。 */
 export const factionStatusLabel = (state: Pick<State, 'factions'>, id: string) => {
@@ -162,7 +166,7 @@ export const OUTCOME_LABELS: Record<string, string> = {
 
 export const REASON_LABELS: Record<string, string> = {
   battle: '戦死', wipeout: '全滅に伴う戦死', intervention: '手入れによる死亡', illness: '病死',
-  rebellion: '謀反による死亡',
+  rebellion: '謀反による死亡', lord_killed: '家臣による殺害',
 };
 
 export const STAT_LABELS: Record<string, string> = {
@@ -408,42 +412,43 @@ export function interventionLabel(
   return `${monthLabel(iv.month_index)} 投入: ${target} ${FIELD_LABELS[iv.field!] ?? iv.field} ${change(iv.value)}`;
 }
 
-/** 命名の差分1件を「項目: 期待=… / 実測=…」にする。項目は期待値の形から決める。 */
+/** 命名の差分1件を「項目: 史実は…、この世界は…」にする。項目は期待値の形から決める。 */
 export function formatDiff(expected: unknown, observed: unknown, state: Named): string {
   const word = (v: unknown) => {
     const s = String(v);
     if (isIndependent(s) || isStubIn(s, state)) return factionLabel(s, state);
-    return OUTCOME_LABELS[s] ?? state.persons[s]?.name ?? FACTION_NAMES[s] ?? REGIONS[s] ?? s;
+    return OUTCOME_LABELS[s] ?? state.persons[s]?.name ?? FACTION_NAMES[s] ?? REGIONS[s] ?? WORLD.persons[s]?.name ?? s;
   };
   const e = expected as any;
   const o = observed as any;
   const known = (v: unknown) => (v === null || v === undefined ? '不明' : word(v));
+  const differs = (label: string, history: string, here: string) => `${label}: 史実は${history}、この世界は${here}`;
   if (Array.isArray(e)) {
     const list = (v: unknown) => (Array.isArray(v) ? v.map(known).join('・') : known(v));
-    return `当事者: 期待=${list(e)} / 実測=${list(o)}`;
+    return differs('当事者', list(e), list(o));
   }
   if (e?.field !== undefined) {
     const [label, names] = e.field === 'reason' ? ['死因', REASON_LABELS] as const : ['結果', OUTCOME_LABELS] as const;
     const name = (v: unknown) => names[String(v)] ?? known(v);
-    return `${label}: 期待=${name(e.equals)} / 実測=${name(o)}`;
+    return differs(label, name(e.equals), name(o));
   }
   if (e?.successor !== undefined) {
     const person = (v: unknown) => (typeof v === 'string' ? state.persons[v]?.name ?? WORLD.persons[v]?.name ?? v : '不明');
     const actual = o === 'no_succession_record' ? '継承なし'
       : Array.isArray(o) ? o.map((s) => person(s.successor)).join('、') : '不明';
-    return `継承: 期待=${factionFullLabel(e.faction, state)}は${person(e.successor)} / 実測=${actual}`;
+    return differs('継承', `${factionFullLabel(e.faction, state)}を${person(e.successor)}が継ぐ`, actual);
   }
   if (e?.target_person) {
     const actual = o === 'alive' || o === 'no_death_record' ? '生存'
       : Array.isArray(o) ? o.map((d) => `${REASON_LABELS[d.reason] ?? d.reason}（別の経緯）`).join('、') : word(o);
-    return `結果: 期待=${word(e.target_person)}の戦死 / 実測=${actual}`;
+    return differs('結果', `${word(e.target_person)}が戦死`, actual);
   }
-  if (e?.exact_regions) return `場所: 期待=${e.exact_regions.map(word).join('・')} / 実測=${(o as unknown[]).map(word).join('・')}`;
+  if (e?.exact_regions) return differs('場所', e.exact_regions.map(word).join('・'), (o as unknown[]).map(word).join('・'));
   if (e?.start_month_index !== undefined) {
-    return `時期: 期待=${monthLabel(e.start_month_index)}〜${monthLabel(e.end_month_index)} / 実測=${
-      typeof o?.month_index === 'number' ? monthLabel(o.month_index) : '不明'}`;
+    return differs('時期', `${monthLabel(e.start_month_index)}〜${monthLabel(e.end_month_index)}`,
+      typeof o?.month_index === 'number' ? monthLabel(o.month_index) : '不明');
   }
-  if (e?.persons_alive) return '前提: 期待=当事者が生存し敵対している / 実測=満たしていない';
+  if (e?.persons_alive) return differs('前提', '当事者が生きていて敵対', 'そうなっていない');
   const label = OUTCOME_LABELS[String(e)] ? '勝敗' : state.persons[String(e)] ? '人物' : '当事者';
-  return `${label}: 期待=${word(e)} / 実測=${word(o)}`;
+  return differs(label, word(e), word(o));
 }

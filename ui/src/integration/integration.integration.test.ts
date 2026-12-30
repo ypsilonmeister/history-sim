@@ -113,7 +113,7 @@ describe('ダイジェスト・標本・比較', () => {
     // 信長の統率0なら最初の合戦は今川の勝ちで、桶狭間は部分一致でなく成立しない（#51）
     expect(deviations[1].title).toBe('尾張の合戦で織田が勝たなかった');
     expect(deviations[2].title).toBe('桶狭間の戦いは未成立');
-    expect(deviations[2].detail).toContain('勝敗: 期待=守備側の勝利 / 実測=攻撃側の勝利');
+    expect(deviations[2].detail).toContain('勝敗: 史実は守備側の勝利、この世界は攻撃側の勝利');
     expect(deviations.map((d) => d.title)).toContain('今川義元が尾張の合戦で戦死しなかった');
     // 未検証の系列（三河の松平支配）は出さない
     expect(deviations.some((d) => d.title.includes('松平の支配'))).toBe(false);
@@ -156,7 +156,7 @@ describe('E4 の表示（独立勢力・関係の手入れ）', () => {
     expect(factionFullLabel('oda')).toBe('織田家');
     expect(factionLabel('fac_ind_nobody')).toBe('独立勢力');
     expect(factionStatusLabel(baseline.state, ID)).toBe('未成立');
-    expect(formatDiff('imagawa', ID, current.state)).toBe('当事者: 期待=今川 / 実測=今川氏真方');
+    expect(formatDiff('imagawa', ID, current.state)).toBe('当事者: 史実は今川、この世界は今川氏真方');
   });
 
   it('年代記・ダイジェスト・標本・比較に内部 ID が出ない', () => {

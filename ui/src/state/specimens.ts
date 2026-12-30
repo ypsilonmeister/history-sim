@@ -130,7 +130,7 @@ export function compareWorlds(a: IncidentSpecimen, b: IncidentSpecimen, lookup: 
   const named = (s: IncidentSpecimen, id: string) => s.namedEvents
     .filter((e) => e.patternId === id && e.resolutionState === 'accepted')
     .map((e) => `${monthLabel(e.monthIndex)} ${e.displayName}${e.diffs.length
-      ? `［${e.diffs.map((d) => formatDiff(d.expected, d.observed, namesOf(s, lookup))).join('、')}］` : ''}`).join(' / ') || '未発生';
+      ? `［${e.diffs.map((d) => formatDiff(d.expected, d.observed, namesOf(s, lookup))).join(' ／ ')}］` : ''}`).join(' / ') || '未発生';
   const patterns = union(a.namedEvents.map((e) => e.patternId), b.namedEvents.map((e) => e.patternId)).sort();
   const unnamed = (s: IncidentSpecimen) => new Map(s.unnamedMajorIncidents.map((i) => [i.matchKey, i]));
   const [ua, ub] = [unnamed(a), unnamed(b)];
