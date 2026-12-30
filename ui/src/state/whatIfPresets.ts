@@ -20,10 +20,24 @@ export function whatIfPresets(world: State, first: number): WhatIfPreset[] {
       interventions: stats.map(stat => ({ kind: 'set_stat', month_index: first, person_id: 'oda-nobunaga', stat, value })),
     });
   }
+  const yoshimoto = world.persons['imagawa-yoshimoto'];
+  const yoshimotoLeadership = 85;
+  if (yoshimoto?.alive && Number.isFinite(yoshimoto.stats.leadership)
+    && yoshimoto.stats.leadership !== yoshimotoLeadership) {
+    out.push({
+      id: 'strong-yoshimoto', title: '今川義元が名将だったら',
+      watch: '大軍を率い切れる統率を与える。桶狭間と尾張・駿河の行方はどう変わるか。',
+      preview: `今川義元：${STAT_LABELS.leadership} ${yoshimoto.stats.leadership} → ${yoshimotoLeadership}`,
+      interventions: [{
+        kind: 'set_stat', month_index: first, person_id: 'imagawa-yoshimoto',
+        stat: 'leadership', value: yoshimotoLeadership,
+      }],
+    });
+  }
   const active = (id: string) => world.factions[id]?.exists && !isStub(world, id);
-  const hasRelation = (other: string, relation: string) => active('oda') && active(other)
-    && world.relations.some(r => r.between.includes('oda') && r.between.includes(other) && r.kind === relation);
-  if (hasRelation('imagawa', 'war')) {
+  const hasRelation = (a: string, b: string, relation: string) => active(a) && active(b)
+    && world.relations.some(r => r.between.includes(a) && r.between.includes(b) && r.kind === relation);
+  if (hasRelation('oda', 'imagawa', 'war')) {
     out.push({
       id: 'owari-truce', title: '今川と織田が矛を収めたら',
       watch: '義元の生死は指定しない。両家が停戦すると、尾張での最初の衝突はどうなるか。',
@@ -31,7 +45,7 @@ export function whatIfPresets(world: State, first: number): WhatIfPreset[] {
       interventions: [{ kind: 'set_relation', month_index: first, between: ['imagawa', 'oda'], relation: 'truce' }],
     });
   }
-  if (hasRelation('mizuno', 'alliance')) {
+  if (hasRelation('oda', 'mizuno', 'alliance')) {
     out.push({
       id: 'without-mizuno', title: '水野家との同盟がなかったら',
       watch: '敵には変えず、同盟だけを解く。尾張の勢力図を無介入の世界と見比べよう。',
@@ -39,14 +53,12 @@ export function whatIfPresets(world: State, first: number): WhatIfPreset[] {
       interventions: [{ kind: 'set_relation', month_index: first, between: ['oda', 'mizuno'], relation: null }],
     });
   }
-  const supply = world.factions.oda?.treasury_supply;
-  if (active('oda') && supply > 0) {
+  if (hasRelation('takeda', 'uesugi', 'war') || hasRelation('takeda', 'uesugi', 'hostile')) {
     out.push({
-      id: 'empty-granary', title: '織田の蔵が空だったら',
-      watch: '各地の備蓄には手を加えない。蔵を空にしたあと、織田の次の動きは変わるだろうか。',
-      // 蔵は手入れより前に当月の生産を受け取る。初期値を投入直前の値として表示しない。
-      preview: '織田方：当月の生産後、蔵の兵糧を 0 にする',
-      interventions: [{ kind: 'set_resource', month_index: first, target_type: 'faction', target_id: 'oda', field: 'treasury_supply', value: 0 }],
+      id: 'kai-echigo-alliance', title: '武田と上杉が手を結んだら',
+      watch: '信濃の対立を同盟へ変える。背後を気にしない両家はどの方面へ伸びるだろうか。',
+      preview: '武田家と越後長尾家：同盟を結ぶ',
+      interventions: [{ kind: 'set_relation', month_index: first, between: ['takeda', 'uesugi'], relation: 'alliance' }],
     });
   }
   return out;

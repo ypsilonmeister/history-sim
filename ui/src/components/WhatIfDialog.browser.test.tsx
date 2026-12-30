@@ -37,7 +37,7 @@ it('お題の数値を見て一括投入し、既存手入れを消さずに戻�
   const month = date();
 
   await button('もしも').click();
-  const pick = '「織田の蔵が空だったら」で始める';
+  const pick = '「今川と織田が矛を収めたら」で始める';
   await button(pick).click();
   await expect.poll(() => el.querySelector('[role=alert]')?.textContent).toContain('今の手入れ 4 件を、このお題の 1 件に置き換えます');
   await button('お題に戻る').click();
@@ -49,7 +49,7 @@ it('お題の数値を見て一括投入し、既存手入れを消さずに戻�
   await button('もしも').click();
   await button(pick).click();
   await button('置き換えて始める').click();
-  await expect.poll(log).toMatch(/蔵の兵糧 \d+ → 0/);
+  await expect.poll(log).toMatch(/停戦/);
   expect(log()).not.toContain('統率');
   expect(date()).toBe('1560-05');
   await button('すべて消す').click();
