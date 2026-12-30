@@ -281,7 +281,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     // e4-0.37 で既定化した人物調略の門・敗戦時非参戦軽減・交戦時浸透加点・本領抵抗記憶、
     // e4-0.39 で既定化した支配交代後の浸透冷却、e4-0.41 で既定化した敵対の冷却期間、
     // e4-0.42 で既定化した相互和睦・無領勢力の離散、e4-0.43 の新領の援軍準備、
-    // e4-0.44 で既定化した理由のない出兵への減点・上洛の要請は採用前の無効にして比べる
+    // e4-0.44 で既定化した理由のない出兵への減点・上洛の要請、
+    // e4-0.45 で既定化した守将の同月別地域重複制限は採用前の無効にして比べる
     const cfg = new IncidentConfig({
       ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0, ALLIANCE_THIRD_PARTY_DISSOLUTION: 0,
       INFILTRATION_THRESHOLD: 120, REAR_LEVY_ENABLED: 0, DEFENSE_RELIEF_ENABLED: 0, SEAT_RESIST_ENABLED: 0,
@@ -289,7 +290,7 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       INFILTRATION_WAR_BONUS: 0, INFILTRATION_RESIST_MEMORY: 0,
       INFILTRATION_CONTROL_COOLDOWN_MONTHS: 0, HOSTILE_SOFTEN_MONTHS: 0,
       MUTUAL_PEACE: 0, LANDLESS_DISPERSAL_MONTHS: 0, PREPARED_RELIEF_ENABLED: 0,
-      UNMOTIVATED_INVASION_PENALTY: 0, PASSAGE_REQUEST: 0,
+      UNMOTIVATED_INVASION_PENALTY: 0, PASSAGE_REQUEST: 0, DEFENDER_SINGLE_REGION_ENABLED: 0,
     });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);

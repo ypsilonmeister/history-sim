@@ -65,8 +65,8 @@ export class IncidentConfig {
       PREPARED_RELIEF_ENABLED: 1, // 新領を守り切った後の援軍準備（#366）
       // 攻囲（§11-90、Issue #32）。既定は無効
       SIEGE_MONTHS: 0,
-      // 守将の同月別地域重複制限・決断者優先（Issue #313）。既定は無効
-      DEFENDER_SINGLE_REGION_ENABLED: 0,
+      // 守将の同月別地域重複制限（e4-0.45 で既定1）・決断者優先（既定0）（Issue #313）
+      DEFENDER_SINGLE_REGION_ENABLED: 1,
       DEFENDER_RULER_FIRST_ENABLED: 0,
       // 侵攻判断の当主能力の重み（百分率）、合戦の優勢比（110 = 1.1倍）
       LEADER_WEIGHT_AMBITION: 40,

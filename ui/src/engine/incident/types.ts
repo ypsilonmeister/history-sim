@@ -691,7 +691,7 @@ export interface ConfigValues {
   PREPARED_RELIEF_ENABLED: number;
   /** 攻囲で開城するまでの月数（§11-90、Issue #32）。0（既定）は無効。 */
   SIEGE_MONTHS: number;
-  /** 0/1。同月内に別地域の守将を務めた人物は他地域の守将に選ばない（Issue #313、既定0）。 */
+  /** 0/1。同月内に別地域の守将を務めた人物は他地域の守将に選ばない（Issue #313、e4-0.45 で既定1）。 */
   DEFENDER_SINGLE_REGION_ENABLED: number;
   /** 0/1。防衛戦の守将選任で、勢力の決断者（実権者または当主）が空いていれば優先する（Issue #313、既定0）。 */
   DEFENDER_RULER_FIRST_ENABLED: number;
