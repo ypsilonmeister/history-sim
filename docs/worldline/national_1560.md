@@ -95,6 +95,14 @@
 | 大村周辺 (hizen_omura) | 大村 (omura) | 大村 (omura) |
 | 平戸周辺 (hizen_hirado) | 松浦 (matsura) | 松浦 (matsura) |
 | 人吉周辺 (higo_hitoyoshi) | 相良 (sagara) | 相良 (sagara) |
+| 黒川城周辺 (mutsu_kurokawa) | 蘆名 (ashina) | 蘆名 (ashina) |
+| 三春城周辺 (mutsu_miharu) | 田村 (tamura) | 田村 (tamura) |
+| 小高城周辺 (mutsu_odaka) | 相馬 (soma) | 相馬 (soma) |
+| 三戸城周辺 (mutsu_sannohe) | 南部 (nanbu) | 南部 (nanbu) |
+| 米沢城周辺 (dewa_yonezawa) | 伊達 (date) | 伊達 (date) |
+| 山形城周辺 (dewa_yamagata) | 最上 (mogami) | 最上 (mogami) |
+| 檜山城周辺 (dewa_hiyama) | 檜山安東 (ando-hiyama) | 檜山安東 (ando-hiyama) |
+| 沼館城周辺 (dewa_numadate) | 小野寺 (onodera) | 小野寺 (onodera) |
 
 | 勢力 | 期末当主 | 状態 |
 |---|---|---|
@@ -145,14 +153,14 @@
 | 沼田（仮） (numata) | 沼田顕泰 (numata-akiyasu) | 存続 |
 | 岩付太田 (ota-iwatsuki) | 太田資正 (ota-sukemasa) | 存続 |
 | 成田（仮） (narita) | 成田長泰 (narita-nagayasu) | 存続 |
-| 伊達（仮） (date) | 伊達輝宗 (date-terumune) | 存続 |
-| 最上（仮） (mogami) | 最上義守 (mogami-yoshimori) | 存続 |
-| 蘆名（仮） (ashina) | 不在 | 存続（regency） |
-| 田村（仮） (tamura) | 田村隆顕 (tamura-takaaki) | 存続 |
-| 相馬（仮） (soma) | 相馬盛胤 (soma-moritane) | 存続 |
-| 南部（仮） (nanbu) | 不在 | 存続（regency） |
-| 檜山安東（仮） (ando-hiyama) | 安東愛季 (ando-chikasue) | 存続 |
-| 小野寺（仮） (onodera) | 小野寺輝道 (onodera-terumichi) | 存続 |
+| 伊達 (date) | 伊達輝宗 (date-terumune) | 存続 |
+| 最上 (mogami) | 最上義守 (mogami-yoshimori) | 存続 |
+| 蘆名 (ashina) | 不在 | 存続（regency） |
+| 田村 (tamura) | 田村隆顕 (tamura-takaaki) | 存続 |
+| 相馬 (soma) | 相馬盛胤 (soma-moritane) | 存続 |
+| 南部 (nanbu) | 不在 | 存続（regency） |
+| 檜山安東 (ando-hiyama) | 安東愛季 (ando-chikasue) | 存続 |
+| 小野寺 (onodera) | 小野寺輝道 (onodera-terumichi) | 存続 |
 | 里見 (satomi) | 里見義弘 (satomi-yoshihiro) | 存続 |
 
 ## 支配の推移（シード0、区間）
@@ -239,6 +247,14 @@
 - 大村周辺 (hizen_omura): 1560-05〜1573-12 大村 (omura)
 - 平戸周辺 (hizen_hirado): 1560-05〜1573-12 松浦 (matsura)
 - 人吉周辺 (higo_hitoyoshi): 1560-05〜1573-12 相良 (sagara)
+- 黒川城周辺 (mutsu_kurokawa): 1560-05〜1573-12 蘆名 (ashina)
+- 三春城周辺 (mutsu_miharu): 1560-05〜1573-12 田村 (tamura)
+- 小高城周辺 (mutsu_odaka): 1560-05〜1573-12 相馬 (soma)
+- 三戸城周辺 (mutsu_sannohe): 1560-05〜1573-12 南部 (nanbu)
+- 米沢城周辺 (dewa_yonezawa): 1560-05〜1573-12 伊達 (date)
+- 山形城周辺 (dewa_yamagata): 1560-05〜1573-12 最上 (mogami)
+- 檜山城周辺 (dewa_hiyama): 1560-05〜1573-12 檜山安東 (ando-hiyama)
+- 沼館城周辺 (dewa_numadate): 1560-05〜1573-12 小野寺 (onodera)
 
 ## 当主の推移（シード0、区間）
 
@@ -289,14 +305,14 @@
 - 沼田（仮） (numata): 1560-05〜1573-12 沼田顕泰 (numata-akiyasu)
 - 岩付太田 (ota-iwatsuki): 1560-05〜1573-12 太田資正 (ota-sukemasa)
 - 成田（仮） (narita): 1560-05〜1573-12 成田長泰 (narita-nagayasu)
-- 伊達（仮） (date): 1560-05〜1572-03 伊達晴宗 (date-harumune) → 1572-04〜1573-12 伊達輝宗 (date-terumune)
-- 最上（仮） (mogami): 1560-05〜1573-12 最上義守 (mogami-yoshimori)
-- 蘆名（仮） (ashina): 1560-05〜1573-09 蘆名盛氏 (ashina-moriuji) → 1573-10〜1573-12 不在
-- 田村（仮） (tamura): 1560-05〜1573-12 田村隆顕 (tamura-takaaki)
-- 相馬（仮） (soma): 1560-05〜1573-12 相馬盛胤 (soma-moritane)
-- 南部（仮） (nanbu): 1560-05〜1571-01 南部晴政 (nanbu-harumasa) → 1571-02〜1573-12 不在
-- 檜山安東（仮） (ando-hiyama): 1560-05〜1573-12 安東愛季 (ando-chikasue)
-- 小野寺（仮） (onodera): 1560-05〜1573-12 小野寺輝道 (onodera-terumichi)
+- 伊達 (date): 1560-05〜1572-03 伊達晴宗 (date-harumune) → 1572-04〜1573-12 伊達輝宗 (date-terumune)
+- 最上 (mogami): 1560-05〜1573-12 最上義守 (mogami-yoshimori)
+- 蘆名 (ashina): 1560-05〜1573-09 蘆名盛氏 (ashina-moriuji) → 1573-10〜1573-12 不在
+- 田村 (tamura): 1560-05〜1573-12 田村隆顕 (tamura-takaaki)
+- 相馬 (soma): 1560-05〜1573-12 相馬盛胤 (soma-moritane)
+- 南部 (nanbu): 1560-05〜1571-01 南部晴政 (nanbu-harumasa) → 1571-02〜1573-12 不在
+- 檜山安東 (ando-hiyama): 1560-05〜1573-12 安東愛季 (ando-chikasue)
+- 小野寺 (onodera): 1560-05〜1573-12 小野寺輝道 (onodera-terumichi)
 - 里見 (satomi): 1560-05〜1573-12 里見義弘 (satomi-yoshihiro)
 
 ## トレース目標（シード0）
@@ -648,6 +664,14 @@
 | 大村周辺 (hizen_omura) | 大村 (omura) 20/20 |
 | 平戸周辺 (hizen_hirado) | 松浦 (matsura) 20/20 |
 | 人吉周辺 (higo_hitoyoshi) | 相良 (sagara) 20/20 |
+| 黒川城周辺 (mutsu_kurokawa) | 蘆名 (ashina) 20/20 |
+| 三春城周辺 (mutsu_miharu) | 田村 (tamura) 20/20 |
+| 小高城周辺 (mutsu_odaka) | 相馬 (soma) 20/20 |
+| 三戸城周辺 (mutsu_sannohe) | 南部 (nanbu) 20/20 |
+| 米沢城周辺 (dewa_yonezawa) | 伊達 (date) 20/20 |
+| 山形城周辺 (dewa_yamagata) | 最上 (mogami) 20/20 |
+| 檜山城周辺 (dewa_hiyama) | 檜山安東 (ando-hiyama) 20/20 |
+| 沼館城周辺 (dewa_numadate) | 小野寺 (onodera) 20/20 |
 
 | 目標 | 成立 |
 |---|---|
@@ -676,7 +700,7 @@
 開始直前と月末の支配を連続値ごとに圧縮して A→B→A を数える（無支配も1つの値）。短期は A を失った月から戻る月まで12か月以内。同月中だけの往復は見えない。
 採点とは別の観測値であり、史実との不一致を示すものではない。N3b の発報条件とは別に、1回の往復から数える。国と局地拠点が混在する。
 
-全 82 地域中、既存 N3b 対象 15、対象外 67。
+全 90 地域中、既存 N3b 対象 15、対象外 75。
 全国の往復 1 件（短期 1 件）。
 N3b 対象地域 1 件（短期 1 件）、対象外地域 0 件（短期 0 件）。
 
@@ -687,4 +711,4 @@ N3b 対象地域 1 件（短期 1 件）、対象外地域 0 件（短期 0 件�
 | --- | --- | --- | --- | --- | --- |
 | 南近江 (omi_south) | 対象 | 1 | 1 | 0 | 1 |
 
-往復0件の 81 地域は表から省略。
+往復0件の 89 地域は表から省略。

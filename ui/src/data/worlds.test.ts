@@ -51,11 +51,12 @@ describe('全国版の地図', () => {
 
   const LOCAL = ['settsu_akutagawa', 'yamato_shigisan', 'noto_nanao', 'etchu_matsukura', 'tosa_okou', 'tosa_motoyama',
     'tosa_aki', 'tosa_nakamura', 'iyo_yuzuki', 'iyo_kurose', 'iyo_jizogatake', 'sanuki_amagiri', 'sanuki_sogo', 'awa_shozui',
-    'satsuma_uchijo', 'oosumi_kouyama', 'hyuga_obi', 'hyuga_miyakonojo', 'bungo_funai', 'chikuzen_gakuzan', 'hizen_saga', 'hizen_omura', 'hizen_hirado', 'higo_hitoyoshi'];
+    'satsuma_uchijo', 'oosumi_kouyama', 'hyuga_obi', 'hyuga_miyakonojo', 'bungo_funai', 'chikuzen_gakuzan', 'hizen_saga', 'hizen_omura', 'hizen_hirado', 'higo_hitoyoshi',
+    'dewa_yonezawa', 'dewa_yamagata', 'mutsu_kurokawa', 'mutsu_miharu', 'mutsu_odaka', 'mutsu_sannohe', 'dewa_hiyama', 'dewa_numadate'];
   const NEUTRAL = ['izumi', 'settsu', 'yamato', 'iga', 'kii', 'izu', 'tango', 'tajima',
     'mimasaka', 'oki', 'sado', 'iki', 'tsushima', 'ise_north'];
 
-  it('面は生成した58地域と局地拠点24件で、世界の地域と過不足なく一致し、印が後に並ぶ', () => {
+  it('面は生成した58地域と局地拠点32件で、世界の地域と過不足なく一致し、印が後に並ぶ', () => {
     const ids = Object.keys(national().world.regions);
     expect(Object.keys(regions.shapes)).toHaveLength(58);
     expect([...Object.keys(regions.shapes), ...LOCAL].sort()).toEqual([...ids].sort());

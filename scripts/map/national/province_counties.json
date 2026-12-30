@@ -876,6 +876,15 @@
   }
  },
  "local_sites": {
+  "dewa_yonezawa": "dewa",
+  "dewa_yamagata": "dewa",
+  "mutsu_kurokawa": "mutsu",
+  "mutsu_miharu": "mutsu",
+  "mutsu_odaka": "mutsu",
+  "mutsu_sannohe": "mutsu",
+  "dewa_hiyama": "dewa",
+  "dewa_numadate": "dewa",
+
   "satsuma_uchijo": "satsuma",
   "oosumi_kouyama": "oosumi",
   "hyuga_obi": "hyuga",
