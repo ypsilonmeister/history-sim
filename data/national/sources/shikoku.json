@@ -495,6 +495,195 @@
       "evidence_type": "official_secondary",
       "checked_on": "2026-12-27",
       "note": "関連年表の1558年欄は「この頃」の継承。1569年の安芸城主の記事を1560年の拠点にしない。考古資料が継承年月を直接示したわけではない。"
+    },
+    {
+      "id": "TOSA30-NANKOKU-YOSHIDA",
+      "title": "南国市・生涯学習課文化財係「吉田城跡―長宗我部氏の片腕 吉田一族―」広報紙掲載頁（PDF 1枚目）",
+      "url": "https://www.city.nankoku.lg.jp/download/?fid=19538&id=102&t=KHN#page=1",
+      "note": "孝頼の弟重俊を国親・元親両代の家臣とする。石碑に見える宗孝や孝頼を重俊と一つにしない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "TOSA30-GOTO",
+      "title": "『五藤家屋敷跡発掘調査報告書』p.9 安芸氏の沿革",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/13/13143/10213_7_%E4%BA%94%E8%97%A4%E5%AE%B6%E5%B1%8B%E6%95%B7%E8%B7%A1%E7%99%BA%E6%8E%98%E8%AA%BF%E6%9F%BB%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf#page=21",
+      "note": "1563年、夜須の長宗我部方武将吉田重俊による岡豊救援を記録した歴史概説。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "TOSA30-NAKAMURA-YASUMASA",
+      "title": "中村市史編纂室『中村市史 続編』文化財編、pp.1153–1154掲載写真（四万十市所蔵）",
+      "url": "https://adeac.jp/shimanto-lib/viewer/nakamura-shishi-zoku_10_01_ryuui/nakamura-shishi-zoku_10_01_ryuui/",
+      "note": "市所蔵写真目録4・5は1559年・1565年の「康政文書」。年と署名者は目録で確認し、原本筆跡や写真版全体は独自に鑑定していない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "TOSA30-NAKAWAKI",
+      "title": "中脇聖「土佐一条家の一門？一条兼定自身？謎の家臣『康政』の正体に迫る」第1頁（2022年8月11日）",
+      "url": "https://jbpress.ismedia.jp/articles/-/71319",
+      "note": "兼定の奉者として奉書から識別できる一方、苗字や出自は不確定で、多くは後世写。兼定・一条一門・小松谷公範等とする説を確定しない。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "TOSA30-TOBUSHI",
+      "title": "高知の文化情報誌『とさぶし』2013年6月号 pp.16–17 の元親伝第3話",
+      "url": "https://tosabushi.com/files/backnumber/tosabushi-2013-06.pdf#page=9",
+      "note": "後世の『土佐物語』の翻案で、茂辰の長男貞茂が親茂と改名したという呼称の対応だけを大学報告・県解説と照合。戦功・容姿等の証拠には用いない。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "TOSA30-AKI-DOCS",
+      "title": "神奈川大学公開『土佐国大忍庄「安芸文書」の成立過程』PDF p.23 表「16世紀後半の安芸氏発給文書・奉納棟札」",
+      "url": "https://kanagawa-u.repo.nii.ac.jp/record/14170/files/10%20%E5%9C%9F%E4%BD%90%E5%9B%BD%E5%A4%A7%E5%BF%8D%E5%BA%84%E3%80%8C%E5%AE%89%E8%8A%B8%E6%96%87%E6%9B%B8%E3%80%8D%E3%81%AE%E6%88%90%E7%AB%8B%E9%81%8E%E7%A8%8B.pdf#page=23",
+      "note": "表の蠧273・288・344及び千寿丸発給欄（蠧354・360）参照。国虎、長崎内蔵助、千寿丸の年代と同名類似の検査。",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "TOSA30-ITANO",
+      "title": "堤高数「ふるさと板野歴史探訪 五輪塔田圃の中に建つ」板野町広報『すがお』2018年3月号 p.12",
+      "url": "https://www.town.itano.tokushima.jp/docs/2018070300010/files/sugao_510.pdf#page=12",
+      "note": "1569年落城時の嫡子千寿丸を13歳と記すが、郷土記事・家伝・『安芸市史』に依り生年月日を明示しない。年から算出した誕生日は使用しない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "TOSA30-AKI-HIST",
+      "title": "安芸市立歴史民俗資料館「安芸の歴史 安芸氏の繁栄」",
+      "url": "https://www.city.aki.kochi.jp/rekimin/info/dtl.php?hdnKey=7964",
+      "note": "1569年の一子千寿丸と一条家出身の夫人を記す。嫡男名の実在/系譜の傍証で、婚姻時点と年齢を直接は示さない。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "TOSA30-EHIME",
+      "title": "愛媛県史 古代Ⅱ・中世 伊予南部への土佐一条氏の侵入",
+      "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:2/62/view/7858",
+      "note": "兼定と宇都宮氏の娘の婚姻を1558年とする；父の名について異説に言及。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "TOSA30-SUKUMO",
+      "title": "宿毛市史 中世編 一条氏と宿毛「兼定と伊予」",
+      "url": "https://www.city.sukumo.kochi.jp/sisi/013601.html",
+      "note": "一条兼定と宇都宮氏女の縁組は1560年で月不明。上記県史との差を保留。",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "S-AK",
+      "title": "香川県史 別編2 歴史年表 古代・中世（香川県立図書館公開）",
+      "url": "https://www.library.pref.kagawa.lg.jp/know/local/local_2033-33",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "pp.102–103、1558年10月21日・11月15日、1560年11月13日、1561年1月13日。全て秋山家文書。1565年6月28日に兵庫助の子藤五郎への安堵もあり。"
+    },
+    {
+      "id": "S-ON",
+      "title": "愛媛県史 人物「大野直昌」「大野直之」",
+      "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:2/57/view/7498",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "「大野 直昌（おおの なおしげ）」初見の弘治2年直久等連署起請文・河野との関係。「大野 直之」生没年不詳、宇都宮氏との関係と1568年の活動。"
+    },
+    {
+      "id": "S-KN",
+      "title": "愛媛県史 年表（平成元年）",
+      "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:2/67/view/8389",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "1561年3月7日 盛利起請文・大洲旧記（久万大除城主大野直昌）。1560年10月5日土居清宗（出典『清良記』）。"
+    },
+    {
+      "id": "S-CA",
+      "title": "愛媛県史 資料編 古代・中世　愛媛県立図書館公開目録",
+      "url": "https://lib.ehimetosyokan.jp/wysiwyg/file/download/1/3390",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "県史本文p.965 #1808 直久等連署起請文并黒藤備後守追而書（大野文書、1556年9月）；p.972 #1831 盛利起請文（大洲舊記第八上川村、1561年3月7日）。目録は内容・宛人の翻刻ではないので県史人物・年表と併用。"
+    },
+    {
+      "id": "S-ON2",
+      "title": "愛媛県史 古代Ⅱ・中世「久万山の大野氏」",
+      "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:2/62/view/7849",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "『大除城を築く』『二代利直』『三代直昌』：戸主継承1553年と史料の相違を記載。家系リンクは不要。"
+    },
+    {
+      "id": "S-DO",
+      "title": "宇和島市 市指定 石城跡",
+      "url": "https://www.city.uwajima.ehime.jp/site/sizen-bunka/125sekijou.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "1546年の土居清宗（宗雲）の入城、1560年秋の落城伝承。"
+    },
+    {
+      "id": "S-DO2",
+      "title": "文化遺産オンライン 清良記（高串本）",
+      "url": "https://online.bunka.go.jp/heritages/detail/221837",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "慶安3年～承応2年（1650～53）土居清良の子孫による編纂、原本未確認。軍記物語。"
+    },
+    {
+      "id": "S-UM",
+      "title": "愛媛県史 学問・宗教",
+      "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:2/54/view/7301",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "『西園寺の配下』とする萩森宇都宮氏・房綱、1559年の長谷寺開創。出自と帰属を分け、土地や主従を自動生成しない。"
+    },
+    {
+      "id": "S-OZ",
+      "title": "大洲市・大洲城跡（本丸）現地説明会資料（年表）",
+      "url": "https://www.city.ozu.ehime.jp/uploaded/attachment/24519.pdf#page=4",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "天文期に宇都宮豊綱と房綱が摂津氏との争いで並記。1560年の従属関係まで示す資料ではない。"
+    },
+    {
+      "id": "MOTO-TOWN",
+      "title": "本山町広報・本山氏の変遷",
+      "url": "https://www.town.motoyama.kochi.jp/material/files/group/2/kouhou12.pdf#page=7",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "p.7、父子・改名のみ補助"
+    },
+    {
+      "id": "KOCHI-TONO",
+      "title": "高知市・戸ノ本古戦場",
+      "url": "https://www.city.kochi.kochi.jp/site/kankosite/tonomotokosenjyou.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-30",
+      "note": "父茂辰の1560記事。貞茂の成人・正式後継の根拠ではない。"
     }
   ],
   "placements": [
@@ -1446,6 +1635,71 @@
       ],
       "basis": "長浜初陣の月内順序は裁定C-1のため初期交戦関係を置かない。",
       "adjudication": "C-1"
+    },
+    {
+      "record_id": "yoshida-shigetoshi",
+      "target": "persons.yoshida-shigetoshi",
+      "allowed": true,
+      "value": {
+        "faction": "chosokabe",
+        "role": "retainer"
+      },
+      "source_ids": [
+        "TOSA30-NANKOKU-YOSHIDA",
+        "TOSA30-GOTO"
+      ],
+      "basis": "市資料の国親・元親両代の奉公と、1563年の岡豊救援を合わせ、両代にまたがる家臣として1560-05を挟む。1560年の役名・所領は不明、国親の6月没に先立つ5月には現当主を変更しない。兄吉田孝頼、子江村親家（小備後）、既存吉田秀時は別人。 生年・月は欠測。 独立査読：南国市生涯学習課の城跡解説が重俊を国親・元親両代の家臣と明記。国親の没は1560年6月で初期月の奉仕は両代からの推定。 国親の家臣、後の元親にも仕えた者。1563の救援は市解説で逸話とされ、継続を補助するにとどめる。 不採用属性：当月官職・本拠・所領は不明。孝頼（兄）と混同しない。吉田備後守はほかの吉田氏にも使われ、石碑の官途単独で本人に同定しない。  出生月欠測、能力値は史料値ではなくモデル。",
+      "adjudication": null,
+      "batch": "roster-20261230"
+    },
+    {
+      "record_id": "tosa-ichijo-yasumasa",
+      "target": "persons.tosa-ichijo-yasumasa",
+      "allowed": true,
+      "value": {
+        "faction": "tosa-ichijo",
+        "role": "retainer"
+      },
+      "source_ids": [
+        "TOSA30-NAKAMURA-YASUMASA",
+        "TOSA30-NAKAWAKI"
+      ],
+      "basis": "中村市史の1559年と1565年の康政文書の間に置く。中脇聖は兼定の奉者とし姓を不詳とする。faction・時代・奉者という文脈で識別するためID接頭辞をtosa-ichijo-としたが『一条』姓を表すものではない。他国の同名者、兼定当人、叔父、源氏・一条氏・小松谷氏などの諸説とは同定しない。強い法的身分・実権・家系は追加しない。 生年・月は欠測。 独立査読：四万十市の市史写真一覧で1559/1565の康政文書を確認。中脇聖の検討は一条兼定の命を伝える奉者とし、本人説等を諸説として紹介する。 表記は「康政」のみ。別名や独自領地のある確定した人物伝でなく、文書で識別できる奉者を一人分のretainerとしてモデル化。 不採用属性：名字・家系・兼定本人とも完全に無関係な別人だとも断定しない。姓「一条」・醍醐源氏・一門・付家老の地位を採用しない。識別できる奉者を別の確定名で重複登録しない。 市史写真目録は文書日付・撮影対象を確認したもので全文翻刻ではない。所属・奉者の解釈は中脇による。 出生月欠測、能力値は史料値ではなくモデル。",
+      "adjudication": null,
+      "batch": "roster-20261230"
+    },
+    {
+      "record_id": "akiyama-hyogonosuke",
+      "target": "persons.akiyama-hyogonosuke",
+      "allowed": true,
+      "value": {
+        "faction": "kagawa-sanuki",
+        "role": "retainer"
+      },
+      "source_ids": [
+        "S-AK"
+      ],
+      "basis": "香川之景は1558年に麻口で働いた秋山兵庫助に所領を給し、1560年11月に同じ兵庫助に替地を給し、1561年初にも本知行を認めた。1560年5月の忠節・生存は同じ受給者を挟む複数文書からの推定で、月内の直接記録ではない。 年表・文書に従い官途名で登録。『良泰』を正式名と断定したり、他の秋山又介・子藤五郎と同一視しない。公領や家督を生成しない。 独立査読：香川県史の秋山家文書年表に、1558-11-15、1560-11-13、1561-01-13に同じ香川之景から秋山兵庫助への宛行。1558-10-21の働き・翌月の恩賞が一続き。 当地国人で軍功への恩賞と替地を受けた関係からkagawa-sanuki/retainerを採用。 不採用属性：「秋山兵庫助」だけを表示し、良泰等の諱は補わない。1560-11の「秋山又介に給した」は秋山兵庫助を又介とする記載ではない。直前の多田又次郎とも別。  出生月欠測、能力値は史料値ではなくモデル。",
+      "adjudication": null,
+      "batch": "roster-20261230"
+    },
+    {
+      "record_id": "ono-naoshige",
+      "target": "persons.ono-naoshige",
+      "allowed": true,
+      "value": {
+        "faction": "kono",
+        "role": "retainer"
+      },
+      "source_ids": [
+        "S-ON",
+        "S-CA",
+        "S-KN",
+        "S-ON2"
+      ],
+      "basis": "県史人物は久万地方の領主・河野氏の重臣とする。『大野文書』弘治2(1556)年9月、直久ら5人から本人宛に忠節の起請文。1561年3月7日にも盛利が久万大除城主の直昌に忠節を誓う。「河野方に属する在地領主」をretainerで控えめに表した。 両起請文は本人に対する被官の誓約であり、河野氏宛の誓約でも河野氏からの任命状でもない。家老就任年月は証明しない。親子説と兄弟説が異なるため家系や従属関係を追加しない。なおしげであり、直之（なおゆき）とは別人。 独立査読：愛媛県史年表の1556年9月（直久ほか五名）と1561年3月7日（盛利）とも大野直昌への忠節。県史人物は久万地方の領主・河野氏の重臣としており、関係の説明を別に確認した。 kono/retainerは河野方の在地領主を表現。前後両文書は直昌が受けた誓紙で、直昌から河野氏への忠誠の発給文書ではない。 不採用属性：大野直之（直行、弟・別人）とは統合しない。後代「家老」記載を1560年5月の役職にせず、系図生年を確定月に変換しない。  出生月欠測、能力値は史料値ではなくモデル。",
+      "adjudication": null,
+      "batch": "roster-20261230"
     }
   ],
   "records": [
@@ -4985,6 +5239,170 @@
       "in_world": false,
       "review": "ISSUE-264-KINKI",
       "note": "義継本人の拠点を示す出典が無い。"
+    },
+    {
+      "id": "yoshida-shigetoshi",
+      "kind": "person",
+      "name": "吉田重俊",
+      "faction": "chosokabe",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "TOSA30-NANKOKU-YOSHIDA",
+        "TOSA30-GOTO"
+      ],
+      "aliases": [
+        "吉田備後守",
+        "吉田大備後"
+      ],
+      "note": "市資料の国親・元親両代の奉公と、1563年の岡豊救援を合わせ、両代にまたがる家臣として1560-05を挟む。1560年の役名・所領は不明、国親の6月没に先立つ5月には現当主を変更しない。兄吉田孝頼、子江村親家（小備後）、既存吉田秀時は別人。 生年・月は欠測。 独立査読：南国市生涯学習課の城跡解説が重俊を国親・元親両代の家臣と明記。国親の没は1560年6月で初期月の奉仕は両代からの推定。 国親の家臣、後の元親にも仕えた者。1563の救援は市解説で逸話とされ、継続を補助するにとどめる。 不採用属性：当月官職・本拠・所領は不明。孝頼（兄）と混同しない。吉田備後守はほかの吉田氏にも使われ、石碑の官途単独で本人に同定しない。  出生月欠測、能力値は史料値ではなくモデル。",
+      "stats_basis": "model",
+      "stats_note": "oniniwa-yoshinao（家臣）に近い抑制的モデル値。史料の数値ではない。",
+      "stats": {
+        "ambition": 45,
+        "leadership": 65,
+        "valor": 65,
+        "intellect": 61,
+        "politics": 56,
+        "loyalty": 72
+      },
+      "batch": "roster-20261230",
+      "source_locators": [
+        {
+          "source_id": "TOSA30-NANKOKU-YOSHIDA",
+          "locator": "広報なんこく2月号、PDF1・「吉田城跡」"
+        },
+        {
+          "source_id": "TOSA30-GOTO",
+          "locator": "報告書本文p.9（PDF21）1563岡豊の補助出典。BardからのPDF接続はタイムアウト。"
+        }
+      ],
+      "stats_model_reference": "鬼庭良直 oniniwa-yoshinao に近い既存家臣モデル。"
+    },
+    {
+      "id": "tosa-ichijo-yasumasa",
+      "kind": "person",
+      "name": "康政",
+      "faction": "tosa-ichijo",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "TOSA30-NAKAMURA-YASUMASA",
+        "TOSA30-NAKAWAKI"
+      ],
+      "aliases": [],
+      "note": "中村市史の1559年と1565年の康政文書の間に置く。中脇聖は兼定の奉者とし姓を不詳とする。faction・時代・奉者という文脈で識別するためID接頭辞をtosa-ichijo-としたが『一条』姓を表すものではない。他国の同名者、兼定当人、叔父、源氏・一条氏・小松谷氏などの諸説とは同定しない。強い法的身分・実権・家系は追加しない。 生年・月は欠測。 独立査読：四万十市の市史写真一覧で1559/1565の康政文書を確認。中脇聖の検討は一条兼定の命を伝える奉者とし、本人説等を諸説として紹介する。 表記は「康政」のみ。別名や独自領地のある確定した人物伝でなく、文書で識別できる奉者を一人分のretainerとしてモデル化。 不採用属性：名字・家系・兼定本人とも完全に無関係な別人だとも断定しない。姓「一条」・醍醐源氏・一門・付家老の地位を採用しない。識別できる奉者を別の確定名で重複登録しない。 市史写真目録は文書日付・撮影対象を確認したもので全文翻刻ではない。所属・奉者の解釈は中脇による。 出生月欠測、能力値は史料値ではなくモデル。",
+      "stats_basis": "model",
+      "stats_note": "endo-motonobu（奉仕する事務系家臣）と同程度のモデル値。史料の数値ではない。",
+      "stats": {
+        "ambition": 43,
+        "leadership": 47,
+        "valor": 43,
+        "intellect": 67,
+        "politics": 70,
+        "loyalty": 70
+      },
+      "batch": "roster-20261230",
+      "source_locators": [
+        {
+          "source_id": "TOSA30-NAKAMURA-YASUMASA",
+          "locator": "中村市史 続編 文化財編 写真目録4（p.1153）・5（p.1154）"
+        },
+        {
+          "source_id": "TOSA30-NAKAWAKI",
+          "locator": "第一頁・第二頁、文書奉者と人名比定の検討"
+        }
+      ],
+      "stats_model_reference": "遠藤基信 endo-motonobu に近い事務系家臣モデル。"
+    },
+    {
+      "id": "akiyama-hyogonosuke",
+      "kind": "person",
+      "name": "秋山兵庫助",
+      "faction": "kagawa-sanuki",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "S-AK"
+      ],
+      "note": "香川之景は1558年に麻口で働いた秋山兵庫助に所領を給し、1560年11月に同じ兵庫助に替地を給し、1561年初にも本知行を認めた。1560年5月の忠節・生存は同じ受給者を挟む複数文書からの推定で、月内の直接記録ではない。 年表・文書に従い官途名で登録。『良泰』を正式名と断定したり、他の秋山又介・子藤五郎と同一視しない。公領や家督を生成しない。 独立査読：香川県史の秋山家文書年表に、1558-11-15、1560-11-13、1561-01-13に同じ香川之景から秋山兵庫助への宛行。1558-10-21の働き・翌月の恩賞が一続き。 当地国人で軍功への恩賞と替地を受けた関係からkagawa-sanuki/retainerを採用。 不採用属性：「秋山兵庫助」だけを表示し、良泰等の諱は補わない。1560-11の「秋山又介に給した」は秋山兵庫助を又介とする記載ではない。直前の多田又次郎とも別。  出生月欠測、能力値は史料値ではなくモデル。",
+      "stats_basis": "model",
+      "stats": {
+        "ambition": 50,
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "batch": "roster-20261230",
+      "source_locators": [
+        {
+          "source_id": "S-AK",
+          "locator": "香川県史別編2 歴史年表 古代・中世 pp.102–103、前記各日"
+        }
+      ],
+      "stats_model_reference": "既存中立モデル（50/50/50/50/50/70）。"
+    },
+    {
+      "id": "ono-naoshige",
+      "kind": "person",
+      "name": "大野直昌",
+      "faction": "kono",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "in_world": true,
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "S-ON",
+        "S-CA",
+        "S-KN",
+        "S-ON2"
+      ],
+      "note": "県史人物は久万地方の領主・河野氏の重臣とする。『大野文書』弘治2(1556)年9月、直久ら5人から本人宛に忠節の起請文。1561年3月7日にも盛利が久万大除城主の直昌に忠節を誓う。「河野方に属する在地領主」をretainerで控えめに表した。 両起請文は本人に対する被官の誓約であり、河野氏宛の誓約でも河野氏からの任命状でもない。家老就任年月は証明しない。親子説と兄弟説が異なるため家系や従属関係を追加しない。なおしげであり、直之（なおゆき）とは別人。 独立査読：愛媛県史年表の1556年9月（直久ほか五名）と1561年3月7日（盛利）とも大野直昌への忠節。県史人物は久万地方の領主・河野氏の重臣としており、関係の説明を別に確認した。 kono/retainerは河野方の在地領主を表現。前後両文書は直昌が受けた誓紙で、直昌から河野氏への忠誠の発給文書ではない。 不採用属性：大野直之（直行、弟・別人）とは統合しない。後代「家老」記載を1560年5月の役職にせず、系図生年を確定月に変換しない。  出生月欠測、能力値は史料値ではなくモデル。",
+      "stats_basis": "model",
+      "stats": {
+        "ambition": 50,
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      },
+      "batch": "roster-20261230",
+      "source_locators": [
+        {
+          "source_id": "S-KN",
+          "locator": "年表 弘治2年9月／永禄4年3月7日"
+        },
+        {
+          "source_id": "S-CA",
+          "locator": "資料編古代・中世 目録p.965 No.1808／p.972 No.1831"
+        },
+        {
+          "source_id": "S-ON",
+          "locator": "人物・大野直昌項（系図上の生年・史料初見・河野家との関係）"
+        },
+        {
+          "source_id": "S-ON2",
+          "locator": "「久万山の大野氏」河野分限録の説明"
+        }
+      ],
+      "stats_model_reference": "既存中立モデル（50/50/50/50/50/70）。"
     }
   ],
   "castles": [
@@ -6105,6 +6523,129 @@
         "omit_castle_and_resource_base": "1569年の安芸城主等を1560年5月に遡及しない。開始時の在城は確認できない。",
         "lord_mapping": "国人の家を既存勢力内に写すモデル。直属の奉公や一国支配の史実を確定しない。"
       }
+    }
+  },
+  "roster_enrichment_20261230": {
+    "as_of": "1560-05",
+    "checked_on": "2026-12-30",
+    "base_commit": "dfcc855e92a386a4eb9c1e2668f876a121dd5a16",
+    "scope": "人物のみ。旧判定・旧placement・旧source・旧能力値集計を保持し、新規の人物はjudgment_idなしの別バッチとする。新規能力値は人物recordのstatsとstats_basis=modelに明記。生月欠測、当主・家系・領地・城・拠点・外交は補わない。",
+    "adopted_person_ids": [
+      "yoshida-shigetoshi",
+      "tosa-ichijo-yasumasa",
+      "akiyama-hyogonosuke",
+      "ono-naoshige"
+    ],
+    "held_candidates": [
+      {
+        "name": "長崎内蔵助",
+        "faction": "aki-tosa",
+        "reason": "1560年7月（蠧288）に国虎から和食西分の役を与えられ、1569年7月に感状（蠧344）。5月以前の明確な奉公確認はない。1557年の棟札に蔵助殿とあっても姓が無く、1555年には別人・寺尾内蔵助も活動。同定・5月配置は保留。",
+        "source_ids": [
+          "TOSA30-AKI-DOCS"
+        ]
+      },
+      {
+        "name": "安芸千寿丸",
+        "faction": "aki-tosa",
+        "reason": "追加予備。安芸市は1569年国虎の子、市史を参照した板野町広報記事はこの時13歳とするので5月に生まれていたとの推定は強い。1570年以降の発給文書も存在。ただし幼児を成人として動員しないため、生年月日の代入なしで適切に表現できるか、家伝以外の年齢根拠はあるかを別途確認してから。出生月や後年の諱・城・家督は置かない。",
+        "source_ids": [
+          "TOSA30-AKI-HIST",
+          "TOSA30-ITANO",
+          "TOSA30-AKI-DOCS"
+        ]
+      },
+      {
+        "name": "安芸国虎夫人",
+        "faction": "aki-tosa",
+        "reason": "1569年の婚家・実家は確かめられるが、5月以前の婚姻裏付けなし。千寿丸の実母とも断定しない。",
+        "source_ids": [
+          "TOSA30-AKI-HIST"
+        ]
+      },
+      {
+        "name": "一条兼定室・宇都宮氏女",
+        "faction": "tosa-ichijo",
+        "reason": "愛媛県史の1558年説と宿毛市史の1560年月不明説が一致せず、1560-05に婚姻成立を確定できない。",
+        "source_ids": [
+          "TOSA30-EHIME",
+          "TOSA30-SUKUMO"
+        ]
+      },
+      {
+        "name": "土居宗珊（土居宗算）",
+        "faction": "tosa-ichijo",
+        "reason": "後世軍記に依存する四家老像を時点に遡及しない。奉者として文書が残る康政を優先。",
+        "source_ids": [
+          "TOSA30-NAKAWAKI"
+        ]
+      },
+      {
+        "id": "doi-kiyomune",
+        "name": "土居清宗（宗雲）",
+        "faction_candidate": "saionji-iyo",
+        "sources": [
+          "S-DO",
+          "S-DO2",
+          "S-KN",
+          "W166-S26"
+        ],
+        "basis": "宇和島市の文化財解説に西園寺氏の求めで1546年入城・1560年秋も在城との紹介。県史年表は同年石城の明示的な典拠を近世の清良記としており、複数の独立した同時代史料とは言えない。土居氏が在地国人であることと本人の1560所属・地位は別。後世の軍記を除く照合まで保留。既存保留の土居清良とは別人。"
+      },
+      {
+        "id": "ono-naoyuki",
+        "name": "大野直之（菅田直之、直行）",
+        "faction_candidate": "utsunomiya-iyo",
+        "sources": [
+          "S-ON",
+          "W166-S26"
+        ],
+        "basis": "県史人物は宇都宮豊綱の重臣として1568年を具体的に記すが、生没年不詳で1560年5月の在仕は確定しない。宇都宮の代わりに地蔵ヶ嶽城主となるのは後年で異説もあり、遡及しない。"
+      },
+      {
+        "id": "utsunomiya-fusatsuna-iyo",
+        "name": "宇都宮房綱（萩森房綱）",
+        "faction_candidate": null,
+        "sources": [
+          "S-OZ",
+          "S-UM"
+        ],
+        "basis": "天文期に豊綱と共同、1559年の寺院開創もあって生存としては有望。しかし県史の宗教章は萩森殿を西園寺配下と記述しており、大洲宇都宮氏の弟という血縁だけで所属を決めない。1560時点で豊綱に従うとする文書か複属の整理が必要。"
+      },
+      {
+        "id": "tada-matajiro",
+        "name": "多田又次郎",
+        "faction_candidate": "kagawa-sanuki",
+        "sources": [
+          "S-AK"
+        ],
+        "basis": "1560年6月28日に香川之景が夫役を免除した秋山家文書があるが、免除の相手＝軍事家臣とはただちに断定できず、PRではより強い秋山兵庫助を優先。"
+      },
+      {
+        "id": "unchanged",
+        "basis": "shikoku/stubsの保留（平岡房実、土居清良、西園寺公広、来島通康の勢力割付など）は上書きしない。一条兼定の先妻については、宇都宮豊綱・元綱の同一視や婚姻・離婚年の精度を保証できず、伊予宇都宮家の家臣にも算入しない。"
+      },
+      {
+        "id": "motoyama-sadashige",
+        "name": "本山貞茂",
+        "reason": "1562で活動→1560成人、後年の継承→1560正式heir とはならない。月日・年齢・役・所属推測のために数値を置かない。 町年表は降伏年1571、大学報告書は1568。終期の解釈は異なり5月の資格を補強しない。",
+        "source_ids": [
+          "SHIKOKU264-ASAKURA-I",
+          "MOTO-TOWN",
+          "KOCHI-TONO"
+        ],
+        "disposition": "1560-05成人・後継資格不確定のため不配置、旧保留維持。"
+      }
+    ],
+    "review": {
+      "method": "独立担当が史料本文/翻刻・自治体刊行物・既存IDと保留を照合。",
+      "adopted_with_note": 4,
+      "corrections": [
+        "原案「1561の第20号」は翻刻番号と目録番号が混同。1557の刊本翻刻【七】（目録171-1）、1561は翻刻【一〇】（目録171-20）。写しを原本と呼ばず、目録の1557年「御袖判」についての尼子晴久ヵの比定を区別。",
+        "原案本山貞茂をheirとする提案は保留。1560生存と当月成人／後継資格を分ける。本山町の公的資料で改名と父子は別途確認できる。",
+        "奉者康政は名字を付けず、本人説等を排除済みと表現しない。大野の誓紙は直昌宛、河野との関係の典拠は別。秋山の1560文書の又介は兵庫助と同定しない。",
+        "吉田は1563個別戦功の確定でなく両代奉公の市解説を主根拠に。各役・能力は史料の直記とゲーム分類を分ける。"
+      ]
     }
   }
 }
