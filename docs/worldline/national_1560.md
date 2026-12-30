@@ -6,7 +6,7 @@
 
 - 世界: national_1560 / 振幅: 0 / 介入: なし / 主シード: 0 / 集計シード: 0..19
 - 期間: 1560-05〜1573-12
-- RULE_VERSION: e4-0.46
+- RULE_VERSION: e4-0.45
 - registry_version: s0-patterns-0.2+sha256:83cc0c96b59469bb
 
 ## 期末の要約（シード0）
