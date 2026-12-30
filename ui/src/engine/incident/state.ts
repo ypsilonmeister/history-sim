@@ -391,6 +391,16 @@ export function validateInvariants(state: State): void {
     require(!resistanceKeys.has(key), 'duplicate seat resistance ' + r.actor);
     resistanceKeys.add(key);
   }
+  if (state.repulse_counts !== undefined) {
+    require(state.repulse_counts !== null && typeof state.repulse_counts === 'object' && !Array.isArray(state.repulse_counts),
+      'invalid repulse_counts');
+    for (const [k, v] of Object.entries(state.repulse_counts)) {
+      const m = /^(.+)->([^:]+):(.+)$/.exec(k);
+      require(!!m && Object.hasOwn(factions, m[1]) && Object.hasOwn(regions, m[2]) && Object.hasOwn(factions, m[3])
+        && m[1] !== m[3], 'invalid repulse_count key ' + k);
+      require(typeof v === 'number' && Number.isSafeInteger(v) && v >= 1, 'invalid repulse_count value ' + k);
+    }
+  }
   for (const [rid, r] of Object.entries(regions)) {
     if (r.controller) require(!isNominalHouse(state, r.controller), 'nominal domain '+rid);
     const holder=r.resource_holder;

@@ -4,10 +4,13 @@ import {
   IncidentConfig,
   IncidentEngine,
   IncidentValueError,
+  InvariantViolationError,
+  validateInvariants,
   type ConfigValues,
   type State,
 } from './index.ts';
 import { evaluateDecisions } from './processes.ts';
+import { anonymizedWorld } from '../integration/transforms.ts';
 import { START, twoSides } from '../../test-fixtures/twoSides.ts';
 
 function containmentWorld(): State {
@@ -120,5 +123,58 @@ describe('動的膠着牽制（STALEMATE_CONTAIN_*）', () => {
     const engine = new IncidentEngine(s, { config: new IncidentConfig({ STALEMATE_CONTAIN_MIN_REPULSES: 4 }) });
     engine.ctx.set([], 'regions', 'r2', 'controller', 'a');
     expect(engine.state.repulse_counts?.['a->r2:b']).toBeUndefined();
+  });
+
+  it('無効で開くと既存の repulse_counts を削除し、不変条件検査で不正値を拒む', () => {
+    const s = containmentWorld();
+    s.repulse_counts = { 'a->r2:b': 2 };
+    const off = new IncidentEngine(s, { config: new IncidentConfig({ STALEMATE_CONTAIN_MIN_REPULSES: 0 }) });
+    expect(off.state.repulse_counts).toBeUndefined();
+
+    const valid = containmentWorld();
+    valid.repulse_counts = { 'a->r2:b': 2 };
+    expect(() => validateInvariants(valid)).not.toThrow();
+
+    for (const bad of [
+      { 'unknown->r2:b': 1 },
+      { 'a->unknown:b': 1 },
+      { 'a->r2:unknown': 1 },
+      { 'a->r2:a': 1 },
+      { 'a->r2:b': 0 },
+      { 'a->r2:b': -1.5 },
+      { 'a->r2:b': '2' as unknown as number },
+      { bad_key: 1 },
+    ]) {
+      const w = containmentWorld();
+      w.repulse_counts = bad as unknown as Record<string, number>;
+      expect(() => validateInvariants(w)).toThrow(InvariantViolationError);
+    }
+  });
+
+  it('実戦の撃退（repulsed）で repulse_counts が加算される', () => {
+    const s = containmentWorld();
+    s.regions.r1.garrison = 500;
+    s.regions.r1.mobilizable_troops = 500;
+    s.regions.r1.supply_stock = 400;
+    s.regions.r2.garrison = 900;
+    s.persons.head_a.stats = { ...s.persons.head_a.stats, leadership: 40, valor: 40 };
+    s.persons.head_b.stats = { ...s.persons.head_b.stats, leadership: 90, valor: 90 };
+    const engine = new IncidentEngine(s, {
+      config: new IncidentConfig({ STALEMATE_CONTAIN_MIN_REPULSES: 2, INVASION_THRESHOLD: -200 }),
+    });
+    engine.run();
+    const repulsedBattles = engine.chronicle.filter(
+      (i) => i.kind === 'battle' && i.roles.attacker === 'a' && i.region_id === 'r2' && i.outcome.objective_outcome === 'repulsed',
+    ).length;
+    expect(repulsedBattles).toBeGreaterThan(0);
+    expect(engine.state.repulse_counts?.['a->r2:b']).toBe(repulsedBattles);
+  });
+
+  it('anonymizedWorld で repulse_counts のキー内 ID を匿名化する', () => {
+    const s = containmentWorld();
+    s.repulse_counts = { 'a->r2:b': 3 };
+    const { world: anon, maps } = anonymizedWorld(s);
+    const expectedKey = `${maps.factions.a}->${maps.regions.r2}:${maps.factions.b}`;
+    expect(anon.repulse_counts).toEqual({ [expectedKey]: 3 });
   });
 });

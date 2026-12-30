@@ -375,7 +375,7 @@ export interface State {
   means_failures?: MeansFailure[];
   /** 記録した順。拒否の記憶が無効ならキーを持たない（§11-86）。 */
   alliance_refusals?: AllianceRefusal[];
-  /** 攻め手->地域:守り手ごとの撃退累計。STALEMATE_CONTAIN_MIN_REPULSES が 0 ならキーを持たない。 */
+  /** 攻め手->地域:守り手ごとの撃退（repulsed のみ、stalemate_withdrawal は含まない）累計。STALEMATE_CONTAIN_MIN_REPULSES が 0 ならキーを持たない。 */
   repulse_counts?: Record<string, number>;
   meta?: unknown;
   flags?: unknown;
