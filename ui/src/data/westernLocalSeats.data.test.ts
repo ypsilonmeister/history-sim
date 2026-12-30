@@ -50,6 +50,7 @@ describe('1560年5月の西方五局地', () => {
         if (seat.head) {
           const faction = world.factions[seat.controller as keyof typeof world.factions];
           expect(faction).toMatchObject({head:seat.head, home_region:seat.region, heirs:[], heir_status:'unknown'});
+          if (!("house" in faction)) throw new Error("House missing for " + seat.controller);
           expect(world.lineage.houses).toHaveProperty(faction.house);
           expect(world.relations.some(r => r.between.includes(seat.controller))).toBe(false);
         }

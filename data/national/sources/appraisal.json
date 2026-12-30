@@ -20,7 +20,44 @@
       "noto_nanao",
       "etchu_matsukura"
     ],
-    "local_allocation_20261230": "九州7国では国別の raw_kokudaka を保持し、実行参考値だけを親90%・局地10%（均等整数配分）に分ける。国別検地から局地石高を推定してはいない。"
+    "local_allocation_20261230": "九州7国では国別の raw_kokudaka を保持し、実行参考値だけを親90%・局地10%（均等整数配分）に分ける。国別検地から局地石高を推定してはいない。",
+    "unallocated_or_unlisted": {
+      "iki": {
+        "reason": "1598年のRS-1国別表に独立行がなく欠測。別年の値・石高格・交易収入を代入しない。",
+        "province": "iki",
+        "source_ids": [
+          "RS-1"
+        ]
+      },
+      "tsushima": {
+        "reason": "1598年のRS-1国別表に独立行がなく欠測。別年の値・石高格・交易収入を代入しない。",
+        "province": "tsushima",
+        "source_ids": [
+          "RS-1"
+        ]
+      },
+      "tsushima_kaneishi": {
+        "reason": "1598年のRS-1国別表に独立行がなく欠測。別年の値・石高格・交易収入を代入しない。",
+        "province": "tsushima",
+        "source_ids": [
+          "RS-1"
+        ]
+      },
+      "ise_north": {
+        "reason": "伊勢のRS-1行は国全体567105石で、北南配分の裏づけを欠く。既存の南伊勢の値を変えず北伊勢・神戸点とも欠測。",
+        "province": "ise_north",
+        "source_ids": [
+          "RS-1"
+        ]
+      },
+      "ise_north_kanbe": {
+        "reason": "伊勢のRS-1行は国全体567105石で、北南配分の裏づけを欠く。既存の南伊勢の値を変えず北伊勢・神戸点とも欠測。",
+        "province": "ise_north",
+        "source_ids": [
+          "RS-1"
+        ]
+      }
+    }
   },
   "sources": [
     {
@@ -1646,6 +1683,312 @@
       "note": "国別参考値の10%を整数分割したモデル値。局地の実石高ではない。",
       "whole_province_appraised_kokudaka": 100947,
       "parent": "hoki"
+    },
+    {
+      "id": "izumi",
+      "provinces": [
+        "和泉国"
+      ],
+      "rs1_no": [
+        36
+      ],
+      "raw_kokudaka": 141513,
+      "divisor": 1,
+      "appraised_kokudaka": 127362,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 141513
+    },
+    {
+      "id": "izumi_kishiwada",
+      "provinces": [
+        "和泉国"
+      ],
+      "rs1_no": [
+        36
+      ],
+      "raw_kokudaka": 141513,
+      "divisor": 1,
+      "appraised_kokudaka": 14151,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 141513,
+      "parent": "izumi"
+    },
+    {
+      "id": "kii",
+      "provinces": [
+        "紀伊国"
+      ],
+      "rs1_no": [
+        37
+      ],
+      "raw_kokudaka": 243550,
+      "divisor": 1,
+      "appraised_kokudaka": 219195,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 243550
+    },
+    {
+      "id": "kii_kameyama",
+      "provinces": [
+        "紀伊国"
+      ],
+      "rs1_no": [
+        37
+      ],
+      "raw_kokudaka": 243550,
+      "divisor": 1,
+      "appraised_kokudaka": 24355,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 243550,
+      "parent": "kii"
+    },
+    {
+      "id": "tajima",
+      "provinces": [
+        "但馬国"
+      ],
+      "rs1_no": [
+        41
+      ],
+      "raw_kokudaka": 114235,
+      "divisor": 1,
+      "appraised_kokudaka": 102812,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 114235
+    },
+    {
+      "id": "tajima_konosumiyama",
+      "provinces": [
+        "但馬国"
+      ],
+      "rs1_no": [
+        41
+      ],
+      "raw_kokudaka": 114235,
+      "divisor": 1,
+      "appraised_kokudaka": 11423,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 114235,
+      "parent": "tajima"
+    },
+    {
+      "id": "mimasaka",
+      "provinces": [
+        "美作国"
+      ],
+      "rs1_no": [
+        49
+      ],
+      "raw_kokudaka": 186018,
+      "divisor": 1,
+      "appraised_kokudaka": 167417,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 186018
+    },
+    {
+      "id": "mimasaka_takada",
+      "provinces": [
+        "美作国"
+      ],
+      "rs1_no": [
+        49
+      ],
+      "raw_kokudaka": 186018,
+      "divisor": 1,
+      "appraised_kokudaka": 18601,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 186018,
+      "parent": "mimasaka"
+    },
+    {
+      "id": "izu",
+      "provinces": [
+        "伊豆国"
+      ],
+      "rs1_no": [
+        20
+      ],
+      "raw_kokudaka": 69832,
+      "divisor": 1,
+      "appraised_kokudaka": 69832,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "1598年の国別高で1560年の土地評価を代用。資源生成用の石高ではない。",
+      "whole_province_appraised_kokudaka": 69832
+    },
+    {
+      "id": "iga",
+      "provinces": [
+        "伊賀国"
+      ],
+      "rs1_no": [
+        29
+      ],
+      "raw_kokudaka": 100000,
+      "divisor": 1,
+      "appraised_kokudaka": 100000,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "1598年の国別高で1560年の土地評価を代用。資源生成用の石高ではない。",
+      "whole_province_appraised_kokudaka": 100000
+    },
+    {
+      "id": "sado",
+      "provinces": [
+        "佐渡国"
+      ],
+      "rs1_no": [
+        14
+      ],
+      "raw_kokudaka": 17030,
+      "divisor": 1,
+      "appraised_kokudaka": 15327,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 17030
+    },
+    {
+      "id": "sado_hamochi",
+      "provinces": [
+        "佐渡国"
+      ],
+      "rs1_no": [
+        14
+      ],
+      "raw_kokudaka": 17030,
+      "divisor": 1,
+      "appraised_kokudaka": 1703,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 17030,
+      "parent": "sado"
+    },
+    {
+      "id": "oki",
+      "provinces": [
+        "隠岐国"
+      ],
+      "rs1_no": [
+        46
+      ],
+      "raw_kokudaka": 10980,
+      "divisor": 1,
+      "appraised_kokudaka": 10980,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "probable",
+      "basis": "inference",
+      "note": "1598年の国別高で1560年の土地評価を代用。資源生成用の石高ではない。",
+      "whole_province_appraised_kokudaka": 10980
+    },
+    {
+      "id": "tango",
+      "provinces": [
+        "丹後国"
+      ],
+      "rs1_no": [
+        32
+      ],
+      "raw_kokudaka": 110784,
+      "divisor": 1,
+      "appraised_kokudaka": 99706,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 110784
+    },
+    {
+      "id": "tango_fuchu",
+      "provinces": [
+        "丹後国"
+      ],
+      "rs1_no": [
+        32
+      ],
+      "raw_kokudaka": 110784,
+      "divisor": 1,
+      "appraised_kokudaka": 11078,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 110784,
+      "parent": "tango"
     }
   ]
 }

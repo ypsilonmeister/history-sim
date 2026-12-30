@@ -53,19 +53,19 @@ describe('全国版の地図', () => {
     'tosa_aki', 'tosa_nakamura', 'iyo_yuzuki', 'iyo_kurose', 'iyo_jizogatake', 'sanuki_amagiri', 'sanuki_sogo', 'awa_shozui',
     'satsuma_uchijo', 'oosumi_kouyama', 'hyuga_obi', 'hyuga_miyakonojo', 'bungo_funai', 'chikuzen_gakuzan', 'hizen_saga', 'hizen_omura', 'hizen_hirado', 'higo_hitoyoshi',
     'dewa_yonezawa', 'dewa_yamagata', 'mutsu_kurokawa', 'mutsu_miharu', 'mutsu_odaka', 'mutsu_sannohe', 'dewa_hiyama', 'dewa_numadate', 'hida_hagiwara', 'buzen_myokendake', 'chikugo_takao',
-    'tamba_kuroi', 'harima_tatsuno', 'bizen_tenjinyama', 'bitchu_tsurukubi', 'hoki_kawaoka'];
-  const NEUTRAL = ['izumi', 'settsu', 'yamato', 'iga', 'kii', 'izu', 'tango', 'tajima',
-    'mimasaka', 'oki', 'sado', 'iki', 'tsushima', 'ise_north'];
+    'tamba_kuroi', 'harima_tatsuno', 'bizen_tenjinyama', 'bitchu_tsurukubi', 'hoki_kawaoka',
+    'izumi_kishiwada', 'kii_kameyama', 'tajima_konosumiyama', 'mimasaka_takada', 'tsushima_kaneishi', 'ise_north_kanbe', 'sado_hamochi', 'tango_fuchu'];
+  const NEUTRAL = ['settsu', 'yamato'];
 
-  it('面は生成した58地域と局地拠点40件で、世界の地域と過不足なく一致し、印が後に並ぶ', () => {
+  it('面は生成した70地域と局地拠点48件で、世界の地域と過不足なく一致し、印が後に並ぶ', () => {
     const ids = Object.keys(national().world.regions);
-    expect(Object.keys(regions.shapes)).toHaveLength(58);
+    expect(Object.keys(regions.shapes)).toHaveLength(70);
     expect([...Object.keys(regions.shapes), ...LOCAL].sort()).toEqual([...ids].sort());
     expect(Object.keys(NATIONAL_GEO.shapes).sort()).toEqual([...ids].sort());
     expect(Object.keys(NATIONAL_GEO.shapes).slice(-LOCAL.length).sort()).toEqual([...LOCAL].sort());
   });
 
-  it('境界線の両端は面のある地域か地域のない国で、淡路以外の全地域が線を持つ', () => {
+  it('境界線の両端は面のある地域か地域のない国で、海で隔てられた5島以外の全地域が線を持つ', () => {
     const ids = Object.keys(national().world.regions);
     const faces = ids.filter((id) => !LOCAL.includes(id));
     const neutral = Object.keys(regions.neutral);
@@ -76,8 +76,26 @@ describe('全国版の地図', () => {
       expect(neutral.includes(a) && neutral.includes(b), `${a}~${b}`).toBe(false);
     }
     const bordered = new Set(NATIONAL_GEO.borders!.flatMap(({ a, b }) => [a, b]));
-    expect(faces.filter((id) => !bordered.has(id))).toEqual(['awaji']);
+    expect(faces.filter((id) => !bordered.has(id)).sort()).toEqual(['awaji', 'iki', 'oki', 'sado', 'tsushima']);
+    expect(NATIONAL_GEO.sites.tsushima_kaneishi).toMatchObject({ kind: 'area', name: '金石屋形' });
+    expect(NATIONAL_GEO.sites.tango_fuchu).toMatchObject({ kind: 'area', name: '丹後府中' });
     expect(CHUBU_GEO.borders).toBeUndefined();
+  });
+
+  it('新しい面間の25辺は共有境界と一致し、局地や海を陸辺と見なさない', () => {
+    const added = new Set(['izumi', 'kii', 'tajima', 'mimasaka', 'iki', 'tsushima',
+      'izu', 'ise_north', 'iga', 'sado', 'oki', 'tango']);
+    const faces = new Set(Object.keys(regions.shapes));
+    const modeled = new Set<string>();
+    for (const a of added) {
+      for (const b of national().world.regions[a].neighbors) {
+        if (faces.has(b)) modeled.add([a, b].sort().join('~'));
+      }
+    }
+    const measured = NATIONAL_GEO.borders!.filter(({ a, b }) =>
+      faces.has(a) && faces.has(b) && (added.has(a) || added.has(b))).map(({ a, b }) => [a, b].sort().join('~'));
+    expect(measured).toHaveLength(25);
+    expect([...modeled].sort()).toEqual(measured.sort());
   });
 
   it('拠点の表示位置は全ペア48以上離れ、地図の範囲内', () => {

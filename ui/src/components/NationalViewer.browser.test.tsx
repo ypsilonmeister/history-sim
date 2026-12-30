@@ -192,6 +192,14 @@ describe('全国版の表示', () => {
       ['bizen_tenjinyama', '天神山城周辺（浦上（宗景））'],
       ['bitchu_tsurukubi', '成羽鶴首城周辺（三村）'],
       ['hoki_kawaoka', '河岡周辺（尼子）'],
+      ['izumi_kishiwada', '岸和田城周辺（三好）'],
+      ['kii_kameyama', '亀山城周辺（日高湯河）'],
+      ['tajima_konosumiyama', '此隅山城周辺（但馬山名）'],
+      ['mimasaka_takada', '高田城周辺（美作三浦）'],
+      ['tsushima_kaneishi', '金石屋形（対馬宗）'],
+      ['ise_north_kanbe', '神戸城周辺（神戸（仮））'],
+      ['sado_hamochi', '羽茂城周辺（羽茂本間（仮））'],
+      ['tango_fuchu', '丹後府中（丹後一色（仮））'],
     ];
     for(const [id,label] of expected){
       const node=map.querySelector(`[data-region="${id}"]`);

@@ -27,7 +27,8 @@
     "kanto_lineage_264_draft_note": "関東既存5名の出生家・養家6所属候補（2026-12-27）。小山家は出生家識別のみ。出典は sources/kanto.json review_lineage_draft_20261227。旧156件・当主・資源・ルール・生没年は維持。",
     "kyushu_local_seats_note": "九州の局地本拠10件を追加し既存10家を通常化。採用済み当主・本拠・既存代表座標を再利用し、地図は境界ではなく局地印。親7国の資源と参考石高の10%を均等整数配分し、親↔局地を1辺で接続。親9国のcontrollerは従来通りnull。数値・地形・隣接はモデル値であり実際の領域・人口・兵数・交通の推定ではない。元の史料・保留・外交・人物は維持。",
     "ou_local_seats_note": "2026-12-31 奥羽8家の既存本拠を局地に配置し通常化。陸奥・出羽はcontroller:null維持。親国の6資源の10%を各4拠点に均等整数配分。実領域・兵数・交通の史実推定ではない。元の史料採否・人物・外交・保留は不変。",
-    "west_local_seats_20261231": "丹波・播磨・備前・備中・伯耆では各1局地だけ実効勢力を置く。5親国は未確定のまま。親の6資源を10%ずつ取り分け、局地–親の抽象辺だけを追加。sources/tanba.json・mori.json の local_seats_20261231 に範囲・根拠を記録。"
+    "west_local_seats_20261231": "丹波・播磨・備前・備中・伯耆では各1局地だけ実効勢力を置く。5親国は未確定のまま。親の6資源を10%ずつ取り分け、局地–親の抽象辺だけを追加。sources/tanba.json・mori.json の local_seats_20261231 に範囲・根拠を記録。",
+    "background12_20261231": "12の旧背景面と8局地をデータ化。伊豆の北条領国という集約と、11親面の支配者留保を区別する。局地の点は全域領有を表さない。史料・数値・未採用の根拠は sources/background12.json。"
   },
   "period": {
     "start": [
@@ -939,6 +940,106 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "三村"
+    },
+    "yukawa-hidaka": {
+      "exists": true,
+      "status": "active",
+      "head": "yukawa-naomitsu",
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "日高湯河",
+      "home_region": "kii_kameyama",
+      "house": "yukawa-hidaka-house"
+    },
+    "yamana-tajima": {
+      "exists": true,
+      "status": "active",
+      "head": "yamana-suketoyo",
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "但馬山名",
+      "home_region": "tajima_konosumiyama",
+      "house": "yamana-tajima-house"
+    },
+    "miura-mimasaka": {
+      "exists": true,
+      "status": "active",
+      "head": "miura-sadakatsu",
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "美作三浦",
+      "home_region": "mimasaka_takada",
+      "house": "miura-mimasaka-house"
+    },
+    "so-tsushima": {
+      "exists": true,
+      "status": "active",
+      "head": "so-yoshishige",
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "対馬宗",
+      "home_region": "tsushima_kaneishi",
+      "house": "so-tsushima-house"
+    },
+    "kanbe-ise": {
+      "exists": true,
+      "status": "active",
+      "head": null,
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "神戸",
+      "home_region": "ise_north_kanbe",
+      "stub": {
+        "replace_with": "kanbe-ise",
+        "schedule": []
+      }
+    },
+    "honma-hamochi": {
+      "exists": true,
+      "status": "active",
+      "head": null,
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "羽茂本間",
+      "home_region": "sado_hamochi",
+      "stub": {
+        "replace_with": "honma-hamochi",
+        "schedule": []
+      }
+    },
+    "isshiki-tango": {
+      "exists": true,
+      "status": "active",
+      "head": null,
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "丹後一色",
+      "home_region": "tango_fuchu",
+      "stub": {
+        "replace_with": "isshiki-tango",
+        "schedule": []
+      }
     }
   },
   "persons": {
@@ -4943,6 +5044,66 @@
         "loyalty": 65,
         "ambition": 71
       }
+    },
+    "yukawa-naomitsu": {
+      "name": "湯河直光",
+      "alive": true,
+      "faction": "yukawa-hidaka",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      }
+    },
+    "yamana-suketoyo": {
+      "name": "山名祐豊",
+      "alive": true,
+      "faction": "yamana-tajima",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      }
+    },
+    "miura-sadakatsu": {
+      "name": "三浦貞勝",
+      "alive": true,
+      "faction": "miura-mimasaka",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      }
+    },
+    "so-yoshishige": {
+      "name": "宗義調",
+      "alive": true,
+      "faction": "so-tsushima",
+      "role": "head",
+      "active_campaign_id": null,
+      "stats": {
+        "ambition": 50,
+        "leadership": 50,
+        "valor": 50,
+        "intellect": 50,
+        "politics": 50,
+        "loyalty": 70
+      }
     }
   },
   "regions": {
@@ -4954,7 +5115,8 @@
       "neighbors": [
         "mikawa",
         "kai",
-        "sagami"
+        "sagami",
+        "izu"
       ],
       "terrain": "plain",
       "crossings": {
@@ -5007,7 +5169,8 @@
       "occupation_months": 0,
       "neighbors": [
         "mikawa",
-        "mino"
+        "mino",
+        "ise_north"
       ],
       "terrain": "hill",
       "population": 9000,
@@ -5035,7 +5198,8 @@
         "owari",
         "shinano_south",
         "hida",
-        "omi_south"
+        "omi_south",
+        "ise_north"
       ],
       "terrain": "hill",
       "crossings": {
@@ -5267,7 +5431,8 @@
         "kozuke_east",
         "suruga",
         "musashi",
-        "kazusa"
+        "kazusa",
+        "izu"
       ],
       "terrain": "plain",
       "crossings": {
@@ -5291,7 +5456,11 @@
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
-      "neighbors": [],
+      "neighbors": [
+        "iga",
+        "ise_north",
+        "kii"
+      ],
       "terrain": "mountain",
       "population": 0,
       "kokudaka": 0,
@@ -5353,7 +5522,9 @@
       "neighbors": [
         "omi_north",
         "mino",
-        "yamashiro"
+        "yamashiro",
+        "iga",
+        "ise_north"
       ],
       "terrain": "plain",
       "crossings": {},
@@ -5405,7 +5576,8 @@
       "occupation_months": 0,
       "neighbors": [
         "echizen",
-        "tamba"
+        "tamba",
+        "tango"
       ],
       "terrain": "hill",
       "crossings": {
@@ -5466,7 +5638,8 @@
       "neighbors": [
         "omi_south",
         "settsu_akutagawa",
-        "kawachi"
+        "kawachi",
+        "iga"
       ],
       "terrain": "plain",
       "population": 10000,
@@ -5484,7 +5657,9 @@
       "occupation_months": 0,
       "neighbors": [
         "settsu_akutagawa",
-        "yamashiro"
+        "yamashiro",
+        "izumi",
+        "kii"
       ],
       "terrain": "plain",
       "population": 10000,
@@ -5503,7 +5678,9 @@
       "neighbors": [
         "harima",
         "tamba_kuroi",
-        "wakasa"
+        "wakasa",
+        "tajima",
+        "tango"
       ],
       "terrain": "plain",
       "population": 9000,
@@ -5524,7 +5701,9 @@
         "bizen",
         "harima_tatsuno",
         "inaba",
-        "tamba"
+        "tamba",
+        "mimasaka",
+        "tajima"
       ],
       "terrain": "plain",
       "population": 9000,
@@ -5544,7 +5723,8 @@
       "neighbors": [
         "bitchu",
         "bizen_tenjinyama",
-        "harima"
+        "harima",
+        "mimasaka"
       ],
       "terrain": "plain",
       "population": 9000,
@@ -5691,7 +5871,8 @@
         "bitchu",
         "hoki_kawaoka",
         "inaba",
-        "izumo"
+        "izumo",
+        "mimasaka"
       ],
       "terrain": "plain",
       "population": 9000,
@@ -5710,7 +5891,9 @@
       "occupation_months": 0,
       "neighbors": [
         "harima",
-        "hoki"
+        "hoki",
+        "mimasaka",
+        "tajima"
       ],
       "terrain": "plain",
       "population": 10000,
@@ -5731,7 +5914,8 @@
         "bingo",
         "bitchu_tsurukubi",
         "bizen",
-        "hoki"
+        "hoki",
+        "mimasaka"
       ],
       "terrain": "plain",
       "population": 9000,
@@ -6926,6 +7110,374 @@
       "mobilizable_troops": 20,
       "supply_stock": 20,
       "appraised_kokudaka": 10094
+    },
+    "izumi": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "izumi_kishiwada",
+        "kawachi",
+        "kii"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 900,
+      "kokudaka": 270,
+      "garrison": 45,
+      "mobilizable_troops": 18,
+      "supply_stock": 18,
+      "appraised_kokudaka": 127362,
+      "provisional": true
+    },
+    "kii": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "kii_kameyama",
+        "ise_south",
+        "izumi",
+        "kawachi"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 900,
+      "kokudaka": 270,
+      "garrison": 45,
+      "mobilizable_troops": 18,
+      "supply_stock": 18,
+      "appraised_kokudaka": 219195,
+      "provisional": true
+    },
+    "tajima": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "tajima_konosumiyama",
+        "harima",
+        "inaba",
+        "tamba",
+        "tango"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 900,
+      "kokudaka": 270,
+      "garrison": 45,
+      "mobilizable_troops": 18,
+      "supply_stock": 18,
+      "appraised_kokudaka": 102812,
+      "provisional": true
+    },
+    "mimasaka": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "mimasaka_takada",
+        "bitchu",
+        "bizen",
+        "harima",
+        "hoki",
+        "inaba"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 900,
+      "kokudaka": 270,
+      "garrison": 45,
+      "mobilizable_troops": 18,
+      "supply_stock": 18,
+      "appraised_kokudaka": 167417,
+      "provisional": true
+    },
+    "iki": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 1000,
+      "kokudaka": 300,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "provisional": true
+    },
+    "tsushima": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "tsushima_kaneishi"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 900,
+      "kokudaka": 270,
+      "garrison": 45,
+      "mobilizable_troops": 18,
+      "supply_stock": 18,
+      "provisional": true
+    },
+    "izu": {
+      "controller": "hojo",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "sagami",
+        "suruga"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 1000,
+      "kokudaka": 300,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 69832
+    },
+    "ise_north": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "ise_north_kanbe",
+        "iga",
+        "ise_south",
+        "mino",
+        "omi_south",
+        "owari"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 900,
+      "kokudaka": 270,
+      "garrison": 45,
+      "mobilizable_troops": 18,
+      "supply_stock": 18,
+      "provisional": true
+    },
+    "iga": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "ise_north",
+        "ise_south",
+        "omi_south",
+        "yamashiro"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 1000,
+      "kokudaka": 300,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 100000,
+      "provisional": true
+    },
+    "sado": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "sado_hamochi"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 900,
+      "kokudaka": 270,
+      "garrison": 45,
+      "mobilizable_troops": 18,
+      "supply_stock": 18,
+      "appraised_kokudaka": 15327,
+      "provisional": true
+    },
+    "oki": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 1000,
+      "kokudaka": 300,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 10980,
+      "provisional": true
+    },
+    "tango": {
+      "controller": null,
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "tango_fuchu",
+        "tajima",
+        "tamba",
+        "wakasa"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 900,
+      "kokudaka": 270,
+      "garrison": 45,
+      "mobilizable_troops": 18,
+      "supply_stock": 18,
+      "appraised_kokudaka": 99706,
+      "provisional": true
+    },
+    "izumi_kishiwada": {
+      "controller": "miyoshi",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "izumi"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 100,
+      "kokudaka": 30,
+      "garrison": 5,
+      "mobilizable_troops": 2,
+      "supply_stock": 2,
+      "appraised_kokudaka": 14151
+    },
+    "kii_kameyama": {
+      "controller": "yukawa-hidaka",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "kii"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 100,
+      "kokudaka": 30,
+      "garrison": 5,
+      "mobilizable_troops": 2,
+      "supply_stock": 2,
+      "appraised_kokudaka": 24355
+    },
+    "tajima_konosumiyama": {
+      "controller": "yamana-tajima",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "tajima"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 100,
+      "kokudaka": 30,
+      "garrison": 5,
+      "mobilizable_troops": 2,
+      "supply_stock": 2,
+      "appraised_kokudaka": 11423
+    },
+    "mimasaka_takada": {
+      "controller": "miura-mimasaka",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "mimasaka"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 100,
+      "kokudaka": 30,
+      "garrison": 5,
+      "mobilizable_troops": 2,
+      "supply_stock": 2,
+      "appraised_kokudaka": 18601
+    },
+    "tsushima_kaneishi": {
+      "controller": "so-tsushima",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "tsushima"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 100,
+      "kokudaka": 30,
+      "garrison": 5,
+      "mobilizable_troops": 2,
+      "supply_stock": 2
+    },
+    "ise_north_kanbe": {
+      "controller": "kanbe-ise",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "ise_north"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 100,
+      "kokudaka": 30,
+      "garrison": 5,
+      "mobilizable_troops": 2,
+      "supply_stock": 2
+    },
+    "sado_hamochi": {
+      "controller": "honma-hamochi",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "sado"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 100,
+      "kokudaka": 30,
+      "garrison": 5,
+      "mobilizable_troops": 2,
+      "supply_stock": 2,
+      "appraised_kokudaka": 1703
+    },
+    "tango_fuchu": {
+      "controller": "isshiki-tango",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "tango"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 100,
+      "kokudaka": 30,
+      "garrison": 5,
+      "mobilizable_troops": 2,
+      "supply_stock": 2,
+      "appraised_kokudaka": 11078
     }
   },
   "relations": [
@@ -7249,7 +7801,11 @@
       "akai-house": {},
       "akamatsu-tatsuno-house": {},
       "uragami-house": {},
-      "mimura-house": {}
+      "mimura-house": {},
+      "yukawa-hidaka-house": {},
+      "yamana-tajima-house": {},
+      "miura-mimasaka-house": {},
+      "so-tsushima-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -8531,6 +9087,20 @@
       {
         "person": "satake-yoshiaki",
         "house": "satake-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yamana-suketoyo",
+        "house": "yamana-tajima-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "so-yoshishige",
+        "house": "so-tsushima-house",
         "kind": "birth",
         "from": null,
         "to": null
