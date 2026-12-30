@@ -833,14 +833,16 @@
         "heir_status": "partial",
         "house": "shimazu-house",
         "hq": "kagoshima-uchijo",
-        "stub": {
-          "replace_with": "shimazu",
-          "schedule": []
-        },
         "claim_ids": [
           "shimazu-takahisa",
           "kagoshima-uchijo"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "shimazu",
+          "schedule": []
+        },
+        "home_region": "satsuma_uchijo",
+        "activation": "normal_faction"
       },
       {
         "id": "shimazu-hoshu",
@@ -851,14 +853,16 @@
         "heir_status": "unknown",
         "house": "shimazu-hoshu-house",
         "hq": "obi",
-        "stub": {
-          "replace_with": "shimazu-hoshu",
-          "schedule": []
-        },
         "claim_ids": [
           "shimazu-tadachika",
           "obi"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "shimazu-hoshu",
+          "schedule": []
+        },
+        "home_region": "hyuga_obi",
+        "activation": "normal_faction"
       },
       {
         "id": "hongo",
@@ -869,14 +873,16 @@
         "heir_status": "unknown",
         "house": "hongo-house",
         "hq": "miyakonojo",
-        "stub": {
-          "replace_with": "hongo",
-          "schedule": []
-        },
         "claim_ids": [
           "hongo-tokihisa",
           "miyakonojo"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "hongo",
+          "schedule": []
+        },
+        "home_region": "hyuga_miyakonojo",
+        "activation": "normal_faction"
       },
       {
         "id": "kimotsuki",
@@ -887,14 +893,16 @@
         "heir_status": "unknown",
         "house": "kimotsuki-house",
         "hq": "kouyama",
-        "stub": {
-          "replace_with": "kimotsuki",
-          "schedule": []
-        },
         "claim_ids": [
           "kimotsuki-kanetsugu",
           "kouyama"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "kimotsuki",
+          "schedule": []
+        },
+        "home_region": "oosumi_kouyama",
+        "activation": "normal_faction"
       },
       {
         "id": "sagara",
@@ -905,14 +913,16 @@
         "heir_status": "unknown",
         "house": "sagara-house",
         "hq": "hitoyoshi",
-        "stub": {
-          "replace_with": "sagara",
-          "schedule": []
-        },
         "claim_ids": [
           "sagara-yoshihi",
           "hitoyoshi"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "sagara",
+          "schedule": []
+        },
+        "home_region": "higo_hitoyoshi",
+        "activation": "normal_faction"
       },
       {
         "id": "otomo",
@@ -923,14 +933,16 @@
         "heir_status": "unknown",
         "house": "otomo-house",
         "hq": "funai-bungo",
-        "stub": {
-          "replace_with": "otomo",
-          "schedule": []
-        },
         "claim_ids": [
           "otomo-yoshishige",
           "funai"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "otomo",
+          "schedule": []
+        },
+        "home_region": "bungo_funai",
+        "activation": "normal_faction"
       },
       {
         "id": "munakata",
@@ -941,14 +953,16 @@
         "heir_status": "unknown",
         "house": "munakata-house",
         "hq": "gakuzan",
-        "stub": {
-          "replace_with": "munakata",
-          "schedule": []
-        },
         "claim_ids": [
           "munakata-ujisada",
           "gakuzan"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "munakata",
+          "schedule": []
+        },
+        "home_region": "chikuzen_gakuzan",
+        "activation": "normal_faction"
       },
       {
         "id": "ryuzoji",
@@ -959,14 +973,16 @@
         "heir_status": "unknown",
         "house": "ryuzoji-house",
         "hq": "saga",
-        "stub": {
-          "replace_with": "ryuzoji",
-          "schedule": []
-        },
         "claim_ids": [
           "ryuzoji-takanobu",
           "saga"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "ryuzoji",
+          "schedule": []
+        },
+        "home_region": "hizen_saga",
+        "activation": "normal_faction"
       },
       {
         "id": "omura",
@@ -977,14 +993,16 @@
         "heir_status": "unknown",
         "house": "omura-house",
         "hq": "omura",
-        "stub": {
-          "replace_with": "omura",
-          "schedule": []
-        },
         "claim_ids": [
           "omura-sumitada",
           "omura"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "omura",
+          "schedule": []
+        },
+        "home_region": "hizen_omura",
+        "activation": "normal_faction"
       },
       {
         "id": "matsura",
@@ -995,14 +1013,16 @@
         "heir_status": "unknown",
         "house": "matsura-house",
         "hq": "hirado",
-        "stub": {
-          "replace_with": "matsura",
-          "schedule": []
-        },
         "claim_ids": [
           "matsura-takanobu",
           "hirado"
-        ]
+        ],
+        "previous_stub": {
+          "replace_with": "matsura",
+          "schedule": []
+        },
+        "home_region": "hizen_hirado",
+        "activation": "normal_faction"
       },
       {
         "id": "ito",
@@ -7704,6 +7724,403 @@
         "omura-tarozaemon"
       ],
       "notes": "土持頼綱は1554棟札表の代官・北郷造営主体、1535棟札の当地守護、1568時久の命令で再判定。大村純淳は市史が宗泉と同定。平戸2人の領地での改宗を本人の任命/布教の事実に読み替えない。旧保留・旧裁定は維持。"
+    }
+  },
+  "local_seat_placement_20261230": {
+    "basis": "source_and_model",
+    "note": "既存採用済み本拠の局地領主拠点を新設し10家を通常化。各親国の初期資源・参考石高の10%を局地拠点間で均等整数配分（余りは台帳順）、親に90%残す。親↔局地の抽象的1辺だけを結ぶ。配分・平地・辺はモデル値、実領域・人口・兵数・当月在城・実在経路を推定したものではない。親9国のcontrollerはnull維持。元の史料採否と予定・関係・生没年・保留は変更しない。",
+    "parent_provinces_remain_null": [
+      "satsuma",
+      "oosumi",
+      "hyuga",
+      "buzen",
+      "bungo",
+      "chikuzen",
+      "chikugo",
+      "hizen",
+      "higo"
+    ],
+    "held_unchanged": [
+      "buzen",
+      "chikugo",
+      "ito",
+      "aso",
+      "akizuki",
+      "kamachi",
+      "egami",
+      "arima"
+    ],
+    "sites": [
+      {
+        "region": "satsuma_uchijo",
+        "parent": "satsuma",
+        "faction": "shimazu",
+        "head": "shimazu-takahisa",
+        "castle_id": "kagoshima-uchijo",
+        "coordinates": [
+          31.6054,
+          130.5622
+        ],
+        "source_ids": [
+          "W167-S03",
+          "W167-GSI"
+        ],
+        "claim_ids": [
+          "shimazu-takahisa",
+          "kagoshima-uchijo"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 1000,
+          "kokudaka": 300,
+          "garrison": 50,
+          "mobilizable_troops": 20,
+          "supply_stock": 20,
+          "appraised_kokudaka": 28348
+        },
+        "neighbors": [
+          "satsuma"
+        ],
+        "note": "[鹿児島内城 (薩摩 / castle)] 1550以降の内城移転・宗家拠点を確認。 既存国テンプレートの10%を局地に配分するモデル値。国境の実際の領域・常備兵数・交通経路は不明。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "oosumi_kouyama",
+        "parent": "oosumi",
+        "faction": "kimotsuki",
+        "head": "kimotsuki-kanetsugu",
+        "castle_id": "kouyama",
+        "coordinates": [
+          31.3294,
+          130.9623
+        ],
+        "source_ids": [
+          "W167-S10",
+          "W167-GSI"
+        ],
+        "claim_ids": [
+          "kimotsuki-kanetsugu",
+          "kouyama"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 1000,
+          "kokudaka": 300,
+          "garrison": 50,
+          "mobilizable_troops": 20,
+          "supply_stock": 20,
+          "appraised_kokudaka": 17505
+        },
+        "neighbors": [
+          "oosumi"
+        ],
+        "note": "[高山城 (大隅 / castle)] 肝付町『高山城跡』で肝付兼続本拠を確認。 既存国テンプレートの10%を局地に配分するモデル値。国境の実際の領域・常備兵数・交通経路は不明。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "hyuga_obi",
+        "parent": "hyuga",
+        "faction": "shimazu-hoshu",
+        "head": "shimazu-tadachika",
+        "castle_id": "obi",
+        "coordinates": [
+          31.6297,
+          131.3534
+        ],
+        "source_ids": [
+          "W167-S05",
+          "W167-S06",
+          "W167-S08",
+          "W167-S35",
+          "W167-GSI"
+        ],
+        "claim_ids": [
+          "shimazu-tadachika",
+          "obi"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 500,
+          "kokudaka": 150,
+          "garrison": 25,
+          "mobilizable_troops": 10,
+          "supply_stock": 10,
+          "appraised_kokudaka": 6004
+        },
+        "neighbors": [
+          "hyuga"
+        ],
+        "note": "[飫肥城 (日向 / castle)] 豊州島津拠点・伊東氏と28年係争（日南市計画）・将軍調停を確認。 既存国テンプレートの10%を局地に配分するモデル値。国境の実際の領域・常備兵数・交通経路は不明。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "hyuga_miyakonojo",
+        "parent": "hyuga",
+        "faction": "hongo",
+        "head": "hongo-tokihisa",
+        "castle_id": "miyakonojo",
+        "coordinates": [
+          31.7157,
+          131.0502
+        ],
+        "source_ids": [
+          "W167-S07",
+          "W167-GSI"
+        ],
+        "claim_ids": [
+          "hongo-tokihisa",
+          "miyakonojo"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 500,
+          "kokudaka": 150,
+          "garrison": 25,
+          "mobilizable_troops": 10,
+          "supply_stock": 10,
+          "appraised_kokudaka": 6004
+        },
+        "neighbors": [
+          "hyuga"
+        ],
+        "note": "[都城盆地・都之城 (日向 / locality)] 都城市公式で北郷氏（忠親・時久）本拠を確認。 既存国テンプレートの10%を局地に配分するモデル値。国境の実際の領域・常備兵数・交通経路は不明。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "bungo_funai",
+        "parent": "bungo",
+        "faction": "otomo",
+        "head": "otomo-yoshishige",
+        "castle_id": "funai-bungo",
+        "coordinates": [
+          33.2309,
+          131.613
+        ],
+        "source_ids": [
+          "W167-S11",
+          "W167-GSI"
+        ],
+        "claim_ids": [
+          "otomo-yoshishige",
+          "funai"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 1000,
+          "kokudaka": 300,
+          "garrison": 50,
+          "mobilizable_troops": 20,
+          "supply_stock": 20,
+          "appraised_kokudaka": 41831
+        },
+        "neighbors": [
+          "bungo"
+        ],
+        "note": "[府内 (豊後 / town)] 大分市公式で大友氏館・府内本拠を確認。 既存国テンプレートの10%を局地に配分するモデル値。国境の実際の領域・常備兵数・交通経路は不明。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "chikuzen_gakuzan",
+        "parent": "chikuzen",
+        "faction": "munakata",
+        "head": "munakata-ujisada",
+        "castle_id": "gakuzan",
+        "coordinates": [
+          33.8023,
+          130.6086
+        ],
+        "source_ids": [
+          "W167-S18",
+          "W167-GSI"
+        ],
+        "claim_ids": [
+          "munakata-ujisada",
+          "gakuzan"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 1000,
+          "kokudaka": 300,
+          "garrison": 50,
+          "mobilizable_troops": 20,
+          "supply_stock": 20,
+          "appraised_kokudaka": 32569
+        },
+        "neighbors": [
+          "chikuzen"
+        ],
+        "note": "[岳山城（蔦岳城） (筑前 / castle)] 宗像市公式で岳山城（蔦岳城）・宗像氏貞居城を確認。 既存国テンプレートの10%を局地に配分するモデル値。国境の実際の領域・常備兵数・交通経路は不明。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "hizen_saga",
+        "parent": "hizen",
+        "faction": "ryuzoji",
+        "head": "ryuzoji-takanobu",
+        "castle_id": "saga",
+        "coordinates": [
+          33.247,
+          130.2984
+        ],
+        "source_ids": [
+          "W167-S21",
+          "W167-GSI"
+        ],
+        "claim_ids": [
+          "ryuzoji-takanobu",
+          "saga"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 334,
+          "kokudaka": 100,
+          "garrison": 17,
+          "mobilizable_troops": 7,
+          "supply_stock": 7,
+          "appraised_kokudaka": 10331
+        },
+        "neighbors": [
+          "hizen"
+        ],
+        "note": "[佐嘉城 (肥前 / castle)] 龍造寺隆信の本拠・佐嘉城を確認。 既存国テンプレートの10%を局地に配分するモデル値。国境の実際の領域・常備兵数・交通経路は不明。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "hizen_omura",
+        "parent": "hizen",
+        "faction": "omura",
+        "head": "omura-sumitada",
+        "castle_id": "omura",
+        "coordinates": [
+          32.9171,
+          129.9648
+        ],
+        "source_ids": [
+          "W167-S24",
+          "W167-S25",
+          "W167-GSI"
+        ],
+        "claim_ids": [
+          "omura-sumitada",
+          "omura"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 333,
+          "kokudaka": 100,
+          "garrison": 17,
+          "mobilizable_troops": 7,
+          "supply_stock": 7,
+          "appraised_kokudaka": 10331
+        },
+        "neighbors": [
+          "hizen"
+        ],
+        "note": "[大村領 (肥前 / locality)] 大村純忠の領地を確認。 既存国テンプレートの10%を局地に配分するモデル値。国境の実際の領域・常備兵数・交通経路は不明。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "hizen_hirado",
+        "parent": "hizen",
+        "faction": "matsura",
+        "head": "matsura-takanobu",
+        "castle_id": "hirado",
+        "coordinates": [
+          33.3603,
+          129.5576
+        ],
+        "source_ids": [
+          "W167-S30",
+          "W167-GSI"
+        ],
+        "claim_ids": [
+          "matsura-takanobu",
+          "hirado"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 333,
+          "kokudaka": 100,
+          "garrison": 16,
+          "mobilizable_troops": 6,
+          "supply_stock": 6,
+          "appraised_kokudaka": 10331
+        },
+        "neighbors": [
+          "hizen"
+        ],
+        "note": "[平戸 (肥前 / port)] 松浦史料博物館で松浦隆信の平戸貿易港（1550初来航）を確認。 既存国テンプレートの10%を局地に配分するモデル値。国境の実際の領域・常備兵数・交通経路は不明。",
+        "activation": "normal_faction"
+      },
+      {
+        "region": "higo_hitoyoshi",
+        "parent": "higo",
+        "faction": "sagara",
+        "head": "sagara-yoshihi",
+        "castle_id": "hitoyoshi",
+        "coordinates": [
+          32.2106,
+          130.7636
+        ],
+        "source_ids": [
+          "W167-S31",
+          "W167-S32",
+          "W167-GSI"
+        ],
+        "claim_ids": [
+          "sagara-yoshihi",
+          "hitoyoshi"
+        ],
+        "location_basis": "adopted",
+        "basis": "model",
+        "scope": "local_seat_only",
+        "resources": {
+          "population": 1000,
+          "kokudaka": 300,
+          "garrison": 50,
+          "mobilizable_troops": 20,
+          "supply_stock": 20,
+          "appraised_kokudaka": 34122
+        },
+        "neighbors": [
+          "higo"
+        ],
+        "note": "[人吉 (肥後 / locality)] 相良氏本拠・人吉を確認。 既存国テンプレートの10%を局地に配分するモデル値。国境の実際の領域・常備兵数・交通経路は不明。",
+        "activation": "normal_faction"
+      }
+    ],
+    "model_allocation": {
+      "percent_parent": 10,
+      "fields": [
+        "population",
+        "kokudaka",
+        "garrison",
+        "mobilizable_troops",
+        "supply_stock",
+        "appraised_kokudaka"
+      ],
+      "rounding": "floor parent 10%; divide among local seats; first remainder entries +1",
+      "geometry": "local point mark, not territory boundary",
+      "routing": "one abstract symmetric parent-local edge each; no other links",
+      "owner_approval": "2026-12-30 15:48 JST: 10%分割・10家を通常化し必要な期待値を更新"
     }
   }
 }

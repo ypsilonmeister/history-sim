@@ -24,7 +24,8 @@
     "kanto_flesh_264_draft_note": "関東4人の追加候補（Draft、2026-12-27）。原胤貞・正木時茂・正木時忠・大島大炊助。源泉・役割・所属の確度および旧保留との切り分けは sources/kanto.json review_draft_20261227。能力値は同role中央値のモデル、上総・下総のresource_basesは史実兵数ではない。地形・資源・ルール・既定値は変更しない。",
     "chugoku_flesh_264_draft_note": "中国地方の追加候補（2026-12-27）：日山城（吉川元春）の安芸拠点、本城常光・米原綱寛（尼子lord）、高瀬城（米原）の出雲拠点。出典・留保は sources/mori.json review_draft_20261227。家臣拠点の割合・能力値はモデル。本城の石見支配・拠点は置かない。",
     "shikoku_flesh_264_draft_note": "四国（2026-12-27提案）: 親泰の実父は国親、家所属は養家の香宗我部家。長宗我部の後継リスト・城・領国・兵数は変えない。sources/shikoku.json の review_draft_20261227 と旧W-166判定を区別する。",
-    "kanto_lineage_264_draft_note": "関東既存5名の出生家・養家6所属候補（2026-12-27）。小山家は出生家識別のみ。出典は sources/kanto.json review_lineage_draft_20261227。旧156件・当主・資源・ルール・生没年は維持。"
+    "kanto_lineage_264_draft_note": "関東既存5名の出生家・養家6所属候補（2026-12-27）。小山家は出生家識別のみ。出典は sources/kanto.json review_lineage_draft_20261227。旧156件・当主・資源・ルール・生没年は維持。",
+    "kyushu_local_seats_note": "九州の局地本拠10件を追加し既存10家を通常化。採用済み当主・本拠・既存代表座標を再利用し、地図は境界ではなく局地印。親7国の資源と参考石高の10%を均等整数配分し、親↔局地を1辺で接続。親9国のcontrollerは従来通りnull。数値・地形・隣接はモデル値であり実際の領域・人口・兵数・交通の推定ではない。元の史料・保留・外交・人物は維持。"
   },
   "period": {
     "start": [
@@ -283,10 +284,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "島津",
-      "stub": {
-        "replace_with": "shimazu",
-        "schedule": []
-      }
+      "home_region": "satsuma_uchijo"
     },
     "shimazu-hoshu": {
       "exists": true,
@@ -299,10 +297,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "豊州島津",
-      "stub": {
-        "replace_with": "shimazu-hoshu",
-        "schedule": []
-      }
+      "home_region": "hyuga_obi"
     },
     "hongo": {
       "exists": true,
@@ -316,10 +311,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "北郷",
-      "stub": {
-        "replace_with": "hongo",
-        "schedule": []
-      }
+      "home_region": "hyuga_miyakonojo"
     },
     "kimotsuki": {
       "exists": true,
@@ -332,10 +324,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "肝付",
-      "stub": {
-        "replace_with": "kimotsuki",
-        "schedule": []
-      }
+      "home_region": "oosumi_kouyama"
     },
     "sagara": {
       "exists": true,
@@ -349,10 +338,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "相良",
-      "stub": {
-        "replace_with": "sagara",
-        "schedule": []
-      }
+      "home_region": "higo_hitoyoshi"
     },
     "otomo": {
       "exists": true,
@@ -366,10 +352,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "大友",
-      "stub": {
-        "replace_with": "otomo",
-        "schedule": []
-      }
+      "home_region": "bungo_funai"
     },
     "munakata": {
       "exists": true,
@@ -382,10 +365,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "宗像",
-      "stub": {
-        "replace_with": "munakata",
-        "schedule": []
-      }
+      "home_region": "chikuzen_gakuzan"
     },
     "ryuzoji": {
       "exists": true,
@@ -398,10 +378,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "龍造寺",
-      "stub": {
-        "replace_with": "ryuzoji",
-        "schedule": []
-      }
+      "home_region": "hizen_saga"
     },
     "omura": {
       "exists": true,
@@ -414,10 +391,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "大村",
-      "stub": {
-        "replace_with": "omura",
-        "schedule": []
-      }
+      "home_region": "hizen_omura"
     },
     "matsura": {
       "exists": true,
@@ -430,10 +404,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "松浦",
-      "stub": {
-        "replace_with": "matsura",
-        "schedule": []
-      }
+      "home_region": "hizen_hirado"
     },
     "chosokabe": {
       "exists": true,
@@ -5712,17 +5683,18 @@
       "occupation_months": 0,
       "neighbors": [
         "higo",
-        "oosumi"
+        "oosumi",
+        "satsuma_uchijo"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 283483
+      "appraised_kokudaka": 255135
     },
     "oosumi": {
       "controller": null,
@@ -5731,17 +5703,18 @@
       "occupation_months": 0,
       "neighbors": [
         "hyuga",
-        "satsuma"
+        "satsuma",
+        "oosumi_kouyama"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 175057
+      "appraised_kokudaka": 157552
     },
     "hyuga": {
       "controller": null,
@@ -5751,17 +5724,19 @@
       "neighbors": [
         "bungo",
         "higo",
-        "oosumi"
+        "oosumi",
+        "hyuga_obi",
+        "hyuga_miyakonojo"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 120088
+      "appraised_kokudaka": 108080
     },
     "buzen": {
       "controller": null,
@@ -5792,17 +5767,18 @@
         "chikugo",
         "chikuzen",
         "higo",
-        "hyuga"
+        "hyuga",
+        "bungo_funai"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 418313
+      "appraised_kokudaka": 376482
     },
     "chikuzen": {
       "controller": null,
@@ -5813,17 +5789,18 @@
         "bungo",
         "buzen",
         "chikugo",
-        "hizen"
+        "hizen",
+        "chikuzen_gakuzan"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 325695
+      "appraised_kokudaka": 293126
     },
     "chikugo": {
       "controller": null,
@@ -5853,17 +5830,20 @@
       "occupation_months": 0,
       "neighbors": [
         "chikugo",
-        "chikuzen"
+        "chikuzen",
+        "hizen_saga",
+        "hizen_omura",
+        "hizen_hirado"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 309935
+      "appraised_kokudaka": 278942
     },
     "higo": {
       "controller": null,
@@ -5874,17 +5854,18 @@
         "bungo",
         "chikugo",
         "hyuga",
-        "satsuma"
+        "satsuma",
+        "higo_hitoyoshi"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 341220
+      "appraised_kokudaka": 307098
     },
     "mutsu": {
       "controller": null,
@@ -6325,6 +6306,176 @@
       "garrison": 0,
       "mobilizable_troops": 0,
       "supply_stock": 0
+    },
+    "satsuma_uchijo": {
+      "controller": "shimazu",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "satsuma"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 28348
+    },
+    "oosumi_kouyama": {
+      "controller": "kimotsuki",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "oosumi"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 17505
+    },
+    "hyuga_obi": {
+      "controller": "shimazu-hoshu",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "hyuga"
+      ],
+      "terrain": "plain",
+      "population": 500,
+      "kokudaka": 150,
+      "devastation": 0,
+      "garrison": 25,
+      "mobilizable_troops": 10,
+      "supply_stock": 10,
+      "appraised_kokudaka": 6004
+    },
+    "hyuga_miyakonojo": {
+      "controller": "hongo",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "hyuga"
+      ],
+      "terrain": "plain",
+      "population": 500,
+      "kokudaka": 150,
+      "devastation": 0,
+      "garrison": 25,
+      "mobilizable_troops": 10,
+      "supply_stock": 10,
+      "appraised_kokudaka": 6004
+    },
+    "bungo_funai": {
+      "controller": "otomo",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bungo"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 41831
+    },
+    "chikuzen_gakuzan": {
+      "controller": "munakata",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "chikuzen"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 32569
+    },
+    "hizen_saga": {
+      "controller": "ryuzoji",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "hizen"
+      ],
+      "terrain": "plain",
+      "population": 334,
+      "kokudaka": 100,
+      "devastation": 0,
+      "garrison": 17,
+      "mobilizable_troops": 7,
+      "supply_stock": 7,
+      "appraised_kokudaka": 10331
+    },
+    "hizen_omura": {
+      "controller": "omura",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "hizen"
+      ],
+      "terrain": "plain",
+      "population": 333,
+      "kokudaka": 100,
+      "devastation": 0,
+      "garrison": 17,
+      "mobilizable_troops": 7,
+      "supply_stock": 7,
+      "appraised_kokudaka": 10331
+    },
+    "hizen_hirado": {
+      "controller": "matsura",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "hizen"
+      ],
+      "terrain": "plain",
+      "population": 333,
+      "kokudaka": 100,
+      "devastation": 0,
+      "garrison": 16,
+      "mobilizable_troops": 6,
+      "supply_stock": 6,
+      "appraised_kokudaka": 10331
+    },
+    "higo_hitoyoshi": {
+      "controller": "sagara",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "higo"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 34122
     }
   },
   "relations": [

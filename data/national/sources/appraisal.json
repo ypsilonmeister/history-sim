@@ -19,7 +19,8 @@
       "awa_shozui",
       "noto_nanao",
       "etchu_matsukura"
-    ]
+    ],
+    "local_allocation_20261230": "九州7国では国別の raw_kokudaka を保持し、実行参考値だけを親90%・局地10%（均等整数配分）に分ける。国別検地から局地石高を推定してはいない。"
   },
   "sources": [
     {
@@ -673,14 +674,15 @@
       ],
       "raw_kokudaka": 283483,
       "divisor": 1,
-      "appraised_kokudaka": 283483,
+      "appraised_kokudaka": 255135,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
-      "basis": "inference",
-      "note": "同上。"
+      "basis": "model",
+      "note": "同上。 既存国全体の参考値を保存し、局地への整数配分残を使用。",
+      "whole_province_appraised_kokudaka": 283483
     },
     {
       "id": "oosumi",
@@ -692,14 +694,15 @@
       ],
       "raw_kokudaka": 175057,
       "divisor": 1,
-      "appraised_kokudaka": 175057,
+      "appraised_kokudaka": 157552,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
-      "basis": "inference",
-      "note": "同上。"
+      "basis": "model",
+      "note": "同上。 既存国全体の参考値を保存し、局地への整数配分残を使用。",
+      "whole_province_appraised_kokudaka": 175057
     },
     {
       "id": "hyuga",
@@ -711,14 +714,15 @@
       ],
       "raw_kokudaka": 120088,
       "divisor": 1,
-      "appraised_kokudaka": 120088,
+      "appraised_kokudaka": 108080,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
-      "basis": "inference",
-      "note": "同上。"
+      "basis": "model",
+      "note": "同上。 既存国全体の参考値を保存し、局地への整数配分残を使用。",
+      "whole_province_appraised_kokudaka": 120088
     },
     {
       "id": "buzen",
@@ -749,14 +753,15 @@
       ],
       "raw_kokudaka": 418313,
       "divisor": 1,
-      "appraised_kokudaka": 418313,
+      "appraised_kokudaka": 376482,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
-      "basis": "inference",
-      "note": "同上。"
+      "basis": "model",
+      "note": "同上。 既存国全体の参考値を保存し、局地への整数配分残を使用。",
+      "whole_province_appraised_kokudaka": 418313
     },
     {
       "id": "chikuzen",
@@ -768,14 +773,15 @@
       ],
       "raw_kokudaka": 325695,
       "divisor": 1,
-      "appraised_kokudaka": 325695,
+      "appraised_kokudaka": 293126,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
-      "basis": "inference",
-      "note": "同上。"
+      "basis": "model",
+      "note": "同上。 既存国全体の参考値を保存し、局地への整数配分残を使用。",
+      "whole_province_appraised_kokudaka": 325695
     },
     {
       "id": "chikugo",
@@ -806,14 +812,15 @@
       ],
       "raw_kokudaka": 309935,
       "divisor": 1,
-      "appraised_kokudaka": 309935,
+      "appraised_kokudaka": 278942,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
-      "basis": "inference",
-      "note": "同上。"
+      "basis": "model",
+      "note": "同上。 既存国全体の参考値を保存し、局地への整数配分残を使用。",
+      "whole_province_appraised_kokudaka": 309935
     },
     {
       "id": "higo",
@@ -825,14 +832,15 @@
       ],
       "raw_kokudaka": 341220,
       "divisor": 1,
-      "appraised_kokudaka": 341220,
+      "appraised_kokudaka": 307098,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
-      "basis": "inference",
-      "note": "同上。"
+      "basis": "model",
+      "note": "同上。 既存国全体の参考値を保存し、局地への整数配分残を使用。",
+      "whole_province_appraised_kokudaka": 341220
     },
     {
       "id": "mutsu",
@@ -1118,6 +1126,196 @@
       "confidence": null,
       "basis": "model",
       "note": "摂津一国の慶長3年石高を上郡・下郡で折半（356066 / 2 = 178033）。芥川の地域を摂津上郡の代わりとするモデル（Issue #102）。"
+    },
+    {
+      "id": "satsuma_uchijo",
+      "parent": "satsuma",
+      "provinces": [
+        "薩摩国"
+      ],
+      "rs1_no": [
+        65
+      ],
+      "whole_province_appraised_kokudaka": 283483,
+      "appraised_kokudaka": 28348,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "oosumi_kouyama",
+      "parent": "oosumi",
+      "provinces": [
+        "大隅国"
+      ],
+      "rs1_no": [
+        66
+      ],
+      "whole_province_appraised_kokudaka": 175057,
+      "appraised_kokudaka": 17505,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "hyuga_obi",
+      "parent": "hyuga",
+      "provinces": [
+        "日向国"
+      ],
+      "rs1_no": [
+        64
+      ],
+      "whole_province_appraised_kokudaka": 120088,
+      "appraised_kokudaka": 6004,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "hyuga_miyakonojo",
+      "parent": "hyuga",
+      "provinces": [
+        "日向国"
+      ],
+      "rs1_no": [
+        64
+      ],
+      "whole_province_appraised_kokudaka": 120088,
+      "appraised_kokudaka": 6004,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "bungo_funai",
+      "parent": "bungo",
+      "provinces": [
+        "豊後国"
+      ],
+      "rs1_no": [
+        61
+      ],
+      "whole_province_appraised_kokudaka": 418313,
+      "appraised_kokudaka": 41831,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "chikuzen_gakuzan",
+      "parent": "chikuzen",
+      "provinces": [
+        "筑前国"
+      ],
+      "rs1_no": [
+        58
+      ],
+      "whole_province_appraised_kokudaka": 325695,
+      "appraised_kokudaka": 32569,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "hizen_saga",
+      "parent": "hizen",
+      "provinces": [
+        "肥前国"
+      ],
+      "rs1_no": [
+        62
+      ],
+      "whole_province_appraised_kokudaka": 309935,
+      "appraised_kokudaka": 10331,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "hizen_omura",
+      "parent": "hizen",
+      "provinces": [
+        "肥前国"
+      ],
+      "rs1_no": [
+        62
+      ],
+      "whole_province_appraised_kokudaka": 309935,
+      "appraised_kokudaka": 10331,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "hizen_hirado",
+      "parent": "hizen",
+      "provinces": [
+        "肥前国"
+      ],
+      "rs1_no": [
+        62
+      ],
+      "whole_province_appraised_kokudaka": 309935,
+      "appraised_kokudaka": 10331,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値。局地の実際の石高ではない。"
+    },
+    {
+      "id": "higo_hitoyoshi",
+      "parent": "higo",
+      "provinces": [
+        "肥後国"
+      ],
+      "rs1_no": [
+        63
+      ],
+      "whole_province_appraised_kokudaka": 341220,
+      "appraised_kokudaka": 34122,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値。局地の実際の石高ではない。"
     }
   ]
 }

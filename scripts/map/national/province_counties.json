@@ -876,6 +876,16 @@
   }
  },
  "local_sites": {
+  "satsuma_uchijo": "satsuma",
+  "oosumi_kouyama": "oosumi",
+  "hyuga_obi": "hyuga",
+  "hyuga_miyakonojo": "hyuga",
+  "bungo_funai": "bungo",
+  "chikuzen_gakuzan": "chikuzen",
+  "hizen_saga": "hizen",
+  "hizen_omura": "hizen",
+  "hizen_hirado": "hizen",
+  "higo_hitoyoshi": "higo",
   "settsu_akutagawa": "settsu",
   "yamato_shigisan": "yamato",
   "noto_nanao": "noto",
