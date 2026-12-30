@@ -25,7 +25,7 @@ import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './
 import {
   ACTIVE_PHASES, activeCampaigns, activeInfiltrations, cached, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed,
   isAdrift, isFactionHead, isFriendly, heldByStubFront, hasMarchedOn,
-  isNominalHouse, isStub, loyaltyOf, NON_AGENT_ROLES, validateInvariants,
+  isNominalHouse, isStub, loyaltyOf, isNonAgentRole, validateInvariants,
   effectiveAuthority, latestLeadershipChange,
 } from './state.ts';
 import type {
@@ -170,9 +170,9 @@ export function canAct(state: State, fid: string): boolean {
   return req(head, 'alive') && !head.minor;
 }
 
-function isFreeAgent(state: State, pid: string, fid: string): boolean {
+function isFreeAgent(state: State, pid: string, fid: string, excludeWife = false): boolean {
   const p = req(state.persons, pid);
-  return req(p, 'alive') && p.faction === fid && !p.minor && !NON_AGENT_ROLES.includes(req(p, 'role'))
+  return req(p, 'alive') && p.faction === fid && !p.minor && !isNonAgentRole(req(p, 'role'), excludeWife)
     && !isFactionHead(state, pid) && p.active_campaign_id === null && !isActiveInfiltrationAgent(state, pid);
 }
 
@@ -559,7 +559,7 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
   const persons = state.persons;
   const agents: [number, number, string][] = [];
   for (const [pid, p] of Object.entries(persons)) {
-    if (isFreeAgent(state, pid, actor) && req(p.stats, 'intellect') >= cfg.INFILTRATION_MIN_AGENT_INTELLECT) {
+    if (isFreeAgent(state, pid, actor, cfg.NON_COMBATANT_WIFE_ENABLED === 1) && req(p.stats, 'intellect') >= cfg.INFILTRATION_MIN_AGENT_INTELLECT) {
       agents.push([-p.stats.intellect, -req(p.stats, 'politics'), pid]);
     }
   }
@@ -1765,7 +1765,7 @@ function startInfiltration(ctx: Context, intent: InfiltrationIntent): void {
   const roles = { actor, agent };
   let reason: string | null;
   if (!(canAct(state, actor) && faction.head === intent.deciding_head_id)) reason = 'actor_unavailable';
-  else if (!isFreeAgent(state, agent, actor)) reason = 'agent_unavailable';
+  else if (!isFreeAgent(state, agent, actor, ctx.config.NON_COMBATANT_WIFE_ENABLED === 1)) reason = 'agent_unavailable';
   else if (faction.treasury_supply < cfg.INFILTRATION_LAUNCH_SUPPLY) reason = 'insufficient_supply';
   else reason = infiltrationTargetProblem(state, cfg, ctx.month_index, actor, rid);
   if (reason) {
