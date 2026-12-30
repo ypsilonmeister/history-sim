@@ -207,6 +207,9 @@ export function incidentTitle(incident: Incident, named: Named): string {
       return `${factionFullLabel(role('faction'), state)}の断絶`;
     case 'faction_dispersed':
       return `${factionFullLabel(role('faction'), state)}の離散`;
+    case 'succession_unknown':
+    case 'succession_pending_birth':
+      return `${factionFullLabel(role('faction'), state)}の${KIND_LABELS[kind]}`;
     case 'lord_killed': return `${faction('host')}の主殺し（${person('head')}）`;
     case 'nominal_restrained': return `${faction('host')}が主殺しを思いとどまる`;
     case 'nominal_refuge': return `${faction('faction')}が${faction('host')}に寄寓`;

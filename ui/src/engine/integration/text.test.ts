@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import world1560 from '@data/national/world_1560.json';
 import { worlds } from '../../data/worlds.ts';
-import { factionFullLabel, factionLabel, regionLabel } from './text.ts';
+import type { Incident } from '../incident/index.ts';
+import { factionFullLabel, factionLabel, incidentTitle, regionLabel } from './text.ts';
 
 const m = (y: number, mo: number) => y * 12 + mo;
 const state = (head: string, month: number | null, withLineage = true) => ({
@@ -64,4 +65,21 @@ describe('地域名ラベル（regionLabel）', () => {
 it('通常勢力になった毛利・尼子を仮表示なしで呼ぶ', () => {
   expect(factionLabel('mori', world1560)).toBe('毛利');
   expect(factionLabel('amago', world1560)).toBe('尼子');
+});
+
+describe('当主が決まらない出来事の見出し', () => {
+  it.each([['succession_unknown', '後継不明'], ['succession_pending_birth', '出生待ちの摂政']])(
+    '%s はどの家かを言う', (kind, label) => {
+      const incident = { kind, month_index: m(1561, 1), region_id: null, roles: { faction: 'takeda' }, outcome: {} };
+      expect(incidentTitle(incident as unknown as Incident, { persons: {} })).toBe(`武田家の${label}`);
+    });
+});
+
+describe('人物名', () => {
+  it('全世界で、別の人物が同じ表示名にならない', () => {
+    for (const def of Object.values(worlds())) {
+      const names = Object.values(def.world.persons).map((person) => person.name);
+      expect(names.filter((name, i) => names.indexOf(name) !== i), def.id).toEqual([]);
+    }
+  });
 });
