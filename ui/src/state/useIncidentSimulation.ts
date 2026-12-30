@@ -17,7 +17,7 @@ export type Speed = keyof typeof SPEEDS;
 /** カットインを出さない条件（#246）: 手動の無効化、または超速い（割り込みで止めない）。 */
 export const cutInsSuppressed = (speed: Speed, muted: boolean): boolean => muted || speed === '超速い';
 
-const runIn = (def: WorldDef, s: IncidentSettings): IntegrationResult =>
+export const runIn = (def: WorldDef, s: IncidentSettings): IntegrationResult =>
   runWithNaming(def.world, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions, registry: def.registry,
     // 実験機構の上書き（#242）。無いときは既定の IncidentConfig のまま
     config: s.configOverrides ? new IncidentConfig(s.configOverrides as Partial<ConfigValues>) : undefined,
@@ -44,12 +44,20 @@ const baselineFor = (
   return run({ worldSeed: next.worldSeed, amplitude: next.amplitude, interventions: [], configOverrides: next.configOverrides });
 };
 
+/** 開くときの条件。result は、切り替える前に計算できたときの結果。 */
+export interface SimulationStart {
+  settings: IncidentSettings;
+  notice: string;
+  verify?: (run: IntegrationResult) => void;
+  result?: IntegrationResult;
+}
+
 /** def が変わる場合は呼び出し側で key を変えて作り直す（世界ごとに状態を持ち越さない）。 */
-export function useIncidentSimulation(def: WorldDef, start?: { settings: IncidentSettings; notice: string; verify?: (run: IntegrationResult) => void }, suspendPlayback = false) {
+export function useIncidentSimulation(def: WorldDef, start?: SimulationStart, suspendPlayback = false) {
   const run = useCallback((s: IncidentSettings) => runIn(def, s), [def]);
   const [world, setWorld] = useState<WorldState>(() => {
     const settings: IncidentSettings = start?.settings ?? { worldSeed: 0, amplitude: 0, interventions: [] };
-    const result = run(settings);
+    const result = start?.result ?? run(settings);
     start?.verify?.(result);
     return { settings, run: result, baseline: baselineFor(null, settings, result, run) };
   });

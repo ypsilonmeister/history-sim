@@ -27,6 +27,7 @@ const FACTION_NAMES: Record<string, string> = {
   kitabatake: '北畠', kuki: '九鬼', miyoshi: '三好',
   azai: '浅井', asakura: '朝倉', rokkaku: '六角', 'wakasa-takeda': '若狭武田',
   'hatakeyama-noto': '能登畠山', 'hatakeyama-kawachi': '河内畠山', shiina: '椎名', uesugi: '越後長尾',
+  satake: '佐竹', yuki: '結城', chiba: '千葉', 'ota-iwatsuki': '岩付太田', satomi: '里見',
 };
 
 export const regionLabel = (id: string | null | undefined) => (id ? REGIONS[id] ?? id : '所在不明');

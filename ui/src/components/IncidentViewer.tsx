@@ -7,7 +7,7 @@ import { loadChubuGeo, loadNationalGeo } from '../data/worldSource.ts';
 import { useWorldLookup } from '../state/useWorldLookup.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
 import { describeInterventions, makeIncidentSpecimen, type IncidentSpecimen } from '../state/specimens.ts';
-import { useIncidentSimulation } from '../state/useIncidentSimulation.ts';
+import { runIn, useIncidentSimulation, type SimulationStart } from '../state/useIncidentSimulation.ts';
 import { useMedia } from '../state/useMedia';
 import { IncidentCutIn } from './incident/CutIn';
 import { IncidentDeck } from './incident/Deck';
@@ -26,7 +26,9 @@ type Panel =
   | { kind: 'specimens' }
   | { kind: 'compare'; left?: string };
 
-type Start = NonNullable<Parameters<typeof useIncidentSimulation>[1]>;
+type Start = SimulationStart;
+/** 世界を切り替える条件では計算できなかった。読み込みの失敗と分けて知らせる。 */
+class RunFailure extends Error {}
 const ShareLinkControl = lazy(() => import('./ShareLinkControl'));
 type LoadChubu = typeof loadChubuGeo;
 type LoadNational = typeof loadNationalGeo;
@@ -82,12 +84,21 @@ export function IncidentViewer({ worlds, loadChubu = loadChubuGeo, loadNational 
   if (current.computing) {
     return <Computing key={current.seq} onReady={() => setCurrent((c) => c && { ...c, computing: false })} />;
   }
-  /** 読み込みに失敗したら reject する。後から別の要求が出ていれば何もしない。 */
+  /** 読み込みか計算に失敗したら reject し、今の世界を残す。後から別の要求が出ていれば何もしない。 */
   const switchWorld = async (id: string, start: Start) => {
     const request = ++latest.current;
     try {
       const def = await worlds.load(id);
-      if (request === latest.current) setCurrent((c) => ({ def, seq: c!.seq + 1, start, computing: true }));
+      // 同期の計算が始まる前に、描画の機会を1回挟む
+      await new Promise<void>((resolve) => { requestAnimationFrame(() => { setTimeout(resolve); }); });
+      if (request !== latest.current) return;
+      let result;
+      try {
+        result = runIn(def, start.settings);
+      } catch (error) {
+        throw new RunFailure(error instanceof Error ? error.message : String(error));
+      }
+      setCurrent((c) => ({ def, seq: c!.seq + 1, start: { ...start, result } }));
     } catch (error) {
       if (request === latest.current) throw error;
     }
@@ -181,8 +192,9 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
   const switchWorld = (id: string, next: Start) => {
     const name = worlds.label(id) ?? id;
     sim.notify(`${name}を読み込んでいます…`);
-    onWorld(id, next).catch(() => sim.notify(
-      `${name}を読み込めませんでした。今の世界のままです。繰り返し失敗するときは、ページを再読み込みしてください`, true));
+    onWorld(id, next).catch((error: unknown) => sim.notify(error instanceof RunFailure
+      ? `${name}ではこの条件を計算できないため、今の世界のままです: ${error.message}`
+      : `${name}を読み込めませんでした。今の世界のままです。繰り返し失敗するときは、ページを再読み込みしてください`, true));
   };
 
   const reload = () => listSpecimens().then(setSpecimens);
