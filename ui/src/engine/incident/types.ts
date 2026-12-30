@@ -699,6 +699,8 @@ export interface ConfigValues {
   DEFENDER_SINGLE_REGION_ENABLED: number;
   /** 0/1。防衛戦の守将選任で、勢力の決断者（実権者または当主）が空いていれば優先する（Issue #313、既定0）。 */
   DEFENDER_RULER_FIRST_ENABLED: number;
+  /** 0/1。role === 'wife' を指揮官（代将・守将）および浸透工作員の候補から除外する（Issue #384、既定0）。 */
+  NON_COMBATANT_WIFE_ENABLED: number;
   LEADER_WEIGHT_AMBITION: number;
   LEADER_WEIGHT_LEADERSHIP: number;
   LEADER_WEIGHT_INTELLECT: number;

@@ -595,7 +595,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
     let commander = head!;
     if (persons[head!].active_campaign_id !== null
       || (effectiveAuthority(snapshot, fid) !== null && isActiveInfiltrationAgent(snapshot, head!))) {
-      const free = freeCommanders(snapshot, fid);
+      const free = freeCommanders(snapshot, fid, cfg.NON_COMBATANT_WIFE_ENABLED === 1);
       if (!free.length) {
         trace.push({ faction: fid, reason: 'no_available_commander' });
         skip('no_available_commander');
@@ -1146,7 +1146,7 @@ export function estimateInvasion(state: State, cfg: ConfigValues, month: number,
   const commander = observation?.commander;
   const available = commander && holder && (occupation?.commander === commander
     ? state.persons[commander]?.alive && state.persons[commander].faction === holder
-    : freeCommanders(state, holder).includes(commander));
+    : freeCommanders(state, holder, cfg.NON_COMBATANT_WIFE_ENABLED === 1).includes(commander));
   const modifierOf = (id: string) => commanderModifier(req(req(state.persons, id), 'stats'));
   let commanderDelta = observation && available
     ? floorDiv((observation.modifier - garrisonMod) * left, cfg.INVASION_MEMORY_MONTHS) : 0;
@@ -1209,7 +1209,7 @@ function expectedDefender(
   defendedRegion?: ReadonlyMap<string, string>,
 ): string | null {
   if (faction === null || troops <= 0 || troops < cfg.MIN_NAMED_DEFENDER_TROOPS) return null;
-  let candidates = freeCommanders(state, faction);
+  let candidates = freeCommanders(state, faction, cfg.NON_COMBATANT_WIFE_ENABLED === 1);
   if (cfg.DEFENDER_SINGLE_REGION_ENABLED === 1 && rid !== undefined && defendedRegion) {
     candidates = candidates.filter((pid) => {
       const used = defendedRegion.get(pid);
@@ -1702,7 +1702,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     }
     if ((authority !== null && commanderId !== authority)
       || persons[commanderId].active_campaign_id !== null || isActiveInfiltrationAgent(state, commanderId)) {
-      const free = freeCommanders(state, fid);
+      const free = freeCommanders(state, fid, cfg.NON_COMBATANT_WIFE_ENABLED === 1);
       if (!free.length) {
         reject(intent, 'no_available_commander');
         continue;
