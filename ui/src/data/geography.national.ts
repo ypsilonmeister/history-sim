@@ -1,6 +1,7 @@
 import { makeProjector, makeSite, path, type GeoSet, type Point, type Site } from './geography.ts';
 import projections from '../../../data/national/map_projection.json';
 import coordinates from '../../../data/national/map_sites.json';
+import institutionData from '../../../data/national/map_institutions.json';
 import chubuShapes from './generated/chubu-shapes.json';
 import world from '../../../data/national/world_1560.json';
 import nationalMap from './generated/national-basemap.json';
@@ -356,6 +357,10 @@ export const NATIONAL_BASE: GeoSet = {
   borders: [],
   sites: overviewSites,
   places: PLACES.map(({ id }) => overviewSites[id]),
+  institutionRefs: institutionData.records.map(ref => ({
+    id: ref.id, name: ref.name, at: overviewProject(...(ref.coordinates as Point)),
+    description: `${institutionData.as_of}史料参考：${ref.affiliation}・${ref.role}。${ref.position} 領有・兵力・現在の存続を表さない。`,
+  })),
   provinces: [],
   anchors: overviewAnchors,
   roads: [
@@ -376,7 +381,7 @@ export const NATIONAL_BASE: GeoSet = {
     { name: 'CODH『日本歴史地名大系』施設・地点項目データセット（CC BY 4.0、鷹尾城跡ほかの座標を使用）', url: 'https://doi.org/10.20676/00000456' },
     { name: '奈良文化財研究所 全国遺跡報告総覧（美作高田城跡の座標）', url: 'https://heritagemap.nabunken.go.jp/statistic/73901-%E9%AB%98%E7%94%B0%E5%9F%8E%E8%B7%A1.html' },
   ],
-  note: '現代の地形を使用。境界は1920年の郡界を束ねて推定した国境。細い線は国の内側のゲーム用の区分。勢力色の丸は局地拠点（大きさは領地の広さを表さない）。一国全域の支配を意味しない。暫定の無支配表示は帰属未設定。移動は世界データの隣接で決まる。',
+  note: '現代の地形を使用。境界は1920年の郡界を束ねて推定した国境。細い線は国の内側のゲーム用の区分。勢力色の丸は局地拠点（大きさは領地の広さを表さない）。一国全域の支配を意味しない。◇は開始時（1560-05）の制度拠点の史料参考で、領有や兵力を表さない。暫定の無支配表示は帰属未設定。移動は世界データの隣接で決まる。',
 };
 
 export type { Point };

@@ -16,6 +16,7 @@ export function MapOverlayControls(p: {
   ghostName: string; layerKeys: LayerKey[]; legendFactions: { id: string; name: string }[];
   /** 凡例の注記（世界の地図ごと） */
   note?: string;
+  institutionReferenceLegend?: boolean;
   attribution?: { name: string; url: string }[];
 }) {
   const names: Record<LayerKey, string> = {
@@ -54,7 +55,7 @@ export function MapOverlayControls(p: {
         </details>
       </div>
       <details className="legend">
-        <summary>凡例</summary>
+        <summary>凡例{p.institutionReferenceLegend && "（◇史料参考）"}</summary>
         <div className="legend-body">
           {p.legendFactions.map((f) => <span key={f.id}><Crest faction={f.id} size={14} label={f.name} />{f.name}</span>)}
           <span className="legend-ghost">{p.ghostName}</span>

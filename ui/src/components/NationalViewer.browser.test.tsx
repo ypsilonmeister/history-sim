@@ -47,6 +47,7 @@ describe('全国版の表示', () => {
     mount();
     await computed();
     const legend = host.querySelector('.legend')!.textContent!;
+    expect(host.querySelector('.legend summary')!.textContent).toContain('◇史料参考');
     expect(legend).toContain('武田');
     expect(legend).toContain('越後長尾');
     expect(legend).not.toContain('越後長尾（仮）');

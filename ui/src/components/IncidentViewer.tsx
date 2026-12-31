@@ -253,7 +253,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
           onRelation={(between) => open({ kind: 'faction', id: between[0] })} />
         <MapOverlayControls mapSheet={hasMapSheets ? mapSheet : undefined} onMapSheet={selectSheet} chubuBusy={chubuBusy} view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
           onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
-          note={geo.note} attribution={geo.attribution} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
+          note={geo.note} attribution={geo.attribution} institutionReferenceLegend={!!geo.institutionRefs?.length && layers.castles} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
         {sim.cutIn && (dialogs && sim.cutIn.type !== 'pending_succession' ? (
           <dialogs.IncidentCutIn focused={!!eventPoint} key={sim.cutIn.key} card={sim.cutIn}
             state={sim.cutIn.type === 'succession' ? run.timeline.getStateAtMonth(sim.cutIn.month) : run.state} onDone={sim.dismissCutIn} />
