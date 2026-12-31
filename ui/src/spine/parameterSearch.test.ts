@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
 import { parameterGrid } from './parameterGrid.ts';
-import { analyzeSearch, type Measurement } from './parameterSearch.ts';
+import { analyzeSearch, windowGap, type Measurement } from './parameterSearch.ts';
 
 function point(ids: string, offset: number | null = 1): Measurement {
   return {
     spine: ['A', 'B', 'C', 'D'].map(id => ({
-      id, required: id === 'B', offset: id === 'A' ? offset : null,
+      id, label: id, window: [10, 12], month: null, reasons: [], notes: [], inputs: [],
+      required: id === 'B', offset: id === 'A' ? offset : null,
       status: ids.includes(id) ? '合格（発生）' : '不合格',
     })),
     trace: ['event'], facts: ['fact'],
@@ -52,4 +53,43 @@ it('時期の母数や近傍がなければ値を捏造しない。走行不足�
   const result = analyzeSearch(one, [point('B')]);
   expect(result.rows[0]).toMatchObject({ months: null, safe: [], retained: [], rank: 1 });
   expect(() => analyzeSearch(grid, [point('A')])).toThrow();
+});
+
+it('史実の基準月ではなく許容期間の端から測り、両端は期間内とする', () => {
+  expect([7, 10, 11, 12, 14].map(month =>
+    windowGap({ month, window: [10, 12], status: '不合格' }))).toEqual([-3, 0, 0, 0, 2]);
+});
+
+it('観測できなかった月や候補の記録を0か月の差にしない', () => {
+  const data = [point('A'), point('A'), point('A'), point('A')];
+  data[0].spine[1].reasons.push({ month: 11, reason: '候補（勝敗不一致）' });
+  Object.assign(data[1].spine[1], { month: 10, status: '測れない' });
+  Object.assign(data[2].spine[1], { month: 12, status: '打ち切り未達' });
+  const { proximity, rows } = analyzeSearch(grid, data);
+  expect(proximity[0]).toEqual({ id: 'B', distance: null, closest: [] });
+  expect(rows.every(r => r.measurement.spine[1].windowGap === null)).toBe(true);
+});
+
+it('既存合格を失った最短点を除外し、同距離の早い点と遅い点を残す。順位は変えない', () => {
+  const data = [point('A'), point('A'), point('A'), { ...point('A'), facts: [] }];
+  [16, 9, 13, 11].forEach((month, i) => { data[i].spine[1].month = month; });
+  data[2].spine.reverse();
+  const { proximity, rows } = analyzeSearch(grid, data);
+  expect(proximity[0]).toEqual({ id: 'B', distance: 1, closest: [1, 2] });
+  expect(rows.map(r => r.rank)).toEqual([1, 1, 1, null]);
+});
+
+it('期間内でも保持を失えば不合格。同距離の合格点、入力による一致と区別する', () => {
+  const data = [point('A'), point('A'), point('AB'), point('A')];
+  for (const m of data.slice(1)) m.spine[1].month = 11;
+  data[1].spine[1].reasons.push({ month: 13, reason: '保持の喪失' });
+  data[3].spine[1].status = '入力による一致';
+  data[3].spine[1].inputs.push('介入');
+  const { proximity, rows, best } = analyzeSearch(grid, data);
+  expect(proximity[0]).toEqual({ id: 'B', distance: 0, closest: [1, 2, 3] });
+  expect(rows[1].measurement.spine[1]).toMatchObject({
+    status: '不合格', windowGap: 0, reasons: [{ month: 13, reason: '保持の喪失' }],
+  });
+  expect(rows[3].measurement.spine[1].inputs).toEqual(['介入']);
+  expect(best).toEqual([2]);
 });
