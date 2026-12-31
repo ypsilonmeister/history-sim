@@ -6,19 +6,19 @@ import nationalData from '@data/national/world_1560.json';
 import { IncidentConfig, IncidentEngine, canonicalStateHash, type State } from '../src/engine/incident/index.ts';
 import { houseCohesion, regionHoldings } from '../src/engine/incident/authority.ts';
 
-type Group = { id: string; members: number; eligible: number; centralShare: number; capacity: number };
-type Availability = { central: boolean; local: boolean };
+export type Group = { id: string; members: number; eligible: number; centralShare: number; capacity: number };
+export type Availability = { central: boolean; local: boolean };
 type Phase = 'active' | 'inactive';
-type Status = { phase: Phase; streak: number };
-type Output = { available: number; coordinated: number; status: Status };
-type Policy = { threshold: number; delay: number };
+export type Status = { phase: Phase; streak: number };
+export type Output = { available: number; coordinated: number; status: Status };
+export type Policy = { threshold: number; delay: number };
 const integer = (n: number) => Number.isSafeInteger(n) && n >= 0;
-const initial = (): Status => ({phase: 'inactive', streak: 0});
+export const initial = (): Status => ({phase: 'inactive', streak: 0});
 
 // Eligible units are disjoint from ineligible membership. The central and local
 // relationships partition eligible units in this toy model; no double counting.
 // Neither the capacity nor the threshold is a historical troop estimate.
-function step(g: Group, a: Availability, s: Status, p: Policy): Output {
+export function step(g: Group, a: Availability, s: Status, p: Policy): Output {
   if (![g.members, g.eligible, g.centralShare, g.capacity, p.threshold, p.delay, s.streak].every(integer)
       || g.eligible > g.members || g.centralShare > 100 || p.threshold < 1 || p.delay < 1
       || s.streak >= p.delay) throw Error('invalid input');
