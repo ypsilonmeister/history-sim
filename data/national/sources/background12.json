@@ -1,0 +1,1004 @@
+{
+  "meta": {
+    "as_of": "1560-05",
+    "checked_on": "2026-12-31",
+    "prior_study": "https://github.com/ypsilonmeister/history-sim/issues/397",
+    "scope": "親12面・局地8点。provisionalは当時無主ではなく帰属の集約を保留。既存の外交・本領・人物の家を上書きしない。",
+    "model": {
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "resource_fields": [
+        "population",
+        "kokudaka",
+        "garrison",
+        "mobilizable_troops",
+        "supply_stock"
+      ],
+      "budget_per_province": [
+        1000,
+        300,
+        50,
+        20,
+        20
+      ],
+      "local_share_percent": 10,
+      "statistics": "人物能力は共通の中庸値（5項目50、忠誠70）で史実上の人物評価ではない。家計3値も初期0のモデル。",
+      "terrain": "plainは暫定モデル。親↔局地1辺・面の境界の陸上接触を抽象辺とする。海路・峠・行軍日数・後援の実証ではない。",
+      "headless": "3家は帰属のラベルに限る。人物・予定を持たないstubで、独立動員はしない。領地喪失後もactiveが残るエンジン仕様。",
+      "appraisal": "1598年参照高は生産用モデル値とは独立。RS-1非掲載の島・北伊勢の内訳は欠測。"
+    }
+  },
+  "sources": [
+    {
+      "id": "BG12-IW1",
+      "title": "岸和田市・市制施行100周年記念誌",
+      "locator": "岸和田を巡る武将たちの攻防、三好氏と十河一存",
+      "url": "https://www.city.kishiwada.lg.jp/kinenshi/m100th_p10-11.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-IW2",
+      "title": "岸和田市・岸和田城跡の調査資料",
+      "locator": "浄心院快栄書状の年次比定・松浦万満の補佐",
+      "url": "https://www.city.kishiwada.lg.jp/uploaded/attachment/140129.pdf#page=21",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-KI1",
+      "title": "御坊市・御坊の歴史 年表",
+      "locator": "1528年条の注記、1562年条。帰城の年次は資料間に差",
+      "url": "https://www.city.gobo.lg.jp/gobonorekishi/nenpyo/1394430508551.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-KI2",
+      "title": "御坊市・御坊の歴史 解説と写真",
+      "locator": "湯川氏、第11代直光、小松原周辺。別の城を加算しない",
+      "url": "https://www.city.gobo.lg.jp/gobonorekishi/kaisetsu_shasin/1394430341608.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-TA1",
+      "title": "文化庁・文化遺産オンライン「山名氏城跡」",
+      "locator": "此隅山落城と有子山への移転は別段階",
+      "url": "https://online.bunka.go.jp/heritages/detail/210750",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-TA2",
+      "title": "豊岡市立図書館郷土資料・但馬史年表",
+      "locator": "但馬山名家に生まれた祐豊が守護を継いだとする記載。継承時期・父の諱の確定には使わない",
+      "url": "https://lib.city.toyooka.lg.jp/kyoudo/komonjo/ff0a57c9ac67caa597bdd6b9ee22fb588ddd3557.pdf#page=41",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-MI1",
+      "title": "真庭市・真庭市埋蔵文化財調査報告3『高田城・田楽城』",
+      "locator": "調査史・三浦氏と高田城主の変遷",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/42/42796/40417_1_%E9%AB%98%E7%94%B0%E5%9F%8E%E7%94%B0%E6%A5%BD%E5%9F%8E.pdf#page=10",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-MI2",
+      "title": "真庭市・高田城をめぐる年表",
+      "locator": "1559年の奪回と1565年の落城。1559年と1561年に挟まれた1560年5月は連続性による推論",
+      "url": "https://www.city.maniwa.lg.jp/uploaded/life/57188_191390_misc.pdf#page=25",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-IK1",
+      "title": "壱岐市・壱岐市歴史文化基本構想",
+      "locator": "島内六人衆、波多氏・日高氏の前後関係",
+      "url": "https://www.city.iki.nagasaki.jp/material/files/group/27/kihonkousou02.pdf#page=25",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-TS1",
+      "title": "長崎県文化財データベース・金石城跡",
+      "locator": "1528年に金石へ屋形を移した記事、後世の現存遺構との区別",
+      "url": "https://www.pref.nagasaki.jp/bunkadb/index.php/view/580",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-TS2",
+      "title": "対馬市文化財課・広報つしま「宗義調」",
+      "locator": "2021年12月号15頁。父晴康・1532年生・21歳で継承・1588年没",
+      "url": "https://www.city.tsushima.nagasaki.jp/material/files/group/70/202112kouhou.pdf#page=15",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-IZ1",
+      "title": "小田原市・小和田哲男「氏康の領国経営」",
+      "locator": "1559年の所領役帳と伊豆衆",
+      "url": "https://www.city.odawara.kanagawa.jp/encycl/neohojo5/007",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-IZ2",
+      "title": "神奈川県立歴史博物館・令和5年度年報",
+      "locator": "伊豆国の北条直轄支配・領国経営の解説、PDF67頁",
+      "url": "https://ch.kanagawa-museum.jp/uploads/R05_nempo_v2.pdf#page=67",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-IS1",
+      "title": "三重県史・神戸氏の盛衰",
+      "locator": "既存 ise.json S12、W155-P16/W155-R11。元号・西暦表記の食い違いに注意",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/Q_A/detail120.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-IG1",
+      "title": "伊賀市・伊賀市史（ADEAC）",
+      "locator": "戦国期の支配・惣国の成立",
+      "url": "https://adeac.jp/iga-city/texthtml/d500010/mp000010-100050/ht300010",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-IG2",
+      "title": "三重大学・伊賀連携フィールド講座",
+      "locator": "惣国・一揆を同一の常設支配機構としない",
+      "url": "https://www.human.mie-u.ac.jp/kenkyu/ken-prj/iga/kouza/2018/post-55.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-SA1",
+      "title": "佐渡市・県指定記念物「羽茂城跡」",
+      "locator": "羽茂本間、河原田本間との対立、1589年の落城",
+      "url": "https://www.city.sado.niigata.jp/site/bunkazai/5182.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-SA2",
+      "title": "佐渡市・佐渡の歴史資料",
+      "locator": "16世紀中頃の在地勢力。島全体の本間統一ではない",
+      "url": "https://www.city.sado.niigata.jp/uploaded/attachment/37672.pdf#page=3",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-OK1",
+      "title": "隠岐の島町・国府尾城跡調査資料",
+      "locator": "印刷33頁・表24（美多庄）、表20。代官・在地階層・名義を一国支配に置き換えない",
+      "url": "https://www.town.okinoshima.shimane.jp/material/files/group/28/kounoo2023-5.pdf#page=6",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-TG1",
+      "title": "宮津市・宮津ゆかりの3武将",
+      "locator": "一色氏の守護所としての府中と国分寺。伝承地の一座標を領域とはしない",
+      "url": "https://www.city.miyazu.kyoto.jp/site/citypro/12753.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "BG12-TG2",
+      "title": "京都府埋蔵文化財調査研究センター・京都府遺跡調査報告集143",
+      "locator": "御檀家帳・丹後在地勢力の検討",
+      "url": "https://www.kyotofu-maibun.or.jp/data/kankou/kankou-pdf/G143/143web-1.pdf#page=39",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    }
+  ],
+  "provinces": [
+    {
+      "parent": "izumi",
+      "local": "izumi_kishiwada",
+      "site_faction": "miyoshi",
+      "parent_controller": null,
+      "source_ids": [
+        "BG12-IW1",
+        "BG12-IW2"
+      ],
+      "inference": "1558頃の松浦万満の補佐と1561年に岸和田城主だった十河一存が死去したとの記録を結び、三好方の足場を岸和田だけに置く。松浦万満と平戸松浦の人物は別。一存は既存の人物・讃岐の拠点を再利用し、移籍・改名・個人知行を作らない。"
+    },
+    {
+      "parent": "kii",
+      "local": "kii_kameyama",
+      "site_faction": "yukawa-hidaka",
+      "parent_controller": null,
+      "source_ids": [
+        "BG12-KI1",
+        "BG12-KI2"
+      ],
+      "inference": "日高の湯河（湯川）氏の亀山城。直光の帰城（1528年・1532年説）と1562年の死から1560年の継続を推定。小松原館とは別個に資源を計上しない。紀伊全域、根来寺・雑賀を含めない。"
+    },
+    {
+      "parent": "tajima",
+      "local": "tajima_konosumiyama",
+      "site_faction": "yamana-tajima",
+      "parent_controller": null,
+      "source_ids": [
+        "BG12-TA1",
+        "BG12-TA2"
+      ],
+      "inference": "但馬山名の祐豊の本拠を1569年に落城した此隅山に置く。後の有子山城に置かず、因幡・伯耆の山名も併合しない。"
+    },
+    {
+      "parent": "mimasaka",
+      "local": "mimasaka_takada",
+      "site_faction": "miura-mimasaka",
+      "parent_controller": null,
+      "source_ids": [
+        "BG12-MI1",
+        "BG12-MI2"
+      ],
+      "inference": "1559年に高田城を回復した三浦貞勝を城と周辺の代表にする。1565年の落城・自害を遡及せず、備中三村や尼子を美作全域の支配者にしない。"
+    },
+    {
+      "parent": "iki",
+      "local": null,
+      "site_faction": null,
+      "parent_controller": null,
+      "source_ids": [
+        "BG12-IK1"
+      ],
+      "inference": "波多氏を退けた六人衆など複数の主体の存在を記録する。1560年5月の単一支配・個人・島内境界は置かない。1565年以降の海路の出来事を開始時の辺にしない。"
+    },
+    {
+      "parent": "tsushima",
+      "local": "tsushima_kaneishi",
+      "site_faction": "so-tsushima",
+      "parent_controller": null,
+      "source_ids": [
+        "BG12-TS1",
+        "BG12-TS2"
+      ],
+      "inference": "宗家の政治・通交の拠点は金石屋形。義調は1550年代には当主で1588年没。金石の支配を交易収入・近世城郭の規模や対馬の全地片の直接領有に換算しない。"
+    },
+    {
+      "parent": "izu",
+      "local": null,
+      "site_faction": null,
+      "parent_controller": "hojo",
+      "source_ids": [
+        "BG12-IZ1",
+        "BG12-IZ2"
+      ],
+      "inference": "1559年の役帳や領国研究に基づく北条領国の集約。個々の知行がすべて当主直轄の意味ではない。韮山に別地域・指揮官を加えず、既存相模の資源を動かさない。"
+    },
+    {
+      "parent": "ise_north",
+      "local": "ise_north_kanbe",
+      "site_faction": "kanbe-ise",
+      "parent_controller": null,
+      "source_ids": [
+        "BG12-IS1"
+      ],
+      "inference": "既存 ise.json W155-R11 kanbe-suzuka（北伊勢・神戸城）の局地のみ。W155-P16 神戸友盛は北畠配下の既存人物で、複製・移籍せず、局地代表の当主は欠測。W155-D04/D05の交渉を初期同盟にしない。"
+    },
+    {
+      "parent": "iga",
+      "local": null,
+      "site_faction": null,
+      "parent_controller": null,
+      "source_ids": [
+        "BG12-IG1",
+        "BG12-IG2"
+      ],
+      "inference": "国人の地域的活動は、1560年5月の統一政権の証拠ではない。仁木氏や後年の惣国一揆を面支配にしない。福地城の存在から当月城主も決めない。"
+    },
+    {
+      "parent": "sado",
+      "local": "sado_hamochi",
+      "site_faction": "honma-hamochi",
+      "parent_controller": null,
+      "source_ids": [
+        "BG12-SA1",
+        "BG12-SA2"
+      ],
+      "inference": "羽茂本間と河原田本間などが併存した。羽茂城一か所に羽茂の家だけを置く。1589年の城主や後の上杉の統一を1560年に適用しない。"
+    },
+    {
+      "parent": "oki",
+      "local": null,
+      "site_faction": null,
+      "parent_controller": null,
+      "source_ids": [
+        "BG12-OK1"
+      ],
+      "inference": "隠岐氏の活動や1562年の美多庄を確認しても1560年5月の国府尾城の主や一国支配を確定できない。遷宮・公領の名義・代官権は同義ではないため保留。"
+    },
+    {
+      "parent": "tango",
+      "local": "tango_fuchu",
+      "site_faction": "isshiki-tango",
+      "parent_controller": null,
+      "source_ids": [
+        "BG12-TG1",
+        "BG12-TG2"
+      ],
+      "inference": "府中の一色氏守護所の連続を推定。座標は国分寺跡中心を用いる歴史地区の代表点で、守護所の正確な建物位置ではない。1538年御檀家帳の在地諸家を合わせて一国一円領有にしない。1560年の当主名は与えない。"
+    }
+  ],
+  "records": [
+    {
+      "id": "izumi",
+      "kind": "region",
+      "claim_id": "BG12:region:izumi",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IW1",
+        "BG12-IW2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1558頃の松浦万満の補佐と1561年に岸和田城主だった十河一存が死去したとの記録を結び、三好方の足場を岸和田だけに置く。松浦万満と平戸松浦の人物は別。一存は既存の人物・讃岐の拠点を再利用し、移籍・改名・個人知行を作らない。",
+      "controller": null,
+      "in_world": true
+    },
+    {
+      "id": "izumi_kishiwada",
+      "kind": "region",
+      "claim_id": "BG12:region:izumi_kishiwada",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IW1",
+        "BG12-IW2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1558頃の松浦万満の補佐と1561年に岸和田城主だった十河一存が死去したとの記録を結び、三好方の足場を岸和田だけに置く。松浦万満と平戸松浦の人物は別。一存は既存の人物・讃岐の拠点を再利用し、移籍・改名・個人知行を作らない。",
+      "parent": "izumi",
+      "controller": "miyoshi",
+      "in_world": true
+    },
+    {
+      "id": "kii",
+      "kind": "region",
+      "claim_id": "BG12:region:kii",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-KI1",
+        "BG12-KI2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "日高の湯河（湯川）氏の亀山城。直光の帰城（1528年・1532年説）と1562年の死から1560年の継続を推定。小松原館とは別個に資源を計上しない。紀伊全域、根来寺・雑賀を含めない。",
+      "controller": null,
+      "in_world": true
+    },
+    {
+      "id": "kii_kameyama",
+      "kind": "region",
+      "claim_id": "BG12:region:kii_kameyama",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-KI1",
+        "BG12-KI2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "日高の湯河（湯川）氏の亀山城。直光の帰城（1528年・1532年説）と1562年の死から1560年の継続を推定。小松原館とは別個に資源を計上しない。紀伊全域、根来寺・雑賀を含めない。",
+      "parent": "kii",
+      "controller": "yukawa-hidaka",
+      "in_world": true
+    },
+    {
+      "id": "yukawa-hidaka",
+      "kind": "faction",
+      "claim_id": "BG12:faction:yukawa-hidaka",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-KI1",
+        "BG12-KI2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "日高の湯河（湯川）氏の亀山城。直光の帰城（1528年・1532年説）と1562年の死から1560年の継続を推定。小松原館とは別個に資源を計上しない。紀伊全域、根来寺・雑賀を含めない。",
+      "home_region": "kii_kameyama",
+      "head": "yukawa-naomitsu",
+      "in_world": true
+    },
+    {
+      "id": "yukawa-naomitsu",
+      "kind": "person",
+      "claim_id": "BG12:person:yukawa-naomitsu",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-KI1",
+        "BG12-KI2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "日高の湯河（湯川）氏の亀山城。直光の帰城（1528年・1532年説）と1562年の死から1560年の継続を推定。小松原館とは別個に資源を計上しない。紀伊全域、根来寺・雑賀を含めない。",
+      "stats_basis": "model",
+      "birth_month_status": "欠測（月を代入しない）",
+      "in_world": true
+    },
+    {
+      "id": "yukawa-hidaka-house",
+      "kind": "house",
+      "claim_id": "BG12:house:yukawa-hidaka-house",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-KI1",
+        "BG12-KI2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "当主の家を識別するための登録。出生か養子かを裏付けない資料から人物の所属種別を追加しない。",
+      "in_world": true
+    },
+    {
+      "id": "tajima",
+      "kind": "region",
+      "claim_id": "BG12:region:tajima",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TA1",
+        "BG12-TA2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "但馬山名の祐豊の本拠を1569年に落城した此隅山に置く。後の有子山城に置かず、因幡・伯耆の山名も併合しない。",
+      "controller": null,
+      "in_world": true
+    },
+    {
+      "id": "tajima_konosumiyama",
+      "kind": "region",
+      "claim_id": "BG12:region:tajima_konosumiyama",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TA1",
+        "BG12-TA2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "但馬山名の祐豊の本拠を1569年に落城した此隅山に置く。後の有子山城に置かず、因幡・伯耆の山名も併合しない。",
+      "parent": "tajima",
+      "controller": "yamana-tajima",
+      "in_world": true
+    },
+    {
+      "id": "yamana-tajima",
+      "kind": "faction",
+      "claim_id": "BG12:faction:yamana-tajima",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TA1",
+        "BG12-TA2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "但馬山名の祐豊の本拠を1569年に落城した此隅山に置く。後の有子山城に置かず、因幡・伯耆の山名も併合しない。",
+      "home_region": "tajima_konosumiyama",
+      "head": "yamana-suketoyo",
+      "in_world": true
+    },
+    {
+      "id": "yamana-suketoyo",
+      "kind": "person",
+      "claim_id": "BG12:person:yamana-suketoyo",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TA1",
+        "BG12-TA2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "但馬山名の祐豊の本拠を1569年に落城した此隅山に置く。後の有子山城に置かず、因幡・伯耆の山名も併合しない。",
+      "stats_basis": "model",
+      "birth_month_status": "欠測（月を代入しない）",
+      "in_world": true
+    },
+    {
+      "id": "yamana-tajima-house",
+      "kind": "house",
+      "claim_id": "BG12:house:yamana-tajima-house",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TA1",
+        "BG12-TA2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "当主の家を識別するための登録。出生か養子かを裏付けない資料から人物の所属種別を追加しない。",
+      "in_world": true
+    },
+    {
+      "id": "yamana-suketoyo",
+      "kind": "membership",
+      "claim_id": "BG12:membership:yamana-suketoyo",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TA2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "同家の子と記されるため出生家とした。実父母を人物表に新設せず、年・月を補わない。",
+      "house": "yamana-tajima-house",
+      "membership_kind": "birth",
+      "in_world": true
+    },
+    {
+      "id": "mimasaka",
+      "kind": "region",
+      "claim_id": "BG12:region:mimasaka",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-MI1",
+        "BG12-MI2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1559年に高田城を回復した三浦貞勝を城と周辺の代表にする。1565年の落城・自害を遡及せず、備中三村や尼子を美作全域の支配者にしない。",
+      "controller": null,
+      "in_world": true
+    },
+    {
+      "id": "mimasaka_takada",
+      "kind": "region",
+      "claim_id": "BG12:region:mimasaka_takada",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-MI1",
+        "BG12-MI2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1559年に高田城を回復した三浦貞勝を城と周辺の代表にする。1565年の落城・自害を遡及せず、備中三村や尼子を美作全域の支配者にしない。",
+      "parent": "mimasaka",
+      "controller": "miura-mimasaka",
+      "in_world": true
+    },
+    {
+      "id": "miura-mimasaka",
+      "kind": "faction",
+      "claim_id": "BG12:faction:miura-mimasaka",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-MI1",
+        "BG12-MI2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1559年に高田城を回復した三浦貞勝を城と周辺の代表にする。1565年の落城・自害を遡及せず、備中三村や尼子を美作全域の支配者にしない。",
+      "home_region": "mimasaka_takada",
+      "head": "miura-sadakatsu",
+      "in_world": true
+    },
+    {
+      "id": "miura-sadakatsu",
+      "kind": "person",
+      "claim_id": "BG12:person:miura-sadakatsu",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-MI1",
+        "BG12-MI2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1559年に高田城を回復した三浦貞勝を城と周辺の代表にする。1565年の落城・自害を遡及せず、備中三村や尼子を美作全域の支配者にしない。",
+      "stats_basis": "model",
+      "birth_month_status": "欠測（月を代入しない）",
+      "in_world": true
+    },
+    {
+      "id": "miura-mimasaka-house",
+      "kind": "house",
+      "claim_id": "BG12:house:miura-mimasaka-house",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-MI1",
+        "BG12-MI2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "当主の家を識別するための登録。出生か養子かを裏付けない資料から人物の所属種別を追加しない。",
+      "in_world": true
+    },
+    {
+      "id": "iki",
+      "kind": "region",
+      "claim_id": "BG12:region:iki",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IK1"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "波多氏を退けた六人衆など複数の主体の存在を記録する。1560年5月の単一支配・個人・島内境界は置かない。1565年以降の海路の出来事を開始時の辺にしない。",
+      "controller": null,
+      "in_world": true
+    },
+    {
+      "id": "tsushima",
+      "kind": "region",
+      "claim_id": "BG12:region:tsushima",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TS1",
+        "BG12-TS2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "宗家の政治・通交の拠点は金石屋形。義調は1550年代には当主で1588年没。金石の支配を交易収入・近世城郭の規模や対馬の全地片の直接領有に換算しない。",
+      "controller": null,
+      "in_world": true
+    },
+    {
+      "id": "tsushima_kaneishi",
+      "kind": "region",
+      "claim_id": "BG12:region:tsushima_kaneishi",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TS1",
+        "BG12-TS2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "宗家の政治・通交の拠点は金石屋形。義調は1550年代には当主で1588年没。金石の支配を交易収入・近世城郭の規模や対馬の全地片の直接領有に換算しない。",
+      "parent": "tsushima",
+      "controller": "so-tsushima",
+      "in_world": true
+    },
+    {
+      "id": "so-tsushima",
+      "kind": "faction",
+      "claim_id": "BG12:faction:so-tsushima",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TS1",
+        "BG12-TS2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "宗家の政治・通交の拠点は金石屋形。義調は1550年代には当主で1588年没。金石の支配を交易収入・近世城郭の規模や対馬の全地片の直接領有に換算しない。",
+      "home_region": "tsushima_kaneishi",
+      "head": "so-yoshishige",
+      "in_world": true
+    },
+    {
+      "id": "so-yoshishige",
+      "kind": "person",
+      "claim_id": "BG12:person:so-yoshishige",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TS1",
+        "BG12-TS2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "宗家の政治・通交の拠点は金石屋形。義調は1550年代には当主で1588年没。金石の支配を交易収入・近世城郭の規模や対馬の全地片の直接領有に換算しない。",
+      "stats_basis": "model",
+      "birth_month_status": "欠測（月を代入しない）",
+      "in_world": true
+    },
+    {
+      "id": "so-tsushima-house",
+      "kind": "house",
+      "claim_id": "BG12:house:so-tsushima-house",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TS1",
+        "BG12-TS2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "当主の家を識別するための登録。出生か養子かを裏付けない資料から人物の所属種別を追加しない。",
+      "in_world": true
+    },
+    {
+      "id": "so-yoshishige",
+      "kind": "membership",
+      "claim_id": "BG12:membership:so-yoshishige",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TS2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "同家の子と記されるため出生家とした。実父母を人物表に新設せず、年・月を補わない。",
+      "house": "so-tsushima-house",
+      "membership_kind": "birth",
+      "in_world": true
+    },
+    {
+      "id": "izu",
+      "kind": "region",
+      "claim_id": "BG12:region:izu",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IZ1",
+        "BG12-IZ2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1559年の役帳や領国研究に基づく北条領国の集約。個々の知行がすべて当主直轄の意味ではない。韮山に別地域・指揮官を加えず、既存相模の資源を動かさない。",
+      "controller": "hojo",
+      "in_world": true
+    },
+    {
+      "id": "ise_north",
+      "kind": "region",
+      "claim_id": "BG12:region:ise_north",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IS1"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "既存 ise.json W155-R11 kanbe-suzuka（北伊勢・神戸城）の局地のみ。W155-P16 神戸友盛は北畠配下の既存人物で、複製・移籍せず、局地代表の当主は欠測。W155-D04/D05の交渉を初期同盟にしない。",
+      "controller": null,
+      "in_world": true
+    },
+    {
+      "id": "ise_north_kanbe",
+      "kind": "region",
+      "claim_id": "BG12:region:ise_north_kanbe",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IS1"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "既存 ise.json W155-R11 kanbe-suzuka（北伊勢・神戸城）の局地のみ。W155-P16 神戸友盛は北畠配下の既存人物で、複製・移籍せず、局地代表の当主は欠測。W155-D04/D05の交渉を初期同盟にしない。",
+      "parent": "ise_north",
+      "controller": "kanbe-ise",
+      "in_world": true
+    },
+    {
+      "id": "kanbe-ise",
+      "kind": "faction",
+      "claim_id": "BG12:faction:kanbe-ise",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IS1"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "既存 ise.json W155-R11 kanbe-suzuka（北伊勢・神戸城）の局地のみ。W155-P16 神戸友盛は北畠配下の既存人物で、複製・移籍せず、局地代表の当主は欠測。W155-D04/D05の交渉を初期同盟にしない。",
+      "home_region": "ise_north_kanbe",
+      "head": null,
+      "in_world": true
+    },
+    {
+      "id": "iga",
+      "kind": "region",
+      "claim_id": "BG12:region:iga",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IG1",
+        "BG12-IG2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "国人の地域的活動は、1560年5月の統一政権の証拠ではない。仁木氏や後年の惣国一揆を面支配にしない。福地城の存在から当月城主も決めない。",
+      "controller": null,
+      "in_world": true
+    },
+    {
+      "id": "sado",
+      "kind": "region",
+      "claim_id": "BG12:region:sado",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-SA1",
+        "BG12-SA2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "羽茂本間と河原田本間などが併存した。羽茂城一か所に羽茂の家だけを置く。1589年の城主や後の上杉の統一を1560年に適用しない。",
+      "controller": null,
+      "in_world": true
+    },
+    {
+      "id": "sado_hamochi",
+      "kind": "region",
+      "claim_id": "BG12:region:sado_hamochi",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-SA1",
+        "BG12-SA2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "羽茂本間と河原田本間などが併存した。羽茂城一か所に羽茂の家だけを置く。1589年の城主や後の上杉の統一を1560年に適用しない。",
+      "parent": "sado",
+      "controller": "honma-hamochi",
+      "in_world": true
+    },
+    {
+      "id": "honma-hamochi",
+      "kind": "faction",
+      "claim_id": "BG12:faction:honma-hamochi",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-SA1",
+        "BG12-SA2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "羽茂本間と河原田本間などが併存した。羽茂城一か所に羽茂の家だけを置く。1589年の城主や後の上杉の統一を1560年に適用しない。",
+      "home_region": "sado_hamochi",
+      "head": null,
+      "in_world": true
+    },
+    {
+      "id": "oki",
+      "kind": "region",
+      "claim_id": "BG12:region:oki",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-OK1"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "隠岐氏の活動や1562年の美多庄を確認しても1560年5月の国府尾城の主や一国支配を確定できない。遷宮・公領の名義・代官権は同義ではないため保留。",
+      "controller": null,
+      "in_world": true
+    },
+    {
+      "id": "tango",
+      "kind": "region",
+      "claim_id": "BG12:region:tango",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TG1",
+        "BG12-TG2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "府中の一色氏守護所の連続を推定。座標は国分寺跡中心を用いる歴史地区の代表点で、守護所の正確な建物位置ではない。1538年御檀家帳の在地諸家を合わせて一国一円領有にしない。1560年の当主名は与えない。",
+      "controller": null,
+      "in_world": true
+    },
+    {
+      "id": "tango_fuchu",
+      "kind": "region",
+      "claim_id": "BG12:region:tango_fuchu",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TG1",
+        "BG12-TG2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "府中の一色氏守護所の連続を推定。座標は国分寺跡中心を用いる歴史地区の代表点で、守護所の正確な建物位置ではない。1538年御檀家帳の在地諸家を合わせて一国一円領有にしない。1560年の当主名は与えない。",
+      "parent": "tango",
+      "controller": "isshiki-tango",
+      "in_world": true
+    },
+    {
+      "id": "isshiki-tango",
+      "kind": "faction",
+      "claim_id": "BG12:faction:isshiki-tango",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-TG1",
+        "BG12-TG2"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "府中の一色氏守護所の連続を推定。座標は国分寺跡中心を用いる歴史地区の代表点で、守護所の正確な建物位置ではない。1538年御檀家帳の在地諸家を合わせて一国一円領有にしない。1560年の当主名は与えない。",
+      "home_region": "tango_fuchu",
+      "head": null,
+      "in_world": true
+    }
+  ],
+  "issue254": {
+    "head_succession_unknown": [
+      {
+        "faction": "yukawa-hidaka",
+        "person": "yukawa-naomitsu",
+        "head_changed_month": "不明",
+        "reason": "当主・拠点の活動は確認できるが、就任の月を確定する資料は採っていない。"
+      },
+      {
+        "faction": "yamana-tajima",
+        "person": "yamana-suketoyo",
+        "head_changed_month": "不明",
+        "reason": "当主・拠点の活動は確認できるが、就任の月を確定する資料は採っていない。"
+      },
+      {
+        "faction": "miura-mimasaka",
+        "person": "miura-sadakatsu",
+        "head_changed_month": "不明",
+        "reason": "当主・拠点の活動は確認できるが、就任の月を確定する資料は採っていない。"
+      },
+      {
+        "faction": "so-tsushima",
+        "person": "so-yoshishige",
+        "head_changed_month": "不明",
+        "reason": "当主・拠点の活動は確認できるが、就任の月を確定する資料は採っていない。"
+      },
+      {
+        "faction": "kanbe-ise",
+        "person": null,
+        "head_changed_month": "不明",
+        "reason": "局地の帰属と継承月は別。人物未配置の家には仮名の代表者も置かない。"
+      },
+      {
+        "faction": "honma-hamochi",
+        "person": null,
+        "head_changed_month": "不明",
+        "reason": "局地の帰属と継承月は別。人物未配置の家には仮名の代表者も置かない。"
+      },
+      {
+        "faction": "isshiki-tango",
+        "person": null,
+        "head_changed_month": "不明",
+        "reason": "局地の帰属と継承月は別。人物未配置の家には仮名の代表者も置かない。"
+      }
+    ]
+  }
+}
