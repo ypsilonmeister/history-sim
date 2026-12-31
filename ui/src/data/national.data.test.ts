@@ -347,7 +347,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, ...OU_LOCAL_REGIONS, 'hida_hagiwara', 'buzen_myokendake', 'chikugo_takao', 'tamba_kuroi', 'harima_tatsuno', 'bizen_tenjinyama', 'bitchu_tsurukubi', 'hoki_kawaoka', 'bingo_kannabe', 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS, ...BACKGROUND_FACES, ...BACKGROUND_LOCAL].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, ...OU_LOCAL_REGIONS, 'hida_hagiwara', 'buzen_myokendake', 'chikugo_takao', 'tamba_kuroi', 'harima_tatsuno', 'bizen_tenjinyama', 'bitchu_tsurukubi', 'hoki_kawaoka', 'bingo_kannabe', 'iwami_yamabuki', 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS, ...BACKGROUND_FACES, ...BACKGROUND_LOCAL].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -1506,8 +1506,8 @@ describe('中国・毛利および尼子の統合（Issue #90）', () => {
     };
     for (const id of CHUGOKU_ACTIVE_REGIONS) {
       expect(world.regions[id], id).toMatchObject({
-        controller: controllers[id], terrain: 'plain', population: id === 'bingo' ? 9000 : 10000, kokudaka: id === 'bingo' ? 2700 : 3000,
-        garrison: id === 'bingo' ? 450 : 500, mobilizable_troops: id === 'bingo' ? 180 : 200, supply_stock: id === 'bingo' ? 180 : 200,
+        controller: controllers[id], terrain: 'plain', population: ['bingo', 'iwami'].includes(id) ? 9000 : 10000, kokudaka: ['bingo', 'iwami'].includes(id) ? 2700 : 3000,
+        garrison: ['bingo', 'iwami'].includes(id) ? 450 : 500, mobilizable_troops: ['bingo', 'iwami'].includes(id) ? 180 : 200, supply_stock: ['bingo', 'iwami'].includes(id) ? 180 : 200,
       });
     }
     for (const id of CHUGOKU_FACTIONS) expect(world.factions[id].stub).toBeUndefined();

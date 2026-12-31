@@ -584,6 +584,33 @@
       "access": "viewed",
       "checked_on": "2026-12-31",
       "note": "代表座標34.538159,133.385037。CC BY 4.0、doi:10.20676/00000456。16世紀の城郭境界・居住範囲を意味しない。"
+    },
+    {
+      "id": "YAMABUKI-CODH",
+      "title": "CODH『日本歴史地名大系』施設・地点項目データセット 山吹城跡 330000174400",
+      "url": "https://geoshape.ex.nii.ac.jp/nrct-poi/resource/33/330000174400.html",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "島根県大田市大森町。代表座標35.104145,132.430863。CC BY 4.0、doi:10.20676/00000456。支配境界ではない。"
+    },
+    {
+      "id": "YAMABUKI-SHIMANE",
+      "title": "島根県 石見銀山遺跡関連講座記録集 p.50",
+      "url": "https://www.pref.shimane.lg.jp/life/bunka/bunkazai/ginzan/publication/index.data/2-1_sekaiisankouza_R1_2.pdf#page=50",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "1556年9月までの尼子方攻略（益田高友家文書）、1561年4月の毛利方銀山攻撃でも山吹城は落ちなかったと記録。"
+    },
+    {
+      "id": "YAMABUKI-GUIDE",
+      "title": "島根県 銀山争奪戦パンフレット p.4",
+      "url": "https://www.pref.shimane.lg.jp/life/bunka/bunkazai/ginzan/publication/index.data/8-1_Japanese.pdf#page=4",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "要害山の山頂（標高414m）にある山城の解説。"
     }
   ],
   "placements": [
@@ -6375,6 +6402,29 @@
     "coordinate": [
       34.538159,
       133.385037
+    ]
+  },
+  "yamabuki_local_seat_20261231": {
+    "as_of": "1560-05",
+    "region": "iwami_yamabuki",
+    "parent": "iwami",
+    "controller": "amago",
+    "associated_person": "honjo-tsunemitsu",
+    "basis": "inference",
+    "evidence_type": "official_secondary",
+    "confidence": "probable",
+    "source_ids": [
+      "N264-C02",
+      "N264-C03",
+      "YAMABUKI-SHIMANE",
+      "YAMABUKI-GUIDE",
+      "YAMABUKI-CODH"
+    ],
+    "model": "親6資源を10%整数分配。親面・人物・勢力・外交・鉱山権益は変更しない。旧castle記録の当月城番保留は維持。",
+    "evidence": "1556年の尼子方攻略、1559年詩文と城番研究、1561年にも山吹城が落ちなかった記録から1560-05の尼子方局地を推定。個人の当月在城・所領・銀山権益・石見全域は断定しない。",
+    "coordinate": [
+      35.104145,
+      132.430863
     ]
   }
 }

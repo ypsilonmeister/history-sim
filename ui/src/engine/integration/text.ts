@@ -40,6 +40,7 @@ const REGIONS: Record<string, string> = {
   bitchu_tsurukubi: '成羽鶴首城周辺',
   hoki_kawaoka: '河岡周辺',
   bingo_kannabe: '神辺城周辺',
+  iwami_yamabuki: '山吹城周辺',
   izumi: '和泉', kii: '紀伊', tajima: '但馬', mimasaka: '美作', iki: '壱岐', tsushima: '対馬',
   izu: '伊豆', ise_north: '北伊勢', iga: '伊賀', sado: '佐渡', oki: '隠岐', tango: '丹後',
   izumi_kishiwada: '岸和田城周辺',
