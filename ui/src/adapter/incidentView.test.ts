@@ -10,7 +10,7 @@ import { diffChronicles } from '../engine/integration/compare.ts';
 import { WORLD } from '../engine/integration/world.ts';
 import type { NamingReport, PatternMatch } from '../engine/naming/index.ts';
 import {
-  controlHistory, cutInPoint, cutInsFor, diffUntil, factionAnchor, HEIR_LABELS, TERRAIN_LABELS,
+  controlHistory, cutInPoint, cutInsFor, diffUntil, factionAnchor, HEIR_LABELS, TERRAIN_LABELS, withoutMonthShifts,
 } from './incidentView.ts';
 
 const incident = (id: string, month: number, kind: string, roles: Incident['roles'] = {}): Incident => ({
@@ -177,4 +177,17 @@ it('完全一致は地点の印、次に地域の拠点を使う', () => {
   expect(cutInPoint({ ...moribe, region: null }, NATIONAL_GEO)).toBeNull();
   expect(cutInPoint({ ...exact, type: 'partial' }, NATIONAL_GEO)).toBeNull();
   expect(cutInPoint(unnamed, NATIONAL_GEO)).toBeNull();
+});
+
+it('違いの一覧は、断絶・死亡の時期がずれただけのものを落とす', () => {
+  const world = (exists: Record<string, boolean>, alive: Record<string, boolean>) => ({
+    factions: Object.fromEntries(Object.entries(exists).map(([k, v]) => [k, { exists: v }])),
+    persons: Object.fromEntries(Object.entries(alive).map(([k, v]) => [k, { alive: v }])),
+  }) as unknown as State;
+  // imagawa と yoshimoto は両方の世界で失われ、月だけが違う。child は片方の世界にしかいない
+  const base = world({ imagawa: false, takeda: true }, { yoshimoto: false, shingen: true });
+  const now = world({ imagawa: false, takeda: false }, { yoshimoto: false, shingen: false, child: true });
+  const changed = { regions: ['suruga'], factions: ['imagawa', 'takeda'], persons: ['child', 'shingen', 'yoshimoto'] };
+  expect(withoutMonthShifts(changed, base, now))
+    .toStrictEqual({ regions: ['suruga'], factions: ['takeda'], persons: ['shingen'] });
 });
