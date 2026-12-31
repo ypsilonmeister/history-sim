@@ -115,12 +115,16 @@ describe('発生型ビューア', () => {
   });
 
   it('出陣と同じ月に占領へ移った作戦は、占領中の矢印1本だけになる', () => {
-    // e4-0.46 の全国版無介入（1560-08: 18728）で尼子の備後侵攻が出陣同月に占領へ移る
-    const r = run(NAT, [], 18728);
-    const amago = Object.values(r.state.campaigns).filter((c) => c.attacker === 'amago');
-    expect(amago.map((c) => c.phase)).toContain('occupying');
-    expect(r.chronicle.some((i) => i.month_index === 18728 && i.kind === 'invasion_launched'
-      && r.state.campaigns[i.campaign_id!]?.attacker === 'amago')).toBe(true);
+    // e4-0.47 神辺局地追加後の全国版無介入では、1565-09 (18789) の里見の上総侵攻で同月占領を確認。
+    // 旧118地域での尼子の備後侵攻と同じ表示条件を、出陣した同一作戦で厳密に照合する。
+    const r = run(NAT, [], 18789);
+    const launched = r.chronicle.filter((i) => i.month_index === 18789 && i.kind === 'invasion_launched'
+      && r.state.campaigns[i.campaign_id!]?.attacker === 'satomi'
+      && r.state.campaigns[i.campaign_id!]?.target === 'kazusa');
+    expect(launched).toHaveLength(1);
+    expect(r.state.campaigns[launched[0].campaign_id!]).toMatchObject({
+      attacker:'satomi', origin:'awa_boso', target:'kazusa', phase:'occupying',
+    });
   });
 
   it('進行中の作戦を矢印で描く', () => {
