@@ -28,7 +28,8 @@
     "kyushu_local_seats_note": "九州の局地本拠10件を追加し既存10家を通常化。採用済み当主・本拠・既存代表座標を再利用し、地図は境界ではなく局地印。親7国の資源と参考石高の10%を均等整数配分し、親↔局地を1辺で接続。親9国のcontrollerは従来通りnull。数値・地形・隣接はモデル値であり実際の領域・人口・兵数・交通の推定ではない。元の史料・保留・外交・人物は維持。",
     "ou_local_seats_note": "2026-12-31 奥羽8家の既存本拠を局地に配置し通常化。陸奥・出羽はcontroller:null維持。親国の6資源の10%を各4拠点に均等整数配分。実領域・兵数・交通の史実推定ではない。元の史料採否・人物・外交・保留は不変。",
     "west_local_seats_20261231": "丹波・播磨・備前・備中・伯耆では各1局地だけ実効勢力を置く。5親国は未確定のまま。親の6資源を10%ずつ取り分け、局地–親の抽象辺だけを追加。sources/tanba.json・mori.json の local_seats_20261231 に範囲・根拠を記録。",
-    "background12_20261231": "12の旧背景面と8局地をデータ化。伊豆の北条領国という集約と、11親面の支配者留保を区別する。局地の点は全域領有を表さない。史料・数値・未採用の根拠は sources/background12.json。"
+    "background12_20261231": "12の旧背景面と8局地をデータ化。伊豆の北条領国という集約と、11親面の支配者留保を区別する。局地の点は全域領有を表さない。史料・数値・未採用の根拠は sources/background12.json。",
+    "kannabe_local_seat_20261231": "神辺城の毛利方局地を杉原盛重の既存台帳（CR26-M03/M04/M05）に基づき設定。備後親面の帰属は未確定のまま、モデルの6資源を10%分割。史実の数値・備後一国支配ではない。"
   },
   "period": {
     "start": [
@@ -5829,16 +5830,17 @@
         "bitchu",
         "hoki",
         "iwami",
-        "izumo"
+        "izumo",
+        "bingo_kannabe"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
-      "appraised_kokudaka": 186100
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
+      "appraised_kokudaka": 167490
     },
     "iwami": {
       "controller": null,
@@ -7478,6 +7480,23 @@
       "mobilizable_troops": 2,
       "supply_stock": 2,
       "appraised_kokudaka": 11078
+    },
+    "bingo_kannabe": {
+      "controller": "mori",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "bingo"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 18610
     }
   },
   "relations": [

@@ -575,6 +575,15 @@
       "access": "viewed",
       "checked_on": "2026-12-31",
       "note": "近世村の代表点を周辺の表示に借用。16世紀の城跡位置・国境・勢力圏の確定値ではない。"
+    },
+    {
+      "id": "KANNABE-CODH",
+      "title": "CODH『日本歴史地名大系』施設・地点項目データセット 神辺城跡 350000082500",
+      "url": "https://geoshape.ex.nii.ac.jp/nrct-poi/resource/35/350000082500.html",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "代表座標34.538159,133.385037。CC BY 4.0、doi:10.20676/00000456。16世紀の城郭境界・居住範囲を意味しない。"
     }
   ],
   "placements": [
@@ -6346,6 +6355,26 @@
         "basis": "W-164（#89）担当の再利用IDであり二重登録回避のため未配置",
         "adjudication": null
       }
+    ]
+  },
+  "kannabe_local_seat_20261231": {
+    "as_of": "1560-05",
+    "region": "bingo_kannabe",
+    "parent": "bingo",
+    "controller": "mori",
+    "castellan": "sugihara-morishige",
+    "basis": "source_and_model",
+    "source_ids": [
+      "CR26-M03",
+      "CR26-M04",
+      "CR26-M05",
+      "KANNABE-CODH"
+    ],
+    "model": "既存局地と同じ親6資源の10%を整数で分配。人物・勢力・外交・親面支配は変更しない。",
+    "evidence": "1557年神辺城主継承と1563年までの神辺城主としての記録を挟み、毛利方局地と推定する。杉原盛重の実際の在城、備後一国の帰属、兵数や所領の範囲は確定しない。",
+    "coordinate": [
+      34.538159,
+      133.385037
     ]
   }
 }
