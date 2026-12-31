@@ -134,7 +134,7 @@ function eventPlan(b:Bundle,month:number):Event[][]{
     [request(rn,month+6),reply('new-yes',rn,newer,month+6,true)],[]];
 }
 const summary=(b:Bundle)=>b.ledger.rows.map(r=>r.groups.map(g=>[g.support,g.status.phase]));
-function simulate(seed:number,amplitude:number,resumeAt=-1,shift=0,rename=false,reverse=false,duplicate=false){
+export function simulate(seed:number,amplitude:number,resumeAt=-1,shift=0,rename=false,reverse=false,duplicate=false){
   let b=setup(seed,amplitude,shift,rename);
   const plan=eventPlan(b,start+shift+1), baseline=IncidentEngine.fromSnapshot(b.snapshot);
   for(const [i,events] of plan.entries()){
