@@ -76,6 +76,21 @@ Vite の本番ビルド時だけ、`national-basemap.json` のパス内で繰り
 
 1366×768 の Chromium 158 で本番ビルドを同じ条件で開き、全国・中部・尾張・桶狭間の4画面を比較した。全画面の PNG と SVG パス列が一致した。元の SVG 文字列を展開するコストは、同じブラウザでコンパイル済みの復元処理だけを100回測って中央値約0.6 ms（環境依存の参考値。ページ全体の起動時間ではない）。
 
+### 全国地形図・中部形状の数値符号化と `lineage` 列化（e4-0.48）
+
+`d3cacc0`（全国122地域）時点で入口＋全国版の余白は 295 B まで詰まっていた。Vite の本番ビルド時だけ以下を可逆圧縮し、データ正本・座標精度・実行時のキー順と値・チャンク構成は変えていない。
+
+- `ui/scripts/pack-basemap.ts`: `national-basemap.json`（`M`/`l`/`z`）と `chubu-shapes.json`（`M`/`L`/`Z`、差分符号化）の 0.1 刻み数値を、JSON でエスケープ不要な 1 バイト ASCII 91 文字のジグザグ可変長符号へ置き換える。ビルド時に全パスを復号照合し、1 文字でも一致しない入力はそのまま出力する安全弁を持つ。
+- `ui/scripts/pack-world.ts`: `world_1560.json` の `lineage`（`houses`・`parentage`・`memberships`）も列テーブル化の対象に加える。
+
+| gzip -9（B、Node 22.23） | 変更前（`d3cacc0`） | 変更後 | 上限 |
+|---|---:|---:|---:|
+| 入口 | 183,905 | 183,905 | 185,000 |
+| 入口＋全国版 | 239,705 | 237,128 | 240,000 |
+| 余白（入口＋全国版） | 295 | 2,872 | — |
+
+確認方法は `cd ui && npm run bundle:check`、`npm run build`、および `npx vitest run src/data/packBasemap.test.ts src/data/pack-world.test.ts src/data/stripDataNotes.test.ts`（全パス文字列・`chubu-shapes`・`lineage` を含め `JSON.stringify` で正本と完全一致することを検査）。
+
 ## 判断
 
 | 判断 | 理由 |
