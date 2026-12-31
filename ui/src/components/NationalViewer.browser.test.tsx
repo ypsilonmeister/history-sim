@@ -241,9 +241,10 @@ describe('全国版の表示', () => {
     mount();
     await computed();
     const map = () => host.querySelector<SVGSVGElement>('svg.map')!;
-    // 武蔵と下総はどちらも支配者がいない
-    for (const id of ['musashi', 'shimousa']) expect(map().querySelector(`[data-territory="${id}"]`), id).toBeNull();
-    await expect.poll(() => map().querySelector('[data-border="musashi~shimousa"]')).not.toBeNull();
+    // 国の面と境界線は後から届く。届いてから、面が無いことを確かめる
+    await expect.poll(() => map().querySelector('[data-border="etchu~noto"]')).not.toBeNull();
+    // 越中と能登はどちらも支配者がいない
+    for (const id of ['etchu', 'noto']) expect(map().querySelector(`[data-territory="${id}"]`), id).toBeNull();
     for (const path of map().querySelectorAll('[data-border]')) expect(getComputedStyle(path).strokeDasharray).toBe('none');
     const legend = host.querySelector('.legend')!;
     expect(legend.textContent).toContain('境界は1920年の郡界を束ねて推定した国境');
