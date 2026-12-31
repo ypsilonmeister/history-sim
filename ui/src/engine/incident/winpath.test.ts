@@ -202,8 +202,9 @@ describe('攻囲', () => {
     const held = structuredClone(engine.state.regions.r2);
     step(engine);
     expect(engine.state.campaigns.c1).toMatchObject({ phase: 'besieging', siege_months: 1 });
-    // 囲まれた地域は生産・徴募・守備の補充をしない
-    expect(engine.state.regions.r2).toStrictEqual(held);
+    // 囲まれた地域は生産・徴募・守備の補充をせず、籠城の兵糧だけを減らす（e4-0.48）
+    const ration = Math.max(1, Math.floor((held.garrison * 5) / 100));
+    expect(engine.state.regions.r2).toStrictEqual({ ...held, supply_stock: Math.max(0, held.supply_stock - ration) });
     step(engine);
     expect(kinds(engine)).toContain('siege_surrendered');
     expect(engine.state.regions.r2).toMatchObject({ occupier: 'a', controller: 'b', devastation: 10 });
