@@ -6,7 +6,7 @@
 
 - 世界: national_1560 / 振幅: 0 / 介入: なし / 主シード: 0 / 集計シード: 0..19
 - 期間: 1560-05〜1573-12
-- RULE_VERSION: e4-0.47
+- RULE_VERSION: e4-0.48
 - registry_version: s0-patterns-0.2+sha256:83cc0c96b59469bb
 
 ## 期末の要約（シード0）
@@ -148,7 +148,7 @@
 | 六角 (rokkaku) | 不在 | 断絶 1572-01（extinct） |
 | 若狭武田 (wakasa-takeda) | 武田義統 (wakasa-takeda-yoshimune) | 存続 |
 | 三好 (miyoshi) | 三好長慶 (miyoshi-nagayoshi) | 存続 |
-| 河内畠山 (hatakeyama-kawachi) | 不在 | 断絶 1564-09（extinct） |
+| 河内畠山 (hatakeyama-kawachi) | 不在 | 断絶 1563-01（extinct） |
 | 毛利 (mori) | 毛利輝元（幸鶴丸） (mori-terumoto) | 存続 |
 | 尼子 (amago) | 尼子義久 (amago-yoshihisa) | 存続 |
 | 島津 (shimazu) | 島津義久 (shimazu-yoshihisa) | 存続 |
@@ -227,7 +227,7 @@
 - 芥川周辺 (settsu_akutagawa): 1560-05〜1573-12 三好 (miyoshi)
 - 信貴山周辺 (yamato_shigisan): 1560-05〜1573-12 三好 (miyoshi)
 - 山城 (yamashiro): 1560-05〜1573-12 三好 (miyoshi)
-- 河内 (kawachi): 1560-05〜1563-08 河内畠山 (hatakeyama-kawachi) → 1563-09〜1573-12 三好 (miyoshi)
+- 河内 (kawachi): 1560-05〜1561-12 河内畠山 (hatakeyama-kawachi) → 1562-01〜1573-12 三好 (miyoshi)
 - 丹波 (tamba): 1560-05〜1573-12 空白
 - 播磨 (harima): 1560-05〜1573-12 空白
 - 備前 (bizen): 1560-05〜1573-12 空白
@@ -341,7 +341,7 @@
 - 六角 (rokkaku): 1560-05〜1571-12 六角義治 (rokkaku-yoshiharu)（1572-01 断絶）
 - 若狭武田 (wakasa-takeda): 1560-05〜1573-12 武田義統 (wakasa-takeda-yoshimune)
 - 三好 (miyoshi): 1560-05〜1573-12 三好長慶 (miyoshi-nagayoshi)
-- 河内畠山 (hatakeyama-kawachi): 1560-05〜1564-08 畠山高政 (hatakeyama-takamasa)（1564-09 断絶）
+- 河内畠山 (hatakeyama-kawachi): 1560-05〜1562-12 畠山高政 (hatakeyama-takamasa)（1563-01 断絶）
 - 毛利 (mori): 1560-05〜1562-06 毛利隆元 (mori-takamoto) → 1562-07〜1573-12 毛利輝元（幸鶴丸） (mori-terumoto)
 - 尼子 (amago): 1560-05〜1569-09 尼子晴久 (amago-haruhisa) → 1569-10〜1573-12 尼子義久 (amago-yoshihisa)
 - 島津 (shimazu): 1560-05〜1569-09 島津貴久 (shimazu-takahisa) → 1569-10〜1573-12 島津義久 (shimazu-yoshihisa)
@@ -428,12 +428,12 @@
 - 1561年8〜10月に上杉が川中島で武田を攻めなかった — 史実のこの出来事は、この世界では起きていません
 - 第四次川中島の戦いは部分一致 — 時期: 史実は1561-08〜1561-10、この世界は1561-07
 - 北畠家の当主が北畠具房でない期間 5か月 — 最初の逸脱: 1562-01
-- 史実にない大事件: 河内畠山家の離散 — 1564-09
+- 史実にない大事件: 河内畠山家の離散 — 1563-01
 - 史実にない大事件: 今川家の離散 — 1569-08
 - 史実にない大事件: 斎藤家の離散 — 1569-09
 - 史実にない大事件: 六角家の離散 — 1572-01
 - 史実にない大事件: 北上野の支配変化（北条→越後長尾） — 1560-09
-- 史実にない大事件: 河内の支配変化（河内畠山→三好） — 1563-09
+- 史実にない大事件: 河内の支配変化（河内畠山→三好） — 1562-01
 - 史実にない大事件: 出雲の支配変化（尼子→毛利） — 1566-04
 - 史実にない大事件: 駿河の支配変化（今川→武田） — 1568-08
 - 史実にない大事件: 美濃の支配変化（斎藤→織田） — 1568-09

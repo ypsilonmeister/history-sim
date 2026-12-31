@@ -66,7 +66,7 @@ export class IncidentConfig {
       // 攻囲（§11-90、Issue #32・#313、e4-0.46 で既定有効）。SIEGE_GARRISON_RATIO>0 で守備/攻囲比に応じた必要月数
       SIEGE_MONTHS: 1,
       SIEGE_GARRISON_RATIO: 75,
-      SIEGE_SUPPLY_ENABLED: 0, // 籠城の兵糧。囲まれた守備兵が地域の蓄えを食べ、尽きたら開城（#313、試作）
+      SIEGE_SUPPLY_ENABLED: 1, // 籠城の兵糧。囲まれた守備兵が地域の蓄えを食べ、尽きたら開城（#313、e4-0.48 で既定1）
       // 守将の同月別地域重複制限（e4-0.45 で既定1）・決断者優先（既定0）・当主統率の組織掌握上限（e4-0.47 で既定200）（Issue #313）・wife の非戦闘化（e4-0.46 で既定1、Issue #384）
       DEFENDER_SINGLE_REGION_ENABLED: 1,
       DEFENDER_RULER_FIRST_ENABLED: 0,
