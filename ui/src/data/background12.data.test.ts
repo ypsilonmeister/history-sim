@@ -15,13 +15,14 @@ const split = {
   tajima:['tajima_konosumiyama','yamana-tajima'], mimasaka:['mimasaka_takada','miura-mimasaka'],
   iki:['iki_tateishi','tateishi-iki'], tsushima:['tsushima_kaneishi','so-tsushima'], ise_north:['ise_north_kanbe','kanbe-ise'],
   sado:['sado_hamochi','honma-hamochi'], tango:['tango_fuchu','isshiki-tango'],
+  iga:['iga_momochi','momochi-iga'], oki:['oki_kounoo','oki-kounoo'],
 } as Record<string,[string,string]>;
 const appraised = {izumi:141513,kii:243550,tajima:114235,mimasaka:186018,izu:69832,iga:100000,sado:17030,oki:10980,tango:110784} as Record<string,number>;
 const heads = {
   'yukawa-hidaka':'yukawa-naomitsu','yamana-tajima':'yamana-suketoyo',
   'miura-mimasaka':'miura-sadakatsu','so-tsushima':'so-yoshishige',
 };
-const unknownHeads = ['honma-hamochi','isshiki-tango','kanbe-ise','tateishi-iki'];
+const unknownHeads = ['honma-hamochi','isshiki-tango','kanbe-ise','tateishi-iki','momochi-iga','oki-kounoo'];
 
 describe('旧背景12面：1560年5月の実効帰属と数値の根拠', () => {
   it('当主の欠測を含めて既存の世界不変条件を満たす', () => {

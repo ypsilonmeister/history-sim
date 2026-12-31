@@ -142,7 +142,7 @@ describe('発生型ビューア', () => {
       <IncidentMap state={world} geo={NATIONAL_GEO} ghost={ghost} layers={layers} diffOnly={diffOnly} monthEvents={[]} changedRegions={[]} />);
     render(state);
     await expect.poll(() => mark()).not.toBeNull();
-    expect(host.querySelectorAll('[data-local-site]')).toHaveLength(52);
+    expect(host.querySelectorAll('[data-local-site]')).toHaveLength(54);
     expect(parent()).toBeNull();
     const bbox = mark()!.getBBox();
     expect(bbox.x + bbox.width / 2).toBeCloseTo(point[0], 1);
