@@ -55,8 +55,8 @@ function step(engine: IncidentEngine) {
 const kinds = (engine: IncidentEngine) => engine.chronicle.map((i) => i.kind);
 
 describe('設定', () => {
-  it('既定は合力・攻囲（最小1・比率75）が有効。不正な値と集中との併用を拒否する', () => {
-    expect(new IncidentConfig()).toMatchObject({ REAR_LEVY_ENABLED: 1, SIEGE_MONTHS: 1, SIEGE_GARRISON_RATIO: 75 });
+  it('既定は合力・攻囲（最小1・比率75）・籠城の兵糧が有効。不正な値と集中との併用を拒否する', () => {
+    expect(new IncidentConfig()).toMatchObject({ REAR_LEVY_ENABLED: 1, SIEGE_MONTHS: 1, SIEGE_GARRISON_RATIO: 75, SIEGE_SUPPLY_ENABLED: 1 });
     expect(new IncidentConfig({ CONCENTRATION: 1 }).REAR_LEVY_ENABLED).toBe(0);
     const ease = new IncidentConfig().REAR_LEVY_EASE_PERCENT;
     const invalid: Partial<ConfigValues>[] = [
@@ -202,8 +202,10 @@ describe('攻囲', () => {
     const held = structuredClone(engine.state.regions.r2);
     step(engine);
     expect(engine.state.campaigns.c1).toMatchObject({ phase: 'besieging', siege_months: 1 });
-    // 囲まれた地域は生産・徴募・守備の補充をしない
-    expect(engine.state.regions.r2).toStrictEqual(held);
+    // 囲まれた地域は生産・徴募・守備の補充をしない。守備兵が食べた分だけ蓄えが減る（e4-0.48）
+    const eaten = Math.floor(held.garrison * 5 / 100);
+    expect(eaten).toBeGreaterThan(0);
+    expect(engine.state.regions.r2).toStrictEqual({ ...held, supply_stock: held.supply_stock - eaten });
     step(engine);
     expect(kinds(engine)).toContain('siege_surrendered');
     expect(engine.state.regions.r2).toMatchObject({ occupier: 'a', controller: 'b', devastation: 10 });
