@@ -3,7 +3,7 @@ import { regionHoldings } from './authority.ts';
 import * as lineage from './lineage.ts';
 import type { ConfigValues, State, StateDiff, RetainerPressurePair, Infiltration } from './types.ts';
 import {
-  activeCampaigns, campaignSplit, isActiveInfiltrationAgent, abdicationHead, effectiveAuthority, NON_AGENT_ROLES, isFactionHead, isStub, isFriendly,
+  activeCampaigns, campaignSplit, getReadCache, isActiveInfiltrationAgent, abdicationHead, effectiveAuthority, NON_AGENT_ROLES, isFactionHead, isStub, isFriendly,
   activeInfiltrations,
 } from './state.ts';
 import type { Context } from './context.ts';
@@ -114,8 +114,23 @@ export function reconcileFactionRetainerPressure(ctx: Context, fid: string, diff
 }
 
 export function adjacentToOwn(state: State, fid: string, rid: string): boolean {
-  return Object.values(state.regions).some(
-    (r) => r.controller === fid && r.occupier === null && req(r, 'neighbors').includes(rid));
+  const rc = getReadCache(state);
+  if (!rc) {
+    return Object.values(state.regions).some(
+      (r) => r.controller === fid && r.occupier === null && req(r, 'neighbors').includes(rid));
+  }
+  let index = rc.freeNeighborsByFaction;
+  if (!index) {
+    index = new Map<string, Set<string>>();
+    for (const r of Object.values(state.regions)) {
+      if (r.controller === null || r.occupier !== null) continue;
+      let set = index.get(r.controller);
+      if (!set) { set = new Set<string>(); index.set(r.controller, set); }
+      for (const n of req(r, 'neighbors')) set.add(n);
+    }
+    rc.freeNeighborsByFaction = index;
+  }
+  return index.get(fid)?.has(rid) ?? false;
 }
 
 function infiltrationAbortReason(state: State, i: Infiltration): string | null {

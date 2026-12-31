@@ -6,6 +6,7 @@ import viteConfig from './vite.config.ts';
 export default mergeConfig(viteConfig, defineConfig({
   test: {
     environment: 'node',
+    isolate: false,
     include: ['src/**/*.test.ts'],
     exclude: ['**/node_modules/**', 'src/integration/**', 'src/**/*.browser.test.ts'],
   },

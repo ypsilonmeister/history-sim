@@ -4,6 +4,8 @@ import nationalWorld from '@data/national/world_1560.json';
 import { twoSides } from '../../test-fixtures/twoSides.ts';
 import { IncidentEngine, type State } from './index.ts';
 import { compareStr } from './pycompat.ts';
+import { adjacentToOwn } from './reconcile.ts';
+import { relationKind } from './relations.ts';
 import {
   activeCampaigns, activeInfiltrations, factionTotalTroops, heldByStubFront, isCollapsed, isFactionHead, isFriendly,
   withReadCache,
@@ -12,12 +14,15 @@ import {
 /** 控えの対象になる読み取りを全部の組で行う。 */
 function readAll(state: State) {
   const fids = Object.keys(state.factions);
+  const rids = Object.keys(state.regions);
   return structuredClone({
     active: activeCampaigns(state), infiltrations: activeInfiltrations(state),
     heads: Object.keys(state.persons).filter((pid) => isFactionHead(state, pid)),
     factions: fids.map((a) => [a, factionTotalTroops(state, a), isCollapsed(state, a)]),
+    adjacent: fids.flatMap((a) => rids.map((r) => [a, r, adjacentToOwn(state, a, r)])),
     pairs: fids.flatMap((a) => [null, ...fids].map((b) => [a, b, b !== null && isFriendly(state, a, b),
-      heldByStubFront(state, a, b), heldByStubFront(state, a, b, true), heldByStubFront(state, a, b, true, 50)])),
+      heldByStubFront(state, a, b), heldByStubFront(state, a, b, true), heldByStubFront(state, a, b, true, 50),
+      b !== null ? relationKind(state, a, b) : null])),
   });
 }
 

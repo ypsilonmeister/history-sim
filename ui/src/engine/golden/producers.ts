@@ -16,11 +16,44 @@ import { GENEALOGY, genealogy, HASHES, run, RUNS, stage, STAGES, SWEEP } from '.
 
 /** キーをコードポイント順にした JSON。命名器の確度などの float も扱う。 */
 export function canonicalJson(value: unknown): string {
-  return JSON.stringify(value, (_key, v) => {
-    if (typeof v === 'number' && !Number.isFinite(v)) throw new RangeError(`non-finite number: ${v}`);
-    if (typeof v !== 'object' || v === null || Array.isArray(v)) return v;
-    return Object.fromEntries(Object.keys(v).sort(compareStr).map((k) => [k, v[k]]));
-  });
+  const dump = (v: unknown): string => {
+    if (v === null) return 'null';
+    const type = typeof v;
+    if (type === 'boolean') return v ? 'true' : 'false';
+    if (type === 'number') {
+      if (!Number.isFinite(v)) throw new RangeError(`non-finite number: ${v}`);
+      return String(v);
+    }
+    if (type === 'string') return JSON.stringify(v);
+    if (Array.isArray(v)) {
+      let out = '[';
+      for (let i = 0; i < v.length; i++) {
+        if (i > 0) out += ',';
+        const el = v[i];
+        const et = typeof el;
+        out += el === undefined || et === 'function' || et === 'symbol' ? 'null' : dump(el);
+      }
+      return `${out}]`;
+    }
+    if (type === 'object') {
+      const o = v as Record<string, unknown>;
+      const keys = Object.keys(o).sort(compareStr);
+      let out = '{';
+      let first = true;
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const val = o[k];
+        const vt = typeof val;
+        if (val === undefined || vt === 'function' || vt === 'symbol') continue;
+        if (!first) out += ',';
+        first = false;
+        out += `${JSON.stringify(k)}:${dump(val)}`;
+      }
+      return `${out}}`;
+    }
+    throw new TypeError(`unsupported value type: ${type}`);
+  };
+  return dump(value);
 }
 
 export const digest = (value: unknown): string =>

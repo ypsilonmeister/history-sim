@@ -87,15 +87,28 @@ export function worldlineRecord(input: WorldlineInput): string {
     return extinct === null ? text : `${text}（${monthLabel(extinct)} 断絶）`;
   };
 
-  const assigned = assignTargets(main, targets);
+  const targetsByRun = new Map<IntegrationResult, ReturnType<typeof assignTargets>>();
+  const factsByRun = new Map<IntegrationResult, Record<string, boolean>>();
+  const getTargets = (run: IntegrationResult) => {
+    let hit = targetsByRun.get(run);
+    if (!hit) { hit = assignTargets(run, targets); targetsByRun.set(run, hit); }
+    return hit;
+  };
+  const factsOf = (run: IntegrationResult) => {
+    let hit = factsByRun.get(run);
+    if (!hit) {
+      hit = checkReferenceFacts(run.chronicle, reference, (month) => run.timeline.getStateAtMonth(month));
+      factsByRun.set(run, hit);
+    }
+    return hit;
+  };
+  const assigned = getTargets(main);
   const scored = targets.targets.filter((t) => Object.hasOwn(assigned, t.event_id))
     .sort((a, b) => a.order - b.order || compareStr(a.event_id, b.event_id));
   const byId = new Map(main.chronicle.map((i) => [i.incident_id, i]));
-  const factsOf = (run: IntegrationResult) =>
-    checkReferenceFacts(run.chronicle, reference, (month) => run.timeline.getStateAtMonth(month));
   const facts = factsOf(main);
 
-  const seedTargets = seeds.map((run) => assignTargets(run, targets));
+  const seedTargets = seeds.map(getTargets);
   const seedFacts = seeds.map(factsOf);
   const distribution = (rid: string) => {
     const counts = new Map<string | null, number>();

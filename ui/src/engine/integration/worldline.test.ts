@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { runAmplitudeZeroSeeds } from '../../../scripts/worldline-record.ts';
 import { spans, worldlineRecord, type WorldlineInput } from './worldline.ts';
 
 describe('spans', () => {
@@ -61,5 +62,28 @@ describe('worldlineRecord', () => {
     expect(record).toContain('| missed | 不成立 | 不成立側が起きなかった |');
     expect(record.match(/起きなかった/g)).toHaveLength(1);
     expect(record).toContain('| happened | 1/1 |\n| missed | 0/1 |');
+  });
+});
+
+describe('runAmplitudeZeroSeeds', () => {
+  it('乱数消費 0 なら主シードを 1 回だけ実行し、全シードで共有する', () => {
+    const called: number[] = [];
+    const results = runAmplitudeZeroSeeds([0, 1, 2], 0, (seed) => {
+      called.push(seed);
+      return { seed, rngCounters: {} };
+    });
+    expect(called).toEqual([0]);
+    expect(results).toHaveLength(3);
+    expect(results.every((r) => r === results[0])).toBe(true);
+  });
+
+  it('乱数消費がある場合は全シードを 1 回ずつ実行する', () => {
+    const called: number[] = [];
+    const results = runAmplitudeZeroSeeds([0, 1, 2], 0, (seed) => {
+      called.push(seed);
+      return { seed, rngCounters: { battle: 1 } };
+    });
+    expect(called).toEqual([0, 1, 2]);
+    expect(results.map((r) => r.seed)).toEqual([0, 1, 2]);
   });
 });
