@@ -12,6 +12,7 @@ npm run test:all   # typecheck + test + test:ui + test:integration + data:py
 npm run data:py    # Python の検証（validate.py、tests.test_resources、tests.test_map_paths）
 npm run gates      # 4軸ゲートの実測（例: -- --seeds 20:120 --deaths --out-md gates.md。--check で不合格なら終了コード 1）
 npm run fit        # パラメータのフィッティング
+npm run search:spine -- --help  # 全国版の既存合格を守る設定探索
 npm run sensitivity # 感度の観測（判定ごとの margin。合否には使わない。§11-73）
 npm run golden     # golden の更新（-- --check でずれを検出）
 npm run build      # 型チェックして dist/ へ静的出力
@@ -46,6 +47,20 @@ npm run diff -- --set KEY=VALUE --seeds 0:20 --controls --out report.md
 - `--world owari_1552` などで他の世界も比べられる（背骨は全国版だけ）。
 - `--base` は一時の git worktree にその版を展開して走らせる。依存は手元の `node_modules` を使うので、依存を変えた版どうしの比較には向かない。
 - 多数の設定を順位表にするのは `scripts/sweep-params.ts`。
+
+### 全国版の既存合格を守る設定探索 `npm run search:spine`
+
+振幅0、シード0、介入なしで、一般パラメーターの組み合わせを各1回走らせる。既定値は変更しない。まず `--dry-run` で走行数と候補を確認する。
+
+```sh
+npm run search:spine -- --axis INVASION_THRESHOLD=119,121 --axis BASE_LOSS_PERMILLE=199,201 --dry-run
+npm run search:spine -- --axis INVASION_THRESHOLD=119,121 --axis BASE_LOSS_PERMILLE=199,201 --out-md search.md --out-json search.json
+```
+
+- `--axis KEY=値,値` を軸ごとに指定する。`fit` で許可した一般設定の非負整数だけを受け付ける。キー一覧は `--help`。各軸に既定値を加えて重複を除くので、上の例は3×3の9走行。上限は既定で64走行、`--max-runs N` で変更できる。
+- 番号0が既定。背骨・トレース・参照事実の既存合格を1件でも失うと順位から除外する。順位は必須合格数、背骨合格数、共通項目の時期のずれの小ささの順。出力先を指定しなければMarkdownを標準出力に表示する。
+- 近傍は1軸だけ候補値を数値順に一つ動かした点。表の二つの分数は、近傍のうち既定の合格を守った割合と、さらにその点の追加合格も守った割合。探索範囲の端では分母が小さくなる。
+- JSONの `conditions` に軸の既定値と入力ファイルのハッシュ、`rows` に各点の設定差分・項目別の判定・時期のずれ・近傍の番号を残す。候補の詳しい因果は `npm run diff -- --set KEY=VALUE` で追える。[設計と実測例](../docs/decisions/2026-12-31_issue-442_parameter-search.md)
 
 ### PR 前の確認 `npm run preflight`
 

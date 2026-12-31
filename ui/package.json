@@ -16,6 +16,7 @@
     "data:py": "cd .. && python3 data/pilot/validate.py && python3 -m unittest tests.test_resources tests.test_map_paths",
     "bundle:check": "node scripts/check-bundle.mjs",
     "gates": "node scripts/run-ts.mjs scripts/report-gates.ts",
+    "search:spine": "node scripts/run-ts.mjs scripts/search-spine.ts",
     "fit": "node scripts/run-ts.mjs scripts/fit-params.ts",
     "golden": "node scripts/run-ts.mjs scripts/update-golden.ts",
     "spine": "node scripts/run-ts.mjs scripts/score-spine.ts",
