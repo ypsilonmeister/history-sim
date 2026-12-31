@@ -58,6 +58,12 @@ const EXPECTED = {
   開く画面: [
     ...['IncidentEndingModal', 'IncidentToolDialog', 'SpecimenBoxModal', 'WorldCompareModal'].map((n) => `ui/src/components/${n}.tsx`),
     'ui/src/engine/integration/digest.ts', 'ui/src/components/SettingsForm.tsx', 'ui/src/state/mechanismSwitches.ts',
+    'ui/src/components/incident/PersonInspector.tsx',
+    'ui/src/components/incident/CutIn.tsx',
+    'ui/src/components/incident/SuccessionCutIn.tsx',
+    'ui/src/components/incident/CutInFrame.tsx',
+    'ui/src/components/PortraitFrame.tsx',
+    'ui/src/adapter/successionView.ts',
   ],
   尾張版: ['world_1552', 'patterns', 'reference', 'trace_targets'].map((n) => `data/owari/${n}.json`),
   入口: ['data/integration/okehazama_world.json', 'data/patterns/s0_patterns.json', 'data/national/map_projection.json'],

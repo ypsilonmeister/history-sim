@@ -12,7 +12,8 @@ import type { IncidentSimulation } from '../../state/useIncidentSimulation.ts';
 import { Crest } from '../Crest';
 import { IncidentChronicle } from '../IncidentChronicle';
 import type { Selection } from '../StrategicMap';
-import { IncidentPersonInspector } from './PersonInspector';
+
+type PersonInspectorComponent = typeof import('./PersonInspector').IncidentPersonInspector;
 
 const OutcomeSummary = lazy(() => import('../OutcomeSummary'));
 
@@ -31,6 +32,9 @@ interface Props {
   selection: Selection;
   onSelect: (s: Selection) => void;
   onTool: (initial: { person?: string; region?: string }) => void;
+  PersonInspector?: PersonInspectorComponent | null;
+  dialogsFailed?: boolean;
+  onRetryDialogs?: () => void;
 }
 
 function Status({ sim }: Props) {
@@ -80,7 +84,16 @@ function People(p: Props) {
           </button>
         ))}
       </div>
-      <IncidentPersonInspector id={selected} sim={p.sim} onTool={(person) => p.onTool({ person })} />
+      {p.PersonInspector ? (
+        <p.PersonInspector id={selected} sim={p.sim} onTool={(person) => p.onTool({ person })} />
+      ) : p.dialogsFailed ? (
+        <div className="paper" role="alert">
+          <p>人物の詳細を読み込めませんでした。繰り返し失敗するときは、ページを再読み込みしてください</p>
+          {p.onRetryDialogs && <button type="button" onClick={p.onRetryDialogs}>再試行</button>}
+        </div>
+      ) : (
+        <p className="note" role="status">読み込んでいます…</p>
+      )}
     </div>
   );
 }

@@ -91,6 +91,25 @@ Vite の本番ビルド時だけ、`national-basemap.json` のパス内で繰り
 
 確認方法は `cd ui && npm run bundle:check`、`npm run build`、および `npx vitest run src/data/packBasemap.test.ts src/data/pack-world.test.ts src/data/stripDataNotes.test.ts`（全パス文字列・`chubu-shapes`・`lineage` を含め `JSON.stringify` で正本と完全一致することを検査）。
 
+### 初期描画に不要なカットイン・人物詳細・家督交替照合の遅延化（e4-0.49、Issue #422）
+
+2026-12-31（基準コミット `5ffa6f1`、`e4-0.49`）時点で「入口」の余白は 831 B（`184,169 / 185,000 B`）まで詰まっていた。最初の地図描画に要らない以下のモジュールを、地図描画直後に先読みしている既存の `dialogs`（`開く画面`）チャンクへ移した（ネットワーク往復・上限値・データ正本・エンジン・`RULE_VERSION` は変更しない）。
+
+- `ui/src/components/incident/PersonInspector.tsx`（`IncidentPersonInspector`）と `ui/src/components/incident/CutIn.tsx`（`IncidentCutIn`、`SuccessionCutIn.tsx`・`CutInFrame.tsx`・`PortraitFrame.tsx` を含む）を `ui/src/components/dialogs.ts` 経由で描画する。`IncidentViewer.tsx` の先読み失敗時は、再試行ボタン（カットインは「飛ばす」も併設）を表示する。
+- `ui/src/adapter/successionView.ts` の `successionCutInsFor` を `dialogs.ts` 経由で `useIncidentSimulation` の第4引数へ渡すことで、`successionView.ts` と、入口内で同ファイルのみが参照していた `ui/src/engine/integration/referenceFacts.ts` を入口チャンクから分離する。先読み完了前に家督交替月へ進んだ場合は待ち項目を積んで完了時に展開する。
+- `ui/scripts/check-bundle.mjs` の `EXPECTED.開く画面` に上記 6 モジュール（`PersonInspector.tsx`・`CutIn.tsx`・`SuccessionCutIn.tsx`・`CutInFrame.tsx`・`PortraitFrame.tsx`・`successionView.ts`）を追加し、入口への逆戻りを検査する。
+
+| gzip -9（B、Node 24.13.0） | 変更前（`5ffa6f1`） | 変更後 | 上限 |
+|---|---:|---:|---:|
+| 入口 | 184,169 | 179,551 | 185,000 |
+| 余白（入口） | 831 | 5,449 | — |
+| 入口＋全国版 | 237,387 | 233,891 | 250,000 |
+| 余白（入口＋全国版） | 12,613 | 16,109 | — |
+| 開く画面の追加分 | — | 19,875 | — |
+| 全配布 JS（17 本） | — | 386,427 | — |
+
+確認方法は `cd ui && npm run bundle:check`（`EXPECTED.開く画面` の配置と上限を検査）、`npm run build` 後 `dist/assets/*.js` 各ファイルの `gzipSync(..., { level: 9 }).length` 合計。
+
 ## 判断
 
 | 判断 | 理由 |
@@ -99,6 +118,7 @@ Vite の本番ビルド時だけ、`national-basemap.json` のパス内で繰り
 | 全国シートの国の面と境界線（Issue #134、2026-12-24）も動的 import にし、世界と並行して取りに行くが待たない | 全国版の JS に含めると入口＋全国版が上限の 240,000 B を約 17 KB 超える。地図は陸と拠点だけで先に出せる。転送量は減らない。配置は `bundle:check` が検査する |
 | 開く画面は地図を出した後に先読みし、間に合わなければ待ちの画面、失敗すれば再試行を出す（2026-12-25） | 最初の地図を遅らせず、開くときの待ちも出さない。全部を読む場合の転送量は減らない |
 | 開く画面は4つで1チャンクにする（2026-12-25） | 1つずつは数 KB で、分けると往復が増える |
+| カットイン・人物詳細・家督交替照合を既存の開く画面チャンクへまとめる（2026-12-31、Issue #422） | 入口の余白を 831 B から 5,449 B へ広げつつ、地図描画後の先読みと同じ1チャンクに相乗りさせてネットワーク往復を増やさない。逆戻りは `bundle:check` が検査する |
 | 桶狭間のデータと `s0_patterns.json` は入口に残す | エンジンが静的に読んでおり、外すにはエンジンの変更が要る |
 | 最初の表示は開始前の地図を先に出し、残りを区切って計算する（2026-12-31、`docs/decisions/2026-12-31_progressive-first-map.md`） | 開始前の地図は計算結果を必要としない |
 | Web Worker を使わない | 待ち時間は減らず、手入れの同期的な戻り値などが変わる。#211 の後も長ければ別 Issue で検討する |
