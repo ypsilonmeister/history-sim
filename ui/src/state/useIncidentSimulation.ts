@@ -1,7 +1,7 @@
 /** 発生型ビューアの再生・手入れ・無介入との差分。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cutInsFor, type CutInCard } from '../adapter/incidentView.ts';
-import { successionCutInsFor, type SuccessionCutIn } from '../adapter/successionView.ts';
+import type { SuccessionCutIn } from '../adapter/successionView.ts';
 import { IncidentConfig, type Intervention } from '../engine/incident/index.ts';
 import type { ConfigValues } from '../engine/incident/types.ts';
 import { diffChronicles, diffSummaries, highlightIncidents, summarizeState } from '../engine/integration/compare.ts';
@@ -55,8 +55,17 @@ export interface SimulationStart {
   result?: IntegrationResult;
 }
 
+export type SuccessionCutInsFor = typeof import('../adapter/successionView.ts').successionCutInsFor;
+type PendingSuccession = { type: 'pending_succession'; key: string; month: number; run: IntegrationResult };
+type CutInEntry = CutInCard | SuccessionCutIn | PendingSuccession;
+
 /** def が変わる場合は呼び出し側で key を変えて作り直す（世界ごとに状態を持ち越さない）。 */
-export function useIncidentSimulation(def: WorldDef, start?: SimulationStart, suspendPlayback = false) {
+export function useIncidentSimulation(
+  def: WorldDef,
+  start?: SimulationStart,
+  suspendPlayback = false,
+  successionCutIns?: SuccessionCutInsFor,
+) {
   const run = useCallback((s: IncidentSettings) => runIn(def, s), [def]);
   // 条件の指定がない最初の表示は、開始前の地図を先に出して残りを分割して計算する。
   // 共有リンク・標本・世界の切り替え（start あり）は、今までどおり一括で計算する。
@@ -88,10 +97,17 @@ export function useIncidentSimulation(def: WorldDef, start?: SimulationStart, su
   const [ending, setEnding] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(start ? { text: start.notice } : null);
   /** 表示待ちのカットイン。空になるまで再生も結末も待つ。 */
-  const [cutIns, setCutIns] = useState<(CutInCard | SuccessionCutIn)[]>([]);
+  const [cutIns, setCutIns] = useState<CutInEntry[]>([]);
 
-  const cardsOf = useCallback((result: IntegrationResult, month: number) =>
-    [...cutInsFor(result, month), ...successionCutInsFor(result, def, month)], [def]);
+  const cardsOf = useCallback((result: IntegrationResult, month: number): CutInEntry[] => {
+    const base: CutInEntry[] = cutInsFor(result, month);
+    if (successionCutIns) return [...base, ...successionCutIns(result, def, month)];
+    const hasSuccession = result.chronicle.some((i) =>
+      i.month_index === month && (i.kind === 'abdication' || i.kind === 'succession'));
+    return hasSuccession
+      ? [...base, { type: 'pending_succession', key: `pending-succession-${month}`, month, run: result }]
+      : base;
+  }, [def, successionCutIns]);
 
   /** 計算中に命名まで済ませた途中結果と、その時点の計算済みの月。表示月が追い越したら作り直す。 */
   const named = useRef<{ through: number; run: IntegrationResult } | null>(null);
@@ -146,6 +162,14 @@ export function useIncidentSimulation(def: WorldDef, start?: SimulationStart, su
   useEffect(() => {
     if (suppressCutIns && cutIns.length) setCutIns([]);
   }, [suppressCutIns, cutIns.length]);
+
+  // dialogs チャンクの先読み完了前に発生した家督交替の待ち項目を、読み込み完了時に展開する
+  useEffect(() => {
+    if (!successionCutIns) return;
+    setCutIns((q) => (q.some((c) => c.type === 'pending_succession')
+      ? q.flatMap((c) => (c.type === 'pending_succession' ? successionCutIns(c.run, def, c.month) : [c]))
+      : q));
+  }, [successionCutIns, def]);
 
   const waiting = cutIns.length > 0;
   useEffect(() => {
