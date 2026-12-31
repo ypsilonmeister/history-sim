@@ -79,6 +79,7 @@ const FACTION_NAMES: Record<string, string> = {
   otomo: '大友', munakata: '宗像', ryuzoji: '龍造寺', omura: '大村', matsura: '松浦',
   date: '伊達', mogami: '最上', ashina: '蘆名', tamura: '田村', soma: '相馬', nanbu: '南部', 'ando-hiyama': '檜山安東', onodera: '小野寺',
   satake: '佐竹', yuki: '結城', chiba: '千葉', 'ota-iwatsuki': '岩付太田', satomi: '里見',
+  'nagano-minowa': '箕輪長野',
 };
 
 export const regionLabel = (id: string | null | undefined) => (id ? REGIONS[id] ?? id : '所在不明');

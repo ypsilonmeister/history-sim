@@ -21,7 +21,7 @@
 | 南信濃 (shinano_south) | 武田 (takeda) | 武田 (takeda) |
 | 北信濃 (shinano_north) | 武田 (takeda) | 武田 (takeda) |
 | 越後 (echigo) | 越後長尾 (uesugi) | 越後長尾 (uesugi) |
-| 西上野 (kozuke_west) | 箕輪長野（仮） (nagano-minowa) | 箕輪長野（仮） (nagano-minowa) |
+| 西上野 (kozuke_west) | 箕輪長野 (nagano-minowa) | 箕輪長野 (nagano-minowa) |
 | 北上野 (kozuke_north) | 北条 (hojo) | 越後長尾 (uesugi) |
 | 東上野 (kozuke_east) | 由良（仮） (yura) | 由良（仮） (yura) |
 | 相模 (sagami) | 北条 (hojo) | 北条 (hojo) |
@@ -180,7 +180,7 @@
 | 結城 (yuki) | 結城晴朝 (yuki-harutomo) | 存続 |
 | 那須（仮） (nasu) | 那須資胤 (nasu-suketane) | 存続 |
 | 千葉 (chiba) | 千葉胤富 (chiba-tanetomi) | 存続 |
-| 箕輪長野（仮） (nagano-minowa) | 長野業盛 (nagano-narimori) | 存続 |
+| 箕輪長野 (nagano-minowa) | 長野業盛 (nagano-narimori) | 存続 |
 | 由良（仮） (yura) | 不在 | 存続（regency） |
 | 沼田（仮） (numata) | 沼田顕泰 (numata-akiyasu) | 存続 |
 | 岩付太田 (ota-iwatsuki) | 太田資正 (ota-sukemasa) | 存続 |
@@ -220,7 +220,7 @@
 - 南信濃 (shinano_south): 1560-05〜1573-12 武田 (takeda)
 - 北信濃 (shinano_north): 1560-05〜1573-12 武田 (takeda)
 - 越後 (echigo): 1560-05〜1573-12 越後長尾 (uesugi)
-- 西上野 (kozuke_west): 1560-05〜1573-12 箕輪長野（仮） (nagano-minowa)
+- 西上野 (kozuke_west): 1560-05〜1573-12 箕輪長野 (nagano-minowa)
 - 北上野 (kozuke_north): 1560-05〜1560-08 北条 (hojo) → 1560-09〜1573-12 越後長尾 (uesugi)
 - 東上野 (kozuke_east): 1560-05〜1573-12 由良（仮） (yura)
 - 相模 (sagami): 1560-05〜1573-12 北条 (hojo)
@@ -379,7 +379,7 @@
 - 結城 (yuki): 1560-05〜1573-12 結城晴朝 (yuki-harutomo)
 - 那須（仮） (nasu): 1560-05〜1573-12 那須資胤 (nasu-suketane)
 - 千葉 (chiba): 1560-05〜1573-12 千葉胤富 (chiba-tanetomi)
-- 箕輪長野（仮） (nagano-minowa): 1560-05〜1562-06 長野業正 (nagano-narimasa) → 1562-07〜1573-12 長野業盛 (nagano-narimori)
+- 箕輪長野 (nagano-minowa): 1560-05〜1562-06 長野業正 (nagano-narimasa) → 1562-07〜1573-12 長野業盛 (nagano-narimori)
 - 由良（仮） (yura): 1560-05〜1566-06 由良成繁 (yura-narishige) → 1566-07〜1573-12 不在
 - 沼田（仮） (numata): 1560-05〜1573-12 沼田顕泰 (numata-akiyasu)
 - 岩付太田 (ota-iwatsuki): 1560-05〜1573-12 太田資正 (ota-sukemasa)
@@ -660,7 +660,7 @@
 | 南信濃 (shinano_south) | 武田 (takeda) 20/20 |
 | 北信濃 (shinano_north) | 武田 (takeda) 20/20 |
 | 越後 (echigo) | 越後長尾 (uesugi) 20/20 |
-| 西上野 (kozuke_west) | 箕輪長野（仮） (nagano-minowa) 20/20 |
+| 西上野 (kozuke_west) | 箕輪長野 (nagano-minowa) 20/20 |
 | 北上野 (kozuke_north) | 越後長尾 (uesugi) 20/20 |
 | 東上野 (kozuke_east) | 由良（仮） (yura) 20/20 |
 | 相模 (sagami) | 北条 (hojo) 20/20 |
