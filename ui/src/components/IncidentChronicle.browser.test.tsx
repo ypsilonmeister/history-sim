@@ -27,6 +27,7 @@ const CHRONICLE = [
 ];
 const SIM = {
   state: { persons: {}, factions: {}, campaigns: {} }, diff: { added: [], removed: [], changed: [] }, viewMonth: 13, marks: new Map(),
+  settings: { interventions: [] },
   run: { chronicle: CHRONICLE, state: { persons: {}, factions: {} }, unverifiedScope: [] },
 } as unknown as IncidentSimulation;
 

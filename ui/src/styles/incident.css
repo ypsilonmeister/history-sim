@@ -99,3 +99,5 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
 .history-event { border: 1px solid #6d5a2c; padding: 4px 8px; }
 .history-unrecorded { border: 1px dashed #8a8272; color: #b3ac97; padding: 4px 8px; }
 .history-diverged { border: 1px solid var(--vermilion); padding: 4px 8px; text-align: left; margin: 6px 0; }
+/* 手入れで変わったことの要約 */
+.iv-outcome { & h5 { margin: 6px 0 2px; } & ul { margin: 2px 0; padding-left: 1.2em; } & summary { cursor: pointer; } }

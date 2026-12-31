@@ -10,7 +10,7 @@ import { build } from 'vite';
 
 /** gzip -9 の上限（B） */
 const ENTRY_LIMIT = 185_000;
-const NATIONAL_LIMIT = 240_000; // 入口 + 全国版
+const NATIONAL_LIMIT = 250_000; // 入口 + 全国版（docs/decisions/2026-12-31_intervention-outcome-summary.md）
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const result = await build({ root, logLevel: 'error', build: { write: false } });
