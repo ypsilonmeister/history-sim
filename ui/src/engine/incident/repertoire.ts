@@ -25,7 +25,8 @@ import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './
 import {
   ACTIVE_PHASES, activeCampaigns, activeInfiltrations, cached, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed,
   isAdrift, isFactionHead, isFriendly, heldByStubFront, hasMarchedOn,
-  isNominalHouse, isStub, loyaltyOf, isNonAgentRole, validateInvariants,
+  isNominalHouse, isStub, loyaltyOf, isNonAgentRole, personsOfFaction, regionsOfFaction,
+  sortedFactionIds, sortedPersonIds, sortedRegionIds, validateInvariants,
   effectiveAuthority, latestLeadershipChange, withReadCache,
 } from './state.ts';
 import type {
@@ -265,7 +266,7 @@ export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, am
   month: number, probe?: Context['decisionProbe'],
   compare?: (fid: string, plans: MeansPlan[]) => Map<MeansPlan['kind'], PlanIssue>): RepertoireIntent[] {
   const intents: RepertoireIntent[] = [];
-  for (const fid of sortedKeys(snapshot.factions)) {
+  for (const fid of sortedFactionIds(snapshot)) {
     if (isStub(snapshot, fid) || !canAct(snapshot, fid)) continue;
     // 乱数の消費順は 同盟 → 調略 → 浸透
     const plans = [
@@ -281,7 +282,7 @@ export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, am
       if (intent) intents.push(intent);
     }
   }
-  for (const pid of sortedKeys(snapshot.persons)) {
+  for (const pid of sortedPersonIds(snapshot)) {
     if (isStub(snapshot, snapshot.persons[pid].faction) || isNominalHouse(snapshot,snapshot.persons[pid].faction)) continue;
     // 謀反に立つ人物は、その月は外へ出ない
     const intent = planRebellion(snapshot, cfg, pid) ?? planDefection(snapshot, cfg, pid);
@@ -305,10 +306,8 @@ function strategicMotives(state: State, a: string, b: string): [boolean, boolean
   const adjacent = cached(state, 'adjacent', a, () => {
     const regions = state.regions;
     const found = new Set<string | null>();
-    for (const r of Object.values(regions)) {
-      if (r.controller === a) {
-        for (const n of req(r, 'neighbors')) found.add(req(regions, n).controller);
-      }
+    for (const [, r] of regionsOfFaction(state, a)) {
+      for (const n of req(r, 'neighbors')) found.add(req(regions, n).controller);
     }
     return found;
   });
@@ -377,7 +376,7 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
   const mutual = cfg.ALLIANCE_MUTUAL_MOTIVE === 1;
   const remembers = cfg.ALLIANCE_REFUSAL_MEMORY === 1;
   const excluded = { no_motive: 0, refused: 0 };
-  for (const b of cached(state, 'factionIds', '', () => sortedKeys(state.factions))) {
+  for (const b of sortedFactionIds(state)) {
     if (b === a || isStub(state, b) || !canAct(state, b) || isCollapsed(state, b)
       || (isFriendly(state, a, b) && !(cfg.MUTUAL_PEACE === 1 && isMutualPeace(state, a, b))) || relationKind(state, a, b) === 'war'
       || campaignsBetween(state, a, b).length || !strategicMotives(state, a, b).some(Boolean)) continue;
@@ -548,7 +547,7 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
   }
   const persons = state.persons;
   const agents: [number, number, string][] = [];
-  for (const [pid, p] of Object.entries(persons)) {
+  for (const [pid, p] of personsOfFaction(state, actor)) {
     if (isFreeAgent(state, pid, actor, cfg.NON_COMBATANT_WIFE_ENABLED === 1) && req(p.stats, 'intellect') >= cfg.INFILTRATION_MIN_AGENT_INTELLECT) {
       agents.push([-p.stats.intellect, -req(p.stats, 'politics'), pid]);
     }
@@ -561,7 +560,7 @@ function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: 
     + floorDiv(headStat(cfg, state, actor, 'politics'), 2));
 
   const candidates: [number, string][] = [];
-  for (const rid of sortedKeys(state.regions)) {
+  for (const rid of sortedRegionIds(state)) {
     if (infiltrationTargetProblem(state, cfg, month, actor, rid)) continue;
     const r = state.regions[rid];
     const score = safeInt(base + infiltrationAuthority(state, cfg, month, actor, r.controller) - floorDiv(headStat(cfg, state, r.controller, 'intellect'), 2)

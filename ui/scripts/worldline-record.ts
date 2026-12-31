@@ -25,9 +25,20 @@ const SEEDS = Array.from({ length: 20 }, (_, i) => i);
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const DEFAULT_OUT = join(ROOT, `docs/worldline/${WORLD_ID}.md`);
 
+export function runAmplitudeZeroSeeds<T extends { rngCounters: Record<string, number> }>(
+  seedIds: readonly number[],
+  mainSeed: number,
+  runSeed: (worldSeed: number) => T,
+): T[] {
+  const main = runSeed(mainSeed);
+  // 振幅 0 は乱数を引かないためシードに依らない（Issue #162）。乱数が引かれていた場合は全シードを実行する
+  if (Object.keys(main.rngCounters).length === 0) return seedIds.map(() => main);
+  return seedIds.map((seed) => (seed === mainSeed ? main : runSeed(seed)));
+}
+
 function renderNationalWorldline(): string {
   const def = worlds()[WORLD_ID];
-  const seeds = SEEDS.map((worldSeed) =>
+  const seeds = runAmplitudeZeroSeeds(SEEDS, MAIN_SEED, (worldSeed) =>
     runWithNaming(def.world, { worldSeed, amplitude: 0, registry: def.registry, captureStateHashes: false }));
   const main = seeds[SEEDS.indexOf(MAIN_SEED)];
   const record = worldlineRecord({

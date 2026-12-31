@@ -11,9 +11,11 @@ const clock = () => { let t = 0; return () => (t += 10); };
 describe.each([['全国版', nationalWorld], ['尾張版', owariWorld]])('分割実行（%s）', (_, world) => {
   const def = world();
   const options = { registry: def.registry, captureStateHashes: false } as const;
+  let cachedWhole: ReturnType<typeof runWithNaming> | null = null;
+  const getWhole = () => (cachedWhole ??= runWithNaming(def.world, options));
 
   it('区切って進めても一括実行と同じ結果になり、途中で年末ごとに知らせる', () => {
-    const whole = runWithNaming(def.world, options);
+    const whole = getWhole();
     const steps = startRun(def.world, options);
     expect(steps.through()).toBe(steps.first - 1);
     const notified: number[] = [];
@@ -38,7 +40,7 @@ describe.each([['全国版', nationalWorld], ['尾張版', owariWorld]])('分割
   }, 120_000);
 
   it('途中の年代記は、その月までの一括実行の年代記と一致する', () => {
-    const whole = runWithNaming(def.world, options);
+    const whole = getWhole();
     const steps = startRun(def.world, options);
     for (let i = 0; i < 20; i += 1) steps.step();
     const part = steps.partial({ naming: true });

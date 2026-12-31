@@ -144,6 +144,15 @@ const seriesState = (state: State): SeriesState => ({
   persons: Object.fromEntries(Object.entries(state.persons).map(([k, p]) => [k, { alive: p.alive, loyalty: loyaltyOf(p) }])),
 });
 
+const personAliveSnapshot = (persons: State['persons']): Record<string, { alive: boolean }> => {
+  const out: Record<string, { alive: boolean }> = {};
+  for (const pid of Object.keys(persons)) out[pid] = { alive: persons[pid].alive };
+  return out;
+};
+
+const relationKindSnapshot = (relations: State['relations']) =>
+  relations.map((r) => ({ between: [...r.between], kind: r.kind }));
+
 /** 月ごとに分けて進める実行。全期間を終えた結果は runWithNaming と同じ。 */
 export interface RunSteps {
   first: number;
@@ -186,10 +195,10 @@ export function startRun(initialState: State, options: RunOptions = {}): RunStep
   const step = (): boolean => {
     if (next > last || violations.length) return false;
     const idx = next++;
-    // 月ごとの写しは命名の照合だけが使う。命名しない実行では取らない
+    // 月ごとの写しは命名の照合だけが使う（predicates.ts が参照する項目のみ保存）。命名しない実行では取らない
     if (enableNaming) {
-      const { persons, relations, regions } = engine.state;
-      preByMonth[idx] = structuredClone({ persons, relations, regions });
+      const { persons, relations } = engine.state;
+      preByMonth[idx] = { persons: personAliveSnapshot(persons), relations: relationKindSnapshot(relations) };
     }
     try {
       engine.stepMonth(idx);
@@ -198,7 +207,7 @@ export function startRun(initialState: State, options: RunOptions = {}): RunStep
       violations.push({ seed: worldSeed, amplitude, month: idx, error: error.message });
       return false;
     }
-    if (enableNaming) postByMonth[idx] = { persons: structuredClone(engine.state.persons) };
+    if (enableNaming) postByMonth[idx] = { persons: personAliveSnapshot(engine.state.persons) };
     seriesStates[idx] = seriesState(engine.state);
     if (options.captureStateHashes !== false) stateHashes.push(canonicalStateHash(engine.state));
     timeline.capture(engine);
