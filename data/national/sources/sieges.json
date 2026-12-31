@@ -2,9 +2,23 @@
   "meta": {
     "issue": 313,
     "checked_on": "2026-12-31",
-    "status": "unreviewed",
+    "status": "reviewed_pending_owner",
     "record": "docs/decisions/2026-12-31_issue-313_siege-end.md",
-    "comment": "城攻めの長さと終わり方の比較のための調査。査読前。world には入れていない。出典は検索で得た該当箇所の抜粋で確かめ、ページ全体は読んでいない。unit は home=家の本拠、branch=支城。refuge は城を出た主が落ち着いた先で、null は無いか、出典の抜粋では分からないもの。兵数は判定に使わないので入れない。城を落とせずに囲みを解いた例（小田原城の1561年・1569年など）は、長さの比較に使えないので入れていない。"
+    "comment": "城攻めの長さと終わり方の比較のための調査。査読前。world には入れていない。出典は検索で得た該当箇所の抜粋で確かめ、ページ全体は読んでいない。unit は home=家の本拠、branch=支城。refuge は城を出た主が落ち着いた先で、null は無いか、出典の抜粋では分からないもの。兵数は判定に使わないので入れない。城を落とせずに囲みを解いた例（小田原城の1561年・1569年など）は、長さの比較に使えないので入れていない。",
+    "review": {
+      "issue": 420,
+      "reviewed_on": "2026-12-31",
+      "reviewer": "Gemini (independent peer review)",
+      "summary": "全16出典のうち9件は全文を直接閲覧して照合し、7件は自動取得不可（アクセス制限・アーカイブ未達）のため search_excerpt のまま留保した。SG04・SG06・SG07・SG09の未達出典が担っていた主要事実の多くは、全文照合した『信長公記』（SG-SHINCHO）および自治体公的資料で補完確認済み。全11件（本拠8・支城3）のうち4件を採用（adopted）、7件を注記付き採用（adopted_with_note）とし、時期・長さの序列と『退き先・兵糧欠乏』の論旨に重大な誤りは見つからなかった。",
+      "source_access_counts": {
+        "direct_full": 9,
+        "search_excerpt": 7
+      },
+      "event_verdict_counts": {
+        "adopted": 4,
+        "adopted_with_note": 7
+      }
+    }
   },
   "sources": [
     {
@@ -13,7 +27,7 @@
       "publisher": "島根県",
       "url": "https://www.pref.shimane.lg.jp/life/bunka/bunkazai/event/plusonline/online2.data/1kou.pdf",
       "evidence_type": "official_secondary",
-      "access": "search_excerpt",
+      "access": "direct_full",
       "checked_on": "2026-12-31"
     },
     {
@@ -23,7 +37,8 @@
       "url": "https://web.archive.org/web/20131112135902/http://www.city.yasugi.shimane.jp/busyo/sangyou/shoko/kankou_joho/genre/shiseki/001_003.html",
       "evidence_type": "official_secondary",
       "access": "search_excerpt",
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "review_note": "2026-12-31査読時、Wayback Machine URLへアクセス不可のため search_excerpt 維持。1565年4月総攻撃・11月21日降伏の日付は SG-SHIMANE 本文にないため要留保。"
     },
     {
       "id": "SG-TONDA",
@@ -31,7 +46,7 @@
       "publisher": "富田林市文化財デジタルアーカイブ",
       "url": "https://adeac.jp/tondabayashi-city/texthtml/d000020/cp000002/ht000116",
       "evidence_type": "official_secondary",
-      "access": "search_excerpt",
+      "access": "direct_full",
       "checked_on": "2026-12-31"
     },
     {
@@ -41,7 +56,8 @@
       "url": "https://www.city.daito.lg.jp/uploaded/attachment/38964.pdf",
       "evidence_type": "official_secondary",
       "access": "search_excerpt",
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "review_note": "2026-12-31査読時、大東市PDFへアクセス不可のため search_excerpt 維持。「交渉による退去」の文言は本文未確認。"
     },
     {
       "id": "SG-SHIGA",
@@ -49,7 +65,7 @@
       "publisher": "滋賀県",
       "url": "https://www.pref.shiga.lg.jp/sd00/2592.html",
       "evidence_type": "official_secondary",
-      "access": "search_excerpt",
+      "access": "direct_full",
       "checked_on": "2026-12-31"
     },
     {
@@ -59,7 +75,8 @@
       "url": "https://adeac.jp/konan-lib/texthtml/d100010/mp000010-100010/ht030450",
       "evidence_type": "official_secondary",
       "access": "search_excerpt",
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "review_note": "2026-12-31査読時、ADEAC URLへアクセス不可のため search_excerpt 維持。ただし永禄11年9月12日の箕作城攻略・13日の観音寺城占領は SG-SHINCHO 巻一（四）で一次翻刻を直接確認済み。"
     },
     {
       "id": "SG-SHINCHO",
@@ -67,7 +84,7 @@
       "publisher": "ウィキソース（原文の翻刻）",
       "url": "https://ja.wikisource.org/wiki/%E4%BF%A1%E9%95%B7%E5%85%AC%E8%A8%98",
       "evidence_type": "primary_transcription",
-      "access": "search_excerpt",
+      "access": "direct_full",
       "checked_on": "2026-12-31"
     },
     {
@@ -76,7 +93,7 @@
       "publisher": "掛川市",
       "url": "https://www.city.kakegawa.shizuoka.jp/fs/4/7/5/5/2/7/_/__________.pdf",
       "evidence_type": "official_secondary",
-      "access": "search_excerpt",
+      "access": "direct_full",
       "checked_on": "2026-12-31"
     },
     {
@@ -86,7 +103,8 @@
       "url": "https://www.bt-r.jp/kakegawajo/chapter1",
       "evidence_type": "official_secondary",
       "access": "search_excerpt",
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "review_note": "2026-12-31査読時、bt-r.jp URLへアクセス不可のため search_excerpt 維持。開城15日説は未確認だが、掛川城籠城の主要経過と17日開城は SG-KAKEGAWA1 で全文確認済み。"
     },
     {
       "id": "SG-KAKEGAWA3",
@@ -94,7 +112,7 @@
       "publisher": "掛川市",
       "url": "https://www.city.kakegawa.shizuoka.jp/fs/4/7/5/5/2/6/_/_________.pdf",
       "evidence_type": "official_secondary",
-      "access": "search_excerpt",
+      "access": "direct_full",
       "checked_on": "2026-12-31"
     },
     {
@@ -104,7 +122,8 @@
       "url": "https://www.city.kakegawa.shizuoka.jp/fs/4/7/5/5/2/4/_/__________.pdf",
       "evidence_type": "official_secondary",
       "access": "search_excerpt",
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "review_note": "2026-12-31査読時、掛川市PDFへアクセス不可のため search_excerpt 維持。"
     },
     {
       "id": "SG-MIE",
@@ -113,7 +132,8 @@
       "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/arekore/detail65.html",
       "evidence_type": "official_secondary",
       "access": "search_excerpt",
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "review_note": "2026-12-31査読時、三重県URLへアクセス不可のため search_excerpt 維持。「信長側から和議申入」の記述は本文未確認だが、籠城・和睦・信雄養子は SG-MATSUSAKA・SG-SHINCHO で全文確認済み。"
     },
     {
       "id": "SG-MATSUSAKA",
@@ -121,7 +141,7 @@
       "publisher": "松阪市",
       "url": "https://www.city.matsusaka.mie.jp/site/culture-info/okawatijyoato.html",
       "evidence_type": "official_secondary",
-      "access": "search_excerpt",
+      "access": "direct_full",
       "checked_on": "2026-12-31"
     },
     {
@@ -131,7 +151,8 @@
       "url": "https://www.city.nagahama.lg.jp/cmsfiles/contents/0000000/285/20140523-151329.pdf",
       "evidence_type": "official_secondary",
       "access": "search_excerpt",
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "review_note": "2026-12-31査読時、長浜市PDFへアクセス不可のため search_excerpt 維持。虎御前山築城・阿閉内応・京極丸攻略（8月27日夜）は SG-FUKUI・SG-SHINCHO で全文確認済み。"
     },
     {
       "id": "SG-FUKUI",
@@ -139,7 +160,7 @@
       "publisher": "福井県",
       "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-04-05-02.htm",
       "evidence_type": "official_secondary",
-      "access": "search_excerpt",
+      "access": "direct_full",
       "checked_on": "2026-12-31"
     },
     {
@@ -148,7 +169,7 @@
       "publisher": "高崎市",
       "url": "https://www.city.takasaki.gunma.jp/site/cultural-assets/6450.html",
       "evidence_type": "official_secondary",
-      "access": "search_excerpt",
+      "access": "direct_full",
       "checked_on": "2026-12-31"
     }
   ],
@@ -168,7 +189,11 @@
       "source_ids": [
         "SG-TONDA",
         "SG-DAITO"
-      ]
+      ],
+      "review": {
+        "verdict": "adopted_with_note",
+        "note": "SG-TONDA（富田林市史 第二巻 pp.286-289）で永禄3年7月進攻・根来寺衆合力・4か月抗戦・10月24日飯盛城開城・27日高屋城開城・安見宗房と畠山高政の堺退去を全文確認。SG-DAITO の「交渉による退去」はPDF未達のため留保。"
+      }
     },
     {
       "id": "SG02",
@@ -185,7 +210,11 @@
       "source_ids": [
         "SG-SHIMANE",
         "SG-YASUGI"
-      ]
+      ],
+      "review": {
+        "verdict": "adopted_with_note",
+        "note": "SG-SHIMANE 全文で1563年10月白鹿城占領（島根半島連絡断絶）・1564年2月伯耆方面兵粮留・1565年正月十神山城等陥落・1566年6月脱走続出・1566年11月降伏と安芸軟禁を確認。「1565年4月の総攻撃」と「11月21日」は SG-SHIMANE 本文に記載がなく、SG-YASUGI 未達のため日付は要留保。"
+      }
     },
     {
       "id": "SG03",
@@ -201,7 +230,11 @@
       "confidence": "possible",
       "source_ids": [
         "SG-SHINCHO"
-      ]
+      ],
+      "review": {
+        "verdict": "adopted",
+        "note": "SG-SHINCHO 首巻（四十四）全文と一致。8月1日美濃三人衆内応、城下放火と四方鹿垣、8月15日降参・舟で川内長嶋へ退散、年表記なしの注記も正確。"
+      }
     },
     {
       "id": "SG04",
@@ -217,7 +250,11 @@
       "source_ids": [
         "SG-SHIGA",
         "SG-ISHIBE"
-      ]
+      ],
+      "review": {
+        "verdict": "adopted",
+        "note": "SG-SHIGA 全文で永禄11年信長侵攻・戦わず甲賀へ逃亡・奉行人等の早期服属を確認。SG-ISHIBE は未達だが、SG-SHINCHO 巻一（四）全文で9月12日箕作城攻略・13日観音寺城占領を一次翻刻により補完確認済み。"
+      }
     },
     {
       "id": "SG05",
@@ -234,7 +271,11 @@
       "source_ids": [
         "SG-KAKEGAWA1",
         "SG-KAKEGAWA2"
-      ]
+      ],
+      "review": {
+        "verdict": "adopted_with_note",
+        "note": "SG-KAKEGAWA1 全文で1568年12月27日不入斗進陣・付城、1569年1月17日攻撃開始、一揆蜂起による膠着、家康の和睦打診、5月兵糧欠乏による17日開城・北条領伊豆退去（「5か月を越える籠城戦」）を確認。SG-KAKEGAWA2（15日説）は未達のため留保。"
+      }
     },
     {
       "id": "SG06",
@@ -251,7 +292,11 @@
       "source_ids": [
         "SG-MIE",
         "SG-MATSUSAKA"
-      ]
+      ],
+      "review": {
+        "verdict": "adopted_with_note",
+        "note": "SG-MATSUSAKA 全文（50日籠城・和睦・次男信雄養子）と SG-SHINCHO 巻二（六〜七）全文（8月28日四方鹿垣・兵糧尽き北畠から和議・二男お茶箋・10月4日開城・笠木坂ない退城）を確認。SG-MIE（信長側申入説）は未達だが両説併記は妥当。なお『信長公記』基準の日数は約37〜39日であり「約50日」は松阪市等の通説に基づく。"
+      }
     },
     {
       "id": "SG07",
@@ -267,7 +312,11 @@
       "source_ids": [
         "SG-NAGAHAMA",
         "SG-FUKUI"
-      ]
+      ],
+      "review": {
+        "verdict": "adopted_with_note",
+        "note": "SG-FUKUI 全文と SG-SHINCHO 巻五（三）・巻六（十一）全文で、1572年7月虎御前山築城、1573年8月8日阿閉内応、朝倉滅亡後の8月27日夜京極丸攻略・久政自害を確認。長政の自害日は『信長公記』が8月28日、片桐直貞宛感状等に基づく通説が9月1日と分かれ、SG-NAGAHAMA は未達のため両説を留保。"
+      }
     },
     {
       "id": "SG11",
@@ -283,7 +332,11 @@
       "confidence": "probable",
       "source_ids": [
         "SG-TAKASAKI"
-      ]
+      ],
+      "review": {
+        "verdict": "adopted",
+        "note": "SG-TAKASAKI 全文で永禄9年武田信玄により落城したことのみ確認（日付・期間の記載なし）。既存の length=\"不明\" および note と完全に一致。"
+      }
     },
     {
       "id": "SG08",
@@ -299,7 +352,11 @@
       "confidence": "possible",
       "source_ids": [
         "SG-SHIMANE"
-      ]
+      ],
+      "review": {
+        "verdict": "adopted_with_note",
+        "note": "SG-SHIMANE 全文で1563年8月隆元急死・同年10月白鹿城占領・松田誠保隠岐移住を確認。開始月「8月」は二次資料依存とする既存 note と confidence=possible は妥当。"
+      }
     },
     {
       "id": "SG09",
@@ -314,7 +371,11 @@
       "confidence": "probable",
       "source_ids": [
         "SG-KAKEGAWA4"
-      ]
+      ],
+      "review": {
+        "verdict": "adopted_with_note",
+        "note": "SG-KAKEGAWA4 はPDF未達。SG-SHINCHO 巻五（四）には「霜月下旬 武田信玄遠州二股之城取巻…早二股之城攻落」とあり、10月開始・水の手遮断・12月19日開城は『三河物語』等の通説に依るが、開城日には11月30日説もあるため要注記。"
+      }
     },
     {
       "id": "SG10",
@@ -329,7 +390,11 @@
       "confidence": "probable",
       "source_ids": [
         "SG-KAKEGAWA3"
-      ]
+      ],
+      "review": {
+        "verdict": "adopted",
+        "note": "SG-KAKEGAWA3 全文で天正2年5月12日包囲、城内の開城派（小笠原氏助）と抗戦派（義頼）の分裂・内戦、6月17日降伏、同日の織田援軍吉田城着をすべて確認。なお同資料は1580〜81年の第二次高天神城包囲（完全封鎖から約7〜8か月で兵糧尽き玉砕）も記録している。"
+      }
     }
   ]
 }
