@@ -1,7 +1,7 @@
 /** 勢力間の関係・遺恨・名分の読み書き。 */
 import type { Relation, MutualPeaceMeta, Faction, State, ConfigValues, ReasonRecord, StateDiff } from './types.ts';
 import { floorDiv, safeInt, sortedKeys, req, compareStr, compareTuple } from './pycompat.ts';
-import { isFriendly, isCollapsed, isStub, factionTotalTroops } from './state.ts';
+import { isFriendly, isCollapsed, isStub, factionTotalTroops, cached, caching } from './state.ts';
 import { routeClosed } from './terrain.ts';
 import type { Context } from './context.ts';
 
@@ -75,13 +75,30 @@ export function samePair(between: string[], a: string, b: string): boolean {
   return between.includes(a) && between.includes(b) && between.every((x) => x === a || x === b);
 }
 
+const pairKey = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
+
+/** a と b の関係（並びで最初の1件）。控えの区間では、組ごとの索引を1度だけ作って引く。 */
+function findRelation(state: State, a: string, b: string): Relation | undefined {
+  if (!caching(state)) return req(state, 'relations').find((r) => samePair(req(r, 'between'), a, b));
+  const index = cached(state, 'pairIndex', '', () => {
+    const found = new Map<string, Relation>();
+    for (const r of req(state, 'relations')) {
+      // samePair と同じく、between を集合とみなす
+      const [x, y = x, ...rest] = new Set(req(r, 'between'));
+      if (!rest.length && !found.has(pairKey(x, y))) found.set(pairKey(x, y), r);
+    }
+    return found;
+  });
+  return index.get(pairKey(a, b));
+}
+
 export function relationKind(state: State, a: string, b: string): string | null {
-  const rel = req(state, 'relations').find((r) => samePair(req(r, 'between'), a, b));
+  const rel = findRelation(state, a, b);
   return rel ? req(rel, 'kind') : null;
 }
 
 export function isMutualPeace(state: State, a: string, b: string): boolean {
-  const rel = req(state, 'relations').find((r) => samePair(req(r, 'between'), a, b));
+  const rel = findRelation(state, a, b);
   return rel?.kind === 'truce' && rel.mutual_peace !== undefined;
 }
 

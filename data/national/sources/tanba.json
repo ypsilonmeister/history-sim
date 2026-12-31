@@ -45,7 +45,8 @@
       "factions_added": [],
       "regions_added": [],
       "araki_branch": "not_placed（STR-01が1560-05の直接奉公先を未確定としたため未配置。Issue #89本文との食い違いを記録）",
-      "uragami_branch": "not_placed（STR-02が17仮勢力を一括してfaction_ids_uncommittedに留め例外明示が無いため未配置）"
+      "uragami_branch": "not_placed（STR-02が17仮勢力を一括してfaction_ids_uncommittedに留め例外明示が無いため未配置）",
+      "applies_to": "Issue #89 統合時の判断。2026-12-31 の局地別上書きは local_seats_20261231 を参照。STR-02の広域保留は維持。"
     },
     "adjudication_list": [
       {
@@ -524,6 +525,60 @@
       "evidence_type": "compiled",
       "checked_on": "2026-12-14",
       "note": "Wikipediaフォールバック規則に基づき基本項目・補助参照として登録（確度は一段下げ、家督・支配の単独根拠にしない）"
+    },
+    {
+      "id": "WEST-KUROI-MAP",
+      "title": "文化庁「黒井城跡」国指定文化財等データベース",
+      "url": "https://kunishitei.bunka.go.jp/heritage/detail/401/1900",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "所在地と地図代表点。山頂の測量座標とはしない。"
+    },
+    {
+      "id": "WEST-TATSUNO-CITY",
+      "title": "たつの市「龍野伝統的建造物群保存地区保存活用計画」",
+      "url": "https://www.city.tatsuno.lg.jp/material/files/group/29/denken_hozonkatsuyoukeikaku_20231228.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "p.2：村秀、政秀、広貞、広英の歴代を区別。"
+    },
+    {
+      "id": "WEST-TATSUNO-LORD",
+      "title": "龍野城パンフレット「龍野城の歴代城主」（神奈川大学掲載）",
+      "url": "https://www.arch.kanagawa-u.ac.jp/lab/shimazaki_kazushi/shimazaki/Traditional%20buildings/119tatuno/tatunojyou.pdf",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "政秀の年代1540–1570と鶏籠山の山城。1560年5月の同時代文書ではない。"
+    },
+    {
+      "id": "WEST-TATSUNO-SUMMIT",
+      "title": "鶏籠山城の探訪記（山頂位置の補助資料）",
+      "url": "https://gosenzo.net/yamajiro/2021/09/27/%E3%80%90%E5%85%B5%E5%BA%AB%E7%9C%8C%E3%80%91%E9%B6%8F%E7%B1%A0%E5%B1%B1%E5%9F%8E%E3%80%90%E3%81%9F%E3%81%A4%E3%81%AE%E5%B8%82%E9%BE%8D%E9%87%8E%E7%94%BA%E4%B8%8A%E9%9C%9E%E5%9F%8E%E3%80%91/",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "たつの市の山城・山麓二期の区別と地理院標高を照合。城主帰属の証拠にしない。"
+    },
+    {
+      "id": "WEST-TENJIN-HISTORY",
+      "title": "岡山県編「天神山城の戦い」関連年表",
+      "url": "https://adeac.jp/viewitem/okayama-pref-digioka/viewer/viewer/M2025010914405049942/data/M2025010914405049942.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "1554–55年頃の宗景の本拠。後年の宇喜多氏の進出は初期値にしない。"
+    },
+    {
+      "id": "WEST-TENJIN-SURVEY",
+      "title": "岡山県中世城館跡総合調査報告書 第1冊",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/46/46136/115571_1_%E5%B2%A1%E5%B1%B1%E7%9C%8C%E4%B8%AD%E4%B8%96%E5%9F%8E%E9%A4%A8%E8%B7%A1%E7%B7%8F%E5%90%88%E8%AA%BF%E6%9F%BB%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "p.72 城館137、天神山城頂部の位置（根小屋136・太鼓丸138と区別）。"
     }
   ],
   "records": [
@@ -673,12 +728,12 @@
       },
       "stats_evidence_type": "model",
       "placement": {
-        "in_world": false,
+        "in_world": true,
         "depends_on": [
           "akai-naomasa",
           "STR-02"
         ],
-        "reason": "1560-05時点の赤井宗家の当主・家督状況が未確定で所属勢力を作れず（STR-02一括保留）、未配置"
+        "reason": "1554年入城と1565年の活動の間の黒井拠点。荻野直正を局地の操作主体とするが、赤井宗家の家督や丹波国支配は認定しない。"
       }
     },
     {
@@ -979,11 +1034,11 @@
       },
       "stats_evidence_type": "model",
       "placement": {
-        "in_world": false,
+        "in_world": true,
         "depends_on": [
           "akamatsu-masahide"
         ],
-        "reason": "最終チェックの裁定リスト対象（§6）のため未配置"
+        "reason": "龍野城主の継承と治世から1560年5月の山城に限定。赤松宗家との関係・勢力境界（W164-R12）は保留。"
       }
     },
     {
@@ -1267,13 +1322,13 @@
       },
       "stats_evidence_type": "model",
       "placement": {
-        "in_world": false,
+        "in_world": true,
         "depends_on": [
           "uragami-munekage",
           "STR-02",
           "tenjinyama"
         ],
-        "reason": "STR-02（採用）が浦上を含む17の仮勢力IDを一括して faction_ids_uncommitted に留め例外明示が無いため、新勢力 uragami を設けず未配置"
+        "reason": "宗景の1554–55年頃以降の本拠。直家は既存主従判定W164-R19から浦上所属とするだけで、この城への在住・派遣、後年の独立を設定しない。"
       }
     },
     {
@@ -1378,14 +1433,14 @@
       },
       "stats_evidence_type": "model",
       "placement": {
-        "in_world": false,
+        "in_world": true,
         "depends_on": [
           "ukita-naoie",
           "uragami-munekage",
           "W164-R19",
           "STR-02"
         ],
-        "reason": "STR-02 の一括保留により所属勢力 uragami を新設できないため未配置（後年の独立は1560-05に置かない）"
+        "reason": "宗景の1554–55年頃以降の本拠。直家は既存主従判定W164-R19から浦上所属とするだけで、この城への在住・派遣、後年の独立を設定しない。"
       },
       "alternatives": [
         "没年1581年説（新見市DB等）",
@@ -3079,11 +3134,12 @@
       "note": "黒井城。丹波市『黒井城跡』・兵庫県立歴史博物館で確認。",
       "controller_candidate": "akai",
       "placement": {
-        "in_world": false,
+        "in_world": true,
         "depends_on": [
           "kuroi"
         ],
-        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+        "region": "tamba_kuroi",
+        "reason": "1554年入城と1565年の活動の間の黒井拠点。荻野直正を局地の操作主体とするが、赤井宗家の家督や丹波国支配は認定しない。"
       }
     },
     {
@@ -3293,11 +3349,12 @@
       "note": "龍野城（赤松政秀拠点）。岡山県『宇喜多直家と城』で確認。",
       "controller_candidate": "akamatsu-tatsuno",
       "placement": {
-        "in_world": false,
+        "in_world": true,
         "depends_on": [
           "tatsuno"
         ],
-        "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+        "region": "harima_tatsuno",
+        "reason": "龍野城主の継承と治世から1560年5月の山城に限定。赤松宗家との関係・勢力境界（W164-R12）は保留。"
       }
     },
     {
@@ -3485,12 +3542,12 @@
       "note": "天神山城（浦上宗景拠点）。岡山県公式確認（城名・詳細は二次資料補完）。",
       "controller_candidate": "uragami",
       "placement": {
-        "in_world": false,
+        "in_world": true,
         "depends_on": [
-          "tenjinyama",
-          "STR-02"
+          "tenjinyama"
         ],
-        "reason": "STR-02 の一括保留により浦上勢力を新設しないため局地拠点 bizen_tenjinyama も未配置（設計 §2-2）"
+        "region": "bizen_tenjinyama",
+        "reason": "宗景の1554–55年頃以降の本拠。直家は既存主従判定W164-R19から浦上所属とするだけで、この城への在住・派遣、後年の独立を設定しない。"
       }
     },
     {
@@ -4513,5 +4570,190 @@
         "reason": "観察候補として台帳に記録し、trace_targets.json や予定（schedule）には入れない（設計 §5）"
       }
     }
-  ]
+  ],
+  "local_seats_20261231": {
+    "as_of": "1560-05",
+    "model": "局地の6資源は全国テンプレートの10%（切捨て）、残りは親に保存。国単位は帰属未確定のまま。局地と親を結ぶ1辺は抽象的で、城間の距離や道路を表さない。家臣の能力は既存台帳のモデル調整値であって史料の数値ではない。",
+    "sites": [
+      {
+        "region": "tamba_kuroi",
+        "parent": "tamba",
+        "controller": "akai",
+        "castle": "kuroi",
+        "head": "akai-naomasa",
+        "persons": [
+          "akai-naomasa"
+        ],
+        "source_ids": [
+          "W164-S01",
+          "W164-S02",
+          "WEST-KUROI-MAP"
+        ],
+        "basis": "inference",
+        "confidence": "probable",
+        "reason": "1554年入城と1565年の活動の間の黒井拠点。荻野直正を局地の操作主体とするが、赤井宗家の家督や丹波国支配は認定しない。",
+        "geo": [
+          35.17888898,
+          135.10423266
+        ],
+        "point_note": "文化財DBの地図代表点。山頂測量点ではない。"
+      },
+      {
+        "region": "harima_tatsuno",
+        "parent": "harima",
+        "controller": "akamatsu-tatsuno",
+        "castle": "tatsuno",
+        "head": "akamatsu-masahide",
+        "persons": [
+          "akamatsu-masahide"
+        ],
+        "source_ids": [
+          "W164-S10",
+          "WEST-TATSUNO-CITY",
+          "WEST-TATSUNO-LORD",
+          "WEST-TATSUNO-SUMMIT"
+        ],
+        "basis": "inference",
+        "confidence": "probable",
+        "reason": "龍野城主の継承と治世から1560年5月の山城に限定。赤松宗家との関係・勢力境界（W164-R12）は保留。",
+        "geo": [
+          34.872709,
+          134.544913
+        ],
+        "point_note": "鶏籠山上の現況代表点。近世の山麓龍野城ではない。"
+      },
+      {
+        "region": "bizen_tenjinyama",
+        "parent": "bizen",
+        "controller": "uragami",
+        "castle": "tenjinyama",
+        "head": "uragami-munekage",
+        "persons": [
+          "uragami-munekage",
+          "ukita-naoie"
+        ],
+        "source_ids": [
+          "W164-S10",
+          "W174-OKAYAMA-CASTLE",
+          "WEST-TENJIN-HISTORY",
+          "WEST-TENJIN-SURVEY"
+        ],
+        "basis": "inference",
+        "confidence": "probable",
+        "reason": "宗景の1554–55年頃以降の本拠。直家は既存主従判定W164-R19から浦上所属とするだけで、この城への在住・派遣、後年の独立を設定しない。",
+        "geo": [
+          34.849167,
+          134.125833
+        ],
+        "point_note": "城館調査第1冊 p.72 #137、34°50′57″・134°07′33″。"
+      }
+    ],
+    "previous_placements": [
+      {
+        "id": "kuroi",
+        "placement": {
+          "in_world": false,
+          "depends_on": [
+            "kuroi"
+          ],
+          "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+        }
+      },
+      {
+        "id": "akai-naomasa",
+        "placement": {
+          "in_world": false,
+          "depends_on": [
+            "akai-naomasa",
+            "STR-02"
+          ],
+          "reason": "1560-05時点の赤井宗家の当主・家督状況が未確定で所属勢力を作れず（STR-02一括保留）、未配置"
+        }
+      },
+      {
+        "id": "tatsuno",
+        "placement": {
+          "in_world": false,
+          "depends_on": [
+            "tatsuno"
+          ],
+          "reason": "城・郡・ルートはエンジン地域に置かず台帳で保持する（丹波・播磨・備前の3か国は無支配の仮置きを維持）"
+        }
+      },
+      {
+        "id": "akamatsu-masahide",
+        "placement": {
+          "in_world": false,
+          "depends_on": [
+            "akamatsu-masahide"
+          ],
+          "reason": "最終チェックの裁定リスト対象（§6）のため未配置"
+        }
+      },
+      {
+        "id": "tenjinyama",
+        "placement": {
+          "in_world": false,
+          "depends_on": [
+            "tenjinyama",
+            "STR-02"
+          ],
+          "reason": "STR-02 の一括保留により浦上勢力を新設しないため局地拠点 bizen_tenjinyama も未配置（設計 §2-2）"
+        }
+      },
+      {
+        "id": "uragami-munekage",
+        "placement": {
+          "in_world": false,
+          "depends_on": [
+            "uragami-munekage",
+            "STR-02",
+            "tenjinyama"
+          ],
+          "reason": "STR-02（採用）が浦上を含む17の仮勢力IDを一括して faction_ids_uncommitted に留め例外明示が無いため、新勢力 uragami を設けず未配置"
+        }
+      },
+      {
+        "id": "ukita-naoie",
+        "placement": {
+          "in_world": false,
+          "depends_on": [
+            "ukita-naoie",
+            "uragami-munekage",
+            "W164-R19",
+            "STR-02"
+          ],
+          "reason": "STR-02 の一括保留により所属勢力 uragami を新設できないため未配置（後年の独立は1560-05に置かない）"
+        }
+      }
+    ]
+  },
+  "issue254": {
+    "issue": 254,
+    "checked_on": "2026-12-31",
+    "rule": "確認できた値だけを置く。局地の配置を宗家の継承月の確定としない。",
+    "births": [],
+    "births_unknown": [],
+    "head_succession": [],
+    "head_succession_unknown": [
+      {
+        "faction": "akai",
+        "person": "akai-naomasa",
+        "head_changed_month": "不明",
+        "reason": "黒井の局地運用主体。宗家継承月は未確定。"
+      },
+      {
+        "faction": "akamatsu-tatsuno",
+        "person": "akamatsu-masahide",
+        "head_changed_month": "不明",
+        "reason": "龍野古城の局地運用主体。宗家継承月は未確定。"
+      },
+      {
+        "faction": "uragami",
+        "person": "uragami-munekage",
+        "head_changed_month": "不明",
+        "reason": "天神山城の本拠形成時期と家督継承月を区別。月は未確定。"
+      }
+    ]
+  }
 }

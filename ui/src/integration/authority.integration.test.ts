@@ -277,7 +277,11 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       // 奥羽8局地を追加し、親2国から10%資源を保存分割。2026-12-31オーナー承認: 旧全国固定hashを独立再現、既定・他世界の合格条件は保持。
       // 旧入力 03752b3: 7ca1046798318c2c:30994f6ea692aa58:6550ca81b0a1e68c。C OFFの世界線差は docs/OU_LOCAL_SEATS_20261231.md。
       // 飛騨・豊前・筑後3局地、2当主の追加。旧奥羽入力 24c2995: 1c0428c8f2e12223:5c29884748bb3ced:c855a3281bab83cc（独立再現）。
-      national_1560: '2ed2a115a979e2d8:7ed066c43fa91066:2f31a9c5fc3e10f1',
+      // 西方5局地・4勢力・5人物追加（2026-12-31 06:42 JSTオーナー承認）。直前 main 980cf38f の全国入力を独立再現。
+      // 旧全国: 2ed2a115a979e2d8:7ed066c43fa91066:2f31a9c5fc3e10f1。既定の背骨・必須・旧93地域の月末支配は不変。
+      // 背景12面・8局地・7勢力・4人物を追加（2026-12-31 07:11 JSTオーナー指示）。旧 #399 全国固定hashを独立再現。
+      // 旧全国: 6392a7142e6683ce:72c685c9a5b0c109:ce0f42c9f2508243。既定の背骨・必須合格IDは不変、上総22地域月差を別記。
+      national_1560: '7ca84040b92ea17a:db7800926b404751:448948ec4f1f2b40',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };
@@ -288,7 +292,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     // e4-0.42 で既定化した相互和睦・無領勢力の離散、e4-0.43 の新領の援軍準備、
     // e4-0.44 で既定化した理由のない出兵への減点・上洛の要請、
     // e4-0.45 で既定化した守将の同月別地域重複制限、
-    // e4-0.46 で既定化した攻囲（最小1・比率75）・role=wife の非戦闘化は採用前の無効にして比べる
+    // e4-0.46 で既定化した攻囲（最小1・比率75）・role=wife の非戦闘化、
+    // e4-0.47 で既定化した当主統率による組織掌握上限（200%）は採用前の無効にして比べる
     const cfg = new IncidentConfig({
       ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0, ALLIANCE_THIRD_PARTY_DISSOLUTION: 0,
       INFILTRATION_THRESHOLD: 120, REAR_LEVY_ENABLED: 0, DEFENSE_RELIEF_ENABLED: 0, SEAT_RESIST_ENABLED: 0,
@@ -297,7 +302,7 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       INFILTRATION_CONTROL_COOLDOWN_MONTHS: 0, HOSTILE_SOFTEN_MONTHS: 0,
       MUTUAL_PEACE: 0, LANDLESS_DISPERSAL_MONTHS: 0, PREPARED_RELIEF_ENABLED: 0,
       UNMOTIVATED_INVASION_PENALTY: 0, PASSAGE_REQUEST: 0, DEFENDER_SINGLE_REGION_ENABLED: 0,
-      SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0, NON_COMBATANT_WIFE_ENABLED: 0,
+      SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0, NON_COMBATANT_WIFE_ENABLED: 0, LORD_COMMAND_CAP_PERCENT: 0,
     });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);

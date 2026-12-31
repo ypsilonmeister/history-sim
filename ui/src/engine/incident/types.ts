@@ -695,10 +695,13 @@ export interface ConfigValues {
   SIEGE_MONTHS: number;
   /** 攻囲の必要月数に対する守備兵/攻囲兵の比率係数（floor(garrison * ratio / troops_active)、e4-0.46 で既定75）。0 で固定 SIEGE_MONTHS。 */
   SIEGE_GARRISON_RATIO: number;
+  SIEGE_SUPPLY_ENABLED: number;
   /** 0/1。同月内に別地域の守将を務めた人物は他地域の守将に選ばない（Issue #313、e4-0.45 で既定1）。 */
   DEFENDER_SINGLE_REGION_ENABLED: number;
   /** 0/1。防衛戦の守将選任で、勢力の決断者（実権者または当主）が空いていれば優先する（Issue #313、既定0）。 */
   DEFENDER_RULER_FIRST_ENABLED: number;
+  /** 0 で無効。>0 のとき合戦の指揮掌握上限を勢力決断者（当主・実権者）の統率 × この百分率で頭打ちにする（Issue #313、e4-0.47 で既定200）。 */
+  LORD_COMMAND_CAP_PERCENT: number;
   /** 0/1。role === 'wife' を指揮官（代将・守将）および浸透工作員の候補から除外する（Issue #384、e4-0.46 で既定1）。 */
   NON_COMBATANT_WIFE_ENABLED: number;
   LEADER_WEIGHT_AMBITION: number;

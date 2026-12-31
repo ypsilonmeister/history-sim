@@ -1831,5 +1831,17 @@
         "reason": "月まで示す公的資料・事典を確認できない。"
       }
     ]
+  },
+  "background12_20261231": {
+    "region": "ise_north_kanbe",
+    "castle_record": "kanbe-suzuka",
+    "castle_claim": "W155-R11",
+    "faction": "kanbe-ise",
+    "person_record": "kanbe-tomomori",
+    "person_claim": "W155-P16",
+    "source_ids": [
+      "S12"
+    ],
+    "scope": "神戸城の候補勢力のみを局地表示。北伊勢の面は留保。旧判定・年次の留保は不変。友盛は既存の北畠配下に一人だけ置いたまま、二重登録や家間の移籍をしない。新しい神戸勢力のheadは欠測で、初期外交・当月の継承を推定しない。"
   }
 }

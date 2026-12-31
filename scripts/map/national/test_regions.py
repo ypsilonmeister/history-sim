@@ -95,6 +95,19 @@ class Sea(unittest.TestCase):
             G.check_spill([box(0, 0, 60, 40), faces[1]], faces, LAND)
 
 
+class LocalSites(unittest.TestCase):
+    def test_point_must_belong_to_its_assigned_division_not_just_the_province(self):
+        grid = {"regions": {"a": {"parent": "ab"}, "b": {"parent": "ab"}},
+                "neutral": {}, "local_sites": {"site": "a"}}
+        sites = {"a": [35, 135], "b": [35, 136], "site": [35, 136]}
+        project = lambda rid: G.project(Point(sites[rid][1], sites[rid][0]))
+        faces = {rid: project(rid).buffer(2) for rid in ["a", "b"]}
+        with self.assertRaisesRegex(ValueError, "Sites outside.*site"):
+            G.check_sites(faces, grid, sites)
+        grid["local_sites"]["site"] = "ab"
+        G.check_sites(faces, grid, sites)
+
+
 class Adjacency(unittest.TestCase):
     world = {"a": {"neighbors": ["c"]}, "b": {"neighbors": []}, "c": {"neighbors": ["a"]}}
     borders = {("a", "b"): G.shapely.LineString([(0, 0), (0, 5)])}
