@@ -62,6 +62,13 @@ npm run search:spine -- --axis INVASION_THRESHOLD=119,121 --axis BASE_LOSS_PERMI
 - 近傍は1軸だけ候補値を数値順に一つ動かした点。表の二つの分数は、近傍のうち既定の合格を守った割合と、さらにその点の追加合格も守った割合。探索範囲の端では分母が小さくなる。
 - JSONの `conditions` に軸の既定値と入力ファイルのハッシュ、`rows` に各点の設定差分・項目別の判定・時期のずれ・近傍の番号を残す。候補の詳しい因果は `npm run diff -- --set KEY=VALUE` で追える。[設計と実測例](../docs/decisions/2026-12-31_issue-442_parameter-search.md)
 
+#### 不合格の項目が許容期間まで何か月かを見る
+
+結果の「既定で未合格の項目と許容期間までの距離」では、既存合格を守った点に絞り、項目ごとに最も近い設定の番号をすべて示す。番号0も比較に含む。たとえば南近江の史実の基準は1568年9月、許容期間の終わりは1569年9月。1571年1月に取得した場合、史実の基準からは28か月、許容期間からは16か月遅い。取得が期間内でも、保持を失えば不合格になる。
+
+- JSONの `rows[].measurement.spine[]` で `offset` は史実の基準期間からのずれ、`windowGap` は許容期間からのずれ。単位は月で、負は早い、正は遅い、0は期間内。採点月なし・打ち切り未達・測れない場合は `windowGap` が `null`。条件は `status`、`reasons`、`notes`、`inputs` で照合できる。
+- `proximity[]` の `distance` は項目ごとの最小絶対値、`closest` はその点の番号。比較できる月がなければ `null` と空配列になる。判定や探索順位に距離を加点しない。[24点の比較と再現手順](../docs/decisions/2027-01-01_issue-445_spine-window-distance.md)
+
 ### PR 前の確認 `npm run preflight`
 
 型チェック、`npm test`、`bundle:check`、golden と世界線レコードのずれ、Python のデータ検証を順に実行し、落ちても最後まで走って結果を一覧にする。`-- --full` は `test:ui` と `test:integration` も実行する。`-- --fix` は先に世界線レコードを再生成する。golden は `origin/main` との分岐点から `RULE_VERSION` を変えたときだけ再生成する。

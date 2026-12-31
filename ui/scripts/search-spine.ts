@@ -1,6 +1,7 @@
 /** #442 全国版で既存合格を保つ設定を探す。使い方は npm run search:spine -- --help */
 import { parseArgs } from 'node:util';
 import { IncidentConfig, RULE_VERSION } from '../src/engine/incident/index.ts';
+import { monthLabel } from '../src/engine/integration/text.ts';
 import { ALLOWED_PARAMETERS } from '../src/engine/integration/fitting.ts';
 import { parameterGrid } from '../src/spine/parameterGrid.ts';
 import { analyzeSearch, type Measurement } from '../src/spine/parameterSearch.ts';
@@ -10,7 +11,8 @@ import { nationalFingerprints, resolveConfig, scoreNationalPoint } from './sweep
 function measure(settings: Record<string, number>): Measurement {
   const { rows, assignments, facts } = scoreNationalPoint(settings);
   return {
-    spine: rows.map(({ id, required, status, offset }) => ({ id, required, status, offset })),
+    spine: rows.map(({ id, label, required, status, offset, window, month, reasons, notes, inputs }) =>
+      ({ id, label, required, status, offset, window, month, reasons, notes, inputs })),
     trace: Object.keys(assignments).filter(id => assignments[id].passed),
     facts: Object.keys(facts).filter(id => facts[id]),
   };
@@ -19,6 +21,41 @@ function measure(settings: Record<string, number>): Measurement {
 const list = (items: (number | string)[]) => items.join(', ') || '—';
 const show = (settings: Record<string, number>) =>
   Object.entries(settings).map(([key, value]) => key + '=' + value).join(', ') || '既定';
+
+type SearchResult = ReturnType<typeof analyzeSearch>;
+type Item = SearchResult['rows'][number]['measurement']['spine'][number];
+
+function timing(item: Item) {
+  const gap = item.windowGap;
+  if (gap === null) return item.status === '不合格' ? '採点月なし' : item.status;
+  if (gap === 0) return '期間内';
+  return Math.abs(gap) + (gap < 0 ? 'か月早い' : 'か月遅い');
+}
+
+function proximityTable({ rows, proximity }: SearchResult) {
+  const lines: string[][] = [];
+  for (const { id, closest } of proximity) {
+    const itemAt = (i: number) => rows[i].measurement.spine.find(x => x.id === id)!;
+    const base = itemAt(0);
+    const [start, end] = base.window.map(monthLabel);
+    // 月数が同じでも合否や採点上の理由が異なる点をまとめない。
+    const groups = new Map<string, number[]>();
+    for (const index of closest.length ? closest : [0]) {
+      const item = itemAt(index);
+      const details = [...new Set([...item.reasons.map(r => r.reason), ...item.inputs,
+        ...(item.windowGap === null ? item.notes : [])])];
+      const text = [timing(item), item.status, ...details].filter((v, i, a) => a.indexOf(v) === i).join('、');
+      const group = groups.get(text) ?? [];
+      group.push(index);
+      groups.set(text, group);
+    }
+    for (const [text, indices] of groups) {
+      lines.push([id + ' ' + base.label, start === end ? start : start + '〜' + end, timing(base),
+        closest.length ? list(indices) : '—', text.replaceAll('|', '｜')]);
+    }
+  }
+  return table(['項目', '許容期間', '既定', '最短の番号', '判定と採点記録'], lines);
+}
 
 function markdown(result: ReturnType<typeof analyzeSearch>) {
   const { rows, timed, never, rejectedOnly, preserved, best } = result;
@@ -33,6 +70,10 @@ function markdown(result: ReturnType<typeof analyzeSearch>) {
         return [r.index, show(r.settings), r.rank ?? '除外', r.required, r.passed, r.months ?? '—',
           n ? `${r.safe.length}/${n}・${r.retained.length}/${n}` : '—', list(r.lost), list(r.gained), list(r.recovered)];
       })),
+    '', '## 既定で未合格の項目と許容期間までの距離', '',
+    '既存合格を守った点だけで比較する。番号0は既定。期間内でも保持や前提などの条件が残る。順位には使わない。',
+    '比較できる月がない場合は番号を「—」とし、既定の記録を示す。採点記録には史実からのずれも含む。', '',
+    ...proximityTable(result),
     '', '## 除外した点だけで合格した背骨', '', list(rejectedOnly),
     '', '## 指定した範囲で一度も合格しなかった背骨', '', list(never), '',
   ];
