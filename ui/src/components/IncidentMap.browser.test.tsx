@@ -45,6 +45,44 @@ describe('レイアウト', () => {
   });
 });
 
+describe('制度拠点の史料参考', () => {
+  it('全国の二地点に支配とは別の菱形を表示し、地域操作・勢力色・差分に混ぜない', async () => {
+    const state = structuredClone(NATIONAL_SHORT().world);
+    const base = fullView(NATIONAL_GEO);
+    const source = structuredClone(state);
+    const render = (k: number, layers=ALL_LAYERS, diffOnly=false) => root.render(<IncidentMap
+      state={state} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]}
+      view={{...base,k}} layers={layers} diffOnly={diffOnly} compact />);
+    render(1);
+    await expect.poll(()=>host.querySelectorAll('[data-institution-ref]')).toHaveLength(2);
+    for (const ref of NATIONAL_GEO.institutionRefs!) {
+      const node=host.querySelector<SVGGElement>(`[data-institution-ref="${ref.id}"]`)!;
+      expect(node.getAttribute('role')).toBe('img');
+      expect(node.getAttribute('aria-label')).toContain('1560-05史料参考');
+      expect(node.getAttribute('aria-label')).toContain('領有・兵力・現在の存続を表さない');
+      expect(node.querySelector('text')?.textContent).toBe(ref.name);
+      expect(node.querySelector('path')?.getAttribute('d')).toBe('M0-7L7 0L0 7L-7 0Z');
+      expect(host.querySelector(`[data-region="${ref.id}"]`)).toBeNull();
+      expect(host.querySelector(`[data-territory="${ref.id}"]`)).toBeNull();
+      expect(node.querySelector('[role="button"]')).toBeNull();
+    }
+    expect(host.querySelector('[data-territory="kaga"]')).toBeNull();
+    expect(state).toEqual(source);
+    render(1,{...ALL_LAYERS,castles:false});
+    await expect.poll(()=>host.querySelectorAll('[data-institution-ref]')).toHaveLength(0);
+    render(2,ALL_LAYERS,true);
+    await expect.poll(()=>host.querySelectorAll('[data-institution-ref]')).toHaveLength(2);
+    for(const ref of NATIONAL_GEO.institutionRefs!){
+      const mark=host.querySelector<SVGPathElement>(`[data-institution-ref="${ref.id}"] path`)!;
+      const bounds=mark.getBoundingClientRect();
+      expect(bounds.width).toBeGreaterThanOrEqual(11);
+      expect(bounds.width).toBeLessThanOrEqual(18);
+    }
+    root.render(<IncidentMap state={WORLD} geo={OKEHAZAMA_GEO} monthEvents={[]} changedRegions={[]} />);
+    await expect.poll(()=>host.querySelectorAll('[data-institution-ref]')).toHaveLength(0);
+  });
+});
+
 describe('発生型ビューア', () => {
   it('同じ向きの作戦が複数あってもチップが重ならない', async () => {
     const campaign = { attacker: 'imagawa', origin: 'mikawa', target: 'owari', phase: 'marching', troops_active: 1, supply_line_ok: true };

@@ -163,6 +163,14 @@ export interface GeoMountain { name: string; at: Point; rx: number; ry: number }
 /** 隣り合う2つの面の共有境界。province は国境、division は国の内側のゲーム用の分割線。 */
 export interface GeoBorder { a: string; b: string; kind: 'province' | 'division'; d: string }
 
+/** 開始時の史料参照のみ。領域・勢力・選択対象や作戦拠点にはならない。 */
+export interface InstitutionReference {
+  id: string;
+  name: string;
+  at: Point;
+  description: string;
+}
+
 /** 世界ごとの地図（座標・地形・街道・勢力圏・地図外の注記）。 */
 export interface GeoSet {
   width: number;
@@ -171,6 +179,7 @@ export interface GeoSet {
   id: string;
   sites: Record<string, Site>;
   places: Site[];
+  institutionRefs?: readonly InstitutionReference[];
   land: string;
   rivers: { id?: string; name: string; d: string }[];
   mountains: (GeoMountain | { name: string })[];
