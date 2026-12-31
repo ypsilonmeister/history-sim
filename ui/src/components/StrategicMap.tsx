@@ -156,6 +156,29 @@ export function IncidentMap(p: IncidentMapProps) {
 
   // 境界線を持つシートは面の並び順に塗る（局地拠点の印が最後）。ほかのシートは地域の順。
   const shapeOrder = Object.keys(geo.borders ? geo.shapes : state.regions);
+  const localRadius = Math.max(20, 6 / Math.max(0.08, unit * k)); // 概ね直径12px以上、拡大時も城印を囲む。
+  const isLocal = (id: string) => geo.localSiteIds?.has(id) === true;
+  const territoryPath = (id: string) => {
+    if (!isLocal(id)) return geo.shapes[id];
+    const [x, y] = geo.sites[id].marker ?? geo.sites[id].display;
+    const r = localRadius;
+    return `M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+  };
+
+  const drawTerritory = (id: string) => {
+    const r = state.regions[id];
+    if (!geo.shapes[id] || !r?.controller) return null;
+    const meta = factionMeta(r.controller, state), local = isLocal(id);
+    return <path key={id} data-territory={id} data-local-site={local ? '' : undefined}
+      d={territoryPath(id)} fillRule="evenodd" fill={meta.main} fillOpacity={local ? 1 : 0.5}
+      stroke={local ? meta.accent : geo.borders ? undefined : meta.main}
+      strokeOpacity={local ? 1 : 0.55} strokeWidth={local ? 1.6 : 1.2}
+      vectorEffect={local ? 'non-scaling-stroke' : undefined}
+      opacity={dim(ghost.regions[id]?.controller === r.controller)} />;
+  };
+  const drawGhostTerritory = (id: string) => geo.shapes[id] && state.regions[id] && ghost.regions[id]?.controller !== state.regions[id].controller
+    ? <path key={id} className="ghost-area" d={territoryPath(id)} fillRule="evenodd" fill={`url(#${uid}-ghost)`}
+        vectorEffect={isLocal(id) ? 'non-scaling-stroke' : undefined} /> : null;
 
   // 両端の拠点が表示中のシートにある作戦を描く。
   const arrows = campaignArrows(state, monthEvents).filter((a) => geo.sites[a.origin] && geo.sites[a.target]);
@@ -287,16 +310,7 @@ export function IncidentMap(p: IncidentMapProps) {
 
         {layers.territory && (
           <g aria-hidden="true" clipPath={`url(#${uid}-land)`}>
-            {shapeOrder.map((id) => {
-              const r = state.regions[id];
-              if (!geo.shapes[id] || !r?.controller) return null;
-              const meta = factionMeta(r.controller, state);
-              return (
-                <path key={id} data-territory={id} d={geo.shapes[id]} fillRule="evenodd" fill={meta.main} fillOpacity="0.5"
-                  stroke={geo.borders ? undefined : meta.main} strokeOpacity="0.55" strokeWidth="1.2"
-                  opacity={dim(ghost.regions[id]?.controller === r.controller)} />
-              );
-            })}
+            {shapeOrder.filter(id => !isLocal(id)).map(drawTerritory)}
           </g>
         )}
 
@@ -307,14 +321,17 @@ export function IncidentMap(p: IncidentMapProps) {
             ))}
           </g>
         )}
+        {/* 局地の丸は領域でなく点記号。小島や海岸でも陸の形に切り抜かない。 */}
+        {layers.territory && geo.localSiteIds && <g aria-hidden="true" pointerEvents="none">
+          {shapeOrder.filter(isLocal).map(drawTerritory)}
+        </g>}
 
         {ghostOpacity > 0 && (
           <g opacity={ghostOpacity} aria-hidden="true" className="ghost-layer">
             <g clipPath={geo.terrainPaths ? `url(#${uid}-land)` : undefined}>
-              {shapeOrder
-                .filter((id) => geo.shapes[id] && state.regions[id] && ghost.regions[id]?.controller !== state.regions[id].controller)
-                .map((id) => <path key={id} className="ghost-area" d={geo.shapes[id]} fillRule="evenodd" fill={`url(#${uid}-ghost)`} />)}
+              {shapeOrder.filter(id => !isLocal(id)).map(drawGhostTerritory)}
             </g>
+            {geo.localSiteIds && <g pointerEvents="none">{shapeOrder.filter(isLocal).map(drawGhostTerritory)}</g>}
             {ghostArrows.map((a, i, all) => (
               <path key={a.key} className="march ghost-march" d={arrowShape(geo, a, i, all).d} markerEnd={`url(#${uid}-march)`} />
             ))}
