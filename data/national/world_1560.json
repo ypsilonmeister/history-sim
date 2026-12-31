@@ -669,11 +669,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "箕輪長野",
-      "stub": {
-        "replace_with": "nagano-minowa",
-        "schedule": []
-      }
+      "name": "箕輪長野"
     },
     "yura": {
       "exists": true,

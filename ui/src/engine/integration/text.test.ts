@@ -62,6 +62,12 @@ describe('地域名ラベル（regionLabel）', () => {
   });
 });
 
+it('箕輪長野の通常化は由良の仮指定を変更しない', () => {
+  expect(factionLabel('nagano-minowa', world1560)).toBe('箕輪長野');
+  expect(factionLabel('nagano-minowa')).toBe('箕輪長野');
+  expect(factionLabel('yura', world1560)).toBe('由良（仮）');
+});
+
 it('通常勢力になった毛利・尼子を仮表示なしで呼ぶ', () => {
   expect(factionLabel('mori', world1560)).toBe('毛利');
   expect(factionLabel('amago', world1560)).toBe('尼子');

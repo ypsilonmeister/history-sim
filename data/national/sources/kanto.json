@@ -999,9 +999,9 @@
         "heir_status": "known",
         "house": "nagano-minowa-house",
         "home_region": "kozuke_west",
-        "stub": true
+        "stub": false
       },
-      "basis": "採用系当主を無領仮勢力（stub, schedule空）として配置（#96）。"
+      "basis": "採用系当主を無領仮勢力（stub, schedule空）として配置（#96）。 #159で西上野の保持を採用。#430では既存の当主・後継・領地・資源・隣接を維持した通常化候補とする。外交・資源の追加なし。"
     },
     {
       "judgment_id": "yura-narishige",
