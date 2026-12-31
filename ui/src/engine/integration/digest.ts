@@ -91,18 +91,10 @@ export function historyDeviations(
 ): Deviation[] {
   const out: Deviation[] = [];
   const state: State = run.state;
+  /** 時期が外れた部分一致として並べる出来事。 */
+  const offTime = new Set<string>();
 
-  // 1. 参照事実の未達と、主要パターンの未成立／部分一致
-  const facts = checkReferenceFacts(run.chronicle, reference, (month) => run.timeline.getStateAtMonth(month));
-  for (const [id, ok] of Object.entries(facts)) {
-    if (ok) continue;
-    const kind = reference.reference_facts.find((f) => f.id === id)!.check_type;
-    out.push({
-      rank: [1, ['succession_after_death', 'authority_transfer_after_death', 'abdication_with_authority'].includes(kind) ? 1 : 0, factWindowStart(reference, id), id],
-      title: FACT_LABELS[id] ?? `参照事実が未達: ${id}`,
-      detail: '史実のこの出来事は、この世界では起きていません',
-    });
-  }
+  // 1. 主要パターンの未成立／部分一致と、参照事実の未達
   const assigned = assignTargets(run, targets);
   for (const pattern of registry.patterns) {
     const diagnostic = run.diagnostics[pattern.pattern_id];
@@ -118,10 +110,26 @@ export function historyDeviations(
     // 期限がこの世界の最終月より後の出来事は、まだ起きなかったと言えない
     if (!accepted.length && windowEnd > run.last) continue;
     const status = accepted.length ? '部分一致' : '未成立';
+    if (failed.some((f) => f.category === 'time_window')) for (const m of accepted) offTime.add(m.primary_incident_id);
     out.push({
       rank: [1, accepted.length && failed.every((f) => NAME_ONLY.has(f.category)) ? 1 : 0, window, pattern.pattern_id],
       title: `${pattern.display_name}は${status}`,
       detail: unmetDetail(pattern, failed, state),
+    });
+  }
+
+  // 合戦の事実が時期で外れただけで、同じ当事者と場所の合戦が部分一致に並ぶときは「起きていません」と重ねない
+  const shifted = run.chronicle.filter((i) => offTime.has(i.incident_id) && i.kind === 'battle');
+  const facts = checkReferenceFacts(run.chronicle, reference, (month) => run.timeline.getStateAtMonth(month));
+  for (const [id, ok] of Object.entries(facts)) {
+    if (ok) continue;
+    const { check_type: kind, params } = reference.reference_facts.find((f) => f.id === id)!;
+    if (kind === 'battle' && shifted.some((i) => i.region_id === params.region
+      && i.roles.attacker === params.attacker && i.roles.defender === params.defender)) continue;
+    out.push({
+      rank: [1, ['succession_after_death', 'authority_transfer_after_death', 'abdication_with_authority'].includes(kind) ? 1 : 0, factWindowStart(reference, id), id],
+      title: FACT_LABELS[id] ?? `参照事実が未達: ${id}`,
+      detail: '史実のこの出来事は、この世界では起きていません',
     });
   }
 

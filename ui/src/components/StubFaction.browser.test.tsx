@@ -86,7 +86,9 @@ describe('仮勢力の表示', () => {
   it('勢力欄に仮勢力の印と置き換え予定を出す', async () => {
     panel('勢力');
     await expect.poll(() => host.textContent).toContain('試験家（仮）');
-    expect(host.textContent).toContain('仮勢力: 史実の予定で動く。試験の本データ で置き換え予定');
+    expect(host.textContent).toContain('仮勢力: 史実の予定で動く。本データに置き換え予定');
+    // 置き換え先の内部 ID は画面に出さない
+    expect(host.textContent).not.toContain('試験の本データ');
   });
 
   it('仮勢力の地域では手入れのボタンが無効', async () => {

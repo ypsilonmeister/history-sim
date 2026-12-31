@@ -10,7 +10,7 @@ import { diffChronicles } from '../engine/integration/compare.ts';
 import { WORLD } from '../engine/integration/world.ts';
 import type { NamingReport, PatternMatch } from '../engine/naming/index.ts';
 import {
-  controlHistory, cutInPoint, cutInsFor, diffUntil, factionAnchor, HEIR_LABELS, TERRAIN_LABELS, withoutMonthShifts,
+  controlHistory, cutInPoint, cutInsFor, diffUntil, factionAnchor, HEIR_LABELS, heirSummary, TERRAIN_LABELS, withoutMonthShifts,
 } from './incidentView.ts';
 
 const incident = (id: string, month: number, kind: string, roles: Incident['roles'] = {}): Incident => ({
@@ -190,4 +190,29 @@ it('違いの一覧は、断絶・死亡の時期がずれただけのものを�
   const changed = { regions: ['suruga'], factions: ['imagawa', 'takeda'], persons: ['child', 'shingen', 'yoshimoto'] };
   expect(withoutMonthShifts(changed, base, now))
     .toStrictEqual({ regions: ['suruga'], factions: ['takeda'], persons: ['shingen'] });
+});
+
+describe('後継の表示', () => {
+  const state = (faction: object, persons: Record<string, object> = {}) => ({
+    factions: { f: { exists: true, head: 'head', heir_status: 'known', heirs: [], ...faction } },
+    persons: {
+      head: { alive: true, faction: 'f' }, son: { alive: true, faction: 'f' },
+      dead: { alive: false, faction: 'f' }, away: { alive: true, faction: 'g' }, ...persons,
+    },
+  }) as unknown as Pick<State, 'factions' | 'persons'>;
+
+  it('当主になった人、死者、他家にいる人は後継に出さない', () => {
+    expect(heirSummary(state({ heirs: ['head', 'dead', 'away', 'son'] }), 'f'))
+      .toStrictEqual({ label: '決まっている', heirs: ['son'] });
+  });
+
+  it('跡を継げる人が残らないときは「決まっている」と言わない', () => {
+    expect(heirSummary(state({ heirs: ['head'] }), 'f')).toStrictEqual({ label: '未定', heirs: [] });
+    expect(heirSummary(state({ heirs: ['head'], heir_status: 'partial' }), 'f')).toStrictEqual({ label: '不明', heirs: [] });
+    expect(heirSummary(state({ heir_status: 'none' }), 'f')).toStrictEqual({ label: 'なし', heirs: [] });
+  });
+
+  it('断絶した家は後継を出さない', () => {
+    expect(heirSummary(state({ exists: false, head: null, heirs: ['son'] }), 'f')).toBeNull();
+  });
 });

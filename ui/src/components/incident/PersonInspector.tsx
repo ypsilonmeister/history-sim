@@ -1,5 +1,5 @@
 import {
-  HEIR_LABELS, incidentsOfPerson, personFactionLabel, portraitPerson,
+  heirSummary, incidentsOfPerson, personFactionLabel, portraitPerson,
 } from '../../adapter/incidentView.ts';
 import { ROLE_LABELS } from '../../data/metadata';
 import { incidentTitle, monthLabel, regionLabel, STAT_LABELS } from '../../engine/integration/text.ts';
@@ -14,7 +14,8 @@ export function IncidentPersonInspector({ id, sim, onTool }: {
   const { state, run, viewMonth } = sim;
   const person = state.persons[id];
   const campaign = person.active_campaign_id ? state.campaigns[person.active_campaign_id] : null;
-  const headed = Object.values(state.factions).find((f) => f.head === id);
+  const headed = Object.keys(state.factions).find((fid) => state.factions[fid].head === id);
+  const succession = headed ? heirSummary(state, headed) : null;
   const events = incidentsOfPerson(run.chronicle, id, viewMonth);
   return (
     <article className="inspector">
@@ -23,7 +24,7 @@ export function IncidentPersonInspector({ id, sim, onTool }: {
         <div>
           <h3>{person.name ?? id}</h3>
           <p>{personFactionLabel(person.faction, state)}・{ROLE_LABELS[person.role] ?? person.role}・{person.alive ? '生存' : '死亡'}</p>
-          {headed && <p className="note">後継: {HEIR_LABELS[headed.heir_status] ?? headed.heir_status}</p>}
+          {succession && <p className="note">後継: {succession.label}</p>}
           <button type="button" className="gold" disabled={!person.alive || sim.targetMonth === null}
             onClick={() => onTool(id)}>手入れする</button>
         </div>
