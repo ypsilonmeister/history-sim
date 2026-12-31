@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   controlHistory, diffUntil, HEIR_LABELS, personFactionLabel, TERRAIN_LABELS,
 } from '../../adapter/incidentView.ts';
 import {
-  factionFullLabel, factionLabel, factionStatusLabel, FIELD_LABELS, incidentTitle, monthLabel, personLabel,
+  factionFullLabel, factionLabel, factionStatusLabel, FIELD_LABELS, monthLabel, personLabel,
   RELATION_LABELS, regionLabel,
 } from '../../engine/integration/text.ts';
 import { isStub } from '../../engine/incident/index.ts';
@@ -13,6 +13,8 @@ import { Crest } from '../Crest';
 import { IncidentChronicle } from '../IncidentChronicle';
 import type { Selection } from '../StrategicMap';
 import { IncidentPersonInspector } from './PersonInspector';
+
+const OutcomeSummary = lazy(() => import('../OutcomeSummary'));
 
 export const INCIDENT_TABS = ['戦況', '人物', '勢力', '地域・城', '年代記'] as const;
 export type IncidentTab = (typeof INCIDENT_TABS)[number];
@@ -32,15 +34,9 @@ interface Props {
 }
 
 function Status({ sim }: Props) {
-  const { state, run, baseline, viewMonth } = sim;
+  const { state, run, baseline, baselineState, viewMonth, settings } = sim;
   const campaigns = Object.entries(state.campaigns).filter(([, c]) => c.phase in PHASES);
   const infiltrations = Object.entries(state.infiltrations ?? {}).filter(([, i]) => i.phase === 'active');
-  const diff = diffUntil(sim.diff, viewMonth);
-  const differences = [
-    ...diff.added.map((i) => ({ key: `a${i.incident_id}`, text: `新規: ${monthLabel(i.month_index)} ${incidentTitle(i, run.state)}` })),
-    ...diff.removed.map((i) => ({ key: `r${i.incident_id}`, text: `消滅: ${monthLabel(i.month_index)} ${incidentTitle(i, baseline.state)}` })),
-    ...diff.changed.map((c) => ({ key: `c${c.after.incident_id}`, text: `結果変化: ${monthLabel(c.after.month_index)} ${incidentTitle(c.after, run.state)}` })),
-  ];
   return (
     <div>
       <h4>進行中の作戦</h4>
@@ -59,11 +55,13 @@ function Status({ sim }: Props) {
         ))}
         {!infiltrations.length && <li className="note">ありません</li>}
       </ul>
-      <h4>無介入との差（新規 {diff.added.length}・消滅 {diff.removed.length}・結果変化 {diff.changed.length}）</h4>
-      <ul>
-        {differences.map((d) => <li key={d.key}>{d.text}</li>)}
-        {!differences.length && <li className="note">ここまで無介入の世界と同じです</li>}
-      </ul>
+      <h4>手入れで変わったこと</h4>
+      {settings.interventions.length ? (
+        <Suspense fallback={<p className="note">まとめています…</p>}>
+          <OutcomeSummary base={baselineState} now={state} interventions={settings.interventions}
+            diff={diffUntil(sim.diff, viewMonth)} baseNames={baseline.state} nowNames={run.state} />
+        </Suspense>
+      ) : <p className="note">手入れをすると、当主・家・支配の違いがここに出ます</p>}
     </div>
   );
 }

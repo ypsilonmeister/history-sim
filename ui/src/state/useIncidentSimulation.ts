@@ -191,13 +191,12 @@ export function useIncidentSimulation(def: WorldDef, start?: SimulationStart, su
     setViewMonth(targetMonth);
     setCutIns(cardsOf(result, targetMonth));
     const [{ label }] = describeInterventions(result.chronicle, result.state, [iv]);
-    const diff = diffChronicles(baseline, result);
     const kept = interventions.filter((x) => x.month_index > targetMonth).length;
     setNotice({
       text: [
         label,
         iv.kind === 'kill_person' ? '' : '当月の合戦および翌月以降の判断に反映',
-        `無介入との差: 新規 ${diff.added.length}・消滅 ${diff.removed.length}・結果変化 ${diff.changed.length}`,
+        '変わったことは「戦況」にまとめます',
         kept ? `今後の手入れ ${kept} 件を保持したまま再計算しました` : '',
       ].filter(Boolean).join('｜'),
     });
