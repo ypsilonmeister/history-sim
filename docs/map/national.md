@@ -21,7 +21,7 @@ cmp /tmp/national-map.json ui/src/data/generated/national-basemap.json
 
 ## 勢力の塗りと境界
 
-全国119地域のうち70地域は、1920年の郡界を令制国に束ねた面で表示する（[Issue #134](https://github.com/ypsilonmeister/history-sim/issues/134)）。残る49地域は局地拠点で、郡や一国の領域を主張せず実座標の上に小さな印を置く。親面の支配と局地の支配は別。帰属を設定していない親面は、史実の無人・無主を意味しない。
+全国120地域のうち70地域は、1920年の郡界を令制国に束ねた面で表示する（[Issue #134](https://github.com/ypsilonmeister/history-sim/issues/134)）。残る50地域は局地拠点で、郡や一国の領域を主張せず実座標の上に小さな印を置く。親面の支配と局地の支配は別。帰属を設定していない親面は、史実の無人・無主を意味しない。
 
 ### 出典と利用条件
 
