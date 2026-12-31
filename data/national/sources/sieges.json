@@ -1,0 +1,335 @@
+{
+  "meta": {
+    "issue": 313,
+    "checked_on": "2026-12-31",
+    "status": "unreviewed",
+    "record": "docs/decisions/2026-12-31_issue-313_siege-end.md",
+    "comment": "城攻めの長さと終わり方の比較のための調査。査読前。world には入れていない。出典は検索で得た該当箇所の抜粋で確かめ、ページ全体は読んでいない。unit は home=家の本拠、branch=支城。refuge は城を出た主が落ち着いた先で、null は無いか、出典の抜粋では分からないもの。兵数は判定に使わないので入れない。城を落とせずに囲みを解いた例（小田原城の1561年・1569年など）は、長さの比較に使えないので入れていない。"
+  },
+  "sources": [
+    {
+      "id": "SG-SHIMANE",
+      "title": "尼子家の「御一家再興」戦争と山中幸盛（講座資料）",
+      "publisher": "島根県",
+      "url": "https://www.pref.shimane.lg.jp/life/bunka/bunkazai/event/plusonline/online2.data/1kou.pdf",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-YASUGI",
+      "title": "尼子・山中鹿介・富田城・毛利",
+      "publisher": "安来市（保存ページ）",
+      "url": "https://web.archive.org/web/20131112135902/http://www.city.yasugi.shimane.jp/busyo/sangyou/shoko/kankou_joho/genre/shiseki/001_003.html",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-TONDA",
+      "title": "富田林市史 第二巻（本文編II）",
+      "publisher": "富田林市文化財デジタルアーカイブ",
+      "url": "https://adeac.jp/tondabayashi-city/texthtml/d000020/cp000002/ht000116",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-DAITO",
+      "title": "大東市域の支城 野崎城跡・龍間城跡・三箇城跡",
+      "publisher": "大東市",
+      "url": "https://www.city.daito.lg.jp/uploaded/attachment/38964.pdf",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-SHIGA",
+      "title": "史跡観音寺城跡の調査と整備",
+      "publisher": "滋賀県",
+      "url": "https://www.pref.shiga.lg.jp/sd00/2592.html",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-ISHIBE",
+      "title": "新修石部町史 通史篇",
+      "publisher": "湖南市デジタルアーカイブ",
+      "url": "https://adeac.jp/konan-lib/texthtml/d100010/mp000010-100010/ht030450",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-SHINCHO",
+      "title": "信長公記 首巻（四十四）いなは山御取候事",
+      "publisher": "ウィキソース（原文の翻刻）",
+      "url": "https://ja.wikisource.org/wiki/%E4%BF%A1%E9%95%B7%E5%85%AC%E8%A8%98",
+      "evidence_type": "primary_transcription",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-KAKEGAWA1",
+      "title": "徳川家康の掛川城攻め",
+      "publisher": "掛川市",
+      "url": "https://www.city.kakegawa.shizuoka.jp/fs/4/7/5/5/2/7/_/__________.pdf",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-KAKEGAWA2",
+      "title": "徳川家康による掛川城攻めについて（掛川城 家康 読本）",
+      "publisher": "掛川城 家康 読本 公式WEB",
+      "url": "https://www.bt-r.jp/kakegawajo/chapter1",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-KAKEGAWA3",
+      "title": "徳川家康と武田信玄・勝頼",
+      "publisher": "掛川市",
+      "url": "https://www.city.kakegawa.shizuoka.jp/fs/4/7/5/5/2/6/_/_________.pdf",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-KAKEGAWA4",
+      "title": "武田勝頼の遠江侵攻（2023-07-01 講演資料）",
+      "publisher": "掛川市",
+      "url": "https://www.city.kakegawa.shizuoka.jp/fs/4/7/5/5/2/4/_/__________.pdf",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-MIE",
+      "title": "大河内城の戦いと信長の伊勢進攻",
+      "publisher": "三重県（三重の文化）",
+      "url": "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/arekore/detail65.html",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-MATSUSAKA",
+      "title": "大河内城跡",
+      "publisher": "松阪市",
+      "url": "https://www.city.matsusaka.mie.jp/site/culture-info/okawatijyoato.html",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-NAGAHAMA",
+      "title": "小谷城跡",
+      "publisher": "長浜市",
+      "url": "https://www.city.nagahama.lg.jp/cmsfiles/contents/0000000/285/20140523-151329.pdf",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-FUKUI",
+      "title": "再三の近江出兵と滅亡（福井県史 通史編2）",
+      "publisher": "福井県",
+      "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T2/T2-4-01-04-05-02.htm",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "SG-TAKASAKI",
+      "title": "箕輪城跡（高崎市の文化財）",
+      "publisher": "高崎市",
+      "url": "https://www.city.takasaki.gunma.jp/site/cultural-assets/6450.html",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2026-12-31"
+    }
+  ],
+  "events": [
+    {
+      "id": "SG01",
+      "unit": "home",
+      "place": "河内（高屋城・飯盛城）",
+      "time": "1560-07..1560-10",
+      "length": "約4か月",
+      "claim": "三好が7月に河内へ進み、根来寺衆の合力もあったが、10月24日に飯盛城、27日に高屋城が開城した。安見宗房と畠山高政は堺へ退いた。大東市は、飯盛城は交渉による退去で、軍事的な落城ではないとする",
+      "refuge": "堺",
+      "note": "飯盛城24日・高屋城27日は富田林市史。逆の日付とする記述もあり、順序は確定しない",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SG-TONDA",
+        "SG-DAITO"
+      ]
+    },
+    {
+      "id": "SG02",
+      "unit": "home",
+      "place": "出雲（月山富田城）",
+      "time": "1565-04..1566-11",
+      "length": "総攻撃から約19か月",
+      "claim": "1563年10月の白鹿城の陥落で島根半島との連絡を断たれ、1564年2月に伯耆方面で兵粮留が行われた。1565年4月の総攻撃を退けた後は包囲となり、食糧が欠乏して1566年11月21日に降伏した。尼子義久は安芸へ送られ軟禁された",
+      "refuge": null,
+      "note": "兵粮留から数えると約33か月",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SG-SHIMANE",
+        "SG-YASUGI"
+      ]
+    },
+    {
+      "id": "SG03",
+      "unit": "home",
+      "place": "美濃（稲葉山城）",
+      "time": "1567-08",
+      "length": "約2週間",
+      "claim": "8月1日に美濃三人衆が信長へ味方すると申し入れ、信長は城下を焼いて城を鹿垣で囲んだ。8月15日に斎藤龍興は舟で河内長島へ退いた",
+      "refuge": "伊勢長島",
+      "note": "原文に年は書かれていない。落城を9月とみる説がある",
+      "basis": "source",
+      "evidence_type": "primary_transcription",
+      "confidence": "possible",
+      "source_ids": [
+        "SG-SHINCHO"
+      ]
+    },
+    {
+      "id": "SG04",
+      "unit": "home",
+      "place": "南近江（箕作城・観音寺城）",
+      "time": "1568-09",
+      "length": "数日",
+      "claim": "9月12日に箕作城が落ちると、六角承禎・義治は観音寺城で戦わずに甲賀へ退いた。奉行人を務めた在地領主の多くは早くに信長に従っていた",
+      "refuge": "甲賀",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SG-SHIGA",
+        "SG-ISHIBE"
+      ]
+    },
+    {
+      "id": "SG05",
+      "unit": "home",
+      "place": "遠江（掛川城）",
+      "time": "1568-12..1569-05",
+      "length": "5か月余り",
+      "claim": "徳川の付城に囲まれ、一揆も起きて膠着した。家康が和睦を求め、5月に兵糧が欠乏して、今川氏真は北条領の伊豆へ退いた",
+      "refuge": "北条領",
+      "note": "開城は掛川市の資料で17日、家康読本で15日",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SG-KAKEGAWA1",
+        "SG-KAKEGAWA2"
+      ]
+    },
+    {
+      "id": "SG06",
+      "unit": "home",
+      "place": "南伊勢（大河内城）",
+      "time": "1569-08..1569-10",
+      "length": "約50日",
+      "claim": "信長が四方を柵で囲んだ。信長の三男茶筅丸（後の信雄。次男とする資料もある）を養子に入れる条件で和睦し、北畠具教父子は城を出た",
+      "refuge": "同国の別の館",
+      "note": "和議は信長が申し入れたとする（三重県）。信長公記は兵糧の尽きた北畠が申し入れたとし、両説がある",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SG-MIE",
+        "SG-MATSUSAKA"
+      ]
+    },
+    {
+      "id": "SG07",
+      "unit": "home",
+      "place": "北近江（小谷城）",
+      "time": "1573-08..1573-09",
+      "length": "約3週間。虎御前山の築城から約13か月",
+      "claim": "1572年7月に信長が虎御前山に城を築いた。1573年8月に阿閉氏らが内応し、朝倉の援軍が敗れて滅びた後、27日から城内を攻められ、浅井久政・長政は自害した",
+      "refuge": null,
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SG-NAGAHAMA",
+        "SG-FUKUI"
+      ]
+    },
+    {
+      "id": "SG11",
+      "unit": "home",
+      "place": "西上野（箕輪城）",
+      "time": "1566",
+      "length": "不明",
+      "claim": "長野氏が箕輪城を本拠に最後まで抵抗し、1566年に武田信玄に落とされた",
+      "refuge": null,
+      "note": "9月下旬の総攻撃から数日で落ち、長野業盛が自害したとする記述があるが、日付まで確かめた公的資料はない。長さの比較では弱い根拠として扱う",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SG-TAKASAKI"
+      ]
+    },
+    {
+      "id": "SG08",
+      "unit": "branch",
+      "place": "出雲（白鹿城）",
+      "time": "1563-08..1563-10",
+      "length": "3か月弱",
+      "claim": "毛利が10月に占領し、松田誠保は隠岐へ移った",
+      "refuge": "隠岐",
+      "note": "始まりの月は8月の隆元の急死の直後とする二次資料による",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "source_ids": [
+        "SG-SHIMANE"
+      ]
+    },
+    {
+      "id": "SG09",
+      "unit": "branch",
+      "place": "遠江（二俣城）",
+      "time": "1572-10..1572-12",
+      "length": "約2か月",
+      "claim": "武田に囲まれ、水の手を断たれて、助命を条件に12月19日に開城した",
+      "refuge": null,
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SG-KAKEGAWA4"
+      ]
+    },
+    {
+      "id": "SG10",
+      "unit": "branch",
+      "place": "遠江（高天神城）",
+      "time": "1574-05..1574-06",
+      "length": "約1か月",
+      "claim": "5月12日から武田に攻められ、徳川へ援軍を求めたが届かず、城内が割れた末に6月17日に降った。織田の援軍は同じ日に吉田城に着いた",
+      "refuge": null,
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SG-KAKEGAWA3"
+      ]
+    }
+  ]
+}
