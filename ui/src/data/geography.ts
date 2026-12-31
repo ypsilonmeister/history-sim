@@ -180,6 +180,8 @@ export interface GeoSet {
   roads: { name: string; d: string }[];
   /** 地域 id → 勢力圏の輪郭 */
   shapes: Record<string, string>;
+  /** 面の領有とは異なる、地理座標に置いた局地の印。 */
+  localSiteIds?: ReadonlySet<string>;
   /** 支配に関係なく引く境界線。これを持つシートは、面ごとの輪郭を描かない。 */
   borders?: GeoBorder[];
   anchors: Record<string, FactionAnchor>;

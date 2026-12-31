@@ -349,6 +349,7 @@ export const NATIONAL_BASE: GeoSet = {
   mountains: [],
   terrainPaths: { hills: nationalMap.hills, ridges: [] },
   shapes: localMarks,
+  localSiteIds: new Set(LOCAL_SITES),
   // 空でも境界線を持つシートとして扱う（面の並び順に塗り、面ごとの輪郭を描かない）。
   borders: [],
   sites: overviewSites,
@@ -373,7 +374,7 @@ export const NATIONAL_BASE: GeoSet = {
     { name: 'CODH『日本歴史地名大系』施設・地点項目データセット（CC BY 4.0、鷹尾城跡ほかの座標を使用）', url: 'https://doi.org/10.20676/00000456' },
     { name: '奈良文化財研究所 全国遺跡報告総覧（美作高田城跡の座標）', url: 'https://heritagemap.nabunken.go.jp/statistic/73901-%E9%AB%98%E7%94%B0%E5%9F%8E%E8%B7%A1.html' },
   ],
-  note: '現代の地形を使用。境界は1920年の郡界を束ねて推定した国境。細い線は国の内側のゲーム用の区分。点は局地の拠点で、一国全域の支配を意味しない。暫定の無支配表示は帰属未設定。移動は世界データの隣接で決まる。',
+  note: '現代の地形を使用。境界は1920年の郡界を束ねて推定した国境。細い線は国の内側のゲーム用の区分。勢力色の丸は局地拠点（大きさは領地の広さを表さない）。一国全域の支配を意味しない。暫定の無支配表示は帰属未設定。移動は世界データの隣接で決まる。',
 };
 
 export type { Point };

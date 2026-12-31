@@ -16,7 +16,8 @@ import { NATIONAL_GEO } from '../data/geography.regions.ts';
 import { INITIAL_STATE as WORLD } from '../test-fixtures/uiState.ts';
 import { fixtureSource, NATIONAL_SHORT, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
 import { computed } from '../test-fixtures/computed.ts';
-import { IncidentMap } from './StrategicMap';
+import { ALL_LAYERS, IncidentMap, fullView } from './StrategicMap';
+import { FACTIONS } from '../data/metadata';
 
 let root: Root;
 let host: HTMLElement;
@@ -127,6 +128,66 @@ describe('発生型ビューア', () => {
     const face = host.querySelector('[data-territory="tosa"]')!;
     const mark = host.querySelector('[data-territory="tosa_okou"]')!;
     expect(face.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('全国の局地点は国の面と区別し、実座標・勢力色・比較・レイヤーに追従する（#428）', async () => {
+    await page.viewport(1366, 900);
+    host.style.cssText = 'width: 900px; height: 720px';
+    const state = structuredClone(NATIONAL_SHORT().world);
+    const id = 'hoki_kawaoka';
+    const point = NATIONAL_GEO.sites[id].marker!;
+    const mark = () => host.querySelector<SVGPathElement>(`[data-territory="${id}"][data-local-site]`);
+    const parent = () => host.querySelector('[data-territory="hoki"]');
+    const render = (world: State, ghost = world, layers = ALL_LAYERS, diffOnly = false) => root.render(
+      <IncidentMap state={world} geo={NATIONAL_GEO} ghost={ghost} layers={layers} diffOnly={diffOnly} monthEvents={[]} changedRegions={[]} />);
+    render(state);
+    await expect.poll(() => mark()).not.toBeNull();
+    expect(host.querySelectorAll('[data-local-site]')).toHaveLength(52);
+    expect(parent()).toBeNull();
+    const bbox = mark()!.getBBox();
+    expect(bbox.x + bbox.width / 2).toBeCloseTo(point[0], 1);
+    expect(bbox.y + bbox.height / 2).toBeCloseTo(point[1], 1);
+    expect(mark()!.getAttribute('fill')).toBe(FACTIONS.amago.main);
+    expect(mark()!.getAttribute('fill-opacity')).toBe('1');
+    expect(mark()!.closest('g[clip-path]')).toBeNull();
+    expect(host.querySelector('[data-territory="iki_tateishi"]')?.closest('g[clip-path]')).toBeNull();
+    expect(host.querySelector('[data-territory="izumo"]')?.hasAttribute('data-local-site')).toBe(false);
+
+    const changed = structuredClone(state);
+    changed.regions[id].controller = 'mori';
+    changed.regions.hoki.controller = 'amago';
+    render(changed, state, ALL_LAYERS, true);
+    await expect.poll(() => mark()?.getAttribute('fill')).toBe(FACTIONS.mori.main);
+    expect(parent()?.getAttribute('fill-opacity')).toBe('0.5');
+    expect(mark()!.getAttribute('opacity')).toBe('1');
+    expect([...host.querySelectorAll('.ghost-area')].some(path => path.getAttribute('d') === mark()!.getAttribute('d'))).toBe(true);
+    expect(parent()!.compareDocumentPosition(mark()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const unheld = structuredClone(state);
+    unheld.regions[id].controller = null;
+    render(unheld);
+    await expect.poll(mark).toBeNull();
+    render(state, state, { ...ALL_LAYERS, territory: false });
+    await expect.poll(() => host.querySelectorAll('[data-local-site]')).toHaveLength(0);
+    expect(host.querySelector(`[data-region="${id}"]`)).not.toBeNull();
+  });
+
+  it('スマホの全景でも局地の色は見え、拡大時も実座標を保つ（#428）', async () => {
+    await page.viewport(390, 844);
+    host.style.cssText = 'width: 390px; height: 600px';
+    const state = structuredClone(NATIONAL_SHORT().world);
+    const base = fullView(NATIONAL_GEO);
+    const mark = () => host.querySelector<SVGPathElement>('[data-territory="tosa_okou"][data-local-site]');
+    const render = (k: number) => root.render(<IncidentMap state={state} geo={NATIONAL_GEO}
+      compact view={{ ...base, k }} monthEvents={[]} changedRegions={[]} />);
+    const point = NATIONAL_GEO.sites.tosa_okou.marker!;
+    render(1);
+    await expect.poll(() => mark()?.getBoundingClientRect().width ?? 0).toBeGreaterThanOrEqual(11);
+    render(1.85);
+    await expect.poll(() => (host.querySelector('.camera') as SVGGElement)?.style.transform).toContain('scale(1.85)');
+    const bbox = mark()!.getBBox();
+    expect(bbox.x + bbox.width / 2).toBeCloseTo(point[0], 1);
+    expect(bbox.y + bbox.height / 2).toBeCloseTo(point[1], 1);
+    expect(mark()!.getBoundingClientRect().width).toBeGreaterThanOrEqual(11);
   });
 
   it('第四次川中島: 上杉の作戦の矢印の題が、勢力名と出発地・目標になる', async () => {
