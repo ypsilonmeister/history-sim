@@ -117,6 +117,13 @@ it('期末生存: 期末まで生きていれば合格、途中で死ねば死�
   expect(r.reasons).toEqual([{ month: m(1570, 8), reason: '期末まで生存せず' }]);
 });
 
+it('期間を延ばした実行でも、spine.json の period_end より後は合否に入れない（#448）', () => {
+  const base = score(fixture().o);
+  const longer = fixture();
+  longer.deaths['oda-nobunaga'] = last + 1;
+  expect(score({ ...longer.o, last: last + 12 })).toEqual(base);
+});
+
 describe('支配と順序', () => {
   it.each([[m(1566, 8), -12, full], [m(1568, 9), 12, full], [m(1566, 7), -13, '不合格'], [m(1568, 10), 13, '不合格']])(
     '両端を含めて判定 %i', (month, offset, status) => {

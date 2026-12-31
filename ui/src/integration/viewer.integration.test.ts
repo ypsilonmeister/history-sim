@@ -153,7 +153,7 @@ describe('全国版の表示', () => {
     }
   });
 
-  it('「再生」で 1560-05 から自動で進み、桶狭間のカットインをはさんで 1573-12 に結末が出る（英語 ID が出ない）', () => {
+  it('「再生」で 1560-05 から自動で進み、桶狭間のカットインをはさんで 1574-12 に結末が出る（英語 ID が出ない）', () => {
     const r = run(NAT);
     expect(r.first).toBe(18725);
     expect(r.last).toBe(toIndex(NAT.world.period.end as [number, number]));

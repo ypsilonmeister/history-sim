@@ -8,7 +8,7 @@ const eras = [
 
 export const eraYear = (year: number, month = 12) => {
   const era = eras.find(([, y, m]) => year > y || year === y && month >= m);
-  if (!era || year > 1573) return `${year}年`;
+  if (!era || year > 1582) return `${year}年`;
   const n = year - era[1] + 1;
   const numeral = n < 10 ? KANJI[n] : (n < 20 ? '' : KANJI[Math.floor(n / 10)]) + '十' + KANJI[n % 10];
   return `${era[0]}${n === 1 ? '元' : numeral}年`;

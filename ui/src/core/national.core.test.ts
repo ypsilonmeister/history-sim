@@ -2,7 +2,7 @@
  * 全国版の芯（振幅0、高速層）。Issue #162 の裁定（2026-12-16）で統合層から移した。
  *
  * 振幅0は乱数を引かないので、結果がシードに依らない。最初の検査でそれを確かめ、以降は1 run で見る。
- * 振幅を振った分布は統合層（national.integration.test.ts）、1573-12 までの通期の記録は世界線レコードが担う。
+ * 振幅を振った分布は統合層（national.integration.test.ts）、1574-12 までの通期の記録は世界線レコードが担う。
  */
 import { describe, expect, it } from 'vitest';
 import referenceData from '@data/national/reference.json';

@@ -1,11 +1,11 @@
-# 世界線レコード: 全国版（1560–1573）手入れ0
+# 世界線レコード: 全国版（1560–1574）手入れ0
 
 <!-- 生成: npm run worldline（ui/）。手で編集しない。生成日時と対象コミットは `git log -- docs/worldline/` で引く。 -->
 
 ## 実行条件
 
 - 世界: national_1560 / 振幅: 0 / 介入: なし / 主シード: 0 / 集計シード: 0..19
-- 期間: 1560-05〜1573-12
+- 期間: 1560-05〜1574-12
 - RULE_VERSION: e4-0.49
 - registry_version: s0-patterns-0.2+sha256:83cc0c96b59469bb
 
@@ -28,7 +28,7 @@
 | 多気谷 (ise_south) | 北畠 (kitabatake) | 北畠 (kitabatake) |
 | 田城周辺 (shima_tashiro) | 九鬼 (kuki) | 九鬼 (kuki) |
 | 北近江 (omi_north) | 浅井 (azai) | 浅井 (azai) |
-| 南近江 (omi_south) | 六角 (rokkaku) | 織田 (oda) |
+| 南近江 (omi_south) | 六角 (rokkaku) | 三好 (miyoshi) |
 | 越前 (echizen) | 朝倉 (asakura) | 朝倉 (asakura) |
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) | 若狭武田 (wakasa-takeda) |
 | 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) | 三好 (miyoshi) |
@@ -153,7 +153,7 @@
 | 朝倉 (asakura) | 朝倉義景 (asakura-yoshikage) | 存続 |
 | 六角 (rokkaku) | 不在 | 断絶 1572-01（extinct） |
 | 若狭武田 (wakasa-takeda) | 武田義統 (wakasa-takeda-yoshimune) | 存続 |
-| 三好 (miyoshi) | 三好長慶 (miyoshi-nagayoshi) | 存続 |
+| 三好 (miyoshi) | 三好義興 (miyoshi-yoshioki) | 存続 |
 | 河内畠山 (hatakeyama-kawachi) | 不在 | 断絶 1563-01（extinct） |
 | 毛利 (mori) | 毛利輝元（幸鶴丸） (mori-terumoto) | 存続 |
 | 尼子 (amago) | 不在 | 断絶 1568-07（extinct） |
@@ -185,7 +185,7 @@
 | 箕輪長野 (nagano-minowa) | 長野業盛 (nagano-narimori) | 存続 |
 | 由良（仮） (yura) | 不在 | 存続（regency） |
 | 沼田（仮） (numata) | 沼田顕泰 (numata-akiyasu) | 存続 |
-| 岩付太田 (ota-iwatsuki) | 太田資正 (ota-sukemasa) | 存続 |
+| 岩付太田 (ota-iwatsuki) | 不在 | 存続（regency） |
 | 成田（仮） (narita) | 成田長泰 (narita-nagayasu) | 存続 |
 | 伊達 (date) | 伊達輝宗 (date-terumune) | 存続 |
 | 最上 (mogami) | 最上義守 (mogami-yoshimori) | 存続 |
@@ -216,206 +216,206 @@
 
 ## 支配の推移（シード0、区間）
 
-- 駿河 (suruga): 1560-05〜1568-07 今川 (imagawa) → 1568-08〜1573-12 武田 (takeda)
-- 三河 (mikawa): 1560-05〜1560-05 今川 (imagawa) → 1560-06〜1573-12 松平 (matsudaira)
-- 尾張 (owari): 1560-05〜1573-12 織田 (oda)
-- 美濃 (mino): 1560-05〜1568-08 斎藤 (saito) → 1568-09〜1573-12 織田 (oda)
-- 甲斐 (kai): 1560-05〜1573-12 武田 (takeda)
-- 南信濃 (shinano_south): 1560-05〜1573-12 武田 (takeda)
-- 北信濃 (shinano_north): 1560-05〜1573-12 武田 (takeda)
-- 越後 (echigo): 1560-05〜1573-12 越後長尾 (uesugi)
-- 西上野 (kozuke_west): 1560-05〜1573-12 箕輪長野 (nagano-minowa)
-- 北上野 (kozuke_north): 1560-05〜1560-08 北条 (hojo) → 1560-09〜1573-12 越後長尾 (uesugi)
-- 東上野 (kozuke_east): 1560-05〜1573-12 由良（仮） (yura)
-- 相模 (sagami): 1560-05〜1573-12 北条 (hojo)
-- 多気谷 (ise_south): 1560-05〜1573-12 北畠 (kitabatake)
-- 田城周辺 (shima_tashiro): 1560-05〜1573-12 九鬼 (kuki)
-- 北近江 (omi_north): 1560-05〜1573-12 浅井 (azai)
-- 南近江 (omi_south): 1560-05〜1570-12 六角 (rokkaku) → 1571-01〜1571-07 織田 (oda) → 1571-08〜1571-08 浅井 (azai) → 1571-09〜1573-08 三好 (miyoshi) → 1573-09〜1573-12 織田 (oda)
-- 越前 (echizen): 1560-05〜1573-12 朝倉 (asakura)
-- 若狭 (wakasa): 1560-05〜1573-12 若狭武田 (wakasa-takeda)
-- 芥川周辺 (settsu_akutagawa): 1560-05〜1573-12 三好 (miyoshi)
-- 信貴山周辺 (yamato_shigisan): 1560-05〜1573-12 三好 (miyoshi)
-- 山城 (yamashiro): 1560-05〜1573-12 三好 (miyoshi)
-- 河内 (kawachi): 1560-05〜1561-12 河内畠山 (hatakeyama-kawachi) → 1562-01〜1573-12 三好 (miyoshi)
-- 丹波 (tamba): 1560-05〜1573-12 空白
-- 播磨 (harima): 1560-05〜1573-12 空白
-- 備前 (bizen): 1560-05〜1573-12 空白
-- 安芸 (aki): 1560-05〜1573-12 毛利 (mori)
-- 周防 (suo): 1560-05〜1573-12 毛利 (mori)
-- 長門 (nagato): 1560-05〜1573-12 毛利 (mori)
-- 出雲 (izumo): 1560-05〜1567-06 尼子 (amago) → 1567-07〜1573-12 毛利 (mori)
-- 備後 (bingo): 1560-05〜1560-07 空白 → 1560-08〜1573-12 毛利 (mori)
-- 石見 (iwami): 1560-05〜1561-10 空白 → 1561-11〜1573-12 毛利 (mori)
-- 伯耆 (hoki): 1560-05〜1573-12 空白
-- 因幡 (inaba): 1560-05〜1573-12 空白
-- 備中 (bitchu): 1560-05〜1573-12 空白
-- 土佐 (tosa): 1560-05〜1573-12 空白
-- 伊予 (iyo): 1560-05〜1573-12 空白
-- 阿波 (awa): 1560-05〜1573-12 三好 (miyoshi)
-- 讃岐 (sanuki): 1560-05〜1573-12 空白
-- 淡路 (awaji): 1560-05〜1573-12 三好 (miyoshi)
-- 薩摩 (satsuma): 1560-05〜1573-12 空白
-- 大隅 (oosumi): 1560-05〜1573-12 空白
-- 日向 (hyuga): 1560-05〜1573-12 空白
-- 豊前 (buzen): 1560-05〜1573-12 空白
-- 豊後 (bungo): 1560-05〜1573-12 空白
-- 筑前 (chikuzen): 1560-05〜1573-12 空白
-- 筑後 (chikugo): 1560-05〜1573-12 空白
-- 肥前 (hizen): 1560-05〜1573-12 空白
-- 肥後 (higo): 1560-05〜1573-12 空白
-- 陸奥 (mutsu): 1560-05〜1573-12 空白
-- 出羽 (dewa): 1560-05〜1573-12 空白
-- 越中 (etchu): 1560-05〜1573-12 空白
-- 能登 (noto): 1560-05〜1573-12 空白
-- 加賀 (kaga): 1560-05〜1573-12 空白
-- 飛騨 (hida): 1560-05〜1573-12 空白
-- 常陸 (hitachi): 1560-05〜1573-12 佐竹 (satake)
-- 下野 (shimotsuke): 1560-05〜1573-12 結城 (yuki)
-- 下総 (shimousa): 1560-05〜1573-12 千葉 (chiba)
-- 上総 (kazusa): 1560-05〜1573-12 里見 (satomi)
-- 安房 (awa_boso): 1560-05〜1573-12 里見 (satomi)
-- 武蔵 (musashi): 1560-05〜1573-12 岩付太田 (ota-iwatsuki)
-- 岡豊周辺 (tosa_okou): 1560-05〜1573-12 長宗我部（仮） (chosokabe)
-- 本山周辺 (tosa_motoyama): 1560-05〜1573-12 本山（仮） (motoyama)
-- 安芸城周辺 (tosa_aki): 1560-05〜1573-12 安芸（仮） (aki-tosa)
-- 中村周辺 (tosa_nakamura): 1560-05〜1573-12 土佐一条（仮） (tosa-ichijo)
-- 湯築周辺 (iyo_yuzuki): 1560-05〜1573-12 河野（仮） (kono)
-- 黒瀬周辺 (iyo_kurose): 1560-05〜1573-12 西園寺（仮） (saionji-iyo)
-- 地蔵嶽周辺 (iyo_jizogatake): 1560-05〜1573-12 伊予宇都宮（仮） (utsunomiya-iyo)
-- 天霧周辺 (sanuki_amagiri): 1560-05〜1573-12 香川（仮） (kagawa-sanuki)
-- 十河周辺 (sanuki_sogo): 1560-05〜1573-12 三好 (miyoshi)
-- 勝瑞周辺 (awa_shozui): 1560-05〜1573-12 三好 (miyoshi)
-- 七尾周辺 (noto_nanao): 1560-05〜1573-12 能登畠山 (hatakeyama-noto)
-- 松倉周辺 (etchu_matsukura): 1560-05〜1573-12 椎名 (shiina)
-- 鹿児島内城周辺 (satsuma_uchijo): 1560-05〜1573-12 島津 (shimazu)
-- 高山城周辺 (oosumi_kouyama): 1560-05〜1573-12 肝付 (kimotsuki)
-- 飫肥周辺 (hyuga_obi): 1560-05〜1573-12 豊州島津 (shimazu-hoshu)
-- 都城周辺 (hyuga_miyakonojo): 1560-05〜1573-12 北郷 (hongo)
-- 府内周辺 (bungo_funai): 1560-05〜1573-12 大友 (otomo)
-- 岳山城周辺 (chikuzen_gakuzan): 1560-05〜1573-12 宗像 (munakata)
-- 佐嘉周辺 (hizen_saga): 1560-05〜1573-12 龍造寺 (ryuzoji)
-- 大村周辺 (hizen_omura): 1560-05〜1573-12 大村 (omura)
-- 平戸周辺 (hizen_hirado): 1560-05〜1573-12 松浦 (matsura)
-- 人吉周辺 (higo_hitoyoshi): 1560-05〜1573-12 相良 (sagara)
-- 黒川城周辺 (mutsu_kurokawa): 1560-05〜1573-12 蘆名 (ashina)
-- 三春城周辺 (mutsu_miharu): 1560-05〜1573-12 田村 (tamura)
-- 小高城周辺 (mutsu_odaka): 1560-05〜1573-12 相馬 (soma)
-- 三戸城周辺 (mutsu_sannohe): 1560-05〜1573-12 南部 (nanbu)
-- 米沢城周辺 (dewa_yonezawa): 1560-05〜1573-12 伊達 (date)
-- 山形城周辺 (dewa_yamagata): 1560-05〜1573-12 最上 (mogami)
-- 檜山城周辺 (dewa_hiyama): 1560-05〜1573-12 檜山安東 (ando-hiyama)
-- 沼館城周辺 (dewa_numadate): 1560-05〜1573-12 小野寺 (onodera)
-- 萩原周辺 (hida_hagiwara): 1560-05〜1573-12 三木（姉小路） (miki)
-- 妙見岳城周辺 (buzen_myokendake): 1560-05〜1573-12 大友 (otomo)
-- 鷹尾城周辺 (chikugo_takao): 1560-05〜1573-12 田尻 (tajiri)
-- 黒井城周辺 (tamba_kuroi): 1560-05〜1573-12 赤井（黒井） (akai)
-- 龍野古城周辺 (harima_tatsuno): 1560-05〜1573-12 龍野赤松 (akamatsu-tatsuno)
-- 天神山城周辺 (bizen_tenjinyama): 1560-05〜1573-12 浦上（宗景） (uragami)
-- 成羽鶴首城周辺 (bitchu_tsurukubi): 1560-05〜1573-12 三村 (mimura)
-- 河岡周辺 (hoki_kawaoka): 1560-05〜1568-06 尼子 (amago) → 1568-07〜1573-12 空白
-- 和泉 (izumi): 1560-05〜1573-12 空白
-- 紀伊 (kii): 1560-05〜1573-12 空白
-- 但馬 (tajima): 1560-05〜1573-12 空白
-- 美作 (mimasaka): 1560-05〜1573-12 空白
-- 壱岐 (iki): 1560-05〜1573-12 空白
-- 対馬 (tsushima): 1560-05〜1573-12 空白
-- 伊豆 (izu): 1560-05〜1573-12 北条 (hojo)
-- 北伊勢 (ise_north): 1560-05〜1573-12 空白
-- 伊賀 (iga): 1560-05〜1573-12 空白
-- 佐渡 (sado): 1560-05〜1573-12 空白
-- 隠岐 (oki): 1560-05〜1573-12 空白
-- 丹後 (tango): 1560-05〜1573-12 空白
-- 岸和田城周辺 (izumi_kishiwada): 1560-05〜1573-12 三好 (miyoshi)
-- 亀山城周辺 (kii_kameyama): 1560-05〜1573-12 日高湯河 (yukawa-hidaka)
-- 此隅山城周辺 (tajima_konosumiyama): 1560-05〜1573-12 但馬山名 (yamana-tajima)
-- 高田城周辺 (mimasaka_takada): 1560-05〜1573-12 美作三浦 (miura-mimasaka)
-- 金石屋形周辺 (tsushima_kaneishi): 1560-05〜1573-12 対馬宗 (so-tsushima)
-- 神戸城周辺 (ise_north_kanbe): 1560-05〜1573-12 神戸（仮） (kanbe-ise)
-- 羽茂城周辺 (sado_hamochi): 1560-05〜1573-12 羽茂本間（仮） (honma-hamochi)
-- 丹後府中周辺 (tango_fuchu): 1560-05〜1573-12 丹後一色（仮） (isshiki-tango)
-- 神辺城周辺 (bingo_kannabe): 1560-05〜1573-12 毛利 (mori)
-- 山吹城周辺 (iwami_yamabuki): 1560-05〜1562-01 尼子 (amago) → 1562-02〜1573-12 毛利 (mori)
-- 布施天神山城周辺 (inaba_fuse_tenjin): 1560-05〜1573-12 因幡山名（仮） (yamana-inaba)
-- 立石周辺 (iki_tateishi): 1560-05〜1573-12 立石（壱岐）（仮） (tateishi-iki)
-- 百地砦周辺 (iga_momochi): 1560-05〜1573-12 喰代百地（仮） (momochi-iga)
-- 国府尾城周辺 (oki_kounoo): 1560-05〜1573-12 隠岐（国府尾）（仮） (oki-kounoo)
+- 駿河 (suruga): 1560-05〜1568-07 今川 (imagawa) → 1568-08〜1574-12 武田 (takeda)
+- 三河 (mikawa): 1560-05〜1560-05 今川 (imagawa) → 1560-06〜1574-12 松平 (matsudaira)
+- 尾張 (owari): 1560-05〜1574-12 織田 (oda)
+- 美濃 (mino): 1560-05〜1568-08 斎藤 (saito) → 1568-09〜1574-12 織田 (oda)
+- 甲斐 (kai): 1560-05〜1574-12 武田 (takeda)
+- 南信濃 (shinano_south): 1560-05〜1574-12 武田 (takeda)
+- 北信濃 (shinano_north): 1560-05〜1574-12 武田 (takeda)
+- 越後 (echigo): 1560-05〜1574-12 越後長尾 (uesugi)
+- 西上野 (kozuke_west): 1560-05〜1574-12 箕輪長野 (nagano-minowa)
+- 北上野 (kozuke_north): 1560-05〜1560-08 北条 (hojo) → 1560-09〜1574-12 越後長尾 (uesugi)
+- 東上野 (kozuke_east): 1560-05〜1574-12 由良（仮） (yura)
+- 相模 (sagami): 1560-05〜1574-12 北条 (hojo)
+- 多気谷 (ise_south): 1560-05〜1574-12 北畠 (kitabatake)
+- 田城周辺 (shima_tashiro): 1560-05〜1574-12 九鬼 (kuki)
+- 北近江 (omi_north): 1560-05〜1574-12 浅井 (azai)
+- 南近江 (omi_south): 1560-05〜1570-12 六角 (rokkaku) → 1571-01〜1571-07 織田 (oda) → 1571-08〜1571-08 浅井 (azai) → 1571-09〜1573-08 三好 (miyoshi) → 1573-09〜1574-05 織田 (oda) → 1574-06〜1574-12 三好 (miyoshi)
+- 越前 (echizen): 1560-05〜1574-12 朝倉 (asakura)
+- 若狭 (wakasa): 1560-05〜1574-12 若狭武田 (wakasa-takeda)
+- 芥川周辺 (settsu_akutagawa): 1560-05〜1574-12 三好 (miyoshi)
+- 信貴山周辺 (yamato_shigisan): 1560-05〜1574-12 三好 (miyoshi)
+- 山城 (yamashiro): 1560-05〜1574-12 三好 (miyoshi)
+- 河内 (kawachi): 1560-05〜1561-12 河内畠山 (hatakeyama-kawachi) → 1562-01〜1574-12 三好 (miyoshi)
+- 丹波 (tamba): 1560-05〜1574-12 空白
+- 播磨 (harima): 1560-05〜1574-12 空白
+- 備前 (bizen): 1560-05〜1574-12 空白
+- 安芸 (aki): 1560-05〜1574-12 毛利 (mori)
+- 周防 (suo): 1560-05〜1574-12 毛利 (mori)
+- 長門 (nagato): 1560-05〜1574-12 毛利 (mori)
+- 出雲 (izumo): 1560-05〜1567-06 尼子 (amago) → 1567-07〜1574-12 毛利 (mori)
+- 備後 (bingo): 1560-05〜1560-07 空白 → 1560-08〜1574-12 毛利 (mori)
+- 石見 (iwami): 1560-05〜1561-10 空白 → 1561-11〜1574-12 毛利 (mori)
+- 伯耆 (hoki): 1560-05〜1574-12 空白
+- 因幡 (inaba): 1560-05〜1574-12 空白
+- 備中 (bitchu): 1560-05〜1574-12 空白
+- 土佐 (tosa): 1560-05〜1574-12 空白
+- 伊予 (iyo): 1560-05〜1574-12 空白
+- 阿波 (awa): 1560-05〜1574-12 三好 (miyoshi)
+- 讃岐 (sanuki): 1560-05〜1574-12 空白
+- 淡路 (awaji): 1560-05〜1574-12 三好 (miyoshi)
+- 薩摩 (satsuma): 1560-05〜1574-12 空白
+- 大隅 (oosumi): 1560-05〜1574-12 空白
+- 日向 (hyuga): 1560-05〜1574-12 空白
+- 豊前 (buzen): 1560-05〜1574-12 空白
+- 豊後 (bungo): 1560-05〜1574-12 空白
+- 筑前 (chikuzen): 1560-05〜1574-12 空白
+- 筑後 (chikugo): 1560-05〜1574-12 空白
+- 肥前 (hizen): 1560-05〜1574-12 空白
+- 肥後 (higo): 1560-05〜1574-12 空白
+- 陸奥 (mutsu): 1560-05〜1574-12 空白
+- 出羽 (dewa): 1560-05〜1574-12 空白
+- 越中 (etchu): 1560-05〜1574-12 空白
+- 能登 (noto): 1560-05〜1574-12 空白
+- 加賀 (kaga): 1560-05〜1574-12 空白
+- 飛騨 (hida): 1560-05〜1574-12 空白
+- 常陸 (hitachi): 1560-05〜1574-12 佐竹 (satake)
+- 下野 (shimotsuke): 1560-05〜1574-12 結城 (yuki)
+- 下総 (shimousa): 1560-05〜1574-12 千葉 (chiba)
+- 上総 (kazusa): 1560-05〜1574-12 里見 (satomi)
+- 安房 (awa_boso): 1560-05〜1574-12 里見 (satomi)
+- 武蔵 (musashi): 1560-05〜1574-12 岩付太田 (ota-iwatsuki)
+- 岡豊周辺 (tosa_okou): 1560-05〜1574-12 長宗我部（仮） (chosokabe)
+- 本山周辺 (tosa_motoyama): 1560-05〜1574-12 本山（仮） (motoyama)
+- 安芸城周辺 (tosa_aki): 1560-05〜1574-12 安芸（仮） (aki-tosa)
+- 中村周辺 (tosa_nakamura): 1560-05〜1574-12 土佐一条（仮） (tosa-ichijo)
+- 湯築周辺 (iyo_yuzuki): 1560-05〜1574-12 河野（仮） (kono)
+- 黒瀬周辺 (iyo_kurose): 1560-05〜1574-12 西園寺（仮） (saionji-iyo)
+- 地蔵嶽周辺 (iyo_jizogatake): 1560-05〜1574-12 伊予宇都宮（仮） (utsunomiya-iyo)
+- 天霧周辺 (sanuki_amagiri): 1560-05〜1574-12 香川（仮） (kagawa-sanuki)
+- 十河周辺 (sanuki_sogo): 1560-05〜1574-12 三好 (miyoshi)
+- 勝瑞周辺 (awa_shozui): 1560-05〜1574-12 三好 (miyoshi)
+- 七尾周辺 (noto_nanao): 1560-05〜1574-12 能登畠山 (hatakeyama-noto)
+- 松倉周辺 (etchu_matsukura): 1560-05〜1574-12 椎名 (shiina)
+- 鹿児島内城周辺 (satsuma_uchijo): 1560-05〜1574-12 島津 (shimazu)
+- 高山城周辺 (oosumi_kouyama): 1560-05〜1574-12 肝付 (kimotsuki)
+- 飫肥周辺 (hyuga_obi): 1560-05〜1574-12 豊州島津 (shimazu-hoshu)
+- 都城周辺 (hyuga_miyakonojo): 1560-05〜1574-12 北郷 (hongo)
+- 府内周辺 (bungo_funai): 1560-05〜1574-12 大友 (otomo)
+- 岳山城周辺 (chikuzen_gakuzan): 1560-05〜1574-12 宗像 (munakata)
+- 佐嘉周辺 (hizen_saga): 1560-05〜1574-12 龍造寺 (ryuzoji)
+- 大村周辺 (hizen_omura): 1560-05〜1574-12 大村 (omura)
+- 平戸周辺 (hizen_hirado): 1560-05〜1574-12 松浦 (matsura)
+- 人吉周辺 (higo_hitoyoshi): 1560-05〜1574-12 相良 (sagara)
+- 黒川城周辺 (mutsu_kurokawa): 1560-05〜1574-12 蘆名 (ashina)
+- 三春城周辺 (mutsu_miharu): 1560-05〜1574-12 田村 (tamura)
+- 小高城周辺 (mutsu_odaka): 1560-05〜1574-12 相馬 (soma)
+- 三戸城周辺 (mutsu_sannohe): 1560-05〜1574-12 南部 (nanbu)
+- 米沢城周辺 (dewa_yonezawa): 1560-05〜1574-12 伊達 (date)
+- 山形城周辺 (dewa_yamagata): 1560-05〜1574-12 最上 (mogami)
+- 檜山城周辺 (dewa_hiyama): 1560-05〜1574-12 檜山安東 (ando-hiyama)
+- 沼館城周辺 (dewa_numadate): 1560-05〜1574-12 小野寺 (onodera)
+- 萩原周辺 (hida_hagiwara): 1560-05〜1574-12 三木（姉小路） (miki)
+- 妙見岳城周辺 (buzen_myokendake): 1560-05〜1574-12 大友 (otomo)
+- 鷹尾城周辺 (chikugo_takao): 1560-05〜1574-12 田尻 (tajiri)
+- 黒井城周辺 (tamba_kuroi): 1560-05〜1574-12 赤井（黒井） (akai)
+- 龍野古城周辺 (harima_tatsuno): 1560-05〜1574-12 龍野赤松 (akamatsu-tatsuno)
+- 天神山城周辺 (bizen_tenjinyama): 1560-05〜1574-12 浦上（宗景） (uragami)
+- 成羽鶴首城周辺 (bitchu_tsurukubi): 1560-05〜1574-12 三村 (mimura)
+- 河岡周辺 (hoki_kawaoka): 1560-05〜1568-06 尼子 (amago) → 1568-07〜1574-12 空白
+- 和泉 (izumi): 1560-05〜1574-12 空白
+- 紀伊 (kii): 1560-05〜1574-12 空白
+- 但馬 (tajima): 1560-05〜1574-12 空白
+- 美作 (mimasaka): 1560-05〜1574-12 空白
+- 壱岐 (iki): 1560-05〜1574-12 空白
+- 対馬 (tsushima): 1560-05〜1574-12 空白
+- 伊豆 (izu): 1560-05〜1574-12 北条 (hojo)
+- 北伊勢 (ise_north): 1560-05〜1574-12 空白
+- 伊賀 (iga): 1560-05〜1574-12 空白
+- 佐渡 (sado): 1560-05〜1574-12 空白
+- 隠岐 (oki): 1560-05〜1574-12 空白
+- 丹後 (tango): 1560-05〜1574-12 空白
+- 岸和田城周辺 (izumi_kishiwada): 1560-05〜1574-12 三好 (miyoshi)
+- 亀山城周辺 (kii_kameyama): 1560-05〜1574-12 日高湯河 (yukawa-hidaka)
+- 此隅山城周辺 (tajima_konosumiyama): 1560-05〜1574-12 但馬山名 (yamana-tajima)
+- 高田城周辺 (mimasaka_takada): 1560-05〜1574-12 美作三浦 (miura-mimasaka)
+- 金石屋形周辺 (tsushima_kaneishi): 1560-05〜1574-12 対馬宗 (so-tsushima)
+- 神戸城周辺 (ise_north_kanbe): 1560-05〜1574-12 神戸（仮） (kanbe-ise)
+- 羽茂城周辺 (sado_hamochi): 1560-05〜1574-12 羽茂本間（仮） (honma-hamochi)
+- 丹後府中周辺 (tango_fuchu): 1560-05〜1574-12 丹後一色（仮） (isshiki-tango)
+- 神辺城周辺 (bingo_kannabe): 1560-05〜1574-12 毛利 (mori)
+- 山吹城周辺 (iwami_yamabuki): 1560-05〜1562-01 尼子 (amago) → 1562-02〜1574-12 毛利 (mori)
+- 布施天神山城周辺 (inaba_fuse_tenjin): 1560-05〜1574-12 因幡山名（仮） (yamana-inaba)
+- 立石周辺 (iki_tateishi): 1560-05〜1574-12 立石（壱岐）（仮） (tateishi-iki)
+- 百地砦周辺 (iga_momochi): 1560-05〜1574-12 喰代百地（仮） (momochi-iga)
+- 国府尾城周辺 (oki_kounoo): 1560-05〜1574-12 隠岐（国府尾）（仮） (oki-kounoo)
 
 ## 当主の推移（シード0、区間）
 
 - 今川 (imagawa): 1560-05〜1569-07 今川氏真 (imagawa-ujizane)（1569-08 断絶）
-- 織田 (oda): 1560-05〜1573-12 織田信長 (oda-nobunaga)
-- 松平 (matsudaira): 1560-05〜1573-12 松平元康 (matsudaira-motoyasu)
+- 織田 (oda): 1560-05〜1574-12 織田信長 (oda-nobunaga)
+- 松平 (matsudaira): 1560-05〜1574-12 松平元康 (matsudaira-motoyasu)
 - 斎藤 (saito): 1560-05〜1562-03 斎藤義龍 (saito-yoshitatsu) → 1562-04〜1569-08 斎藤龍興 (saito-tatsuoki)（1569-09 断絶）
-- 武田 (takeda): 1560-05〜1573-09 武田信玄 (takeda-harunobu) → 1573-10〜1573-12 武田義信 (takeda-yoshinobu)
-- 越後長尾 (uesugi): 1560-05〜1573-12 長尾景虎 (uesugi-kenshin)
-- 北条 (hojo): 1560-05〜1573-12 北条氏政 (hojo-ujimasa)
-- 北畠 (kitabatake): 1560-05〜1562-05 北畠具教 (kitabatake-tomonori) → 1562-06〜1573-12 北畠具房 (kitabatake-tomofusa)
-- 九鬼 (kuki): 1560-05〜1573-12 九鬼浄隆 (kuki-joryu)
-- 浅井 (azai): 1560-05〜1573-12 浅井久政 (azai-hisamasa)
-- 朝倉 (asakura): 1560-05〜1573-12 朝倉義景 (asakura-yoshikage)
+- 武田 (takeda): 1560-05〜1573-09 武田信玄 (takeda-harunobu) → 1573-10〜1574-12 武田義信 (takeda-yoshinobu)
+- 越後長尾 (uesugi): 1560-05〜1574-12 長尾景虎 (uesugi-kenshin)
+- 北条 (hojo): 1560-05〜1574-12 北条氏政 (hojo-ujimasa)
+- 北畠 (kitabatake): 1560-05〜1562-05 北畠具教 (kitabatake-tomonori) → 1562-06〜1574-12 北畠具房 (kitabatake-tomofusa)
+- 九鬼 (kuki): 1560-05〜1574-12 九鬼浄隆 (kuki-joryu)
+- 浅井 (azai): 1560-05〜1574-12 浅井久政 (azai-hisamasa)
+- 朝倉 (asakura): 1560-05〜1574-12 朝倉義景 (asakura-yoshikage)
 - 六角 (rokkaku): 1560-05〜1571-12 六角義治 (rokkaku-yoshiharu)（1572-01 断絶）
-- 若狭武田 (wakasa-takeda): 1560-05〜1573-12 武田義統 (wakasa-takeda-yoshimune)
-- 三好 (miyoshi): 1560-05〜1573-12 三好長慶 (miyoshi-nagayoshi)
+- 若狭武田 (wakasa-takeda): 1560-05〜1574-12 武田義統 (wakasa-takeda-yoshimune)
+- 三好 (miyoshi): 1560-05〜1574-07 三好長慶 (miyoshi-nagayoshi) → 1574-08〜1574-12 三好義興 (miyoshi-yoshioki)
 - 河内畠山 (hatakeyama-kawachi): 1560-05〜1562-12 畠山高政 (hatakeyama-takamasa)（1563-01 断絶）
-- 毛利 (mori): 1560-05〜1562-09 毛利隆元 (mori-takamoto) → 1562-10〜1573-12 毛利輝元（幸鶴丸） (mori-terumoto)
+- 毛利 (mori): 1560-05〜1562-09 毛利隆元 (mori-takamoto) → 1562-10〜1574-12 毛利輝元（幸鶴丸） (mori-terumoto)
 - 尼子 (amago): 1560-05〜1568-06 尼子晴久 (amago-haruhisa)（1568-07 断絶）
-- 島津 (shimazu): 1560-05〜1569-09 島津貴久 (shimazu-takahisa) → 1569-10〜1573-12 島津義久 (shimazu-yoshihisa)
-- 豊州島津 (shimazu-hoshu): 1560-05〜1565-10 島津忠親 (shimazu-tadachika) → 1565-11〜1573-12 不在
-- 北郷 (hongo): 1560-05〜1573-12 北郷時久 (hongo-tokihisa)
-- 肝付 (kimotsuki): 1560-05〜1568-08 肝付兼続 (kimotsuki-kanetsugu) → 1568-09〜1573-12 不在
-- 相良 (sagara): 1560-05〜1573-12 相良義陽 (sagara-yoshihi)
-- 大友 (otomo): 1560-05〜1573-12 大友義鎮 (otomo-yoshishige)
-- 宗像 (munakata): 1560-05〜1573-12 宗像氏貞 (munakata-ujisada)
-- 龍造寺 (ryuzoji): 1560-05〜1573-12 龍造寺隆信 (ryuzoji-takanobu)
-- 大村 (omura): 1560-05〜1573-12 大村純忠 (omura-sumitada)
-- 松浦 (matsura): 1560-05〜1573-12 松浦隆信 (matsura-takanobu)
-- 長宗我部（仮） (chosokabe): 1560-05〜1562-03 長宗我部国親 (chosokabe-kunichika) → 1562-04〜1573-12 長宗我部元親 (chosokabe-motochika)
-- 本山（仮） (motoyama): 1560-05〜1573-12 本山茂辰 (motoyama-shigetoki)
-- 安芸（仮） (aki-tosa): 1560-05〜1573-12 安芸国虎 (aki-kunitora)
-- 土佐一条（仮） (tosa-ichijo): 1560-05〜1573-12 一条兼定 (ichijo-kanesada)
-- 河野（仮） (kono): 1560-05〜1573-12 河野通宣 (kono-michinobu-sakyo)
-- 西園寺（仮） (saionji-iyo): 1560-05〜1573-12 西園寺実清 (saionji-sanekiyo)
-- 伊予宇都宮（仮） (utsunomiya-iyo): 1560-05〜1573-12 宇都宮豊綱 (utsunomiya-toyotsuna)
-- 香川（仮） (kagawa-sanuki): 1560-05〜1573-12 香川之景 (kagawa-yukikage)
-- 能登畠山 (hatakeyama-noto): 1560-05〜1573-12 畠山義綱 (hatakeyama-yoshitsuna)
-- 椎名 (shiina): 1560-05〜1573-12 椎名康胤 (shiina-yasutane)
-- 佐竹 (satake): 1560-05〜1573-12 佐竹義昭 (satake-yoshiaki)
-- 常陸小田（仮） (oda-hitachi): 1560-05〜1573-12 小田氏治 (oda-ujiharu)
-- 結城 (yuki): 1560-05〜1573-12 結城晴朝 (yuki-harutomo)
-- 那須（仮） (nasu): 1560-05〜1573-12 那須資胤 (nasu-suketane)
-- 千葉 (chiba): 1560-05〜1573-12 千葉胤富 (chiba-tanetomi)
-- 箕輪長野 (nagano-minowa): 1560-05〜1562-06 長野業正 (nagano-narimasa) → 1562-07〜1573-12 長野業盛 (nagano-narimori)
-- 由良（仮） (yura): 1560-05〜1566-06 由良成繁 (yura-narishige) → 1566-07〜1573-12 不在
-- 沼田（仮） (numata): 1560-05〜1573-12 沼田顕泰 (numata-akiyasu)
-- 岩付太田 (ota-iwatsuki): 1560-05〜1573-12 太田資正 (ota-sukemasa)
-- 成田（仮） (narita): 1560-05〜1573-12 成田長泰 (narita-nagayasu)
-- 伊達 (date): 1560-05〜1572-03 伊達晴宗 (date-harumune) → 1572-04〜1573-12 伊達輝宗 (date-terumune)
-- 最上 (mogami): 1560-05〜1573-12 最上義守 (mogami-yoshimori)
-- 蘆名 (ashina): 1560-05〜1573-09 蘆名盛氏 (ashina-moriuji) → 1573-10〜1573-12 不在
-- 田村 (tamura): 1560-05〜1573-12 田村隆顕 (tamura-takaaki)
-- 相馬 (soma): 1560-05〜1573-12 相馬盛胤 (soma-moritane)
-- 南部 (nanbu): 1560-05〜1571-01 南部晴政 (nanbu-harumasa) → 1571-02〜1573-12 不在
-- 檜山安東 (ando-hiyama): 1560-05〜1573-12 安東愛季 (ando-chikasue)
-- 小野寺 (onodera): 1560-05〜1573-12 小野寺輝道 (onodera-terumichi)
-- 里見 (satomi): 1560-05〜1573-12 里見義弘 (satomi-yoshihiro)
-- 三木（姉小路） (miki): 1560-05〜1573-12 三木良頼 (miki-yoshiyori)
-- 田尻 (tajiri): 1560-05〜1573-12 田尻親種 (tajiri-chikatane)
-- 赤井（黒井） (akai): 1560-05〜1573-12 赤井（荻野）直正 (akai-naomasa)
-- 龍野赤松 (akamatsu-tatsuno): 1560-05〜1573-12 赤松政秀 (akamatsu-masahide)
-- 浦上（宗景） (uragami): 1560-05〜1573-12 浦上宗景 (uragami-munekage)
-- 三村 (mimura): 1560-05〜1573-12 三村家親 (mimura-iechika)
-- 日高湯河 (yukawa-hidaka): 1560-05〜1573-12 湯河直光 (yukawa-naomitsu)
-- 但馬山名 (yamana-tajima): 1560-05〜1573-12 山名祐豊 (yamana-suketoyo)
-- 美作三浦 (miura-mimasaka): 1560-05〜1573-12 三浦貞勝 (miura-sadakatsu)
-- 対馬宗 (so-tsushima): 1560-05〜1573-12 宗義調 (so-yoshishige)
-- 神戸（仮） (kanbe-ise): 1560-05〜1573-12 不在
-- 羽茂本間（仮） (honma-hamochi): 1560-05〜1573-12 不在
-- 丹後一色（仮） (isshiki-tango): 1560-05〜1573-12 不在
-- 因幡山名（仮） (yamana-inaba): 1560-05〜1573-12 不在
-- 立石（壱岐）（仮） (tateishi-iki): 1560-05〜1573-12 不在
-- 喰代百地（仮） (momochi-iga): 1560-05〜1573-12 不在
-- 隠岐（国府尾）（仮） (oki-kounoo): 1560-05〜1573-12 不在
+- 島津 (shimazu): 1560-05〜1569-09 島津貴久 (shimazu-takahisa) → 1569-10〜1574-12 島津義久 (shimazu-yoshihisa)
+- 豊州島津 (shimazu-hoshu): 1560-05〜1565-10 島津忠親 (shimazu-tadachika) → 1565-11〜1574-12 不在
+- 北郷 (hongo): 1560-05〜1574-12 北郷時久 (hongo-tokihisa)
+- 肝付 (kimotsuki): 1560-05〜1568-08 肝付兼続 (kimotsuki-kanetsugu) → 1568-09〜1574-12 不在
+- 相良 (sagara): 1560-05〜1574-12 相良義陽 (sagara-yoshihi)
+- 大友 (otomo): 1560-05〜1574-12 大友義鎮 (otomo-yoshishige)
+- 宗像 (munakata): 1560-05〜1574-12 宗像氏貞 (munakata-ujisada)
+- 龍造寺 (ryuzoji): 1560-05〜1574-12 龍造寺隆信 (ryuzoji-takanobu)
+- 大村 (omura): 1560-05〜1574-12 大村純忠 (omura-sumitada)
+- 松浦 (matsura): 1560-05〜1574-12 松浦隆信 (matsura-takanobu)
+- 長宗我部（仮） (chosokabe): 1560-05〜1562-03 長宗我部国親 (chosokabe-kunichika) → 1562-04〜1574-12 長宗我部元親 (chosokabe-motochika)
+- 本山（仮） (motoyama): 1560-05〜1574-12 本山茂辰 (motoyama-shigetoki)
+- 安芸（仮） (aki-tosa): 1560-05〜1574-12 安芸国虎 (aki-kunitora)
+- 土佐一条（仮） (tosa-ichijo): 1560-05〜1574-12 一条兼定 (ichijo-kanesada)
+- 河野（仮） (kono): 1560-05〜1574-12 河野通宣 (kono-michinobu-sakyo)
+- 西園寺（仮） (saionji-iyo): 1560-05〜1574-12 西園寺実清 (saionji-sanekiyo)
+- 伊予宇都宮（仮） (utsunomiya-iyo): 1560-05〜1574-12 宇都宮豊綱 (utsunomiya-toyotsuna)
+- 香川（仮） (kagawa-sanuki): 1560-05〜1574-12 香川之景 (kagawa-yukikage)
+- 能登畠山 (hatakeyama-noto): 1560-05〜1574-12 畠山義綱 (hatakeyama-yoshitsuna)
+- 椎名 (shiina): 1560-05〜1574-12 椎名康胤 (shiina-yasutane)
+- 佐竹 (satake): 1560-05〜1574-12 佐竹義昭 (satake-yoshiaki)
+- 常陸小田（仮） (oda-hitachi): 1560-05〜1574-12 小田氏治 (oda-ujiharu)
+- 結城 (yuki): 1560-05〜1574-12 結城晴朝 (yuki-harutomo)
+- 那須（仮） (nasu): 1560-05〜1574-12 那須資胤 (nasu-suketane)
+- 千葉 (chiba): 1560-05〜1574-12 千葉胤富 (chiba-tanetomi)
+- 箕輪長野 (nagano-minowa): 1560-05〜1562-06 長野業正 (nagano-narimasa) → 1562-07〜1574-12 長野業盛 (nagano-narimori)
+- 由良（仮） (yura): 1560-05〜1566-06 由良成繁 (yura-narishige) → 1566-07〜1574-12 不在
+- 沼田（仮） (numata): 1560-05〜1574-12 沼田顕泰 (numata-akiyasu)
+- 岩付太田 (ota-iwatsuki): 1560-05〜1574-07 太田資正 (ota-sukemasa) → 1574-08〜1574-12 不在
+- 成田（仮） (narita): 1560-05〜1574-12 成田長泰 (narita-nagayasu)
+- 伊達 (date): 1560-05〜1572-03 伊達晴宗 (date-harumune) → 1572-04〜1574-12 伊達輝宗 (date-terumune)
+- 最上 (mogami): 1560-05〜1574-12 最上義守 (mogami-yoshimori)
+- 蘆名 (ashina): 1560-05〜1573-09 蘆名盛氏 (ashina-moriuji) → 1573-10〜1574-12 不在
+- 田村 (tamura): 1560-05〜1574-12 田村隆顕 (tamura-takaaki)
+- 相馬 (soma): 1560-05〜1574-12 相馬盛胤 (soma-moritane)
+- 南部 (nanbu): 1560-05〜1571-01 南部晴政 (nanbu-harumasa) → 1571-02〜1574-12 不在
+- 檜山安東 (ando-hiyama): 1560-05〜1574-12 安東愛季 (ando-chikasue)
+- 小野寺 (onodera): 1560-05〜1574-12 小野寺輝道 (onodera-terumichi)
+- 里見 (satomi): 1560-05〜1574-12 里見義弘 (satomi-yoshihiro)
+- 三木（姉小路） (miki): 1560-05〜1574-12 三木良頼 (miki-yoshiyori)
+- 田尻 (tajiri): 1560-05〜1574-12 田尻親種 (tajiri-chikatane)
+- 赤井（黒井） (akai): 1560-05〜1574-12 赤井（荻野）直正 (akai-naomasa)
+- 龍野赤松 (akamatsu-tatsuno): 1560-05〜1574-12 赤松政秀 (akamatsu-masahide)
+- 浦上（宗景） (uragami): 1560-05〜1574-12 浦上宗景 (uragami-munekage)
+- 三村 (mimura): 1560-05〜1574-12 三村家親 (mimura-iechika)
+- 日高湯河 (yukawa-hidaka): 1560-05〜1574-12 湯河直光 (yukawa-naomitsu)
+- 但馬山名 (yamana-tajima): 1560-05〜1574-12 山名祐豊 (yamana-suketoyo)
+- 美作三浦 (miura-mimasaka): 1560-05〜1574-12 三浦貞勝 (miura-sadakatsu)
+- 対馬宗 (so-tsushima): 1560-05〜1574-12 宗義調 (so-yoshishige)
+- 神戸（仮） (kanbe-ise): 1560-05〜1574-12 不在
+- 羽茂本間（仮） (honma-hamochi): 1560-05〜1574-12 不在
+- 丹後一色（仮） (isshiki-tango): 1560-05〜1574-12 不在
+- 因幡山名（仮） (yamana-inaba): 1560-05〜1574-12 不在
+- 立石（壱岐）（仮） (tateishi-iki): 1560-05〜1574-12 不在
+- 喰代百地（仮） (momochi-iga): 1560-05〜1574-12 不在
+- 隠岐（国府尾）（仮） (oki-kounoo): 1560-05〜1574-12 不在
 
 ## トレース目標（シード0）
 
@@ -458,7 +458,7 @@
 - 史実にない大事件: 出雲の支配変化（尼子→毛利） — 1567-07
 - 史実にない大事件: 駿河の支配変化（今川→武田） — 1568-08
 - 史実にない大事件: 美濃の支配変化（斎藤→織田） — 1568-09
-- 史実にない大事件: 南近江の支配変化（三好→織田） — 1573-09
+- 史実にない大事件: 南近江の支配変化（織田→三好） — 1574-06
 - 史実にない大事件: 長宗我部国親の病死 — 1562-04
 - 史実にない大事件: 長野業正の病死 — 1562-07
 - 史実にない大事件: 島津忠親の病死 — 1565-11
@@ -470,11 +470,14 @@
 - 史実にない大事件: 伊達晴宗の病死 — 1572-04
 - 史実にない大事件: 蘆名盛氏の病死 — 1573-10
 - 史実にない大事件: 武田信玄の病死 — 1573-10
+- 史実にない大事件: 三好長慶の病死 — 1574-08
+- 史実にない大事件: 太田資正の病死 — 1574-08
 - 史実にない大事件: 備後の支配変化（なし→毛利） — 1560-08
 - 史実にない大事件: 石見の支配変化（なし→毛利） — 1561-11
 - 史実にない大事件: 南近江の支配変化（六角→織田） — 1571-01
 - 史実にない大事件: 南近江の支配変化（織田→浅井） — 1571-08
 - 史実にない大事件: 南近江の支配変化（浅井→三好） — 1571-09
+- 史実にない大事件: 南近江の支配変化（三好→織田） — 1573-09
 - 史実にない大事件: 備後の合戦（尼子対在地の守兵・引き分け・損害 55/84） — 1560-05
 - 史実にない大事件: 越後の合戦（武田対越後長尾・守備側の勝利・損害 128/54） — 1560-05
 - 史実にない大事件: 河内の合戦（三好対河内畠山・攻撃側の勝利・損害 120/199） — 1560-05
@@ -636,6 +639,17 @@
 - 史実にない大事件: 北信濃の合戦（上杉対武田・守備側の勝利・損害 83/46） — 1573-09
 - 史実にない大事件: 駿河の合戦（松平対武田・守備側の勝利・損害 114/91） — 1573-11
 - 史実にない大事件: 上総の合戦（北条対里見・守備側の勝利・損害 65/56） — 1573-12
+- 史実にない大事件: 下総の合戦（佐竹対千葉・引き分け・損害 63/63） — 1574-01
+- 史実にない大事件: 南近江の合戦（三好対織田・攻撃側の勝利・損害 64/198） — 1574-04
+- 史実にない大事件: 北信濃の合戦（上杉対武田・守備側の勝利・損害 80/47） — 1574-05
+- 史実にない大事件: 下総の合戦（佐竹対千葉・引き分け・損害 59/62） — 1574-06
+- 史実にない大事件: 駿河の合戦（松平対武田・守備側の勝利・損害 108/90） — 1574-06
+- 史実にない大事件: 上総の合戦（北条対里見・守備側の勝利・損害 71/55） — 1574-07
+- 史実にない大事件: 下総の合戦（岩付太田対千葉・攻撃側の勝利・損害 51/79） — 1574-07
+- 史実にない大事件: 駿河の合戦（松平対武田・守備側の勝利・損害 102/89） — 1574-07
+- 史実にない大事件: 下総の合戦（佐竹対千葉・攻撃側の勝利・損害 40/62） — 1574-09
+- 史実にない大事件: 北信濃の合戦（上杉対武田・守備側の勝利・損害 77/50） — 1574-12
+- 史実にない大事件: 駿河の合戦（松平対武田・引き分け・損害 97/88） — 1574-12
 - 史実にない大事件: 伊達稙宗の病死 — 1561-08
 - 史実にない大事件: 小畠虎盛の病死 — 1561-10
 - 史実にない大事件: 島津忠良の病死 — 1561-11
@@ -669,7 +683,7 @@
 | 多気谷 (ise_south) | 北畠 (kitabatake) 20/20 |
 | 田城周辺 (shima_tashiro) | 九鬼 (kuki) 20/20 |
 | 北近江 (omi_north) | 浅井 (azai) 20/20 |
-| 南近江 (omi_south) | 織田 (oda) 20/20 |
+| 南近江 (omi_south) | 三好 (miyoshi) 20/20 |
 | 越前 (echizen) | 朝倉 (asakura) 20/20 |
 | 若狭 (wakasa) | 若狭武田 (wakasa-takeda) 20/20 |
 | 芥川周辺 (settsu_akutagawa) | 三好 (miyoshi) 20/20 |
@@ -807,10 +821,14 @@
 採点とは別の観測値であり、史実との不一致を示すものではない。N3b の発報条件とは別に、1回の往復から数える。国と局地拠点が混在する。
 
 全 124 地域中、既存 N3b 対象 15、対象外 109。
-全国の往復 0 件（短期 0 件）。
-N3b 対象地域 0 件（短期 0 件）、対象外地域 0 件（短期 0 件）。
+全国の往復 1 件（短期 1 件）。
+N3b 対象地域 1 件（短期 1 件）、対象外地域 0 件（短期 0 件）。
 
-実際の既存 N3b 警告（地域×月を重複除外）との重複 0 件（短期 0 件）、非重複 0 件（短期 0 件）。
+実際の既存 N3b 警告（地域×月を重複除外）との重複 0 件（短期 0 件）、非重複 1 件（短期 1 件）。
 既存警告 0 件中、往復観測との対応を確認できない警告 0 件。
 
-往復の該当なし（全地域0件）。
+| 地域 | 既存 N3b 対象 | 往復件数 | 短期件数 | 警告と重複 | 警告と非重複 |
+| --- | --- | --- | --- | --- | --- |
+| 南近江 (omi_south) | 対象 | 1 | 1 | 0 | 1 |
+
+往復0件の 123 地域は表から省略。
