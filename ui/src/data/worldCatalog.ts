@@ -2,7 +2,7 @@
 export const WORLD_LABELS = {
   okehazama_world: '桶狭間（縦切り）',
   owari_1552: '尾張掌握（1552–1560）',
-  national_1560: '全国版（1560–1573）',
+  national_1560: '全国版（1560–1574）',
 } as const;
 
 export type WorldId = keyof typeof WORLD_LABELS;

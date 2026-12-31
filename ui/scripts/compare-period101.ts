@@ -2,7 +2,7 @@
  * Issue #101 段1: 期間延長（〜1573-12）が、延長前の範囲（〜1567-12）の結果を変えないことを確かめる。
  * 基準ルートと候補ルートの全国版入力を、振幅 × シードごとに両方走らせ、共通範囲の
  * incident 列、月末状態（period を基準側の値にそろえたハッシュ）、命名の結果を突き合わせる。
- * 使い方: node scripts/run-ts.mjs scripts/compare-period101.ts <baseline_root> <candidate_root> [--amplitudes 0,10,20,40] [--seeds 0:20]
+ * 使い方: node scripts/run-ts.mjs scripts/compare-period101.ts <baseline_root> <candidate_root> [--amplitudes 0,10,20,40] [--seeds 0:20] [--common-end 1567-12]
  * 出力は JSON Lines。末尾の summary 行の mismatches が 0 で合格。
  */
 import { resolve } from 'node:path';
@@ -12,7 +12,8 @@ import { buildRegistry, mergePatternData } from '../src/engine/naming/index';
 import { intList, readJson } from './cli-common';
 import { relationKind } from '../src/engine/incident/relations';
 
-const COMMON_END = monthIndex(1567, 12);
+/** 共通範囲の最終月。既定は #101 段1の 1567-12。`--common-end YYYY-MM` で差し替える（#448 は 1573-12）。 */
+let commonEnd = monthIndex(1567, 12);
 
 function load(root: string) {
   const read = (name: string) => readJson(resolve(root, 'data', name + '.json'));
@@ -27,7 +28,7 @@ const incidentMonth = (id: string): number => Number(/^inc-(\d+)-/.exec(id)?.[1]
 /** 月末状態のハッシュ。period と meta（延長の注記）は延長で必ず変わる項目なので、基準側の値にそろえてから取る。 */
 function hashes(run: IntegrationResult, fixed: { period: unknown; meta: unknown }): string[] {
   const out: string[] = [];
-  for (let m = run.first; m <= Math.min(run.last, COMMON_END); m++) {
+  for (let m = run.first; m <= Math.min(run.last, commonEnd); m++) {
     out.push(canonicalStateHash({ ...structuredClone(run.timeline.getStateAtMonth(m)), ...fixed } as State));
   }
   return out;
@@ -38,10 +39,10 @@ function hashes(run: IntegrationResult, fixed: { period: unknown; meta: unknown 
  * のマッチは、延長で窓が閉じて補完されるのが正しい挙動なので、境界マッチとして別に数え、厳密一致の対象から外す。
  */
 function summarize(run: IntegrationResult, fixed: { period: unknown; meta: unknown }) {
-  const matches = (run.namingReport?.matches ?? []).filter((m: any) => incidentMonth(m.primary_incident_id) <= COMMON_END);
+  const matches = (run.namingReport?.matches ?? []).filter((m: any) => incidentMonth(m.primary_incident_id) <= commonEnd);
   const boundary = (m: any) => (m.missing_info ?? []).some((x: any) => x.field === 'observation_window_incomplete');
   return {
-    chronicle: JSON.stringify(run.chronicle.filter((i) => i.month_index <= COMMON_END)),
+    chronicle: JSON.stringify(run.chronicle.filter((i) => i.month_index <= commonEnd)),
     hashes: hashes(run, fixed),
     namingMatches: new Map<string, any>(matches.map((m: any) => [m.match_id, m])),
     boundaryIds: new Set<string>(matches.filter(boundary).map((m: any) => m.match_id)),
@@ -105,6 +106,8 @@ export function compare101(argv: string[]): void {
     const i = rest.indexOf(name);
     return i >= 0 ? rest[i + 1] : fallback;
   };
+  const [endYear, endMonth] = opt('--common-end', '1567-12').split('-').map(Number);
+  commonEnd = monthIndex(endYear, endMonth);
   const amplitudes = intList(opt('--amplitudes', '0,10,20,40'));
   const seeds = intList(opt('--seeds', '0:20'));
   const base = load(baseRoot);

@@ -318,8 +318,11 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
+    // 固定ハッシュは 1573-12 までの盤面で採取した値。期間延長分（#448）は走らせない。
+    const accepted = structuredClone(national) as State;
+    accepted.period.end = [1573, 12];
     const worlds: [string, unknown][] = [
-      ['national_1560', national], ['owari_1552', owariData], ['okehazama', okehazamaData],
+      ['national_1560', accepted], ['owari_1552', owariData], ['okehazama', okehazamaData],
     ];
     for (const [name, w] of worlds) {
       const e = new IncidentEngine(w as State, { amplitude: 0, worldSeed: 0, config: cfg });
