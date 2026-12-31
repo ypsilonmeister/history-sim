@@ -125,7 +125,7 @@ describe('理由の記録', () => {
 
   it('理由を使う規則がすべて0なら記録しない', () => {
     const { ctx } = new IncidentEngine(world(tie('a', 'b', 'alliance')), {
-      config: new IncidentConfig({ UNMOTIVATED_INVASION_PENALTY: 0, PASSAGE_REQUEST: 0 }),
+      config: new IncidentConfig({ UNMOTIVATED_INVASION_PENALTY: 0, PASSAGE_REQUEST: 0, PEACE_HOLDS: 0 }),
     });
     setPairRelation(ctx, [], 'a', 'b', null);
     recordReason(ctx, 'attack', 'a', 'b');

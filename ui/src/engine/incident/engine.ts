@@ -291,7 +291,7 @@ export class IncidentConfig {
       ALLIANCE_BREAK_RELUCTANCE_PERCENT: 100,
       MUTUAL_PEACE: 1,
       WAR_MUTUAL_PEACE: 0,
-      PEACE_HOLDS: 0,
+      PEACE_HOLDS: 1, // 和睦が解ける条件を味方攻撃・代替わり等に絞る（#226、e4-0.49 で既定有効）
       PEACE_AHEAD: 0,
       PEACE_BREAK: 0,
       PASSAGE_REQUEST: 1,

@@ -214,7 +214,7 @@ it('同じ月に結ぶ和睦は、勢力 ID の付け方に依らない', () => 
 it('同じ月に解く和睦は、勢力 ID の付け方に依らない', () => {
   for (const names of ORDERS) {
     const world = triangle(names, { kind: 'truce', mutual_peace: { from_war: true } });
-    const e = new IncidentEngine(world, { config: new IncidentConfig({ MUTUAL_PEACE: 1, WAR_MUTUAL_PEACE: 1 }) });
+    const e = new IncidentEngine(world, { config: new IncidentConfig({ MUTUAL_PEACE: 1, WAR_MUTUAL_PEACE: 1, PEACE_HOLDS: 0 }) });
     resolveMutualPeaces(e.ctx);
     expect(e.ctx.state.relations.map((r) => r.kind), names.join()).toEqual(['hostile', 'hostile', 'hostile']);
   }

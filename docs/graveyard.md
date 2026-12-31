@@ -32,12 +32,13 @@
 | `INTRIGUE_PERSON_GATE` / `LOYALTY_DEFEAT_BYSTANDER_RELIEF_PERCENT` | 2 / 50 | [人物調略の門と敗戦軽減](decisions/2026-12-28_issue-280_defection-gates-loyalty-relief.md) |
 | `REAR_LEVY_ENABLED` | 1 | [§11-93](design_11/11-093.md)（撃退時の荒廃軽減との組は下の墓） |
 | `SIEGE_GARRISON_RATIO` / `NON_COMBATANT_WIFE_ENABLED` | 75 / 1 | [攻囲比](decisions/2026-12-30_issue-313_siege-garrison-ratio.md)、[正室非戦闘化](decisions/2026-12-30_issue-384_exclude-wife-combatant.md) |
+| `PEACE_HOLDS` | 1 | [和睦の持続](decisions/2026-12-27_issue-226_peace-end.md)（2026-12-31 `e4-0.49` で単独既定化、[追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)） |
 
 ## 索引
 
 | 領域 | Issue | 墓 | 設定キー |
 |---|---|---|---|
-| 外交 | #226 | ⚰ 和睦の四点セット | `WAR_MUTUAL_PEACE` `PEACE_HOLDS` `PEACE_AHEAD` `PEACE_BREAK` |
+| 外交 | #226 | ⚰ 和睦の残り三点セット | `WAR_MUTUAL_PEACE` `PEACE_AHEAD` `PEACE_BREAK` |
 | 外交 | #226 | 💤 和睦中は新しい戦を開かない | なし（`PEACE_KEEPS_FRONT` は試作のみ） |
 | 外交 | #226 | ⚰ 背後を固める同盟 | `ALLIANCE_REAR_MOTIVE`（コードなし） |
 | 外交 | #160 | 💤 盟約の自発的な破棄 | `ALLIANCE_BREAK_ENABLED` |
@@ -83,11 +84,11 @@
 
 ## 外交・和睦・同盟
 
-### ⚰ 和睦の四点セット（交戦中でも・解けにくく・先に・自分から破る）
+### ⚰ 和睦の残り三点セット（交戦中でも・先に・自分から破る）
 
-- **死因**: 交戦中の和睦と解ける条件の改良は、元の盤面で美濃（06）と武田・織田の敵対（22）を落とした。先に結ぶ和睦（H＋A）は4盤面の1つで攻める行が4→3。自分から破る規則は織田を六角へ向かわせたが、南近江は取れず、石高比例の盤面で落ちた。H＋A の既定化は 2026-12-27 にオーナーが見送り
-- **生き返る条件**: （記録）H＋A の既定化には、振幅つき検査が落ちる理由の調査が要る。美濃が1人の人物に依存する点も残る。（推測）`MUTUAL_PEACE` の既定化より前の測定なので、土台から測り直す
-- **出典**: [war-peace](decisions/2026-12-27_issue-226_war-peace.md)、[peace-end](decisions/2026-12-27_issue-226_peace-end.md)、[peace-ahead](decisions/2026-12-27_issue-226_peace-ahead.md)、[peace-break](decisions/2026-12-27_issue-226_peace-break.md)、[peace-purpose](decisions/2026-12-27_issue-226_peace-purpose.md)・2026-12-27
+- **死因**: 交戦中の和睦は、元の盤面で美濃（06）と武田・織田の敵対（22）を落とした。先に結ぶ和睦（H＋A）は4盤面の1つで攻める行が4→3。自分から破る規則は織田を六角へ向かわせたが、南近江は取れず、石高比例の盤面で落ちた。H＋A の既定化は 2026-12-27 にオーナーが見送り。`PEACE_HOLDS` 単独は 2026-12-31 `e4-0.49` で既定化（上の「墓から出た案」）。残る3キーの 2026-12-31（`e4-0.48`, 120地域）追試では、`PEACE_AHEAD` 併用が `09` を落とし、単独は桶狭間版に差分が生じた。`PEACE_BREAK` 単独は変化なし。`WAR_MUTUAL_PEACE` 単独は `15/43 (5/9)` を保ったが、`PEACE_HOLDS=1` との併用で振幅0の集計差はなく、振幅20が未検証のため既定0維持
+- **生き返る条件**: （記録）H＋A の既定化には、振幅つき検査が落ちる理由の調査が要る。美濃が1人の人物に依存する点も残る。（推測）`WAR_MUTUAL_PEACE` は `PEACE_HOLDS=1` 既定化後の振幅20分布で再評価できる
+- **出典**: [war-peace](decisions/2026-12-27_issue-226_war-peace.md)、[peace-end](decisions/2026-12-27_issue-226_peace-end.md)、[peace-ahead](decisions/2026-12-27_issue-226_peace-ahead.md)、[peace-break](decisions/2026-12-27_issue-226_peace-break.md)、[peace-purpose](decisions/2026-12-27_issue-226_peace-purpose.md)・2026-12-27、[e4-0.49 追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)・2026-12-31
 
 ### 💤 和睦中は、理由のない新しい戦を開かない
 
@@ -259,15 +260,15 @@
 
 ### ⚰ 現地調達と賦役の重み — `FORAGE_ENABLED` `LEVY_LABOR_WEIGHT_PERCENT`
 
-- **死因**: 賦役の重みは生産と在庫を減らすが出陣を変えない。調達は、対照でも補給不足が0の盤面で深い荒廃と支配移転を増やした
-- **生き返る条件**: （推測）兵糧不足が実際に起きる盤面になったら測り直す
-- **出典**: [§11-30](design_11/11-030.md)、[WAR_SOCIETY_98](WAR_SOCIETY_98.md)・2026-12-12
+- **死因**: 賦役の重みは生産と在庫を減らすが出陣を変えない。調達は、対照でも補給不足が0の盤面で深い荒廃と支配移転を増やした。2026-12-31（`e4-0.48`, 120地域, `SIEGE_SUPPLY_ENABLED=1`）追試でも、`supply_exhausted=0` のままで、全国版の合戦・撃退・支配変化は変化なし（`FORAGE_ENABLED=1` は現地調達6件の記録追加のみ）
+- **生き返る条件**: （推測）`supply_stock` の上限導入などで兵糧不足が実際に起きる盤面になったら測り直す
+- **出典**: [§11-30](design_11/11-030.md)、[WAR_SOCIETY_98](WAR_SOCIETY_98.md)・2026-12-12、[e4-0.49 追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)・2026-12-31
 
 ### ⚰ 撃退された軍は、土地をあまり荒らさない — `REPULSED_DEVASTATION_RELIEF_PERCENT`
 
-- **死因**: 浅井は守れるが占領がほぼ消え、岩倉が落ちず尾張 S-1 が崩れる。合力と組んだ軽減50の 11/24 は、40でも60でも出ない一点当たり
-- **生き返る条件**: （記録）包囲や兵の集中など別の勝ち方が先。（推測）攻囲は後で入ったので、測り直す余地がある
-- **出典**: [§11-83](design_11/11-083.md)、[§11-93](design_11/11-093.md)・2026-12-24〜25
+- **死因**: 浅井は守れるが占領がほぼ消え、岩倉が落ちず尾張 S-1 が崩れる。合力と組んだ軽減50の 11/24 は、40でも60でも出ない一点当たり。2026-12-31（`e4-0.48`, 120地域, 攻囲・籠城兵糧有効）追試でも、25〜75の全値で背骨が `15/43 (5/9) → 8〜9/43 (1/9)` へ悪化した（`06, 08, 09, 21, 32, 35, 39` 脱落）
+- **生き返る条件**: （記録）包囲や兵の集中など別の勝ち方が先。（更新）攻囲・籠城兵糧の導入後も解消せず、攻撃側の突破手段そのものの再設計が要る
+- **出典**: [§11-83](design_11/11-083.md)、[§11-93](design_11/11-093.md)・2026-12-24〜25、[e4-0.49 追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)・2026-12-31
 
 ### ⚰ 落とせなければ、勝っても攻め手は疲れる — `FAILED_OBJECTIVE_EXHAUSTION`
 
