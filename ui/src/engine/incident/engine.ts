@@ -26,6 +26,7 @@ export class IncidentConfig {
   constructor(overrides: Partial<ConfigValues> = {}) {
     const values: ConfigValues = {
       REGION_SUPPLY_SHARE_PERCENT: 70,
+      SUPPLY_STOCK_CAP_PERCENT: 0,
       MOBILIZATION_RATE_PERMILLE: 100,
       TROOPS_PER_SUPPLY: 10,
       TROOPS_PER_SUPPLY_UPKEEP: 20,
@@ -359,7 +360,7 @@ export class IncidentConfig {
     }
     for (const key of [
       'SIEGE_MONTHS', 'SIEGE_GARRISON_RATIO', 'LORD_COMMAND_CAP_PERCENT', 'LANDLESS_LOYALTY_DECAY', 'LANDLESS_DISPERSAL_MONTHS', 'INVASION_ODDS_LEVEL',
-      'LEVY_LABOR_WEIGHT_PERCENT', 'HOSTILE_PRETEXT_PENALTY', 'FORAGE_DEVASTATION',
+      'LEVY_LABOR_WEIGHT_PERCENT', 'HOSTILE_PRETEXT_PENALTY', 'FORAGE_DEVASTATION', 'SUPPLY_STOCK_CAP_PERCENT',
       'TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT', 'TARGET_ATTRITION_WEIGHT',
     ] as const) {
       if (!Number.isSafeInteger(this[key]) || this[key] < 0) {

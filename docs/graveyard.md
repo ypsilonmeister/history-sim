@@ -266,9 +266,9 @@
 
 ### ⚰ 現地調達と賦役の重み — `FORAGE_ENABLED` `LEVY_LABOR_WEIGHT_PERCENT`
 
-- **死因**: 賦役の重みは生産と在庫を減らすが出陣を変えない。調達は、対照でも補給不足が0の盤面で深い荒廃と支配移転を増やした。2026-12-31（`e4-0.48`, 120地域, `SIEGE_SUPPLY_ENABLED=1`）追試でも、`supply_exhausted=0` のままで、全国版の合戦・撃退・支配変化は変化なし（`FORAGE_ENABLED=1` は現地調達6件の記録追加のみ）
-- **生き返る条件**: （推測）`supply_stock` の上限導入などで兵糧不足が実際に起きる盤面になったら測り直す
-- **出典**: [§11-30](design_11/11-030.md)、[WAR_SOCIETY_98](WAR_SOCIETY_98.md)・2026-12-12、[e4-0.49 追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)・2026-12-31
+- **死因**: 賦役の重みは生産と在庫を減らすが出陣を変えない。調達は、対照でも補給不足が0の盤面で深い荒廃と支配移転を増やした。2026-12-31（`e4-0.48`, 120地域, `SIEGE_SUPPLY_ENABLED=1`）追試でも、`supply_exhausted=0` のままで、全国版の合戦・撃退・支配変化は変化なし（`FORAGE_ENABLED=1` は現地調達6件の記録追加のみ）。さらに 2026-12-31（`e4-0.49`, 122地域, `SUPPLY_STOCK_CAP_PERCENT=20`）追試でも、勢力の蔵（`treasury_supply`）が無上限かつ出征軍が3か月分を携行するため、野戦・遠征側の `supply_exhausted=0` は変わらず（`15/43 (5/9)`, 合戦 168、`FORAGE_ENABLED=1` は現地調達 5 件のみ）
+- **生き返る条件**: （更新）地域の `supply_stock` 上限だけでは野戦の補給不足は起きない。勢力の蔵（`treasury_supply`）や遠征携行量・補給線途絶など野戦補給側が実際に逼迫する盤面になったら測り直す
+- **出典**: [§11-30](design_11/11-030.md)、[WAR_SOCIETY_98](WAR_SOCIETY_98.md)・2026-12-12、[e4-0.49 追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)・2026-12-31、[issue-420](decisions/2026-12-31_issue-420_supply-stock-cap.md)・2026-12-31
 
 ### ⚰ 撃退された軍は、土地をあまり荒らさない — `REPULSED_DEVASTATION_RELIEF_PERCENT`
 

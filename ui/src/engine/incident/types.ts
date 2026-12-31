@@ -573,6 +573,8 @@ export interface ConfigValues {
   /** 定着後の同意項係数（%）。0 なら定着後は同意減点なし。 */
   TENURE_SETTLED_PERCENT: number;
   REGION_SUPPLY_SHARE_PERCENT: number;
+  /** 地域兵糧蓄えの上限（石高に対する百分率。0=上限なし。Issue #420） */
+  SUPPLY_STOCK_CAP_PERCENT: number;
   MOBILIZATION_RATE_PERMILLE: number;
   TROOPS_PER_SUPPLY: number;
   TROOPS_PER_SUPPLY_UPKEEP: number;

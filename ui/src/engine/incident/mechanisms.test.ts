@@ -2274,6 +2274,82 @@ describe('侵攻判断の守備情報（Issue #71）', () => {
     expect(processes.pretextTerm(cold.state, cold.ctx.config, START, 'a', 'b')).toBe(-8);
   });
 });
+
+describe('地域の兵糧蓄え上限（Issue #420）', () => {
+  it('SUPPLY_STOCK_CAP_PERCENT=0 は上限なし、正の値で月次生産の地域配分だけを石高×割合で頭打ちにする', () => {
+    const base = twoSides({ r1: { kokudaka: 3000, population: 1000, garrison: 200, mobilizable_troops: 100000, supply_stock: 500 } });
+    // 既定(0): rawShare = floor(300 * 70 / 100) = 210 がそのまま加算され 710
+    const off = new IncidentEngine(structuredClone(base), { config: new IncidentConfig({ SUPPLY_STOCK_CAP_PERCENT: 0 }) });
+    off.ctx.month_index = START;
+    const treas0Off = off.state.factions.a.treasury_supply;
+    processes.advanceEconomyAndSupply(off.ctx);
+    expect(off.state.regions.r1.supply_stock).toBe(710);
+
+    // 20%: cap = floor(3000 * 20 / 100) = 600。地域加算は 100 に頭打ち、蔵の増分は変わらない
+    const on = new IncidentEngine(structuredClone(base), { config: new IncidentConfig({ SUPPLY_STOCK_CAP_PERCENT: 20 }) });
+    on.ctx.month_index = START;
+    const ev: any[] = [];
+    on.ctx.economyProbe = (x) => ev.push(x);
+    const treas0On = on.state.factions.a.treasury_supply;
+    processes.advanceEconomyAndSupply(on.ctx);
+    expect(on.state.regions.r1.supply_stock).toBe(600);
+    expect(on.state.factions.a.treasury_supply - treas0On).toBe(off.state.factions.a.treasury_supply - treas0Off);
+    const prod = ev.find((x) => x.kind === 'production' && x.rid === 'r1');
+    expect(prod).toMatchObject({ amount: 300, regionShare: 100, treasuryShare: 90 });
+
+    // 既に上限を超えている在庫は削らず、追加生産だけを 0 にする
+    const over = new IncidentEngine(
+      twoSides({ r1: { kokudaka: 3000, population: 1000, garrison: 200, mobilizable_troops: 100000, supply_stock: 950 } }),
+      { config: new IncidentConfig({ SUPPLY_STOCK_CAP_PERCENT: 20 }) },
+    );
+    over.ctx.month_index = START;
+    processes.advanceEconomyAndSupply(over.ctx);
+    expect(over.state.regions.r1.supply_stock).toBe(950);
+  });
+
+  it('SUPPLY_STOCK_CAP_PERCENT は負数や非整数を拒否する', () => {
+    expect(() => new IncidentConfig({ SUPPLY_STOCK_CAP_PERCENT: -1 })).toThrow(/SUPPLY_STOCK_CAP_PERCENT/);
+    expect(() => new IncidentConfig({ SUPPLY_STOCK_CAP_PERCENT: 12.5 })).toThrow(/SUPPLY_STOCK_CAP_PERCENT/);
+  });
+
+  it('上限を効かせた地域の長期攻囲では、SIEGE_SUPPLY_ENABLED=1 の兵糧尽きで開城する', () => {
+    const world = twoSides({
+      r1: { kokudaka: 3000, population: 10000, garrison: 200, mobilizable_troops: 100000, supply_stock: 200 },
+      r2: { kokudaka: 1000, population: 10000, garrison: 200, mobilizable_troops: 0, supply_stock: 200 },
+    });
+    const capped = new IncidentEngine(structuredClone(world), {
+      config: new IncidentConfig({ SUPPLY_STOCK_CAP_PERCENT: 20, SIEGE_SUPPLY_ENABLED: 1, SIEGE_MONTHS: 30 }),
+    });
+    // 10 か月平時を経ても r2 の在庫は cap = floor(1000 * 20 / 100) = 200 を超えない
+    for (let m = START; m < START + 10; m++) {
+      capped.ctx.month_index = m;
+      processes.advanceEconomyAndSupply(capped.ctx);
+    }
+    expect(capped.state.regions.r2.supply_stock).toBe(200);
+    capped.state.regions.r2.garrison = 200;
+    capped.state.regions.r2.mobilizable_troops = 0;
+    // 攻囲開始（守備200 → 月消費10 → 20か月で兵糧尽き。SIEGE_MONTHS=30 より早く開城する）
+    capped.state.campaigns.s1 = {
+      attacker: 'a', commander: 'head_a', origin: 'r1', target: 'r2', troops_active: 1000, supply_carried: 500,
+      supply_line_ok: true, phase: 'besieging', contested: false, objective_outcome: null, launch_month: START + 10,
+      siege_months: 0,
+    };
+    capped.state.persons.head_a = { ...person('a'), active_campaign_id: 's1' };
+    let surrenderedAt = -1;
+    for (let i = 0; i < 25; i++) {
+      const m = START + 10 + i;
+      capped.ctx.month_index = m;
+      processes.resolveCampaignsAndBattles(capped.ctx);
+      if (capped.state.campaigns.s1.phase === 'occupying') {
+        surrenderedAt = i + 1;
+        break;
+      }
+    }
+    expect(surrenderedAt).toBe(20);
+    expect(capped.state.regions.r2.supply_stock).toBe(0);
+    expect(ofKind(capped, 'siege_surrendered')).toHaveLength(1);
+  });
+});
 });
 
 function retainerPressureWorld(): State {

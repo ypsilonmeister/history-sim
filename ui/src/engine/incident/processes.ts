@@ -254,17 +254,25 @@ export function advanceEconomyAndSupply(ctx: Context): void {
     const r = regions[rid];
     let amount = 0;
     let share = 0;
+    let treasuryShare = 0;
     if (r.controller !== null && r.occupier === null && !besieged.has(rid)) {
       const loss = laborLossPercent(away.get(rid) ?? 0, r.population, cfg.LEVY_LABOR_WEIGHT_PERCENT);
       amount = regionProduction(r.kokudaka, r.devastation, loss);
-      share = floorDiv(amount * cfg.REGION_SUPPLY_SHARE_PERCENT, 100);
+      const rawShare = floorDiv(amount * cfg.REGION_SUPPLY_SHARE_PERCENT, 100);
+      treasuryShare = safeInt(amount - rawShare);
+      if (cfg.SUPPLY_STOCK_CAP_PERCENT > 0) {
+        const cap = floorDiv(r.kokudaka * cfg.SUPPLY_STOCK_CAP_PERCENT, 100);
+        share = r.supply_stock < cap ? Math.min(rawShare, safeInt(cap - r.supply_stock)) : 0;
+      } else {
+        share = rawShare;
+      }
       r.supply_stock = safeInt(r.supply_stock + share);
       const f = req(factions, r.controller);
-      f.treasury_supply = safeInt(f.treasury_supply + safeInt(amount - share));
+      f.treasury_supply = safeInt(f.treasury_supply + treasuryShare);
     }
     produced.set(rid, amount);
     ctx.economyProbe?.({ kind: 'production', month: ctx.month_index, rid, controller: r.controller, amount,
-      regionShare: share, treasuryShare: safeInt(amount - share) });
+      regionShare: share, treasuryShare });
   }
 
   const popCeiling = (r: Region) =>
