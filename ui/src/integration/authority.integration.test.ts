@@ -288,7 +288,9 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       // 旧 f5b7aa5add697420:8c064fb0fa8c1f4f:ee44e01569a4a62d。旧フラグOFF対照で839地域月差を確認し、基準を新入力で固定する。
       // #421 伊豆―相模辺（箱根峠）へ crossings: "pass" を付与。旧フラグOFFでは年代記・判断ログ不変（b35ad9e421768485:d4f95a37a3531324）、
       // 期末状態ハッシュのみ crossings 追加分（36dd15d133c96aa5 → 41d92aee254cb7f3）で変化。
-      national_1560: 'b35ad9e421768485:d4f95a37a3531324:41d92aee254cb7f3',
+      // #450 伊賀・隠岐の局地2件（2027-01-01 JST オーナー再採取承認）。直前122地域hashを独立再現。
+      // 年代記不変、判断ログ・期末状態のみ新入力由来。
+      national_1560: 'b35ad9e421768485:3d68731fa021e27a:84cc0d81d3c8e68c',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };

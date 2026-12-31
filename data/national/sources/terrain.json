@@ -1572,6 +1572,28 @@
       "confidence": "model",
       "source_ids": [],
       "note": "親国の暫定テンプレートを継承。実地形の認定ではない。"
+    },
+    {
+      "id": "iga_momochi",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地拠点",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親国の暫定テンプレートを継承。砦・山城の実地形の認定ではない。"
+    },
+    {
+      "id": "oki_kounoo",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地拠点",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親国の暫定テンプレートを継承。砦・山城の実地形の認定ではない。"
     }
   ]
 }
