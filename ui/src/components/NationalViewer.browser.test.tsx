@@ -206,6 +206,7 @@ describe('全国版の表示', () => {
       ['ise_north_kanbe', '神戸城周辺（神戸（仮））'],
       ['sado_hamochi', '羽茂城周辺（羽茂本間（仮））'],
       ['tango_fuchu', '丹後府中（丹後一色（仮））'],
+      ['bingo_kannabe', '神辺城周辺（毛利）'],
     ];
     for(const [id,label] of expected){
       const node=map.querySelector(`[data-region="${id}"]`);

@@ -1495,6 +1495,17 @@
       "confidence": "model",
       "source_ids": [],
       "note": "地理的な平野の認定ではない。新面の共通テンプレートを使い、障害・巡航日数・動員量は史料から推定しない。"
+    },
+    {
+      "id": "bingo_kannabe",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地拠点",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親国のテンプレートを継承。城山の実地形の認定ではない。"
     }
   ]
 }

@@ -524,14 +524,15 @@
       ],
       "raw_kokudaka": 186100,
       "divisor": 1,
-      "appraised_kokudaka": 186100,
+      "appraised_kokudaka": 167490,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
       "basis": "inference",
-      "note": "同上。"
+      "note": "旧国参考値から神辺局地へ10%分割した残り。実際の知行高ではない。",
+      "whole_province_appraised_kokudaka": 186100
     },
     {
       "id": "iwami",
@@ -1989,6 +1990,27 @@
       "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
       "whole_province_appraised_kokudaka": 110784,
       "parent": "tango"
+    },
+    {
+      "id": "bingo_kannabe",
+      "provinces": [
+        "備後国"
+      ],
+      "rs1_no": [
+        50
+      ],
+      "raw_kokudaka": 186100,
+      "divisor": 1,
+      "appraised_kokudaka": 18610,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値の10%を整数分割したモデル値。局地の実石高ではない。",
+      "whole_province_appraised_kokudaka": 186100,
+      "parent": "bingo"
     }
   ]
 }
