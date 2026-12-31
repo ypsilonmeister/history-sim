@@ -34,6 +34,19 @@ describe('結末の表示', () => {
     expect(digest(def, run).filter((d) => d.title.endsWith('は未成立'))).toStrictEqual([]);
   });
 
+  it('時期だけ外れた合戦は部分一致で1回だけ出し、「起きていません」と重ねない', () => {
+    const def = worlds().national_1560;
+    const run = runWithNaming(def.world, { worldSeed: 0, amplitude: 0, registry: def.registry, captureStateHashes: false });
+    const titles = historyDeviations(run, def.reference, def.registry, def.traceTargets).map((d) => d.title);
+    expect(titles).toContain('第四次川中島の戦いは部分一致');
+    expect(titles).not.toContain('参照事実が未達: uesugi_attacked_takeda_at_kawanakajima');
+    // 部分一致が無ければ、参照事実の未達は残る
+    const unmatched = { ...run, namingReport: { ...run.namingReport!,
+      matches: run.namingReport!.matches.filter((m) => m.pattern_id !== 'pat-1561-kawanakajima4') } };
+    expect(historyDeviations(unmatched, def.reference, def.registry, def.traceTargets).map((d) => d.title))
+      .toContain('参照事実が未達: uesugi_attacked_takeda_at_kawanakajima');
+  }, 60_000);
+
   it('当事者の違う出来事との差は並べず、同じ当事者の出来事との差は日本語で示す', () => {
     const def = worlds().okehazama_world;
     const run = runWithNaming(def.world, { registry: def.registry, captureStateHashes: false });

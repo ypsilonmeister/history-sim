@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import {
-  controlHistory, diffUntil, HEIR_LABELS, personFactionLabel, TERRAIN_LABELS,
+  controlHistory, diffUntil, heirSummary, personFactionLabel, TERRAIN_LABELS,
 } from '../../adapter/incidentView.ts';
 import {
   factionFullLabel, factionLabel, factionStatusLabel, FIELD_LABELS, monthLabel, personLabel,
@@ -108,15 +108,16 @@ function Factions(p: Props) {
       {Object.entries(state.factions).map(([id, f]) => {
         const owned = Object.keys(state.regions).filter((r) => state.regions[r].controller === id);
         const relations = state.relations.filter((r) => r.between.includes(id));
+        const succession = heirSummary(state, id);
         return (
           <section key={id} className={`paper${p.selection?.id === id ? ' focus' : ''}`}>
             <h3><Crest faction={id} label={factionLabel(id, state)} /> {factionFullLabel(id, state)}（{factionStatusLabel(state, id)}）</h3>
-            {f.stub && <p className="note">仮勢力: 史実の予定で動く。{f.stub.replace_with} で置き換え予定</p>}
+            {f.stub && <p className="note">仮勢力: 史実の予定で動く。本データに置き換え予定</p>}
             <p>当主: {f.head ? person(f.head) : '不在'}</p>
             {f.nominal_house && <p>寄寓先 {f.nominal_house.host ? factionLabel(f.nominal_house.host,state) : 'なし'}</p>}
             {f.nominal_superior && <p>名義上の上位 {factionLabel(f.nominal_superior,state)}</p>}
-            <p>後継: {HEIR_LABELS[f.heir_status] ?? f.heir_status}
-              {(f.heirs ?? []).filter((h) => state.persons[h]).map((h) => <span key={h}> {person(h)}</span>)}</p>
+            {succession && <p>後継: {succession.label}
+              {succession.heirs.map((h) => <span key={h}> {person(h)}</span>)}</p>}
             <p className="num">{FACTION_FIELDS.map((k) => `${FIELD_LABELS[k]} ${f[k]}`).join('／')}</p>
             <p>支配 {owned.length}: {owned.map(regionLabel).join('、') || 'なし'}</p>
             <p>{relations.map((r) => `${r.between.filter((x) => x !== id).map((x) => factionLabel(x, state)).join('・')}と${

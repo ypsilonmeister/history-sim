@@ -8,6 +8,23 @@ import { factionLabel, formatDiff, incidentTitle } from '../engine/integration/t
 export const HEIR_LABELS: Record<string, string> = {
   known: '決まっている', partial: '一部のみ判明', unknown: '不明', none: 'なし',
 };
+/**
+ * 画面に出す後継。断絶した家は出さない。一覧には当主になった人や死者も残るので、
+ * いま跡を継げる人（生きていて、その家にいて、当主でない）だけを返す。
+ */
+export function heirSummary(
+  state: Pick<State, 'factions' | 'persons'>, fid: string,
+): { label: string; heirs: string[] } | null {
+  const f = state.factions[fid];
+  if (!f.exists) return null;
+  const heirs = (f.heirs ?? []).filter((id) => {
+    const p = state.persons[id];
+    return !!p?.alive && p.faction === fid && id !== f.head;
+  });
+  const emptied = heirs.length ? undefined : ({ known: '未定', partial: '不明' } as Record<string, string>)[f.heir_status];
+  return { label: emptied ?? HEIR_LABELS[f.heir_status] ?? f.heir_status, heirs };
+}
+
 export const TERRAIN_LABELS: Record<string, string> = {
   plain: '平地', hill: '丘陵', mountain: '山地', fort: '要害',
 };
