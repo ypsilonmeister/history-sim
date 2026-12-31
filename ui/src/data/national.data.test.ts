@@ -347,7 +347,7 @@ describe('伊勢・志摩（Issue #79）', () => {
     expect(ise.castles.map((r) => r.claim_id))
       .toEqual(Array.from({ length: 14 }, (_, i) => `W155-R${String(i + 1).padStart(2, '0')}`));
     for (const entry of ise.castles) expect(entry.quantities, entry.id).toEqual({});
-    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, ...OU_LOCAL_REGIONS, 'hida_hagiwara', 'buzen_myokendake', 'chikugo_takao', 'tamba_kuroi', 'harima_tatsuno', 'bizen_tenjinyama', 'bitchu_tsurukubi', 'hoki_kawaoka', 'bingo_kannabe', 'iwami_yamabuki', 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS, ...BACKGROUND_FACES, ...BACKGROUND_LOCAL].sort());
+    expect(Object.keys(world.regions).sort()).toEqual([...Object.keys(base.regions), ...NEW_REGIONS, 'ise_south', 'shima_tashiro', ...OMI_REGIONS, 'settsu_akutagawa', 'yamato_shigisan', 'yamashiro', 'kawachi', ...SHIKOKU_LOCAL_REGIONS, ...KYUSHU_LOCAL_REGIONS, ...OU_LOCAL_REGIONS, 'hida_hagiwara', 'buzen_myokendake', 'chikugo_takao', 'tamba_kuroi', 'harima_tatsuno', 'bizen_tenjinyama', 'bitchu_tsurukubi', 'hoki_kawaoka', 'bingo_kannabe', 'iwami_yamabuki', 'inaba_fuse_tenjin', 'iki_tateishi', 'noto_nanao', 'etchu_matsukura', ...CHUGOKU_ACTIVE_REGIONS, 'awa', ...STUB_REGIONS, ...BACKGROUND_FACES, ...BACKGROUND_LOCAL].sort());
     for (const [id, controller] of [['ise_south', 'kitabatake'], ['shima_tashiro', 'kuki']]) {
       const { terrain: _terrain, resource_bases: _rb, ...region } = world.regions[id];
       expect(region, id).toEqual({ controller, occupier: null, occupying_campaign_id: null, occupation_months: 0,
@@ -562,7 +562,7 @@ describe('地形と経路の障害の根拠（Issue #57、sources/terrain.json�
     }
     const excluded = new Set<string>((appraisal.meta as any).excluded_local_regions);
     const unallocated = (appraisal.meta as any).unallocated_or_unlisted;
-    expect(Object.keys(unallocated).sort()).toEqual(['iki', 'ise_north', 'ise_north_kanbe', 'tsushima', 'tsushima_kaneishi']);
+    expect(Object.keys(unallocated).sort()).toEqual(['iki', 'iki_tateishi', 'ise_north', 'ise_north_kanbe', 'tsushima', 'tsushima_kaneishi']);
     for (const [rid, r] of Object.entries<any>(world.regions)) {
       if (excluded.has(rid)) {
         expect(r, rid).not.toHaveProperty('appraised_kokudaka');

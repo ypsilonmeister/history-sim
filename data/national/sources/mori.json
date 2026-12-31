@@ -611,6 +611,33 @@
       "access": "viewed",
       "checked_on": "2026-12-31",
       "note": "要害山の山頂（標高414m）にある山城の解説。"
+    },
+    {
+      "id": "INABA-MLIT",
+      "title": "国交省鳥取河川国道事務所 因幡・国府のうつろう流れ 鳥取城築城と袋川",
+      "url": "https://www.cgr.mlit.go.jp/tottori/tono/25shisanmeguri/fudoki_h19/totorijyou/totori.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "1548年の天神山城陥落後に因幡山名豊定・豊数らの拠点を記述。1564年戦死記事は県史の1563年退去と区別。"
+    },
+    {
+      "id": "INABA-OKAKI",
+      "title": "鳥取県教委 大桷遺跡Ⅰ 第1分冊 本文p.14（PDF p.38）",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/52/52878/41688_1_%E5%A4%A7%E6%A1%81%E9%81%BA%E8%B7%A1.pdf#page=38",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "豊定・豊数の本拠と1563年退去の記述。"
+    },
+    {
+      "id": "INABA-CODH",
+      "title": "CODH 日本歴史地名大系 施設・地点項目データセット 布施天神山城跡 320000059800",
+      "url": "https://geoshape.ex.nii.ac.jp/nrct-poi/resource/32/320000059800.html",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2026-12-31",
+      "note": "代表点35.509373,134.176461。CC BY 4.0 doi:10.20676/00000456。支配境界でない。"
     }
   ],
   "placements": [
@@ -5262,6 +5289,50 @@
         }
       ],
       "stats_model_reference": "臼杵鑑速 usuki-akitsugu のretainerモデルと同値。"
+    },
+    {
+      "id": "yamana-inaba",
+      "kind": "faction",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W165-S18",
+        "INABA-MLIT",
+        "INABA-OKAKI",
+        "INABA-CODH"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1548豊定以降の布施屋形の連続・1563豊数退去から1560-05因幡山名家局地を推定。家督、在城個人、因幡全域、但馬山名への従属は未確定。旧fuse-tenjin城番保留は維持。",
+      "in_world": true,
+      "name": "因幡山名",
+      "home_region": "inaba_fuse_tenjin",
+      "head": null,
+      "claim_id": "INABA-LOCAL:faction:yamana-inaba"
+    },
+    {
+      "id": "inaba_fuse_tenjin",
+      "kind": "region",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "W165-S18",
+        "INABA-MLIT",
+        "INABA-OKAKI",
+        "INABA-CODH"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1548豊定以降の布施屋形の連続・1563豊数退去から1560-05因幡山名家局地を推定。家督、在城個人、因幡全域、但馬山名への従属は未確定。旧fuse-tenjin城番保留は維持。",
+      "in_world": true,
+      "parent": "inaba",
+      "controller": "yamana-inaba",
+      "castle_record": "fuse-tenjin",
+      "coordinate": [
+        35.509373,
+        134.176461
+      ],
+      "claim_id": "INABA-LOCAL:region:inaba_fuse_tenjin"
     }
   ],
   "castles": [
@@ -6152,6 +6223,12 @@
         "person": "mimura-iechika",
         "head_changed_month": "不明",
         "reason": "成羽鶴首の本拠継続と家督継承月は区別。月は未確定。"
+      },
+      {
+        "faction": "yamana-inaba",
+        "person": null,
+        "head_changed_month": "不明",
+        "reason": "局地の家帰属と当月城主・家督は別。"
       }
     ]
   },

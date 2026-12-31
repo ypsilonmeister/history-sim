@@ -218,6 +218,42 @@
       "access": "viewed",
       "evidence_type": "official_secondary",
       "checked_on": "2026-12-31"
+    },
+    {
+      "id": "IKI-KYOZUKA",
+      "title": "芦辺町教委 京塚遺跡 本文p.6",
+      "locator": "1555年以来11年の六人衆分治。",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/20/20878/15676_1_%E4%BA%AC%E5%A1%9A%E9%81%BA%E8%B7%A1.pdf#page=18",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "IKI-GOTOSHI",
+      "title": "後藤正足 壱岐郷土史 1918 pp.162–164、172–173、永禄10年社寺諸士給地配当帳抄録",
+      "locator": "六代官の立石三河、1567年の同族立石・本宮給地。原本未照合。三河の戦死と家内訌の年次に異説。",
+      "url": "https://dl.ndl.go.jp/pid/959162",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "IKI-CITY",
+      "title": "壱岐市 広報いき2017年2月 p.13 なるほど壱岐学67",
+      "locator": "勝本町立石・湯ノ本と立石家の拠点。",
+      "url": "https://www.city.iki.nagasaki.jp/material/files/group/3/3453455555555.pdf#page=13",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "IKI-CODH",
+      "title": "CODH 日本歴史地名大系 地名項目データセット 立石村 430000229900",
+      "locator": "旧村代表点33.805100,129.687300。CC BY 4.0 doi:10.20676/00000448。城・屋敷位置でない。",
+      "url": "https://geoshape.ex.nii.ac.jp/nrct/resource/43/430000229900.html",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2026-12-31"
     }
   ],
   "provinces": [
@@ -267,13 +303,17 @@
     },
     {
       "parent": "iki",
-      "local": null,
-      "site_faction": null,
+      "local": "iki_tateishi",
+      "site_faction": "tateishi-iki",
       "parent_controller": null,
       "source_ids": [
-        "BG12-IK1"
+        "BG12-IK1",
+        "IKI-KYOZUKA",
+        "IKI-GOTOSHI",
+        "IKI-CITY",
+        "IKI-CODH"
       ],
-      "inference": "波多氏を退けた六人衆など複数の主体の存在を記録する。1560年5月の単一支配・個人・島内境界は置かない。1565年以降の海路の出来事を開始時の辺にしない。"
+      "inference": "波多氏を退けた六人衆など複数の主体の存在を記録する。1560年5月の単一支配・個人・島内境界は置かない。1565年以降の海路の出来事を開始時の辺にしない。 六人衆分治（1555～）と立石三河の名前、1567年の立石・本宮の同族給地（後世抄録）、市広報の立石家拠点記述を合わせ局地を推定。城・居館・1560当月の個人・全村知行・家督・島全域・海路は確定しない。"
     },
     {
       "parent": "tsushima",
@@ -953,6 +993,46 @@
       "home_region": "tango_fuchu",
       "head": null,
       "in_world": true
+    },
+    {
+      "id": "iki_tateishi",
+      "kind": "region",
+      "claim_id": "BG12:region:iki_tateishi",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IK1",
+        "IKI-KYOZUKA",
+        "IKI-GOTOSHI",
+        "IKI-CITY",
+        "IKI-CODH"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "六人衆分治（1555～）と立石三河の名前、1567年の立石・本宮の同族給地（後世抄録）、市広報の立石家拠点記述を合わせ局地を推定。城・居館・1560当月の個人・全村知行・家督・島全域・海路は確定しない。",
+      "in_world": true,
+      "parent": "iki",
+      "controller": "tateishi-iki"
+    },
+    {
+      "id": "tateishi-iki",
+      "kind": "faction",
+      "claim_id": "BG12:faction:tateishi-iki",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IK1",
+        "IKI-KYOZUKA",
+        "IKI-GOTOSHI",
+        "IKI-CITY",
+        "IKI-CODH"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "六人衆分治（1555～）と立石三河の名前、1567年の立石・本宮の同族給地（後世抄録）、市広報の立石家拠点記述を合わせ局地を推定。城・居館・1560当月の個人・全村知行・家督・島全域・海路は確定しない。",
+      "in_world": true,
+      "home_region": "iki_tateishi",
+      "head": null
     }
   ],
   "issue254": {
@@ -998,6 +1078,12 @@
         "person": null,
         "head_changed_month": "不明",
         "reason": "局地の帰属と継承月は別。人物未配置の家には仮名の代表者も置かない。"
+      },
+      {
+        "faction": "tateishi-iki",
+        "person": null,
+        "head_changed_month": "不明",
+        "reason": "史料の年次に矛盾があり当主を確定しない。"
       }
     ]
   }

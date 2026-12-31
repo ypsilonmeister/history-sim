@@ -283,7 +283,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       // 旧全国: 6392a7142e6683ce:72c685c9a5b0c109:ce0f42c9f2508243。既定の背骨・必須合格IDは不変、上総22地域月差を別記。
       // 神辺城局地1件（2026-12-31 09:56 JSTオーナー承認）。旧118地域固定hashを独立再現し、全国のみ再採取。
       // 山吹局地（2026-12-31 11:42 JSTオーナー承認）。旧119地域hashを独立再現: c4cff8d36dfc5401:b3042dbb0b434b6f:7b71ee6f1aaa2776。
-      national_1560: 'f5b7aa5add697420:9476d51b962a6113:dc2235058aa1ada5',
+      // 因幡・壱岐の局地2件（2026-12-31 11:53 JSTオーナー承認）。旧120地域hashを再現: f5b7aa5add697420:9476d51b962a6113:dc2235058aa1ada5。
+      national_1560: 'f5b7aa5add697420:8c064fb0fa8c1f4f:ee44e01569a4a62d',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };

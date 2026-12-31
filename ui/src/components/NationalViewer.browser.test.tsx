@@ -208,6 +208,8 @@ describe('全国版の表示', () => {
       ['tango_fuchu', '丹後府中（丹後一色（仮））'],
       ['bingo_kannabe', '神辺城周辺（毛利）'],
       ['iwami_yamabuki', '山吹城周辺（尼子）'],
+      ['inaba_fuse_tenjin', '布施天神山城周辺（因幡山名（仮））'],
+      ['iki_tateishi', '立石周辺（立石（壱岐）（仮））'],
     ];
     for(const [id,label] of expected){
       const node=map.querySelector(`[data-region="${id}"]`);

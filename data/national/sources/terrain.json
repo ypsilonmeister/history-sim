@@ -1517,6 +1517,28 @@
       "confidence": "model",
       "source_ids": [],
       "note": "親国の暫定テンプレートを継承。実際の山吹城は山城（mori.json YAMABUKI-GUIDE）であり、地形モデル値は実地形の認定ではない。"
+    },
+    {
+      "id": "inaba_fuse_tenjin",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地拠点",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親国の暫定テンプレートを継承。実地形の認定ではない。"
+    },
+    {
+      "id": "iki_tateishi",
+      "kind": "terrain",
+      "value": "plain",
+      "feature": "局地拠点",
+      "basis": "model",
+      "evidence_type": "model",
+      "confidence": "model",
+      "source_ids": [],
+      "note": "親国の暫定テンプレートを継承。実地形の認定ではない。"
     }
   ]
 }

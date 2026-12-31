@@ -13,7 +13,7 @@ const budget = { population:1000, kokudaka:300, garrison:50, mobilizable_troops:
 const split = {
   izumi:['izumi_kishiwada','miyoshi'], kii:['kii_kameyama','yukawa-hidaka'],
   tajima:['tajima_konosumiyama','yamana-tajima'], mimasaka:['mimasaka_takada','miura-mimasaka'],
-  tsushima:['tsushima_kaneishi','so-tsushima'], ise_north:['ise_north_kanbe','kanbe-ise'],
+  iki:['iki_tateishi','tateishi-iki'], tsushima:['tsushima_kaneishi','so-tsushima'], ise_north:['ise_north_kanbe','kanbe-ise'],
   sado:['sado_hamochi','honma-hamochi'], tango:['tango_fuchu','isshiki-tango'],
 } as Record<string,[string,string]>;
 const appraised = {izumi:141513,kii:243550,tajima:114235,mimasaka:186018,izu:69832,iga:100000,sado:17030,oki:10980,tango:110784} as Record<string,number>;
@@ -21,7 +21,7 @@ const heads = {
   'yukawa-hidaka':'yukawa-naomitsu','yamana-tajima':'yamana-suketoyo',
   'miura-mimasaka':'miura-sadakatsu','so-tsushima':'so-yoshishige',
 };
-const unknownHeads = ['honma-hamochi','isshiki-tango','kanbe-ise'];
+const unknownHeads = ['honma-hamochi','isshiki-tango','kanbe-ise','tateishi-iki'];
 
 describe('旧背景12面：1560年5月の実効帰属と数値の根拠', () => {
   it('当主の欠測を含めて既存の世界不変条件を満たす', () => {
@@ -73,7 +73,7 @@ describe('旧背景12面：1560年5月の実効帰属と数値の根拠', () => 
     for(const p of ['iki','tsushima','sado','oki']){
       expect(w.regions[p].neighbors).toEqual(split[p]?[split[p][0]]:[]);
     }
-    expect(Object.keys(appraisal.meta.unallocated_or_unlisted).sort()).toEqual(['iki','ise_north','ise_north_kanbe','tsushima','tsushima_kaneishi']);
+    expect(Object.keys(appraisal.meta.unallocated_or_unlisted).sort()).toEqual(['iki','iki_tateishi','ise_north','ise_north_kanbe','tsushima','tsushima_kaneishi']);
   });
   it('神戸城は既存の考証を再利用し、友盛・十河一存の所属を変更しない', () => {
     const cross=oldIse.background12_20261231;

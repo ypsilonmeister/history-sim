@@ -33,6 +33,8 @@ export const FACTIONS: Record<string, FactionMeta> = {
   'kanbe-ise': { name: '神戸', short: '神', main: '#704b74', accent: '#f8f0e6' },
   'honma-hamochi': { name: '羽茂本間', short: '羽', main: '#59698a', accent: '#f8f0e6' },
   'isshiki-tango': { name: '丹後一色', short: '一', main: '#795537', accent: '#f8f0e6' },
+  'yamana-inaba': { name: '因幡山名', short: '幡', main: '#864d45', accent: '#f8f0e6' },
+  'tateishi-iki': { name: '立石（壱岐）', short: '立', main: '#31787a', accent: '#f8f0e6' },
   // 九州の仮勢力（Issue #93）
   shimazu: { name: '島津', short: '島', main: '#2b2d42', accent: '#f2e8cf' },
   'shimazu-hoshu': { name: '豊州島津', short: '豊', main: '#4f5d75', accent: '#edf2f4' },
