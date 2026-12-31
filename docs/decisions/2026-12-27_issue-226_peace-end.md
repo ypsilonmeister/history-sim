@@ -3,7 +3,7 @@
 - 日付: 2026-12-27
 - 対象 Issue: #226
 - ルール版: 設計時点は e4-0.36。規則を採用するときに上げる
-- 状態: 試作・不採用。`main` `0de1ae6` では6節の条件1を、里見を置いた `368a1a3` では条件2を満たさない（9節）。設定 `PEACE_HOLDS` は既定0
+- 状態: 試作・不採用として記録後、2026-12-31 に `e4-0.49` で `PEACE_HOLDS=1` 単独を既定有効化（[2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md](2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)）。旧基準 `main` `0de1ae6` では6節の条件1を、里見を置いた `368a1a3` では条件2を満たさなかった（9節）
 - main の実装: 設定は [PR #326](https://github.com/ypsilonmeister/history-sim/pull/326) が別に実装し、[PR #330](https://github.com/ypsilonmeister/history-sim/pull/330) が判定の順番と遠い敵の数え方を直したものが入っている（既定0）。この記録の測定値は、それより前に作った別の試作のもの。両者の比べ方は[順番を直した記録](2026-12-27_issue-226_peace-order.md)
 
 [互いに別の敵へ向かうための和睦](2026-12-27_issue-226_mutual-peace.md)と[交戦中の家どうしの和睦](2026-12-27_issue-226_war-peace.md)（以下、合わせて「前の和睦」）の、解ける条件を直す設計。数値は全国版・振幅0・シード0。家・人物・地域・年月を条件に使わない（§11-12）。

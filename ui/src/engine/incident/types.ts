@@ -638,7 +638,7 @@ export interface ConfigValues {
   MUTUAL_PEACE: number;
   /** 0/1。交戦中の家どうし・前線へ来た敵にも和睦を広げる（Issue #226 試作）。 */
   WAR_MUTUAL_PEACE: number;
-  /** 0/1。和睦が解ける条件を味方攻撃・代替わり等に絞る（Issue #226 試作）。 */
+  /** 0/1。和睦が解ける条件を味方攻撃・代替わり等に絞る（Issue #226、e4-0.49 で既定1）。 */
   PEACE_HOLDS: number;
   /** 0/1。領地が接する前に中間の敵を挟んで和睦する（Issue #226 試作）。 */
   PEACE_AHEAD: number;
