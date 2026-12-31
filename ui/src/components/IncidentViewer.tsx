@@ -352,7 +352,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
       )}
       {dialogs && sim.ending && !panel && (
         <dialogs.IncidentEndingModal run={run} baseline={baseline} def={def}
-          interventions={settings.interventions.length} savedNote={savedNote} onSave={() => void save()}
+          interventions={settings.interventions} savedNote={savedNote} onSave={() => void save()}
           onCompare={() => { sim.closeEnding(); setPanel({ kind: 'compare' }); }}
           onReplay={() => { sim.closeEnding(); sim.togglePlay(); }}
           onClose={sim.closeEnding} />

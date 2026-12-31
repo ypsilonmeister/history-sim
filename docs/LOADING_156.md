@@ -7,7 +7,7 @@
 | 指標 | 基準 | 分割後 | 目標 | 判定 |
 |---|---:|---:|---:|---|
 | 入口 JS（静的 import の合計、gzip） | 300 KB | 170.7 KB | 185 KB 以下 | `npm run bundle:check`（CI） |
-| 全国版を開くまでの JS（gzip） | 300 KB | 226.7 KB | 240 KB 以下 | 同上 |
+| 全国版を開くまでの JS（gzip） | 300 KB | 226.7 KB | 240 KB 以下（2026-12-31 に [250 KB へ緩和](decisions/2026-12-31_intervention-outcome-summary.md)） | 同上 |
 | 尾張版の追加分／中部シートの追加分（gzip） | — | 4.0 KB／30.4 KB | — | |
 
 出典台帳（`data/**/sources/`）は分割前から配布物に入っていなかった。逆戻りは `bundle:check` が検査する。
