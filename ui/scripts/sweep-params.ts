@@ -90,7 +90,7 @@ export function expandInput(input: unknown): Overrides[] {
   })];
 }
 
-export function measurePoint(overrides: Overrides): Metrics {
+export function scoreNationalPoint(overrides: Overrides) {
   const def = worlds()[WORLD_ID];
   const config = resolveConfig(overrides);
   // runNational は層A・層Cの設定を固定するので使わない。上書きをそのまま効かせる
@@ -98,11 +98,20 @@ export function measurePoint(overrides: Overrides): Metrics {
     registry: def.registry, worldSeed: SEED, amplitude: AMPLITUDE, captureEveryMonth: true,
     captureStateHashes: false, config: new IncidentConfig(config),
   });
+  if (run.abortedOnInvariantViolation || run.invariantViolations.length) {
+    throw new Error(`invariant violation: ${JSON.stringify(run.invariantViolations)}`);
+  }
+  const facts = checkReferenceFacts(run.chronicle, def.reference, (m) => run.timeline.getStateAtMonth(m));
+  const assignments = assignTargets(run, def.traceTargets);
+  const { rows, summary } = score(observe(run, assignments, facts, def.traceTargets));
+  return { def, run, config, facts, assignments, rows, summary };
+}
+
+export function measurePoint(overrides: Overrides): Metrics {
+  const { def, run, config, facts, rows, summary } = scoreNationalPoint(overrides);
   const { start, end } = def.world.period as { start: [number, number]; end: [number, number] };
   const point = runPoint(def.world, config, start, end, SEED, AMPLITUDE);
   if (!isDeepStrictEqual(point.chronicle, run.chronicle)) throw new Error('runPoint と採点用の走行の年代記が一致しません');
-  const facts = checkReferenceFacts(run.chronicle, def.reference, (m) => run.timeline.getStateAtMonth(m));
-  const { rows, summary } = score(observe(run, assignTargets(run, def.traceTargets), facts, def.traceTargets));
   const passes = (id: string): boolean => {
     const row = rows.find((r) => r.id === id);
     if (!row) throw new Error(`${id} が背骨にありません`);
@@ -137,13 +146,17 @@ export function rankRows(rows: SweepRow[]): { rank: number; row: SweepRow }[] {
 
 const inputPath = (name: string) => fileURLToPath(new URL(`../../data/${name}`, import.meta.url));
 
+export function nationalFingerprints() {
+  return inputHashes(Object.fromEntries(INPUTS.map((name) => [name, inputPath(name)])));
+}
+
 function measure(points: Overrides[], shard: string): Report {
   const [index, count] = shard.split('/').map(Number);
   if (!Number.isInteger(index) || !Number.isInteger(count) || index < 1 || index > count) throw new Error(`bad --shard: ${shard}`);
   points.forEach(resolveConfig);
   return {
     conditions: { world: WORLD_ID, rule_version: RULE_VERSION, seed: SEED, amplitude: AMPLITUDE,
-      fingerprints: inputHashes(Object.fromEntries(INPUTS.map((name) => [name, inputPath(name)]))), points },
+      fingerprints: nationalFingerprints(), points },
     rows: points.map((overrides, i) => ({ index: i, overrides })).filter(({ index: i }) => i % count === index - 1)
       .map((row): SweepRow => {
         try {

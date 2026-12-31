@@ -18,7 +18,7 @@ export const DEFAULT_SEARCH_SPACE: SearchSpace = {
   BATTLE_DECISIVE_RATIO_PERCENT: [105, 110, 120],
 };
 // 誰にでも同じ形で効く汎用パラメータだけを許す（§11-12）
-const ALLOWED_PARAMETERS = [
+export const ALLOWED_PARAMETERS: readonly string[] = [
   ...Object.keys(DEFAULT_SEARCH_SPACE),
   'LEADER_WEIGHT_AMBITION', 'LEADER_WEIGHT_LEADERSHIP', 'LEADER_WEIGHT_INTELLECT',
   // 指揮の掌握限度（#51）。誰にでも同じ式で効く
