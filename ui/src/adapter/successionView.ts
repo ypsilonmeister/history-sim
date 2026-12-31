@@ -68,7 +68,7 @@ function referenceWitnesses(run: Run, reference: Reference): Map<string, Referen
         && i.roles.successor === params.successor);
       const cause = reference.reference_facts.find((f) => f.id === fact.ref);
       const causeLabel = cause?.check_type === 'death_from_battle'
-        ? `${personLabel(at(run.timeline.last), cause.params.person)}の戦死に続く継承`
+        ? `${personLabel(at(run.timeline.through), cause.params.person)}の戦死に続く継承`
         : '先行する参照事実に続く継承';
       for (const candidate of candidates) {
         // ほかの候補を除いても事実が成り立てば、この事件が証拠

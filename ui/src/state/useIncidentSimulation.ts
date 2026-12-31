@@ -1,15 +1,16 @@
 /** 発生型ビューアの再生・手入れ・無介入との差分。 */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cutInsFor, type CutInCard } from '../adapter/incidentView.ts';
 import { successionCutInsFor, type SuccessionCutIn } from '../adapter/successionView.ts';
 import { IncidentConfig, type Intervention } from '../engine/incident/index.ts';
 import type { ConfigValues } from '../engine/incident/types.ts';
 import { diffChronicles, diffSummaries, highlightIncidents, summarizeState } from '../engine/integration/compare.ts';
-import { runWithNaming, type IntegrationResult } from '../engine/integration/runner.ts';
+import { startRun, type IntegrationResult, type RunSteps } from '../engine/integration/runner.ts';
 import { monthLabel } from '../engine/integration/text.ts';
 import type { WorldDef } from '../data/worldDef.ts';
 import { describeInterventions, sameOverrides, type IncidentSettings } from './specimens.ts';
 import { upsertIntervention } from './interventions.ts';
+import { runChunk } from './progressiveRun.ts';
 
 export const SPEEDS = { ゆっくり: 1400, 標準: 700, 速い: 250, 超速い: 100 } as const;
 export type Speed = keyof typeof SPEEDS;
@@ -17,12 +18,14 @@ export type Speed = keyof typeof SPEEDS;
 /** カットインを出さない条件（#246）: 手動の無効化、または超速い（割り込みで止めない）。 */
 export const cutInsSuppressed = (speed: Speed, muted: boolean): boolean => muted || speed === '超速い';
 
-export const runIn = (def: WorldDef, s: IncidentSettings): IntegrationResult =>
-  runWithNaming(def.world, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions, registry: def.registry,
+const startIn = (def: WorldDef, s: IncidentSettings): RunSteps =>
+  startRun(def.world, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions, registry: def.registry,
     // 実験機構の上書き（#242）。無いときは既定の IncidentConfig のまま
     config: s.configOverrides ? new IncidentConfig(s.configOverrides as Partial<ConfigValues>) : undefined,
     // UI は状態ハッシュを読まない。毎月の SHA-256 を省く
     captureStateHashes: false });
+
+export const runIn = (def: WorldDef, s: IncidentSettings): IntegrationResult => startIn(def, s).finish();
 
 interface WorldState {
   settings: IncidentSettings;
@@ -55,8 +58,15 @@ export interface SimulationStart {
 /** def が変わる場合は呼び出し側で key を変えて作り直す（世界ごとに状態を持ち越さない）。 */
 export function useIncidentSimulation(def: WorldDef, start?: SimulationStart, suspendPlayback = false) {
   const run = useCallback((s: IncidentSettings) => runIn(def, s), [def]);
+  // 条件の指定がない最初の表示は、開始前の地図を先に出して残りを分割して計算する。
+  // 共有リンク・標本・世界の切り替え（start あり）は、今までどおり一括で計算する。
+  const [steps] = useState(() => (start ? null : startIn(def, { worldSeed: 0, amplitude: 0, interventions: [] })));
   const [world, setWorld] = useState<WorldState>(() => {
     const settings: IncidentSettings = start?.settings ?? { worldSeed: 0, amplitude: 0, interventions: [] };
+    if (steps) {
+      const result = steps.partial();
+      return { settings, run: result, baseline: result };
+    }
     const result = start?.result ?? run(settings);
     start?.verify?.(result);
     return { settings, run: result, baseline: baselineFor(null, settings, result, run) };
@@ -64,6 +74,11 @@ export function useIncidentSimulation(def: WorldDef, start?: SimulationStart, su
   const { settings, baseline } = world;
   const current = world.run;
   const { first, last } = current;
+  /** 分割計算の途中なら計算済みの最後の月（年末ごとに更新）。終われば null。 */
+  const [progress, setProgress] = useState<number | null>(() => (steps ? steps.through() : null));
+  const computing = progress !== null;
+  /** 表示・再生できる最後の月。 */
+  const reach = progress ?? last;
   /** first - 1 は開始前。 */
   const [viewMonth, setViewMonth] = useState(first - 1);
   const [playing, setPlaying] = useState(false);
@@ -78,19 +93,54 @@ export function useIncidentSimulation(def: WorldDef, start?: SimulationStart, su
   const cardsOf = useCallback((result: IntegrationResult, month: number) =>
     [...cutInsFor(result, month), ...successionCutInsFor(result, def, month)], [def]);
 
+  /** 計算中に命名まで済ませた途中結果と、その時点の計算済みの月。表示月が追い越したら作り直す。 */
+  const named = useRef<{ through: number; run: IntegrationResult } | null>(null);
+  const resultFor = useCallback((month: number): IntegrationResult => {
+    if (!steps || !computing || month < first) return current;
+    // timeline はエンジンと共有して先へ進むので、命名した時点の月は別に持つ
+    if (!named.current || named.current.through < month) {
+      named.current = { through: steps.through(), run: steps.partial({ naming: true }) };
+    }
+    return named.current.run;
+  }, [steps, computing, current, first]);
+
+  useEffect(() => {
+    if (!steps) return;
+    let timer = 0;
+    const tick = () => {
+      try {
+        const { through, notify } = runChunk(steps);
+        if (through >= steps.last) {
+          const result = steps.finish();
+          setWorld((w) => ({ ...w, run: result, baseline: result }));
+          setProgress(null);
+          return;
+        }
+        if (notify) setProgress(through);
+        timer = window.setTimeout(tick);
+      } catch (error) {
+        setNotice({ text: `計算を続けられませんでした。ページを再読み込みしてください: ${(error as Error).message}`, error: true });
+      }
+    };
+    // 開始前の地図を描く機会を1回挟んでから始める
+    const frame = requestAnimationFrame(() => { timer = window.setTimeout(tick); });
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+  }, [steps]);
+
   const goTo = useCallback((month: number) => {
-    const next = Math.max(first - 1, Math.min(last, month));
+    const next = Math.max(first - 1, Math.min(reach, month));
     setViewMonth(next);
     if (next === last) setPlaying(false);
     setEnding(next === last);
-  }, [first, last]);
+  }, [first, last, reach]);
 
   /** 月を1つ進め、その月のカットインを出す（再生と「次の月」）。抑制中は出さない。 */
   const advance = useCallback(() => {
-    if (viewMonth >= last) return;
-    setCutIns(suppressCutIns ? [] : cardsOf(current, viewMonth + 1));
+    // 計算が追いつくまで待つ。reach が進むと再生の予約が張り直される
+    if (viewMonth >= reach) return;
+    setCutIns(suppressCutIns ? [] : cardsOf(resultFor(viewMonth + 1), viewMonth + 1));
     goTo(viewMonth + 1);
-  }, [current, viewMonth, last, goTo, cardsOf, suppressCutIns]);
+  }, [viewMonth, reach, goTo, cardsOf, resultFor, suppressCutIns]);
 
   // 抑制が有効になったら、表示待ちのカットインも消して再生を止めない（#246）
   useEffect(() => {
@@ -115,6 +165,7 @@ export function useIncidentSimulation(def: WorldDef, start?: SimulationStart, su
 
   /** 再計算に失敗したら（対象の作戦が消えた等）、世界は変えずに理由を出す。 */
   const apply = (next: IncidentSettings): IntegrationResult | null => {
+    if (computing) return null;
     try {
       const result = run(next);
       setWorld({ settings: next, run: result, baseline: baselineFor(world, next, result, run) });
@@ -129,7 +180,7 @@ export function useIncidentSimulation(def: WorldDef, start?: SimulationStart, su
   };
 
   /** 過去は書き換えないので、表示している月の翌月へ投入する。 */
-  const targetMonth = viewMonth < last ? viewMonth + 1 : null;
+  const targetMonth = !computing && viewMonth < last ? viewMonth + 1 : null;
 
   const intervene = (draft: Omit<Intervention, 'month_index'>): boolean => {
     if (targetMonth === null) return false;
@@ -166,15 +217,17 @@ export function useIncidentSimulation(def: WorldDef, start?: SimulationStart, su
   };
 
   // 勢力名の切替（名跡継承、§11-33）に表示月が要る。State は月を持たないので、表示用に足す（エンジンの State は変えない）
-  const state = useMemo(() => ({ ...current.timeline.getStateAtMonth(viewMonth), current_month: viewMonth }), [current, viewMonth]);
-  const baselineState = useMemo(() => ({ ...baseline.timeline.getStateAtMonth(viewMonth), current_month: viewMonth }), [baseline, viewMonth]);
+  const state = useMemo(() => ({ ...current.timeline.getStateAtMonth(viewMonth), current_month: viewMonth }), [current.timeline, viewMonth]);
+  const baselineState = useMemo(() => ({ ...baseline.timeline.getStateAtMonth(viewMonth), current_month: viewMonth }), [baseline.timeline, viewMonth]);
   const diff = useMemo(() => diffChronicles(baseline, current), [baseline, current]);
   const marks = useMemo(() => (settings.interventions.length ? highlightIncidents(current.chronicle, diff) : new Map()),
     [current, diff, settings.interventions]);
   const changed = useMemo(() => diffSummaries(summarizeState(baselineState), summarizeState(state)), [state, baselineState]);
 
+  const shown = useMemo(() => resultFor(viewMonth), [resultFor, viewMonth]);
+
   return {
-    settings, run: current, baseline, state, viewMonth, targetMonth, playing, speed, setSpeed,
+    computing, reach, settings, run: shown, baseline: computing ? shown : baseline, state, viewMonth, targetMonth, playing, speed, setSpeed,
     cutInsMuted, setCutInsMuted,
     ending: ending && !waiting,
     cutIn: cutIns[0] ?? null,

@@ -13,10 +13,13 @@ export class KeyframeTimeline {
   private readonly cache = new Map<number, State>();
   readonly first: number;
   readonly last: number;
+  /** 取り込み済みの最後の月。まだなら first - 1。分割実行の途中では last より前。 */
+  through: number;
 
   constructor(initial: IncidentEngine, first: number, last: number, private readonly interval = KEYFRAME_INTERVAL) {
     this.first = first;
     this.last = last;
+    this.through = first - 1;
     this.keyframes.set(first - 1, this.snapshot(initial));
   }
 
@@ -28,6 +31,7 @@ export class KeyframeTimeline {
   /** stepMonth の直後に呼ぶ。 */
   capture(engine: IncidentEngine): void {
     const month = engine.currentMonth!;
+    this.through = month;
     if ((month - this.first + 1) % this.interval === 0 || month === this.last) {
       this.keyframes.set(month, this.snapshot(engine));
     }

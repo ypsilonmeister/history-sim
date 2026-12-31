@@ -14,6 +14,7 @@ import { monthLabel } from '../engine/integration/text.ts';
 import type { PatternMatch } from '../engine/naming/index.ts';
 import { clearSpecimens } from '../state/specimenDb.ts';
 import { abdicationWorld, fixtureSource, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
+import { computed } from '../test-fixtures/computed.ts';
 
 /** 実行器の結果を差し替える口。既定は実エンジンのまま。 */
 const hook = vi.hoisted(() => ({
@@ -23,9 +24,13 @@ vi.mock('../engine/integration/runner.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../engine/integration/runner.ts')>();
   return {
     ...actual,
-    runWithNaming: (...args: Parameters<typeof actual.runWithNaming>) => {
-      const result = actual.runWithNaming(...args);
-      return hook.transform ? hook.transform(result, args[1]?.interventions?.length ?? 0) : result;
+    // 画面の実行はすべて startRun を通る。差し替えるのは全計算後の結果（テストは計算の完了を待つ）
+    startRun: (...args: Parameters<typeof actual.startRun>) => {
+      const steps = actual.startRun(...args);
+      return { ...steps, finish: () => {
+        const result = steps.finish();
+        return (hook.transform ? hook.transform(result, args[1]?.interventions?.length ?? 0) : result) as typeof result;
+      } };
     },
   };
 });
@@ -45,7 +50,10 @@ afterEach(() => {
   hook.transform = null;
 });
 
-const mount = (def: WorldDef) => root.render(<App worlds={fixtureSource(def)} />);
+const mount = async (def: WorldDef) => {
+  root.render(<App worlds={fixtureSource(def)} />);
+  await computed();
+};
 const FIRST = toIndex(abdicationWorld(1).world.period.start);
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const element = (name: string) => [...host.querySelectorAll('button')].find((b) => b.textContent === name)!;
@@ -84,7 +92,7 @@ describe('家督交替カットイン', () => {
         : [incident]);
       return { ...result, chronicle };
     };
-    mount(abdicationWorld(2));
+    await mount(abdicationWorld(2));
     await play();
     await poll(cardText).toContain('4件中1件目');
     for (let i = 1; i <= 4; i++) {
@@ -97,7 +105,7 @@ describe('家督交替カットイン', () => {
   });
 
   it.each(['再生', '次の月'])('他のカットインの後に交替を出し、「次の月」で進む（%s）', async (how) => {
-    mount(abdicationWorld(2));
+    await mount(abdicationWorld(2));
     const camera = () => host.querySelector<SVGGElement>('.camera')?.style.transform;
     await poll(camera).toBeTruthy();
     const original = camera();
@@ -117,7 +125,7 @@ describe('家督交替カットイン', () => {
   });
 
   it('表示月のつまみで飛び越えると出さない', async () => {
-    mount(abdicationWorld(2));
+    await mount(abdicationWorld(2));
     await page.getByRole('slider', { name: '表示月' }).fill(String(FIRST + 1));
     await poll(date).toBe(monthLabel(FIRST + 1));
     expect(succession()).toBeNull();
@@ -125,7 +133,7 @@ describe('家督交替カットイン', () => {
   });
 
   it('手入れ後は対象月の交替だけを出す', async () => {
-    mount(abdicationWorld(3, ['azai', 'kitabatake']));
+    await mount(abdicationWorld(3, ['azai', 'kitabatake']));
     await button('次の月').click();
     await poll(cutIn).not.toBeNull();
     await kill('saito-yoshitatsu');
@@ -152,7 +160,7 @@ describe('史実との照合の表示', () => {
     return { ...def, reference: { ...def.reference, historical_series: series, reference_facts: facts } };
   };
   const show = async (def: WorldDef) => {
-    mount(def);
+    await mount(def);
     await button('次の月').click();
     await skipOtherCutIns();
     await poll(succession).not.toBeNull();
@@ -211,7 +219,7 @@ describe('史実との照合の表示', () => {
         const result = raw as IntegrationResult;
         if ((interventions > 0) === holdsAfter) return result;
         const timeline = {
-          first: result.timeline.first, last: result.timeline.last,
+          first: result.timeline.first, last: result.timeline.last, through: result.timeline.through,
           getStateAtMonth: (month: number) => {
             const state = structuredClone(result.timeline.getStateAtMonth(month));
             state.factions.kitabatake.de_facto_leader = null;
@@ -224,7 +232,7 @@ describe('史実との照合の表示', () => {
         id: 'fixture-abdication', check_type: 'abdication_with_authority',
         params: { faction: 'kitabatake', predecessor: 'kitabatake-tomonori', successor: 'kitabatake-tomofusa', window: [FIRST, FIRST] },
       }]);
-      mount(base);
+      await mount(base);
       await addIntervention();
       await poll(date).toBe(monthLabel(FIRST));
       await skipOtherCutIns();
@@ -249,7 +257,7 @@ it.each([
 ] as const)('%s の本文と枠', async (kind, def) => {
   let run: IntegrationResult;
   hook.transform = (raw) => (run = raw as IntegrationResult);
-  mount(def);
+  await mount(def);
   await button('次の月').click();
   await poll(cutIn).not.toBeNull();
   const named = kind === '死去継承';
@@ -274,7 +282,7 @@ it.each([
   const original = [innerWidth, innerHeight] as const;
   await page.viewport(width, height);
   try {
-    mount(abdicationWorld(3, ['azai', 'kitabatake']));
+    await mount(abdicationWorld(3, ['azai', 'kitabatake']));
     await addIntervention();
     await poll(cutIn).not.toBeNull();
     await button('再生').click();
@@ -310,7 +318,7 @@ it('月移動・手入れを操作できる', async () => {
   const original = [innerWidth, innerHeight] as const;
   await page.viewport(1366, 768);
   try {
-    mount(abdicationWorld(3, ['azai', 'kitabatake']));
+    await mount(abdicationWorld(3, ['azai', 'kitabatake']));
     for (const name of ['削除', 'すべて消す']) {
       await addIntervention();
       await button(name).click();
@@ -335,7 +343,7 @@ it('月移動・手入れを操作できる', async () => {
 }, 15000);
 
 it.each([2, 1])('%dか月の世界で家督交替を無操作で通過する', async (months) => {
-  mount(abdicationWorld(months));
+  await mount(abdicationWorld(months));
   await play();
   await poll(cardText).toContain('実権は前当主 北畠具教が保つ');
   expect(chronicle()).toContain('家督譲渡');
@@ -345,7 +353,7 @@ it.each([2, 1])('%dか月の世界で家督交替を無操作で通過する', a
 }, 20000);
 
 it.each(['一時停止', '次の月', '設定', '表示月', '手入れ'])('交替中も%sを操作できる', async (name) => {
-  mount(abdicationWorld(3));
+  await mount(abdicationWorld(3));
   await play();
   await skipOtherCutIns();
   await poll(cardText).toContain('実権は前当主 北畠具教が保つ');
@@ -362,7 +370,7 @@ it.each(['一時停止', '次の月', '設定', '表示月', '手入れ'])('交�
 });
 
 it.each(['再生', '最後まで'])('最終月の交替中も%sを操作できる', async (name) => {
-  mount(abdicationWorld(1));
+  await mount(abdicationWorld(1));
   await play();
   await skipOtherCutIns();
   await poll(cardText).toContain('実権は前当主 北畠具教が保つ');

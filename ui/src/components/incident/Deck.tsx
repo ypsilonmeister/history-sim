@@ -12,8 +12,8 @@ export function IncidentDeck({ sim, onTool, onWhatIf }: { sim: IncidentSimulatio
         <button type="button" onClick={() => sim.goTo(viewMonth - 1)} disabled={viewMonth < run.first}>前の月</button>
         <button type="button" className="play" onClick={sim.togglePlay}>{sim.playing ? '一時停止' : '再生'}</button>
         <button type="button" onClick={sim.stepForward}
-          disabled={viewMonth >= run.last}>次の月</button>
-        <button type="button" onClick={() => sim.goTo(run.last)}>最後まで</button>
+          disabled={viewMonth >= sim.reach}>次の月</button>
+        <button type="button" onClick={() => sim.goTo(run.last)} disabled={sim.computing}>最後まで</button>
       </div>
       <div className="iv-deck-row">
         <input type="range" aria-label="表示月" min={run.first - 1} max={run.last} value={viewMonth}
@@ -21,10 +21,16 @@ export function IncidentDeck({ sim, onTool, onWhatIf }: { sim: IncidentSimulatio
         <select aria-label="再生速度" value={sim.speed} onChange={(e) => sim.setSpeed(e.target.value as Speed)}>
           {Object.keys(SPEEDS).map((s) => <option key={s}>{s}</option>)}
         </select>
-        <button type="button" onClick={onWhatIf}>もしも</button>
+        <button type="button" onClick={onWhatIf} disabled={sim.computing}>もしも</button>
         <button type="button" className="gold" disabled={sim.targetMonth === null} onClick={onTool}>手入れ</button>
       </div>
-      {sim.targetMonth === null && (
+      {sim.computing && (
+        <p className="iv-progress" role="status">
+          <progress aria-label="計算の進み具合" value={sim.reach - run.first + 1} max={run.last - run.first + 1} />
+          <span>{sim.reach < run.first ? '歴史を計算しています…' : `${Math.floor((sim.reach - 1) / 12)}年まで計算済み`}</span>
+        </p>
+      )}
+      {!sim.computing && sim.targetMonth === null && (
         <p className="note">最終月のため新規の手入れはできません（前の月へ戻して投入してください）</p>
       )}
       <p className="ticker">
