@@ -113,8 +113,10 @@ describe('全国版の表示', () => {
       expect(getComputedStyle(chip).pointerEvents).toBe('none');
     }
     const fills = map.querySelectorAll<SVGPathElement>('g[clip-path] path[fill="#704a31"]');
-    // 三好の局地拠点は畿内2（芥川・信貴山）＋四国2（十河・勝瑞）、それに山城・阿波・淡路の面を足した7面（Issue #88・#92・#102）
-    expect(fills).toHaveLength(7);
+    // 既存7地域に岸和田の局地点だけを追加。和泉の親面は三好領とみなさない。
+    expect([...fills].map(fill => fill.getAttribute('data-territory')).sort()).toEqual([
+      'awa', 'awa_shozui', 'awaji', 'izumi_kishiwada', 'sanuki_sogo', 'settsu_akutagawa', 'yamashiro', 'yamato_shigisan',
+    ].sort());
     const land = map.querySelector<SVGPathElement>('clipPath path')!;
     for (const fill of fills) {
       const { x, y, width, height } = fill.getBBox();
@@ -160,7 +162,7 @@ describe('全国版の表示', () => {
     }
   });
 
-  it('九州10家の局地本拠を全国に表示し、通常勢力の日本語ラベルを使う', async () => {
+  it('局地拠点を全国シートだけに表示し、通常勢力の日本語ラベルを使う', async () => {
     await page.viewport(1366, 900);
     mount();
     await expect.element(button('設定')).toBeInTheDocument();
@@ -187,6 +189,19 @@ describe('全国版の表示', () => {
       ['hida_hagiwara', '萩原周辺（三木（姉小路））'],
       ['buzen_myokendake', '妙見岳城周辺（大友）'],
       ['chikugo_takao', '鷹尾城周辺（田尻）'],
+      ['tamba_kuroi', '黒井城周辺（赤井（黒井））'],
+      ['harima_tatsuno', '龍野古城周辺（龍野赤松）'],
+      ['bizen_tenjinyama', '天神山城周辺（浦上（宗景））'],
+      ['bitchu_tsurukubi', '成羽鶴首城周辺（三村）'],
+      ['hoki_kawaoka', '河岡周辺（尼子）'],
+      ['izumi_kishiwada', '岸和田城周辺（三好）'],
+      ['kii_kameyama', '亀山城周辺（日高湯河）'],
+      ['tajima_konosumiyama', '此隅山城周辺（但馬山名）'],
+      ['mimasaka_takada', '高田城周辺（美作三浦）'],
+      ['tsushima_kaneishi', '金石屋形（対馬宗）'],
+      ['ise_north_kanbe', '神戸城周辺（神戸（仮））'],
+      ['sado_hamochi', '羽茂城周辺（羽茂本間（仮））'],
+      ['tango_fuchu', '丹後府中（丹後一色（仮））'],
     ];
     for(const [id,label] of expected){
       const node=map.querySelector(`[data-region="${id}"]`);

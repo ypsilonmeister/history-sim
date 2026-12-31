@@ -43,6 +43,8 @@ export function withReadCache<T>(state: State, fn: () => T): T {
   }
 }
 
+export const caching = (state: State): boolean => readCache?.state === state;
+
 /** 区間の中なら kind と key の控えを返し、なければ計算して控える。区間の外と別の状態では毎回計算する。 */
 export function cached<T>(state: State, kind: string, key: string, compute: () => T): T {
   if (readCache?.state !== state) return compute();

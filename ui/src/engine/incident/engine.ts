@@ -67,9 +67,10 @@ export class IncidentConfig {
       SIEGE_MONTHS: 1,
       SIEGE_GARRISON_RATIO: 75,
       SIEGE_SUPPLY_ENABLED: 0, // 籠城の兵糧。囲まれた守備兵が地域の蓄えを食べ、尽きたら開城（#313、試作）
-      // 守将の同月別地域重複制限（e4-0.45 で既定1）・決断者優先（既定0）（Issue #313）・wife の非戦闘化（e4-0.46 で既定1、Issue #384）
+      // 守将の同月別地域重複制限（e4-0.45 で既定1）・決断者優先（既定0）・当主統率の組織掌握上限（e4-0.47 で既定200）（Issue #313）・wife の非戦闘化（e4-0.46 で既定1、Issue #384）
       DEFENDER_SINGLE_REGION_ENABLED: 1,
       DEFENDER_RULER_FIRST_ENABLED: 0,
+      LORD_COMMAND_CAP_PERCENT: 200,
       NON_COMBATANT_WIFE_ENABLED: 1,
       // 侵攻判断の当主能力の重み（百分率）、合戦の優勢比（110 = 1.1倍）
       LEADER_WEIGHT_AMBITION: 40,
@@ -357,7 +358,7 @@ export class IncidentConfig {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
     for (const key of [
-      'SIEGE_MONTHS', 'SIEGE_GARRISON_RATIO', 'LANDLESS_LOYALTY_DECAY', 'LANDLESS_DISPERSAL_MONTHS', 'INVASION_ODDS_LEVEL',
+      'SIEGE_MONTHS', 'SIEGE_GARRISON_RATIO', 'LORD_COMMAND_CAP_PERCENT', 'LANDLESS_LOYALTY_DECAY', 'LANDLESS_DISPERSAL_MONTHS', 'INVASION_ODDS_LEVEL',
       'LEVY_LABOR_WEIGHT_PERCENT', 'HOSTILE_PRETEXT_PENALTY', 'FORAGE_DEVASTATION',
       'TARGET_RESOURCE_WEIGHT', 'TARGET_POSITION_WEIGHT', 'TARGET_COST_WEIGHT', 'TARGET_ATTRITION_WEIGHT',
     ] as const) {
