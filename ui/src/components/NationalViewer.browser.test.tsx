@@ -116,7 +116,7 @@ describe('全国版の表示', () => {
     for (const chip of map.querySelectorAll('.castle .chip rect')) {
       expect(getComputedStyle(chip).pointerEvents).toBe('none');
     }
-    const fills = map.querySelectorAll<SVGPathElement>('g[clip-path] path[fill="#704a31"]');
+    const fills = map.querySelectorAll<SVGPathElement>('path[data-territory][fill="#704a31"]');
     // 既存7地域に岸和田の局地点だけを追加。和泉の親面は三好領とみなさない。
     expect([...fills].map(fill => fill.getAttribute('data-territory')).sort()).toEqual([
       'awa', 'awa_shozui', 'awaji', 'izumi_kishiwada', 'sanuki_sogo', 'settsu_akutagawa', 'yamashiro', 'yamato_shigisan',
@@ -126,6 +126,7 @@ describe('全国版の表示', () => {
       const { x, y, width, height } = fill.getBBox();
       const center = new DOMPoint(x + width / 2, y + height / 2);
       expect(fill.isPointInFill(center) && land.isPointInFill(center)).toBe(true);
+      expect(fill.closest('g[clip-path]') !== null).toBe(!fill.hasAttribute('data-local-site'));
     }
     const owner = map.querySelector<SVGGElement>('[aria-label="三好長慶を見る"]')!.getBoundingClientRect();
     for (const label of map.querySelectorAll('.castle-name')) {
@@ -252,6 +253,7 @@ describe('全国版の表示', () => {
     for (const path of map().querySelectorAll('[data-border]')) expect(getComputedStyle(path).strokeDasharray).toBe('none');
     const legend = host.querySelector('.legend')!;
     expect(legend.textContent).toContain('境界は1920年の郡界を束ねて推定した国境');
+    expect(legend.textContent).toContain('勢力色の丸は局地拠点（大きさは領地の広さを表さない）');
     expect(legend.textContent).not.toContain('暫定表示');
     expect(legend.querySelector('a[href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html"]')!.textContent)
       .toContain('国土数値情報');
