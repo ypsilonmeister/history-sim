@@ -1,4 +1,4 @@
-import { cutInPoint } from '../adapter/incidentView';
+import { cutInPoint, withoutMonthShifts } from '../adapter/incidentView';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { factionFullLabel, factionLabel, factionStatusLabel, personLabel, regionLabel } from '../engine/integration/text.ts';
 import type { GeoSet } from '../data/geography.ts';
@@ -217,10 +217,11 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
   ];
 
   const logs = describeInterventions(run.chronicle, run.state, settings.interventions);
+  const differing = withoutMonthShifts(sim.changed, sim.baselineState, state);
   const changes = settings.interventions.length ? [
-    ...sim.changed.regions.map((r) => `${regionLabel(r)}の支配: ${factionLabel(state.regions[r].controller, state)}`),
-    ...sim.changed.factions.map((f) => `${factionFullLabel(f, state)}: ${factionStatusLabel(state, f)}`),
-    ...sim.changed.persons.map((p) => `${personLabel(state, p)}: ${state.persons[p]?.alive ? '生存' : '死亡'}`),
+    ...differing.regions.map((r) => `${regionLabel(r)}の支配: ${factionLabel(state.regions[r].controller, state)}`),
+    ...differing.factions.map((f) => `${factionFullLabel(f, state)}: ${factionStatusLabel(state, f)}`),
+    ...differing.persons.map((p) => `${personLabel(state, p)}: ${state.persons[p]?.alive ? '生存' : '死亡'}`),
   ] : [];
 
   const observing = mode === 'observe';

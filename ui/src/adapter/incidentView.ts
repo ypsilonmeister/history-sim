@@ -1,7 +1,7 @@
 /** 発生型エンジンの型から画面の表示モデルを作る純関数（React に依存しない）。 */
 import { EVENT_PLACES, OKEHAZAMA_GEO, sitePoint, type GeoSet, type Point } from '../data/geography.ts';
 import type { Incident, Person, State } from '../engine/incident/index.ts';
-import { acceptedMatches, isMajorKind, type ChronicleDiff } from '../engine/integration/compare.ts';
+import { acceptedMatches, isMajorKind, type ChronicleDiff, type SummaryDiff } from '../engine/integration/compare.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
 import { factionLabel, formatDiff, incidentTitle } from '../engine/integration/text.ts';
 
@@ -128,4 +128,17 @@ export const diffUntil = (diff: ChronicleDiff, month: number): ChronicleDiff => 
   added: diff.added.filter((i) => i.month_index <= month),
   removed: diff.removed.filter((i) => i.month_index <= month),
   changed: diff.changed.filter((c) => c.after.month_index <= month),
+});
+
+type Lives = Pick<State, 'factions' | 'persons'>;
+
+/**
+ * 盤面の違いから、断絶・死亡の時期がずれただけのものを落とす。要約（outcomeView）と同じ基準で、
+ * 家はその月に存続しているか、人物は両方の世界にいて生死が違うかだけを見る。
+ */
+export const withoutMonthShifts = (changed: SummaryDiff, base: Lives, now: Lives): SummaryDiff => ({
+  regions: changed.regions,
+  factions: changed.factions.filter((id) => !!base.factions[id]?.exists !== !!now.factions[id]?.exists),
+  persons: changed.persons.filter((id) => !!base.persons[id] && !!now.persons[id]
+    && base.persons[id].alive !== now.persons[id].alive),
 });
