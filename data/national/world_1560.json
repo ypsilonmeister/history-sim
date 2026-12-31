@@ -27,10 +27,11 @@
     "kanto_lineage_264_draft_note": "関東既存5名の出生家・養家6所属候補（2026-12-27）。小山家は出生家識別のみ。出典は sources/kanto.json review_lineage_draft_20261227。旧156件・当主・資源・ルール・生没年は維持。",
     "kyushu_local_seats_note": "九州の局地本拠10件を追加し既存10家を通常化。採用済み当主・本拠・既存代表座標を再利用し、地図は境界ではなく局地印。親7国の資源と参考石高の10%を均等整数配分し、親↔局地を1辺で接続。親9国のcontrollerは従来通りnull。数値・地形・隣接はモデル値であり実際の領域・人口・兵数・交通の推定ではない。元の史料・保留・外交・人物は維持。",
     "ou_local_seats_note": "2026-12-31 奥羽8家の既存本拠を局地に配置し通常化。陸奥・出羽はcontroller:null維持。親国の6資源の10%を各4拠点に均等整数配分。実領域・兵数・交通の史実推定ではない。元の史料採否・人物・外交・保留は不変。",
-    "west_local_seats_20261231": "丹波・播磨・備前・備中・伯耆では各1局地だけ実効勢力を置く。5親国は未確定のまま。親の6資源を10%ずつ取り分け、局地–親の抽象辺だけを追加。sources/tanba.json・mori.json の local_seats_20261231 に範囲・根拠を記録。",
-    "background12_20261231": "12の旧背景面と8局地をデータ化。伊豆の北条領国という集約と、11親面の支配者留保を区別する。局地の点は全域領有を表さない。史料・数値・未採用の根拠は sources/background12.json。",
+    "west_local_seats_20261231_note": "丹波・播磨・備前・備中・伯耆では各1局地だけ実効勢力を置く。5親国は未確定のまま。親の6資源を10%ずつ取り分け、局地–親の抽象辺だけを追加。sources/tanba.json・mori.json の local_seats_20261231 に範囲・根拠を記録。",
+    "background12_20261231_note": "12の旧背景面と8局地をデータ化。伊豆の北条領国という集約と、11親面の支配者留保を区別する。局地の点は全域領有を表さない。史料・数値・未採用の根拠は sources/background12.json。",
     "kannabe_local_seat_20261231_note": "神辺城の毛利方局地を杉原盛重の既存台帳（CR26-M03/M04/M05）に基づき設定。備後親面の帰属は未確定のまま、モデルの6資源を10%分割。史実の数値・備後一国支配ではない。",
-    "yamabuki_local_seat_20261231_note": "石見山吹城の尼子方局地を既存台帳N264-C02/C03及び島根県講座資料に基づき設定。石見親面の支配は留保し、6資源の10%を分配するモデル。城番の当月所在・銀山権益・史実の数値を断定しない。"
+    "yamabuki_local_seat_20261231_note": "石見山吹城の尼子方局地を既存台帳N264-C02/C03及び島根県講座資料に基づき設定。石見親面の支配は留保し、6資源の10%を分配するモデル。城番の当月所在・銀山権益・史実の数値を断定しない。",
+    "inaba_iki_local_seats_20261231_note": "因幡布施天神山城と壱岐立石周辺の局地を因幡山名家・立石家に限って配置。人物未配置・親面未確定・海路なし。6資源（壱岐は参考石高欠測）の10%保存分割。"
   },
   "period": {
     "start": [
@@ -1040,6 +1041,38 @@
       "home_region": "tango_fuchu",
       "stub": {
         "replace_with": "isshiki-tango",
+        "schedule": []
+      }
+    },
+    "yamana-inaba": {
+      "exists": true,
+      "status": "active",
+      "head": null,
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "因幡山名",
+      "home_region": "inaba_fuse_tenjin",
+      "stub": {
+        "replace_with": "yamana-inaba",
+        "schedule": []
+      }
+    },
+    "tateishi-iki": {
+      "exists": true,
+      "status": "active",
+      "head": null,
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "立石（壱岐）",
+      "home_region": "iki_tateishi",
+      "stub": {
+        "replace_with": "tateishi-iki",
         "schedule": []
       }
     }
@@ -5897,17 +5930,18 @@
         "harima",
         "hoki",
         "mimasaka",
-        "tajima"
+        "tajima",
+        "inaba_fuse_tenjin"
       ],
       "terrain": "plain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 9000,
+      "kokudaka": 2700,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 450,
+      "mobilizable_troops": 180,
+      "supply_stock": 180,
       "provisional": true,
-      "appraised_kokudaka": 88500
+      "appraised_kokudaka": 79650
     },
     "bitchu": {
       "controller": null,
@@ -7206,14 +7240,16 @@
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
-      "neighbors": [],
+      "neighbors": [
+        "iki_tateishi"
+      ],
       "terrain": "plain",
       "devastation": 0,
-      "population": 1000,
-      "kokudaka": 300,
-      "garrison": 50,
-      "mobilizable_troops": 20,
-      "supply_stock": 20,
+      "population": 900,
+      "kokudaka": 270,
+      "garrison": 45,
+      "mobilizable_troops": 18,
+      "supply_stock": 18,
       "provisional": true
     },
     "tsushima": {
@@ -7516,6 +7552,39 @@
       "mobilizable_troops": 20,
       "supply_stock": 20,
       "appraised_kokudaka": 11177
+    },
+    "inaba_fuse_tenjin": {
+      "controller": "yamana-inaba",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "inaba"
+      ],
+      "terrain": "plain",
+      "population": 1000,
+      "kokudaka": 300,
+      "devastation": 0,
+      "garrison": 50,
+      "mobilizable_troops": 20,
+      "supply_stock": 20,
+      "appraised_kokudaka": 8850
+    },
+    "iki_tateishi": {
+      "controller": "tateishi-iki",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "iki"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 100,
+      "kokudaka": 30,
+      "garrison": 5,
+      "mobilizable_troops": 2,
+      "supply_stock": 2
     }
   },
   "relations": [

@@ -130,6 +130,8 @@ const ADDED_LOCAL_SITES = [
   site('tango_fuchu', '丹後府中', 'area', 'tango_fuchu', 'right'),
   site('bingo_kannabe', '神辺城', 'shijo', 'bingo_kannabe', 'right'),
   site('iwami_yamabuki', '山吹城', 'shijo', 'iwami_yamabuki', 'left'),
+  site('inaba_fuse_tenjin', '布施天神山城', 'honjo', 'inaba_fuse_tenjin', 'right'),
+  site('iki_tateishi', '立石周辺', 'area', 'iki_tateishi', 'left'),
 ];
 
 const CHUBU_SITES = Object.fromEntries([...CASTLES, ...PLACES].map((s) => [s.id, s]));

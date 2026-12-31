@@ -56,6 +56,13 @@
         "source_ids": [
           "RS-1"
         ]
+      },
+      "iki_tateishi": {
+        "reason": "1598年のRS-1国別表に独立行がなく欠測。別年の値・石高格・交易収入を代入しない。",
+        "province": "iki",
+        "source_ids": [
+          "RS-1"
+        ]
       }
     }
   },
@@ -584,14 +591,15 @@
       ],
       "raw_kokudaka": 88500,
       "divisor": 1,
-      "appraised_kokudaka": 88500,
+      "appraised_kokudaka": 79650,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
       "basis": "inference",
-      "note": "同上。"
+      "note": "旧国参考値から布施天神山局地へ10%を整数分割した残り。実際の知行高ではない。",
+      "whole_province_appraised_kokudaka": 88500
     },
     {
       "id": "bitchu",
@@ -2033,6 +2041,27 @@
       "note": "国別参考値の10%を整数分割したモデル値。局地の実石高・銀山収入ではない。",
       "whole_province_appraised_kokudaka": 111770,
       "parent": "iwami"
+    },
+    {
+      "id": "inaba_fuse_tenjin",
+      "provinces": [
+        "因幡国"
+      ],
+      "rs1_no": [
+        42
+      ],
+      "raw_kokudaka": 88500,
+      "divisor": 1,
+      "appraised_kokudaka": 8850,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値の10%モデル値。局地の実石高ではない。",
+      "whole_province_appraised_kokudaka": 88500,
+      "parent": "inaba"
     }
   ]
 }
