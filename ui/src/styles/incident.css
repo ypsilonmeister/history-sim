@@ -12,6 +12,8 @@
 .app.iv-shell .deck button { white-space: nowrap; }
 .app.iv-shell .deck .note { margin: 0; }
 .app.iv-shell .deck .ticker { flex: 0 0 100%; }
+.app.iv-shell .deck .iv-progress { flex: 0 0 100%; display: flex; align-items: center; gap: 8px; margin: 0; font-size: .85rem;
+  & progress { flex: 0 1 320px; min-width: 80px; height: 8px; } }
 .app.iv-shell.mode-observe .deck { flex-wrap: nowrap;
   & .ticker { flex: 0 1 clamp(0px, calc(100% - 640px), 30%); }
   & .note { display: none; } }
@@ -82,7 +84,8 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
     & input[type='range'] { min-height: 0; }
     & .transport { flex: none; }
     & .iv-deck-row { flex: 1; min-width: 0; }
-    & .ticker, & .note { display: none; } }
+    & .ticker, & .note { display: none; }
+    & .iv-progress { flex: 0 1 180px; } }
 }
 
 /* 家督交替のカットイン。生前譲渡は大きく見せる */

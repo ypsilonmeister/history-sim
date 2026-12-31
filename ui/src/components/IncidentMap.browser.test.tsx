@@ -15,6 +15,7 @@ import { CHUBU_GEO } from '../data/geography.chubu.ts';
 import { NATIONAL_GEO } from '../data/geography.regions.ts';
 import { INITIAL_STATE as WORLD } from '../test-fixtures/uiState.ts';
 import { fixtureSource, NATIONAL_SHORT, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
+import { computed } from '../test-fixtures/computed.ts';
 import { IncidentMap } from './StrategicMap';
 
 let root: Root;
@@ -175,6 +176,7 @@ describe('発生型ビューア', () => {
 describe('地図シート', () => {
   it('中部と全国の視点を別々に保持し、表示中のシートを全景に戻せる', async () => {
     root.render(<IncidentViewer worlds={fixtureSource(NATIONAL_SHORT())} />);
+    await computed();
     const national = page.getByRole('button', { name: '全国', exact: true });
     const chubu = page.getByRole('button', { name: '中部', exact: true });
     const camera = () => (host.querySelector('.camera') as SVGGElement)?.style.transform;
@@ -221,6 +223,7 @@ describe('地図シート', () => {
 
   it('桶狭間版にはシートの操作を表示しない', async () => {
     root.render(<IncidentViewer worlds={fixtureSource(OKEHAZAMA_SHORT())} />);
+    await computed();
     await expect.element(page.getByRole('group', { name: 'ズーム段階' })).toBeVisible();
     expect(page.getByRole('group', { name: '地図シート' }).query()).toBeNull();
   });
@@ -232,6 +235,7 @@ describe('地図カメラ', () => {
       await page.viewport(width, height);
       const def = geo === OKEHAZAMA_GEO ? OKEHAZAMA_SHORT() : NATIONAL_SHORT();
       root.render(<IncidentViewer worlds={fixtureSource(def)} />);
+      await computed();
       if (geo === CHUBU_GEO) {
         const chubu = page.getByRole('button', { name: '中部', exact: true });
         await chubu.click();
@@ -252,6 +256,7 @@ describe('地図カメラ', () => {
   it('ピンチの中点・上下限、指を離した後のドラッグとクリック抑止', async () => {
     await page.viewport(1366, 768);
     root.render(<IncidentViewer worlds={fixtureSource(OKEHAZAMA_SHORT())} />);
+    await computed();
     await page.getByRole('tab', { name: '地域・城' }).click();
     await expect.poll(() => host.querySelector('svg.map')).toBeTruthy();
     const svg = host.querySelector<SVGSVGElement>('svg.map')!;
@@ -294,6 +299,7 @@ describe('地図カメラ', () => {
   it('ホイールと Ctrl＋ホイールはカーソル下の地点を保つ', async () => {
     await page.viewport(1366, 768);
     root.render(<IncidentViewer worlds={fixtureSource(OKEHAZAMA_SHORT())} />);
+    await computed();
     await expect.poll(() => host.querySelector('svg.map')).toBeTruthy();
     const svg = host.querySelector('svg.map')!;
     const camera = host.querySelector<SVGGElement>('.camera')!;

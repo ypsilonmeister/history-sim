@@ -12,6 +12,7 @@ import { runWithNaming, toIndex } from '../engine/integration/runner.ts';
 import { monthLabel } from '../engine/integration/text.ts';
 import { clearSpecimens } from '../state/specimenDb.ts';
 import { fixtureSource, NATIONAL_SHORT, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
+import { computed } from '../test-fixtures/computed.ts';
 
 const NAT = NATIONAL_SHORT();
 const FIRST = toIndex(NAT.world.period.start);
@@ -36,12 +37,15 @@ afterEach(() => {
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const text = () => host.textContent ?? '';
-const goTo = async (month: number) => page.getByRole('slider', { name: '表示月' }).fill(String(month));
+const goTo = async (month: number) => {
+  await computed();
+  await page.getByRole('slider', { name: '表示月' }).fill(String(month));
+};
 
 describe('全国版の表示', () => {
   it('既定で武田・上杉・北条が地図と凡例に出て、3勢力に「（仮）」が付かない', async () => {
     mount();
-    await expect.element(button('設定')).toBeInTheDocument();
+    await computed();
     const legend = host.querySelector('.legend')!.textContent!;
     expect(legend).toContain('武田');
     expect(legend).toContain('越後長尾');
@@ -64,7 +68,7 @@ describe('全国版の表示', () => {
 
   it('初期表示と標準ズームへの復帰で多気館・田城城が表示範囲に収まる', async () => {
     mount();
-    await expect.element(button('設定')).toBeInTheDocument();
+    await computed();
     const map = host.querySelector<SVGSVGElement>('svg.map')!;
     const assertCastlesInView = () => {
       const { width, height } = map.viewBox.baseVal;
@@ -93,7 +97,7 @@ describe('全国版の表示', () => {
 
   it('畿内の城名と支配チップを表示し、両方の拠点を選択できる', async () => {
     mount();
-    await expect.element(button('設定')).toBeInTheDocument();
+    await computed();
     const map = host.querySelector<SVGSVGElement>('svg.map')!;
     for (const [id, name, region] of [
       ['settsu_akutagawa', '芥川山城', '芥川周辺'],
@@ -134,7 +138,7 @@ describe('全国版の表示', () => {
   it('広い画面の全国シートに四国10拠点と8仮勢力（「（仮）」付き）を表示し、中部シートには出ない（Issue #92 V9）', async () => {
     await page.viewport(1366, 900);
     mount();
-    await expect.element(button('設定')).toBeInTheDocument();
+    await computed();
     const map = host.querySelector<SVGSVGElement>('svg.map')!;
     const shikokuExpected: [string, string][] = [
       ['tosa_okou', '岡豊周辺（長宗我部（仮））'],
@@ -165,7 +169,7 @@ describe('全国版の表示', () => {
   it('局地拠点を全国シートだけに表示し、通常勢力の日本語ラベルを使う', async () => {
     await page.viewport(1366, 900);
     mount();
-    await expect.element(button('設定')).toBeInTheDocument();
+    await computed();
     const map=host.querySelector<SVGSVGElement>('svg.map')!;
     const expected: [string,string][] = [
       ['satsuma_uchijo', '鹿児島内城周辺（島津）'],
@@ -219,7 +223,7 @@ describe('全国版の表示', () => {
   it('スマホ幅では、拡大するまで領地1つの仮勢力の名札を隠す（docs/decisions/2026-12-26_compact-map-labels.md）', async () => {
     await page.viewport(414, 896);
     mount();
-    await expect.element(button('設定')).toBeInTheDocument();
+    await computed();
     const map = host.querySelector<SVGSVGElement>('svg.map')!;
     const region = (id: string) => map.querySelector(`[data-region="${id}"]`)!.textContent;
     // 拠点は残り、名札と当主の札だけを出さない
@@ -235,11 +239,12 @@ describe('全国版の表示', () => {
 
   it('支配者のいない地域の境界も描き、「勢力」の表示を切ると消える。破線はなく、中部シートには境界線の層がない（Issue #134）', async () => {
     mount();
-    await expect.element(button('設定')).toBeInTheDocument();
+    await computed();
     const map = () => host.querySelector<SVGSVGElement>('svg.map')!;
-    // 武蔵と下総はどちらも支配者がいない
-    for (const id of ['musashi', 'shimousa']) expect(map().querySelector(`[data-territory="${id}"]`), id).toBeNull();
-    await expect.poll(() => map().querySelector('[data-border="musashi~shimousa"]')).not.toBeNull();
+    // 国の面と境界線は後から届く。届いてから、面が無いことを確かめる
+    await expect.poll(() => map().querySelector('[data-border="etchu~noto"]')).not.toBeNull();
+    // 越中と能登はどちらも支配者がいない
+    for (const id of ['etchu', 'noto']) expect(map().querySelector(`[data-territory="${id}"]`), id).toBeNull();
     for (const path of map().querySelectorAll('[data-border]')) expect(getComputedStyle(path).strokeDasharray).toBe('none');
     const legend = host.querySelector('.legend')!;
     expect(legend.textContent).toContain('境界は1920年の郡界を束ねて推定した国境');
@@ -258,7 +263,7 @@ describe('全国版の表示', () => {
 
   it('「再生」で最初の月から自動で進み、カットインが自動で閉じて続き、最後の月に結末が出る（英語 ID が出ない）', async () => {
     mount();
-    await expect.element(button('設定')).toBeInTheDocument();
+    await computed();
     const date = () => host.querySelector('.iv-date')!.textContent ?? '';
     // 前提: 最初の月にカットインがある（無ければ「自動で閉じて続く」の検査にならない）
     const run = runWithNaming(NAT.world, { worldSeed: 0, amplitude: 0, interventions: [], registry: NAT.registry });
@@ -289,7 +294,7 @@ describe('全国版の表示', () => {
 
   it('世界を切り替えると選択・パネル・手入れがリセットされ、地図も桶狭間に変わる', async () => {
     mount();
-    await expect.element(button('設定')).toBeInTheDocument();
+    await computed();
     host.querySelector<SVGRectElement>('[data-region="echigo"] .hit')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await expect.poll(text).toContain('越後');
     await goTo(FIRST);
@@ -328,7 +333,7 @@ describe('全国版（人物 37 名）の画面サイズ', () => {
   it.each(SIZES)('%i×%i で人物タブと手入れダイアログが横にはみ出さない', async (width, height) => {
     await page.viewport(width, height);
     mount();
-    await expect.element(button('設定')).toBeInTheDocument();
+    await computed();
     const overflow = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
     expect(overflow()).toBeLessThanOrEqual(1);
     await page.getByRole('tab', { name: '人物' }).click().catch(() => button('人物').click());

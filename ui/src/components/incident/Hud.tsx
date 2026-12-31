@@ -36,13 +36,13 @@ export function IncidentHud({
       </span>
       <span className="hud-seed num">世界線 {settings.worldSeed}｜振幅 {settings.amplitude}</span>
       <div className="hud-actions">
-        <button type="button" onClick={onSave} title={savedNote || undefined}>
+        <button type="button" onClick={onSave} title={savedNote || undefined} disabled={sim.computing}>
           {savedNote.replace(/（.*）/, '') || '標本保存'}
         </button>
-        <button type="button" onClick={onSpecimens}>標本箱（{specimenCount}）</button>
-        <button type="button" onClick={onCompare}>比較</button>
+        <button type="button" onClick={onSpecimens} disabled={sim.computing}>標本箱（{specimenCount}）</button>
+        <button type="button" onClick={onCompare} disabled={sim.computing}>比較</button>
         <button type="button" aria-pressed={observing} onClick={onObserve}>{observing ? '戦略へ' : '観察へ'}</button>
-        <button type="button" onClick={onSettings}>設定</button>
+        <button type="button" onClick={onSettings} disabled={sim.computing}>設定</button>
       </div>
     </header>
   );

@@ -144,7 +144,28 @@ const seriesState = (state: State): SeriesState => ({
   persons: Object.fromEntries(Object.entries(state.persons).map(([k, p]) => [k, { alive: p.alive, loyalty: loyaltyOf(p) }])),
 });
 
+/** 月ごとに分けて進める実行。全期間を終えた結果は runWithNaming と同じ。 */
+export interface RunSteps {
+  first: number;
+  last: number;
+  /** 計算を終えた最後の月。まだなら first - 1。 */
+  through(): number;
+  /** 1か月進める。進める月が残っていなければ何もせず false。 */
+  step(): boolean;
+  /**
+   * 途中経過。state はエンジンの生きた状態、年代記は呼んだ時点の写し。診断は空。
+   * naming を立てると、計算済みの月までを観測期間として命名する（後の月で判定が変わることがある）。
+   */
+  partial(options?: { naming?: boolean }): IntegrationResult;
+  /** 残りを進め、命名して返す。 */
+  finish(): IntegrationResult;
+}
+
 export function runWithNaming(initialState: State, options: RunOptions = {}): IntegrationResult {
+  return startRun(initialState, options).finish();
+}
+
+export function startRun(initialState: State, options: RunOptions = {}): RunSteps {
   const {
     worldSeed = 0, amplitude = 0, interventions, config, registry = null, enableNaming = true,
     catchInvariantErrors = false,
@@ -161,7 +182,10 @@ export function runWithNaming(initialState: State, options: RunOptions = {}): In
   const stateHashes: string[] = [];
   const violations: IntegrationResult['invariantViolations'] = [];
   const timeline = new KeyframeTimeline(engine, first, last, options.captureEveryMonth ? 1 : undefined);
-  for (let idx = first; idx <= last; idx++) {
+  let next = first;
+  const step = (): boolean => {
+    if (next > last || violations.length) return false;
+    const idx = next++;
     // 月ごとの写しは命名の照合だけが使う。命名しない実行では取らない
     if (enableNaming) {
       const { persons, relations, regions } = engine.state;
@@ -172,37 +196,16 @@ export function runWithNaming(initialState: State, options: RunOptions = {}): In
     } catch (error) {
       if (!(error instanceof InvariantViolationError) || !catchInvariantErrors) throw error;
       violations.push({ seed: worldSeed, amplitude, month: idx, error: error.message });
-      break;
+      return false;
     }
     if (enableNaming) postByMonth[idx] = { persons: structuredClone(engine.state.persons) };
     seriesStates[idx] = seriesState(engine.state);
     if (options.captureStateHashes !== false) stateHashes.push(canonicalStateHash(engine.state));
     timeline.capture(engine);
-  }
+    return true;
+  };
 
-  let report: NamingReport | null = null;
-  const diagnostics: Record<string, PatternDiagnostic> = {};
-  // 途中終了した年代記には解決途中の月が残るので、命名評価をしない
-  if (enableNaming && !violations.length) {
-    // 月ごとの写しはこの関数の中だけで使い、結果には残さない
-    const worldRef = {
-      regions: structuredClone(engine.state.regions),
-      persons: structuredClone(engine.state.persons),
-      relations: structuredClone(engine.state.relations),
-      pre_state_snapshots: { by_month: preByMonth },
-      post_state_snapshots: { by_month: postByMonth },
-      observation: {
-        observed_through_month: engine.currentMonth, death_records_complete: true, succession_records_complete: true,
-      },
-    };
-    const namer = new Namer(registry);
-    report = namer.evaluate(structuredClone(engine.chronicle), worldRef);
-    for (const p of namer.registry.patterns) {
-      diagnostics[p.pattern_id] = explainPatternMatches(report, p.pattern_id, engine.decisionLog, p);
-    }
-  }
-
-  return {
+  const result = (report: NamingReport | null, diagnostics: Record<string, PatternDiagnostic>): IntegrationResult => ({
     state: engine.state,
     chronicle: engine.chronicle,
     decisionLog: engine.decisionLog,
@@ -217,6 +220,51 @@ export function runWithNaming(initialState: State, options: RunOptions = {}): In
     timeline,
     first,
     last,
+  });
+
+  const evaluateNaming = () => {
+    // 月ごとの写しは命名の中だけで使い、結果には残さない
+    const worldRef = {
+      regions: structuredClone(engine.state.regions),
+      persons: structuredClone(engine.state.persons),
+      relations: structuredClone(engine.state.relations),
+      pre_state_snapshots: { by_month: preByMonth },
+      post_state_snapshots: { by_month: postByMonth },
+      observation: {
+        observed_through_month: engine.currentMonth, death_records_complete: true, succession_records_complete: true,
+      },
+    };
+    const namer = new Namer(registry);
+    return { report: namer.evaluate(structuredClone(engine.chronicle), worldRef), patterns: namer.registry.patterns };
+  };
+
+  const finish = (): IntegrationResult => {
+    while (step());
+    let report: NamingReport | null = null;
+    const diagnostics: Record<string, PatternDiagnostic> = {};
+    // 途中終了した年代記には解決途中の月が残るので、命名評価をしない
+    if (enableNaming && !violations.length) {
+      const named = evaluateNaming();
+      report = named.report;
+      for (const p of named.patterns) {
+        diagnostics[p.pattern_id] = explainPatternMatches(report, p.pattern_id, engine.decisionLog, p);
+      }
+    }
+
+    return result(report, diagnostics);
+  };
+
+  return {
+    first,
+    last,
+    through: () => engine.currentMonth ?? first - 1,
+    step,
+    // 年代記は読み手が持ち続けるので写しを渡す（エンジンは同じ配列へ追記する）
+    partial: ({ naming = false } = {}) => ({
+      ...result(naming && enableNaming && engine.currentMonth !== null && !violations.length ? evaluateNaming().report : null, {}),
+      chronicle: [...engine.chronicle],
+    }),
+    finish,
   };
 }
 

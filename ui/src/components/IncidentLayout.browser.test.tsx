@@ -8,6 +8,7 @@ import '../styles/animations.css';
 import '../styles/incident.css';
 import { App } from '../App';
 import { fixtureSource, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
+import { computed } from '../test-fixtures/computed.ts';
 
 const source = () => fixtureSource(OKEHAZAMA_SHORT());
 
@@ -46,7 +47,7 @@ describe('レイアウト', () => {
   it.each(SIZES)('%i×%i で操作と年代記に届く', async (width, height) => {
     await page.viewport(width, height);
     root.render(<App worlds={source()} />);
-    await expect.element(button('設定')).toBeInTheDocument();
+    await computed();
     for (const mode of ['戦略', '観察']) {
       if (mode === '観察') await button('観察へ').click();
       for (const name of ['最初へ', '再生', '次の月', '最後まで', '手入れ', 'もしも', '設定']) {

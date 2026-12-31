@@ -12,6 +12,7 @@ import { runWithNaming, toIndex } from '../engine/integration/runner.ts';
 import { factionLabel, monthLabel } from '../engine/integration/text.ts';
 import { clearSpecimens } from '../state/specimenDb.ts';
 import { fixtureSource, independentSnapshot, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
+import { computed } from '../test-fixtures/computed.ts';
 import { Crest } from './Crest';
 import { PortraitFrame } from './PortraitFrame';
 
@@ -35,6 +36,7 @@ beforeEach(async () => {
   await clearSpecimens();
   host = document.body.appendChild(document.createElement('div'));
   mount();
+  await computed();
 });
 afterEach(() => {
   root.unmount();

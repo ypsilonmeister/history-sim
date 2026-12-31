@@ -10,6 +10,7 @@ import { App } from '../App';
 import { toIndex } from '../engine/integration/runner.ts';
 import { getWorld } from '../data/worlds.ts';
 import { fixtureSource } from '../test-fixtures/worlds.ts';
+import { computed } from '../test-fixtures/computed.ts';
 
 let root: Root;
 let host: HTMLElement;
@@ -35,6 +36,7 @@ describe('全国マップのラベル配置', () => {
     const nat = getWorld('national_1560')!;
     root.render(<App worlds={fixtureSource(nat)} />);
     for (let i = 0; i < 50 && !host.querySelector('.iv-map .chip'); i++) await new Promise((r) => setTimeout(r, 200));
+    await computed();
     await page.getByRole('slider', { name: '表示月' }).fill(String(toIndex(nat.world.period.start)));
     await new Promise((r) => setTimeout(r, 400));
     expect(overlaps(regionChip('shinano_south'), personChip('武田信玄'))).toBe(false);
