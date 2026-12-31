@@ -20,7 +20,7 @@ import {
 } from './succession.ts';
 import { reconcileAbdication, abortInfiltration, adjacentToOwn, reconcileInfiltrations } from './reconcile.ts';
 import { recordMeansFailure } from './meansFailures.ts';
-import { edgeClosed, isClosedVacancy } from './terrain.ts';
+import { edgeClosed, isClosedIsolated, isClosedVacancy } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
   ACTIVE_PHASES, activeCampaigns, activeInfiltrations, cached, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed,
@@ -642,7 +642,7 @@ function switchTarget(state: State, cfg: ConfigValues, pid: string, origin: stri
   if (!candidates.length) return null;
   const subverter = req(state.persons, pid).subverted_by ?? null;
   if (subverter !== null && candidates.includes(subverter)) return subverter;
-  if (cfg.LANDLESS_LOYALTY_DECAY > 0 && isAdrift(state, origin)) {
+  if (cfg.LANDLESS_LOYALTY_DECAY > 0 && isAdrift(state, origin, cfg)) {
     const successor = lastLandHolder(state, origin);
     if (successor !== null) return successor;
   }
@@ -1090,7 +1090,11 @@ function lastLandLoss(ctx: Context, fid: string): { region: string; incident_id:
 export function advanceLandless(ctx: Context): void {
   const { state, config: cfg, month_index: month } = ctx;
   if (!tracksLandless(cfg)) return;
-  const holders = new Set(Object.values(state.regions).map((r) => r.controller));
+  const holders = new Set(
+    Object.values(state.regions)
+      .filter((r) => r.controller !== null && !isClosedIsolated(cfg, state.regions, r))
+      .map((r) => r.controller),
+  );
   for (const fid of sortedKeys(state.factions)) {
     const f = state.factions[fid];
     if (!f.exists || isStub(state, fid) || isNominalHouse(state, fid)) continue;
@@ -1104,12 +1108,13 @@ export function advanceLandless(ctx: Context): void {
       if (loss === null) continue;
       landless = { ...loss, since_month: null };
     }
-    const since = isCollapsed(state, fid) && !f.overlord ? landless.since_month ?? month : null;
+    const noActiveCampaign = !activeCampaigns(state).some(([, c]) => c.attacker === fid);
+    const since = noActiveCampaign && !f.overlord ? landless.since_month ?? month : null;
     ctx.set(null, 'factions', fid, 'landless', { ...landless, since_month: since });
   }
   if (cfg.LANDLESS_DISPERSAL_MONTHS === 0) return;
   for (const fid of sortedKeys(state.factions)) {
-    if (isAdrift(state, fid) && month - state.factions[fid].landless!.since_month! >= cfg.LANDLESS_DISPERSAL_MONTHS) {
+    if (isAdrift(state, fid, cfg) && month - state.factions[fid].landless!.since_month! >= cfg.LANDLESS_DISPERSAL_MONTHS) {
       disperseFaction(ctx, fid);
     }
   }
@@ -1350,7 +1355,7 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
     const p = state.persons[pid];
     const traces: RngTrace[] = [];
     // 漂流中の勢力には引き留める領地も兵もないので、判定せず成功とし、乱数も引かない（§11-79）
-    const certain = cfg.LANDLESS_LOYALTY_DECAY > 0 && isAdrift(state, origin);
+    const certain = cfg.LANDLESS_LOYALTY_DECAY > 0 && isAdrift(state, origin, cfg);
     const margin = certain ? 0 : safeInt((cfg.DEFECTION_LOYALTY_THRESHOLD - loyaltyOf(p)) * 2 + req(p.stats, 'ambition')
       - headStat(cfg, state, origin, 'politics')
       + rngDelta(ctx.rng, ctx.amplitude, 'defection', `${pid}:${ctx.month_index}`, 2500, traces));

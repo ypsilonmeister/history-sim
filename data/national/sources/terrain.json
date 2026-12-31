@@ -57,6 +57,24 @@
       "evidence_type": "official_secondary"
     },
     {
+      "id": "P421-MISHIMA-YAMANAKA",
+      "title": "山中城跡環境整備事業",
+      "publisher": "三島市文化財課",
+      "url": "https://www.city.mishima.shizuoka.jp/page/1301.html",
+      "locator": "「1．山中城跡の概要」、箱根山西山麓標高580mの境目の城と箱根道の関所機能・永禄12年(1569)武田軍攻撃の記述",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
+      "id": "P421-MISHIMA-HAKONE",
+      "title": "箱根旧街道（国指定文化財「史跡」）",
+      "publisher": "三島市文化財課",
+      "url": "https://www.city.mishima.shizuoka.jp/page/2120.html",
+      "locator": "冒頭、三島宿（標高約25m）から箱根峠（標高846m）を越え小田原宿（標高約10m）へ下る八里の難所記述",
+      "access": "viewed",
+      "evidence_type": "official_secondary"
+    },
+    {
       "id": "P101-NAGAHAMA",
       "title": "長浜市歴史的風致維持向上計画",
       "publisher": "長浜市",
@@ -555,6 +573,21 @@
       "verdict": "adopted_with_note",
       "note": "単位3の実行区画・経路の概略（Issue #86）。",
       "map_feature": null
+    },
+    {
+      "id": "izu~sagami",
+      "kind": "crossing",
+      "value": "pass",
+      "feature": "箱根峠",
+      "map_feature": null,
+      "evidence_type": "official_secondary",
+      "confidence": "high",
+      "basis": "伊豆三島と相模小田原を結ぶ箱根道は標高846mの箱根峠を越える難所で、後北条氏が標高580mの箱根山西山麓に境目の城・山中城を築き関所的機能を持たせた（Issue #421）。",
+      "source_ids": [
+        "P421-MISHIMA-YAMANAKA",
+        "P421-MISHIMA-HAKONE"
+      ],
+      "verdict": "adopted"
     },
     {
       "id": "mino~omi_north",

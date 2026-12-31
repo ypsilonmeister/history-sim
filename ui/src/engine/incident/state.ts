@@ -1,7 +1,7 @@
 /** 状態の参照ヘルパ、正規化ハッシュ、不変条件の検査（§11-2, §11-7）。 */
 import { floorDiv, compareStr, compareTuple, IncidentValueError, pyJson, req, safeInt, sha256Strict, sortedKeys } from './pycompat.ts';
 import { VALID_MEMBERSHIP_KINDS } from './lineage.ts';
-import { normalizeCrossingValue } from './terrain.ts';
+import { isClosedIsolated, normalizeCrossingValue } from './terrain.ts';
 import type {
   DefenseObservation, Campaign, ConfigValues, Faction, Infiltration, Person, Region, Relation, State } from './types.ts';
 
@@ -160,10 +160,14 @@ export const isCollapsed = (state: State, fid: string): boolean => {
     && !activeCampaigns(state).some(([, c]) => c.attacker === fid);
 };
 
-/** 無領のまま数えている勢力（§11-79）。月の途中で領地・作戦・宗主を得た変化も拾う。 */
-export const isAdrift = (state: State, fid: string): boolean => {
+/** 無領（または層Cの孤立地域のみ）のまま数えている勢力（§11-79）。月の途中で領地・作戦・宗主を得た変化も拾う。 */
+export const isAdrift = (state: State, fid: string, cfg?: ConfigValues): boolean => {
   const f = req(state.factions, fid);
-  return (f.landless?.since_month ?? null) !== null && isCollapsed(state, fid) && !f.overlord;
+  if ((f.landless?.since_month ?? null) === null || f.overlord || !f.exists || isNominalHouse(state, fid)) return false;
+  if (isCollapsed(state, fid)) return true;
+  if (!cfg || cfg.PROVISIONAL_VACANCY_CLOSED !== 1) return false;
+  return regionsOfFaction(state, fid).every(([, r]) => isClosedIsolated(cfg, state.regions, r))
+    && !activeCampaigns(state).some(([, c]) => c.attacker === fid);
 };
 
 /** [campaign_id, campaign] を ID 順で返す（呼び出し時点の一覧。要素は生きた参照）。返した配列は書き換えない。 */

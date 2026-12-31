@@ -58,7 +58,14 @@ describe('旧背景12面：1560年5月の実効帰属と数値の根拠', () => 
     for(const id of [p,...(pair ? [pair[0]] : [])]){
       expect(terrain.records.find(r=>r.kind==='terrain' && r.id===id)).toMatchObject({value:w.regions[id].terrain,basis:'model'});
       expect(ledger.records.filter(r=>r.kind==='region' && r.id===id)).toHaveLength(1);
-      expect(w.regions[id]).not.toHaveProperty('crossings');
+      if (id === 'izu') {
+        expect(w.regions[id].crossings).toEqual({ sagami: 'pass' });
+        expect(terrain.records.find(r => r.kind === 'crossing' && r.id === 'izu~sagami')).toMatchObject({
+          value: 'pass', evidence_type: 'official_secondary', verdict: 'adopted',
+        });
+      } else {
+        expect(w.regions[id]).not.toHaveProperty('crossings');
+      }
     }
     if(p in appraised){
       expect((parent.appraised_kokudaka ?? 0)+(local?.appraised_kokudaka ?? 0)).toBe(appraised[p]);
