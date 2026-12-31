@@ -200,6 +200,12 @@ export function isClosedVacancy(cfg: ConfigValues, r: Region): boolean {
     && r.occupier === null;
 }
 
+/** 層Cで外界と遮断された地域（隣接先がすべて閉鎖空白か、隣接を持たない）。 */
+export function isClosedIsolated(cfg: ConfigValues, regions: Record<string, Region>, r: Region): boolean {
+  return cfg.PROVISIONAL_VACANCY_CLOSED === 1
+    && r.neighbors.every((nid) => isClosedVacancy(cfg, req(regions, nid)));
+}
+
 /** 行軍の初月の兵糧消費量（crossPercent は障害と格の大きい方、%）。処理と目標評価の費用で同じ式を使う。 */
 export function marchSupplyNeed(cfg: ConfigValues, troops: number, crossPercent: number): number {
   return Math.max(1, floorDiv(floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS, 100) * crossPercent, 100));

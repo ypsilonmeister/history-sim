@@ -280,3 +280,58 @@ describe('勢力の離散', () => {
     }
   });
 });
+
+describe('層Cの孤立局地だけが残った勢力の離散（Issue #421）', () => {
+  /** b が開いた r2 に加えて、閉鎖空白 r_vac にしか隣接しない孤立局地 r_iso を持つ世界。 */
+  function isolatedWorld(): State {
+    const s = world();
+    s.regions.r_vac = { ...region('a', ['r_iso']), controller: null, garrison: 0, mobilizable_troops: 0, provisional: true };
+    s.regions.r_iso = region('b', ['r_vac'], { garrison: 80, mobilizable_troops: 40 });
+    return s;
+  }
+
+  it('層C有効時、開いた領地を失い孤立局地だけが残ると計時して離散し、孤立局地も無主に戻る', () => {
+    const engine = create({ ...DISPERSE, PROVISIONAL_VACANCY_CLOSED: 1 }, isolatedWorld());
+    move(engine, START, 'r2', 'a');
+    expect(b(engine).landless).toEqual({
+      region: 'r2', incident_id: engine.chronicle[0].incident_id, since_month: START,
+    });
+    expect(() => validateInvariants(engine.state)).not.toThrow();
+
+    tick(engine, START + 2);
+    expect(b(engine).exists).toBe(true);
+    tick(engine, START + 3);
+    expect(b(engine)).toMatchObject({ exists: false, status: 'extinct', landless: null });
+    expect(engine.state.regions.r_iso).toMatchObject({ controller: null, garrison: 0, mobilizable_troops: 0 });
+    expect(engine.state.persons.vassal.faction).toBe('a');
+    expect(() => validateInvariants(engine.state)).not.toThrow();
+  });
+
+  it('初期から孤立局地しか持たない勢力は離散させない', () => {
+    const s = isolatedWorld();
+    s.regions.r2.controller = 'a';
+    const engine = create({ ...DISPERSE, PROVISIONAL_VACANCY_CLOSED: 1 }, s);
+    for (let m = START; m <= START + 6; m++) tick(engine, m);
+    expect(b(engine).exists).toBe(true);
+    expect(b(engine).landless).toBeUndefined();
+    expect(engine.state.regions.r_iso.controller).toBe('b');
+  });
+
+  it('計時中に隣接の閉鎖空白が開けば孤立が解け、記録を消して存続する', () => {
+    const engine = create({ ...DISPERSE, PROVISIONAL_VACANCY_CLOSED: 1 }, isolatedWorld());
+    move(engine, START, 'r2', 'a');
+    expect(b(engine).landless?.since_month).toBe(START);
+    move(engine, START + 1, 'r_vac', 'c');
+    expect(b(engine).landless).toBeNull();
+    tick(engine, START + 4);
+    expect(b(engine).exists).toBe(true);
+  });
+
+  it('層C無効時は孤立局地を残していても離散対象にしない', () => {
+    const engine = create({ ...DISPERSE, PROVISIONAL_VACANCY_CLOSED: 0 }, isolatedWorld());
+    move(engine, START, 'r2', 'a');
+    expect(b(engine).landless).toBeUndefined();
+    tick(engine, START + 4);
+    expect(b(engine).exists).toBe(true);
+  });
+});

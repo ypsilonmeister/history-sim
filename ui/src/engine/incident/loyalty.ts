@@ -91,7 +91,7 @@ export function advanceLoyalty(ctx: Context): void {
     const { month: changed, incidentId } = latestLeadershipChange(faction);
     const unsettled = changed !== null && month - changed <= cfg.SUCCESSION_UNSETTLED_MONTHS;
     if (unsettled) delta -= cfg.LOYALTY_SUCCESSION_DECAY;
-    if (cfg.LANDLESS_LOYALTY_DECAY && isAdrift(state, fid)) delta -= cfg.LANDLESS_LOYALTY_DECAY;
+    if (cfg.LANDLESS_LOYALTY_DECAY && isAdrift(state, fid, cfg)) delta -= cfg.LANDLESS_LOYALTY_DECAY;
     if (delta) {
       shiftLoyalty(ctx, null, pid, delta, 'gradient', unsettled ? [incidentId] : []);
     }

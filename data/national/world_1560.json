@@ -5467,7 +5467,8 @@
       ],
       "terrain": "plain",
       "crossings": {
-        "kai": "pass"
+        "kai": "pass",
+        "izu": "pass"
       },
       "population": 10000,
       "kokudaka": 3000,
@@ -7275,6 +7276,9 @@
         "suruga"
       ],
       "terrain": "plain",
+      "crossings": {
+        "sagami": "pass"
+      },
       "devastation": 0,
       "population": 1000,
       "kokudaka": 300,
