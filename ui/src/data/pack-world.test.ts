@@ -33,4 +33,23 @@ describe('全国世界データの可逆テーブル化',()=>{
     const w={meta:{note:'audit',version:1},persons:{p:{alive:true,role:'head'},q:{role:'lord',alive:false},r:{alive:null}},regions:{},factions:{'2':{head:null},'1':{head:'p'}},period:{start:[1560,5]},relations:[]};
     expect(JSON.stringify(await decode(w))).toBe(JSON.stringify(stripNotes(w)));
   });
+  it('lineage（houses / parentage / memberships / その他）をキー順と独立性を保って復元する', async () => {
+    const raw = {
+      persons: {},
+      lineage: {
+        houses: { h1: {}, h2: { prior_split_authority: { basis: 'inference', source: 'https://example.test' } } },
+        parentage: { p2: { father: 'p1', mother: null }, p3: { mother: 'p0', father: null } },
+        memberships: [
+          { person: 'p1', house: 'h1', kind: 'birth', from: null, to: null },
+          { person: 'p2', house: 'h1', kind: 'adoption', from: 18720, to: null },
+        ],
+        unions: [{ a: 'p1', b: 'p0', from: null, to: null }],
+        extra: 'keep',
+      },
+    };
+    const decoded = await decode(raw);
+    expect(JSON.stringify(decoded)).toBe(JSON.stringify(raw));
+    decoded.lineage.memberships[0].kind = 'changed';
+    expect(decoded.lineage.memberships[1].kind).toBe('adoption');
+  });
 });

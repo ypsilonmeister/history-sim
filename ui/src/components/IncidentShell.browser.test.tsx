@@ -188,11 +188,11 @@ describe('戦略画面シェル', () => {
 
   it('手入れの差が HUD と地図のゴーストに出る', async () => {
     await expect.element(button('手入れ')).toBeInTheDocument();
-    expect(text('.iv-diffcount')).toContain('新規0・消滅0・変化0');
+    expect(text('.iv-diffcount')).toContain('当主0・地域0');
     await weakenNobunaga();
     await button('最後まで').click();
     await button('閉じる').click();
-    expect(text('.iv-diffcount')).not.toContain('新規0・消滅0・変化0');
+    expect(text('.iv-diffcount')).not.toContain('当主0・地域0');
     expect(host.querySelector('.iv-map [data-ghost]')).not.toBeNull();
     expect(text('.legend-ghost')).toBe('無介入');
     expect(text('.iv-map')).not.toContain('史実ゴースト');

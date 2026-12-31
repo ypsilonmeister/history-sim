@@ -1,7 +1,6 @@
 import { eraMonth, season } from '../../data/calendar';
 import { factionLabel } from '../../engine/integration/text.ts';
 import type { IncidentSimulation } from '../../state/useIncidentSimulation.ts';
-import { diffUntil } from '../../adapter/incidentView.ts';
 import { Crest } from '../Crest';
 
 export function IncidentHud({
@@ -17,7 +16,9 @@ export function IncidentHud({
   const year = Math.floor((month - 1) / 12);
   const inYear = ((month - 1) % 12) + 1;
   const owned = Object.values(state.regions).filter((r) => r.controller === focus).length;
-  const diff = diffUntil(sim.diff, viewMonth);
+  const was = sim.baselineState.factions;
+  const heads = Object.entries(state.factions).filter(([id, f]) => f.exists && was[id]?.exists && was[id].head !== f.head).length;
+  const lands = sim.changed.regions.length;
   return (
     <header className="hud">
       <div className="hud-date">
@@ -31,8 +32,8 @@ export function IncidentHud({
         </select>
         <span className="num">支配 {owned}</span>
       </div>
-      <span className="iv-diffcount num" title="表示月までの、無介入の世界との出来事の差">
-        差 新規{diff.added.length}・消滅{diff.removed.length}・変化{diff.changed.length}
+      <span className="iv-diffcount num" title="表示月の時点で、手を入れない場合と違う当主と地域の数">
+        違い 当主{heads}・地域{lands}
       </span>
       <span className="hud-seed num">世界線 {settings.worldSeed}｜振幅 {settings.amplitude}</span>
       <div className="hud-actions">
