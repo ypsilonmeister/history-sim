@@ -7,6 +7,7 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -15,6 +16,39 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const RNG = 'ui/src/engine/incident/rng.ts';
 
 export const ruleVersion = (source) => /RULE_VERSION\s*=\s*'([^']+)'/.exec(source)?.[1];
+
+export function resolveNpmInvocation(
+  args,
+  env = process.env,
+  platform = process.platform,
+  execPath = process.execPath,
+) {
+  const npmExecPath = env.npm_execpath;
+  if (typeof npmExecPath === 'string' && /\.[cm]?js$/i.test(npmExecPath)) {
+    return { command: execPath, args: [npmExecPath, ...args], shell: false };
+  }
+  return platform === 'win32'
+    ? { command: 'npm.cmd', args, shell: true }
+    : { command: 'npm', args, shell: false };
+}
+
+function probeExecutable(command, probeArgs) {
+  const result = spawnSync(command, probeArgs, { stdio: 'ignore' });
+  return !result.error && result.status === 0;
+}
+
+export function resolvePythonInvocation(args, platform = process.platform, probe = probeExecutable) {
+  const candidates = platform === 'win32'
+    ? [['python', []], ['py', ['-3']], ['python3', []]]
+    : [['python3', []], ['python', []]];
+  for (const [command, prefix] of candidates) {
+    if (probe(command, [...prefix, '--version'])) {
+      return { command, args: [...prefix, ...args], shell: false };
+    }
+  }
+  const [command, prefix] = candidates[0];
+  return { command, args: [...prefix, ...args], shell: false };
+}
 
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] });
 
@@ -28,16 +62,18 @@ function ruleVersionChanged() {
   }
 }
 
-function step(name, command, args, cwd = UI) {
+function step(name, { command, args, shell = false }, cwd = UI) {
   console.log(`\n=== ${name}: ${command} ${args.join(' ')}`);
   const started = Date.now();
-  const { status } = spawnSync(command, args, { cwd, stdio: 'inherit' });
-  return { name, ok: status === 0, seconds: Math.round((Date.now() - started) / 1000) };
+  const { status, error } = spawnSync(command, args, { cwd, stdio: 'inherit', shell });
+  if (error) console.error(`起動失敗: ${error.message}`);
+  return { name, ok: !error && status === 0, seconds: Math.round((Date.now() - started) / 1000) };
 }
 
 function main(argv) {
   const { values } = parseArgs({ args: argv, options: { fix: { type: 'boolean' }, full: { type: 'boolean' } } });
-  const npm = (name, script, ...args) => step(name, 'npm', ['run', '-s', script, ...(args.length ? ['--', ...args] : [])]);
+  const npm = (name, script, ...args) =>
+    step(name, resolveNpmInvocation(['run', '-s', script, ...(args.length ? ['--', ...args] : [])]));
   const results = [];
   if (values.fix) {
     const changed = ruleVersionChanged();
@@ -51,12 +87,12 @@ function main(argv) {
   }
   results.push(
     npm('型チェック', 'typecheck'),
-    step('高速テスト', 'npm', ['test', '--silent']),
+    step('高速テスト', resolveNpmInvocation(['test', '--silent'])),
     npm('初回ロードの上限', 'bundle:check'),
     npm('golden', 'golden', '--check'),
     npm('世界線レコード', 'worldline', '--check'),
-    step('データ検証', 'python3', ['data/pilot/validate.py'], ROOT),
-    step('データの unittest', 'python3', ['-m', 'unittest', 'tests.test_resources', 'tests.test_map_paths'], ROOT),
+    step('データ検証', resolvePythonInvocation(['data/pilot/validate.py']), ROOT),
+    step('データの unittest', resolvePythonInvocation(['-m', 'unittest', 'tests.test_resources', 'tests.test_map_paths']), ROOT),
   );
   if (values.full) results.push(npm('UI テスト', 'test:ui'), npm('統合テスト', 'test:integration'));
 
@@ -65,4 +101,11 @@ function main(argv) {
   if (results.some((r) => !r.ok)) process.exitCode = 1;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
+const isDirectRun = (argv1 = process.argv[1], metaUrl = import.meta.url, platform = process.platform) => {
+  if (!argv1) return false;
+  const a = resolve(argv1);
+  const b = fileURLToPath(metaUrl);
+  return platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
+};
+
+if (isDirectRun()) main(process.argv.slice(2));

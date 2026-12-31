@@ -9,7 +9,6 @@ import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../st
 import { describeInterventions, makeIncidentSpecimen, type IncidentSpecimen } from '../state/specimens.ts';
 import { runIn, useIncidentSimulation, type SimulationStart } from '../state/useIncidentSimulation.ts';
 import { useMedia } from '../state/useMedia';
-import { IncidentCutIn } from './incident/CutIn';
 import { IncidentDeck } from './incident/Deck';
 import { IncidentHud } from './incident/Hud';
 import { IncidentPanel, type IncidentTab } from './incident/Panel';
@@ -116,7 +115,11 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
   onStay: () => void;
 }) {
   const [panel, setPanel] = useState<Panel>(null);
-  const sim = useIncidentSimulation(def, start, panel?.kind === 'whatIf' || panel?.kind === 'compare');
+  const [dialogs, setDialogs] = useState<Awaited<ReturnType<LoadDialogs>> | null>(null);
+  const [dialogsFailed, setDialogsFailed] = useState(false);
+  const sim = useIncidentSimulation(
+    def, start, panel?.kind === 'whatIf' || panel?.kind === 'compare', dialogs?.successionCutInsFor,
+  );
   const { run, baseline, settings, state, viewMonth } = sim;
   const registry = def.registry;
   const [specimens, setSpecimens] = useState<IncidentSpecimen[]>([]);
@@ -138,8 +141,6 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
     loadNational().then(setNationalGeo, () => sim.notify(
       '国の境界を読み込めませんでした。ページを再読み込みしてください', true));
   }, []);
-  const [dialogs, setDialogs] = useState<Awaited<ReturnType<LoadDialogs>> | null>(null);
-  const [dialogsFailed, setDialogsFailed] = useState(false);
   const requestDialogs = () => {
     setDialogsFailed(false);
     loadDialogs().then(setDialogs, () => setDialogsFailed(true));
@@ -152,10 +153,11 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
         : panel?.kind === 'compare' ? ['世界線の比較', () => setPanel(null)]
           : sim.ending && !panel ? ['この世界の結末', sim.closeEnding] : null;
   // 地図を出した後に先読みする。失敗していたら、画面を開いたときに読み直す
-  const waiting = standIn !== null;
+  const waiting = standIn !== null || tab === '人物' || sim.cutIn !== null;
   useEffect(() => { if (!dialogs) requestDialogs(); }, [waiting]);
   const geo = hasMapSheets && mapSheet === 'chubu' && chubuGeo ? chubuGeo : nationalGeo ?? def.geo;
-  const eventPoint = sim.cutIn && sim.cutIn.type !== 'succession' ? cutInPoint(sim.cutIn, geo) : null;
+  const eventPoint = sim.cutIn && sim.cutIn.type !== 'succession' && sim.cutIn.type !== 'pending_succession'
+    ? cutInPoint(sim.cutIn, geo) : null;
   const defaultView = fullView(geo);
   const [views, setViews] = useState<Partial<Record<typeof mapSheet, View>>>({});
   const view = views[mapSheet] ?? defaultView;
@@ -252,8 +254,20 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
         <MapOverlayControls mapSheet={hasMapSheets ? mapSheet : undefined} onMapSheet={selectSheet} chubuBusy={chubuBusy} view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
           onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
           note={geo.note} attribution={geo.attribution} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
-        {sim.cutIn && <IncidentCutIn focused={!!eventPoint} key={sim.cutIn.key} card={sim.cutIn}
-          state={sim.cutIn.type === 'succession' ? run.timeline.getStateAtMonth(sim.cutIn.month) : run.state} onDone={sim.dismissCutIn} />}
+        {sim.cutIn && (dialogs && sim.cutIn.type !== 'pending_succession' ? (
+          <dialogs.IncidentCutIn focused={!!eventPoint} key={sim.cutIn.key} card={sim.cutIn}
+            state={sim.cutIn.type === 'succession' ? run.timeline.getStateAtMonth(sim.cutIn.month) : run.state} onDone={sim.dismissCutIn} />
+        ) : dialogsFailed ? (
+          <div className="cutin iv-cutin rank-B" role="alert">
+            <div className="cutin-panel">
+              <p>カットインを読み込めませんでした</p>
+              <div className="row">
+                <button type="button" onClick={requestDialogs}>再試行</button>
+                <button type="button" onClick={sim.dismissCutIn}>飛ばす</button>
+              </div>
+            </div>
+          </div>
+        ) : null)}
       </main>
 
       <aside className="side">
@@ -278,7 +292,8 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
           )}
         </div>
         <IncidentPanel tab={tab} onTab={setTab} sim={sim} registry={registry} selection={selection} onSelect={open}
-          onTool={tool} />
+          onTool={tool} PersonInspector={dialogs?.IncidentPersonInspector} dialogsFailed={dialogsFailed}
+          onRetryDialogs={requestDialogs} />
       </aside>
 
       <IncidentDeck sim={sim} onTool={() => tool()} onWhatIf={() => setPanel({ kind: 'whatIf' })} />

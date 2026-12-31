@@ -1,7 +1,10 @@
-/** ボタンを押すか結末に着くまで要らない画面。1つのチャンクにまとめ、IncidentViewer が動的に読む（Issue #156）。 */
+/** ボタンを押すかカットイン・人物詳細・結末が出るまで要らない画面。1つのチャンクにまとめ、IncidentViewer が動的に読む（Issue #156, #422）。 */
 export { IncidentEndingModal } from './IncidentEndingModal';
 export { IncidentToolDialog } from './IncidentToolDialog';
 export { IncidentSpecimenBoxModal } from './SpecimenBoxModal';
 export { WorldCompareModal } from './WorldCompareModal';
 export { WhatIfDialog } from './WhatIfDialog';
 export { SettingsForm } from './SettingsForm';
+export { IncidentCutIn } from './incident/CutIn';
+export { IncidentPersonInspector } from './incident/PersonInspector';
+export { successionCutInsFor } from '../adapter/successionView.ts';
