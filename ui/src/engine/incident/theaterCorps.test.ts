@@ -371,6 +371,20 @@ describe('方面軍の継続と中央との分担（#497 のレビュー指摘�
     for (const o of origins) s.regions[o].neighbors.push(id);
   };
 
+  it('無効なら、軍団を持つ盤面を渡しても、持たない盤面と同じ結果になる', () => {
+    const held = ready(corpsWorld()).state;
+    expect(Object.keys(held.theater_corps ?? {})).toHaveLength(1);
+    const plain = structuredClone(held);
+    delete plain.theater_corps;
+    const after = (s: State) => {
+      const eng = engineOf(s, { THEATER_CORPS_ENABLED: 0 });
+      eng.run(START, START + 12);
+      return [eng.state.theater_corps, canonicalStateHash(eng.state), eng.chronicle];
+    };
+    expect(after(held)).toEqual(after(plain));
+    expect(after(held)[0]).toBeUndefined();
+  });
+
   it('石高の高い隣国を取っても、同じ軍団と軍団長が続く', () => {
     const s = corpsWorld();
     s.regions.r2.resource_bases = ['ret_a'];
