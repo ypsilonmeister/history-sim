@@ -123,7 +123,7 @@
 
 - **死因**: 交戦中の和睦は、元の盤面で美濃（06）と武田・織田の敵対（22）を落とした。先に結ぶ和睦（H＋A）は4盤面の1つで攻める行が4→3。自分から破る規則は織田を六角へ向かわせたが、南近江は取れず、石高比例の盤面で落ちた。H＋A の既定化は 2026-12-27 にオーナーが見送り。`PEACE_HOLDS` 単独は 2026-12-31 `e4-0.49` で既定化（上の「墓から出た案」）。残る3キーの 2026-12-31（`e4-0.48`, 120地域）追試では、`PEACE_AHEAD` 併用が `09` を落とし、単独は桶狭間版に差分が生じた。`PEACE_BREAK` 単独は変化なし。`WAR_MUTUAL_PEACE` 単独は `15/43 (5/9)` を保ったが、`PEACE_HOLDS=1` との併用で振幅0の集計差はなく、振幅20が未検証のため既定0維持
 - **生き返る条件**: （記録）H＋A の既定化には、振幅つき検査が落ちる理由の調査が要る。美濃が1人の人物に依存する点も残る。（推測）`WAR_MUTUAL_PEACE` は `PEACE_HOLDS=1` 既定化後の振幅20分布で再評価できる
-- **出典**: [war-peace](decisions/2026-12-27_issue-226_war-peace.md)、[peace-end](decisions/2026-12-27_issue-226_peace-end.md)、[peace-ahead](decisions/2026-12-27_issue-226_peace-ahead.md)、[peace-break](decisions/2026-12-27_issue-226_peace-break.md)、[peace-purpose](decisions/2026-12-27_issue-226_peace-purpose.md)・2026-12-27、[e4-0.49 追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)・2026-12-31
+- **出典**: [war-peace](decisions/2026-12-27_issue-226_war-peace.md)、[peace-end](decisions/2026-12-27_issue-226_peace-end.md)、[peace-ahead](decisions/2026-12-27_issue-226_peace-ahead.md)、[peace-break](decisions/2026-12-27_issue-226_peace-break.md)、[peace-purpose](decisions/2026-12-27_issue-226_peace-purpose.md)・2026-12-27、[e4-0.49 追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)・2026-12-31、[e4-0.52 追試](decisions/2027-01-02_issue-226_oda-takeda-pact.md)（`PEACE_AHEAD=1` は振幅0で `09` を落とす。織田と六角の和睦は1568-10に敵対へ変わり、美濃の残りやすさは既定と同じ）・2027-01-02
 
 ### 💤 和睦中は、理由のない新しい戦を開かない
 
