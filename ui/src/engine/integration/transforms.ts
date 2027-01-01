@@ -177,6 +177,19 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     }
     out.repulse_counts = mapped;
   }
+  if (out.theater_corps) {
+    const mapped: Record<string, Rec> = {};
+    for (const [, c] of Object.entries<Rec>(out.theater_corps)) {
+      const fac = sub('factions', c.faction)!;
+      const hq = sub('regions', c.hq)!;
+      const nextId = `corps-${fac}-${hq}`;
+      mapped[nextId] = {
+        ...c, id: nextId, faction: fac, commander: sub('persons', c.commander)!, hq,
+        regions: c.regions.map((r: string) => sub('regions', r)!).sort(compareStr),
+      };
+    }
+    out.theater_corps = mapped;
+  }
   const lineage = out.lineage || {};
   if (source.lineage?.houses) lineage.houses = rekey('houses', structuredClone(source.lineage.houses));
   for (const m of lineage.memberships ?? []) {
@@ -258,6 +271,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [out.reason_records ?? [], ['month_index']],
     [out.seat_wins ?? [], ['month_index']],
     [out.strategic_goals ?? [], ['since_month']],
+    [Object.values<Rec>(out.theater_corps || {}), ['formed_month', 'commander_since']],
     [out.means_failures ?? [], ['month_index']],
     [Object.values<Rec>(out.factions).flatMap((f) => f.stub?.schedule ?? []), ['month_index']],
   ];
@@ -288,6 +302,7 @@ const shiftGeneratedId = (id: string, offset: number): string =>
 const MONTH_KEYS = [
   'month_index', 'since_month', 'birth_month', 'died_month', 'pardoned_month', 'extinct_month', 'launch_month', 'head_changed_month', 'authority_transferred_month',
   'leadership_head_changed_month', 'independent_since_month', 'last_control_change_month', 'start_month', 'first_month', 'last_month', 'expires_month', 'from', 'to',
+  'formed_month', 'commander_since',
 ];
 
 /** 年号シフト世界の出力（年代記・状態）の絶対月を元へ戻す。 */

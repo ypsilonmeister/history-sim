@@ -22,6 +22,7 @@ import {
   distributeFaction, killPerson, markHeadChange, recordAuthorityTransfer, resolveDeathsAndSuccession, retireFaction,
 } from './succession.ts';
 import { reconcileAbdication, abortInfiltration, adjacentToOwn, reconcileInfiltrations } from './reconcile.ts';
+import { corpsOfCommander, corpsTroopShare, reconcileTheaterCorps } from './theaterCorps.ts';
 import { recordMeansFailure } from './meansFailures.ts';
 import { edgeClosed, isClosedIsolated, isClosedVacancy } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
@@ -667,19 +668,28 @@ function planDefection(state: State, cfg: ConfigValues, pid: string): DefectionI
 function rebelOk(state: State, cfg: ConfigValues, pid: string): boolean {
   const p = req(state.persons, pid);
   const fid = p.faction;
-  return req(p, 'alive') && !p.minor && fid !== null && !isFactionHead(state, pid) && effectiveAuthority(state, fid) !== pid
-    && p.active_campaign_id === null && !isActiveInfiltrationAgent(state, pid) && canAct(state, fid) && isHeirCandidate(state, fid, pid)
-    && (isSlighted(state, fid, pid) || rebellionBase(state,cfg,fid,pid) !== null) && loyaltyOf(p) <= cfg.REBELLION_MAX_LOYALTY
-    && req(p.stats, 'ambition') >= cfg.REBELLION_MIN_AMBITION;
+  if (!(req(p, 'alive') && !p.minor && fid !== null && !isFactionHead(state, pid) && effectiveAuthority(state, fid) !== pid
+    && p.active_campaign_id === null && !isActiveInfiltrationAgent(state, pid) && canAct(state, fid)
+    && loyaltyOf(p) <= cfg.REBELLION_MAX_LOYALTY
+    && req(p.stats, 'ambition') >= cfg.REBELLION_MIN_AMBITION)) return false;
+  if (isHeirCandidate(state, fid, pid) && (isSlighted(state, fid, pid) || rebellionBase(state, cfg, fid, pid) !== null)) return true;
+  if (cfg.THEATER_CORPS_ENABLED === 1) {
+    const corps = corpsOfCommander(state, pid);
+    if (corps && corpsTroopShare(state, corps) >= cfg.REBELLION_BASE_PERCENT) return true;
+  }
+  return false;
 }
 
 function planRebellion(state: State, cfg: ConfigValues, pid: string): RebellionIntent | null {
   if (!rebelOk(state, cfg, pid)) return null;
   const p = state.persons[pid];
   const fid = p.faction!;
-  const lower = rebellionBase(state,cfg,fid,pid);
+  const corps = cfg.THEATER_CORPS_ENABLED === 1 ? corpsOfCommander(state, pid) : null;
+  const corpsBase = corps ? corpsTroopShare(state, corps) : null;
+  const lower = rebellionBase(state, cfg, fid, pid)
+    ?? (corpsBase !== null && corpsBase >= cfg.REBELLION_BASE_PERCENT ? corpsBase : null);
   return {
-    ...(lower !== null ? {base_lower:lower} : {}),
+    ...(lower !== null ? { base_lower: lower } : {}),
     kind: 'rebellion', person_id: pid, faction_id: fid, deciding_head_id: state.factions[fid].head!,
     priority_score: safeInt((cfg.REBELLION_MAX_LOYALTY - loyaltyOf(p)) * 2 + p.stats.ambition),
   };
@@ -1127,6 +1137,7 @@ function disperseFaction(ctx: Context, fid: string): void {
     ...record.outcome, months: month - since!, last_region: region, destination, retainers, released,
   };
   reconcileInfiltrations(ctx, record.incident_id);
+  if (ctx.config.THEATER_CORPS_ENABLED === 1) reconcileTheaterCorps(ctx);
   validateInvariants(state);
 }
 
@@ -1251,6 +1262,7 @@ export function resolveRebellions(ctx: Context, intents: RebellionIntent[]): voi
         Math.min(100, safeInt(state.factions[fid].exhaustion + cfg.REBELLION_RECONCILED_EXHAUSTION_GAIN)));
     }
     reconcileInfiltrations(ctx, record.incident_id);
+    if (cfg.THEATER_CORPS_ENABLED === 1) reconcileTheaterCorps(ctx);
     validateInvariants(state);
   }
 }
@@ -1370,12 +1382,42 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
     }
     const authority = effectiveAuthority(state, origin);
     const head = state.factions[origin].head;
+    const corps = cfg.THEATER_CORPS_ENABLED === 1 ? corpsOfCommander(state, pid) : null;
+    const takeable = corps
+      ? corps.regions.filter((rid) => state.regions[rid].controller === origin && state.regions[rid].occupier === null)
+      : [];
+    const originHasOther = corps
+      ? sortedKeys(state.regions).some((rid) => state.regions[rid].controller === origin && !takeable.includes(rid))
+      : false;
+    const carryCorps = corps !== null && takeable.length > 0 && originHasOther;
     if (independence) {
-      foundFaction(ctx, diffs, pid, origin, regionId!);
+      if (carryCorps && corps) {
+        const hq = takeable.includes(corps.hq) ? corps.hq : takeable[0];
+        foundFaction(ctx, diffs, pid, origin, hq);
+        const newFid = `fac_ind_${pid}`;
+        state.factions[newFid].home_region = hq;
+        state.factions[newFid].seat_region = hq;
+        for (const rid of takeable) {
+          if (rid === hq) continue;
+          ctx.set(diffs, 'regions', rid, 'controller', newFid);
+          abortFriendlySiege(ctx, rid, newFid, record.incident_id);
+        }
+        abortFriendlySiege(ctx, hq, newFid, record.incident_id);
+      } else {
+        foundFaction(ctx, diffs, pid, origin, regionId!);
+      }
       record.roles.target_faction = `fac_ind_${pid}`;
     } else {
-      movePerson(ctx, diffs, pid, origin, intent.target_faction_id!, 'retainer');
+      const targetFid = intent.target_faction_id!;
+      const subvertedByTarget = p.subverted_by === targetFid;
+      movePerson(ctx, diffs, pid, origin, targetFid, 'retainer');
       setLoyalty(ctx, diffs, pid, cfg.DEFECTION_NEW_LOYALTY);
+      if (carryCorps && subvertedByTarget) {
+        for (const rid of takeable) {
+          ctx.set(diffs, 'regions', rid, 'controller', targetFid);
+          abortFriendlySiege(ctx, rid, targetFid, record.incident_id);
+        }
+      }
     }
     reconcileAbdication(ctx, origin, diffs);
     const destination = state.persons[pid].faction!;
@@ -1386,6 +1428,7 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
       recordAuthorityTransfer(ctx, origin, authority, head, record.incident_id);
     }
     reconcileInfiltrations(ctx, record.incident_id);
+    if (cfg.THEATER_CORPS_ENABLED === 1) reconcileTheaterCorps(ctx);
   }
 }
 

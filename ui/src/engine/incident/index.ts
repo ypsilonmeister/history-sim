@@ -5,4 +5,5 @@ export { applyGenealogy, monthIndex, type GenealogyDoc } from './lineage.ts';
 export { IncidentValueError, MissingKeyError } from './pycompat.ts';
 export { PurposeRNG, RNG_SALT, RULE_VERSION, type RngRollHook } from './rng.ts';
 export { canonicalStateHash, InvariantViolationError, isCollapsed, isNominalHouse, isStub, loyaltyOf, validateInvariants } from './state.ts';
+export { corpsOfCommander, corpsOfRegion, corpsRegionsOfFaction, corpsTroopShare } from './theaterCorps.ts';
 export type * from './types.ts';
