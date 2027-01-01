@@ -235,11 +235,21 @@ export function IncidentMap(p: IncidentMapProps) {
   // 狭い画面では名札が相対的に大きいので、城の印も覆わないようにする。
   const castleIcons: Box[] = p.compact && geo.overview
     ? Object.values(geo.sites).map((site) => ({ x: site.display[0], y: site.display[1] - 2, hw: 12, hh: 11 })) : [];
-  // 史料参照の制度拠点は、支配する地域や城とは別の点記号。画面上の寸法を保つ。
+  // 史料参照の制度拠点は、支配する地域や城とは別の点記号。印は局地の丸と同じく画面上で幅12pxを下回らず、名札より縮まない。
   const refs = layers.castles ? geo.institutionRefs ?? [] : [];
-  const refScale = 1 / Math.max(0.08, unit * k);
+  const refScale = Math.max(chipScale, 6 / 7 / Math.max(0.08, unit * k));
   const refIcons: Box[] = refs.map(ref => ({ x: ref.at[0], y: ref.at[1], hw: 8 * refScale, hh: 8 * refScale }));
   const placed: Box[] = [...castleNames, ...castleIcons, ...refIcons];
+  // 制度拠点の名札は、地域・人物の名札と同じ倍率で縮め、先に印のすぐそばへ置く。
+  const referenceLabels = refs.map((ref) => {
+    const [x, y] = ref.at;
+    const width = chipWidth(ref.name);
+    const base = { x, y: y - 8 * refScale - 13 * chipScale, hw: (width / 2 + 3) * chipScale, hh: 12.5 * chipScale };
+    const { box } = placeBox(base, NEAR_REGION_OFFSETS, chipScale, placed, bounds);
+    placed.push(box);
+    const far = gapTo(box, x, y) > 8 * refScale + 18 * chipScale;
+    return { ref, width, box, far };
+  });
   const visibleChips = ((): Map<string, [number, number]> | null => {
     if (!geo.overview) return null;
     const tier = k < 1.4 ? 3 : 4;
@@ -290,16 +300,6 @@ export function IncidentMap(p: IncidentMapProps) {
     const far = gapTo(box, base.x, base.y) > 18 * chipScale;
     const leader: [number, number, number, number] | null = far ? [base.x, base.y, box.x, box.y] : null;
     return { ...c, x: box.x - center, y: box.y, leader };
-  });
-
-  // 地域・人物の名札を優先し、制度拠点の名前は残った空きに置く。
-  const referenceLabels = refs.map(ref => {
-    const [x, y] = ref.at;
-    const width = chipWidth(ref.name);
-    const base = { x, y: y - 23 * refScale, hw: width * refScale / 2, hh: 10 * refScale };
-    const { box } = placeBox(base, REGION_OFFSETS, refScale, placed, bounds);
-    placed.push(box);
-    return { ref, width, box };
   });
 
   return (
@@ -473,17 +473,16 @@ export function IncidentMap(p: IncidentMapProps) {
           </g>
         ))}
 
-        {referenceLabels.map(({ ref, width, box }) => (
+        {referenceLabels.map(({ ref, width, box, far }) => (
           <g key={ref.id} className="institution-reference" data-institution-ref={ref.id}
             role="img" aria-label={`${ref.name}：${ref.description}`} pointerEvents="none">
             <title>{ref.name}：{ref.description}</title>
-            <line x1={ref.at[0]} y1={ref.at[1]} x2={box.x} y2={box.y}
-              stroke="#554167" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            {far && <line x1={ref.at[0]} y1={ref.at[1]} x2={box.x} y2={box.y} stroke="#554167" strokeWidth="1.5" />}
             <g transform={`translate(${ref.at[0]} ${ref.at[1]}) scale(${refScale})`}>
               <path d="M0-7L7 0L0 7L-7 0Z" fill="#fff6e7" stroke="#554167" strokeWidth="1.5" />
             </g>
-            <g transform={`translate(${box.x} ${box.y}) scale(${refScale})`}>
-              <rect x={-width / 2} y="-10" width={width} height="20" rx="3" fill="#fff6e7" stroke="#554167" strokeWidth="1" />
+            <g transform={`translate(${box.x} ${box.y}) scale(${chipScale})`}>
+              <rect x={-width / 2} y="-11" width={width} height="22" rx="3" fill="#fff6e7" stroke="#554167" strokeWidth="1" />
               <text fontSize="11.5" fontWeight="600" textAnchor="middle" fill="#382847" y="4">{ref.name}</text>
             </g>
           </g>
