@@ -90,13 +90,15 @@ export function expandInput(input: unknown): Overrides[] {
   })];
 }
 
-export function scoreNationalPoint(overrides: Overrides, configureEngine?: (engine: IncidentEngine) => void) {
+export function scoreNationalPoint(
+  overrides: Overrides, configureEngine?: (engine: IncidentEngine) => void, end?: [number, number],
+) {
   const def = worlds()[WORLD_ID];
   const config = resolveConfig(overrides);
   // runNational は層A・層Cの設定を固定するので使わない。上書きをそのまま効かせる
   const run = runWithNaming(def.world, {
     registry: def.registry, worldSeed: SEED, amplitude: AMPLITUDE, captureEveryMonth: true,
-    captureStateHashes: false, config: new IncidentConfig(config), configureEngine,
+    captureStateHashes: false, config: new IncidentConfig(config), configureEngine, end,
   });
   if (run.abortedOnInvariantViolation || run.invariantViolations.length) {
     throw new Error(`invariant violation: ${JSON.stringify(run.invariantViolations)}`);

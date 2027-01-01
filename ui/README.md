@@ -13,6 +13,7 @@ npm run data:py    # Python の検証（validate.py、tests.test_resources、tes
 npm run gates      # 4軸ゲートの実測（例: -- --seeds 20:120 --deaths --out-md gates.md。--check で不合格なら終了コード 1）
 npm run fit        # パラメータのフィッティング
 npm run search:spine -- --help  # 全国版の既存合格を守る設定探索
+npm run shake -- --help  # 能力値を揺らして合格の崩れやすさを見る
 npm run sensitivity # 感度の観測（判定ごとの margin。合否には使わない。§11-73）
 npm run golden     # golden の更新（-- --check でずれを検出）
 npm run build      # 型チェックして dist/ へ静的出力
@@ -59,6 +60,20 @@ node scripts/run-ts.mjs scripts/measure-siege-stock.ts '{"SUPPLY_STOCK_CAP_PERCE
 
 - `stockMonths` は開始月末の守備兵数と在庫だけから見積もった消費月数。籠城中の消費を無効にすると `null`。別の作戦へ送った地域在庫は `sentToFront` で確認できる。
 - `elapsed` は開始月から最終観測月までの差。`exit` が `surrender` なら `cause` は兵糧切れ（`stock`）、兵数比に応じた期間の経過（`duration`）、同時成立（`both`）のいずれか。支配交代や撤退などで開城せずに終わった場合、期末も攻囲中の場合（`censored`）は `cause` が `null`。
+
+### 能力値を揺らして合格の崩れやすさを見る `npm run shake`
+
+開始時の全員の能力値に −5〜+5 を加え、既定で合格する背骨が何回残るかを数える。振幅0、シード0、介入なし。世界データは変更しない。
+
+```sh
+npm run shake -- --until 1560-06                        # 早い項目だけを数秒で見る
+npm run shake -- --until 1560-06 --explain spine-01     # 落ちる最小の変更を探す
+npm run shake -- --seeds 0:7 --out-json shake.json      # 通期は番号を分けて並べられる
+```
+
+- `--size` で幅、`--seeds` で揺れの番号、`--stats` で能力を選ぶ。人物や家は選べない。
+- `--explain` は、それだけで項目が落ち、どの1つを戻しても落ちなくなる変更を出す。1回の絞り込みに数十走行かかるので、`--until` をその項目の時期の少し後にする。ほかの組でも落ちることがある。
+- 残った回数は規則の弱い場所を探すための数で、史実の確率ではない。能力値を選ぶためには使わない。
 
 ### 全国版の既存合格を守る設定探索 `npm run search:spine`
 
