@@ -193,6 +193,70 @@ describe('攻囲', () => {
     expect(off.engine.state.campaigns.c1).toMatchObject({ phase: 'besieging', siege_months: 3 });
   });
 
+  describe('SIEGE_BASE_TURN_ENABLED（#280）', () => {
+    const TURN = { ...SIEGE, SIEGE_MONTHS: 3, SIEGE_BASE_TURN_ENABLED: 1, ATTESTED_BASE_PERCENT: 15 };
+    /** r2 に拠点を持つ b の家臣3人（忠誠 60・50・70）。head_b の子 son は一門。 */
+    const held = (bases = ['low', 'mid', 'son']) => {
+      const state = besiegeable();
+      for (const [pid, loyalty] of [['mid', 60], ['low', 50], ['son', 10]] as const) {
+        state.persons[pid] = { ...structuredClone(state.persons.head_b), name: pid, role: 'retainer' };
+        state.persons[pid].stats.loyalty = loyalty;
+      }
+      state.factions.b.heirs = ['son'];
+      state.lineage = { ...state.lineage, parentage: { son: { father: 'head_b' } } };
+      state.regions.r2.resource_bases = bases;
+      return state;
+    };
+    const begin = (state: State, config: Partial<ConfigValues>) => {
+      const engine = engineOf(state, config);
+      resolveCampaignsAndBattles(engine.ctx);
+      engine.state.regions.r2.garrison = 200;
+      engine.state.campaigns.c1.troops_active = 1000;
+      return engine;
+    };
+    const turned = (engine: IncidentEngine) => engine.chronicle.filter((i) => i.kind === 'siege_base_turned');
+
+    it('既定では誰も付かない', () => {
+      expect(new IncidentConfig().SIEGE_BASE_TURN_ENABLED).toBe(0);
+      const engine = begin(held(), { ...TURN, SIEGE_BASE_TURN_ENABLED: 0 });
+      step(engine);
+      expect(turned(engine)).toEqual([]);
+      expect(engine.state.regions.r2.garrison).toBe(200);
+    });
+
+    it('囲んだ月は動かず、翌月から忠誠の低い順に1人ずつ、兵の総数を変えずに付く。一門は動かない', () => {
+      const engine = begin(held(), TURN);
+      expect(turned(engine)).toEqual([]);
+      step(engine);
+      // 200 の 15% = 30
+      expect(engine.state.persons.low).toMatchObject({ faction: 'a', role: 'retainer' });
+      expect(engine.state.regions.r2).toMatchObject({ garrison: 170, resource_bases: ['mid', 'son'] });
+      expect(engine.state.campaigns.c1.troops_active).toBe(1030);
+      step(engine);
+      // 残り 170 は元の 85%。170 * 15 / 85 = 30
+      expect(engine.state.regions.r2).toMatchObject({ garrison: 140, resource_bases: ['son'] });
+      expect(engine.state.campaigns.c1).toMatchObject({ troops_active: 1060, siege_turned: ['low', 'mid'] });
+      step(engine);
+      expect(turned(engine).map((i) => i.roles.person)).toEqual(['low', 'mid']);
+      expect(engine.state.persons.son.faction).toBe('b');
+      validateInvariants(engine.state);
+    });
+
+    it('支配が移ると、付いた家臣は拠点の記録を新しい主の下で保つ', () => {
+      const engine = begin(held(), TURN);
+      for (let i = 0; i < 4; i++) step(engine);
+      expect(engine.state.regions.r2).toMatchObject({ controller: 'a', resource_bases: ['low', 'mid'] });
+      validateInvariants(engine.state);
+    });
+
+    it('拠点の記録がなければ、守備も攻囲軍も変わらない', () => {
+      const engine = begin(held([]), TURN);
+      step(engine);
+      expect(turned(engine)).toEqual([]);
+      expect(engine.state.regions.r2.garrison).toBe(200);
+    });
+  });
+
   it('優勢なら囲み、月数で開城し、翌月に支配が移る。荒廃は合戦の1回分だけ', () => {
     const engine = engineOf(besiegeable(), SIEGE);
     resolveCampaignsAndBattles(engine.ctx);
