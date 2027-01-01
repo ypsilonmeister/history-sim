@@ -2,10 +2,12 @@
 import { IncidentEngine } from './engine.ts';
 import type { EngineOptions } from './engine.ts';
 import { collectiveIdentity, collectiveMandate } from './collectiveDiplomacy.ts';
-import { canAct } from './repertoire.ts';
-import { campaignsBetween } from './forces.ts';
+import { addAffinity, allianceTerms, canAct, raiseAffinityFloor } from './repertoire.ts';
+import { abortCampaignsBetween, campaignsBetween } from './forces.ts';
 import { relationKind, samePair, setPairRelation } from './relations.ts';
-import { validateInvariants } from './state.ts';
+import { factionTotalTroops, isCollapsed, validateInvariants } from './state.ts';
+import { reconcileInfiltrations } from './reconcile.ts';
+import { floorDiv } from './pycompat.ts';
 import { advance, propose, termsKey } from './mediatedDiplomacy.ts';
 import type { Actor, Benefit, Choice, Contact, Identity, Ledger, Signature, Snapshot as Observation, Terms } from './mediatedDiplomacy.ts';
 import type { Snapshot, State } from './types.ts';
@@ -13,7 +15,7 @@ import { anonymizedWorld, timeShiftedWorld } from '../integration/transforms.ts'
 
 export type FactionRegistry = { id: string; generation: string; kind: 'ordinary' | 'collective'; revision?: string; negotiation: Choice };
 export type Institution = { identity: Identity; active: boolean; negotiation: Choice; benefit: Benefit };
-export type ManagedPair = { parties: [string,string]; implementers: string[]; mediators: string[] };
+export type ManagedPair = { parties: [string,string]; implementers: string[]; mediators: string[]; cooperation?: boolean };
 /** Scope is proposal-specific. Consent and actual local performance are different observations. */
 export type LocalEvidence = { actor: Identity; terms: string; assent: Choice; performed: Choice };
 export type MediationSetup = { factions: FactionRegistry[]; institutions: Institution[]; pairs: ManagedPair[]; contacts: Contact[]; evidence: LocalEvidence[] };
@@ -120,7 +122,8 @@ export class MediatedSimulation {
     const actors=currentActors(state,this.setup,p).filter(x=>!this.retired.some(r=>r.id===x.identity.id&&r.generation===x.identity.generation)&&this.versionCurrent(x.identity));
     const get=(id:string)=>actors.find(x=>x.identity.id===id);
     const signatures:Signature[]=[],performed:Observation['performed'][number][]=[],breaches:Observation['breaches'][number][]=[];
-    const before=this.ledgers[i]; const relation=relationKind(state,a,b), conflict=matchingBattle(this.core,p,month);
+    const prior=this.ledgers[i];
+    const before=prior.filter(e=>e.terms.purpose==='peace'); const relation=relationKind(state,a,b), conflict=matchingBattle(this.core,p,month);
     const cease=campaignsBetween(state,a,b).length===0&&!conflict&&(relation===null||enemy(relation)||relation==='truce');
     for(const episode of before){
       const t=episode.terms,key=termsKey(t);
@@ -155,9 +158,9 @@ export class MediatedSimulation {
           changed.state_diffs.push({path:'relations',before:prior,after:structuredClone(replacement)});
         }else setPairRelation(ctx,changed.state_diffs,a,b,'truce');
       }
-      if(old.stage==='fulfilled'&&e.stage==='ended'&&relationKind(state,a,b)==='truce'){
+      if(old.stage==='fulfilled'&&e.stage==='ended'&&['truce','alliance'].includes(relationKind(state,a,b)??'')){
         const kind=e.reason==='breach'?'hostile':null;
-        const changed=ctx.emit('relation_changed',{roles:{factions:[a,b]},causalLinks:[record.incident_id],outcome:{relation:kind,previous:'truce',reason:'mediated_peace_ended'}});
+        const changed=ctx.emit('relation_changed',{roles:{factions:[a,b]},causalLinks:[record.incident_id],outcome:{relation:kind,previous:relationKind(state,a,b),reason:'mediated_peace_ended'}});
         setPairRelation(ctx,changed.state_diffs,a,b,kind);
       }
     }
@@ -171,7 +174,110 @@ export class MediatedSimulation {
         }
       }
     }
-    this.ledgers[i]=next;
+    // Preserve chronological issue order even though the dependent agreement is evaluated separately.
+    const cooperation=prior.filter(e=>e.terms.purpose==='alliance');
+    const allied=p.cooperation?this.stepCooperation(p,month,actors,next,cooperation):cooperation;
+    const byId=new Map([...next,...allied].map(e=>[e.terms.id,e]));
+    this.ledgers[i]=[...prior.map(e=>byId.get(e.terms.id)!),...[...next,...allied].filter(e=>!prior.some(o=>o.terms.id===e.terms.id))];
+  }
+  private stepCooperation(p:ManagedPair,month:number,actors:Actor[],peace:Ledger,before:Ledger):Ledger {
+    const [a,b]=p.parties, state=this.core.state,ctx=this.core.ctx,cfg=this.core.config;
+    const parent=peace.find(e=>e.stage==='fulfilled');
+    const safe=!!parent&&['truce','alliance'].includes(relationKind(state,a,b)??'')
+      &&!matchingBattle(this.core,p,month)&&campaignsBetween(state,a,b).length===0;
+    // Same current parties, but a new choice and a different incentive from cessation.
+    // Preserve the direction of the offer: the proposer and acceptor have different
+    // thresholds and mandates. Reevaluate the motives, not the signed scope.
+    const termsByParty=new Map(p.parties.map(id=>{
+      const other=id===a?b:a,f=state.factions[id],terms=allianceTerms(state,cfg,id,other);
+      const eligible=f.exists&&!isCollapsed(state,id)&&(f.independent_since_month==null||month-f.independent_since_month>=cfg.DIPLOMACY_SETTLE_MONTHS);
+      return [id,{score:terms.score,motive:eligible&&(terms.common_enemy||terms.adjacent_threat)}] as const;
+    }));
+    const qualified=(id:string,threshold:number)=>{const t=termsByParty.get(id)!;return t.motive&&t.score>=threshold;};
+    const eligibleProposers=p.parties.filter(id=>qualified(id,cfg.ALLIANCE_PROPOSE_THRESHOLD)&&qualified(id===a?b:a,cfg.ALLIANCE_ACCEPT_THRESHOLD))
+      .sort((x,y)=>termsByParty.get(y)!.score-termsByParty.get(x)!.score);
+    const authorityFor=(id:string,proposer:string|undefined):Choice=>{
+      const actor=actors.find(x=>x.identity.id===id);
+      if(!actor||proposer===undefined)return null;
+      const f=state.factions[id],other=id===a?b:a,authority=actor.canNegotiate;
+      if(!collectiveIdentity(f))return authority;
+      const generation=collectiveIdentity(state.factions[other])?.generation??null;
+      const assent=collectiveMandate(f,other,id===proposer?'propose_alliance':'accept_alliance',month,generation).assent;
+      return [authority,assent].includes(false)?false:authority===true&&assent===true?true:null;
+    };
+    const proposer=before.find(e=>e.stage!=='ended')?.terms.proposer
+      ??eligibleProposers.find(id=>p.parties.every(party=>authorityFor(party,id)===true))??eligibleProposers[0];
+    const choices=actors.map(actor=>{
+      if(!p.parties.includes(actor.identity.id))return actor;
+      const id=actor.identity.id;
+      const motive=proposer!==undefined&&qualified(id,id===proposer?cfg.ALLIANCE_PROPOSE_THRESHOLD:cfg.ALLIANCE_ACCEPT_THRESHOLD);
+      return {...actor,canNegotiate:authorityFor(id,proposer),benefit:{avoidedLoss:motive?1:0,otherOpportunity:0,concessionCost:0}};
+    });
+    const get=(id:string)=>choices.find(x=>x.identity.id===id);
+    const signatures:Signature[]=[],performed:Observation['performed'][number][]=[],breaches:Observation['breaches'][number][]=[];
+    // A destroyed parent closes even a pending dependent proposal. Core hostility is not undone.
+    const closed=before.map(e=>!safe&&e.stage!=='ended'?{...e,stage:'ended' as const,reason:'peace-unavailable',lastMonth:month,history:[...e.history,{month,stage:'ended' as const,reason:'peace-unavailable'}]}:e);
+    if(safe)for(const e of before){
+      const t=e.terms,key=termsKey(t);
+      if(e.stage==='fulfilled'){
+        if(relationKind(state,a,b)!=='alliance'||t.implementers.some(who=>{
+          if(p.parties.includes(who.id))return false;
+          const current=get(who.id);
+          return current!==undefined&&sameIdentity(current.identity,who)&&localEvidence(this.setup,who,key)?.performed===false;
+        }))breaches.push({terms:key,month});
+        continue;
+      }
+      if(e.stage==='ended')continue;
+      for(const who of e.stage==='proposed'?t.parties:t.implementers){
+        const actor=get(who.id);if(!actor||!sameIdentity(actor.identity,who))continue;
+        const party=p.parties.includes(who.id),ev=localEvidence(this.setup,who,key);
+        const decision=party?(actor.canNegotiate===true?positive(actor.benefit):actor.canNegotiate):ev?.assent??null;
+        signatures.push({actor:who,terms:key,phase:e.stage==='proposed'?'negotiate':'perform',decision,from:month,until:month+1});
+        if(e.stage==='agreed'&&((party&&decision===true)||(!party&&ev?.performed===true)))performed.push({actor:who,terms:key,month});
+      }
+    }
+    const observation:Observation={month,actors:choices,contacts:this.setup.contacts,signatures,performed,breaches,retired:this.retired};
+    let next=advance(closed,observation);
+    for(let j=0;j<before.length;j++){
+      const old=before[j],e=next[j];if(old.stage===e.stage&&old.reason===e.reason)continue;
+      const event=ctx.emit('mediation_transition',{roles:{factions:[a,b]},outcome:{proposal:e.terms.id,purpose:'alliance',stage:e.stage,reason:e.reason}});
+      if(old.stage!=='fulfilled'&&e.stage==='fulfilled'&&relationKind(state,a,b)==='truce'){
+        const record=ctx.emit('alliance_formed',{roles:{factions:[a,b],proposers:[e.terms.proposer!]},causalLinks:[event.incident_id],outcome:{relation:'alliance',previous:'truce',reason:null,method:'mediated',accept_score:termsByParty.get(e.terms.proposer===a?b:a)!.score}});
+        setPairRelation(ctx,record.state_diffs,a,b,'alliance');
+        // Use the same downstream effects as the existing alliance resolution.
+        const formed=state.relations.find(r=>r.kind==='alliance'&&samePair(r.between,a,b))!;
+        const ta=factionTotalTroops(state,a),tb=factionTotalTroops(state,b),hi=Math.max(ta,tb);
+        if(hi>0){
+          formed.alliance_baseline_percent=floorDiv(Math.min(ta,tb)*100,hi);
+          const diff=record.state_diffs.find(d=>d.path==='relations')!;
+          diff.after=structuredClone(formed);
+        }
+        raiseAffinityFloor(ctx,record.state_diffs,a,b,cfg.AFFINITY_ALLIANCE_FLOOR);
+        abortCampaignsBetween(ctx,a,b,record.incident_id);
+        reconcileInfiltrations(ctx,record.incident_id);
+      }
+      if(old.stage==='fulfilled'&&e.stage==='ended'&&safe&&relationKind(state,a,b)==='alliance'){
+        const record=ctx.emit('alliance_dissolved',{roles:{factions:[a,b]},causalLinks:[event.incident_id],outcome:{relation:'truce',previous:'alliance',reason:'mediated_alliance_ended'}});
+        setPairRelation(ctx,record.state_diffs,a,b,'truce');
+        addAffinity(ctx,record.state_diffs,a,b,-cfg.AFFINITY_DISSOLUTION_LOSS);
+      }
+    }
+    const parties=[get(a),get(b)],implementers=[...new Set([...p.parties,...p.implementers])].map(get);
+    // No same-month upgrade: first observe a fulfilled peace, then a new proposal.
+    if(safe&&parent!.history.some(h=>h.stage==='fulfilled'&&h.month<month)&&relationKind(state,a,b)==='truce'
+      &&!next.some(e=>e.stage!=='ended')&&!next.some((e,j)=>before[j]?.stage!=='ended'&&e.stage==='ended')
+      &&proposer!==undefined&&parties.every(x=>x&&positive(x.benefit))&&implementers.every(Boolean)){
+      const t:Terms={id:'med-'+(this.serial+1),purpose:'alliance',proposer,parties:[parties[0]!.identity,parties[1]!.identity],implementers:implementers.map(x=>x!.identity),expires:month+12,obligations:['cooperation',parent!.terms.id]};
+      for(const mediator of [null,...[...new Set(p.mediators)].sort(cmp)]){
+        const out=propose(next,t,observation,mediator);
+        if(out!==next){
+          next=out;this.serial++;
+          const cause=ctx.chronicle.find(e=>e.kind==='mediation_transition'&&e.outcome.proposal===parent!.terms.id&&e.outcome.stage==='fulfilled');
+          ctx.emit('mediation_transition',{roles:{factions:[a,b]},causalLinks:[cause?.incident_id],outcome:{proposal:t.id,purpose:'alliance',stage:'proposed',reason:'delivered',mediator}});break;
+        }
+      }
+    }
+    return next;
   }
 }
 /** Use actual world transforms, plus a separate bijection for non-faction actors.
@@ -182,7 +288,7 @@ export function transformMediationInput(world:State,setup:MediationSetup,years=0
   const institutionIds=Object.fromEntries(setup.institutions.map(x=>x.identity.id).sort(cmp).map((id,i)=>[id,anonymous?'institution_'+String(i+1).padStart(4,'0'):id]));
   const sub=(id:string)=>base.maps.factions[id]??institutionIds[id]??id;
   const s=structuredClone(setup);s.factions.forEach(f=>{f.id=sub(f.id);});s.institutions.forEach(i=>{i.identity.id=sub(i.identity.id);});
-  s.pairs=s.pairs.map(p=>({parties:[sub(p.parties[0]),sub(p.parties[1])],implementers:p.implementers.map(sub),mediators:p.mediators.map(sub)}));
+  s.pairs=s.pairs.map(p=>({parties:[sub(p.parties[0]),sub(p.parties[1])],implementers:p.implementers.map(sub),mediators:p.mediators.map(sub),...(p.cooperation!==undefined?{cooperation:p.cooperation}:{})}));
   s.contacts=s.contacts.map(([a,b])=>[sub(a),sub(b)]);
   return {world:years?timeShiftedWorld(base.world,years).world:base.world,setup:s,maps:{factions:base.maps.factions,institutions:institutionIds}};
 }

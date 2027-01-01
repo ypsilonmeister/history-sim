@@ -3,6 +3,7 @@ import { MediatedSimulation, transformMediationInput } from './mediatedSimulatio
 import type { MediationSetup } from './mediatedSimulation.ts';
 import { termsKey } from './mediatedDiplomacy.ts';
 import { IncidentConfig, IncidentEngine } from './engine.ts';
+import { affinityOf, allianceTerms } from './repertoire.ts';
 import { relationKind } from './relations.ts';
 import { START } from '../../test-fixtures/twoSides.ts';
 import { toyWorld } from '../../../scripts/measure-kaga-asakura.ts';
@@ -159,4 +160,130 @@ describe('opt-in real monthly mediated diplomacy',()=>{
     expect(sim.core.chronicle.filter(e=>e.outcome.reason==='mediated_peace_fulfilled')).toHaveLength(2);
   });
 
+});
+
+describe('independent cooperation after fulfilled peace',()=>{
+  function create(opts:{common?:boolean;mandates?:Choice;accept?:Choice;propose?:Choice;adjacent?:boolean;affinity?:boolean;enabled?:boolean;defaultThreshold?:boolean;anonymous?:boolean;shift?:number}={}){
+    const {w,setup}=fixture(true,opts.common??true);
+    setup.pairs[0].cooperation=opts.enabled??true;
+    if(opts.adjacent){w.regions['r-a'].neighbors=['r-c'];w.regions['r-b'].neighbors=['r-c'];w.regions['r-c'].neighbors=['r-a','r-b'];}
+    const c=w.factions.a.collective_diplomacy!;
+    for(const purpose of ['propose_alliance','accept_alliance'] as const)c.mandates.push({
+      ...c.mandates[0],id:purpose,purpose,assent:purpose==='accept_alliance'&&opts.accept!==undefined?opts.accept:purpose==='propose_alliance'&&opts.propose!==undefined?opts.propose:opts.mandates===undefined?true:opts.mandates
+    });
+    const input=transformMediationInput(w,setup,opts.shift??0,opts.anonymous??false);
+    const sim=MediatedSimulation.start(input.world,input.setup,{amplitude:0,worldSeed:0,
+      config:new IncidentConfig({HOSTILE_SOFTEN_MONTHS:0,...(opts.affinity?{AFFINITY_ENABLED:1}:{}),...(opts.defaultThreshold?{}:{ALLIANCE_PROPOSE_THRESHOLD:50,ALLIANCE_ACCEPT_THRESHOLD:50})})});
+    const a=input.maps.factions.a,b=input.maps.factions.b,cid=input.maps.factions.c,local=input.maps.institutions.local,start=START+(opts.shift??0)*12;
+    return {sim,a,b,cid,local,start};
+  }
+  type Case=ReturnType<typeof create>;
+  function evidence(c:Case,purpose:'peace'|'alliance',assent:Choice=true,performed:Choice=true){
+    const e=c.sim.ledger().filter(x=>x.terms.purpose===purpose&&x.stage!=='ended').at(-1)!;
+    if(!e)throw Error('missing current '+purpose+' proposal');
+    c.sim.setup.evidence.push({actor:c.sim.setup.institutions.find(x=>x.identity.id===c.local)!.identity,terms:termsKey(e.terms),assent,performed});
+  }
+  function step(c:Case,m:number){c.sim.stepMonth(c.start+m);return relationKind(c.sim.core.state,c.a,c.b);}
+  function peace(c:Case){expect(step(c,0)).toBe('hostile');evidence(c,'peace');expect(step(c,1)).toBe('hostile');expect(step(c,2)).toBe('truce');}
+  function ally(c:Case){
+    peace(c);expect(step(c,3)).toBe('truce');expect(c.sim.ledger().at(-1)?.terms.purpose).toBe('alliance');
+    evidence(c,'alliance');expect(step(c,4)).toBe('truce');expect(step(c,5)).toBe('alliance');
+  }
+  it('real monthly sequence needs new terms and does not give the collective a head',()=>{
+    const c=create();ally(c);
+    const l=c.sim.ledger();expect(l.map(e=>[e.terms.purpose,e.stage])).toEqual([['peace','fulfilled'],['alliance','fulfilled']]);
+    expect(l[1].terms.id).not.toBe(l[0].terms.id);
+    expect(l[1].terms.obligations).toContain(l[0].terms.id);expect(l[1].terms.proposer).toBe(c.b);
+    expect(c.sim.core.state.factions[c.a].head).toBeNull();
+    const event=c.sim.core.chronicle.find(e=>e.kind==='alliance_formed'&&e.outcome.method==='mediated')!;
+    expect(event.state_diffs).toHaveLength(1);expect(event.causal_links).toHaveLength(1);
+    expect(event.roles.proposers).toEqual([c.b]);
+    const relation=c.sim.core.state.relations.find(r=>r.between.includes(c.a)&&r.between.includes(c.b))!;
+    expect(relation.alliance_baseline_percent).toBeGreaterThan(0);
+    expect(event.state_diffs[0].after).toEqual(relation);
+  });
+  it.each([{common:false},{enabled:false},{defaultThreshold:true}])('no novel alliance under %j',opts=>{
+    const c=create(opts);peace(c);for(let m=3;m<=8;m++)expect(step(c,m)).toBe('truce');
+    expect(c.sim.ledger().filter(e=>e.terms.purpose==='alliance')).toHaveLength(0);
+  });
+  it.each([{mandates:false},{mandates:null},{accept:false,propose:false},{accept:null,propose:null}])('peace mandate cannot supply fresh authority %j',opts=>{
+    const c=create(opts);peace(c);step(c,3);evidence(c,'alliance');for(let m=4;m<=8;m++)expect(step(c,m)).toBe('truce');
+    expect(c.sim.ledger().at(-1)?.stage).toBe('proposed');
+  });
+  it('ordinary proposer and collective acceptor use distinct current mandates',()=>{
+    const c=create({propose:false});ally(c);expect(c.sim.ledger()[1].terms.proposer).toBe(c.b);
+  });
+  it('chooses the authorized direction, even when it has a lower proposal score',()=>{
+    const c=create({accept:false,propose:true});peace(c);step(c,3);evidence(c,'alliance');step(c,4);
+    expect(step(c,5)).toBe('alliance');expect(c.sim.ledger()[1].terms.proposer).toBe(c.a);
+  });
+  it('default thresholds do not turn an unavailable acceptor mandate into proposer authority',()=>{
+    const c=create({defaultThreshold:true,adjacent:true,accept:false});peace(c);step(c,3);evidence(c,'alliance');step(c,4);
+    expect(step(c,5)).toBe('truce');expect(c.sim.ledger()[1].terms.proposer).toBe(c.b);
+  });
+  it('existing default thresholds permit alliance when each has the needed strategic motive',()=>{
+    const c=create({defaultThreshold:true,adjacent:true});peace(c);
+    expect(allianceTerms(c.sim.core.state,c.sim.core.config,c.a,c.b).score).toBe(83);
+    step(c,3);evidence(c,'alliance');step(c,4);expect(step(c,5)).toBe('alliance');
+    expect(c.sim.ledger()[1].terms.proposer).toBe(c.b);
+  });
+  it('uses actual alliance affinity and baseline effects rather than a display-only label',()=>{
+    const c=create({affinity:true});ally(c);
+    expect(affinityOf(c.sim.core.state,c.a,c.b)).toBeGreaterThanOrEqual(c.sim.core.config.AFFINITY_ALLIANCE_FLOOR);
+    const event=c.sim.core.chronicle.find(e=>e.kind==='alliance_formed'&&e.outcome.method==='mediated')!;
+    expect(event.state_diffs.some(d=>d.path.startsWith('affinities.'))).toBe(true);
+    c.sim.setup.evidence[1].performed=false;expect(step(c,6)).toBe('truce');
+    const gone=c.sim.core.chronicle.find(e=>e.kind==='alliance_dissolved'&&e.outcome.reason==='mediated_alliance_ended')!;
+    expect(gone.state_diffs.some(d=>d.path.startsWith('affinities.'))).toBe(true);
+  });
+  it('authority withdrawn before performance prevents alliance even after agreement',()=>{
+    const c=create();peace(c);step(c,3);evidence(c,'alliance');step(c,4);
+    c.sim.core.state.factions[c.a].collective_diplomacy!.mandates.find(m=>m.purpose==='accept_alliance')!.assent=false;
+    expect(step(c,5)).toBe('truce');expect(c.sim.ledger()[1].reason).toBe('performance-refused');
+  });
+  it('a previous local peace assent is not a new cooperation observation',()=>{
+    const c=create();peace(c);step(c,3);step(c,4);expect(step(c,5)).toBe('truce');
+    expect(c.sim.ledger().at(-1)?.reason).toBe('performance-unknown');
+    evidence(c,'alliance',true,false);expect(step(c,6)).toBe('truce');
+    expect(c.sim.ledger().at(-1)?.reason).toBe('performance-unobserved');
+  });
+  it('observed breach of cooperation downgrades only to peace; new scope cannot reuse consent',()=>{
+    const c=create();ally(c);c.sim.setup.evidence[1].performed=false;
+    expect(step(c,6)).toBe('truce');expect(c.sim.ledger().map(e=>e.stage)).toEqual(['fulfilled','ended']);
+    step(c,7);step(c,8);expect(step(c,9)).toBe('truce');
+    expect(c.sim.ledger().at(-1)?.reason).toBe('performance-unknown');
+    evidence(c,'alliance');expect(step(c,10)).toBe('alliance');
+  });
+  it('peace breach ends dependent alliance, not just the peace record',()=>{
+    const c=create();ally(c);c.sim.setup.evidence[0].performed=false;
+    expect(step(c,6)).toBe('hostile');expect(c.sim.ledger().map(e=>e.stage)).toEqual(['ended','ended']);
+    expect(c.sim.ledger()[1].reason).toBe('peace-unavailable');
+  });
+  it('peace breach while cooperation is pending cancels the old scoped proposal',()=>{
+    const c=create();peace(c);step(c,3);evidence(c,'alliance');step(c,4);
+    c.sim.setup.evidence[0].performed=false;expect(step(c,5)).toBe('hostile');
+    expect(c.sim.ledger().map(e=>e.stage)).toEqual(['ended','ended']);
+    step(c,6);evidence(c,'peace');step(c,7);expect(step(c,8)).toBe('truce');
+    step(c,9);step(c,10);expect(step(c,11)).toBe('truce');
+    expect(c.sim.ledger().at(-1)?.reason).toBe('performance-unknown');
+  });
+  it('loss of motive before performance prevents completion, not just formation',()=>{
+    const c=create();peace(c);step(c,3);evidence(c,'alliance');step(c,4);
+    c.sim.core.state.relations=c.sim.core.state.relations.filter(r=>!r.between.includes(c.cid));
+    expect(step(c,5)).toBe('truce');expect(c.sim.ledger()[1].reason).toBe('performance-refused');
+  });
+  it('absence of motive or local observation does not annul fulfilled agreement',()=>{
+    const c=create();ally(c);
+    c.sim.core.state.relations=c.sim.core.state.relations.filter(r=>!r.between.includes(c.cid));
+    c.sim.setup.evidence[1].performed=null;c.sim.setup.evidence[1].assent=false;
+    for(let m=6;m<=8;m++)expect(step(c,m)).toBe('alliance');
+    expect(c.sim.ledger().map(e=>e.stage)).toEqual(['fulfilled','fulfilled']);
+  });
+  it('actual anonymization, changed calendar and snapshot resume produce the same sequence',()=>{
+    const c=create(),d=create({anonymous:true,shift:100});ally(c);ally(d);
+    const restored={...c,sim:MediatedSimulation.resume(JSON.parse(JSON.stringify(c.sim.snapshot())))};
+    for(const x of [c,d,restored])x.sim.setup.evidence[1].performed=false;
+    for(let m=6;m<=8;m++){expect(step(c,m)).toBe(step(d,m));expect(step(restored,m)).toBe(relationKind(c.sim.core.state,c.a,c.b));expect(restored.sim.snapshot()).toEqual(c.sim.snapshot());}
+    expect(d.sim.ledger().map(e=>[e.terms.purpose,e.stage,e.reason])).toEqual(c.sim.ledger().map(e=>[e.terms.purpose,e.stage,e.reason]));
+  });
 });
