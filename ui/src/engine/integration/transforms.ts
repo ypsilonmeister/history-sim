@@ -126,6 +126,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(r, 'factions', 'controller', 'occupier');
     fields(r, 'campaigns', 'occupying_campaign_id');
   }
+  if (out.mediated_pairs) out.mediated_pairs = out.mediated_pairs.map((pair: string[]) => pair.map(f => sub('factions', f)));
   for (const rel of out.relations) {
     rel.between = rel.between.map((f: string) => sub('factions', f));
     if (rel.mutual_peace?.heads) rel.mutual_peace.heads = rel.mutual_peace.heads.map((p: string | null) => sub('persons', p));
