@@ -7,7 +7,7 @@
  */
 import { IncidentConfig, type ConfigValues, type State } from '../src/engine/incident/index.ts';
 import { isFriendly } from '../src/engine/incident/state.ts';
-import { rearEasePercent } from '../src/engine/incident/terrain.ts';
+import { isClosedVacancy, rearEasePercent } from '../src/engine/incident/terrain.ts';
 import { monthLabel } from '../src/engine/integration/text.ts';
 import { national } from './measure-front-continuity.ts';
 
@@ -46,7 +46,8 @@ export function main(argv: string[]) {
         const hard = rearEasePercent(cfg, state.regions, n, origin) === 0;
         const open = state.regions[n].neighbors!.flatMap((x) => {
           const holder = state.regions[x].occupier ?? state.regions[x].controller;
-          return holder === null || holder === house || isFriendly(state, house, holder) ? [] : [`${holder}:${relation(state, house, holder)}`];
+          if (holder === null) return isClosedVacancy(cfg, state.regions[x]) ? [] : [`空白地:${x}`];
+          return holder === house || isFriendly(state, house, holder) ? [] : [`${holder}:${relation(state, house, holder)}`];
         });
         add(`${n}→${origin} ${hard ? '地形' : ''}${open.length ? ` 前線[${[...new Set(open)].join(' ')}]` : ''}${!hard && !open.length ? ' 条件は満たす' : ''}`);
       }
