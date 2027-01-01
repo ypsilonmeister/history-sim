@@ -681,6 +681,7 @@ export function validateInvariants(state: State): void {
       }
       if (c.phase === 'besieging') {
         require(!besieged.has(req(c, 'target')), `region ${c.target} has two besiegers`);
+        require(req(regions, c.target).controller !== c.attacker, `campaign ${cid} besieges own region ${c.target}`);
         besieged.add(c.target);
       }
     } else {
