@@ -12,7 +12,7 @@ const sum=(xs:number[])=>xs.reduce((a,b)=>a+b,0);
  * Integer-sharp union bounds with a single known universe N. No invented
  * intersections. Partial pair data is intentionally not accepted here.
  */
-function unionBounds(n:number,m:Triple,pairs?:Triple):Range|null{
+export function unionBounds(n:number,m:Triple,pairs?:Triple):Range|null{
   if(![n,...m,...(pairs??[])].every(count)||m.some(v=>v>n))return null;
   if(!pairs)return {lower:Math.max(...m),upper:Math.min(n,sum(m))};
   const [a,b,c]=m,[ab,ac,bc]=pairs;
@@ -31,7 +31,7 @@ type Projection={members:number;eligible:number;uniqueAvailable:number;naiveAvai
  * by each group. Assignment is an explicit decision, not fabricated by a
  * group ordering/tie rule. Eligibility and authorization are separate.
  */
-function project(cohorts:Cohort[],grants:Grant[],assignments:Assignment[]):Projection{
+export function project(cohorts:Cohort[],grants:Grant[],assignments:Assignment[]):Projection{
   const ids=new Set<string>(),groupMap=new Map<string,Grant>(), atomMap=new Map<string,Cohort>();
   for(const g of grants){
     if(!count(g.cap)||groupMap.has(g.group))throw Error('invalid group grant');
