@@ -6,7 +6,7 @@ import { tenureConsentPercent, tenureMonths } from './aging.ts';
 /** 月次の閉ループを構成する過程（§11-1）。各関数の doc コメントが read/write の契約。 */
 import { abortCampaign, clearOccupation, closeCampaign, returnCampaignForces } from './forces.ts';
 import * as lineage from './lineage.ts';
-import { applyBattleLoyalty, membersOf } from './loyalty.ts';
+import { applyBattleLoyalty, isCloseKin, membersOf } from './loyalty.ts';
 import { compareStr, compareTuple, floorDiv, IncidentValueError, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
   battlefieldDefense, crossingSupplyPercent, edgeClosed, isClosedVacancy, routeClosed, snowClosed,
@@ -26,7 +26,7 @@ import {
   ACTIVE_PHASES, activeCampaigns, besiegedRegions, campaignSplit, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isCollapsed,
   isFriendly, effectiveAuthority, heldByStubFront, withReadCache, invasionDecisionMaker, InvariantViolationError, isNominalHouse,
   observationMonthsLeft,
-  isStub, VALID_RELATION_KINDS,
+  isStub, loyaltyOf, VALID_RELATION_KINDS,
 } from './state.ts';
 import type {
   AllianceProposalIntent, AnyIntent, Campaign, ConfigValues, DecisionEntry, DefectionIntent, Incident,
@@ -39,7 +39,7 @@ import {
   activePassageRequests, hasPassageRequestFor, addWarGrievance, setPairRelation,
 } from './relations.ts';
 import {
-  reconcileInfiltrations, isCurrentAbdicationPair, reconcileFactionRetainerPressure, currentRetainerPressure,
+  reconcileAbdication, reconcileInfiltrations, isCurrentAbdicationPair, reconcileFactionRetainerPressure, currentRetainerPressure,
   availableAbdicationHead, abdicationCandidates, retainerPressure, isCurrentBurdenPair, reconcileRetainerBurden,
   retainerBurden,
 } from './reconcile.ts';
@@ -2008,6 +2008,48 @@ function siegeFailed(ctx: Context, diffs: StateDiff[], c: Campaign, holder: stri
 }
 
 /**
+ * 囲まれた地域に拠点を持つ家臣のうち、忠誠が最も低い1人が、持ち分の兵ごと寄せ手に付く（#280）。
+ * 当主・実権者・一門・出陣中の者は動かない。兵の総数は変えず、守備から攻囲軍へ移す。
+ * read: regions, persons, factions, campaigns, lineage
+ * write: persons.*, regions.{garrison,resource_bases}, campaigns.{troops_active,siege_turned}, lineage.memberships
+ */
+function turnBesiegedBase(ctx: Context, cid: string): void {
+  const { state, config: cfg } = ctx;
+  const c = req(state.campaigns, cid);
+  const r = req(state.regions, c.target);
+  const fid = r.controller;
+  if (fid === null || !r.resource_bases?.length) return;
+  const { head } = state.factions[fid];
+  const authority = effectiveAuthority(state, fid);
+  const kin = new Set(lineage.kinHeirs(state, fid, head, ctx.month_index).map((k) => k.person));
+  const [pid] = r.resource_bases
+    .filter((p) => p !== head && p !== authority && !kin.has(p) && state.persons[p].active_campaign_id === null
+      && !(head !== null && isCloseKin(state, p, head, ctx.month_index)))
+    .sort((x, y) => loyaltyOf(state.persons[x]) - loyaltyOf(state.persons[y]) || compareStr(x, y));
+  if (!pid) return;
+  const turned = c.siege_turned ?? [];
+  // 先に付いた人の分は守備から抜けているので、残りに対する割合へ直す
+  const troops = floorDiv(safeInt(r.garrison * cfg.ATTESTED_BASE_PERCENT),
+    safeInt(100 - turned.length * cfg.ATTESTED_BASE_PERCENT));
+  const record = ctx.emit('siege_base_turned', {
+    campaignId: cid, regionId: c.target, causalLinks: [c.last_incident_id],
+    roles: { attacker: c.attacker, defender: fid, person: pid },
+    preStateRef: { attacker_troops: c.troops_active, garrison: r.garrison },
+    outcome: { troops, months: c.siege_months ?? 0 },
+  });
+  const diffs = record.state_diffs;
+  c.last_incident_id = record.incident_id;
+  ctx.set(diffs, 'regions', c.target, 'garrison', safeInt(r.garrison - troops));
+  ctx.set(diffs, 'campaigns', cid, 'troops_active', safeInt(c.troops_active + troops));
+  ctx.set(diffs, 'campaigns', cid, 'siege_turned', [...turned, pid]);
+  repertoire.movePerson(ctx, diffs, pid, fid, c.attacker, 'retainer');
+  repertoire.setLoyalty(ctx, diffs, pid, cfg.DEFECTION_NEW_LOYALTY);
+  reconcileAbdication(ctx, fid, diffs);
+  reconcileAbdication(ctx, c.attacker, diffs);
+  reconcileInfiltrations(ctx, record.incident_id);
+}
+
+/**
  * 攻囲の月次（§11-90）。月初の兵糧の消費の後、当月の合戦の後に呼ぶ。
  * count は当月より前に囲んでいた作戦だけ true（囲んだ月は数えない）。
  * read: campaigns, regions, persons, factions, relations
@@ -2039,6 +2081,7 @@ function resolveSiege(ctx: Context, cid: string, count: boolean): void {
   }
   if (!count) return;
   c.siege_months = safeInt((c.siege_months ?? 0) + 1);
+  if (cfg.SIEGE_BASE_TURN_ENABLED === 1) turnBesiegedBase(ctx, cid);
   // 籠城の兵糧（#313）。囲まれた地域は生産が止まるので、蓄えは減るだけになる。食べる量は合戦の守備側と同じ式
   if (cfg.SIEGE_SUPPLY_ENABLED === 1) {
     target.supply_stock = Math.max(0, safeInt(target.supply_stock

@@ -160,6 +160,8 @@ export interface Campaign {
   rear_levy?: { total: number; sources: [string, number][] };
   /** 攻囲で数えた月数（§11-90）。攻囲に入った作戦だけが持つ。 */
   siege_months?: number;
+  /** 攻囲中に寄せ手へ付いた、その地域に拠点を持っていた家臣（#280）。支配が移れば拠点の記録を戻す。 */
+  siege_turned?: string[];
 }
 
 export interface WarProgress {
@@ -698,6 +700,8 @@ export interface ConfigValues {
   /** 攻囲の必要月数に対する守備兵/攻囲兵の比率係数（floor(garrison * ratio / troops_active)、e4-0.46 で既定75）。0 で固定 SIEGE_MONTHS。 */
   SIEGE_GARRISON_RATIO: number;
   SIEGE_SUPPLY_ENABLED: number;
+  /** 0/1。囲まれた地域に拠点を持つ家臣が、毎月1人ずつ持ち分の兵ごと寄せ手に付く（Issue #280、既定0）。 */
+  SIEGE_BASE_TURN_ENABLED: number;
   /** 0/1。同月内に別地域の守将を務めた人物は他地域の守将に選ばない（Issue #313、e4-0.45 で既定1）。 */
   DEFENDER_SINGLE_REGION_ENABLED: number;
   /** 0/1。防衛戦の守将選任で、勢力の決断者（実権者または当主）が空いていれば優先する（Issue #313、既定0）。 */
