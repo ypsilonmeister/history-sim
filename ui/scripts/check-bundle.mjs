@@ -59,6 +59,7 @@ const EXPECTED = {
     ...['IncidentEndingModal', 'IncidentToolDialog', 'SpecimenBoxModal', 'WorldCompareModal'].map((n) => `ui/src/components/${n}.tsx`),
     'ui/src/engine/integration/digest.ts', 'ui/src/components/SettingsForm.tsx', 'ui/src/state/mechanismSwitches.ts',
     'ui/src/components/incident/PersonInspector.tsx',
+    'ui/src/components/incident/StateTabs.tsx', 'ui/src/adapter/corpsView.ts',
     'ui/src/components/incident/CutIn.tsx',
     'ui/src/components/incident/SuccessionCutIn.tsx',
     'ui/src/components/incident/CutInFrame.tsx',

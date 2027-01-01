@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import type { Person, Region, State } from '../engine/incident/index.ts';
 import type { IncidentSimulation } from '../state/useIncidentSimulation.ts';
+import * as dialogs from './dialogs.ts';
 import { IncidentPanel, type IncidentTab } from './incident/Panel';
 import { IncidentToolDialog } from './IncidentToolDialog';
 
@@ -79,7 +80,7 @@ describe('仮勢力の表示', () => {
   const panel = (tab: IncidentTab, regionId = 'r_stub') => {
     const sim = { state: STATE, baselineState: STATE, run: { chronicle: [] }, viewMonth: 13, targetMonth: 13 };
     root.render(<IncidentPanel tab={tab} onTab={() => {}} sim={sim as unknown as IncidentSimulation}
-      registry={{} as never} selection={{ kind: 'region', id: regionId }} onSelect={() => {}} onTool={() => {}} />);
+      details={dialogs} registry={{} as never} selection={{ kind: 'region', id: regionId }} onSelect={() => {}} onTool={() => {}} />);
   };
   const tool = () => page.getByRole('button', { name: 'この地域に手入れする' });
 

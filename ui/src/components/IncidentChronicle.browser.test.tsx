@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import type { Incident, StateDiff } from '../engine/incident/index.ts';
 import type { IncidentSimulation } from '../state/useIncidentSimulation.ts';
+import * as dialogs from './dialogs.ts';
 import { IncidentPanel, type IncidentTab } from './incident/Panel';
 
 const relation: StateDiff = {
@@ -34,7 +35,7 @@ const SIM = {
 function Host() {
   const [tab, setTab] = useState<IncidentTab>('年代記');
   return <IncidentPanel tab={tab} onTab={setTab} sim={SIM} registry={{ patterns: [] } as never}
-    selection={null} onSelect={() => {}} onTool={() => {}} />;
+    details={dialogs} selection={null} onSelect={() => {}} onTool={() => {}} />;
 }
 
 let root: Root;

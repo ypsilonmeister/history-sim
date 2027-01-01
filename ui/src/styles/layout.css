@@ -33,6 +33,8 @@
 .ghost-area { stroke: #b8901c; stroke-width: 4; }
 /* 破線は通行不可の境界のために空けておく。 */
 .region-border { fill: none; stroke: #4a3b28; stroke-width: 1.3; stroke-opacity: 0.85; vector-effect: non-scaling-stroke; pointer-events: none; }
+/* 方面軍の受け持ち。面で切り抜くので、見えるのは内側の半分 */
+.corps-area { fill: none; stroke-width: 12; vector-effect: non-scaling-stroke; }
 .region-border.division { stroke-width: 0.9; stroke-opacity: 0.55; }
 .relation { cursor: pointer; fill: none; & path { fill: none; stroke-width: 3; } }
 .relation .relation-hit { stroke: transparent; stroke-width: 12; }
@@ -51,6 +53,7 @@
 .select-ring { fill: #f6e7ae88; stroke: var(--gold); stroke-width: 3; }
 .chip { cursor: pointer; & rect { fill: #f2ead9e8; stroke: #6d5a2c; } & text { font-size: 11.5px; fill: var(--ink); } &.selected rect { fill: #ffe9a3; stroke-width: 2.5; } }
 /* 地域の名札は密集地でずれて隣の拠点に重なる。名札自体は操作を持たないので、下の拠点へ通す */
+.chip.corps rect { stroke: var(--ink); stroke-width: 2; }
 .castle .chip { pointer-events: none; }
 .chip-leader { stroke: #675440; stroke-width: 1.5; pointer-events: none; }
 
@@ -65,6 +68,7 @@
 .legend[open] summary { position: sticky; top: 0; background: var(--lacquer); }
 .legend-body { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 3px; }
 .legend span { display: inline-flex; align-items: center; gap: 3px; }
+.legend-corps { border: 3px solid #b0481e; padding: 0 4px; }
 .legend-ghost { border: 2px dashed var(--gold); padding: 0 4px; }
 
 .side { grid-area: side; display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
