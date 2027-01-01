@@ -48,6 +48,18 @@ npm run diff -- --set KEY=VALUE --seeds 0:20 --controls --out report.md
 - `--base` は一時の git worktree にその版を展開して走らせる。依存は手元の `node_modules` を使うので、依存を変えた版どうしの比較には向かない。
 - 多数の設定を順位表にするのは `scripts/sweep-params.ts`。
 
+### 籠城の兵糧と開城月を調べる
+
+```sh
+node scripts/run-ts.mjs scripts/measure-siege-stock.ts
+node scripts/run-ts.mjs scripts/measure-siege-stock.ts '{"SUPPLY_STOCK_CAP_PERCENT":14,"SIEGE_SUPPLY_ENABLED":1}'
+```
+
+全国版を振幅0・シード0で1回走らせ、背骨・トレース・参照事実と攻囲ごとの記録をJSONで出す。[比較例と再現手順](../docs/decisions/2027-01-01_issue-280_siege-stock.md)
+
+- `stockMonths` は開始月末の守備兵数と在庫だけから見積もった消費月数。籠城中の消費を無効にすると `null`。別の作戦へ送った地域在庫は `sentToFront` で確認できる。
+- `elapsed` は開始月から最終観測月までの差。`exit` が `surrender` なら `cause` は兵糧切れ（`stock`）、兵数比に応じた期間の経過（`duration`）、同時成立（`both`）のいずれか。支配交代や撤退などで開城せずに終わった場合、期末も攻囲中の場合（`censored`）は `cause` が `null`。
+
 ### 全国版の既存合格を守る設定探索 `npm run search:spine`
 
 振幅0、シード0、介入なしで、一般パラメーターの組み合わせを各1回走らせる。既定値は変更しない。まず `--dry-run` で走行数と候補を確認する。
