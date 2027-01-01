@@ -131,8 +131,11 @@ function Factions(p: Props) {
               {succession.heirs.map((h) => <span key={h}> {person(h)}</span>)}</p>}
             <p className="num">{FACTION_FIELDS.map((k) => `${FIELD_LABELS[k]} ${f[k]}`).join('／')}</p>
             <p>支配 {owned.length}: {owned.map(regionLabel).join('、') || 'なし'}</p>
-            <p>{relations.map((r) => `${r.between.filter((x) => x !== id).map((x) => factionLabel(x, state)).join('・')}と${
-              RELATION_LABELS[r.kind] ?? r.kind}`).join(' ／ ') || '関係なし'}</p>
+            <p>{relations.map((r) => {
+              const x = r.between.find((y) => y !== id)!;
+              return factionLabel(x, state) + (f.overlord === x ? 'に従属' : state.factions[x]?.overlord === id ? 'を従える'
+                : `と${RELATION_LABELS[r.kind] ?? r.kind}`);
+            }).join(' ／ ') || '関係なし'}</p>
           </section>
         );
       })}

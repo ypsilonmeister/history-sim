@@ -17,15 +17,19 @@ export const staleVersions = (s: IncidentSpecimen, lookup: WorldLookup): string[
   ].filter(Boolean) as string[];
 };
 
+/** 違う行だけを先に出す。同じ行は年代記だけで数百になり、下の表を押し流すので、押したときに元の並びへ戻して見せる。 */
 function Table({ title, rows, left, right }: { title: string; rows: CompareRow[]; left: string; right: string }) {
-  const differs = rows.filter((r) => r.differs).length;
+  const [all, setAll] = useState(false);
+  const differing = rows.filter((r) => r.differs);
+  const same = rows.length - differing.length;
+  const shown = all ? rows : differing;
   return (
     <div className="iv-table" role="region" aria-label={title} tabIndex={0}>
       <table>
-        <caption>{title}（違い {differs} 件）</caption>
-        <thead><tr><th scope="col">対象</th><th scope="col">{left}</th><th scope="col">{right}</th></tr></thead>
+        <caption>{title}（違い {differing.length} 件）</caption>
+        {shown.length > 0 && <thead><tr><th scope="col">対象</th><th scope="col">{left}</th><th scope="col">{right}</th></tr></thead>}
         <tbody>
-          {rows.map((r) => (
+          {shown.map((r) => (
             <tr key={r.id} data-differs={r.differs || undefined}>
               <th scope="row">{r.differs && <span aria-label="違いあり">◆ </span>}{r.label}</th>
               <td>{r.left}</td>
@@ -34,6 +38,11 @@ function Table({ title, rows, left, right }: { title: string; rows: CompareRow[]
           ))}
         </tbody>
       </table>
+      {same > 0 && (
+        <button type="button" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? '違いだけにする' : `同じ ${same} 件も見る`}
+        </button>
+      )}
     </div>
   );
 }
