@@ -166,7 +166,7 @@ export const KIND_LABELS: Record<string, string> = {
   lord_killed:'主殺し',nominal_restrained:'自制',nominal_refuge:'寄寓',house_absorbed:'吸収',house_usurped:'簒奪',
   battle: '合戦', person_died: '死亡', faction_extinct: '勢力断絶', control_changed: '支配変化',
   invasion_launched: '出陣', retreat: '撤退', succession: '継承', abdication: '生前譲渡', authority_transferred: '実権移行', supply_exhausted: '兵站切れ', foraging: '現地調達',
-  siege_surrendered: '開城', siege_lifted: '囲みの解除',
+  siege_surrendered: '開城', siege_lifted: '囲みの解除', siege_base_turned: '囲まれた城の家臣の寝返り',
   intervention: '手入れ', intent_rejected: '出陣見送り', conflict_resolved: '作戦競合の解消',
   person_born: '誕生', birth_cancelled: '出生の取り消し',
   succession_unknown: '後継不明', succession_pending_birth: '出生待ちの摂政',
@@ -288,6 +288,8 @@ export function incidentTitle(incident: Incident, named: Named): string {
       return `${factionFullLabel(role('faction'), state)}の継承: ${person('successor')}`;
     case 'siege_surrendered':
       return `${region}の開城（${defender()}対${faction('attacker')}）`;
+    case 'siege_base_turned':
+      return `${region}の${person('person')}が${faction('attacker')}に付く`;
     case 'siege_lifted':
       return `${faction('attacker')}が${region}の囲みを解く`;
     case 'supply_exhausted':
