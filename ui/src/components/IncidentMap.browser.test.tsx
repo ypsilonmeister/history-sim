@@ -104,8 +104,8 @@ describe('制度拠点の史料参考', () => {
         return { size: label.height / region.height, gap: Math.hypot(dx, dy) / label.height };
       };
       for (const { id, name } of NATIONAL_GEO.institutionRefs!) {
-        await expect.poll(() => measure(id).size, `${name} k=${k}`).toBeCloseTo(1, 1);
-        await expect.poll(() => measure(id).gap, `${name} k=${k}`).toBeLessThan(near);
+        await expect.poll(() => measure(id).size, { message: `${name} k=${k}` }).toBeCloseTo(1, 1);
+        await expect.poll(() => measure(id).gap, { message: `${name} k=${k}` }).toBeLessThan(near);
       }
     }
   });
