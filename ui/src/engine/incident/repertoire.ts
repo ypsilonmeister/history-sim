@@ -161,6 +161,7 @@ export function canAct(state: State, fid: string): boolean {
 
 /** Deliberately separate from canAct, which continues to gate military/house action. */
 function canDiplomacy(state: State, fid: string, counterpart: string, purpose: DiplomaticPurpose, month: number): boolean {
+  if (state.mediated_pairs?.some(pair => samePair(pair, fid, counterpart))) return false;
   return collectiveActive(state.factions[fid])
     ? diplomaticProof(state, fid, counterpart, purpose, month) !== null
     : canAct(state, fid);
