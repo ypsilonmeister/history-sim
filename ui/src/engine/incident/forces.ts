@@ -2,7 +2,7 @@
 import type { Context } from './context.ts';
 import { req, safeInt, sortedKeys } from './pycompat.ts';
 import { ACTIVE_PHASES, activeCampaigns, campaignSplit, isFriendly } from './state.ts';
-import type { StateDiff } from './types.ts';
+import type { State, StateDiff } from './types.ts';
 
 export function disperse(diffs: StateDiff[], section: string, key: string, label: string, amount: number): void {
   if (amount) diffs.push({ path: `${section}.${key}.dispersed_${label}`, before: 0, after: amount });
@@ -93,6 +93,23 @@ export function abortCampaign(ctx: Context, cid: string, cause: string | null | 
   });
   if (held) clearOccupation(ctx, record.state_diffs, c.target);
   returnCampaignForces(ctx, record.state_diffs, cid, 'aborted', excludeRegion);
+}
+
+/** 相手の支配・占領地域へ向けて進軍中または占領・攻囲中の作戦 ID。 */
+export function campaignsBetween(state: State, a: string, b: string): string[] {
+  const found: string[] = [];
+  for (const [cid, c] of activeCampaigns(state)) {
+    if (c.phase === 'retreating' || (c.attacker !== a && c.attacker !== b)) continue;
+    const other = c.attacker === a ? b : a;
+    const r = req(state.regions, req(c, 'target'));
+    if (r.controller === other || r.occupier === other) found.push(cid);
+  }
+  return found;
+}
+
+export function abortCampaignsBetween(ctx: Context, a: string, b: string, cause: string | null | undefined,
+  objective = 'aborted_alliance_formed'): void {
+  for (const cid of campaignsBetween(ctx.state, a, b)) abortCampaign(ctx, cid, cause, objective);
 }
 
 /** 支配交代で新支配者本人または友好勢力が攻囲中となった作戦を打ち切って帰還させる（Issue #465）。 */
