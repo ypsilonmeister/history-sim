@@ -95,11 +95,11 @@ v0.8 の慣性（前提条件と引き戻し）は、v0.9 では次の形にな�
 
 ### 6-1. 全国版の実行期間と判定期間
 
-[期間延長の第1段](docs/decisions/2027-01-01_issue-448_period-stage1.md)では、実行期間を延ばしても既存の判定対象月は維持した。たとえば「信長の期末生存」の期末は背骨の観測終端を指す。
+期間延長の[第1段](docs/decisions/2027-01-01_issue-448_period-stage1.md)と[第2段](docs/decisions/2027-01-01_issue-448_period-stage2.md)では、実行期間を延ばしても既存の判定対象月は維持した。たとえば「信長の期末生存」の期末は背骨の観測終端を指す。
 
-| 用途 | 参照先 | 第1段の終端 |
+| 用途 | 参照先 | 終端（2027-01-01、第2段） |
 |---|---|---|
-| 全国版の実行・[世界線レコード](docs/worldline/national_1560.md) | [世界定義](data/national/world_1560.json) の `period.end` | 1574-12 |
+| 全国版の実行・[世界線レコード](docs/worldline/national_1560.md) | [世界定義](data/national/world_1560.json) の `period.end` | 1577-12 |
 | 背骨の観測 | [背骨](data/national/spine.json) の `meta.period_end` | 1573-12 |
 | 参照データの期末状態 | [参照事実](data/national/reference.json) の `final_state.month` | 1567-12 |
 
