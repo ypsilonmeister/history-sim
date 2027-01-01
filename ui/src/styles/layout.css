@@ -60,6 +60,9 @@
 .layers { background: var(--panel); border: 1px solid #6d5a2c; padding: 2px 9px; & label { display: block; } }
 .legend { position: absolute; left: 8px; bottom: 8px; background: var(--panel); border: 1px solid #6d5a2c; padding: 3px 8px; max-width: calc(100% - 16px); pointer-events: none; }
 .legend summary { cursor: pointer; pointer-events: auto; }
+/* 開いた凡例は地図を覆い尽くさず、中だけを送る。閉じる見出しは常に上に残す */
+.legend[open] { max-height: calc(100% - 64px); overflow: auto; overscroll-behavior: contain; pointer-events: auto; }
+.legend[open] summary { position: sticky; top: 0; background: var(--lacquer); }
 .legend-body { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 3px; }
 .legend span { display: inline-flex; align-items: center; gap: 3px; }
 .legend-ghost { border: 2px dashed var(--gold); padding: 0 4px; }
@@ -103,9 +106,13 @@
 .seal { display: inline-block; border: 3px solid; padding: 0 12px; font: 700 18px var(--serif); rotate: -3deg; &.vermilion { color: var(--vermilion); } &.green { color: #1f7a55; } }
 
 dialog.modal { background: var(--lacquer); color: var(--text); border: 2px solid var(--brass); padding: 0; width: min(640px, 94vw); max-height: 90dvh; overscroll-behavior: contain;
+  /* 上下に固定した見出しと操作の裏に、選んだ欄が隠れないようにする */
+  scroll-padding-block: 60px;
   &::backdrop { background: #0009; overflow: hidden; overscroll-behavior: contain; } }
 .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--brass); position: sticky; top: 0; background: var(--lacquer); z-index: 1; }
 .modal-body { padding: 8px 12px 16px; }
+/* 長い画面でも、確定の操作は下端に出したままにする。余白は .modal-body の内側を打ち消す */
+.modal-actions { position: sticky; bottom: 0; z-index: 1; align-self: stretch; margin: 10px -12px -16px; padding: 8px 12px; border-top: 1px solid var(--brass); background: var(--lacquer); }
 .form { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 fieldset.mech { align-self: stretch; border: 0; border-top: 1px solid var(--brass); padding: 10px 0 0; margin: 10px 0 2px; }
 fieldset.mech legend { padding: 0 6px 0 0; font-weight: 600; }
@@ -139,6 +146,11 @@ fieldset.mech legend { padding: 0 6px 0 0; font-weight: 600; }
     max-width: none;
     margin: 0 8px 8px;
   }
+  .iv-map[data-overview] > .legend[open] { max-height: 24dvh; }
+  /* 低いパネルでは人物の一覧を1行にして、選んだ人物と「手入れする」を見せる。広げると折り返す */
+  .app:not(.sheet-open) .roster { flex-wrap: nowrap; overflow: auto hidden;
+    & button { flex: none; } }
+  dialog.modal :is(button, select) { min-height: 44px; }
 }
 /* スマホ横: 左地図 + 右タブ */
 @media (max-height: 500px) and (orientation: landscape) {

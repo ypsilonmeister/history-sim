@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   controlHistory, diffUntil, heirSummary, personFactionLabel, TERRAIN_LABELS,
 } from '../../adapter/incidentView.ts';
@@ -70,13 +70,23 @@ function Status({ sim }: Props) {
   );
 }
 
+/** 地図などで選んだ項目を、長い一覧の中で見える位置へ送る。 */
+function useReveal(selector: string, selected: string | undefined) {
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    list.current?.querySelector(selector)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [selected]);
+  return list;
+}
+
 function People(p: Props) {
   const { state } = p.sim;
   const picked = p.selection?.kind === 'person' ? p.selection.id : 'oda-nobunaga';
   const selected = state.persons[picked] ? picked : Object.keys(state.persons)[0];
+  const roster = useReveal('[aria-pressed="true"]', selected);
   return (
     <div>
-      <div className="roster" role="group" aria-label="人物一覧">
+      <div ref={roster} className="roster" role="group" aria-label="人物一覧">
         {Object.entries(state.persons).map(([id, person]) => (
           <button key={id} type="button" aria-pressed={id === selected} className={person.alive ? '' : 'dead'}
             onClick={() => p.onSelect({ kind: 'person', id })}>
@@ -100,11 +110,12 @@ function People(p: Props) {
 
 function Factions(p: Props) {
   const { state } = p.sim;
+  const list = useReveal('.focus', p.selection?.id);
   const person = (id: string) => (
     <button type="button" className="link" onClick={() => p.onSelect({ kind: 'person', id })}>{personLabel(state, id)}</button>
   );
   return (
-    <div>
+    <div ref={list}>
       {Object.entries(state.factions).map(([id, f]) => {
         const owned = Object.keys(state.regions).filter((r) => state.regions[r].controller === id);
         const relations = state.relations.filter((r) => r.between.includes(id));
@@ -145,9 +156,13 @@ function Regions(p: Props) {
   ];
   return (
     <div>
-      <select value={selected} aria-label="地域・城を選ぶ" onChange={(e) => p.onSelect({ kind: 'region', id: e.target.value })}>
-        {Object.keys(state.regions).map((id) => <option key={id} value={id}>{regionLabel(id)}</option>)}
-      </select>
+      <div className="row">
+        <select value={selected} aria-label="地域・城を選ぶ" onChange={(e) => p.onSelect({ kind: 'region', id: e.target.value })}>
+          {Object.keys(state.regions).map((id) => <option key={id} value={id}>{regionLabel(id)}</option>)}
+        </select>
+        <button type="button" className="gold" disabled={p.sim.targetMonth === null || stubHeld}
+          onClick={() => p.onTool({ region: selected })}>この地域に手入れする</button>
+      </div>
       <section className="paper">
         <h3><Crest faction={region.controller ?? ''} label={factionLabel(region.controller, state)} /> {regionLabel(selected)}</h3>
         <p>支配: {factionLabel(region.controller, state)}</p>
@@ -155,8 +170,6 @@ function Regions(p: Props) {
         {region.occupier && <p>占領: {factionLabel(region.occupier, state)}（{region.occupation_months}か月）</p>}
         <p>地形: {TERRAIN_LABELS[region.terrain] ?? region.terrain}</p>
         <p className="num">{REGION_FIELDS.map((k) => `${FIELD_LABELS[k]} ${region[k]}`).join('／')}</p>
-        <button type="button" className="gold" disabled={p.sim.targetMonth === null || stubHeld}
-          onClick={() => p.onTool({ region: selected })}>この地域に手入れする</button>
         {stubHeld && <p className="note">仮勢力の地域には手入れできません（能力値の変更は人物から）</p>}
       </section>
       <h4>支配の移り変わり</h4>
@@ -183,7 +196,8 @@ export function IncidentPanel(p: Props) {
           <button key={t} type="button" role="tab" aria-selected={p.tab === t} onClick={() => p.onTab(t)}>{t}</button>
         ))}
       </div>
-      <div className={p.tab === '年代記' ? 'panel-body iv-chronicle-tab' : 'panel-body'} role="tabpanel" aria-label={p.tab}>
+      {/* key: タブを替えたら、前のタブのスクロール位置を持ち越さない */}
+      <div key={p.tab} className={p.tab === '年代記' ? 'panel-body iv-chronicle-tab' : 'panel-body'} role="tabpanel" aria-label={p.tab}>
         {p.tab === '戦況' && <Status {...p} />}
         {p.tab === '人物' && <People {...p} />}
         {p.tab === '勢力' && <Factions {...p} />}

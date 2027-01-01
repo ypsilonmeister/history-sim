@@ -263,7 +263,7 @@ export function useIncidentSimulation(
       setCutIns([]);
       goTo(month);
     },
-    def, notify: (text: string, error?: boolean) => setNotice({ text, error }), togglePlay, intervene, removeIntervention, restart,
+    def, notify: (text: string, error?: boolean) => setNotice({ text, error }), dismissNotice: () => setNotice(null), togglePlay, intervene, removeIntervention, restart,
   };
 }
 

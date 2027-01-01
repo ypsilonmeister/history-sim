@@ -51,7 +51,7 @@ export function SettingsForm({ settings, worldId, worlds, onApply }: {
           </div>
         ))}
       </fieldset>
-      <button type="submit">再実行</button>
+      <div className="modal-actions"><button type="submit" className="gold">再実行</button></div>
     </form>
   );
 }

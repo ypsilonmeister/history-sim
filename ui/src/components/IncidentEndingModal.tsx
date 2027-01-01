@@ -35,7 +35,7 @@ export function IncidentEndingModal({ run, baseline, def, interventions, savedNo
           </>
         )}
       </section>
-      <div className="row">
+      <div className="row modal-actions">
         <button type="button" className="gold" onClick={onSave}>{savedNote || '標本を保存'}</button>
         <button type="button" onClick={onCompare}>世界線を比較</button>
         <button type="button" onClick={onReplay}>最初から再生</button>
