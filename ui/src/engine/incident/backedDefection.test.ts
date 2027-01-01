@@ -4,7 +4,7 @@ import { IncidentConfig, IncidentEngine } from './index.ts';
 import { evaluateIntents, resolveDefections, returnSplitSeats } from './repertoire.ts';
 
 /** a の国 base に拠点を置く家臣2人が、隣の敵 b を後ろ盾にする。priority は処理順を決める野望。 */
-function play(split: number, home: string, ambition: [number, number]) {
+function play(split: number, home: string, ambition: [number, number], overrides = {}, border = 'base') {
   const s = twoSides();
   s.period.end = [20, 12];
   s.factions = { a: { ...faction('head_a'), home_region: home }, b: { ...faction('head_b'), home_region: 'e1' } };
@@ -15,11 +15,12 @@ function play(split: number, home: string, ambition: [number, number]) {
   s.persons.v0 = vassal(ambition[0]);
   s.persons.v1 = vassal(ambition[1]);
   s.regions = {
-    cap: region('a', ['base'], { garrison: 200 }),
-    base: region('a', ['cap', 'e1'], { garrison: 1000, mobilizable_troops: 200, resource_bases: ['v0', 'v1'] }),
-    e1: region('b', ['base'], { garrison: 3000 }),
+    cap: region('a', border === 'cap' ? ['base', 'e1'] : ['base'], { garrison: 200 }),
+    base: region('a', border === 'base' ? ['cap', 'e1'] : ['cap'],
+      { garrison: 1000, mobilizable_troops: 200, resource_bases: ['v0', 'v1'] }),
+    e1: region('b', [border], { garrison: 3000 }),
   };
-  const config = new IncidentConfig({ BACKED_DEFECTION_ENABLED: 1, BACKED_DEFECTION_SPLIT_SEAT: split });
+  const config = new IncidentConfig({ BACKED_DEFECTION_ENABLED: 1, BACKED_DEFECTION_SPLIT_SEAT: split, ...overrides });
   const engine = new IncidentEngine(s, { config, amplitude: 0 });
   engine.ctx.month_index = 12;
   const intents = evaluateIntents(engine.state, config, engine.ctx.rng, 0, 12)
@@ -109,5 +110,31 @@ describe('後ろ盾のある離反の持ち分（月をまたぐ場合）', () =
     const { engine } = playMonths(1, 'cap', 1000);
     engine.ctx.takeControl([], 'base', 'b');
     expect(engine.state.regions.base.base_split).toBe(null);
+  });
+});
+
+describe('切り分け用のスイッチ', () => {
+  // 通常の離反でも成否の判定を通るように、閾値を上げる
+  const carryOnly = { BACKED_DEFECTION_MAX_BONUS: 0, BACKED_DEFECTION_REDIRECT: 0, DEFECTION_LOYALTY_THRESHOLD: 60 };
+
+  it('移り先が通常どおりでも、地盤が移り先に隣れば持って出る', () => {
+    const state = play(1, 'cap', [30, 30], carryOnly);
+    expect([state.persons.v0.faction, state.persons.v1.faction]).toEqual(['b', 'b']);
+    expect(state.regions.base.garrison).toBe(700);
+    expect(state.regions.seat_v0.controller).toBe('b');
+  });
+
+  it('移り先の領に隣らない地盤は持ち出さない', () => {
+    const state = play(1, 'cap', [30, 30], carryOnly, 'cap');
+    expect([state.persons.v0.faction, state.persons.v1.faction]).toEqual(['b', 'b']);
+    expect(state.regions.base.garrison).toBe(1000);
+    expect(state.regions.seat_v0).toBe(undefined);
+  });
+
+  it('持ち出しを切ると、後ろ盾へ移っても地盤は残る', () => {
+    const state = play(1, 'cap', [60, 60], { BACKED_DEFECTION_CARRY: 0 });
+    expect([state.persons.v0.faction, state.persons.v1.faction]).toEqual(['b', 'b']);
+    expect(state.regions.base.garrison).toBe(1000);
+    expect(state.regions.seat_v0).toBe(undefined);
   });
 });
