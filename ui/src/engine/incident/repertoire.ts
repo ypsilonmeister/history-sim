@@ -701,24 +701,59 @@ export function backingOf(state: State, cfg: ConfigValues, pid: string): Backing
   return best === null ? null : { base: best.base, backer: best.backer, threshold: best.threshold };
 }
 
-function defectorOk(state: State, cfg: ConfigValues, pid: string): boolean {
+function defectorOk(state: State, cfg: ConfigValues, pid: string, backing = backingOf(state, cfg, pid)): boolean {
   const p = req(state.persons, pid);
   if (!(req(p, 'alive') && !p.minor && !isFactionHead(state, pid) && p.faction !== null
     && req(state.factions, p.faction).exists)) return false;
-  return loyaltyOf(p) <= (backingOf(state, cfg, pid)?.threshold ?? cfg.DEFECTION_LOYALTY_THRESHOLD);
+  return loyaltyOf(p) <= (backing?.threshold ?? cfg.DEFECTION_LOYALTY_THRESHOLD);
+}
+
+const BASE_FIELDS = ['population', 'kokudaka', 'appraised_kokudaka', 'garrison', 'mobilizable_troops',
+  'supply_stock'] as const;
+
+/** 地盤を持って出るときに移る範囲。決済の前の盤面で決め、同じ月の処理順で変わらないようにする。 */
+interface BaseClaim {
+  backing: Backing;
+  /** 地域ごと移る。 */
+  whole: boolean;
+  /** 分ける場合の持ち分。 */
+  share: Partial<Record<typeof BASE_FIELDS[number], number>>;
+  /** 地盤に隣る後ろ盾の領。 */
+  outside: string[];
+  /** 城に分けない場合に兵が移る先。 */
+  dest: string | undefined;
 }
 
 /**
- * 地盤を持って出る。地盤が本拠でなく、他の家臣の拠点でもなければ地域ごと移る。そうでなければ
- * 本人の持ち分の兵（ATTESTED_BASE_PERCENT）だけが、隣の後ろ盾の地域へ移る。
+ * 地盤が本拠でなく、他の家臣の拠点でもなければ地域ごと移る。そうでなければ本人の持ち分
+ * （ATTESTED_BASE_PERCENT、拠点を置く家臣が多ければ 100/(人数+1) まで下げる）だけが移る。
  */
-function carryBase(ctx: Context, record: Incident, pid: string, origin: string, base: string, backer: string): void {
-  const { state, config: cfg } = ctx;
-  const r = state.regions[base];
+function baseClaim(state: State, cfg: ConfigValues, pid: string): BaseClaim | null {
+  const backing = backingOf(state, cfg, pid);
+  if (backing === null) return null;
+  const origin = state.persons[pid].faction!;
+  const r = state.regions[backing.base];
   const others = (r.resource_bases ?? []).filter((id) => id !== pid && id !== state.factions[origin].head
     && state.persons[id].alive && state.persons[id].faction === origin);
-  const whole = seatOf(state.factions[origin]) !== base && others.length === 0;
-  if (whole) {
+  const percent = Math.min(cfg.ATTESTED_BASE_PERCENT, floorDiv(100, others.length + 2));
+  const share: BaseClaim['share'] = {};
+  for (const field of BASE_FIELDS) {
+    const total = r[field];
+    if (total === undefined) continue;
+    const part = floorDiv(safeInt(total * percent), 100);
+    if (field !== 'appraised_kokudaka' || part > 0) share[field] = part;
+  }
+  const outside = req(r, 'neighbors').filter((n) => state.regions[n].controller === backing.backer);
+  const dest = [...outside].sort((x, y) => troopsIn(state, y) - troopsIn(state, x) || compareStr(x, y))[0];
+  return { backing, whole: seatOf(state.factions[origin]) !== backing.base && others.length === 0,
+    share, outside, dest };
+}
+
+function carryBase(ctx: Context, record: Incident, pid: string, origin: string, claim: BaseClaim): void {
+  const { state, config: cfg } = ctx;
+  const { base, backer } = claim.backing;
+  const r = state.regions[base];
+  if (claim.whole) {
     const change = ctx.emit('control_changed', {
       regionId: base,
       roles: { attacker: backer, defender: origin },
@@ -731,20 +766,17 @@ function carryBase(ctx: Context, record: Incident, pid: string, origin: string, 
     return;
   }
   if (cfg.BACKED_DEFECTION_SPLIT_SEAT === 1) {
-    splitSeat(ctx, record, pid, base, backer);
+    splitSeat(ctx, record, pid, claim);
     return;
   }
-  const dest = req(r, 'neighbors').filter((n) => state.regions[n].controller === backer)
-    .sort((x, y) => troopsIn(state, y) - troopsIn(state, x) || compareStr(x, y))[0];
-  if (dest === undefined) return;
+  if (claim.dest === undefined) return;
   const diffs = record.state_diffs;
-  const percent = cfg.ATTESTED_BASE_PERCENT;
-  const garrison = floorDiv(safeInt(r.garrison * percent), 100);
-  const levy = floorDiv(safeInt(r.mobilizable_troops * percent), 100);
+  const garrison = claim.share.garrison ?? 0;
+  const levy = claim.share.mobilizable_troops ?? 0;
   ctx.set(diffs, 'regions', base, 'garrison', safeInt(r.garrison - garrison));
   ctx.set(diffs, 'regions', base, 'mobilizable_troops', safeInt(r.mobilizable_troops - levy));
-  ctx.set(diffs, 'regions', dest, 'mobilizable_troops',
-    safeInt(state.regions[dest].mobilizable_troops + garrison + levy));
+  ctx.set(diffs, 'regions', claim.dest, 'mobilizable_troops',
+    safeInt(state.regions[claim.dest].mobilizable_troops + garrison + levy));
   if (r.resource_bases) {
     ctx.set(diffs, 'regions', base, 'resource_bases', r.resource_bases.filter((id) => id !== pid));
   }
@@ -1421,13 +1453,18 @@ export function resolveVassalIndependence(ctx: Context, intents: VassalIndepende
 export function resolveDefections(ctx: Context, intents: DefectionIntent[]): void {
   const { state, config: cfg } = ctx;
   const key = (i: DefectionIntent) => [-i.priority_score, i.person_id];
+  // 後ろ盾と持ち分は、この月の決済を始める前の盤面でまとめて決める
+  const claims = new Map(intents.filter((i) => i.base_region !== undefined)
+    .map((i) => [i.person_id, baseClaim(state, cfg, i.person_id)]));
   for (const intent of [...intents].sort((x, y) => compareTuple(key(x), key(y)))) {
     const pid = intent.person_id;
     const origin = intent.origin_faction_id;
     const independence = intent.mode === 'independence';
     const roles: Incident['roles'] = { person: pid, faction: origin, target_faction: intent.target_faction_id };
     const regionId = independence ? independenceRegion(state, origin) : null;
-    if (!(defectorOk(state, cfg, pid) && state.persons[pid].faction === origin)) {
+    const claim = claims.get(pid) ?? null;
+    const backing = claim?.backing ?? null;
+    if (!(defectorOk(state, cfg, pid, backing) && state.persons[pid].faction === origin)) {
       reject(ctx, 'defection', 'person_unavailable', roles);
       continue;
     }
@@ -1448,10 +1485,10 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
     const traces: RngTrace[] = [];
     // 漂流中の勢力には引き留める領地も兵もないので、判定せず成功とし、乱数も引かない（§11-79）
     const certain = cfg.LANDLESS_LOYALTY_DECAY > 0 && isAdrift(state, origin, cfg);
-    // 後ろ盾は解決時の盤面で取り直す。相手や地盤が変わっていれば、その月は見送る
-    const backing = intent.base_region === undefined ? null : backingOf(state, cfg, pid);
+    // 後ろ盾は決済前の盤面で取り直した。相手や地盤が変わっていれば、その月は見送る
     if (intent.base_region !== undefined
-        && (backing?.backer !== intent.target_faction_id || backing?.base !== intent.base_region)) {
+        && (backing?.backer !== intent.target_faction_id || backing?.base !== intent.base_region
+          || state.regions[intent.base_region].controller !== origin)) {
       reject(ctx, 'defection', 'target_unavailable', roles);
       continue;
     }
@@ -1490,7 +1527,7 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
     } else {
       movePerson(ctx, diffs, pid, origin, intent.target_faction_id!, 'retainer');
       setLoyalty(ctx, diffs, pid, cfg.DEFECTION_NEW_LOYALTY);
-      if (backing) carryBase(ctx, record, pid, origin, backing.base, backing.backer);
+      if (claim) carryBase(ctx, record, pid, origin, claim);
     }
     reconcileAbdication(ctx, origin, diffs);
     const destination = state.persons[pid].faction!;
@@ -1505,34 +1542,27 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
 }
 
 /**
- * 国の持ち分（ATTESTED_BASE_PERCENT）を城 `seat_<人物>` として分け、後ろ盾の支配にする。
+ * 国の持ち分を城 `seat_<人物>` として分け、後ろ盾の支配にする。
  * 城は元の国と、元の国に隣る後ろ盾の領だけに接する。渡河・雪の辺は元の国のものを引き継ぐ。
  */
-function splitSeat(ctx: Context, record: Incident, pid: string, base: string, backer: string): void {
-  const { state, config: cfg } = ctx;
+function splitSeat(ctx: Context, record: Incident, pid: string, claim: BaseClaim): void {
+  const { state } = ctx;
+  const { base, backer } = claim.backing;
   const r = state.regions[base];
   const id = `seat_${pid}`;
   if (state.regions[id]) return;
   const diffs = record.state_diffs;
-  const percent = cfg.ATTESTED_BASE_PERCENT;
-  const taken: Partial<Record<'population' | 'kokudaka' | 'appraised_kokudaka' | 'garrison'
-    | 'mobilizable_troops' | 'supply_stock', number>> = {};
-  for (const field of ['population', 'kokudaka', 'appraised_kokudaka', 'garrison', 'mobilizable_troops',
-    'supply_stock'] as const) {
-    const total = r[field];
-    if (total === undefined) continue;
-    const part = floorDiv(safeInt(total * percent), 100);
-    if (field === 'appraised_kokudaka' && part === 0) continue;
-    taken[field] = part;
-    ctx.set(diffs, 'regions', base, field, safeInt(total - part));
+  for (const field of BASE_FIELDS) {
+    const part = claim.share[field];
+    if (part !== undefined) ctx.set(diffs, 'regions', base, field, safeInt((r[field] ?? 0) - part));
   }
-  const outside = req(r, 'neighbors').filter((n) => state.regions[n].controller === backer);
+  const { outside } = claim;
   const neighbors = [base, ...outside].sort(compareStr);
   const crossings = Object.fromEntries(outside.flatMap((n) => (r.crossings?.[n] ? [[n, r.crossings[n]]] : [])));
   const snow = outside.filter((n) => r.snow_edges?.includes(n));
   const seat = {
     split_from: base, controller: backer, occupier: null, occupying_campaign_id: null, occupation_months: 0,
-    neighbors, terrain: r.terrain, devastation: r.devastation, resource_bases: [pid], ...taken,
+    neighbors, terrain: r.terrain, devastation: r.devastation, resource_bases: [pid], ...claim.share,
     ...(Object.keys(crossings).length ? { crossings } : {}), ...(snow.length ? { snow_edges: snow } : {}),
   } as unknown as typeof r;
   state.regions[id] = seat;
@@ -1571,8 +1601,7 @@ export function returnSplitSeats(ctx: Context): void {
       regionId: base, roles: { actor: r.controller }, causalLinks: [], outcome: { seat: id },
     });
     const diffs = record.state_diffs;
-    for (const field of ['population', 'kokudaka', 'appraised_kokudaka', 'garrison', 'mobilizable_troops',
-      'supply_stock'] as const) {
+    for (const field of BASE_FIELDS) {
       if (seat[field] === undefined) continue;
       ctx.set(diffs, 'regions', base, field, safeInt((r[field] ?? 0) + seat[field]!));
     }
