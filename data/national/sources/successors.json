@@ -1,0 +1,1058 @@
+{
+  "meta": {
+    "issue": 448,
+    "batch": "successors-20270101",
+    "as_of": "1560-05",
+    "checked_on": "2027-01-01",
+    "record": "docs/decisions/2027-01-01_issue-448_successors.md",
+    "scope": "1578〜1582年まで延ばすと当主が空く家に、1560年5月に生きていた一門を置く。heirs・heir_status・当主・領地・外交・期間の終端・エンジンは変えない。没年と継承年は historical_successions に記録するだけで、エンジンには渡さない。",
+    "prior_verdicts": "各地域のサイドカーにある同じ人物の旧判定は、その時点の記録として残す。本バッチの判定が盤面に置く根拠になる。"
+  },
+  "sources": [
+    {
+      "id": "SU-KAGEKATSU",
+      "url": "https://kawanakajima.nagano.jp/character/uesugi-kagekatsu/",
+      "title": "長野市「川中島の戦い」主要人物：上杉景勝",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "uesugi.json の W161-S21 と同じページ。長尾政景の子、母は景虎の姉、1555〜1623。1564年の政景の没後に景虎の養子になる。"
+    },
+    {
+      "id": "SU-KANETSUGU",
+      "url": "https://www.city.nagaoka.niigata.jp/kankou/rekishi/ijin/kanetsugu/syougai.html",
+      "title": "長岡市「直江兼続の生涯」",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "uesugi.json の W161-S20 と同じページ。仙桃院が景虎の姉、政景の妻、景勝の母であることを記す。"
+    },
+    {
+      "id": "SU-MASAIE",
+      "url": "https://kotobank.jp/word/%E7%AB%9C%E9%80%A0%E5%AF%BA%E6%94%BF%E5%AE%B6-1120785",
+      "title": "コトバンク「竜造寺政家」（世界大百科事典・日本人名大辞典）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "弘治2年（1556）生、隆信の長男、1580年に父の隠居で相続、慶長12年（1607）没。"
+    },
+    {
+      "id": "SU-SHIGENOBU",
+      "url": "https://kotobank.jp/word/%E6%9D%BE%E6%B5%A6%E9%8E%AE%E4%BF%A1-16634",
+      "title": "コトバンク「松浦鎮信」（日本人名大辞典・山川日本史小辞典ほか）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "天文18年（1549）生、隆信の長男、永禄11年（1568）家督、慶長19年（1614）没。"
+    },
+    {
+      "id": "SU-YOSHITANE",
+      "url": "https://www.city.minamisoma.lg.jp/portal/sections/61/6150/61501/4/23000.html",
+      "title": "南相馬市「同慶寺当主エピソード」",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "ou.json の W168-S06 と同じページ。16代義胤は1548〜1635、1578年ころ盛胤から継ぐ。"
+    },
+    {
+      "id": "SU-SATOMI",
+      "url": "https://www.city.tateyama.chiba.jp/satomi/siryouhen/ryakureki/ryaku_min.html",
+      "title": "館山市「里見氏歴代略歴」",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "義頼は「？〜天正15年（1587）。義弘の子」。義弘は1578年没、梅王丸が上総の遺領を継ぎ、1580年に義頼が佐貫城を落とす。"
+    },
+    {
+      "id": "SU-SATOMI-N",
+      "url": "https://www.city.tateyama.chiba.jp/satomi/siryouhen/nenpyo/nenpyo_min.html",
+      "title": "館山市「房総里見氏略年表」",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "1578年5月に義弘没・梅王丸相続、1580年4月に義頼が西上総を制圧。"
+    },
+    {
+      "id": "SU-YOSHIMUNE",
+      "url": "https://kotobank.jp/word/%E5%A4%A7%E5%8F%8B%E7%BE%A9%E7%B5%B1-17575",
+      "title": "コトバンク「大友義統」（日本大百科全書・日本人名大辞典ほか）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "永禄元年（1558）生、宗麟の長男、1576年家督（一説に1579年）、慶長10年（1605）没。"
+    },
+    {
+      "id": "SU-TADATORA",
+      "url": "https://www.city.miyakonojo.miyazaki.jp/site/shimazu/36616.html",
+      "title": "都城市「11代 北郷忠虎」",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "1556〜1594、時久の次男。1579年に嫡男相久が自害し、次男の忠虎が継ぐことになった。"
+    },
+    {
+      "id": "SU-HONGO-K",
+      "url": "https://www.pref.kagoshima.jp/ab23/reimeikan/siroyu/documents/6756_20221202155214-1.pdf",
+      "title": "鹿児島県歴史資料センター黎明館『鹿児島県史料』新編島津氏世録支流系図（北郷氏）",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "忠虎は弘治2年誕生、天正4年に家督に定まる。相久は天文20年誕生、天正7年8月晦日自殺、29歳。"
+    },
+    {
+      "id": "SU-KUNISHIGE",
+      "url": "https://www.city.kiryu.lg.jp/_res/projects/default_project/_page_/001/024/904/32.pdf#page=1",
+      "title": "桐生市教育資料室『教育資料室だより』No.32「由良国繁」",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "kanto.json の KW-KYODO と同じ資料。成繁の子、母は後の妙印尼、1550〜1611。"
+    },
+    {
+      "id": "SU-NOBUNAO",
+      "url": "https://kotobank.jp/word/%E5%8D%97%E9%83%A8%E4%BF%A1%E7%9B%B4-1098647",
+      "title": "コトバンク「南部信直」（世界大百科事典・日本人名大辞典）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "天文15年（1546）3月1日生、晴政の養子となり、天正10年（1582）三戸城主、慶長4年（1599）没。"
+    },
+    {
+      "id": "SU-MORIOKI",
+      "url": "https://rekishikaido.php.co.jp/detail/9599",
+      "title": "WEB歴史街道「蘆名盛氏」",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "盛氏の子盛興は天正2年（1574）6月に28歳で没。盛氏は1580年没。"
+    },
+    {
+      "id": "SU-UJISUKE",
+      "url": "https://kotobank.jp/word/%E5%A4%AA%E7%94%B0%E6%B0%8F%E8%B3%87-1060423",
+      "title": "コトバンク「太田氏資」（日本人名大辞典）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "天文12年（1543）生、資正の長男、永禄10年（1567）8月23日戦死、25歳。"
+    },
+    {
+      "id": "SU-NOBUYASU",
+      "url": "https://kotobank.jp/word/%E6%9D%BE%E5%B9%B3%E4%BF%A1%E5%BA%B7-136651",
+      "title": "コトバンク「松平信康」（ブリタニカ国際大百科事典・山川日本史小辞典ほか）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "永禄2年（1559）3月6日生、家康の長男、天正7年（1579）9月15日自害。"
+    },
+    {
+      "id": "SU-MORIHARU",
+      "url": "https://www.jstage.jst.go.jp/article/budo1968/6/2/6_1/_pdf/-char/en",
+      "title": "『武道学研究』6巻2号（J-STAGE）小田流剣法の調査",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "氏治の次子守治を元亀3年（1572）に世子とし、慶長15年（1610）に54歳で没。1557年生はこの享年からの逆算。"
+    }
+  ],
+  "records": [
+    {
+      "id": "uesugi-kagekatsu",
+      "kind": "person",
+      "claim_id": "SU-P-uesugi-kagekatsu",
+      "name": "喜平次（後の上杉景勝）",
+      "faction": "uesugi",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-KAGEKATSU",
+        "SU-KANETSUGU"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": false,
+      "note": "弘治元年11月27日生。長尾政景の子で、母は景虎の姉。実父の没した1564年より後に景虎の養子になる（uesugi.json の E-D12）。養子入りの月は不明のため、景虎の家への所属を1565年1月の仮置きで始める。1560年5月の時点では上杉の継承候補にならない。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。",
+      "life_history": {
+        "birth_year": 1555,
+        "birth_month": 11,
+        "death_year": 1623
+      }
+    },
+    {
+      "id": "uesugi-kagekatsu",
+      "kind": "stats",
+      "claim_id": "SU-S-uesugi-kagekatsu",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "既存の role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "uesugi-kagekatsu",
+      "kind": "kinship",
+      "claim_id": "SU-K-uesugi-kagekatsu",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-KAGEKATSU",
+        "SU-KANETSUGU"
+      ],
+      "in_world": true,
+      "house": "nagao-ueda-house",
+      "membership": "birth",
+      "father": "nagao-masakage",
+      "mother": null,
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "ryuzoji-masaie",
+      "kind": "person",
+      "claim_id": "SU-P-ryuzoji-masaie",
+      "name": "龍造寺政家",
+      "faction": "ryuzoji",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-MASAIE"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "生月は不明のため1月の仮置き。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。",
+      "life_history": {
+        "birth_year": 1556,
+        "birth_month": null,
+        "death_year": 1607
+      }
+    },
+    {
+      "id": "ryuzoji-masaie",
+      "kind": "stats",
+      "claim_id": "SU-S-ryuzoji-masaie",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "既存の role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "ryuzoji-masaie",
+      "kind": "kinship",
+      "claim_id": "SU-K-ryuzoji-masaie",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-MASAIE"
+      ],
+      "in_world": true,
+      "house": "ryuzoji-house",
+      "membership": "birth",
+      "father": "ryuzoji-takanobu",
+      "mother": null,
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "matsura-shigenobu",
+      "kind": "person",
+      "claim_id": "SU-P-matsura-shigenobu",
+      "name": "松浦鎮信",
+      "faction": "matsura",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-SHIGENOBU"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "生月は不明のため1月の仮置き。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。",
+      "life_history": {
+        "birth_year": 1549,
+        "birth_month": null,
+        "death_year": 1614
+      }
+    },
+    {
+      "id": "matsura-shigenobu",
+      "kind": "stats",
+      "claim_id": "SU-S-matsura-shigenobu",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "既存の role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "matsura-shigenobu",
+      "kind": "kinship",
+      "claim_id": "SU-K-matsura-shigenobu",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-SHIGENOBU"
+      ],
+      "in_world": true,
+      "house": "matsura-house",
+      "membership": "birth",
+      "father": "matsura-takanobu",
+      "mother": null,
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "soma-yoshitane",
+      "kind": "person",
+      "claim_id": "SU-P-soma-yoshitane",
+      "name": "相馬義胤",
+      "faction": "soma",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-YOSHITANE"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "生月は不明のため1月の仮置き。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。旧判定（W-178）は「1560年の役割」が未確認のための保留で、役割を主張せず一門として置くことで矛盾しない。",
+      "life_history": {
+        "birth_year": 1548,
+        "birth_month": null,
+        "death_year": 1635
+      }
+    },
+    {
+      "id": "soma-yoshitane",
+      "kind": "stats",
+      "claim_id": "SU-S-soma-yoshitane",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "既存の role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "soma-yoshitane",
+      "kind": "kinship",
+      "claim_id": "SU-K-soma-yoshitane",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-YOSHITANE"
+      ],
+      "in_world": true,
+      "house": "soma-house",
+      "membership": "birth",
+      "father": "soma-moritane",
+      "mother": null,
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "otomo-yoshimune",
+      "kind": "person",
+      "claim_id": "SU-P-otomo-yoshimune",
+      "name": "大友義統",
+      "faction": "otomo",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-YOSHIMUNE"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "生月は不明のため1月の仮置き。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。閏6月18日生とする地名事典の記述は検索の抜粋でしか見ておらず、月には使わない。",
+      "life_history": {
+        "birth_year": 1558,
+        "birth_month": null,
+        "death_year": 1605
+      }
+    },
+    {
+      "id": "otomo-yoshimune",
+      "kind": "stats",
+      "claim_id": "SU-S-otomo-yoshimune",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "kyushu.json の W-167 能力調整値をそのまま使う。人物の評価ではない。"
+    },
+    {
+      "id": "otomo-yoshimune",
+      "kind": "kinship",
+      "claim_id": "SU-K-otomo-yoshimune",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-YOSHIMUNE"
+      ],
+      "in_world": true,
+      "house": "otomo-house",
+      "membership": "birth",
+      "father": "otomo-yoshishige",
+      "mother": null,
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "hongo-tadatora",
+      "kind": "person",
+      "claim_id": "SU-P-hongo-tadatora",
+      "name": "北郷忠虎",
+      "faction": "hongo",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-TADATORA",
+        "SU-HONGO-K"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "生月は不明のため1月の仮置き。時久の次男。1579年に自害した嫡男の相久は、生年の伝承に差があり旧保留のまま置かない。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。",
+      "life_history": {
+        "birth_year": 1556,
+        "birth_month": null,
+        "death_year": 1594
+      }
+    },
+    {
+      "id": "hongo-tadatora",
+      "kind": "stats",
+      "claim_id": "SU-S-hongo-tadatora",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "既存の role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "hongo-tadatora",
+      "kind": "kinship",
+      "claim_id": "SU-K-hongo-tadatora",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-TADATORA",
+        "SU-HONGO-K"
+      ],
+      "in_world": true,
+      "house": "hongo-house",
+      "membership": "birth",
+      "father": "hongo-tokihisa",
+      "mother": null,
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "yura-kunishige",
+      "kind": "person",
+      "claim_id": "SU-P-yura-kunishige",
+      "name": "由良国繁",
+      "faction": "yura",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-KUNISHIGE"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "生月は不明のため1月の仮置き。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。",
+      "life_history": {
+        "birth_year": 1550,
+        "birth_month": null,
+        "death_year": 1611
+      }
+    },
+    {
+      "id": "yura-kunishige",
+      "kind": "stats",
+      "claim_id": "SU-S-yura-kunishige",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "既存の role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "yura-kunishige",
+      "kind": "kinship",
+      "claim_id": "SU-K-yura-kunishige",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-KUNISHIGE"
+      ],
+      "in_world": true,
+      "house": "yura-house",
+      "membership": "birth",
+      "father": "yura-narishige",
+      "mother": "yura-myoinni",
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "nanbu-nobunao",
+      "kind": "person",
+      "claim_id": "SU-P-nanbu-nobunao",
+      "name": "南部信直",
+      "faction": "nanbu",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-NOBUNAO"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": false,
+      "note": "石川高信の子で、晴政のいとこにあたる。父が盤面にいないため親子関係は置かず、南部家の一員としてだけ置く。晴政の養子になるのは1560年より後。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。",
+      "life_history": {
+        "birth_year": 1546,
+        "birth_month": 3,
+        "death_year": 1599
+      }
+    },
+    {
+      "id": "nanbu-nobunao",
+      "kind": "stats",
+      "claim_id": "SU-S-nanbu-nobunao",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "既存の role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "nanbu-nobunao",
+      "kind": "kinship",
+      "claim_id": "SU-K-nanbu-nobunao",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "inference",
+      "source_ids": [
+        "SU-NOBUNAO"
+      ],
+      "in_world": true,
+      "house": "nanbu-house",
+      "membership": "birth",
+      "father": null,
+      "mother": null,
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "ashina-morioki",
+      "kind": "person",
+      "claim_id": "SU-P-ashina-morioki",
+      "name": "蘆名盛興",
+      "faction": "ashina",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-MORIOKI"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "生月は不明のため1月の仮置き。1574年に28歳で没したことからの逆算。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。",
+      "life_history": {
+        "birth_year": 1547,
+        "birth_month": null,
+        "death_year": 1574
+      }
+    },
+    {
+      "id": "ashina-morioki",
+      "kind": "stats",
+      "claim_id": "SU-S-ashina-morioki",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "既存の role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "ashina-morioki",
+      "kind": "kinship",
+      "claim_id": "SU-K-ashina-morioki",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-MORIOKI"
+      ],
+      "in_world": true,
+      "house": "ashina-house",
+      "membership": "birth",
+      "father": "ashina-moriuji",
+      "mother": null,
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "ota-ujisuke",
+      "kind": "person",
+      "claim_id": "SU-P-ota-ujisuke",
+      "name": "太田氏資",
+      "faction": "ota-iwatsuki",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-UJISUKE"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "生月は不明のため1月の仮置き。1542年とする説もある。旧配置の保留は婚姻の年月が未照合だったためで、婚姻は置かない。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。",
+      "life_history": {
+        "birth_year": 1543,
+        "birth_month": null,
+        "death_year": 1567
+      }
+    },
+    {
+      "id": "ota-ujisuke",
+      "kind": "stats",
+      "claim_id": "SU-S-ota-ujisuke",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "kanto.json の W-170 能力調整値をそのまま使う。人物の評価ではない。"
+    },
+    {
+      "id": "ota-ujisuke",
+      "kind": "kinship",
+      "claim_id": "SU-K-ota-ujisuke",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-UJISUKE"
+      ],
+      "in_world": true,
+      "house": "ota-iwatsuki-house",
+      "membership": "birth",
+      "father": "ota-sukemasa",
+      "mother": null,
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "matsudaira-nobuyasu",
+      "kind": "person",
+      "claim_id": "SU-P-matsudaira-nobuyasu",
+      "name": "松平信康",
+      "faction": "matsudaira",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-NOBUYASU"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": false,
+      "note": "幼名は竹千代。1560年5月は駿府にいる。母の築山殿は盤面にいない。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。",
+      "life_history": {
+        "birth_year": 1559,
+        "birth_month": 3,
+        "death_year": 1579
+      }
+    },
+    {
+      "id": "matsudaira-nobuyasu",
+      "kind": "stats",
+      "claim_id": "SU-S-matsudaira-nobuyasu",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "既存の role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "matsudaira-nobuyasu",
+      "kind": "kinship",
+      "claim_id": "SU-K-matsudaira-nobuyasu",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "SU-NOBUYASU"
+      ],
+      "in_world": true,
+      "house": "matsudaira-house",
+      "membership": "birth",
+      "father": "matsudaira-motoyasu",
+      "mother": null,
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "oda-moriharu",
+      "kind": "person",
+      "claim_id": "SU-P-oda-moriharu",
+      "name": "小田守治",
+      "faction": "oda-hitachi",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "SU-MORIHARU"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "生月は不明のため1月の仮置き。没年と享年からの逆算。庶長子の友治（1572年に小田原へ移る）は置かない。1560年5月の後継指定は確認できないため、factions の heirs には入れず、一門としてだけ置く。",
+      "life_history": {
+        "birth_year": 1557,
+        "birth_month": null,
+        "death_year": 1610
+      }
+    },
+    {
+      "id": "oda-moriharu",
+      "kind": "stats",
+      "claim_id": "SU-S-oda-moriharu",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "既存の role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "oda-moriharu",
+      "kind": "kinship",
+      "claim_id": "SU-K-oda-moriharu",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "SU-MORIHARU"
+      ],
+      "in_world": true,
+      "house": "oda-hitachi-house",
+      "membership": "birth",
+      "father": "oda-ujiharu",
+      "mother": null,
+      "note": "出生の家への所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "uesugi-kagekatsu",
+      "kind": "later_adoption",
+      "claim_id": "SU-A-uesugi-kagekatsu",
+      "verdict": "adopted_with_note",
+      "evidence_type": "official_secondary",
+      "confidence": "possible",
+      "basis": "source",
+      "source_ids": [
+        "SU-KAGEKATSU"
+      ],
+      "in_world": true,
+      "house": "nagao-fuchu-house",
+      "membership": "adoption",
+      "month_assumed": true,
+      "note": "謙信自身の上杉家の継承（1561年4月から）と同じく、開始後の月から効く所属として置く。1564年より後とだけ分かり、月は1565年1月の仮置き。所属先は factions.uesugi.house に合わせる。"
+    }
+  ],
+  "historical_successions": [
+    {
+      "faction": "uesugi",
+      "person": "uesugi-kagekatsu",
+      "source_ids": [
+        "SU-KAGEKATSU",
+        "SU-KANETSUGU"
+      ],
+      "predecessor": "uesugi-kenshin",
+      "predecessor_death": "1578-03",
+      "succession": "1578-03",
+      "note": "1578年3月に春日山城へ入る。上杉景虎との御館の乱は1579年に決着。"
+    },
+    {
+      "faction": "ryuzoji",
+      "person": "ryuzoji-masaie",
+      "source_ids": [
+        "SU-MASAIE"
+      ],
+      "predecessor": "ryuzoji-takanobu",
+      "predecessor_death": "1584",
+      "succession": "1580",
+      "note": "父の隠居による相続。実権は1584年の父の死まで父にある。1578年とする説もある。"
+    },
+    {
+      "faction": "matsura",
+      "person": "matsura-shigenobu",
+      "source_ids": [
+        "SU-SHIGENOBU"
+      ],
+      "predecessor": "matsura-takanobu",
+      "predecessor_death": "1599",
+      "succession": "1568",
+      "note": "生前の相続。"
+    },
+    {
+      "faction": "soma",
+      "person": "soma-yoshitane",
+      "source_ids": [
+        "SU-YOSHITANE"
+      ],
+      "predecessor": "soma-moritane",
+      "predecessor_death": "1601",
+      "succession": "1578",
+      "note": "1578年ころの生前の相続。"
+    },
+    {
+      "faction": "otomo",
+      "person": "otomo-yoshimune",
+      "source_ids": [
+        "SU-YOSHIMUNE"
+      ],
+      "predecessor": "otomo-yoshishige",
+      "predecessor_death": "1587",
+      "succession": "1576",
+      "note": "生前の相続。1573年・1575年ころ・1579年とする説もあり、政務は父の手に残る。"
+    },
+    {
+      "faction": "hongo",
+      "person": "hongo-tadatora",
+      "source_ids": [
+        "SU-TADATORA",
+        "SU-HONGO-K"
+      ],
+      "predecessor": "hongo-tokihisa",
+      "predecessor_death": "1596",
+      "succession": "1579",
+      "note": "相久の自害（1579年8月）で次男の忠虎が継ぐ。系図は1576年に家督に定まるとする。"
+    },
+    {
+      "faction": "yura",
+      "person": "yura-kunishige",
+      "source_ids": [
+        "SU-KUNISHIGE"
+      ],
+      "predecessor": "yura-narishige",
+      "predecessor_death": "1578-06",
+      "succession": "1574",
+      "note": "相続の年は検索で見た範囲では1574年。"
+    },
+    {
+      "faction": "nanbu",
+      "person": "nanbu-nobunao",
+      "source_ids": [
+        "SU-NOBUNAO"
+      ],
+      "predecessor": "nanbu-harumasa",
+      "predecessor_death": "1582-01",
+      "succession": "1582",
+      "note": "晴政の没後に晴継（1570年生）が継ぎ、間もなく没して信直が継ぐ。"
+    },
+    {
+      "faction": "ashina",
+      "person": "ashina-morioki",
+      "source_ids": [
+        "SU-MORIOKI"
+      ],
+      "predecessor": "ashina-moriuji",
+      "predecessor_death": "1580-06",
+      "succession": null,
+      "note": "盛興は父に先立ち1574年に没し、二階堂家から入った盛隆（1561年生）が継ぐ。"
+    },
+    {
+      "faction": "ota-iwatsuki",
+      "person": "ota-ujisuke",
+      "source_ids": [
+        "SU-UJISUKE"
+      ],
+      "predecessor": "ota-sukemasa",
+      "predecessor_death": "1591",
+      "succession": "1564",
+      "note": "父の追放による交代。1567年に戦死し、1582年まで生きた後継者ではない。"
+    },
+    {
+      "faction": "matsudaira",
+      "person": "matsudaira-nobuyasu",
+      "source_ids": [
+        "SU-NOBUYASU"
+      ],
+      "predecessor": "matsudaira-motoyasu",
+      "predecessor_death": "1616",
+      "succession": null,
+      "note": "1579年9月に自害し、継いでいない。"
+    },
+    {
+      "faction": "oda-hitachi",
+      "person": "oda-moriharu",
+      "source_ids": [
+        "SU-MORIHARU"
+      ],
+      "predecessor": "oda-ujiharu",
+      "predecessor_death": "1601",
+      "succession": "1572",
+      "note": "1572年に世子となる。"
+    }
+  ],
+  "held_candidates": [
+    {
+      "id": "sentoin",
+      "name": "仙桃院",
+      "faction": "uesugi",
+      "reason": "景虎の姉で景勝の母。景虎の家に出生の所属を持たせると、いまの一門の規則では景勝より先の継承候補になり、史実と合わない当主が生まれるため置かない。"
+    },
+    {
+      "id": "kimotsuki-yoshikane",
+      "name": "肝付良兼",
+      "faction": "kimotsuki",
+      "reason": "1553年から名目の当主で、父の兼続が実権を保つ。兼続を当主に置いたまま一門として足すのは不正確とした旧保留を維持する。名目と実権の扱いの裁定が要る。"
+    },
+    {
+      "id": "hongo-sukehisa",
+      "name": "北郷相久",
+      "faction": "hongo",
+      "reason": "時久の嫡男、1579年に自害。系図は1551年生とするが別の伝承があり、旧保留を維持する。継いだ忠虎だけを置く。",
+      "source_ids": [
+        "SU-HONGO-K",
+        "SU-TADATORA"
+      ]
+    },
+    {
+      "id": "satomi-yoshiyori",
+      "name": "里見義頼",
+      "faction": "satomi",
+      "reason": "1580年に里見家を一本にまとめた人物。館山市の略歴は生年不詳とし、1543年生とする説は Wikipedia でしか確認していない。生年を欠いたまま置くとエンジンは1560年5月から成人の部将として扱い、1560年6月の合戦から結果が変わる。親も、義弘の子（館山市）と義堯の子で義弘の養子（日本人名大辞典）で食い違う。置くかどうかは裁定待ち。",
+      "source_ids": [
+        "SU-SATOMI",
+        "SU-SATOMI-N"
+      ]
+    },
+    {
+      "id": "shimazu-tomohisa",
+      "name": "豊州島津朝久",
+      "faction": "shimazu-hoshu",
+      "reason": "忠親の子。生年を確認できず、1560年に成人か未成年かを決められない。"
+    },
+    {
+      "id": null,
+      "name": "北条氏直",
+      "faction": "hojo",
+      "reason": "1562年生。1580年に家督。1560年5月に生まれていない。"
+    },
+    {
+      "id": null,
+      "name": "武田信勝",
+      "faction": "takeda",
+      "reason": "1567年生。1560年5月に生まれていない。"
+    },
+    {
+      "id": null,
+      "name": "蘆名盛隆",
+      "faction": "ashina",
+      "reason": "1561年生。二階堂家からの養子で1575年以後の当主。"
+    },
+    {
+      "id": null,
+      "name": "香川親和",
+      "faction": "kagawa-sanuki",
+      "reason": "1567年生。長宗我部からの養子入りは1578〜1581年の諸説。"
+    },
+    {
+      "id": null,
+      "name": "南部晴継",
+      "faction": "nanbu",
+      "reason": "1570年生。1582年に継いで間もなく没。"
+    },
+    {
+      "id": null,
+      "name": "里見梅王丸",
+      "faction": "satomi",
+      "reason": "生年不詳。母との婚姻の時期から1560年5月より後の生まれとみられる。"
+    },
+    {
+      "id": null,
+      "name": "上杉景虎",
+      "faction": "uesugi",
+      "reason": "北条氏康の子。上杉へ入るのは1570年で、家をまたぐ養子を途中で起こす仕組みがない。"
+    },
+    {
+      "id": null,
+      "name": "大村喜前・小野寺義道・相良忠房・伊達政宗",
+      "faction": "-",
+      "reason": "いずれも1560年5月より後の生まれ。"
+    },
+    {
+      "id": null,
+      "name": "結城の後継",
+      "faction": "yuki",
+      "reason": "晴朝に実子が確認できず、養子はいずれも1570年代以後。"
+    }
+  ]
+}
