@@ -161,6 +161,13 @@ export const isCollapsed = (state: State, fid: string): boolean => {
     && !activeCampaigns(state).some(([, c]) => c.attacker === fid);
 };
 
+/** A mediated agreement may persist for an explicitly active collective even
+ * when it has no territory or campaign. Outside the managed pair, preserve
+ * territorial collapse semantics; this does not confer military capacity. */
+export const isDiplomaticallyCollapsed = (state: State, fid: string, counterpart: string): boolean =>
+  isCollapsed(state, fid) && !(collectiveActive(state.factions[fid])
+    && state.mediated_pairs?.some(([a,b])=>(a===fid&&b===counterpart)||(b===fid&&a===counterpart)));
+
 /** 無領（または層Cの孤立地域のみ）のまま数えている勢力（§11-79）。月の途中で領地・作戦・宗主を得た変化も拾う。 */
 export const isAdrift = (state: State, fid: string, cfg?: ConfigValues): boolean => {
   const f = req(state.factions, fid);

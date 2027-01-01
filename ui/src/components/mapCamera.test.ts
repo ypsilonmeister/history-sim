@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { OKEHAZAMA_GEO } from '../data/geography';
 import { CHUBU_GEO } from '../data/geography.chubu';
 import { NATIONAL_GEO } from '../data/geography.regions';
-import { clampZoom, eventView, maxZoom, zoomAt } from './mapCamera';
+import { clampZoom, eventView, maxZoom, readable, zoomAt } from './mapCamera';
 
 const view = { cx: 130, cy: 70, k: 2 };
 const unit = 0.25;
@@ -24,4 +24,12 @@ it('出来事を高さ28%に置き、既に拡大していれば縮めない', (
   expect(next.cx).toBe(50);
   expect(200 + (70 - next.cy) * unit * next.k).toBeCloseTo(400 * 0.28);
   expect(eventView(NATIONAL_GEO, { ...view, k: 7 }, [50, 70], unit, 400).k).toBe(7);
+});
+
+it('シートの上限でも名札が読めない低い画面では、読める倍率まで拡大できる', () => {
+  // 390×664 のスマホの全国図は、地図の段が約218px
+  const low = 218 / NATIONAL_GEO.viewportHeight;
+  expect(clampZoom(NATIONAL_GEO, 99, low)).toBeCloseTo(1.3 / low);
+  expect(readable(low) * low * 11.5 * 0.65).toBeGreaterThan(9);
+  expect(clampZoom(NATIONAL_GEO, 99, 0.45)).toBe(8);
 });

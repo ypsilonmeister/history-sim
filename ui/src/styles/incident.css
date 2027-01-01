@@ -110,7 +110,8 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
 @media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
   .app.iv-shell .cutin { padding: 8px; }
   .app.iv-shell .cutin-panel { padding: 6px 12px;
-    & h2 { font-size: 22px; text-wrap: balance; }
+    /* 人名の途中では折らず、空白で折る */
+    & h2 { font-size: 22px; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
     & .seal { font-size: 15px; }
     /* 幅は部品が style で決めている */
     & .portrait { width: 64px !important; } }

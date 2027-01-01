@@ -65,7 +65,7 @@ export function usePanZoom(view: View, geo: GeoSet, onView?: (v: View) => void) 
       const { center, distance } = measure(points);
       if (!moved.current && Math.hypot(center[0] - start.center[0], center[1] - start.center[1]) < 6) return;
       moved.current = true;
-      const k = clampZoom(geo, start.view.k * distance / start.distance);
+      const k = clampZoom(geo, start.view.k * distance / start.distance, unit());
       apply(zoomAt(start.view, k, start.center, center, unit()));
     };
     const end = (e: PointerEvent) => {
@@ -78,7 +78,7 @@ export function usePanZoom(view: View, geo: GeoSet, onView?: (v: View) => void) 
       e.preventDefault();
       const factor = e.ctrlKey ? Math.exp(-e.deltaY * 0.01) : e.deltaY < 0 ? 1.12 : 0.89;
       const cursor = position(e);
-      apply(zoomAt(current.current, clampZoom(geo, current.current.k * factor), cursor, cursor, unit()));
+      apply(zoomAt(current.current, clampZoom(geo, current.current.k * factor, unit()), cursor, cursor, unit()));
       if (points.size) rebase();
       window.clearTimeout(timer);
       timer = window.setTimeout(() => { if (!points.size) setDragging(false); }, 150);

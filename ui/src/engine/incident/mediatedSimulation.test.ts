@@ -3,7 +3,8 @@ import { MediatedSimulation, transformMediationInput } from './mediatedSimulatio
 import type { MediationSetup } from './mediatedSimulation.ts';
 import { termsKey } from './mediatedDiplomacy.ts';
 import { IncidentConfig, IncidentEngine } from './engine.ts';
-import { affinityOf, allianceTerms } from './repertoire.ts';
+import { affinityOf, allianceTerms, canAct } from './repertoire.ts';
+import { factionTotalTroops, invasionDecisionMaker, isCollapsed } from './state.ts';
 import { relationKind } from './relations.ts';
 import { START } from '../../test-fixtures/twoSides.ts';
 import { toyWorld } from '../../../scripts/measure-kaga-asakura.ts';
@@ -163,9 +164,16 @@ describe('opt-in real monthly mediated diplomacy',()=>{
 });
 
 describe('independent cooperation after fulfilled peace',()=>{
-  function create(opts:{common?:boolean;mandates?:Choice;accept?:Choice;propose?:Choice;adjacent?:boolean;affinity?:boolean;enabled?:boolean;defaultThreshold?:boolean;anonymous?:boolean;shift?:number}={}){
+  function create(opts:{common?:boolean;mandates?:Choice;accept?:Choice;propose?:Choice;adjacent?:boolean;affinity?:boolean;landless?:boolean;enabled?:boolean;defaultThreshold?:boolean;anonymous?:boolean;shift?:number}={}){
     const {w,setup}=fixture(true,opts.common??true);
     setup.pairs[0].cooperation=opts.enabled??true;
+    if(opts.landless){
+      w.regions['r-a'].controller='b';
+      w.factions.a.landless={region:'r-a',incident_id:'inc-12-0001',since_month:START};
+      w.factions.a.maintainable_troops=0;w.factions.a.treasury_supply=0;
+      // Keep a common stronger third faction even after the synthetic loss of a's land.
+      w.regions['r-c'].garrison=4000;w.factions.c.maintainable_troops=5000;
+    }
     if(opts.adjacent){w.regions['r-a'].neighbors=['r-c'];w.regions['r-b'].neighbors=['r-c'];w.regions['r-c'].neighbors=['r-a','r-b'];}
     const c=w.factions.a.collective_diplomacy!;
     for(const purpose of ['propose_alliance','accept_alliance'] as const)c.mandates.push({
@@ -189,6 +197,121 @@ describe('independent cooperation after fulfilled peace',()=>{
     peace(c);expect(step(c,3)).toBe('truce');expect(c.sim.ledger().at(-1)?.terms.purpose).toBe('alliance');
     evidence(c,'alliance');expect(step(c,4)).toBe('truce');expect(step(c,5)).toBe('alliance');
   }
+  function noMilitary(c:Case){
+    const state=c.sim.core.state;
+    expect(isCollapsed(state,c.a)).toBe(true);
+    expect(factionTotalTroops(state,c.a)).toBe(0);
+    expect(state.factions[c.a].exists).toBe(true);
+    expect(state.factions[c.a].head).toBeNull();
+    expect(canAct(state,c.a)).toBe(false);
+    expect(invasionDecisionMaker(state,c.a)).toBeNull();
+    expect(c.sim.core.chronicle.filter(e=>e.kind==='invasion_launched'&&e.roles.attacker===c.a)).toHaveLength(0);
+    expect(Object.values(state.regions).some(r=>r.controller===c.a)).toBe(false);
+  }
+  it('landless society survives and retains actually fulfilled alliance past ordinary dispersal period',()=>{
+    const c=create({landless:true});ally(c);
+    for(let m=6;m<=18;m++)expect(step(c,m)).toBe('alliance');
+    noMilitary(c);
+    expect(c.sim.ledger().map(e=>e.stage)).toEqual(['fulfilled','fulfilled']);
+    expect(c.sim.core.state.relations.find(r=>r.between.includes(c.a)&&r.between.includes(c.b))?.alliance_baseline_percent).toBe(0);
+  });
+  it('unchanged default score of 63 permits peace but not alliance in the landless fixture',()=>{
+    const c=create({landless:true,defaultThreshold:true});peace(c);
+    expect(allianceTerms(c.sim.core.state,c.sim.core.config,c.a,c.b).score).toBe(63);
+    for(let m=3;m<=18;m++)expect(step(c,m)).toBe('truce');
+    noMilitary(c);expect(c.sim.ledger()).toHaveLength(1);
+  });
+  it('territorial loss after signing does not itself terminate managed alliance',()=>{
+    const c=create();ally(c);
+    // Synthetic month-boundary territorial observation, not a scripted historical event.
+    c.sim.core.state.regions['r-a'].controller=c.b;
+    c.sim.core.state.factions[c.a].landless={region:'r-a',incident_id:'inc-12-0001',since_month:c.start+6};
+    for(let m=6;m<=18;m++)expect(step(c,m)).toBe('alliance');
+    noMilitary(c);
+  });
+  it('actual loss by ordinary party still ends the real relation',()=>{
+    const c=create();ally(c);
+    c.sim.core.state.regions['r-b'].controller=c.cid;
+    c.sim.core.state.factions[c.b].landless={region:'r-b',incident_id:'inc-12-0001',since_month:c.start+6};
+    expect(step(c,6)).not.toBe('alliance');
+    expect(c.sim.ledger().map(e=>e.stage)).toEqual(['ended','ended']);
+  });
+  it('explicit end of an active generation terminates old scope even if it still has territory',()=>{
+    const c=create();ally(c);
+    const oldFaction=structuredClone(c.sim.core.state.factions[c.a]);
+    c.sim.core.state.factions[c.a].collective_diplomacy!.active=false;
+    expect(step(c,6)).toBeNull();
+    expect(c.sim.ledger().map(e=>e.stage)).toEqual(['ended','ended']);
+    expect(c.sim.snapshot().retired).toContainEqual({id:c.a,generation:'g-a'});
+    // Replay the former structurally valid authority observation, not just a flag on a successor.
+    c.sim.core.state.factions[c.a]=oldFaction;
+    for(const p of Object.values(c.sim.core.state.persons))if(p.faction===c.a&&p.role==='head')p.role='retainer';
+    c.sim.core.state.relations.push({between:[c.a,c.b],kind:'hostile'});
+    for(let m=7;m<=10;m++)expect(step(c,m)).not.toBe('alliance');
+    expect(c.sim.ledger()).toHaveLength(2);
+  });
+  it('replacement generation cannot inherit old fulfilled peace or alliance',()=>{
+    const c=create({landless:true});ally(c);
+    const collective=c.sim.core.state.factions[c.a].collective_diplomacy!;
+    collective.generation='g-a2';
+    collective.mandates=collective.mandates.map(m=>({...m,generation:'g-a2',id:m.id+'-new'}));
+    c.sim.setup.factions.find(r=>r.id===c.a)!.generation='g-a2';
+    expect(step(c,6)).toBeNull();
+    expect(c.sim.ledger().map(e=>e.stage)).toEqual(['ended','ended']);
+    expect(c.sim.snapshot().retired).toContainEqual({id:c.a,generation:'g-a'});
+    c.sim.core.state.relations.push({between:[c.a,c.b],kind:'hostile'});
+    expect(step(c,7)).toBe('hostile');expect(step(c,8)).toBe('hostile');expect(step(c,9)).toBe('hostile');
+    expect(c.sim.ledger().at(-1)?.reason).toBe('performance-unknown');
+    evidence(c,'peace');expect(step(c,10)).toBe('truce');step(c,11);step(c,12);expect(step(c,13)).toBe('truce');
+    evidence(c,'alliance');expect(step(c,14)).toBe('alliance');noMilitary(c);
+  });
+  it('landless society without current consent does not form alliance or disappear',()=>{
+    const c=create({landless:true,mandates:null});peace(c);step(c,3);evidence(c,'alliance');
+    for(let m=4;m<=18;m++)expect(step(c,m)).toBe('truce');
+    noMilitary(c);
+  });
+  it('landless society without local observations stays at peace without acquiring resources',()=>{
+    const c=create({landless:true});peace(c);step(c,3);step(c,4);
+    for(let m=5;m<=18;m++)expect(step(c,m)).toBe('truce');
+    noMilitary(c);expect(c.sim.ledger().some(e=>e.terms.purpose==='alliance'&&e.history.some(h=>h.reason==='performance-unknown'))).toBe(true);
+  });
+  it('landless society without shared motive stays at peace',()=>{
+    const c=create({landless:true,common:false});peace(c);
+    for(let m=3;m<=18;m++)expect(step(c,m)).toBe('truce');
+    noMilitary(c);expect(c.sim.ledger()).toHaveLength(1);
+  });
+  it('non-managed alliance remains subject to physical collapse',()=>{
+    const {w}=fixture();w.regions['r-a'].controller='b';
+    w.factions.a.landless={region:'r-a',incident_id:'inc-12-0001',since_month:START};
+    w.relations[0].kind='alliance';
+    for(const pair of [undefined,[['a','c']] as [string,string][]]){
+      w.mediated_pairs=pair;
+      const plain=new IncidentEngine(w,{amplitude:0,worldSeed:0});
+      plain.stepMonth(START);
+      expect(relationKind(plain.state,'a','b')).toBeNull();
+      expect(plain.state.factions.a.exists).toBe(true);
+    }
+  });
+  it('managed pair alone cannot preserve a preexisting alliance without a fulfilled ledger',()=>{
+    const {w,setup}=fixture();w.regions['r-a'].controller='b';
+    w.factions.a.landless={region:'r-a',incident_id:'inc-12-0001',since_month:START};
+    w.relations[0].kind='alliance';setup.pairs[0].cooperation=true;
+    const sim=MediatedSimulation.start(w,setup,{amplitude:0});
+    sim.stepMonth(START);expect(relationKind(sim.core.state,'a','b')).toBeNull();
+    expect(sim.ledger()).toHaveLength(0);
+    expect(sim.core.state.factions.a.exists).toBe(true);
+    expect(sim.core.ctx.fulfilledMediatedAlliances).toBeUndefined();
+  });
+  it('anonymous and shifted landless case and JSON reopen agree at every later month',()=>{
+    const c=create({landless:true}),d=create({landless:true,anonymous:true,shift:100});
+    const old=d.sim.core.state.factions[d.a].landless!;
+    expect(d.sim.core.state.regions[old.region]).toBeDefined();
+    expect(old.since_month).toBe(d.start);expect(old.incident_id).toBe('inc-1212-0001');
+    ally(c);ally(d);
+    const restored={...c,sim:MediatedSimulation.resume(JSON.parse(JSON.stringify(c.sim.snapshot())))};
+    for(let m=6;m<=18;m++){expect(step(c,m)).toBe(step(d,m));expect(step(restored,m)).toBe(relationKind(c.sim.core.state,c.a,c.b));expect(restored.sim.snapshot()).toEqual(c.sim.snapshot());}
+    noMilitary(c);noMilitary(d);noMilitary(restored);
+  });
   it('real monthly sequence needs new terms and does not give the collective a head',()=>{
     const c=create();ally(c);
     const l=c.sim.ledger();expect(l.map(e=>[e.terms.purpose,e.stage])).toEqual([['peace','fulfilled'],['alliance','fulfilled']]);

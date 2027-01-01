@@ -1,4 +1,6 @@
+import type { Point } from '../data/geography';
 import { Crest } from './Crest';
+import { readable } from './mapCamera';
 import {
   GHOST_LEVELS, type GhostLevel, type LayerKey, type Layers, type View,
 } from './StrategicMap';
@@ -10,6 +12,8 @@ export function MapOverlayControls(p: {
   onMapSheet?: (sheet: 'national' | 'chubu') => void;
   /** 中部シートを読み込んでいる間は true（aria-pressed は表示中のシートを示す） */
   chubuBusy?: boolean;
+  /** スマホの全国図だけ渡す。「近接」を名札が読める倍率にし、全景からはこの地点へ寄る（動かした後は見ている所を保つ） */
+  near?: Point | false;
   view: View; defaultView: View; onView: (v: View) => void; layers: Layers; onLayers: (l: Layers) => void;
   diffOnly: boolean; onDiffOnly: (v: boolean) => void; ghost: GhostLevel; onGhost: (g: GhostLevel) => void;
   /** ゴーストが指すもの（レイヤー名と凡例）。 */
@@ -38,8 +42,14 @@ export function MapOverlayControls(p: {
         )}
         <div className="segmented" role="group" aria-label="ズーム段階">
           {ZOOMS.map(([name, k]) => (
-            <button key={name} type="button" aria-pressed={p.view.k === k}
-              onClick={() => p.onView(k <= 1 ? { ...p.defaultView, k } : { ...p.view, k })}>{name}</button>
+            <button key={name} type="button" aria-pressed={k > 1 && p.near ? p.view.k > 1 : p.view.k === k}
+              onClick={(e) => {
+                const from = k <= 1 ? p.defaultView : p.view;
+                p.onView(k > 1 && p.near ? {
+                  ...(from.cx === p.defaultView.cx ? { cx: p.near[0], cy: p.near[1] } : from),
+                  k: readable(e.currentTarget.closest('main')!.querySelector<SVGSVGElement>('svg.map')!.getScreenCTM()!.a),
+                } : { ...from, k });
+              }}>{name}</button>
           ))}
         </div>
         <details className="layers">

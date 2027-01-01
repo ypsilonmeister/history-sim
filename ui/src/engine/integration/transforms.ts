@@ -96,6 +96,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     if ('absorbers' in f) f.absorbers = f.absorbers.map((v: string) => sub('factions', v));
     fields(f, 'factions', 'overlord');
     fields(f, 'regions', 'home_region', 'seat_region');
+    if (f.landless) fields(f.landless, 'regions', 'region');
     // 集団の世代・代表版・委任IDは不透明な台帳トークン。参照先勢力だけを写像する。
     for (const mandate of f.collective_diplomacy?.mandates ?? []) fields(mandate, 'factions', 'counterpart');
     if (f.stub) {
@@ -262,6 +263,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
   const targets: [Rec[], string[]][] = [
     [Object.values<Rec>(out.factions).flatMap(f=>f.nominal_cause ?? []), ['expires_month']],
     [Object.values<Rec>(out.factions).flatMap(f => f.collective_diplomacy?.mandates ?? []), ['from_month', 'expires_month']],
+    [Object.values<Rec>(out.factions).flatMap(f => f.landless ?? []), ['since_month']],
     [Object.values(out.persons), ['birth_month', 'died_month', 'pardoned_month']],
     [lineage.memberships ?? [], ['from', 'to']],
     [lineage.unions ?? [], ['from', 'to']],
@@ -291,7 +293,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     birth.window = birth.window.map((m: number | null) => shift(m, offset));
   }
   for (const f of Object.values<Rec>(out.factions)) {
-    for (const link of [f.nominal_cause, f.nominal_house?.pending_refuge]) {
+    for (const link of [f.nominal_cause, f.nominal_house?.pending_refuge, f.landless]) {
       if (link) link.incident_id = shiftGeneratedId(link.incident_id, offset);
     }
     for (const field of ['head_change_incident_id', 'leadership_head_change_incident_id', 'authority_transfer_incident_id']) {
