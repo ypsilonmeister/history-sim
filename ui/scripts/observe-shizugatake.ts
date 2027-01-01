@@ -2,7 +2,7 @@
 import { worlds } from '../src/data/worlds.ts';
 import { IncidentEngine, monthIndex, PurposeRNG, RULE_VERSION, type ConfigValues, type State } from '../src/engine/incident/index.ts';
 import { concentrationShares, evaluateDecisions } from '../src/engine/incident/processes.ts';
-import { relationKind } from '../src/engine/incident/relations.ts';
+import { attackReasons, relationKind } from '../src/engine/incident/relations.ts';
 import { routeTroops } from '../src/engine/incident/terrain.ts';
 import { corpsAttackBlockedByDiplomacy, corpsOfRegion } from '../src/engine/incident/theaterCorps.ts';
 import { toIndex } from '../src/engine/integration/runner.ts';
@@ -42,7 +42,9 @@ function compareAlliance(state: State, cfg: ConfigValues, month: number) {
   state.relations = state.relations.filter(r => !(r.kind === 'alliance' && r.between.length === 2
     && r.between.includes('oda') && r.between.includes('azai')));
   if (relationKind(state, 'oda', 'azai') !== null) throw new Error('織田・浅井の関係を除去できません');
-  return { date: monthLabel(month), exhaustion: state.factions.oda.exhaustion, withAlliance, withoutAlliance: evaluate(state) };
+  const reasons = attackReasons(state, cfg, month, 'oda', 'azai', 'omi_north');
+  return { date: monthLabel(month), exhaustion: state.factions.oda.exhaustion,
+    withAlliance, withoutAlliance: { ...evaluate(state), reasons } };
 }
 
 export function main() {
