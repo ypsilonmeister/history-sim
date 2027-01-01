@@ -447,6 +447,10 @@ describe('方面軍の継続と中央との分担（#497 のレビュー指摘�
     expect(scores.size).toBeGreaterThan(1);
     const [, trace] = evaluateDecisions(eng.state, eng.config, new PurposeRNG(0), 50, START);
     expect(trace.find((t) => t.faction === 'a')?.rng_traces).toHaveLength(1);
+    // 軍団の目は、中央が同じ標的に引く目の通し番号を進めない
+    const rng = new PurposeRNG(0);
+    evaluateDecisions(eng.state, eng.config, rng, 50, START);
+    expect(Object.keys(rng.counters).filter((k) => k.endsWith(':r4'))).toEqual([`decision:${corpsOfRegion(eng.state, 'r3')!.id}:r4`]);
   });
 
   it('中央と軍団は、同じ月に同じ標的へ重ねて出兵しない', () => {

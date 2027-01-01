@@ -686,13 +686,15 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
       && safeInt(terms.nominal + terms.request + terms.justification) <= 0;
     /** 揺らぎと補正まで含めた評価。中央も方面軍も同じ物差しで測る。maker は出兵を決める人物。 */
     const assess = (originId: string, targetId: string, holder: string | null, troops: number, supply: number,
-      originShare: number, commanderId: string, maker: string) => {
-      if (amplitude && !rollByTarget.has(targetId)) {
-        const [roll, rngTrace] = rng.roll('decision', `${fid}:${targetId}`);
+      originShare: number, commanderId: string, maker: string, unit = fid) => {
+      // 軍団は中央と別の通し番号で引く。軍団だけが判断した月に、中央の以後の目が変わらないように
+      const scope = `${unit}:${targetId}`;
+      if (amplitude && !rollByTarget.has(scope)) {
+        const [roll, rngTrace] = rng.roll('decision', scope);
         rngTraces.push(rngTrace);
-        rollByTarget.set(targetId, roll);
+        rollByTarget.set(scope, roll);
       }
-      const noise = amplitude ? invasionNoise(rollByTarget.get(targetId)!, amplitude,
+      const noise = amplitude ? invasionNoise(rollByTarget.get(scope)!, amplitude,
         cfg.INVASION_INTELLECT_NOISE ? req(req(persons[maker], 'stats'), 'intellect') : null) : 0;
       const { estimate, terms, val, score } = scoreCandidate(
         originId, targetId, holder, troops, supply, originShare, noise, commanderId, leaderScoreOf(maker));
@@ -762,7 +764,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
               crossingSupplyPercent(cfg, regions, originId, targetId));
             if (troops < cfg.MIN_INVASION_TROOPS || supply < cfg.MIN_LAUNCH_SUPPLY) continue;
             const { total, thresholdScore, gated } = assess(
-              originId, targetId, holder, troops, supply, shares[0][1], corps.commander, corps.commander);
+              originId, targetId, holder, troops, supply, shares[0][1], corps.commander, corps.commander, corps.id);
             if (!gated && thresholdScore >= cfg.INVASION_THRESHOLD) found.push([-total, targetId, originId, troops, supply]);
           }
         }

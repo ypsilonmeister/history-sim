@@ -248,6 +248,20 @@ describe('開く画面の読み込み', () => {
     await expect.element(sw).toBeChecked();
   });
 
+  it('届く前に標本を保存したら、届いてから保存し、届かなければその旨を出す', async () => {
+    const { requests, loadDialogs } = later();
+    root.render(<App worlds={source()} loadDialogs={loadDialogs} />);
+    await expect.poll(() => requests.length).toBe(1);
+    await button('標本保存').click();
+    await expect.poll(() => requests.length).toBe(2);
+    requests[1].reject(new Error('offline'));
+    await expect.element(button('保存できません')).toHaveAttribute('title', expect.stringContaining('読み込めませんでした'));
+    await button('保存できません').click();
+    await expect.poll(() => requests.length).toBe(3);
+    requests[2].resolve(dialogs);
+    await expect.element(button('標本箱（1）')).toBeVisible();
+  });
+
   it('待っている間に閉じたら、届いても開かない', async () => {
     const { requests, loadDialogs } = later();
     root.render(<App worlds={source()} loadDialogs={loadDialogs} />);

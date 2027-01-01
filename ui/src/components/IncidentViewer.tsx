@@ -209,7 +209,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
   const save = async () => {
     const loaded = dialogs ?? await loadDialogs().catch(() => null);
     if (!loaded) {
-      setSavedNote('保存に必要な部品を読み込めませんでした。もう一度お試しください');
+      setSavedNote('保存できません（必要な部品を読み込めませんでした。もう一度押してください）');
       return;
     }
     const stored = await saveSpecimen(specimenOfCurrent(loaded.makeIncidentSpecimen));
