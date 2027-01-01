@@ -627,18 +627,18 @@ export class IncidentEngine {
       processes.applyInterventions(ctx, this.interventions);
       processes.advanceMortality(ctx);
       succession.resolveDeathsAndSuccession(ctx);
-      if (this.config.THEATER_CORPS_ENABLED === 1) reconcileTheaterCorps(ctx);
+      reconcileTheaterCorps(ctx);
       validateInvariants(this.state);
 
       processes.resolveBirthsAndRegencies(ctx);
       processes.resolveAbdications(ctx);
       resolveNominalAuthority(ctx);
-      if (this.config.THEATER_CORPS_ENABLED === 1) reconcileTheaterCorps(ctx);
+      reconcileTheaterCorps(ctx);
       validateInvariants(this.state);
 
       processes.resolveConflictsAndLaunch(ctx, intents);
       processes.reconcileRetainerPressure(ctx);
-      if (this.config.THEATER_CORPS_ENABLED === 1) reconcileTheaterCorps(ctx);
+      reconcileTheaterCorps(ctx);
       validateInvariants(this.state);
       processes.validateAbdicationProgress(this.state, idx);
 

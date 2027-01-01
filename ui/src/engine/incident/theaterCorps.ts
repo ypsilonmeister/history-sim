@@ -4,7 +4,7 @@ import { DEFAULT_HEIR_MEMBERSHIP_KINDS, hasHouseMembership } from './lineage.ts'
 import { compareStr, compareTuple, floorDiv, safeInt, sortedKeys } from './pycompat.ts';
 import { relationKind, seatOf } from './relations.ts';
 import {
-  activeCampaigns, effectiveAuthority, factionTotalTroops, isActiveInfiltrationAgent,
+  activeCampaigns, effectiveAuthority, factionTotalTroops, freeCommanders, isActiveInfiltrationAgent,
   isAutonomousLord, isFactionHead, isFriendly, isNominalHouse, isStub,
   latestLeadershipChange, loyaltyOf,
 } from './state.ts';
@@ -27,6 +27,11 @@ export function corpsOfCommander(state: State, pid: string): TheaterCorps | null
   return null;
 }
 
+/** 中央の出兵を率いられる人物。軍団長は担当方面に残す。能力の高い順。 */
+export function centralCommanders(state: State, cfg: ConfigValues, fid: string): string[] {
+  return freeCommanders(state, fid, cfg.NON_COMBATANT_WIFE_ENABLED === 1).filter((pid) => !corpsOfCommander(state, pid));
+}
+
 export function corpsRegionsOfFaction(state: State, fid: string): Set<string> {
   const out = new Set<string>();
   for (const c of Object.values(state.theater_corps ?? {})) {
@@ -35,6 +40,7 @@ export function corpsRegionsOfFaction(state: State, fid: string): Set<string> {
   return out;
 }
 
+/** 家の総兵力に占める軍団の兵（%）。担当地域の兵と、そこから軍団長が率いて出た兵を数える。 */
 export function corpsTroopShare(state: State, corps: TheaterCorps): number {
   const total = factionTotalTroops(state, corps.faction);
   if (total <= 0) return 0;
@@ -44,7 +50,8 @@ export function corpsTroopShare(state: State, corps: TheaterCorps): number {
     if (r?.controller === corps.faction) held = safeInt(held + safeInt(r.garrison + r.mobilizable_troops));
   }
   for (const [, camp] of activeCampaigns(state)) {
-    if (camp.attacker === corps.faction && camp.commander === corps.commander) {
+    if (camp.attacker === corps.faction && camp.commander === corps.commander
+      && corps.regions.includes(camp.origin)) {
       held = safeInt(held + camp.troops_active);
     }
   }
@@ -89,6 +96,12 @@ export function corpsAutonomyDecay(state: State, cfg: ConfigValues, corps: Theat
   return Math.min(2, decay);
 }
 
+const best = (keys: (number | string)[][]) => (keys.sort(compareTuple)[0]?.[3] ?? null) as string | null;
+
+/** 石高が最大の地域。同じならID順で先。 */
+const richest = (state: State, rids: string[]): string =>
+  rids.reduce((b, r) => (state.regions[r].kokudaka > state.regions[b].kokudaka ? r : b), rids[0]);
+
 function commanderEligible(state: State, cfg: ConfigValues, fid: string, pid: string): boolean {
   const f = state.factions[fid];
   const p = state.persons[pid];
@@ -115,9 +128,7 @@ export function reconcileTheaterCorps(ctx: Context): void {
       .filter((rid) => state.regions[rid]?.controller === c.faction && !usedReg.has(rid))
       .sort(compareStr);
     if (!regs.length) continue;
-    const hq = regs.includes(c.hq)
-      ? c.hq
-      : regs.reduce((b, r) => (state.regions[r].kokudaka > state.regions[b].kokudaka ? r : b), regs[0]);
+    const hq = regs.includes(c.hq) ? c.hq : richest(state, regs);
     usedCmd.add(c.commander);
     for (const r of regs) usedReg.add(r);
     next[cid] = { ...c, hq, regions: regs };
@@ -129,13 +140,7 @@ export function reconcileTheaterCorps(ctx: Context): void {
 export function syncTheaterCorps(ctx: Context): void {
   const { state, config: cfg, month_index: month } = ctx;
   const prev = state.theater_corps ?? {};
-  const prevById = new Map(Object.entries(prev));
-  const prevByHq = new Map<string, TheaterCorps>();
-  for (const c of Object.values(prev)) prevByHq.set(`${c.faction}:${c.hq}`, c);
-
   const next: Record<string, TheaterCorps> = {};
-  const assignedCmd = new Set<string>();
-  const assignedReg = new Set<string>();
   for (const fid of sortedKeys(state.factions)) {
     const f = state.factions[fid];
     if (!f.exists || isStub(state, fid) || isNominalHouse(state, fid) || f.status !== 'active' || !f.head) continue;
@@ -150,9 +155,7 @@ export function syncTheaterCorps(ctx: Context): void {
 
     const ownSet = new Set(own);
     const seatCand = seatOf(f);
-    const seat = seatCand && ownSet.has(seatCand)
-      ? seatCand
-      : own.reduce((b, r) => (state.regions[r].kokudaka > state.regions[b].kokudaka ? r : b), own[0]);
+    const seat = seatCand && ownSet.has(seatCand) ? seatCand : richest(state, own);
 
     const ownDist = new Map<string, number>([[seat, 0]]);
     const queue = [seat];
@@ -169,12 +172,13 @@ export function syncTheaterCorps(ctx: Context): void {
 
     const outer = own.filter((rid) => {
       const r = state.regions[rid];
-      return (ownDist.get(rid) ?? Infinity) >= 2 && r.garrison + r.mobilizable_troops > 0 && !assignedReg.has(rid);
+      return (ownDist.get(rid) ?? Infinity) >= 2 && r.garrison + r.mobilizable_troops > 0;
     });
     if (!outer.length) continue;
     const outerSet = new Set(outer);
     const visited = new Set<string>();
     const totalTroops = Math.max(1, factionTotalTroops(state, fid));
+    const comps: { regions: string[]; bases: string[]; previous?: TheaterCorps; commander?: string }[] = [];
 
     for (const start of outer) {
       if (visited.has(start)) continue;
@@ -208,34 +212,43 @@ export function syncTheaterCorps(ctx: Context): void {
       const sharePct = floorDiv(safeInt(troops * 100), totalTroops);
       if (!hasFront && sharePct < cfg.THEATER_CORPS_MIN_SHARE_PERCENT) continue;
 
-      const hq = comp.reduce((b, r) => (state.regions[r].kokudaka > state.regions[b].kokudaka ? r : b), comp[0]);
-      const id = `corps-${fid}-${hq}`;
-      const existing = prevById.get(id) ?? prevByHq.get(`${fid}:${hq}`) ?? null;
-      const okCmd = (pid: string) => commanderEligible(state, cfg, fid, pid) && !assignedCmd.has(pid);
+      comps.push({ regions: comp, bases });
+    }
 
-      let cmd: string | null = existing && okCmd(existing.commander) ? existing.commander : null;
-      const byAbility = (a: string, b: string) => {
-        const sa = state.persons[a].stats;
-        const sb = state.persons[b].stats;
-        return compareTuple([-sa.leadership, -sa.valor, -sa.intellect, a], [-sb.leadership, -sb.valor, -sb.intellect, b]);
-      };
-      if (!cmd) {
-        const baseCands = bases.filter((p) => okCmd(p) && loyaltyOf(state.persons[p]) >= MIN_APPOINT_LOYALTY).sort(byAbility);
-        if (baseCands.length) cmd = baseCands[0];
-        else {
-          const pool = sortedKeys(state.persons)
-            .filter((p) => okCmd(p) && !isAutonomousLord(state, p) && loyaltyOf(state.persons[p]) >= MIN_APPOINT_LOYALTY)
-            .sort(byAbility);
-          if (pool.length) cmd = pool[0];
-        }
+    // 担当地域の重なりが大きい順に前の軍団を引き継ぐ。1つの軍団を引き継ぐのは1つだけ
+    const links = comps.flatMap((comp) => Object.values(prev).filter((c) => c.faction === fid).map((c) => ({
+      comp, c, shared: c.regions.filter((rid) => comp.regions.includes(rid)).length,
+    }))).filter((l) => l.shared > 0)
+      .sort((a, b) => compareTuple([-a.shared, a.c.id, a.comp.regions[0]], [-b.shared, b.c.id, b.comp.regions[0]]));
+    const assigned = new Set<string>();
+    const inherited = new Set<string>();
+    for (const { comp, c } of links) {
+      if (comp.previous || inherited.has(c.id)) continue;
+      comp.previous = c;
+      inherited.add(c.id);
+      if (commanderEligible(state, cfg, fid, c.commander)) {
+        comp.commander = c.commander;
+        assigned.add(c.commander);
       }
+    }
+
+    // 続投をすべて決めてから、残った人物で空席を埋める
+    for (const { regions, bases, previous, commander } of comps) {
+      const pick = (pids: string[]) => best(pids.filter((p) => commanderEligible(state, cfg, fid, p) && !assigned.has(p)
+        && loyaltyOf(state.persons[p]) >= MIN_APPOINT_LOYALTY).map((p) => {
+        const s = state.persons[p].stats;
+        return [-s.leadership, -s.valor, -s.intellect, p];
+      }));
+      const cmd = commander ?? pick(bases)
+        ?? pick(Object.keys(state.persons).filter((p) => !isAutonomousLord(state, p)));
       if (!cmd) continue;
-      assignedCmd.add(cmd);
-      for (const rid of comp) assignedReg.add(rid);
+      assigned.add(cmd);
+      const hq = previous && regions.includes(previous.hq) ? previous.hq : richest(state, regions);
+      const id = `corps-${fid}-${hq}`;
       next[id] = {
-        id, faction: fid, commander: cmd, hq, regions: comp,
-        formed_month: existing ? existing.formed_month : month,
-        commander_since: existing && existing.commander === cmd ? existing.commander_since : month,
+        id, faction: fid, commander: cmd, hq, regions,
+        formed_month: previous?.formed_month ?? month,
+        commander_since: previous?.commander === cmd ? previous.commander_since : month,
       };
     }
   }

@@ -10,7 +10,7 @@ import { advanceLoyalty } from './loyalty.ts';
 import { concentrationShares, evaluateDecisions, rearLevy, resolveCampaignsAndBattles, resolveConflictsAndLaunch } from './processes.ts';
 import { evaluateIntents, resolveDefections, resolveRebellions } from './repertoire.ts';
 import { PurposeRNG } from './rng.ts';
-import { corpsAttackBlockedByDiplomacy, corpsAutonomyDecay, corpsOfCommander, corpsOfRegion, syncTheaterCorps } from './theaterCorps.ts';
+import { corpsAttackBlockedByDiplomacy, corpsAutonomyDecay, corpsOfCommander, corpsOfRegion, corpsTroopShare, syncTheaterCorps } from './theaterCorps.ts';
 
 const ON: Partial<ConfigValues> = { THEATER_CORPS_ENABLED: 1 };
 
@@ -345,5 +345,165 @@ describe('方面軍の E4 接続・変換・決定性（#32 #448）', () => {
     eShift.run(startIdx + 1200, endIdx + 1200);
     expect(canonicalStateHash(restoreMonths(eShift.state, 100))).toBe(canonicalStateHash(eFullOrig.state));
     expect(Object.keys(eFullOrig.state.theater_corps ?? {}).length).toBeGreaterThan(0);
+  });
+});
+
+describe('方面軍の継続と中央との分担（#497 のレビュー指摘）', () => {
+  const invasions = (eng: IncidentEngine, seed = 0, amplitude = 0) =>
+    evaluateDecisions(eng.state, eng.config, new PurposeRNG(seed), amplitude, START)[0]
+      .filter((i): i is import('./types.ts').InvasionIntent => 'origin_region' in i && 'target_region' in i);
+  const ready = (s: State, cfg: Partial<ConfigValues> = ON) => {
+    const eng = engineOf(s, cfg);
+    eng.state.factions.a.maintainable_troops = 5000;
+    syncTheaterCorps(eng.ctx);
+    return eng;
+  };
+  /** 当主を攻囲中の作戦に出し、中央に代役を探させる。 */
+  const sendHeadAway = (s: State) => {
+    s.campaigns.away = {
+      attacker: 'a', commander: 'head_a', origin: 'r0', target: 'r4', troops_active: 100, supply_carried: 100,
+      supply_line_ok: true, phase: 'besieging', contested: false, objective_outcome: null, launch_month: START - 1,
+    };
+    s.persons.head_a.active_campaign_id = 'away';
+  };
+  const addTarget = (s: State, id: string, ...origins: string[]) => {
+    s.regions[id] = region('b', origins, { garrison: 120, mobilizable_troops: 0, supply_stock: 300 });
+    for (const o of origins) s.regions[o].neighbors.push(id);
+  };
+
+  it('石高の高い隣国を取っても、同じ軍団と軍団長が続く', () => {
+    const s = corpsWorld();
+    s.regions.r2.resource_bases = ['ret_a'];
+    s.regions.r4.kokudaka = 3000;
+    const eng = ready(s);
+    const before = structuredClone(corpsOfRegion(eng.state, 'r3')!);
+    expect(before.commander).toBe('ret_a');
+    eng.state.regions.r2.resource_bases = [];
+    eng.state.regions.r4.controller = 'a';
+    eng.ctx.month_index = START + 1;
+    syncTheaterCorps(eng.ctx);
+    expect(corpsOfRegion(eng.state, 'r4')).toEqual({ ...before, regions: ['r2', 'r3', 'r4'] });
+  });
+
+  it('新しい軍団は、続投する軍団長を引き抜かない', () => {
+    const eng = ready(corpsWorld());
+    expect(corpsOfRegion(eng.state, 'r3')?.commander).toBe('gen_a');
+    // 地域IDの順で先に来る飛び地に、2つ目の軍団ができる
+    eng.state.regions.q2 = region('a', [], { garrison: 200, mobilizable_troops: 200 });
+    addTarget(eng.state, 'q3', 'q2');
+    eng.ctx.month_index = START + 1;
+    syncTheaterCorps(eng.ctx);
+    expect(corpsOfRegion(eng.state, 'r3')?.commander).toBe('gen_a');
+    expect(corpsOfRegion(eng.state, 'q2')?.commander).toBe('ret_a');
+  });
+
+  it('軍団長を浸透の役に選ばない', () => {
+    const agents = (cfg: Partial<ConfigValues>) => {
+      const s = corpsWorld();
+      s.factions.a.treasury_supply = 5000;
+      s.persons.ret_a.stats.intellect = 74;
+      const eng = ready(s, { ...cfg, INFILTRATION_THRESHOLD: -1000 });
+      return evaluateIntents(eng.state, eng.config, new PurposeRNG(0), 0, START)
+        .flatMap((i) => (i.kind === 'infiltration' && i.actor_id === 'a' ? [i.agent_id] : []));
+    };
+    const plain = corpsWorld();
+    plain.factions.a.treasury_supply = 5000;
+    const off = engineOf(plain, { INFILTRATION_THRESHOLD: -1000 });
+    expect(evaluateIntents(off.state, off.config, new PurposeRNG(0), 0, START)
+      .flatMap((i) => (i.kind === 'infiltration' && i.actor_id === 'a' ? [i.agent_id] : []))).toEqual(['gen_a']);
+    expect(agents(ON)).toEqual(['ret_a']);
+  });
+
+  it('当主が出陣中でも中央は軍団長を使わず、兵力比に中央の兵を数えない', () => {
+    const s = corpsWorld();
+    s.regions.r1.mobilizable_troops = 500;
+    addTarget(s, 'r5', 'r1');
+    sendHeadAway(s);
+    const eng = ready(s);
+    const corps = corpsOfRegion(eng.state, 'r3')!;
+    expect(corps.commander).toBe('gen_a');
+    const central = invasions(eng).filter((i) => i.corps_id === undefined);
+    expect(central.map((i) => i.commander_id)).toEqual(['ret_a']);
+    const share = corpsTroopShare(eng.state, corps);
+    eng.state.campaigns.central = { ...eng.state.campaigns.away, commander: 'gen_a', origin: 'r1', troops_active: 250 };
+    eng.state.regions.r1.mobilizable_troops -= 250;
+    expect(corpsTroopShare(eng.state, corps)).toBe(share);
+  });
+
+  it('中央に指揮官がいない月も、軍団は自分で出兵する', () => {
+    const s = corpsWorld();
+    delete s.persons.ret_a;
+    sendHeadAway(s);
+    s.campaigns.away.target = 'r6';
+    addTarget(s, 'r6', 'r0');
+    const eng = ready(s);
+    expect(invasions(eng).map((i) => [i.commander_id, i.target_region])).toEqual([['gen_a', 'r4']]);
+  });
+
+  it('軍団の評価も振幅で揺れ、乱数の跡が残る', () => {
+    const eng = ready(corpsWorld());
+    const scores = new Set<number>();
+    for (let seed = 0; seed < 10; seed++) for (const i of invasions(eng, seed, 50)) if (i.corps_id) scores.add(i.priority_score);
+    expect(scores.size).toBeGreaterThan(1);
+    const [, trace] = evaluateDecisions(eng.state, eng.config, new PurposeRNG(0), 50, START);
+    expect(trace.find((t) => t.faction === 'a')?.rng_traces).toHaveLength(1);
+  });
+
+  it('中央と軍団は、同じ月に同じ標的へ重ねて出兵しない', () => {
+    const s = corpsWorld();
+    s.regions.r1.mobilizable_troops = 400;
+    s.regions.r1.neighbors.push('r4');
+    s.regions.r4.neighbors.push('r1');
+    addTarget(s, 'r5', 'r3');
+    const eng = ready(s);
+    const orders = invasions(eng);
+    expect(orders.map((i) => i.target_region).sort()).toEqual(['r4', 'r5']);
+    resolveConflictsAndLaunch(eng.ctx, orders);
+    expect(Object.values(eng.state.campaigns)).toHaveLength(2);
+  });
+
+  it('攻囲の優勢は、実際に守る軍団長で測る', () => {
+    const phaseAfter = (held: boolean) => {
+      const s = corpsWorld();
+      s.persons.strong_a = { ...person('a'), role: 'retainer', stats: { leadership: 95, valor: 95, intellect: 95, politics: 95, loyalty: 90, ambition: 20 } };
+      Object.assign(s.regions.r3, { garrison: 400, mobilizable_troops: 0 });
+      s.regions.r2.mobilizable_troops = 0;
+      const eng = ready(s);
+      if (held) corpsOfRegion(eng.state, 'r3')!.commander = 'ret_a';
+      else eng.state.theater_corps = {};
+      eng.state.campaigns.atk = {
+        attacker: 'b', commander: 'head_b', origin: 'r4', target: 'r3', troops_active: 800, supply_carried: 400,
+        supply_line_ok: true, phase: 'besieging', contested: false, objective_outcome: null, launch_month: START - 1,
+      };
+      eng.state.persons.head_b.active_campaign_id = 'atk';
+      resolveCampaignsAndBattles(eng.ctx);
+      return eng.state.campaigns.atk.phase;
+    };
+    expect(phaseAfter(true)).toBe('besieging'); // 弱い軍団長が守るので囲み続ける
+    expect(phaseAfter(false)).toBe('retreated'); // 軍団がなければ、最も強い家臣が守る見込みで囲みを解く
+  });
+
+  it.each([false, true])('独立で元の家へ帰す兵は、持ち出す地域へ入らない（軍団長の出陣中: %s）', (campaigning) => {
+    const s = corpsWorld();
+    // 本部 r2 の隣のうち、持ち出す r3 が中央の r9 よりID順で先に来る
+    const w = JSON.parse(JSON.stringify(s).replaceAll('"r1"', '"r9"')) as State;
+    const eng = ready(w);
+    eng.state.persons.gen_a.stats.loyalty = 10;
+    eng.state.persons.gen_a.stats.ambition = 90;
+    if (campaigning) {
+      eng.state.campaigns.out = {
+        attacker: 'a', commander: 'gen_a', origin: 'r3', target: 'r4', troops_active: 200, supply_carried: 0,
+        supply_line_ok: true, phase: 'besieging', contested: false, objective_outcome: null, launch_month: START - 1,
+      };
+      eng.state.persons.gen_a.active_campaign_id = 'out';
+    }
+    const troops = (rid: string) => eng.state.regions[rid].garrison + eng.state.regions[rid].mobilizable_troops;
+    const [front, home] = [troops('r3'), troops('r0') + troops('r9')];
+    resolveDefections(eng.ctx, [{
+      kind: 'defection', person_id: 'gen_a', origin_faction_id: 'a', mode: 'independence', target_faction_id: null, priority_score: 140,
+    }]);
+    expect(eng.state.regions.r3.controller).toBe('fac_ind_gen_a');
+    expect(troops('r3')).toBe(front);
+    expect(troops('r0') + troops('r9')).toBeGreaterThan(home + (campaigning ? 200 : 0));
   });
 });

@@ -93,10 +93,8 @@ export function advanceLoyalty(ctx: Context): void {
     const unsettled = changed !== null && month - changed <= cfg.SUCCESSION_UNSETTLED_MONTHS;
     if (unsettled) delta -= cfg.LOYALTY_SUCCESSION_DECAY;
     if (cfg.LANDLESS_LOYALTY_DECAY && isAdrift(state, fid, cfg)) delta -= cfg.LANDLESS_LOYALTY_DECAY;
-    if (cfg.THEATER_CORPS_ENABLED === 1) {
-      const corps = corpsOfCommander(state, pid);
-      if (corps) delta -= corpsAutonomyDecay(state, cfg, corps, month);
-    }
+    const corps = corpsOfCommander(state, pid);
+    if (corps) delta -= corpsAutonomyDecay(state, cfg, corps, month);
     if (delta) {
       shiftLoyalty(ctx, null, pid, delta, 'gradient', unsettled ? [incidentId] : []);
     }

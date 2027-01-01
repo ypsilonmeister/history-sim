@@ -43,7 +43,7 @@ import {
   availableAbdicationHead, abdicationCandidates, retainerPressure, isCurrentBurdenPair, reconcileRetainerBurden,
   retainerBurden,
 } from './reconcile.ts';
-import { corpsAttackBlockedByDiplomacy, corpsOfRegion, corpsRegionsOfFaction } from './theaterCorps.ts';
+import { centralCommanders, corpsAttackBlockedByDiplomacy, corpsOfRegion, corpsRegionsOfFaction } from './theaterCorps.ts';
 
 function retreat(ctx: Context, cid: string, phase: string, cause: string | null | undefined,
   objective: string | null = null): void {
@@ -99,10 +99,10 @@ export function concentrationShares(
   const out: [string, number][] = [[originId, share(originId, origin)]];
   if (cfg.CONCENTRATION === 1) {
     // 判断と出陣の両方で、中央同士または同一軍団内の兵だけを集中する。
-    const corps = cfg.THEATER_CORPS_ENABLED === 1 ? corpsOfRegion(state, originId) : null;
+    const corps = corpsOfRegion(state, originId);
     for (const n of [...req(origin, 'neighbors')].sort(compareStr)) {
       if (n === originId) continue;
-      if (cfg.THEATER_CORPS_ENABLED === 1 && corpsOfRegion(state, n) !== corps) continue;
+      if (corpsOfRegion(state, n) !== corps) continue;
       const r = req(state.regions, n);
       if (monthIdx !== undefined && snowClosed(cfg, state.regions, originId, n, monthIdx)) continue;
       if (r.controller === fid && r.occupier === null) out.push([n, share(n, r)]);
@@ -604,28 +604,22 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
       continue;
     }
 
-    let commander = head!;
-    if (persons[head!].active_campaign_id !== null
-      || (effectiveAuthority(snapshot, fid) !== null && isActiveInfiltrationAgent(snapshot, head!))) {
-      const free = freeCommanders(snapshot, fid, cfg.NON_COMBATANT_WIFE_ENABLED === 1);
-      if (!free.length) {
-        trace.push({ faction: fid, reason: 'no_available_commander' });
-        skip('no_available_commander');
-        continue;
-      }
-      commander = free[0];
-    }
-
-    const stats = req(persons[head!], 'stats');
-    const leaderScore = floorDiv(
-      safeInt(
-        safeInt(req(stats, 'ambition') * cfg.LEADER_WEIGHT_AMBITION)
-        + safeInt(req(stats, 'leadership') * cfg.LEADER_WEIGHT_LEADERSHIP)
-        + (cfg.INVASION_LEADER_INTELLECT && !cfg.INVASION_INTELLECT_NOISE
-          ? safeInt(req(stats, 'intellect') * cfg.LEADER_WEIGHT_INTELLECT) : 0),
-      ),
-      100,
-    );
+    const commander = persons[head!].active_campaign_id !== null
+      || (effectiveAuthority(snapshot, fid) !== null && isActiveInfiltrationAgent(snapshot, head!))
+      ? centralCommanders(snapshot, cfg, fid)[0] ?? null : head!;
+    const leaderScoreOf = (pid: string) => {
+      const stats = req(persons[pid], 'stats');
+      return floorDiv(
+        safeInt(
+          safeInt(req(stats, 'ambition') * cfg.LEADER_WEIGHT_AMBITION)
+          + safeInt(req(stats, 'leadership') * cfg.LEADER_WEIGHT_LEADERSHIP)
+          + (cfg.INVASION_LEADER_INTELLECT && !cfg.INVASION_INTELLECT_NOISE
+            ? safeInt(req(stats, 'intellect') * cfg.LEADER_WEIGHT_INTELLECT) : 0),
+        ),
+        100,
+      );
+    };
+    const leaderScore = leaderScoreOf(head!);
     const over = factionTotalTroops(snapshot, fid) > f.maintainable_troops;
     const penalty = safeInt(f.exhaustion + (over ? cfg.OVER_CAPACITY_SCORE_PENALTY : 0));
     const authorityDetail = cfg.HOUSE_CONSENT_ENABLED === 1 ? houseAuthorityDetail(snapshot, cfg, fid, month) : null;
@@ -642,15 +636,15 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
     const candidates: [number, number, string, string, number, number, number, number, boolean][] = [];
     const evaluations: InvasionEvaluation[] = [];
     const destinations = fronts?.get(fid);
-    const noiseByTarget = new Map<string, number>();
+    const rollByTarget = new Map<string, number>();
     /** 同盟相手の候補（出発地>対象）の抑止の量。 */
     const reluctanceOf = new Map<string, number>();
     const rngTraces: RngTrace[] = [];
     const passageRefused = (targetId: string, holder: string | null) =>
       holder !== null && activePassage.some((p) => p.acceptor === fid && p.target === targetId && p.blocker === holder);
     const scoreCandidate = (originId: string, targetId: string, holder: string | null, troops: number,
-      supply: number, originShare: number, noise: number) => {
-    const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply, commander);
+      supply: number, originShare: number, noise: number, commanderId: string, leader: number) => {
+    const estimate = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply, commanderId);
     const motives = invasionMotives(snapshot, cfg, month, fid, holder, targetId);
     if (passageRefused(targetId, holder)) {
       motives.request = safeInt(motives.request + cfg.MOTIVE_REQUEST_POINTS);
@@ -659,7 +653,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
     const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
     const terms: InvasionEvaluation['terms'] = {
       nominal: nominal(snapshot, cfg, month, fid, holder).score,
-      strength: estimate.strength, leader: leaderScore, consent: consentScore, ...motives,
+      strength: estimate.strength, leader, consent: consentScore, ...motives,
       rear: rearTerm(snapshot, cfg, fid, originId, targetId, Math.min(troops, originShare), month),
       pretext: pretextTerm(snapshot, cfg, month, fid, holder),
       value: val.value,
@@ -690,6 +684,28 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
     const relationGated = (holder: string | null, terms: InvasionEvaluation['terms']) =>
       cfg.RELATION_GATE === 1 && holder !== null && relationKind(snapshot, fid, holder) === null
       && safeInt(terms.nominal + terms.request + terms.justification) <= 0;
+    /** 揺らぎと補正まで含めた評価。中央も方面軍も同じ物差しで測る。maker は出兵を決める人物。 */
+    const assess = (originId: string, targetId: string, holder: string | null, troops: number, supply: number,
+      originShare: number, commanderId: string, maker: string) => {
+      if (amplitude && !rollByTarget.has(targetId)) {
+        const [roll, rngTrace] = rng.roll('decision', `${fid}:${targetId}`);
+        rngTraces.push(rngTrace);
+        rollByTarget.set(targetId, roll);
+      }
+      const noise = amplitude ? invasionNoise(rollByTarget.get(targetId)!, amplitude,
+        cfg.INVASION_INTELLECT_NOISE ? req(req(persons[maker], 'stats'), 'intellect') : null) : 0;
+      const { estimate, terms, val, score } = scoreCandidate(
+        originId, targetId, holder, troops, supply, originShare, noise, commanderId, leaderScoreOf(maker));
+      const candidate = {
+        month, attacker: fid, defender: holder, target: targetId, origin: originId,
+        troops, supply, exhaustion: f.exhaustion, score,
+      };
+      terms.adjustment = safeInt(stalemateContainmentPenalty(snapshot, cfg, fid, holder, targetId)
+        + (invasionScore?.(candidate) ?? 0));
+      const total = safeInt(score + terms.adjustment);
+      return { candidate, estimate, terms, val, total, thresholdScore: thresholdOf(total, val.value, terms.cost),
+        gated: relationGated(holder, terms) };
+    };
     /**
      * 同盟を破る候補に入れてよい相手（§11-79）。目標維持の下では、同盟相手が占領した自領の
      * 奪回が目標の外でも通るので、入口で止める。
@@ -717,9 +733,59 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
       if (!blockers.has(targetId)) blockers.set(targetId, new Set());
       blockers.get(targetId)!.add(why);
     };
-    const delegated = cfg.THEATER_CORPS_ENABLED === 1 ? corpsRegionsOfFaction(snapshot, fid) : null;
+    const delegated = corpsRegionsOfFaction(snapshot, fid);
+    /** 当月にこの家が出兵を決めた標的。同じ標的へ重ねて出さず、次点を選ばせる。 */
+    const taken = new Set<string>();
+    /** 継続的な方面軍の半自律出兵（Issue #32）。担当地域から、軍団長の能力値で決める。 */
+    const planCorps = () => {
+      for (const corps of Object.values(snapshot.theater_corps ?? {}).sort((a, b) => compareStr(a.id, b.id))) {
+        if (corps.faction !== fid || persons[corps.commander].active_campaign_id !== null) continue;
+        const pinned = corps.regions.some((rid) => regions[rid].neighbors.some((n) => {
+          const other = regions[n].controller;
+          return other !== null && other !== fid && relationKind(snapshot, fid, other) === 'war';
+        }));
+        const found: [number, string, string, number, number][] = [];
+        for (const originId of corps.regions) {
+          const origin = regions[originId];
+          if (origin.occupier !== null) continue;
+          const shares = concentrationShares(snapshot, cfg, fid, originId, month);
+          const baseTroops = shares.reduce((sum, [, v]) => safeInt(sum + v), 0);
+          for (const targetId of [...origin.neighbors].sort(compareStr)) {
+            const target = req(regions, targetId);
+            const holder = target.occupier ?? target.controller;
+            if (holder === fid || taken.has(targetId) || ownSieges.has(targetId)
+              || corpsAttackBlockedByDiplomacy(snapshot, fid, holder) || isClosedVacancy(cfg, target)
+              || edgeClosed(cfg, regions, originId, targetId, month)
+              || (pinned && frontSuppressed(target, holder))) continue;
+            const troops = routeTroops(cfg, regions, originId, targetId, baseTroops);
+            const supply = launchSupply(cfg, origin.supply_stock, troops,
+              crossingSupplyPercent(cfg, regions, originId, targetId));
+            if (troops < cfg.MIN_INVASION_TROOPS || supply < cfg.MIN_LAUNCH_SUPPLY) continue;
+            const { total, thresholdScore, gated } = assess(
+              originId, targetId, holder, troops, supply, shares[0][1], corps.commander, corps.commander);
+            if (!gated && thresholdScore >= cfg.INVASION_THRESHOLD) found.push([-total, targetId, originId, troops, supply]);
+          }
+        }
+        if (!found.length) continue;
+        const [score, targetId, originId, troops, supply] = found.sort(compareTuple)[0];
+        const { cause } = nominal(snapshot, cfg, month, fid, regions[targetId].occupier ?? regions[targetId].controller);
+        taken.add(targetId);
+        intents.push({
+          ...(cause ? { nominal_cause: { ...cause } } : {}),
+          attacker_id: fid, deciding_head_id: head!, commander_id: corps.commander, corps_id: corps.id,
+          origin_region: originId, target_region: targetId, troops_requested: troops, supply_requested: supply,
+          priority_score: -score,
+        });
+      }
+    };
+    if (commander === null) {
+      planCorps();
+      trace.push({ faction: fid, reason: 'no_available_commander', ...(rngTraces.length ? { rng_traces: rngTraces } : {}) });
+      skip('no_available_commander');
+      continue;
+    }
     for (const originId of sortedKeys(regions)) {
-      if (delegated?.has(originId)) continue;
+      if (delegated.has(originId)) continue;
       const origin = regions[originId];
       if (origin.controller !== fid || origin.occupier !== null) continue;
       const shares = concentrationShares(snapshot, cfg, fid, originId, month);
@@ -758,29 +824,11 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
         marginProbe?.({ kind: 'launch_gate', item: 'route_supply', month, faction: fid, origin: originId,
           target: targetId, value: supply - cfg.MIN_LAUNCH_SUPPLY });
         if (supply < cfg.MIN_LAUNCH_SUPPLY) continue;
-        if (!noiseByTarget.has(targetId)) {
-          let noise = 0;
-          if (amplitude) {
-            const [roll, rngTrace] = rng.roll('decision', `${fid}:${targetId}`);
-            rngTraces.push(rngTrace);
-            noise = invasionNoise(roll, amplitude, cfg.INVASION_INTELLECT_NOISE ? req(stats, 'intellect') : null);
-          }
-          noiseByTarget.set(targetId, noise);
-        }
-        const { estimate, terms, val, score } = scoreCandidate(
-          originId, targetId, holder, troops, supply, originShare, noiseByTarget.get(targetId)!);
+        const { candidate, estimate, terms, val, total, thresholdScore, gated } = assess(
+          originId, targetId, holder, troops, supply, originShare, commander, head!);
         if (terms.alliance !== undefined) reluctanceOf.set(`${originId}>${targetId}`, 0 - terms.alliance);
-        const candidate = {
-          month, attacker: fid, defender: holder, target: targetId, origin: originId,
-          troops, supply, exhaustion: f.exhaustion, score,
-        };
-        const staleAdj = stalemateContainmentPenalty(snapshot, cfg, fid, holder, targetId);
-        terms.adjustment = safeInt(staleAdj + (invasionScore?.(candidate) ?? 0));
-        const total = safeInt(score + terms.adjustment);
-        const thresholdScore = thresholdOf(total, val.value, terms.cost);
         const passes = thresholdScore >= cfg.INVASION_THRESHOLD;
         const rankScore = cfg.TARGET_VALUE_IN_THRESHOLD === 1 ? total : (passes ? total : thresholdScore);
-        const gated = relationGated(holder, terms);
         if (!gated) {
           candidates.push([passes ? 0 : 1, safeInt(-rankScore), targetId, originId, troops, supply, thresholdScore, total, val.resourceUnknown]);
           if (target.controller !== fid) {
@@ -803,7 +851,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
     // 第2巡（§11-75）: 兵・兵糧の不足だけで上の候補から落ちた組を採点する。乱数・フック・プローブに触れない
     if (goalsEnabled || comparisonEnabled || observed) {
       for (const originId of sortedKeys(regions)) {
-        if (delegated?.has(originId)) continue;
+        if (delegated.has(originId)) continue;
         const origin = regions[originId];
         if (origin.controller !== fid || origin.occupier !== null) continue;
         const shares = concentrationShares(snapshot, cfg, fid, originId, month);
@@ -832,7 +880,8 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
           if (fewSupply) block(targetId, 'insufficient_supply');
           // 無主の地域は既存の候補に入るものだけを対象にする
           if (target.controller === fid || target.controller === null) continue;
-          const { terms, val, score } = scoreCandidate(originId, targetId, holder, troops, supply, shares[0][1], 0);
+          const { terms, val, score } = scoreCandidate(
+            originId, targetId, holder, troops, supply, shares[0][1], 0, commander, leaderScore);
           if (relationGated(holder, terms)) {
             block(targetId, 'relation_gate');
             continue;
@@ -909,6 +958,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
           target_region: targetId, troops_requested: troops, supply_requested: supply, priority_score: total,
         };
         intents.push(intent);
+        taken.add(targetId);
         const routeUnknown = cfg.ROUTE_PASSAGE_ENABLED === 1 && routeOf(regions, originId, targetId) === 'unknown';
         Object.assign(entry, {
           reason: 'invade', score: total, origin: originId, target: targetId,
@@ -977,90 +1027,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
       }
     }
     trace.push(entry);
-    // 継続的な方面軍の半自律出兵（Issue #32）。中央評価と兵力・指揮官・二正面抑制を分離する。
-    if (cfg.THEATER_CORPS_ENABLED === 1 && snapshot.theater_corps) {
-      const corpsList = Object.values(snapshot.theater_corps)
-        .filter((c) => c.faction === fid)
-        .sort((a, b) => compareStr(a.id, b.id));
-      for (const corps of corpsList) {
-        const cCmd = persons[corps.commander];
-        if (!cCmd?.alive || cCmd.minor || cCmd.faction !== fid
-          || cCmd.active_campaign_id !== null || isActiveInfiltrationAgent(snapshot, corps.commander)) continue;
-        const cStats = req(cCmd, 'stats');
-        const cLeaderScore = floorDiv(
-          safeInt(
-            safeInt(req(cStats, 'ambition') * cfg.LEADER_WEIGHT_AMBITION)
-            + safeInt(req(cStats, 'leadership') * cfg.LEADER_WEIGHT_LEADERSHIP)
-            + (cfg.INVASION_LEADER_INTELLECT && !cfg.INVASION_INTELLECT_NOISE
-              ? safeInt(req(cStats, 'intellect') * cfg.LEADER_WEIGHT_INTELLECT) : 0),
-          ),
-          100,
-        );
-        const corpsPinned = corps.regions.some((rid) =>
-          regions[rid].neighbors.some((n) => {
-            const ctrl = regions[n].controller;
-            return ctrl !== null && ctrl !== fid && relationKind(snapshot, fid, ctrl) === 'war';
-          }));
-        const cands: [number, string, string, number, number, number][] = [];
-        for (const originId of corps.regions) {
-          const origin = regions[originId];
-          if (origin.controller !== fid || origin.occupier !== null) continue;
-          const originShare = expeditionTroops(
-            snapshot, cfg, fid, originId, floorDiv(safeInt(origin.mobilizable_troops) * cfg.COMMIT_RATIO_PERCENT, 100));
-          if (originShare < cfg.MIN_INVASION_TROOPS || origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY) continue;
-          for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
-            const target = req(regions, targetId);
-            const holder = target.occupier !== null ? target.occupier : target.controller;
-            if (holder === fid || corpsAttackBlockedByDiplomacy(snapshot, fid, holder)) continue;
-            if (isClosedVacancy(cfg, target) || ownSieges.has(targetId)
-              || edgeClosed(cfg, regions, originId, targetId, month)) continue;
-            if (corpsPinned && frontSuppressed(target, holder)) continue;
-            if (Object.hasOwn(snapshot.campaigns, `cmp-${month}-${fid}-${targetId}`)) continue;
-            const troops = routeTroops(cfg, regions, originId, targetId, originShare);
-            if (troops < cfg.MIN_INVASION_TROOPS) continue;
-            const supply = launchSupply(cfg, origin.supply_stock, troops,
-              crossingSupplyPercent(cfg, regions, originId, targetId));
-            if (supply < cfg.MIN_LAUNCH_SUPPLY) continue;
-            const est = estimateInvasion(snapshot, cfg, month, fid, originId, targetId, troops, supply, corps.commander);
-            const motives = invasionMotives(snapshot, cfg, month, fid, holder, targetId);
-            const val = targetValueTerm(snapshot, cfg, fid, targetId, ref, month);
-            const cost = targetCostTerm(snapshot, cfg, fid, originId, targetId, troops);
-            const unmot = cfg.UNMOTIVATED_INVASION_PENALTY > 0 && isUnmotivated(snapshot, cfg, month, fid, holder, targetId,
-              safeInt(nominal(snapshot, cfg, month, fid, holder).score + motives.request + motives.justification))
-              ? -cfg.UNMOTIVATED_INVASION_PENALTY : 0;
-            const score = safeInt(
-              nominal(snapshot, cfg, month, fid, holder).score + est.strength + cLeaderScore + consentScore
-              + motives.request + motives.justification
-              + rearTerm(snapshot, cfg, fid, originId, targetId, Math.min(troops, originShare), month)
-              + pretextTerm(snapshot, cfg, month, fid, holder)
-              + val.value + cost.cost + attritionCost(est.effVisible, est.attack, cfg.TARGET_ATTRITION_WEIGHT)
-              + unmot - penalty + stalemateContainmentPenalty(snapshot, cfg, fid, holder, targetId),
-            );
-            const tScore = thresholdOf(score, val.value, cost.cost);
-            if (tScore >= cfg.INVASION_THRESHOLD && !relationGated(holder, {
-              nominal: nominal(snapshot, cfg, month, fid, holder).score, strength: est.strength, leader: cLeaderScore,
-              consent: consentScore, request: motives.request, justification: motives.justification,
-              rear: 0, pretext: 0, value: val.value, cost: cost.cost, noise: 0, burden: -penalty, adjustment: 0,
-            })) {
-              cands.push([-score, targetId, originId, troops, supply, score]);
-            }
-          }
-        }
-        if (cands.length) {
-          cands.sort(compareTuple);
-          const [, targetId, originId, troops, supply, score] = cands[0];
-          const target = regions[targetId];
-          const holder = target.occupier ?? target.controller;
-          const { cause } = nominal(snapshot, cfg, month, fid, holder);
-          intents.push({
-            ...(cause ? { nominal_cause: { ...cause } } : {}),
-            attacker_id: fid, deciding_head_id: head!, commander_id: corps.commander, corps_id: corps.id,
-            origin_region: originId, target_region: targetId, troops_requested: troops, supply_requested: supply,
-            priority_score: score,
-          });
-        }
-      }
-    }
+    planCorps();
   }
   const others = new Map<string, Partial<Record<MeansKind, MeansRecord>>>();
   const outcomes = new Map<string, ComparisonOutcome>();
@@ -1250,7 +1217,7 @@ export function estimateInvasion(state: State, cfg: ConfigValues, month: number,
   let commanderDelta = observation && available
     ? floorDiv((observation.modifier - garrisonMod) * left, cfg.INVASION_MEMORY_MONTHS) : 0;
   if (odds) {
-    const defender = occupation ? occupation.commander : expectedDefender(state, cfg, holder, visible);
+    const defender = occupation ? occupation.commander : expectedDefender(state, cfg, holder, visible, targetId);
     commanderDelta = defender === null ? 0 : safeInt(modifierOf(defender) - garrisonMod);
   }
   const attackerModifier = odds ? modifierOf(commanderId!) : undefined;
@@ -1326,7 +1293,7 @@ function expectedDefender(
     });
   }
   if (candidates.length === 0) return null;
-  if (cfg.THEATER_CORPS_ENABLED === 1 && rid !== undefined) {
+  if (rid !== undefined) {
     const corps = corpsOfRegion(state, rid);
     if (corps && candidates.includes(corps.commander)) return corps.commander;
   }
@@ -1807,7 +1774,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     }
 
     const authority = effectiveAuthority(state, fid);
-    const corpsId = cfg.THEATER_CORPS_ENABLED === 1 ? intent.corps_id : undefined;
+    const corpsId = intent.corps_id;
     const corps = corpsId === undefined ? undefined : state.theater_corps?.[corpsId];
     let commanderId: string;
     if (corpsId !== undefined) {
@@ -1833,7 +1800,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       }
       if ((authority !== null && commanderId !== authority)
         || persons[commanderId].active_campaign_id !== null || isActiveInfiltrationAgent(state, commanderId)) {
-        const free = freeCommanders(state, fid, cfg.NON_COMBATANT_WIFE_ENABLED === 1);
+        const free = centralCommanders(state, cfg, fid);
         if (!free.length) {
           reject(intent, 'no_available_commander');
           continue;
@@ -1915,12 +1882,8 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     }
 
     // 後方からの合力（§11-90）。出兵の可否は起点の兵で決めた後に足す。仮勢力の予定出兵には足さない
-    const delegated = cfg.THEATER_CORPS_ENABLED === 1 ? corpsRegionsOfFaction(state, fid) : null;
-    const allowRear = corps
-      ? (rid: string) => corps.regions.includes(rid)
-      : delegated && delegated.size > 0
-        ? (rid: string) => !delegated.has(rid)
-        : undefined;
+    const delegated = corpsRegionsOfFaction(state, fid);
+    const allowRear = (rid: string) => (corps ? corps.regions.includes(rid) : !delegated.has(rid));
     const rear = cfg.REAR_LEVY_ENABLED === 1 && intent.scheduled === undefined
       ? rearLevy(state, cfg, fid, intent.origin_region, intent.target_region, commanderId, troops, ctx.month_index, allowRear) : [];
     const rearTotal = rear.reduce((sum, s) => safeInt(sum + s.mobilizable + s.garrison), 0);
@@ -2104,7 +2067,7 @@ function siegeSuperior(ctx: Context, c: Campaign): boolean {
     }
   }
   const defTroops = safeInt(safeInt(target.garrison + expectedLevy(cfg, target)) + relief);
-  const defender = expectedDefender(state, cfg, holder, defTroops);
+  const defender = expectedDefender(state, cfg, holder, defTroops, rid);
   const { atkPower, defEff } = battlePowers(cfg, {
     atkTroops: c.troops_active, atkStats: req(req(state.persons, c.commander), 'stats'), atkHasSupply: true,
     defTroops, defStats: defender ? req(req(state.persons, defender), 'stats') : cfg.DEFAULT_GARRISON_COMMANDER,
