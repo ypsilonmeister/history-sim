@@ -82,6 +82,8 @@ export function windows(item: Item) {
 }
 
 const contains = ([a, b]: Span, m: number) => a <= m && m <= b;
+// 背骨の合否は spine.json の period_end までの観測で決める。実行期間を延ばしても項目の意味は変えない（#448）。
+const scoringEnd = span([data.meta.period_end, data.meta.period_end])[1];
 const { allowed, repeat }: { allowed: Record<string, string[]>; repeat: typeof data.negative_signals.repeat } = data.negative_signals;
 const launches = (o: SpineObservation, region: string) =>
   o.chronicle.filter(i => i.kind === 'invasion_launched' && i.region_id === region);
@@ -483,7 +485,9 @@ function scoreItem(o: SpineObservation, item: Item, previous: Row[], invasions: 
 
 export function score(observation: SpineObservation) {
   // 同月内の因果順を保ったまま、最初の事件と反復窓を月順に調べる。
-  const o = { ...observation, chronicle: [...observation.chronicle].sort((a, b) => a.month_index - b.month_index) };
+  const last = Math.min(observation.last, scoringEnd);
+  const o = { ...observation, last, chronicle: observation.chronicle.filter(i => i.month_index <= last)
+    .sort((a, b) => a.month_index - b.month_index) };
   const rows: Row[] = [];
   const invasions: Record<string, number> = {};
   for (const item of data.items as Item[]) rows.push(scoreItem(o, item, rows, invasions));

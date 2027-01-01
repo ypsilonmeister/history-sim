@@ -254,6 +254,78 @@
       "access": "viewed",
       "evidence_type": "compiled",
       "checked_on": "2026-12-31"
+    },
+    {
+      "id": "IGA-MOMOCHI",
+      "title": "伊賀市「百地砦跡」",
+      "locator": "本文：天文14年(1545)一宮頭役次第に「喰代もゝ地殿」、城郭遺構。",
+      "url": "https://adeac.jp/iga-city/texthtml/d500010/mp000010-100050/ht300050",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "IGA-ICHINOMIYA",
+      "title": "伊賀市デジタルアーカイブ「木津家文書」一宮頭役次第目録",
+      "locator": "文書目録の天文14年(1545)を確認。原史料画像・翻刻の直接照合ではない。",
+      "url": "https://adeac.jp/iga-city/catalog/mp402760-100040",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "IGA-MAP",
+      "title": "伊賀市デジタルアーカイブ 百地砦跡",
+      "locator": "地図の代表点34.737727,136.218007。",
+      "url": "https://adeac.jp/viewitem/iga-city/viewer/etc/topg/tanbo/index.html?course=ninja&lat=34.737727&lng=136.218007&zoom=17",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "IGA-LECTURE",
+      "title": "三重大学 伊賀連携フィールド講座 2025",
+      "locator": "国人の自立性・血縁地縁集団、他家との都度の契約を解説。",
+      "url": "https://www.human.mie-u.ac.jp/kenkyu/ken-prj/iga/kouza/2025/2025-3.html",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "IGA-EXCAVATION",
+      "title": "三重県埋蔵文化財調査報告125-2-2 森脇遺跡・遊山城跡",
+      "locator": "pp.33–34：柘植三方、伊賀惣国の記述・一揆成立の時期の議論。",
+      "url": "https://sitereports.nabunken.go.jp/files/attach/28/28357/20498_1_%E6%A3%AE%E8%84%87%E9%81%BA%E8%B7%A1%E7%AC%AC4%E6%AC%A1%E3%83%BB%E9%81%8A%E5%B1%B1%E5%9F%8E%E8%B7%A1%E7%99%BA%E6%8E%98%E8%AA%BF%E6%9F%BB%E5%A0%B1%E5%91%8A.pdf#page=36",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "OKI-KOUNOO",
+      "title": "隠岐の島町教育委員会「国府尾城跡活用整備の検討にかかる報告書」",
+      "locator": "印刷29頁表20、31–32頁表23、42–46頁。1475年寄進状写、1540年竹生島奉加帳、隠岐氏惣領家と都万庶子家の考証。",
+      "url": "https://www.town.okinoshima.shimane.jp/www/contents/1688348050688/simple/kounoo2023-5.pdf",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "OKI-KOUNOO-INTRO",
+      "title": "隠岐の島町教育委員会「国府尾城跡活用整備の検討にかかる報告書」",
+      "locator": "印刷4頁、隠岐氏居城、尼子との被官関係・在地勢力。",
+      "url": "https://www.town.okinoshima.shimane.jp/www/contents/1688348050688/simple/kounoo2023-1.pdf",
+      "access": "viewed",
+      "evidence_type": "official_secondary",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "OKI-CODH",
+      "title": "CODH 日本歴史地名大系 国府尾城跡",
+      "locator": "施設地点代表36.204610,133.320665。城の主郭の厳密位置ではない。CC BY 4.0 doi:10.20676/00000456。",
+      "url": "https://geoshape.ex.nii.ac.jp/nrct-poi/resource/33/330000274700.html",
+      "access": "viewed",
+      "evidence_type": "compiled",
+      "checked_on": "2027-01-01"
     }
   ],
   "provinces": [
@@ -349,14 +421,19 @@
     },
     {
       "parent": "iga",
-      "local": null,
-      "site_faction": null,
+      "local": "iga_momochi",
+      "site_faction": "momochi-iga",
       "parent_controller": null,
       "source_ids": [
         "BG12-IG1",
-        "BG12-IG2"
+        "BG12-IG2",
+        "IGA-MOMOCHI",
+        "IGA-ICHINOMIYA",
+        "IGA-MAP",
+        "IGA-LECTURE",
+        "IGA-EXCAVATION"
       ],
-      "inference": "国人の地域的活動は、1560年5月の統一政権の証拠ではない。仁木氏や後年の惣国一揆を面支配にしない。福地城の存在から当月城主も決めない。"
+      "inference": "国人の地域的活動は、1560年5月の統一政権の証拠ではない。仁木氏や後年の惣国一揆を面支配にしない。福地城の存在から当月城主も決めない。 2027-01-01追考証：1545年一宮頭役次第の喰代百地氏と百地砦跡から家の局地的足場の連続を推定。1560-05個人在城・家督・恒常的な軍事権限は不明。惣国の成立時期と国人集団の自立性を区別し、福地城・仁木氏・惣国一揆を全伊賀の支配にしない。"
     },
     {
       "parent": "sado",
@@ -371,13 +448,16 @@
     },
     {
       "parent": "oki",
-      "local": null,
-      "site_faction": null,
+      "local": "oki_kounoo",
+      "site_faction": "oki-kounoo",
       "parent_controller": null,
       "source_ids": [
-        "BG12-OK1"
+        "BG12-OK1",
+        "OKI-KOUNOO",
+        "OKI-KOUNOO-INTRO",
+        "OKI-CODH"
       ],
-      "inference": "隠岐氏の活動や1562年の美多庄を確認しても1560年5月の国府尾城の主や一国支配を確定できない。遷宮・公領の名義・代官権は同義ではないため保留。"
+      "inference": "隠岐氏の活動や1562年の美多庄を確認しても1560年5月の国府尾城の主や一国支配を確定できない。遷宮・公領の名義・代官権は同義ではないため保留。 2027-01-01追考証：1475年寄進状写と報告書の隠岐惣領家（西郷）の戦国期の居城考証、豊清・為清の活動記録から家の局地的足場を推定。1560-05当主・在城者・軍事権限は不明。都万庶子家、美多庄公領・代官・公文職を一国一円支配と同一視せず、尼子との従属を当月の外交データに遡及しない。"
     },
     {
       "parent": "tango",
@@ -872,10 +952,15 @@
       "confidence": "probable",
       "source_ids": [
         "BG12-IG1",
-        "BG12-IG2"
+        "BG12-IG2",
+        "IGA-MOMOCHI",
+        "IGA-ICHINOMIYA",
+        "IGA-MAP",
+        "IGA-LECTURE",
+        "IGA-EXCAVATION"
       ],
       "verdict": "adopted_with_note",
-      "note": "国人の地域的活動は、1560年5月の統一政権の証拠ではない。仁木氏や後年の惣国一揆を面支配にしない。福地城の存在から当月城主も決めない。",
+      "note": "国人の地域的活動は、1560年5月の統一政権の証拠ではない。仁木氏や後年の惣国一揆を面支配にしない。福地城の存在から当月城主も決めない。 2027-01-01追考証：1545年一宮頭役次第の喰代百地氏と百地砦跡から家の局地的足場の連続を推定。1560-05個人在城・家督・恒常的な軍事権限は不明。惣国の成立時期と国人集団の自立性を区別し、福地城・仁木氏・惣国一揆を全伊賀の支配にしない。",
       "controller": null,
       "in_world": true
     },
@@ -937,10 +1022,13 @@
       "evidence_type": "official_secondary",
       "confidence": "probable",
       "source_ids": [
-        "BG12-OK1"
+        "BG12-OK1",
+        "OKI-KOUNOO",
+        "OKI-KOUNOO-INTRO",
+        "OKI-CODH"
       ],
       "verdict": "adopted_with_note",
-      "note": "隠岐氏の活動や1562年の美多庄を確認しても1560年5月の国府尾城の主や一国支配を確定できない。遷宮・公領の名義・代官権は同義ではないため保留。",
+      "note": "隠岐氏の活動や1562年の美多庄を確認しても1560年5月の国府尾城の主や一国支配を確定できない。遷宮・公領の名義・代官権は同義ではないため保留。 2027-01-01追考証：1475年寄進状写と報告書の隠岐惣領家（西郷）の戦国期の居城考証、豊清・為清の活動記録から家の局地的足場を推定。1560-05当主・在城者・軍事権限は不明。都万庶子家、美多庄公領・代官・公文職を一国一円支配と同一視せず、尼子との従属を当月の外交データに遡及しない。",
       "controller": null,
       "in_world": true
     },
@@ -1033,6 +1121,88 @@
       "in_world": true,
       "home_region": "iki_tateishi",
       "head": null
+    },
+    {
+      "id": "iga_momochi",
+      "kind": "region",
+      "claim_id": "BG12:region:iga_momochi",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IG1",
+        "BG12-IG2",
+        "IGA-MOMOCHI",
+        "IGA-ICHINOMIYA",
+        "IGA-MAP",
+        "IGA-LECTURE",
+        "IGA-EXCAVATION"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1545年一宮頭役次第の喰代百地氏と百地砦跡から家の局地的足場の連続を推定。1560-05個人在城・家督・恒常的な軍事権限は不明。惣国の成立時期と国人集団の自立性を区別し、福地城・仁木氏・惣国一揆を全伊賀の支配にしない。",
+      "in_world": true,
+      "parent": "iga",
+      "controller": "momochi-iga"
+    },
+    {
+      "id": "momochi-iga",
+      "kind": "faction",
+      "claim_id": "BG12:faction:momochi-iga",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-IG1",
+        "BG12-IG2",
+        "IGA-MOMOCHI",
+        "IGA-ICHINOMIYA",
+        "IGA-MAP",
+        "IGA-LECTURE",
+        "IGA-EXCAVATION"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1545年一宮頭役次第の喰代百地氏と百地砦跡から家の局地的足場の連続を推定。1560-05個人在城・家督・恒常的な軍事権限は不明。惣国の成立時期と国人集団の自立性を区別し、福地城・仁木氏・惣国一揆を全伊賀の支配にしない。",
+      "in_world": true,
+      "home_region": "iga_momochi",
+      "head": null
+    },
+    {
+      "id": "oki_kounoo",
+      "kind": "region",
+      "claim_id": "BG12:region:oki_kounoo",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-OK1",
+        "OKI-KOUNOO",
+        "OKI-KOUNOO-INTRO",
+        "OKI-CODH"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1475年寄進状写と報告書の隠岐惣領家（西郷）の戦国期の居城考証、豊清・為清の活動記録から家の局地的足場を推定。1560-05当主・在城者・軍事権限は不明。都万庶子家、美多庄公領・代官・公文職を一国一円支配と同一視せず、尼子との従属を当月の外交データに遡及しない。",
+      "in_world": true,
+      "parent": "oki",
+      "controller": "oki-kounoo"
+    },
+    {
+      "id": "oki-kounoo",
+      "kind": "faction",
+      "claim_id": "BG12:faction:oki-kounoo",
+      "basis": "inference",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "BG12-OK1",
+        "OKI-KOUNOO",
+        "OKI-KOUNOO-INTRO",
+        "OKI-CODH"
+      ],
+      "verdict": "adopted_with_note",
+      "note": "1475年寄進状写と報告書の隠岐惣領家（西郷）の戦国期の居城考証、豊清・為清の活動記録から家の局地的足場を推定。1560-05当主・在城者・軍事権限は不明。都万庶子家、美多庄公領・代官・公文職を一国一円支配と同一視せず、尼子との従属を当月の外交データに遡及しない。",
+      "in_world": true,
+      "home_region": "oki_kounoo",
+      "head": null
     }
   ],
   "issue254": {
@@ -1084,6 +1254,18 @@
         "person": null,
         "head_changed_month": "不明",
         "reason": "史料の年次に矛盾があり当主を確定しない。"
+      },
+      {
+        "faction": "momochi-iga",
+        "person": null,
+        "head_changed_month": "不明",
+        "reason": "局地の足場の考証のみ。1560-05の当主は確定しない。"
+      },
+      {
+        "faction": "oki-kounoo",
+        "person": null,
+        "head_changed_month": "不明",
+        "reason": "局地の足場の考証のみ。1560-05の当主は確定しない。"
       }
     ]
   }

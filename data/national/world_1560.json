@@ -39,7 +39,7 @@
       5
     ],
     "end": [
-      1573,
+      1574,
       12
     ]
   },
@@ -1069,6 +1069,38 @@
       "home_region": "iki_tateishi",
       "stub": {
         "replace_with": "tateishi-iki",
+        "schedule": []
+      }
+    },
+    "momochi-iga": {
+      "exists": true,
+      "status": "active",
+      "head": null,
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "喰代百地",
+      "home_region": "iga_momochi",
+      "stub": {
+        "replace_with": "momochi-iga",
+        "schedule": []
+      }
+    },
+    "oki-kounoo": {
+      "exists": true,
+      "status": "active",
+      "head": null,
+      "heir_status": "unknown",
+      "heirs": [],
+      "treasury_supply": 0,
+      "maintainable_troops": 0,
+      "exhaustion": 0,
+      "name": "隠岐（国府尾）",
+      "home_region": "oki_kounoo",
+      "stub": {
+        "replace_with": "oki-kounoo",
         "schedule": []
       }
     }
@@ -7318,16 +7350,17 @@
         "ise_north",
         "ise_south",
         "omi_south",
-        "yamashiro"
+        "yamashiro",
+        "iga_momochi"
       ],
       "terrain": "plain",
       "devastation": 0,
-      "population": 1000,
-      "kokudaka": 300,
-      "garrison": 50,
-      "mobilizable_troops": 20,
-      "supply_stock": 20,
-      "appraised_kokudaka": 100000,
+      "population": 900,
+      "kokudaka": 270,
+      "garrison": 45,
+      "mobilizable_troops": 18,
+      "supply_stock": 18,
+      "appraised_kokudaka": 90000,
       "provisional": true
     },
     "sado": {
@@ -7353,15 +7386,17 @@
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
-      "neighbors": [],
+      "neighbors": [
+        "oki_kounoo"
+      ],
       "terrain": "plain",
       "devastation": 0,
-      "population": 1000,
-      "kokudaka": 300,
-      "garrison": 50,
-      "mobilizable_troops": 20,
-      "supply_stock": 20,
-      "appraised_kokudaka": 10980,
+      "population": 900,
+      "kokudaka": 270,
+      "garrison": 45,
+      "mobilizable_troops": 18,
+      "supply_stock": 18,
+      "appraised_kokudaka": 9882,
       "provisional": true
     },
     "tango": {
@@ -7585,6 +7620,40 @@
       "garrison": 5,
       "mobilizable_troops": 2,
       "supply_stock": 2
+    },
+    "iga_momochi": {
+      "controller": "momochi-iga",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "iga"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 100,
+      "kokudaka": 30,
+      "garrison": 5,
+      "mobilizable_troops": 2,
+      "supply_stock": 2,
+      "appraised_kokudaka": 10000
+    },
+    "oki_kounoo": {
+      "controller": "oki-kounoo",
+      "occupier": null,
+      "occupying_campaign_id": null,
+      "occupation_months": 0,
+      "neighbors": [
+        "oki"
+      ],
+      "terrain": "plain",
+      "devastation": 0,
+      "population": 100,
+      "kokudaka": 30,
+      "garrison": 5,
+      "mobilizable_troops": 2,
+      "supply_stock": 2,
+      "appraised_kokudaka": 1098
     }
   },
   "relations": [

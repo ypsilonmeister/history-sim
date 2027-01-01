@@ -1,0 +1,44 @@
+{
+  "as_of": "1560-05",
+  "scope": "開始時の史料参照地点。領有、当主、軍事指揮権、資源、将来の存続を表さず、実行盤面への入力ではない。",
+  "records": [
+    {
+      "id": "oyama-gobo",
+      "name": "金沢御堂",
+      "affiliation": "本願寺",
+      "role": "加賀・北陸の門末や一揆の統括拠点",
+      "coordinates": [36.564893, 136.658151],
+      "position": "金沢城跡の代表点。御堂の本丸付近という比定は未確定。",
+      "basis": "inference",
+      "confidence": "probable",
+      "evidence_type": "official_secondary",
+      "engine_input": false,
+      "ledger_refs": ["oyama-gobo", "W169-R22", "W169-T03"],
+      "sources": [
+        "https://www.pref.ishikawa.lg.jp/kyoiku/bunkazai/kanazawazyo/history2.html",
+        "https://shiro-niwa.pref.ishikawa.lg.jp/kanazawa-castle/explore/change.php",
+        "https://geoshape.ex.nii.ac.jp/nrct-poi/resource/17/170000114600.html"
+      ]
+    },
+    {
+      "id": "ishiyama",
+      "name": "石山本願寺",
+      "affiliation": "本願寺",
+      "role": "宗主の本山・地域を越える宗教的権威の拠点",
+      "coordinates": [34.686822, 135.528735],
+      "position": "大坂城跡の代表点。本願寺と寺内町の正確な範囲は未確定。",
+      "basis": "inference",
+      "confidence": "probable",
+      "evidence_type": "official_secondary",
+      "engine_input": false,
+      "ledger_refs": ["ishiyama"],
+      "sources": [
+        "https://www.city.osaka.lg.jp/chuo/page/0000641506.html",
+        "https://www.city.osaka.lg.jp/keizaisenryaku/cmsfiles/contents/0000626/626612/3syou_.pdf",
+        "https://geoshape.ex.nii.ac.jp/nrct-poi/resource/28/280000098900.html"
+      ]
+    }
+  ],
+  "attribution": "座標はCODH『日本歴史地名大系』施設・地点項目データセット（CC BY 4.0、DOI 10.20676/00000456）。両方とも後世の城跡の代表点である。",
+  "checked_on": "2027-01-01"
+}

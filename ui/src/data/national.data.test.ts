@@ -62,7 +62,7 @@ const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, 
 const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira, background12] as any[];
 /** 上野は Issue #159（2026-12-16 裁定、R-07）で西・北・東の3地域に分けた。 */
 const BACKGROUND_FACES = ['izumi', 'kii', 'tajima', 'mimasaka', 'iki', 'tsushima', 'izu', 'ise_north', 'iga', 'sado', 'oki', 'tango'];
-const BACKGROUND_LOCAL = ['izumi_kishiwada', 'kii_kameyama', 'tajima_konosumiyama', 'mimasaka_takada', 'tsushima_kaneishi', 'ise_north_kanbe', 'sado_hamochi', 'tango_fuchu'];
+const BACKGROUND_LOCAL = ['izumi_kishiwada', 'kii_kameyama', 'tajima_konosumiyama', 'mimasaka_takada', 'tsushima_kaneishi', 'ise_north_kanbe', 'sado_hamochi', 'tango_fuchu', 'iga_momochi', 'oki_kounoo'];
 const NEW_REGIONS = ['kai', 'shinano_south', 'shinano_north', 'echigo', 'kozuke_west', 'kozuke_north', 'kozuke_east', 'sagami'];
 const OMI_REGIONS = ['omi_north', 'omi_south', 'echizen', 'wakasa'];
 const SHIKOKU_LOCAL_REGIONS = [
@@ -156,7 +156,7 @@ describe('全国版のデータ整合', () => {
     }
     expect(world.relations.slice(0, base.relations.length)).toEqual(base.relations);
     expect(world.period.start).toEqual(base.period.start);
-    expect(world.period.end).toEqual([1573, 12]);
+    expect(world.period.end).toEqual([1574, 12]);
     const { month } = (referenceData as any).final_state;
     const at = (m: number[]) => m[0] * 12 + m[1];
     expect(at(month)).toBeGreaterThanOrEqual(at(world.period.start));

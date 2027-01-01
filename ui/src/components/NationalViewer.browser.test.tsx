@@ -47,6 +47,7 @@ describe('全国版の表示', () => {
     mount();
     await computed();
     const legend = host.querySelector('.legend')!.textContent!;
+    expect(host.querySelector('.legend summary')!.textContent).toContain('◇史料参考');
     expect(legend).toContain('武田');
     expect(legend).toContain('越後長尾');
     expect(legend).not.toContain('越後長尾（仮）');
@@ -211,6 +212,8 @@ describe('全国版の表示', () => {
       ['iwami_yamabuki', '山吹城周辺（尼子）'],
       ['inaba_fuse_tenjin', '布施天神山城周辺（因幡山名（仮））'],
       ['iki_tateishi', '立石周辺（立石（壱岐）（仮））'],
+      ['iga_momochi', '百地砦周辺（喰代百地（仮））'],
+      ['oki_kounoo', '国府尾城周辺（隠岐（国府尾）（仮））'],
     ];
     for(const [id,label] of expected){
       const node=map.querySelector(`[data-region="${id}"]`);

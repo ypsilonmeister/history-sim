@@ -1888,14 +1888,14 @@
       ],
       "raw_kokudaka": 100000,
       "divisor": 1,
-      "appraised_kokudaka": 100000,
+      "appraised_kokudaka": 90000,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
-      "confidence": "probable",
-      "basis": "inference",
-      "note": "1598年の国別高で1560年の土地評価を代用。資源生成用の石高ではない。",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
       "whole_province_appraised_kokudaka": 100000
     },
     {
@@ -1949,14 +1949,14 @@
       ],
       "raw_kokudaka": 10980,
       "divisor": 1,
-      "appraised_kokudaka": 10980,
+      "appraised_kokudaka": 9882,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
-      "confidence": "probable",
-      "basis": "inference",
-      "note": "1598年の国別高で1560年の土地評価を代用。資源生成用の石高ではない。",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
       "whole_province_appraised_kokudaka": 10980
     },
     {
@@ -2062,6 +2062,48 @@
       "note": "国別参考値の10%モデル値。局地の実石高ではない。",
       "whole_province_appraised_kokudaka": 88500,
       "parent": "inaba"
+    },
+    {
+      "id": "iga_momochi",
+      "provinces": [
+        "伊賀国"
+      ],
+      "rs1_no": [
+        29
+      ],
+      "raw_kokudaka": 100000,
+      "divisor": 1,
+      "appraised_kokudaka": 10000,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 100000,
+      "parent": "iga"
+    },
+    {
+      "id": "oki_kounoo",
+      "provinces": [
+        "隠岐国"
+      ],
+      "rs1_no": [
+        46
+      ],
+      "raw_kokudaka": 10980,
+      "divisor": 1,
+      "appraised_kokudaka": 1098,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
+      "whole_province_appraised_kokudaka": 10980,
+      "parent": "oki"
     }
   ]
 }
