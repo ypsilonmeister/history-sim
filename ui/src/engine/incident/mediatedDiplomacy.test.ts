@@ -143,4 +143,21 @@ describe('mediated diplomacy research kernel', () => {
     expect(advance(after, snap(1))).toEqual(after);
     expect(advance(after, snap(0))).toEqual(after);
   });
+  it('retains transition history after breach, rejects time travel and retired identities', () => {
+    const { b, local, t, snap, start, fulfilled } = fixture();
+    const l = fulfilled();
+    const breached = advance(l, snap(4, { breaches: [{ terms: termsKey(t), month: 4 }] }));
+    expect(breached[0].history.map(e => [e.month, e.stage])).toEqual([
+      [0, 'proposed'], [1, 'agreed'], [2, 'fulfilled'], [4, 'ended'],
+    ]);
+    expect(start({ ...t, id: 'backdated' }, 3, breached)).toBe(breached);
+    expect(propose([], t, snap(0, { retired: [local.identity] }), 'C')).toHaveLength(0);
+    expect(advance(start(), snap(1, { retired: [b.identity] }))[0].stage).toBe('ended');
+  });
+  it('rejects malformed runtime choices rather than treating them as assent', () => {
+    const { a, b, t, snap, start, sign } = fixture();
+    const invalid = { ...sign(t, b.identity, 'negotiate'), decision: undefined } as unknown as Signature;
+    expect(advance(start(), snap(1, { signatures: [sign(t, a.identity, 'negotiate'), invalid] }))[0].reason).toBe('negotiation-unknown');
+  });
+
 });

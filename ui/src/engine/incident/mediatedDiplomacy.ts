@@ -28,9 +28,10 @@ export type Snapshot = {
   retired?: readonly { id: string; generation: string }[];
 };
 export type Stage = 'proposed' | 'agreed' | 'fulfilled' | 'ended';
+export type Transition = { month: number; stage: Stage; reason: string };
 export type Episode = {
   terms: Terms; mediator: string | null; stage: Stage;
-  reason: string; lastMonth: number;
+  reason: string; lastMonth: number; history: readonly Transition[];
 };
 export type Ledger = readonly Episode[];
 
@@ -52,7 +53,7 @@ function uniqueIdentities(items: readonly Identity[]): Identity[] | null {
   return ordered([...ids.values()]);
 }
 function validTerms(t: Terms): boolean {
-  return !!t.id && t.purpose === 'peace' && t.parties.length === 2
+  return typeof t.id === 'string' && t.id.length > 0 && t.purpose === 'peace' && t.parties.length === 2
     && t.parties[0].id !== t.parties[1].id && isMonth(t.expires)
     && t.implementers.length > 0 && t.obligations.length > 0
     && t.obligations.every(x => typeof x === 'string' && x.length > 0)
@@ -68,7 +69,9 @@ export function termsKey(t: Terms): string {
 }
 function actor(s: Snapshot, id: string): Actor | undefined {
   const matches = s.actors.filter(a => a.identity.id === id);
-  return matches.length === 1 && validIdentity(matches[0].identity) ? matches[0] : undefined;
+  if (matches.length !== 1 || !validIdentity(matches[0].identity)) return undefined;
+  const a = matches[0];
+  return (s.retired ?? []).some(r => r.id === id && r.generation === a.identity.generation) ? undefined : a;
 }
 function net(a: Actor | undefined): number {
   if (!a) return -Infinity;
@@ -93,13 +96,17 @@ function signature(s: Snapshot, t: Terms, who: Identity, phase: Phase): Choice {
     && r.phase === phase && isMonth(r.from) && isMonth(r.until)
     && r.from <= s.month && s.month < r.until);
   // Missing, duplicated or contradictory attestations fail closed.
-  return matches.length === 1 ? matches[0].decision : null;
+  const decision = matches.length === 1 ? matches[0].decision : null;
+  return decision === true || decision === false ? decision : null;
 }
 function executionActors(t: Terms): Identity[] {
   return uniqueIdentities(t.implementers) ?? [];
 }
-const ended = (e: Episode, month: number, reason: string): Episode =>
-  ({ ...e, stage: 'ended', lastMonth: month, reason });
+function transition(e: Episode, month: number, stage: Stage, reason: string): Episode {
+  const history = e.stage === stage && e.reason === reason ? e.history : [...e.history, { month, stage, reason }];
+  return { ...e, stage, lastMonth: month, reason, history };
+}
+const ended = (e: Episode, month: number, reason: string): Episode => transition(e, month, 'ended', reason);
 function samePair(a: Terms, b: Terms): boolean {
   const key = (t: Terms) => JSON.stringify(t.parties.map(p => p.id).sort());
   return key(a) === key(b);
@@ -112,7 +119,7 @@ function samePair(a: Terms, b: Terms): boolean {
 export function propose(ledger: Ledger, t: Terms, s: Snapshot,
   mediator: string | null): Ledger {
   if (!isMonth(s.month) || !validTerms(t) || s.month >= t.expires
-    || ledger.some(e => e.terms.id === t.id || (e.stage !== 'ended' && samePair(e.terms, t)))) return ledger;
+    || ledger.some(e => e.lastMonth > s.month || e.terms.id === t.id || (e.stage !== 'ended' && samePair(e.terms, t)))) return ledger;
   const [a, b] = t.parties;
   if (![...t.parties, ...t.implementers].every(p => {
     const current = actor(s, p.id);
@@ -130,7 +137,8 @@ export function propose(ledger: Ledger, t: Terms, s: Snapshot,
     implementers: executionActors(t).map(x => ({ ...x })),
     obligations: [...new Set(t.obligations)].sort(),
   };
-  return [...ledger, { terms, mediator, stage: 'proposed', reason: 'delivered', lastMonth: s.month }];
+  return [...ledger, { terms, mediator, stage: 'proposed', reason: 'delivered', lastMonth: s.month,
+    history: [{ month: s.month, stage: 'proposed', reason: 'delivered' }] }];
 }
 
 /** Advance at most one stage per episode/month. Negotiation and performance
@@ -139,12 +147,12 @@ export function propose(ledger: Ledger, t: Terms, s: Snapshot,
  * Missing actor observations do not establish disappearance.
  */
 export function advance(ledger: Ledger, s: Snapshot): Ledger {
-  if (!isMonth(s.month)) return ledger;
+  if (!isMonth(s.month) || ledger.some(e => e.lastMonth > s.month)) return ledger;
   return ledger.map(e => {
     if (e.stage === 'ended' || s.month <= e.lastMonth) return e;
     const { terms: t } = e;
     const key = termsKey(t);
-    const next = (stage: Stage, reason: string): Episode => ({ ...e, stage, reason, lastMonth: s.month });
+    const next = (stage: Stage, reason: string): Episode => transition(e, s.month, stage, reason);
     const observedBreach = s.breaches.some(b => b.terms === key && b.month > e.lastMonth && b.month <= s.month);
     if (e.stage === 'fulfilled' && observedBreach) return ended(e, s.month, 'breach');
     const partiesReplaced = t.parties.some(p => {
@@ -157,7 +165,8 @@ export function advance(ledger: Ledger, s: Snapshot): Ledger {
     if (s.month >= t.expires) return ended(e, s.month, 'proposal-expired');
     const revised = [...t.parties, ...t.implementers].some(p => {
       const current = actor(s, p.id);
-      return current !== undefined && !same(current.identity, p);
+      return (current !== undefined && !same(current.identity, p))
+        || (s.retired ?? []).some(r => r.id === p.id && r.generation === p.generation);
     });
     if (revised) return ended(e, s.month, 'scope-revised');
     if (e.stage === 'proposed') {
