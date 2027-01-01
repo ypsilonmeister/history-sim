@@ -103,10 +103,8 @@ const richest = (state: State, rids: string[]): string =>
   rids.reduce((b, r) => (state.regions[r].kokudaka > state.regions[b].kokudaka ? r : b), rids[0]);
 
 function commanderEligible(state: State, cfg: ConfigValues, fid: string, pid: string): boolean {
-  const f = state.factions[fid];
   const p = state.persons[pid];
-  return !!f?.exists && !!p && p.alive && !p.minor && p.faction === fid
-    && pid !== f.head && !isFactionHead(state, pid) && effectiveAuthority(state, fid) !== pid
+  return p.alive && !p.minor && p.faction === fid && !isFactionHead(state, pid) && effectiveAuthority(state, fid) !== pid
     && p.role !== 'house_authority' && !(cfg.NON_COMBATANT_WIFE_ENABLED === 1 && p.role === 'wife')
     && !isActiveInfiltrationAgent(state, pid);
 }
@@ -116,21 +114,15 @@ export function reconcileTheaterCorps(ctx: Context): void {
   const { state, config: cfg } = ctx;
   const table = state.theater_corps;
   if (!table) return;
-  const usedCmd = new Set<string>();
-  const usedReg = new Set<string>();
   const next: Record<string, TheaterCorps> = {};
   for (const cid of sortedKeys(table)) {
     const c = table[cid];
     const f = state.factions[c.faction];
     if (!f?.exists || isStub(state, c.faction) || isNominalHouse(state, c.faction)) continue;
-    if (!commanderEligible(state, cfg, c.faction, c.commander) || usedCmd.has(c.commander)) continue;
-    const regs = c.regions
-      .filter((rid) => state.regions[rid]?.controller === c.faction && !usedReg.has(rid))
-      .sort(compareStr);
+    if (!commanderEligible(state, cfg, c.faction, c.commander)) continue;
+    const regs = c.regions.filter((rid) => state.regions[rid].controller === c.faction);
     if (!regs.length) continue;
     const hq = regs.includes(c.hq) ? c.hq : richest(state, regs);
-    usedCmd.add(c.commander);
-    for (const r of regs) usedReg.add(r);
     next[cid] = { ...c, hq, regions: regs };
   }
   state.theater_corps = next;
@@ -157,22 +149,11 @@ export function syncTheaterCorps(ctx: Context): void {
     const seatCand = seatOf(f);
     const seat = seatCand && ownSet.has(seatCand) ? seatCand : richest(state, own);
 
-    const ownDist = new Map<string, number>([[seat, 0]]);
-    const queue = [seat];
-    for (let i = 0; i < queue.length; i++) {
-      const u = queue[i];
-      const d = ownDist.get(u)!;
-      for (const nb of state.regions[u].neighbors) {
-        if (ownSet.has(nb) && !ownDist.has(nb)) {
-          ownDist.set(nb, d + 1);
-          queue.push(nb);
-        }
-      }
-    }
-
+    // 本拠とその隣を除く自領。飛び地も含む
+    const near = state.regions[seat].neighbors;
     const outer = own.filter((rid) => {
       const r = state.regions[rid];
-      return (ownDist.get(rid) ?? Infinity) >= 2 && r.garrison + r.mobilizable_troops > 0;
+      return rid !== seat && !near.includes(rid) && r.garrison + r.mobilizable_troops > 0;
     });
     if (!outer.length) continue;
     const outerSet = new Set(outer);
@@ -198,11 +179,10 @@ export function syncTheaterCorps(ctx: Context): void {
       comp.sort(compareStr);
       let troops = 0;
       let hasFront = false;
-      const bases: string[] = [];
+      const bases = comp.flatMap((rid) => state.regions[rid].resource_bases ?? []);
       for (const rid of comp) {
         const r = state.regions[rid];
         troops = safeInt(troops + safeInt(r.garrison + r.mobilizable_troops));
-        for (const b of r.resource_bases ?? []) if (!bases.includes(b)) bases.push(b);
         for (const nb of r.neighbors) {
           const nr = state.regions[nb];
           if (isClosedVacancy(cfg, nr)) continue;

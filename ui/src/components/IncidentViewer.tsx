@@ -6,7 +6,8 @@ import type { WorldDef, WorldSource } from '../data/worldDef.ts';
 import { loadChubuGeo, loadNationalGeo } from '../data/worldSource.ts';
 import { useWorldLookup } from '../state/useWorldLookup.ts';
 import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
-import { describeInterventions, makeIncidentSpecimen, type IncidentSpecimen } from '../state/specimens.ts';
+import { describeInterventions } from '../state/specimenBase.ts';
+import type { IncidentSpecimen } from '../state/specimens.ts';
 import { runIn, useIncidentSimulation, type SimulationStart } from '../state/useIncidentSimulation.ts';
 import { useMedia } from '../state/useMedia';
 import { IncidentDeck } from './incident/Deck';
@@ -203,16 +204,22 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
   useEffect(() => { void reload(); }, []);
   useEffect(() => setSavedNote(''), [run]);
 
-  const specimenOfCurrent = () => makeIncidentSpecimen(run, settings, registry, new Date(), undefined, def.id);
+  type MakeSpecimen = Awaited<ReturnType<LoadDialogs>>['makeIncidentSpecimen'];
+  const specimenOfCurrent = (make: MakeSpecimen) => make(run, settings, registry, new Date(), undefined, def.id);
   const save = async () => {
-    const stored = await saveSpecimen(specimenOfCurrent());
+    const loaded = dialogs ?? await loadDialogs().catch(() => null);
+    if (!loaded) {
+      setSavedNote('保存に必要な部品を読み込めませんでした。もう一度お試しください');
+      return;
+    }
+    const stored = await saveSpecimen(specimenOfCurrent(loaded.makeIncidentSpecimen));
     await reload();
     setSavedNote(stored ? '保存しました' : '一時保存のみ（閉じると消えます）');
   };
-  const choices = (): IncidentSpecimen[] => [
-    { ...specimenOfCurrent(), id: 'current', title: '現在の世界線' },
+  const choices = (make: MakeSpecimen): IncidentSpecimen[] => [
+    { ...specimenOfCurrent(make), id: 'current', title: '現在の世界線' },
     {
-      ...makeIncidentSpecimen(baseline, { ...settings, interventions: [] }, registry, new Date(), undefined, def.id),
+      ...make(baseline, { ...settings, interventions: [] }, registry, new Date(), undefined, def.id),
       id: 'baseline', title: '無介入の基準世界線',
     },
     ...specimens,
@@ -368,7 +375,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
           }} />
       )}
       {dialogs && panel?.kind === 'compare' && (
-        <dialogs.WorldCompareModal choices={choices()} initialLeft={panel.left} lookup={lookup} label={worlds.label} loading={loading}
+        <dialogs.WorldCompareModal choices={choices(dialogs.makeIncidentSpecimen)} initialLeft={panel.left} lookup={lookup} label={worlds.label} loading={loading}
           onClose={() => setPanel(null)} />
       )}
       {dialogs && sim.ending && !panel && (

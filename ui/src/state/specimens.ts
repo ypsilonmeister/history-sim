@@ -1,16 +1,14 @@
-/** 標本カード: 世界を作り直せる条件と要約。 */
-import { RULE_VERSION, type Incident, type Intervention, type State } from '../engine/incident/index.ts';
+/** 標本カード: 世界を作り直せる条件と要約。組み立てと比較は後から読むので、入口の部品は specimenBase.ts に置く（Issue #156）。 */
+import { RULE_VERSION, type Intervention } from '../engine/incident/index.ts';
 import {
   acceptedMatches, isMajorKind, matchKeys, summarizeState, type FinalSummary, type MajorKind,
 } from '../engine/integration/compare.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
-import { compareStr } from '../engine/incident/pycompat.ts';
-import { factionFullLabel, factionLabel, formatDiff, incidentTitle, interventionLabel, monthLabel, regionLabel } from '../engine/integration/text.ts';
+import { factionFullLabel, factionLabel, formatDiff, incidentTitle, monthLabel, regionLabel } from '../engine/integration/text.ts';
 import { WORLD_ID } from '../engine/integration/world.ts';
 import type { WorldLookup } from '../data/worldDef.ts';
 import type { MatchStatus, PatternRegistry, ResolutionState } from '../engine/naming/index.ts';
-
-export const INCIDENT_SPECIMEN_SCHEMA = 2;
+import { describeInterventions, INCIDENT_SPECIMEN_SCHEMA } from './specimenBase.ts';
 
 export interface IncidentSpecimen {
   id: string;
@@ -48,24 +46,6 @@ export interface IncidentSpecimen {
 }
 
 export type IncidentSettings = Pick<IncidentSpecimen['replay'], 'worldSeed' | 'amplitude' | 'interventions' | 'configOverrides'>;
-
-export function sameOverrides(a?: Record<string, number>, b?: Record<string, number>): boolean {
-  const ka = Object.keys(a ?? {});
-  const kb = Object.keys(b ?? {});
-  return ka.length === kb.length && ka.every((k) => a![k] === b![k]);
-}
-
-/** 手入れの表記。変更前の値は年代記の差分から引く。 */
-export function describeInterventions(chronicle: Incident[], state: State, interventions: Intervention[]) {
-  return interventions.map((iv) => {
-    const record = chronicle.find((i) => i.kind === 'intervention' && i.month_index === iv.month_index
-      && i.state_diffs.some((d) => (iv.kind === 'set_stat' ? d.path === `persons.${iv.person_id}.stats.${iv.stat}`
-        : iv.kind === 'set_relation' ? d.path === 'relations'
-          && String(i.roles.factions) === String([...iv.between!].sort(compareStr))
-          : d.path === `${iv.target_type}s.${iv.target_id}.${iv.field}`)));
-    return { monthIndex: iv.month_index, label: interventionLabel(iv, state, record?.state_diffs[0]?.before), intervention: iv };
-  });
-}
 
 export function makeIncidentSpecimen(
   run: IntegrationResult, settings: IncidentSettings, registry: PatternRegistry,
