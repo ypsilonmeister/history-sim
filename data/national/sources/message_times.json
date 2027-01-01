@@ -1,0 +1,2354 @@
+{
+  "meta": {
+    "issue": 476,
+    "parent_issue": 470,
+    "batch": "message-times-20270101",
+    "checked_on": "2027-01-01",
+    "record": "docs/decisions/2027-01-01_issue-476_source-dates.md",
+    "scope": "出来事の発生・受報・命令・動員・到着の日付と、その間の日数。史料の記録であり、エンジン・盤面・パラメーターには渡さない。",
+    "calendar": "日付はすべて和暦（旧暦）。year は和暦の年に対応する西暦の番号で、month・day は旧暦の月日のまま。ユリウス暦・グレゴリオ暦への換算はしていない。1561年（永禄4年）には閏3月、1563年（永禄6年）には閏12月、1569年（永禄12年）には閏5月がある。",
+    "days_rule": "月をまたぐ日数は、旧暦の1か月を29日または30日として幅で示す。day が2つの数の組のときは、その範囲のどこか。",
+    "kinds": {
+      "occurrence": "発生",
+      "receipt": "受報",
+      "order": "命令",
+      "mobilization": "動員・出発",
+      "arrival": "到着",
+      "issued": "文書の発給（受報の上限を取る手がかり）"
+    },
+    "bounds": {
+      "on": "その日",
+      "about": "月・旬までしか分からない、または説が分かれる",
+      "no_later_than": "遅くともその日",
+      "planned": "命じられた期限・予定",
+      "unknown": "分からない"
+    },
+    "meanings": {
+      "measured": "両端の日付が史料に書かれている",
+      "at_most": "受け手や書き手の文書の日付で切った上限。実際はこれより短いことがある",
+      "planned": "予定の日数",
+      "not_usable": "前後関係はあるが、因果が確かめられず、時間の根拠に使わない"
+    }
+  },
+  "sources": [
+    {
+      "id": "MT-NORIMASA",
+      "title": "「史料紹介・上杉憲政文書集―山内上杉氏文書集3―」駿河台大学論叢42号（2011）pp.188-190",
+      "url": "https://surugadai.repo.nii.ac.jp/record/1201/files/Ronso.42.181.pdf",
+      "evidence_type": "primary_transcription",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-01",
+      "note": "PDF 本体は取得できず、検索結果の抜粋に載る翻刻を読んだ。藩中古文書・謙信公御書集などの写しの翻刻で、原本の現物は未閲覧。"
+    },
+    {
+      "id": "MT-MASAKI",
+      "title": "森下「六角氏式目と永源寺文書の研究（一）」立命館文学690号が引く（永禄3年）10月2日 正木時茂書状写（歴代古案巻五）",
+      "url": "https://www.ritsumei.ac.jp/acd/cg/lt/rb/690/690PDF/morishita.pdf",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "写しの翻刻の引用。写しの朱書・後筆の年（永禄二）は後の書き込みで、永禄3年に比定されている。"
+    },
+    {
+      "id": "MT-REK188",
+      "title": "re:know「上杉南下に対しての、今川・武田の後北条支援」（戦国遺文などの翻刻を引く個人サイト）",
+      "url": "https://www.rek.jp/adiary.cgi/0188",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "3月10日の信玄書状は全文、ほかは一文だけの引用。宛所のないものがある。刊本とは照合していない。"
+    },
+    {
+      "id": "MT-TAKASAKI",
+      "title": "『新編高崎市史 資料編4 中世2』目次（高崎市立図書館）",
+      "url": "https://lib.city.takasaki.gunma.jp/viewer/info.html?id=110&idSubTop=0",
+      "evidence_type": "primary_catalogue",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-01",
+      "note": "目次の綱文だけ。書状の本文は読んでいない。"
+    },
+    {
+      "id": "MT-CHIBA",
+      "title": "千葉市立郷土博物館「研究員の部屋」（土気城、久留里城包囲、大須賀薩摩丸）",
+      "url": "https://www.city.chiba.jp/kyodo/katsudo/kenkyuin.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-TATEYAMA",
+      "title": "館山市立博物館「さとみ物語・完全版」4章-2",
+      "url": "https://www.city.tateyama.chiba.jp/satomi/kanzenban/kan_4shou/k4shou_2/k4shou_2min.html",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-CHIBASHI",
+      "title": "『千葉市史』第1巻 原始古代中世編（ht003050）",
+      "url": "https://adeac.jp/chiba-city/texthtml/d100010/mp000010-100010/ht003050",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-OAMI",
+      "title": "『大網白里町史』（ht010620）",
+      "url": "https://adeac.jp/oamishirasato-city/texthtml/d100010/mp100010-100010/ht010620",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-KITAMOTO-S",
+      "title": "『北本市史 資料編 古代・中世』史料187 北条氏康書状写（白河証古文書）・史料188 上杉輝虎書状（伊藤本文書）",
+      "url": "https://kdas.jp/detail_display.php?acc_cd=2&aclc_cd=30&bc_cd=1&chap=2&hp_page=100&t_cd=1",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "翻刻・読み下し・解説の全文を読んだ。原本は未閲覧。188は「現所蔵者不詳」と注がある。"
+    },
+    {
+      "id": "MT-KITAMOTO-S192",
+      "title": "『北本市史 資料編 古代・中世』史料192 上杉景虎書状写（杉原謙氏所蔵文書）",
+      "url": "https://kdas.jp/detail_display.php?acc_cd=2&aclc_cd=30&bc_cd=1&chap=2&hp_page=103&t_cd=1",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-KITAMOTO-S194",
+      "title": "『北本市史 資料編 古代・中世』史料194 那須資矩書状（白川文書）",
+      "url": "https://kdas.jp/detail_display.php?acc_cd=2&aclc_cd=30&bc_cd=1&chap=2&hp_page=104&t_cd=1",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-KITAMOTO-T14",
+      "title": "『北本市史 通史編 古代・中世』第6章（永禄3〜4年の上杉軍）",
+      "url": "https://kdas.jp/detail_display.php?acc_cd=1&aclc_cd=30&bc_cd=1&chap=6&hp_page=14&t_cd=1",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-KITAMOTO-T15",
+      "title": "『北本市史 通史編 古代・中世』第6章（赤浜合戦、松山合戦と石戸出陣）",
+      "url": "https://kdas.jp/detail_display.php?acc_cd=1&aclc_cd=30&bc_cd=1&chap=6&hp_page=15&t_cd=1",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-KASAI",
+      "title": "rek.jp「葛西城乗っ取りが成功した後の、後北条氏のドタバタ」（戦国遺文後北条氏編748-750、759、765の翻刻）",
+      "url": "https://old.rek.jp/?p=9182",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "個人サイトによる翻刻の転載。本田文書の日付と内容は越谷市史の一覧（MT-KOSHIGAYA-1250）と合う。"
+    },
+    {
+      "id": "MT-KOSHIGAYA-1250",
+      "title": "『越谷市史』第3表 本田家文書（ht001250）",
+      "url": "https://adeac.jp/koshigaya-city-digital-archives/texthtml/d000010/mp000010-100010/ht001250",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-KOSHIGAYA",
+      "title": "『越谷市史』第二次国府台合戦（ht001260）",
+      "url": "https://adeac.jp/koshigaya-city-digital-archives/texthtml/d000010/mp000010-100010/ht001260",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "永禄7年とする。合戦の経過は「諸々の合戦記などによると」と断っている。"
+    },
+    {
+      "id": "MT-AKIRUNO",
+      "title": "あきる野市の資料（第二次国府台合戦の節）",
+      "url": "https://www.city.akiruno.tokyo.jp/cmsfiles/contents/0000005/5474/37.pdf",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-01",
+      "note": "永禄7年とする。"
+    },
+    {
+      "id": "MT-KONODAI",
+      "title": "「第二次国府台合戦と軍記物との関係について」（西原文書・堀内文書・本土寺過去帳の翻刻を引く個人サイト）",
+      "url": "https://yogokun.my.coocan.jp/kokuhudai2.htm",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "正月4日の氏康書状を永禄6年とする説。堀内文書の感状の真偽は確かめていない。"
+    },
+    {
+      "id": "MT-KENPAKU",
+      "title": "神奈川県立歴史博物館 今月の逸品 2023年6月（永禄4年2月の氏康書状・北条家朱印状）",
+      "url": "https://ch.kanagawa-museum.jp/monthly_choice/2023_06",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-NAGANO",
+      "title": "『長野市誌』第二巻「永禄四年八幡原の激突」（ht003070）",
+      "url": "https://adeac.jp/nagano-city/texthtml/d100020/ct00000002/ht003070",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "政虎感状・近衛前嗣返書・信玄書状の読み下しを載せる。"
+    },
+    {
+      "id": "MT-REK167",
+      "title": "re:know「新出の北条氏照・氏規連署書状」（小田原市史資料編 小田原北条0791 北条氏康書状写の翻刻ほか）",
+      "url": "https://www.rek.jp/0167",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-MIMASE",
+      "title": "「三増峠」（上杉文書・御書集などの要約を載せる個人サイト）",
+      "url": "http://yogokun.my.coocan.jp/mimasetouge.htm",
+      "evidence_type": "unverified",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "現代語の要約だけで、翻刻はない。原文は確かめていない。"
+    },
+    {
+      "id": "MT-TORII",
+      "title": "鳥居和郎「北条氏康書状における特殊な封式について」神奈川県立博物館研究報告20号（1994）",
+      "url": "https://ch.kanagawa-museum.jp/uploads/kpmrr/kpmrr020_1994_torii.pdf",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "（永禄13年）5月12日 氏康書状（上杉家文書）の翻刻と写真。"
+    },
+    {
+      "id": "MT-HITOJICHI",
+      "title": "「戦国時代の人質」（東北大学機関リポジトリ）",
+      "url": "https://tohoku.repo.nii.ac.jp/record/2004299/files/0288-6723-40-1.pdf",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-FUJINOMIYA",
+      "title": "富士宮市「古文書から読み解く 戦国大名武田氏と富士宮」",
+      "url": "https://www.city.fujinomiya.lg.jp/documents/7408/siryou.pdf",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-UJITERU",
+      "title": "「永禄11年12月19日付北条氏照書状」（上越市史 別編1 628号の翻刻を引く個人サイト）",
+      "url": "https://sengoku-period.com/2018/11/11/15681219hojoujiteru",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "MT-KAMOGAWA",
+      "title": "鴨川達夫「武田信玄の「西上作戦」を研究する」東京大学史料編纂所研究紀要25号（2015）",
+      "url": "https://www.hi.u-tokyo.ac.jp/publication/kiyo/25/kiyo0025-01.pdf",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "10月3日の朝倉宛書状は原本の写真があり、著者は信玄の書状と認めている。10月1日の朝倉宛など3通は偽文書か不審と論じられているため、採っていない。"
+    },
+    {
+      "id": "MT-IETADA",
+      "title": "駒澤大学禅文化歴史博物館「『家忠日記』の記事紹介と解説 ②本能寺の変」",
+      "url": "https://www.komazawa-u.ac.jp/facilities/museum/file/ietada_yokoku02_hon-noji.pdf",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "自筆本の天正10年6月3・4日条の翻刻。"
+    },
+    {
+      "id": "MT-SHIBATA",
+      "title": "新発田市立歴史図書館「「本能寺の変」を巡るふたつの「しばた」」",
+      "url": "https://www.histlib-shibata.jp/adiary/public/image/shibatahis/201911/1%E5%B9%B4%E7%A7%8B%E4%BA%8C%E3%81%A4%E3%81%AE%E3%81%97%E3%81%B0%E3%81%9F%E9%85%8D%E5%B8%83%E8%B3%87%E6%96%99.pdf",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "6月10日・11日付の柴田勝家書状の解説。"
+    },
+    {
+      "id": "MT-HATTORI",
+      "title": "「ほらの達人 秀吉・「中国大返し」考」（九州大学、2015）",
+      "url": "https://catalog.lib.kyushu-u.ac.jp/opac_download_md/1516170/hattori_2015_6.pdf",
+      "evidence_type": "compiled",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-01",
+      "note": "6月6日付の小早川隆景書状（萩藩閥閲録）と毛利輝元書状（毛利氏四代実録考証論断）を挙げる。どちらも江戸時代の編纂物が伝える写し。"
+    },
+    {
+      "id": "MT-YAMAGUCHI",
+      "title": "山口県文書館「書状～天下の趨勢を報せる」（村上家文書、6月8日 毛利輝元書状）",
+      "url": "http://archives.pref.yamaguchi.lg.jp/user_data/upload/File/archivesexhibition/AW14%20jouhoutokiroku/10(1).pdf",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "知った正確な日は分からないと明記している。"
+    },
+    {
+      "id": "MT-REK204",
+      "title": "re:know「北条氏政書状への疑問、その後」（6月11日の書状の読み直し、6月13日 北条氏政書状）",
+      "url": "https://www.rek.jp/adiary.cgi/0204",
+      "evidence_type": "primary_transcription",
+      "access": "viewed",
+      "checked_on": "2027-01-01"
+    }
+  ],
+  "cases": [
+    {
+      "id": "MT01",
+      "scope": "main",
+      "title": "越山の知らせと久留里の包囲（1560年）",
+      "year_note": "永禄3年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "occurrence",
+          "actor": "北条",
+          "what": "久留里城の向かいに陣城を築いて包囲する",
+          "date": {
+            "original": "永禄3年5月",
+            "year": 1560,
+            "month": 5,
+            "day": null,
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-CHIBA",
+            "MT-TATEYAMA"
+          ],
+          "note": "日は不明。"
+        },
+        {
+          "id": "b",
+          "kind": "issued",
+          "actor": "里見（正木時茂）",
+          "what": "越後へ出陣を要請する使僧を出す",
+          "date": {
+            "original": "「去月」（9月19日の返書から見て8月）",
+            "year": 1560,
+            "month": 8,
+            "day": null,
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-NORIMASA",
+            "MT-MASAKI"
+          ],
+          "quote": "去月使僧被差越候",
+          "note": "最初の要請かどうかは分からない。正木時茂も「就敵久留里張陣、御越山之儀申入候」と書く。"
+        },
+        {
+          "id": "c",
+          "kind": "mobilization",
+          "actor": "長尾景虎",
+          "what": "越後を出陣する",
+          "date": {
+            "original": "永禄3年8月",
+            "year": 1560,
+            "month": 8,
+            "day": null,
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-TATEYAMA"
+          ],
+          "note": "日は不明。29日・月末とする解説があるが、根拠の史料は確かめていない。"
+        },
+        {
+          "id": "d",
+          "kind": "arrival",
+          "actor": "長尾景虎",
+          "what": "上野の沼田庄に着く",
+          "date": {
+            "original": "（永禄3年）9月5日",
+            "year": 1560,
+            "month": 9,
+            "day": 5,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-NORIMASA"
+          ],
+          "quote": "屋形昨日五至于沼田庄被致進発候"
+        },
+        {
+          "id": "e",
+          "kind": "issued",
+          "actor": "長尾禅昌（景虎方）",
+          "what": "正木時茂へ沼田着を知らせる書状を書く",
+          "date": {
+            "original": "（永禄3年）9月6日",
+            "year": 1560,
+            "month": 9,
+            "day": 6,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-NORIMASA"
+          ],
+          "note": "上総に届いた日は書かれていない。"
+        },
+        {
+          "id": "f",
+          "kind": "receipt",
+          "actor": "北条氏政",
+          "what": "景虎の越山を知っている",
+          "date": {
+            "original": "永禄3年9月15日",
+            "year": 1560,
+            "month": 9,
+            "day": 15,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "primary_catalogue",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-TAKASAKI"
+          ],
+          "inferred_from": "越山を伝え人質を倉賀野へ送るよう命じた文書の日付",
+          "note": "目次の綱文だけ。"
+        },
+        {
+          "id": "g",
+          "kind": "receipt",
+          "actor": "足利義氏",
+          "what": "越後勢の沼田口越山を知っている",
+          "date": {
+            "original": "（永禄3年）9月23日",
+            "year": 1560,
+            "month": 9,
+            "day": 23,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "primary_transcription",
+          "confidence": "possible",
+          "source_ids": [
+            "MT-REK188"
+          ],
+          "quote": "就越国之凶徒沼田口令越山",
+          "inferred_from": "書状の日付",
+          "note": "一文の引用。宛所は未確認。"
+        },
+        {
+          "id": "h",
+          "kind": "mobilization",
+          "actor": "北条氏康",
+          "what": "河越へ出馬する",
+          "date": {
+            "original": "（永禄3年）9月28日",
+            "year": 1560,
+            "month": 9,
+            "day": 28,
+            "bound": "no_later_than"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-REK188"
+          ],
+          "quote": "上州沼田谷越衆出張、依之至于河越出馬候",
+          "note": "書状の日付。出馬そのものの日は書かれていない。"
+        },
+        {
+          "id": "i",
+          "kind": "occurrence",
+          "actor": "長尾景虎",
+          "what": "明間・岩下・沼田の城を落とす",
+          "date": {
+            "original": "「去月上旬」（10月2日の書状から見て9月上旬）",
+            "year": 1560,
+            "month": 9,
+            "day": [
+              1,
+              10
+            ],
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-MASAKI"
+          ],
+          "quote": "早速去月上旬被進御旗、明間・岩下・沼田之城被攻落"
+        },
+        {
+          "id": "j",
+          "kind": "receipt",
+          "actor": "正木時茂（上総）",
+          "what": "上野での落城と国衆の帰順を聞いている",
+          "date": {
+            "original": "（永禄3年）10月2日",
+            "year": 1560,
+            "month": 10,
+            "day": 2,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-MASAKI"
+          ],
+          "quote": "白井・総社・蓑匂悃望之段風聞",
+          "inferred_from": "書状の日付"
+        },
+        {
+          "id": "k",
+          "kind": "receipt",
+          "actor": "江戸忠通（常陸）",
+          "what": "長尾当長の飛脚が着く",
+          "date": {
+            "original": "「昨十二」、書状の日付は「菊月拾二日」",
+            "year": 1560,
+            "month": 9,
+            "day": 12,
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "uncertain",
+          "source_ids": [
+            "MT-NORIMASA"
+          ],
+          "quote": "昨十二御飛脚下着",
+          "note": "本文の「昨十二」と書状の日付が1日合わない。翻刻か写しの誤りと見られるが、どちらかは決められない。"
+        },
+        {
+          "id": "l",
+          "kind": "occurrence",
+          "actor": "北条",
+          "what": "久留里の包囲を解く",
+          "date": {
+            "original": "記載なし",
+            "year": 1560,
+            "month": null,
+            "day": null,
+            "bound": "unknown"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "possible",
+          "source_ids": [
+            "MT-CHIBA",
+            "MT-TATEYAMA"
+          ],
+          "note": "越山を聞いて囲みを解いたと書くが、日付を示さない。"
+        },
+        {
+          "id": "m",
+          "kind": "mobilization",
+          "actor": "正木（里見方）",
+          "what": "下総の香取へ攻め込み始める",
+          "date": {
+            "original": "永禄3年10月",
+            "year": 1560,
+            "month": 10,
+            "day": null,
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-CHIBA"
+          ],
+          "note": "解囲の後に里見方が動き出した時期の手がかり。解囲の日が分からないので、間の日数は出せない。"
+        }
+      ],
+      "lags": [
+        {
+          "from": "d",
+          "to": "e",
+          "days": [
+            1,
+            1
+          ],
+          "meaning": "at_most",
+          "note": "報告を書いた日まで。届くまでの日数ではない"
+        },
+        {
+          "from": "d",
+          "to": "f",
+          "days": [
+            10,
+            10
+          ],
+          "meaning": "at_most"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "days": [
+            18,
+            18
+          ],
+          "meaning": "at_most"
+        },
+        {
+          "from": "d",
+          "to": "h",
+          "days": [
+            23,
+            23
+          ],
+          "meaning": "at_most",
+          "note": "沼田着から出馬の文書まで"
+        },
+        {
+          "from": "i",
+          "to": "j",
+          "days": [
+            21,
+            31
+          ],
+          "meaning": "at_most"
+        }
+      ],
+      "lag_readable": "partial",
+      "finding": "沼田着から北条方の最初の対応命令まで10日以内、氏康の河越出馬の文書まで23日以内。上総側が上野の落城を知っていたのは遅くとも翌月2日。久留里の解囲の日と、解囲をほかの軍が知った日は分からない。",
+      "unresolved": [
+        "久留里の解囲の日と、解囲の知らせが届いた日",
+        "長尾禅昌の9月6日の書状が上総に着いた日",
+        "江戸忠通の書状の日付の食い違い",
+        "北条氏政の9月15日の文書の本文"
+      ]
+    },
+    {
+      "id": "MT02",
+      "scope": "main",
+      "title": "葛西城の乗っ取り（1562年）",
+      "year_note": "永禄5年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "order",
+          "actor": "北条氏康",
+          "what": "本田に葛西城の乗っ取りを命じ、恩賞を約束する",
+          "date": {
+            "original": "永禄5年3月22日",
+            "year": 1562,
+            "month": 3,
+            "day": 22,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-KASAI",
+            "MT-KOSHIGAYA-1250"
+          ],
+          "quote": "葛西要害以忍乗取上申付者"
+        },
+        {
+          "id": "b",
+          "kind": "order",
+          "actor": "北条氏政",
+          "what": "恩賞を足して改めて約束する",
+          "date": {
+            "original": "永禄5年4月16日",
+            "year": 1562,
+            "month": 4,
+            "day": 16,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-KASAI",
+            "MT-KOSHIGAYA-1250"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "occurrence",
+          "actor": "北条方",
+          "what": "葛西城（青戸）を乗っ取る",
+          "date": {
+            "original": "（永禄5年4月）24日",
+            "year": 1562,
+            "month": 4,
+            "day": 24,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KASAI"
+          ],
+          "quote": "去廿四日、青戸之地乗取候砌"
+        },
+        {
+          "id": "d",
+          "kind": "issued",
+          "actor": "北条氏政",
+          "what": "戦功の感状を出す",
+          "date": {
+            "original": "永禄5年4月晦日",
+            "year": 1562,
+            "month": 4,
+            "day": [
+              29,
+              30
+            ],
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KASAI"
+          ],
+          "note": "晦日は29日か30日。"
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "c",
+          "days": [
+            31,
+            32
+          ],
+          "meaning": "measured",
+          "note": "命令の文書から実行まで"
+        },
+        {
+          "from": "b",
+          "to": "c",
+          "days": [
+            8,
+            8
+          ],
+          "meaning": "measured",
+          "note": "約束のし直しから実行まで"
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "days": [
+            5,
+            6
+          ],
+          "meaning": "at_most"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "命令の文書から実行まで約1か月。途中で恩賞の条件を足している。実行から感状までは5〜6日以内で、遅れの大部分は知らせではなく、条件の交渉と準備の側にある。",
+      "unresolved": [
+        "最初の打診の日"
+      ]
+    },
+    {
+      "id": "MT03",
+      "scope": "main",
+      "title": "松山城の後詰めが間に合わない（1562〜1563年）",
+      "year_note": "永禄5〜6年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "occurrence",
+          "actor": "北条・武田",
+          "what": "松山城を囲む",
+          "date": {
+            "original": "「去年初冬比」",
+            "year": 1562,
+            "month": 10,
+            "day": null,
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S"
+          ],
+          "quote": "去年初冬比、太田美濃守年来拘候号松山向地",
+          "note": "通史編は11月の包囲とする。"
+        },
+        {
+          "id": "b",
+          "kind": "issued",
+          "actor": "太田資正",
+          "what": "輝虎へ加勢を催促する",
+          "date": {
+            "original": "記載なし",
+            "year": null,
+            "month": null,
+            "day": null,
+            "bound": "unknown"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S"
+          ],
+          "quote": "加勢之事、美濃守催促無拠候"
+        },
+        {
+          "id": "c",
+          "kind": "mobilization",
+          "actor": "上杉輝虎",
+          "what": "越後から出陣する",
+          "date": {
+            "original": "「去十一月下旬」",
+            "year": 1562,
+            "month": 11,
+            "day": [
+              21,
+              30
+            ],
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S"
+          ],
+          "quote": "去十一月下旬、不図出陣、取分旧冬者深雪故、勢々各も、以駕輿継夜於日越山"
+        },
+        {
+          "id": "d",
+          "kind": "arrival",
+          "actor": "上杉輝虎",
+          "what": "武蔵の石戸に着く",
+          "date": {
+            "original": "「去二月上旬」",
+            "year": 1563,
+            "month": 2,
+            "day": [
+              1,
+              10
+            ],
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S"
+          ],
+          "quote": "去二月上旬、松山敵陣為後詰、先号石戸地、僅隔五三里陣取之処"
+        },
+        {
+          "id": "e",
+          "kind": "occurrence",
+          "actor": "松山城",
+          "what": "開城する",
+          "date": {
+            "original": "（永禄6年2月）4日",
+            "year": 1563,
+            "month": 2,
+            "day": 4,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-KITAMOTO-S"
+          ],
+          "quote": "当城去四日本意"
+        },
+        {
+          "id": "f",
+          "kind": "receipt",
+          "actor": "北条・武田",
+          "what": "輝虎の越山を聞いている",
+          "date": {
+            "original": "開城より前",
+            "year": 1563,
+            "month": 2,
+            "day": 4,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S"
+          ],
+          "quote": "輝虎越山之儀、有其聞",
+          "inferred_from": "越山を聞いたうえで城中に開城を働きかけたとする輝虎の説明",
+          "note": "輝虎側の書状による。"
+        },
+        {
+          "id": "g",
+          "kind": "receipt",
+          "actor": "松山城の籠城衆",
+          "what": "後詰めが来たことを知らないまま開城する",
+          "date": {
+            "original": "届いていない",
+            "year": null,
+            "month": null,
+            "day": null,
+            "bound": "unknown"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S"
+          ],
+          "quote": "城内へ通路諸口堅相塞之間、輝虎後巻、城衆不知而",
+          "note": "負けた側の輝虎の説明であり、言い訳を含む可能性がある。"
+        },
+        {
+          "id": "h",
+          "kind": "receipt",
+          "actor": "上杉輝虎",
+          "what": "落城を知る",
+          "date": {
+            "original": "石戸に着いた時",
+            "year": 1563,
+            "month": 2,
+            "day": [
+              1,
+              10
+            ],
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S"
+          ],
+          "quote": "折節石戸着陣之刻、皆共落来候"
+        },
+        {
+          "id": "i",
+          "kind": "occurrence",
+          "actor": "上杉輝虎",
+          "what": "岩付の陣を引き払う",
+          "date": {
+            "original": "（永禄6年2月）11日",
+            "year": 1563,
+            "month": 2,
+            "day": 11,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S"
+          ],
+          "quote": "同十一日景虎岩付陣退散候",
+          "note": "通史編（MT-KITAMOTO-T15）は同じ日を岩付への着陣とする。書状の文面と資料編の解説に従い、退陣と読んだ。"
+        },
+        {
+          "id": "j",
+          "kind": "issued",
+          "actor": "北条氏康",
+          "what": "陸奥の白川へ勝利と輝虎の退陣を伝え、佐竹への牽制を頼む",
+          "date": {
+            "original": "（永禄6年）2月21日",
+            "year": 1563,
+            "month": 2,
+            "day": 21,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S"
+          ],
+          "note": "「先書如申」とあり、前に出した書状がある。白川が知った日は分からない。"
+        }
+      ],
+      "lags": [
+        {
+          "from": "c",
+          "to": "d",
+          "days": [
+            58,
+            79
+          ],
+          "meaning": "measured",
+          "note": "雪の中の越山。軍勢の移動であって、知らせの速さではない"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "出陣から石戸着まで約2〜2か月半かかり、着いた時には開城していた。攻め手は後詰めの接近を聞いており、城内には届いていなかった。同じ知らせが、囲む側には届き、囲まれた側には届かない例になる。",
+      "unresolved": [
+        "太田資正の催促の日",
+        "輝虎が出陣を決めた日",
+        "攻め手が越山を聞いた日"
+      ]
+    },
+    {
+      "id": "MT04",
+      "scope": "main",
+      "title": "国府台へ向かう北条氏康の陣触れ（1563年または1564年）",
+      "year_note": "正月4日の書状の年に永禄6年説と永禄7年説がある",
+      "points": [
+        {
+          "id": "a",
+          "kind": "receipt",
+          "actor": "北条氏康（小田原）",
+          "what": "江戸衆・高城から、里見が市川で足止めされていると何度も聞いている",
+          "date": {
+            "original": "正月4日",
+            "year": 1564,
+            "month": 1,
+            "day": 4,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KONODAI",
+            "MT-KOSHIGAYA"
+          ],
+          "quote": "江戸衆・高城以下数度申越間",
+          "inferred_from": "書状の日付"
+        },
+        {
+          "id": "b",
+          "kind": "order",
+          "actor": "北条氏康",
+          "what": "伊豆衆の秩父・西原に参陣を命じる",
+          "date": {
+            "original": "正月4日",
+            "year": 1564,
+            "month": 1,
+            "day": 4,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-KONODAI",
+            "MT-KOSHIGAYA",
+            "MT-AKIRUNO"
+          ],
+          "quote": "必々明日昼以前ニ当地ヘ可打着候"
+        },
+        {
+          "id": "c",
+          "kind": "arrival",
+          "actor": "秩父・西原",
+          "what": "小田原に集まる期限",
+          "date": {
+            "original": "正月5日 昼より前",
+            "year": 1564,
+            "month": 1,
+            "day": 5,
+            "bound": "planned"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-KONODAI",
+            "MT-KOSHIGAYA"
+          ],
+          "quote": "自元三日用意ニ候間、陣夫一人も不召連候",
+          "note": "命じた期限。実際に着いた日は分からない。"
+        },
+        {
+          "id": "d",
+          "kind": "occurrence",
+          "actor": "北条・里見",
+          "what": "国府台で戦う",
+          "date": {
+            "original": "正月7日・8日",
+            "year": 1564,
+            "month": 1,
+            "day": [
+              7,
+              8
+            ],
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "possible",
+          "source_ids": [
+            "MT-KOSHIGAYA",
+            "MT-AKIRUNO"
+          ],
+          "note": "経過は合戦記による。本土寺過去帳は「癸亥正月」8日の欄に遠山の死を記し、永禄6年説の根拠になる。"
+        }
+      ],
+      "lags": [
+        {
+          "from": "b",
+          "to": "c",
+          "days": [
+            1,
+            1
+          ],
+          "meaning": "planned"
+        },
+        {
+          "from": "b",
+          "to": "d",
+          "days": [
+            3,
+            4
+          ],
+          "meaning": "measured",
+          "note": "年の説にかかわらず、正月4日と7・8日の差"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "前線の注進を受けた日から、翌日昼の集合を命じ、3〜4日後に戦っている。兵糧も人足も持たせない急な動員で、準備を省けば数日で動ける例。ふだんの速さとは言えない。",
+      "unresolved": [
+        "正月4日の書状の年（1563年か1564年か）",
+        "秩父・西原が実際に着いた日"
+      ]
+    },
+    {
+      "id": "MT05",
+      "scope": "main",
+      "title": "小田原攻めと同盟軍の到着（1561年）",
+      "year_note": "永禄4年（閏3月がある）",
+      "points": [
+        {
+          "id": "a",
+          "kind": "occurrence",
+          "actor": "長尾景虎ほか",
+          "what": "小田原城を囲む",
+          "date": {
+            "original": "永禄4年3月",
+            "year": 1561,
+            "month": 3,
+            "day": null,
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KENPAKU",
+            "MT-TATEYAMA"
+          ],
+          "note": "3月20日ごろに鎌倉へ入ったとする通史（MT-KITAMOTO-T14）と、3月22日ごろに酒匂川の西へ進んだとする解説（MT-KENPAKU）が合わない。"
+        },
+        {
+          "id": "b",
+          "kind": "mobilization",
+          "actor": "武田信玄",
+          "what": "加藤丹後守の由井行きが止められ、進む道も変えるため、返事を待つ",
+          "date": {
+            "original": "（永禄4年）3月10日",
+            "year": 1561,
+            "month": 3,
+            "day": 10,
+            "bound": "no_later_than"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-REK188"
+          ],
+          "quote": "加藤丹後守由井へ相移候之処",
+          "note": "由井から無用と返事があり、葛山の覚悟も分からないため下口へ変え、注進を待つと書く。"
+        },
+        {
+          "id": "c",
+          "kind": "arrival",
+          "actor": "今川・武田の援軍",
+          "what": "小田原または河越に着く",
+          "date": {
+            "original": "記載なし",
+            "year": null,
+            "month": null,
+            "day": null,
+            "bound": "unknown"
+          },
+          "basis": "inference",
+          "evidence_type": "primary_transcription",
+          "confidence": "possible",
+          "source_ids": [
+            "MT-REK188"
+          ],
+          "inferred_from": "4月8日の氏康・氏政の文書が「為駿府御加勢、旧冬以来至当夏河越籠城」と書く",
+          "note": "今川の加勢が河越にいたことは分かるが、着いた日は書かれていない。"
+        },
+        {
+          "id": "d",
+          "kind": "occurrence",
+          "actor": "上杉政虎",
+          "what": "越後へ帰る",
+          "date": {
+            "original": "永禄4年6月28日",
+            "year": 1561,
+            "month": 6,
+            "day": 28,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-T14"
+          ]
+        }
+      ],
+      "lags": [],
+      "lag_readable": "no",
+      "finding": "包囲が始まった日・解けた日と、それを援軍が知った日の組はそろわない。信玄の書状からは、受け入れ側の返事待ちと道の変更で到着が遅れる様子だけが分かる。",
+      "unresolved": [
+        "大藤文書の感状の原文と日付（3月14日大槻、22日曽我山、24日怒田とされる）",
+        "包囲を解いた日",
+        "今川の援軍が着いた日"
+      ]
+    },
+    {
+      "id": "MT06",
+      "scope": "main",
+      "title": "赤浜の合戦と感状（1562年）",
+      "year_note": "永禄5年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "occurrence",
+          "actor": "太田資正・上田朝直",
+          "what": "赤浜で戦う",
+          "date": {
+            "original": "永禄5年7月26日",
+            "year": 1562,
+            "month": 7,
+            "day": 26,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-T15"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "issued",
+          "actor": "太田資正",
+          "what": "道祖土図書助に感状を出す",
+          "date": {
+            "original": "（永禄5年）7月27日",
+            "year": 1562,
+            "month": 7,
+            "day": 27,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-T15"
+          ]
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "b",
+          "days": [
+            1,
+            1
+          ],
+          "meaning": "at_most"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "領内の合戦では、翌日に戦功が文書になる。",
+      "unresolved": []
+    },
+    {
+      "id": "MT07",
+      "scope": "main",
+      "title": "岩付城の追放の知らせ（1564年）",
+      "year_note": "永禄7年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "occurrence",
+          "actor": "太田氏資",
+          "what": "父の資正を岩付城から追う",
+          "date": {
+            "original": "「去月廿三」",
+            "year": 1564,
+            "month": 7,
+            "day": 23,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S192"
+          ],
+          "quote": "去月廿三、武州之内、美濃守地利南方江"
+        },
+        {
+          "id": "b",
+          "kind": "receipt",
+          "actor": "上杉輝虎",
+          "what": "岩付城が北条方に付いたことを知っている",
+          "date": {
+            "original": "（永禄7年）8月4日",
+            "year": 1564,
+            "month": 8,
+            "day": 4,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S192"
+          ],
+          "inferred_from": "大館晴光に宛てた書状の日付",
+          "note": "書いた場所は確かめていない。"
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "b",
+          "days": [
+            10,
+            11
+          ],
+          "meaning": "at_most"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "武蔵の城の変事が、国をまたいで11日以内に届き、京都への書状に書かれている。発生は7月、把握は8月で、月をまたぐ。",
+      "unresolved": [
+        "書状を書いた場所"
+      ]
+    },
+    {
+      "id": "MT08",
+      "scope": "main",
+      "title": "氏康父子の出陣の知らせ（1564年）",
+      "year_note": "永禄7年に比定",
+      "points": [
+        {
+          "id": "a",
+          "kind": "mobilization",
+          "actor": "北条氏康・氏政",
+          "what": "出陣し、石戸と川越に馬を立てる",
+          "date": {
+            "original": "「当月四日」",
+            "year": 1564,
+            "month": 9,
+            "day": 4,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S194"
+          ],
+          "quote": "氏康父子当月四日出陣、石戸・川越ニ両所被立馬候"
+        },
+        {
+          "id": "b",
+          "kind": "receipt",
+          "actor": "那須資矩（下野）",
+          "what": "出陣と、岩付近辺で年を越す予定を知っている",
+          "date": {
+            "original": "（永禄7年）9月15日",
+            "year": 1564,
+            "month": 9,
+            "day": 15,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KITAMOTO-S194"
+          ],
+          "inferred_from": "白川に宛てた書状の日付"
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "b",
+          "days": [
+            11,
+            11
+          ],
+          "meaning": "at_most"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "武蔵の出陣が下野で11日以内に知られ、陸奥へ伝えられている。",
+      "unresolved": []
+    },
+    {
+      "id": "MT09",
+      "scope": "main",
+      "title": "土気城からの救援要請（1565年）",
+      "year_note": "永禄8年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "occurrence",
+          "actor": "北条氏政",
+          "what": "土気城を攻め始める",
+          "date": {
+            "original": "永禄8年2月12日",
+            "year": 1565,
+            "month": 2,
+            "day": 12,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "possible",
+          "source_ids": [
+            "MT-CHIBASHI"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "issued",
+          "actor": "酒井胤治",
+          "what": "河田長親へ早い出兵を頼む書状を書く",
+          "date": {
+            "original": "永禄8年2月18日",
+            "year": 1565,
+            "month": 2,
+            "day": 18,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-CHIBA"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "mobilization",
+          "actor": "上杉輝虎",
+          "what": "出陣する",
+          "date": {
+            "original": "永禄8年2月24日",
+            "year": 1565,
+            "month": 2,
+            "day": 24,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "possible",
+          "source_ids": [
+            "MT-CHIBA",
+            "MT-OAMI"
+          ],
+          "note": "24日に厩橋へ入ったとする解説と、24日に春日山を出ると小山に知らせたとする町史が合わない。"
+        }
+      ],
+      "lags": [
+        {
+          "from": "b",
+          "to": "c",
+          "days": [
+            6,
+            6
+          ],
+          "meaning": "not_usable",
+          "note": "要請が届いた結果の出陣とは確かめられない"
+        }
+      ],
+      "lag_readable": "no",
+      "finding": "要請の6日後に出陣の記事があるが、要請が届いた日も、出陣を決めた日も分からない。受報から出陣までの時間には使えない。",
+      "unresolved": [
+        "酒井胤治の書状の原文",
+        "要請が届いた日",
+        "2月24日の輝虎の所在"
+      ]
+    },
+    {
+      "id": "MT10",
+      "scope": "reference",
+      "title": "川中島の合戦の知らせ（1561年）",
+      "year_note": "永禄4年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "occurrence",
+          "actor": "上杉政虎・武田信玄",
+          "what": "川中島で戦う",
+          "date": {
+            "original": "永禄4年9月10日",
+            "year": 1561,
+            "month": 9,
+            "day": 10,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-NAGANO"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "issued",
+          "actor": "上杉政虎",
+          "what": "感状を出す",
+          "date": {
+            "original": "（永禄4年）9月13日",
+            "year": 1561,
+            "month": 9,
+            "day": 13,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-NAGANO"
+          ],
+          "quote": "去る十日信州河中島において"
+        },
+        {
+          "id": "c",
+          "kind": "receipt",
+          "actor": "近衛前嗣（関東）",
+          "what": "政虎からの知らせを受け取っている",
+          "date": {
+            "original": "（永禄4年）10月5日",
+            "year": 1561,
+            "month": 10,
+            "day": 5,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-NAGANO"
+          ],
+          "inferred_from": "返書の日付",
+          "note": "政虎側が八千余騎を討ち取ったと伝えた内容を、そのまま受けている。"
+        },
+        {
+          "id": "d",
+          "kind": "issued",
+          "actor": "武田信玄",
+          "what": "京都の清水寺成就院へ勝利を伝える",
+          "date": {
+            "original": "永禄4年10月晦日",
+            "year": 1561,
+            "month": 10,
+            "day": [
+              29,
+              30
+            ],
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-NAGANO"
+          ]
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "b",
+          "days": [
+            3,
+            3
+          ],
+          "meaning": "at_most"
+        },
+        {
+          "from": "a",
+          "to": "c",
+          "days": [
+            24,
+            25
+          ],
+          "meaning": "at_most"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "感状は3日後、関東の前嗣の返書は25日以内。両軍とも勝ったと伝えており、知らせの中身は出来事そのものと同じではない。",
+      "unresolved": []
+    },
+    {
+      "id": "MT11",
+      "scope": "reference",
+      "title": "越相の交渉で使者と添状が行き違う（1569年）",
+      "year_note": "永禄12年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "mobilization",
+          "actor": "天用院（北条の使者）",
+          "what": "小田原を発つ",
+          "date": {
+            "original": "（永禄12年2月）10日",
+            "year": 1569,
+            "month": 2,
+            "day": 10,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-REK167"
+          ],
+          "quote": "天用院をハ十日ニ当地を相立候"
+        },
+        {
+          "id": "b",
+          "kind": "arrival",
+          "actor": "氏照・氏邦の添状",
+          "what": "陣中から小田原に着く",
+          "date": {
+            "original": "（永禄12年）2月13日",
+            "year": 1569,
+            "month": 2,
+            "day": 13,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-REK167"
+          ],
+          "quote": "自陣中三日令遅ゝ、二月十三日来着候"
+        },
+        {
+          "id": "c",
+          "kind": "issued",
+          "actor": "北条氏康",
+          "what": "遅れた添状を改めて送る",
+          "date": {
+            "original": "（永禄12年）3月3日",
+            "year": 1569,
+            "month": 3,
+            "day": 3,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-REK167"
+          ]
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "b",
+          "days": [
+            3,
+            3
+          ],
+          "meaning": "measured",
+          "note": "使者の出発に間に合わなかった日数"
+        },
+        {
+          "from": "b",
+          "to": "c",
+          "days": [
+            19,
+            20
+          ],
+          "meaning": "measured",
+          "note": "次に送るまで手元に置かれた日数"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "3日遅れただけで使者に間に合わず、次の便まで約20日待っている。遅れは移動の日数だけでなく、便の間隔でも生じる。",
+      "unresolved": []
+    },
+    {
+      "id": "MT12",
+      "scope": "reference",
+      "title": "輝虎の書状が小田原に着く（1569年）",
+      "year_note": "永禄12年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "issued",
+          "actor": "上杉輝虎",
+          "what": "北条へ書状を書く",
+          "date": {
+            "original": "（永禄12年）9月14日",
+            "year": 1569,
+            "month": 9,
+            "day": 14,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "unverified",
+          "confidence": "possible",
+          "source_ids": [
+            "MT-MIMASE"
+          ],
+          "note": "書いた場所（越後か越中か）は確かめていない。"
+        },
+        {
+          "id": "b",
+          "kind": "receipt",
+          "actor": "北条氏康・氏政",
+          "what": "書状を受け取る",
+          "date": {
+            "original": "（永禄12年）9月27日",
+            "year": 1569,
+            "month": 9,
+            "day": 27,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "unverified",
+          "confidence": "possible",
+          "source_ids": [
+            "MT-MIMASE"
+          ]
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "b",
+          "days": [
+            13,
+            13
+          ],
+          "meaning": "measured",
+          "note": "発給と到着の両方が分かる例。ただし現代語の要約だけによる"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "書いた日と着いた日の両方が分かる唯一の書状で、13日。原文を確かめるまでは参考にとどめる。",
+      "unresolved": [
+        "氏康・氏政連署書状（御書集九）の原文",
+        "輝虎が書状を書いた場所"
+      ]
+    },
+    {
+      "id": "MT13",
+      "scope": "reference",
+      "title": "三郎の祝儀の知らせ（1570年）",
+      "year_note": "永禄13年（元亀元年）",
+      "points": [
+        {
+          "id": "a",
+          "kind": "arrival",
+          "actor": "北条三郎",
+          "what": "沼田で輝虎と対面する",
+          "date": {
+            "original": "（永禄13年）4月10日",
+            "year": 1570,
+            "month": 4,
+            "day": 10,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "compiled",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-HITOJICHI"
+          ],
+          "note": "11日とする解説もある。"
+        },
+        {
+          "id": "b",
+          "kind": "occurrence",
+          "actor": "上杉輝虎・三郎",
+          "what": "春日山城で祝儀を行う",
+          "date": {
+            "original": "「去廿五」",
+            "year": 1570,
+            "month": 4,
+            "day": 25,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-TORII"
+          ],
+          "quote": "去廿五、息三郎於御城中、被遂御祝儀之由"
+        },
+        {
+          "id": "c",
+          "kind": "receipt",
+          "actor": "北条氏康",
+          "what": "祝儀の知らせを受け取っている",
+          "date": {
+            "original": "（永禄13年）5月12日",
+            "year": 1570,
+            "month": 5,
+            "day": 12,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "primary_transcription",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-TORII"
+          ],
+          "inferred_from": "返書の日付"
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "b",
+          "days": [
+            15,
+            15
+          ],
+          "meaning": "at_most",
+          "note": "沼田の対面から春日山の祝儀まで。移動と準備を含む"
+        },
+        {
+          "from": "b",
+          "to": "c",
+          "days": [
+            16,
+            17
+          ],
+          "meaning": "at_most"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "越後の春日山の出来事が、17日以内に小田原方で返書になっている。発生は4月、把握は5月で、月をまたぐ。",
+      "unresolved": [
+        "氏康が書状を受け取った日"
+      ]
+    },
+    {
+      "id": "MT14",
+      "scope": "reference",
+      "title": "武田の関東侵入と三増の合戦（1569年）",
+      "year_note": "永禄12年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "occurrence",
+          "actor": "武田信玄",
+          "what": "鉢形城を攻める",
+          "date": {
+            "original": "（永禄12年）9月10日",
+            "year": 1569,
+            "month": 9,
+            "day": 10,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "unverified",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-MIMASE"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "issued",
+          "actor": "北条氏邦（鉢形）",
+          "what": "越後の山吉豊守へ知らせる",
+          "date": {
+            "original": "（永禄12年）9月10日",
+            "year": 1569,
+            "month": 9,
+            "day": 10,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "unverified",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-MIMASE"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "occurrence",
+          "actor": "武田信玄",
+          "what": "小田原から退く",
+          "date": {
+            "original": "（永禄12年）10月4日",
+            "year": 1569,
+            "month": 10,
+            "day": 4,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "unverified",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-MIMASE"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "issued",
+          "actor": "北条氏政",
+          "what": "輝虎へ知らせる",
+          "date": {
+            "original": "（永禄12年）10月4日",
+            "year": 1569,
+            "month": 10,
+            "day": 4,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "unverified",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-MIMASE"
+          ],
+          "note": "城を攻められている間は報告が遅れたと書く。"
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "b",
+          "days": [
+            0,
+            0
+          ],
+          "meaning": "at_most"
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "days": [
+            0,
+            0
+          ],
+          "meaning": "at_most"
+        }
+      ],
+      "lag_readable": "partial",
+      "finding": "攻められた当人は、その日のうちに同盟先へ書状を出している。相手に着いた日は分からない。包囲の間は書状を出せていない。",
+      "unresolved": [
+        "各書状の原文",
+        "越後に着いた日"
+      ]
+    },
+    {
+      "id": "MT15",
+      "scope": "reference",
+      "title": "武田の駿河侵入と北条の出陣（1568年）",
+      "year_note": "永禄11年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "mobilization",
+          "actor": "武田信玄",
+          "what": "駿河へ向けて動き出す",
+          "date": {
+            "original": "永禄11年12月6日",
+            "year": 1568,
+            "month": 12,
+            "day": 6,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-FUJINOMIYA"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "arrival",
+          "actor": "北条氏政",
+          "what": "伊豆の三島に着く",
+          "date": {
+            "original": "永禄11年12月12日または13日",
+            "year": 1568,
+            "month": 12,
+            "day": [
+              12,
+              13
+            ],
+            "bound": "about"
+          },
+          "basis": "source",
+          "evidence_type": "compiled",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-REK167",
+            "MT-FUJINOMIYA"
+          ],
+          "note": "MT-REK167 は13日に三島着。MT-FUJINOMIYA は13日に薩埵山着とし、合わない。"
+        },
+        {
+          "id": "c",
+          "kind": "receipt",
+          "actor": "北条氏照",
+          "what": "武田から、今川と手を切ったとの通告を聞いている",
+          "date": {
+            "original": "（永禄11年）12月19日",
+            "year": 1568,
+            "month": 12,
+            "day": 19,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-UJITERU"
+          ],
+          "quote": "此度及手切之由、自甲被申越候",
+          "inferred_from": "書状の日付"
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "b",
+          "days": [
+            6,
+            7
+          ],
+          "meaning": "at_most",
+          "note": "信玄の出発から氏政の三島着まで。受報と動員を含む"
+        },
+        {
+          "from": "a",
+          "to": "c",
+          "days": [
+            13,
+            13
+          ],
+          "meaning": "at_most"
+        }
+      ],
+      "lag_readable": "partial",
+      "finding": "信玄の出発から6〜7日で、北条の当主が三島まで出ている。事前に知っていたか、今川の要請がいつ届いたかは分からない。",
+      "unresolved": [
+        "今川の援軍要請の日",
+        "氏政が侵入を知った日",
+        "三島着の日"
+      ]
+    },
+    {
+      "id": "MT16",
+      "scope": "reference",
+      "title": "信玄の段階的な出陣（1572年）",
+      "year_note": "元亀3年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "mobilization",
+          "actor": "武田の先手",
+          "what": "先に軍勢を出す",
+          "date": {
+            "original": "「去廿七」",
+            "year": 1572,
+            "month": 9,
+            "day": 27,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KAMOGAWA"
+          ],
+          "quote": "人数悉去廿七・今月朔日立遣候"
+        },
+        {
+          "id": "b",
+          "kind": "mobilization",
+          "actor": "武田の次の軍勢",
+          "what": "続けて軍勢を出す",
+          "date": {
+            "original": "「今月朔日」",
+            "year": 1572,
+            "month": 10,
+            "day": 1,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KAMOGAWA"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "mobilization",
+          "actor": "武田信玄",
+          "what": "本人が出馬する",
+          "date": {
+            "original": "（元亀3年）10月3日",
+            "year": 1572,
+            "month": 10,
+            "day": 3,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-KAMOGAWA"
+          ],
+          "quote": "信玄者只今令出馬候",
+          "note": "朝倉宛の書状の日付。"
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "c",
+          "days": [
+            5,
+            6
+          ],
+          "meaning": "measured",
+          "note": "一つの出陣が何日かに分かれる"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "一つの出陣でも、先手から本人まで5〜6日に分かれ、月をまたぐ。",
+      "unresolved": []
+    },
+    {
+      "id": "MT17",
+      "scope": "reference",
+      "title": "本能寺の変の知らせ（1582年）",
+      "year_note": "天正10年",
+      "points": [
+        {
+          "id": "a",
+          "kind": "occurrence",
+          "actor": "明智光秀",
+          "what": "本能寺で織田信長を討つ",
+          "date": {
+            "original": "天正10年6月2日",
+            "year": 1582,
+            "month": 6,
+            "day": 2,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-IETADA",
+            "MT-YAMAGUCHI"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "receipt",
+          "actor": "松平家忠（三河の深溝）",
+          "what": "大野から知らせを受ける",
+          "date": {
+            "original": "天正10年6月3日 酉刻",
+            "year": 1582,
+            "month": 6,
+            "day": 3,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "primary_transcription",
+          "confidence": "confirmed",
+          "source_ids": [
+            "MT-IETADA"
+          ],
+          "quote": "酉刻ニ京都にて上様ニ明知日向守小田七兵衛別心にて御生かい候由、大野より申来候",
+          "note": "織田信澄も加わったという誤りを含み、4日に誤りと分かっている。"
+        },
+        {
+          "id": "c",
+          "kind": "receipt",
+          "actor": "柴田勝家（越中）",
+          "what": "信長の死を知る",
+          "date": {
+            "original": "天正10年6月6日",
+            "year": 1582,
+            "month": 6,
+            "day": 6,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-SHIBATA"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "arrival",
+          "actor": "柴田勝家",
+          "what": "越前の北庄に戻る",
+          "date": {
+            "original": "天正10年6月9日",
+            "year": 1582,
+            "month": 6,
+            "day": 9,
+            "bound": "on"
+          },
+          "basis": "source",
+          "evidence_type": "official_secondary",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-SHIBATA"
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "receipt",
+          "actor": "小早川隆景・毛利輝元（備中方面）",
+          "what": "信長の死を書状に書いている",
+          "date": {
+            "original": "天正10年6月6日",
+            "year": 1582,
+            "month": 6,
+            "day": 6,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "compiled",
+          "confidence": "possible",
+          "source_ids": [
+            "MT-HATTORI"
+          ],
+          "inferred_from": "書状の日付",
+          "note": "江戸時代の編纂物が伝える写し。村上家文書の輝元書状（MT-YAMAGUCHI）なら6月8日が上限になる。"
+        },
+        {
+          "id": "f",
+          "kind": "receipt",
+          "actor": "北条氏政（小田原）",
+          "what": "信長父子の死を確かなこととして書いている",
+          "date": {
+            "original": "天正10年6月13日",
+            "year": 1582,
+            "month": 6,
+            "day": 13,
+            "bound": "no_later_than"
+          },
+          "basis": "inference",
+          "evidence_type": "primary_transcription",
+          "confidence": "probable",
+          "source_ids": [
+            "MT-REK204"
+          ],
+          "quote": "信長父子切腹必然候",
+          "inferred_from": "書状の日付",
+          "note": "6月11日に上野・武蔵で一庵の書状が着いた記事があるが、誰の書状と読むかに説が分かれる。"
+        }
+      ],
+      "lags": [
+        {
+          "from": "a",
+          "to": "b",
+          "days": [
+            1,
+            1
+          ],
+          "meaning": "measured"
+        },
+        {
+          "from": "a",
+          "to": "c",
+          "days": [
+            4,
+            4
+          ],
+          "meaning": "measured"
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "days": [
+            3,
+            3
+          ],
+          "meaning": "measured",
+          "note": "知ってから本拠に戻るまで"
+        },
+        {
+          "from": "a",
+          "to": "e",
+          "days": [
+            4,
+            4
+          ],
+          "meaning": "at_most"
+        },
+        {
+          "from": "a",
+          "to": "f",
+          "days": [
+            11,
+            11
+          ],
+          "meaning": "at_most"
+        }
+      ],
+      "lag_readable": "yes",
+      "finding": "京都から三河へ翌日の夕方、越中へ4日、小田原へ11日以内。政治の中心で起きた最大級の変事なので、ふだんの知らせより速い側の例として扱う。第一報には誤りが混じり、翌日に直っている。",
+      "unresolved": [
+        "北条が最初に知った日"
+      ]
+    }
+  ]
+}
