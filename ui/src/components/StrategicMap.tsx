@@ -184,6 +184,9 @@ export function IncidentMap(p: IncidentMapProps) {
   const corpsAreas = layers.territory ? Object.values(state.theater_corps ?? {}).flatMap((c) => c.regions
     .filter((id) => geo.shapes[id]).map((id) => ({ id, color: factionMeta(c.faction, state).main }))) : [];
 
+  // 縁の太さは画面上の px。縮尺で変えないと、スマホの俯瞰で小さい地域が塗りつぶされる。
+  const corpsWidth = Math.min(12, Math.max(4, 10 * unit * k));
+
   // 両端の拠点が表示中のシートにある作戦を描く。
   const arrows = campaignArrows(state, monthEvents).filter((a) => geo.sites[a.origin] && geo.sites[a.target]);
   const current = new Set(arrows.map(arrowKey));
@@ -351,7 +354,7 @@ export function IncidentMap(p: IncidentMapProps) {
           <g aria-hidden="true" clipPath={`url(#${uid}-land)`}>
             {corpsAreas.filter(({ id }) => !isLocal(id)).map(({ id, color }) => (
               <g key={id} clipPath={`url(#${uid}-corps-${id})`}>
-                <path data-corps={id} className="corps-area" d={geo.shapes[id]} stroke={color} />
+                <path data-corps={id} className="corps-area" d={geo.shapes[id]} stroke={color} strokeWidth={corpsWidth} />
               </g>
             ))}
           </g>
@@ -359,7 +362,7 @@ export function IncidentMap(p: IncidentMapProps) {
         {/* 局地の丸は領域でなく点記号。小島や海岸でも陸の形に切り抜かない。 */}
         {layers.territory && geo.localSiteIds && <g aria-hidden="true" pointerEvents="none">
           {corpsAreas.filter(({ id }) => isLocal(id)).map(({ id, color }) => (
-            <path key={id} data-corps={id} className="corps-area" d={territoryPath(id)} stroke={color} />
+            <path key={id} data-corps={id} className="corps-area" d={territoryPath(id)} stroke={color} strokeWidth={corpsWidth} />
           ))}
           {shapeOrder.filter(isLocal).map(drawTerritory)}
         </g>}
