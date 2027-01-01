@@ -4,10 +4,14 @@
  * 振幅0は乱数を引かないので、結果がシードに依らない。最初の検査でそれを確かめ、以降は1 run で見る。
  * 振幅を振った分布は統合層（national.integration.test.ts）、1574-12 までの通期の記録は世界線レコードが担う。
  */
+import { readFileSync } from 'node:fs';
+import spine from '@data/national/spine.json';
+import { observe } from '../spine/observe';
+import { score } from '../spine/score';
 import { describe, expect, it } from 'vitest';
 import referenceData from '@data/national/reference.json';
 import worldData from '@data/national/world_1560.json';
-import { monthIndex, type State } from '../engine/incident/index';
+import { monthIndex, RULE_VERSION, type State } from '../engine/incident/index';
 import { effectiveAuthority, isCollapsed } from '../engine/incident/state';
 import { getWorld } from '../data/worlds';
 import { historyDeviations } from '../engine/integration/digest';
@@ -262,3 +266,23 @@ describe('生前譲渡の参照評価（Issue #85）', () => {
     expect(() => checkReferenceFacts(run.chronicle, spec.reference)).toThrow(/month-end timeline/);
   });
 });
+
+// #461 既存の命名つき走行を再利用する。合格基準は各テストと Issue の裁定で管理する。
+it('README の全国版の一覧が盤面・採点期間・既定の走行結果と一致する', () => {
+  const text = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
+  const targets = assignTargets(named, spec.traceTargets);
+  const facts = checkReferenceFacts(named.chronicle, spec.reference, m => named.timeline.getStateAtMonth(m));
+  const { rows, summary } = score(observe(named, targets, facts, spec.traceTargets));
+  const required = rows.filter(row => row.required);
+  const missing = required.filter(row => row.status !== '合格（発生）');
+  const { regions, factions, persons, period } = worldData;
+  const date = ([y, m]: number[]) => y + '-' + String(m).padStart(2, '0');
+  const count = (table: object) => Object.keys(table).length;
+  expect(text).toContain(`| 実行期間 | ${date(period.start)}〜${date(period.end)} |`);
+  expect(text).toContain(`| 盤面の登録数 | ${count(regions)}地域・${count(factions)}勢力・${count(persons)}人 |`);
+  expect(text).toContain(`| ルール版 | ${RULE_VERSION} |`);
+  expect(text).toContain(`| 背骨の採点終端 | ${spine.meta.period_end} |`);
+  expect(text).toContain(`| 背骨の発生による合格 | ${summary.passed}/${rows.length}（必須 ${summary.required}/${required.length}） |`);
+  const line = text.split('\n').find(l => l.startsWith('| 必須の未合格 |'));
+  expect(line?.match(/\b\d+\b/g) ?? []).toEqual(missing.map(row => row.id.slice(6)));
+}, 30_000);
