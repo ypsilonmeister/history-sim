@@ -1,0 +1,405 @@
+/** #102/#448: 行動の権限判定の合成盤面。合否の条件は
+ * docs/decisions/2027-01-01_issue-102_action-permission-check.md に実装より先に固定した。
+ * node scripts/run-ts.mjs scripts/measure-action-permission.ts
+ * 盤面の人物・量・割合はすべて試験用の値で、史料の値ではない。
+ */
+import assert from 'node:assert/strict';
+import { IncidentEngine, validateInvariants, type State } from '../src/engine/incident/index.ts';
+import { evaluateIntents, resolveDefections } from '../src/engine/incident/repertoire.ts';
+import { faction, person, region } from '../src/test-fixtures/twoSides.ts';
+import {
+  PARTS, changeControl, either, emptyLedger, every, fromLedgerReason, judge, judgeConsent, recheck, settle,
+  versionOf, type Consent, type Ledger, type LedgerReason, type Part, type Request, type Right,
+} from './action-permission.ts';
+import { simulate } from './measure-collective-ledger.ts';
+
+type Naming = (id: string) => string;
+const same: Naming = (id) => id;
+type Board = { loyalty?: number; ambition?: number; others?: boolean; bases?: string[]; holders?: string[]; n?: Naming;
+  reverse?: boolean };
+
+/** a の本拠は cap、家臣の地盤は本拠でない base。b（兵が多い）と c（少ない）が base に隣り合う。 */
+function board({ loyalty = 5, ambition = 50, others = true, holders = ['v0'], bases = holders, n = same,
+  reverse = false }: Board = {}): State {
+  const order = <T>(xs: T[]) => (reverse ? [...xs].reverse() : xs);
+  const vassal = { ...person(n('a')), role: 'retainer', stats: { ...person(n('a')).stats, loyalty, ambition } };
+  return {
+    period: { start: [1, 1], end: [200, 12] },
+    factions: Object.fromEntries(order<[string, object]>([
+      [n('a'), { ...faction(n('head_a')), home_region: n('cap') }],
+      ...(others ? [[n('b'), { ...faction(n('head_b')), home_region: n('e1') }],
+        [n('c'), { ...faction(n('head_c')), home_region: n('f1') }]] as [string, object][] : []),
+    ])),
+    persons: Object.fromEntries(order<[string, object]>([
+      [n('head_a'), person(n('a'))],
+      ...(others ? [[n('head_b'), person(n('b'))], [n('head_c'), person(n('c'))]] as [string, object][] : []),
+      ...holders.map((h): [string, object] => [n(h), structuredClone(vassal)]),
+    ])),
+    regions: {
+      [n('cap')]: region(n('a'), [n('base')], { garrison: 200 }),
+      [n('base')]: region(n('a'), (others ? [n('cap'), n('e1'), n('f1')] : [n('cap')]).sort(),
+        { garrison: 1000, resource_bases: order(bases.map(n)).sort() }),
+      ...(others ? {
+        [n('e1')]: region(n('b'), [n('base')], { garrison: 3000 }),
+        [n('f1')]: region(n('c'), [n('base')], { garrison: 500 }),
+      } : {}),
+    },
+    relations: others ? [{ between: [n('a'), n('b')].sort() as [string, string], kind: 'war' }] : [],
+    campaigns: {},
+  } as unknown as State;
+}
+
+const right = (holder: string, kind: Part, over: Partial<Right> = {}, n: Naming = same): Right => ({
+  id: `${n(holder)}:${kind}`, holder: n(holder), grantor: n('head_a'), kind, region: n('base'),
+  amount: null, percent: kind === 'troops' || kind === 'revenue' ? 15 : null,
+  reference: kind === 'troops' || kind === 'revenue' ? 1000 : null, upper: null,
+  from: 0, to: null, basis: 'model', epoch: 0, parent: null, ...over,
+});
+/** 拠点・兵・収益の権利（土地は持たない） */
+const holdings = (holders: string[], n: Naming = same): Right[] =>
+  holders.flatMap((h) => (['base', 'troops', 'revenue'] as Part[]).map((k) => right(h, k, {}, n)));
+const ledgerWith = (rights: Right[]): Ledger => ({ ...emptyLedger(), rights });
+const request = (holder: string, over: Partial<Request> = {}, n: Naming = same): Request => ({
+  id: `req:${n(holder)}`, person: n(holder), region: n('base'), to: n('b'), action: 'move-with-base',
+  rights: Object.fromEntries(PARTS.map((k) => [k, [`${n(holder)}:${k}`]])), ...over,
+});
+
+type Support = { faction: string; status: '確認' | '否定' | '欠測' };
+type RunOptions = { month?: number; people?: string[]; transfer?: boolean; prefer?: 'engine' | 'support';
+  support?: Support; n?: Naming; reverse?: boolean; beforeResolve?: (state: State) => void };
+
+/** 離反の候補と解決はエンジンをそのまま使い、持って出るものだけを台帳で決済する。 */
+function run(world: State, ledger: Ledger, options: RunOptions = {}) {
+  const { month = 12, n = same, transfer = true, prefer = 'engine', support, reverse = false } = options;
+  const people = (options.people ?? ['v0']).map(n);
+  const engine = new IncidentEngine(structuredClone(world), { amplitude: 0 });
+  engine.ctx.month_index = month;
+  const intents = evaluateIntents(engine.state, engine.ctx.config, engine.ctx.rng, 0, month)
+    .flatMap((i) => (i.kind === 'defection' && people.includes(i.person_id) ? [i] : []))
+    .map((i) => (prefer === 'support' && support?.status === '確認'
+      ? { ...i, mode: 'switch_faction' as const, target_faction_id: n(support.faction) } : i));
+  const before = structuredClone(engine.state);
+  const requests = intents.flatMap((i) => (i.mode === 'switch_faction'
+    ? [request(i.person_id, { region: n('base'), to: i.target_faction_id! })] : []));
+  const judged = (reverse ? [...requests].reverse() : requests).map((r) => judge(before, ledger, r, month));
+  options.beforeResolve?.(engine.state);
+  resolveDefections(engine.ctx, intents);
+  validateInvariants(engine.state);
+  const after = structuredClone(engine.state);
+  const result = transfer ? settle(before, after, ledger, judged, month) : { ledger, outcomes: [] };
+  return { intents, judged, before, state: after, ...result };
+}
+
+/** 決済の前後で資源ごとの総量が変わらない（残りが負にならず、残り＋移した量＝今の量）。 */
+function assertConserved(state: State, ledger: Ledger): void {
+  for (const [key, account] of Object.entries(ledger.moved)) {
+    const [regionId, kind] = key.split(':');
+    const r = state.regions[regionId];
+    const now = kind === 'troops' ? r.garrison : kind === 'revenue' ? r.kokudaka : 1;
+    const moved = Object.values(account).reduce((a, b) => a + b, 0);
+    assert.ok(moved >= 0 && moved <= now, `${key}: ${moved}/${now}`);
+  }
+}
+const movedOf = (x: { outcomes: { id: string; moved: object }[] }, id: string) =>
+  x.outcomes.find((o) => o.id === `req:${id}`)?.moved ?? {};
+const full = { base: 1, troops: 150, revenue: 150 };
+const verdicts = (j: { parts: Record<Part, { verdict: string }> }) => PARTS.map((k) => j.parts[k].verdict);
+
+/** 判定だけを行い、その請求を移り先へ移った後の盤面で決済する。 */
+function decide(world: State, ledger: Ledger, requests: Request[], month = 12) {
+  const judged = requests.map((r) => judge(world, ledger, r, month));
+  const after = structuredClone(world);
+  for (const r of requests) after.persons[r.person].faction = r.to;
+  const result = settle(world, after, ledger, judged, month);
+  assertConserved(world, result.ledger);
+  return { judged, ...result };
+}
+const nothingMoved = (ledger: Ledger, part: Part) =>
+  assert.equal(Object.keys(ledger.moved).some((k) => k.split(':')[1] === part), false, `${part} moved`);
+
+export type Check = { id: string; title: string; run: () => void };
+export const CHECKS: Check[] = [
+  { id: 'B1-B4', title: '離反の候補が不成立なら何も起きない', run: () => {
+    for (const others of [true, false]) for (const grounded of [true, false]) {
+      const rights = grounded ? holdings(['v0']) : [];
+      const x = run(board({ loyalty: 90, others, bases: grounded ? ['v0'] : [] }), ledgerWith(rights));
+      assert.deepEqual([x.intents, x.outcomes, x.ledger.moved], [[], [], {}]);
+      assert.equal(x.state.persons.v0.faction, 'a');
+    }
+  } },
+  { id: 'B5-B6', title: '移り先がなければ他家へ移らず、独立はエンジンの判定のまま', run: () => {
+    for (const grounded of [true, false]) for (const ambition of [50, 80]) {
+      const x = run(board({ others: false, ambition, bases: grounded ? ['v0'] : [] }),
+        ledgerWith(grounded ? holdings(['v0']) : []));
+      assert.deepEqual(x.intents.map((i) => i.mode), ambition === 80 ? ['independence'] : []);
+      assert.deepEqual([x.outcomes, x.ledger.moved], [[], {}]);
+    }
+  } },
+  { id: 'B7', title: '地盤（拠点の記録も権利もない）がなければ本人だけが移る', run: () => {
+    const x = run(board({ bases: [] }), ledgerWith([]));
+    assert.equal(x.state.persons.v0.faction, 'b');
+    assert.deepEqual(verdicts(x.judged[0]), ['不明', '不明', '不明', '不明']);
+    assert.deepEqual([x.ledger.moved, movedOf(x, 'v0')], [{}, {}]);
+  } },
+  { id: 'B8', title: '地盤があれば確認できた量だけ移り、土地と支配は変わらない', run: () => {
+    const x = run(board(), ledgerWith(holdings(['v0'])));
+    assert.equal(x.state.persons.v0.faction, 'b');
+    assert.deepEqual(verdicts(x.judged[0]), ['可', '可', '可', '不明']);
+    assert.deepEqual(movedOf(x, 'v0'), full);
+    assert.equal(x.state.regions.base.controller, 'a');
+    nothingMoved(x.ledger, 'land');
+    assertConserved(x.before, x.ledger);
+  } },
+  { id: 'K1', title: '持分が不明なら移さない', run: () => {
+    const x = decide(board(), ledgerWith([right('v0', 'troops', { percent: null, reference: null })]), [request('v0')]);
+    assert.deepEqual([x.judged[0].parts.troops.verdict, x.judged[0].parts.troops.reason], ['不明', 'unknown-amount']);
+    assert.deepEqual(x.ledger.moved, {});
+  } },
+  { id: 'K2', title: '上限だけ分かるなら幅を診断に出して移さない', run: () => {
+    const x = decide(board(), ledgerWith([right('v0', 'troops', { percent: null, upper: 300 })]), [request('v0')]);
+    assert.deepEqual([x.judged[0].parts.troops.verdict, x.judged[0].parts.troops.range], ['不明', [0, 300]]);
+    assert.deepEqual(x.ledger.moved, {});
+  } },
+  { id: 'K3', title: '上限が必要な量に届かなければ不可', run: () => {
+    const x = decide(board(), ledgerWith([right('v0', 'troops', { percent: null, upper: 100 })]),
+      [request('v0', { need: { troops: 150 } })]);
+    assert.equal(x.judged[0].parts.troops.verdict, '不可');
+    assert.deepEqual(x.ledger.moved, {});
+  } },
+  { id: 'K4', title: '上限が足りても実際の量が不明なら不明', run: () => {
+    const x = decide(board(), ledgerWith([right('v0', 'troops', { percent: null, upper: 300 })]),
+      [request('v0', { need: { troops: 150 } })]);
+    assert.equal(x.judged[0].parts.troops.verdict, '不明');
+    assert.deepEqual(x.ledger.moved, {});
+  } },
+  { id: 'K5', title: '権利の対象地域が違えば不可', run: () => {
+    const x = decide(board(), ledgerWith([right('v0', 'troops', { region: 'cap' })]), [request('v0')]);
+    assert.deepEqual([x.judged[0].parts.troops.verdict, x.judged[0].parts.troops.reason], ['不可', 'out-of-scope']);
+    assert.deepEqual(x.ledger.moved, {});
+  } },
+  { id: 'K6', title: '同意の拒否があれば地盤ごと独立は不可で、何も移さない', run: () => {
+    const consent: Consent = { reason: 'refused', scope: ['base'], epoch: 0, delegateEpoch: 0, expires: 20 };
+    const ask = request('v0', { action: 'independent-with-base' });
+    const refused = decide(board(), { ...ledgerWith(holdings(['v0'])), consents: { base: consent } }, [ask]);
+    assert.deepEqual([refused.judged[0].overall, refused.outcomes[0].status, refused.ledger.moved], ['不可', 'blocked', {}]);
+    // 対になる盤面: 同意があれば全部移る。
+    const assented = decide(board(), { ...ledgerWith(holdings(['v0'])),
+      consents: { base: { ...consent, reason: 'assented' } } }, [ask]);
+    assert.deepEqual([assented.judged[0].overall, assented.outcomes[0].moved], ['可', full]);
+  } },
+  { id: 'K7', title: '代表の交代と期限切れの同意は不可、根拠がないだけなら不明', run: () => {
+    const consent: Consent = { reason: 'assented', scope: ['base'], epoch: 0, delegateEpoch: 0, expires: 12 };
+    const ask = request('v0', { action: 'independent-with-base' });
+    const base = { ...ledgerWith(holdings(['v0'])), consents: { base: consent } };
+    const cases: [Ledger, number, string, string][] = [
+      [{ ...base, delegateEpoch: { base: 1 } }, 12, '不可', 'representative-changed'],
+      [base, 13, '不可', 'old-request'],
+      [ledgerWith(holdings(['v0'])), 12, '不明', 'no-record'],
+    ];
+    for (const [ledger, month, verdict, reason] of cases) {
+      const x = decide(board(), ledger, [ask], month);
+      assert.deepEqual([x.judged[0].consent.verdict, x.judged[0].consent.reason], [verdict, reason]);
+      assert.deepEqual(x.ledger.moved, {});
+    }
+  } },
+  { id: 'K8', title: '同じ月に支配が替わって戻っても、古い権利は不可', run: () => {
+    const world = board(), ledger = ledgerWith(holdings(['v0']));
+    const judged = judge(world, ledger, request('v0'), 12);
+    const lost = changeControl(world, ledger, 'base', 'b');
+    const back = changeControl(lost.state, lost.ledger, 'base', 'a');
+    back.state.regions.base.resource_bases = ['v0'];
+    assert.deepEqual(back.state.regions.base, world.regions.base);
+    assert.notEqual(versionOf(back.state, back.ledger, judged.request), judged.version);
+    const x = decide(back.state, back.ledger, [request('v0')]);
+    assert.deepEqual(verdicts(x.judged[0]).slice(0, 3), ['不可', '不可', '不可']);
+    assert.deepEqual(x.ledger.moved, {});
+  } },
+  { id: 'K9', title: '別々の権利が同じ資源を超えて要求すれば全部保留し、二重に払わない', run: () => {
+    const world = board({ holders: ['v0', 'v1'] });
+    const pair = (amount: number) => ledgerWith([right('v0', 'troops', { amount }), right('v1', 'troops', { amount })]);
+    const over = decide(world, pair(600), [request('v0'), request('v1')]);
+    assert.deepEqual(over.outcomes.map((o) => [o.status, o.held]), [['held', ['troops']], ['held', ['troops']]]);
+    assert.deepEqual(over.ledger.moved, {});
+    const within = decide(world, pair(400), [request('v0'), request('v1')]);
+    assert.deepEqual(within.outcomes.map((o) => o.moved), [{ troops: 400 }, { troops: 400 }]);
+    const family = ledgerWith([right('v0', 'troops'), right('v1', 'troops', { parent: 'v0:troops' })]);
+    assert.deepEqual(decide(world, family, [request('v0'), request('v1')]).ledger.moved, {});
+    assert.deepEqual(decide(world, family, [request('v1')]).outcomes[0].moved, { troops: 150 });
+    // 払い済みの権利は、請求の ID を変えても、子の権利を通しても、もう一度は払わない。
+    const paid = decide(world, family, [request('v0')]).ledger;
+    for (const again of [request('v0', { id: 'again' }), request('v1')]) {
+      const x = decide(world, paid, [again]);
+      assert.deepEqual([x.outcomes[0].status, x.ledger.moved], ['held', paid.moved]);
+    }
+    // 払い済みの権利と別の権利があれば、払える方で移る。
+    const spare = { ...paid, rights: [...paid.rights, right('v0', 'troops', { id: 'v0:troops:spare' })] };
+    const other = request('v0', { id: 'other', rights: { troops: ['v0:troops', 'v0:troops:spare'] } });
+    assert.deepEqual(decide(world, spare, [other]).outcomes[0].moved, { troops: 150 });
+  } },
+  { id: 'K10', title: '判定のあと支配が変われば、判定し直して不可になる', run: () => {
+    const world = board(), ledger = ledgerWith(holdings(['v0']));
+    const judged = judge(world, ledger, request('v0'), 12);
+    assert.equal(judged.overall, '可');
+    const changed = changeControl(world, ledger, 'base', 'b');
+    assert.equal(recheck(changed.state, changed.ledger, judged, 12).overall, '不可');
+    assert.equal(recheck(changed.state, changed.ledger, judged, 12).parts.troops.verdict, '不可');
+    const after = structuredClone(changed.state);
+    after.persons.v0.faction = 'b';
+    const x = settle(changed.state, after, changed.ledger, [judged], 12);
+    assert.deepEqual(x.ledger.moved, {});
+  } },
+  { id: 'K11', title: '本拠でない国の家臣2人は、それぞれ自分の分だけ移し、国は移らない', run: () => {
+    const x = run(board({ holders: ['v0', 'v1'] }), ledgerWith(holdings(['v0', 'v1'])), { people: ['v0', 'v1'] });
+    assert.deepEqual([movedOf(x, 'v0'), movedOf(x, 'v1')], [full, full]);
+    assert.equal(x.state.regions.base.controller, 'a');
+    nothingMoved(x.ledger, 'land');
+    assertConserved(x.before, x.ledger);
+  } },
+  { id: 'K12', title: '2人目が翌月に離れても同じ量', run: () => {
+    for (const first of ['v0', 'v1']) {
+      const second = first === 'v0' ? 'v1' : 'v0';
+      const one = run(board({ holders: ['v0', 'v1'] }), ledgerWith(holdings(['v0', 'v1'])), { people: [first] });
+      const two = run(one.state, one.ledger, { month: 13, people: [second] });
+      assert.deepEqual([movedOf(one, first), movedOf(two, second)], [full, full]);
+      assertConserved(two.before, two.ledger);
+    }
+  } },
+  { id: 'K13', title: '支配が戻った後は古い権利が不可で、付与し直した権利は可', run: () => {
+    const one = run(board({ holders: ['v0', 'v1'] }), ledgerWith(holdings(['v0', 'v1'])), { people: ['v0'] });
+    const lost = changeControl(one.state, one.ledger, 'base', 'b');
+    const back = changeControl(lost.state, lost.ledger, 'base', 'a');
+    assert.deepEqual(back.ledger.moved, {});
+    back.state.regions.base.resource_bases = ['v1'];
+    const old = decide(back.state, back.ledger, [request('v1')], 14);
+    assert.deepEqual([old.judged[0].parts.troops.reason, old.ledger.moved], ['stale-epoch', {}]);
+    const renewed = holdings(['v1']).map((r) => ({ ...r, id: `${r.id}:2`, epoch: 2 }));
+    const ask = request('v1', { rights: Object.fromEntries(PARTS.map((k) => [k, [`v1:${k}:2`]])) });
+    const x = decide(back.state, { ...back.ledger, rights: [...back.ledger.rights, ...renewed] }, [ask], 14);
+    assert.deepEqual(x.outcomes[0].moved, full);
+  } },
+  { id: 'K14', title: '移転の入れ切りは量だけ、移り先の選び方の入れ切りは移り先だけを変える', run: () => {
+    const support: Support = { faction: 'c', status: '確認' };
+    const arm = (transfer: boolean, prefer: 'engine' | 'support', s: Support = support) =>
+      run(board(), ledgerWith(holdings(['v0'])), { transfer, prefer, support: s });
+    for (const [prefer, to] of [['engine', 'b'], ['support', 'c']] as const) {
+      const on = arm(true, prefer), off = arm(false, prefer);
+      assert.deepEqual([on.state.persons.v0.faction, off.state.persons.v0.faction], [to, to]);
+      assert.deepEqual(on.state, off.state);
+      assert.deepEqual(off.ledger.moved, {});
+      assert.deepEqual(movedOf(on, 'v0'), full);
+      assert.deepEqual(Object.keys(on.ledger.moved['base:troops']), [to]);
+    }
+    for (const status of ['否定', '欠測'] as const) {
+      assert.equal(arm(true, 'support', { faction: 'c', status }).state.persons.v0.faction, 'b');
+    }
+  } },
+  { id: 'K15', title: '支配の権利が確認できれば土地も可', run: () => {
+    const x = decide(board(), ledgerWith([...holdings(['v0']), right('v0', 'land')]), [request('v0')]);
+    assert.deepEqual([x.judged[0].parts.land.verdict, x.outcomes[0].moved], ['可', { ...full, land: 1 }]);
+  } },
+  { id: 'K16', title: '離反が不成功なら何も移らない', run: () => {
+    const x = run(board(), ledgerWith(holdings(['v0'])),
+      { beforeResolve: (state) => { state.persons.v0.stats.loyalty = 90; } });
+    assert.equal(x.state.persons.v0.faction, 'a');
+    assert.deepEqual([x.outcomes[0].status, x.ledger.moved], ['not-defected', {}]);
+  } },
+  { id: 'K17', title: '途中で失敗すれば全部戻り、やり直しても二重に移らない', run: () => {
+    const world = board(), ledger = ledgerWith(holdings(['v0']));
+    const judged = [judge(world, ledger, request('v0'), 12)];
+    const after = structuredClone(world);
+    after.persons.v0.faction = 'b';
+    const original = structuredClone(ledger);
+    assert.throws(() => settle(world, after, ledger, judged, 12, 1), /injected/);
+    assert.deepEqual(ledger, original);
+    const once = settle(world, after, ledger, judged, 12);
+    assert.deepEqual(once.outcomes[0].moved, full);
+    const twice = settle(world, after, once.ledger, judged, 12);
+    assert.deepEqual([twice.outcomes[0].status, twice.ledger], ['already-done', once.ledger]);
+  } },
+  { id: 'M1', title: '#454 の台帳の理由を判定の値に対応させる', run: () => {
+    const table: [LedgerReason, string, string][] = [
+      ['assented', '可', 'assented'], ['refused', '不可', 'refused'], ['unresolved', '不明', 'unanswered'],
+      ['ambiguous-request', '不明', 'unanswered'], ['conflicting-replies', '不明', 'conflicting-evidence'],
+      ['scope-changed', '不可', 'scope-changed'], ['no-current-request', '不明', 'no-record'],
+    ];
+    for (const [reason, verdict, out] of table) {
+      const j = fromLedgerReason(reason, true, false);
+      assert.deepEqual([j.verdict, j.reason], [verdict, out]);
+    }
+    assert.equal(fromLedgerReason('no-current-request', false, false).verdict, '対象外');
+    assert.equal(fromLedgerReason('no-current-request', true, true).verdict, '不可');
+    const consent: Consent = { reason: 'assented', scope: ['base'], epoch: 0, delegateEpoch: 0, expires: 20 };
+    const ask = request('v0', { action: 'independent-with-base' });
+    const causes: [State, Ledger, string][] = [
+      [{ ...board(), regions: {} }, { ...emptyLedger(), consents: { base: consent } }, 'region-gone'],
+      [board(), { ...emptyLedger(), consents: { base: consent }, controlEpoch: { base: 1 } }, 'ruler-changed'],
+      [board(), { ...emptyLedger(), consents: { base: consent }, delegateEpoch: { base: 1 } }, 'representative-changed'],
+      [board(), { ...emptyLedger(), consents: { base: { ...consent, scope: ['cap'] } } }, 'scope-changed'],
+    ];
+    for (const [world, ledger, cause] of causes) {
+      const j = judgeConsent(world, ledger, ask, 12);
+      assert.deepEqual([j.verdict, j.reason], ['不可', cause]);
+    }
+    // #454 の再現が実際に返す理由も、すべて対応がある。
+    const seen = new Set(simulate(0, 0).ledger.rows.flatMap((r) => r.groups.flatMap((g) => [g.central.reason, g.local.reason])));
+    assert.ok(seen.has('assented') && seen.size > 1, [...seen].join());
+    for (const reason of seen) assert.ok(table.some(([r]) => r === reason), reason);
+  } },
+  { id: 'M2', title: '値の合成（全部要る条件と、代わりになる権限）', run: () => {
+    assert.deepEqual([every(['可', '不明', '不可']), every(['可', '不明']), every(['可', '対象外']), every(['対象外'])],
+      ['不可', '不明', '可', '対象外']);
+    const yes = (amount: number) => ({ verdict: '可' as const, reason: 'confirmed', amount });
+    const no = { verdict: '不可' as const, reason: 'expired', amount: null };
+    const unknown = { verdict: '不明' as const, reason: 'no-record', amount: null };
+    assert.deepEqual([either([no, yes(150)]).verdict, either([no, unknown]).verdict, either([]).verdict], ['可', '不明', '不明']);
+    assert.equal(either([yes(200), yes(150)]).amount, either([yes(150), yes(200)]).amount);
+  } },
+  { id: 'M3', title: '無関係な変化では版が変わらない', run: () => {
+    const world = board(), ledger = ledgerWith(holdings(['v0']));
+    const before = versionOf(world, ledger, request('v0'));
+    world.regions.e1.garrison += 10;
+    ledger.controlEpoch.cap = 3;
+    assert.equal(versionOf(world, ledger, request('v0')), before);
+    world.regions.base.garrison += 10;
+    assert.notEqual(versionOf(world, ledger, request('v0')), before);
+  } },
+  { id: 'C1', title: '判定と決済は盤面の State と渡した台帳を書き換えない', run: () => {
+    const world = board(), ledger = ledgerWith(holdings(['v0']));
+    const snapshot = structuredClone([world, ledger]);
+    decide(world, ledger, [request('v0')]);
+    assert.deepEqual([world, ledger], snapshot);
+  } },
+  { id: 'C4', title: 'ID の匿名化、年月の移動、入力順の反転、保存と再開で移転量が同じ', run: () => {
+    // 名前の順が逆になるように付け替える。
+    const names: Record<string, string> = { a: 'z9', b: 'm5', c: 'm6', v0: 'y2', v1: 'd1', base: 'r7', cap: 'r9',
+      e1: 'r2', f1: 'r1', head_a: 'h3', head_b: 'h2', head_c: 'h1' };
+    const play = ({ n = same, shift = 0, reverse = false, resume = false }) => {
+      const rights = holdings(['v0', 'v1', 'v2'], n);
+      const start = { state: board({ holders: ['v0', 'v1', 'v2'], n, reverse }),
+        ledger: ledgerWith(reverse ? rights.reverse() : rights) };
+      const one = run(start.state, start.ledger, { n, reverse, month: 12 + shift, people: reverse ? ['v1', 'v0'] : ['v0', 'v1'] });
+      const carried = resume ? JSON.parse(JSON.stringify({ state: one.state, ledger: one.ledger })) : one;
+      const two = run(carried.state, carried.ledger, { n, reverse, month: 13 + shift, people: ['v2'] });
+      return [movedOf(one, n('v0')), movedOf(one, n('v1')), movedOf(two, n('v2'))];
+    };
+    const expected = [full, full, full];
+    for (const variant of [{}, { n: (id: string) => names[id] ?? id }, { shift: 1200 }, { reverse: true }, { resume: true }]) {
+      assert.deepEqual(play(variant), expected);
+    }
+  } },
+];
+
+export function main(): void {
+  let failed = 0;
+  for (const check of CHECKS) {
+    try {
+      check.run();
+      console.log(`合格   ${check.id} ${check.title}`);
+    } catch (error) {
+      failed++;
+      console.log(`不合格 ${check.id} ${check.title}\n${(error as Error).message}`);
+    }
+  }
+  console.log(`${CHECKS.length - failed}/${CHECKS.length} 合格`);
+  if (failed) throw new Error(`${failed} checks failed`);
+}
