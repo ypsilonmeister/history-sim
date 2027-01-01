@@ -118,6 +118,8 @@ export interface Region {
   resource_holder?: { kind: 'head' } | { kind: 'person'; person: string } | null;
   /** 離反で国から分けた城の、元の国。 */
   split_from?: string;
+  /** 拠点持ちが持ち分を持って離れた記録（項目ごとに、直近に移った量と残った量）。支配者が替わると消える。 */
+  base_split?: Partial<Record<string, { share: number; rest: number }>> | null;
   /** この地域に自前の拠点を持つと確認できた家臣（§11-41）。resource_holder とは併用しない。 */
   resource_bases?: string[];
   /** 本統合まで仮置き（#127・§11-50）。史実で無主だったという主張ではない。 */

@@ -727,6 +727,7 @@ interface BaseClaim {
 /**
  * 地盤が本拠でなく、他の家臣の拠点でもなければ地域ごと移る。そうでなければ本人の持ち分
  * （ATTESTED_BASE_PERCENT、拠点を置く家臣が多ければ 100/(人数+1) まで下げる）だけが移る。
+ * 先に離れた拠点持ちがいる地域では地域ごと移らず、持ち分は先の人と同じ割合で決める（月をまたいでも順番で変わらない）。
  */
 function baseClaim(state: State, cfg: ConfigValues, pid: string): BaseClaim | null {
   const backing = backingOf(state, cfg, pid);
@@ -740,13 +741,27 @@ function baseClaim(state: State, cfg: ConfigValues, pid: string): BaseClaim | nu
   for (const field of BASE_FIELDS) {
     const total = r[field];
     if (total === undefined) continue;
-    const part = floorDiv(safeInt(total * percent), 100);
+    const before = r.base_split?.[field];
+    const part = before && before.share > 0 && before.rest > 0
+      ? Math.min(total, floorDiv(safeInt(before.share * total), before.rest))
+      : floorDiv(safeInt(total * percent), 100);
     if (field !== 'appraised_kokudaka' || part > 0) share[field] = part;
   }
   const outside = req(r, 'neighbors').filter((n) => state.regions[n].controller === backing.backer);
   const dest = [...outside].sort((x, y) => troopsIn(state, y) - troopsIn(state, x) || compareStr(x, y))[0];
-  return { backing, whole: seatOf(state.factions[origin]) !== backing.base && others.length === 0,
+  return { backing, whole: !r.base_split && seatOf(state.factions[origin]) !== backing.base && others.length === 0,
     share, outside, dest };
+}
+
+/** 持ち分が移った後に呼ぶ。次に離れる人が同じ割合を取れるように、移った量と残った量を地域に残す。 */
+function recordBaseSplit(ctx: Context, diffs: StateDiff[], base: string, moved: BaseClaim['share']): void {
+  const r = ctx.state.regions[base];
+  const next = { ...r.base_split };
+  for (const field of BASE_FIELDS) {
+    const share = moved[field];
+    if (share !== undefined) next[field] = { share, rest: r[field] ?? 0 };
+  }
+  ctx.set(diffs, 'regions', base, 'base_split', next);
 }
 
 function carryBase(ctx: Context, record: Incident, pid: string, origin: string, claim: BaseClaim): void {
@@ -780,6 +795,7 @@ function carryBase(ctx: Context, record: Incident, pid: string, origin: string, 
   if (r.resource_bases) {
     ctx.set(diffs, 'regions', base, 'resource_bases', r.resource_bases.filter((id) => id !== pid));
   }
+  recordBaseSplit(ctx, diffs, base, { garrison, mobilizable_troops: levy });
 }
 
 function planDefection(state: State, cfg: ConfigValues, pid: string): DefectionIntent | null {
@@ -1568,6 +1584,7 @@ function splitSeat(ctx: Context, record: Incident, pid: string, claim: BaseClaim
   state.regions[id] = seat;
   diffs.push({ path: `regions.${id}`, before: null, after: structuredClone(seat) });
   ctx.set(diffs, 'regions', base, 'resource_bases', (r.resource_bases ?? []).filter((p) => p !== pid));
+  recordBaseSplit(ctx, diffs, base, claim.share);
   for (const n of neighbors) {
     const other = state.regions[n];
     ctx.set(diffs, 'regions', n, 'neighbors', [...req(other, 'neighbors'), id].sort(compareStr));
@@ -1604,6 +1621,11 @@ export function returnSplitSeats(ctx: Context): void {
     for (const field of BASE_FIELDS) {
       if (seat[field] === undefined) continue;
       ctx.set(diffs, 'regions', base, field, safeInt((r[field] ?? 0) + seat[field]!));
+    }
+    if (r.base_split) {
+      // 戻った人の持ち分は残りに数え直す（城で増減した量には左右させない）
+      ctx.set(diffs, 'regions', base, 'base_split', Object.fromEntries(Object.entries(r.base_split).map(([field, v]) =>
+        [field, { share: v!.share, rest: safeInt(v!.rest + v!.share) }])));
     }
     const holders = (seat.resource_bases ?? []).filter((pid) => state.persons[pid].alive
       && state.persons[pid].faction === r.controller && !(r.resource_bases ?? []).includes(pid));

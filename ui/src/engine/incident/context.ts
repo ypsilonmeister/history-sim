@@ -136,6 +136,9 @@ export class Context {
       && Array.isArray(target.resource_bases) && target.resource_bases.length > 0) {
       this.set(diffs, 'regions', key, 'resource_bases', []);
     }
+    if (section === 'regions' && field === 'controller' && target.base_split != null) {
+      this.set(diffs, 'regions', key, 'base_split', null);
+    }
     if (section === 'regions' && field === 'controller' && !Object.hasOwn(target, 'resource_bases')
       && Object.values(this.state.regions).some((r) => Object.hasOwn(r, 'resource_holder'))) {
       this.set(diffs, 'regions', key, 'resource_holder', value === null ? null : { kind: 'head' });

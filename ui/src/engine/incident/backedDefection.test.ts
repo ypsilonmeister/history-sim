@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { faction, person, region, twoSides } from '../../test-fixtures/twoSides.ts';
 import { IncidentConfig, IncidentEngine } from './index.ts';
-import { evaluateIntents, resolveDefections } from './repertoire.ts';
+import { evaluateIntents, resolveDefections, returnSplitSeats } from './repertoire.ts';
 
 /** a の国 base に拠点を置く家臣2人が、隣の敵 b を後ろ盾にする。priority は処理順を決める野望。 */
 function play(split: number, home: string, ambition: [number, number]) {
@@ -42,4 +42,72 @@ describe('後ろ盾のある離反の持ち分', () => {
       });
     }
   }
+});
+
+/** v0 の翌月に v1 が離れる。retake は、間に元の主が v0 の城を取り返す。 */
+function playMonths(split: number, home: string, total: number, retake = false, seatGarrison?: number) {
+  const s = twoSides();
+  s.period.end = [20, 12];
+  s.factions = { a: { ...faction('head_a'), home_region: home }, b: { ...faction('head_b'), home_region: 'e1' } };
+  const vassal = () => ({
+    ...person('a'), role: 'retainer', loyalty_baseline: { faction: 'a', value: 80 },
+    stats: { ...person('a').stats, loyalty: 30, ambition: 60 },
+  });
+  s.persons.v0 = vassal();
+  s.persons.v1 = vassal();
+  s.regions = {
+    cap: region('a', ['base'], { garrison: 200 }),
+    base: region('a', ['cap', 'e1'], { garrison: total, mobilizable_troops: 200, resource_bases: ['v0', 'v1'] }),
+    e1: region('b', ['base'], { garrison: 3000 }),
+  };
+  const config = new IncidentConfig({ BACKED_DEFECTION_ENABLED: 1, BACKED_DEFECTION_SPLIT_SEAT: split });
+  const engine = new IncidentEngine(s, { config, amplitude: 0 });
+  const taken: number[] = [];
+  ['v0', 'v1'].forEach((id, k) => {
+    engine.ctx.month_index = 12 + k;
+    if (retake && k === 1) {
+      if (seatGarrison !== undefined) engine.state.regions.seat_v0.garrison = seatGarrison;
+      engine.ctx.takeControl([], 'seat_v0', 'a');
+      returnSplitSeats(engine.ctx);
+    }
+    const before = engine.state.regions.base.garrison;
+    const intents = evaluateIntents(engine.state, config, engine.ctx.rng, 0, 12 + k)
+      .filter((i) => i.kind === 'defection')
+      .filter((i) => i.person_id === id);
+    resolveDefections(engine.ctx, intents);
+    taken.push(before - engine.state.regions.base.garrison);
+  });
+  return { engine, taken };
+}
+
+describe('後ろ盾のある離反の持ち分（月をまたぐ場合）', () => {
+  for (const home of ['base', 'cap']) {
+    for (const split of [0, 1]) {
+      it(`後から離れても同じ量（本拠 ${home}、分割 ${split}）`, () => {
+        for (const total of [1000, 1006]) {
+          const { engine, taken } = playMonths(split, home, total);
+          expect(taken).toEqual([150, 150]);
+          expect(engine.state.regions.base.controller).toBe('a');
+        }
+      });
+    }
+  }
+
+  it('城を取り返した後も、残った拠点持ちは国ごと持たない', () => {
+    const { engine, taken } = playMonths(1, 'cap', 1000, true);
+    expect(taken).toEqual([150, 150]);
+    expect(engine.state.regions.base.controller).toBe('a');
+    expect(engine.state.regions.base.garrison).toBe(850);
+  });
+
+  it('城の守備兵が増減しても、次の人の持ち分は同じ', () => {
+    for (const garrison of [0, 400]) expect(playMonths(1, 'cap', 1000, true, garrison).taken[1]).toBe(
+      Math.floor((850 + garrison) * 15 / 100));
+  });
+
+  it('支配者が替わると記録は消える', () => {
+    const { engine } = playMonths(1, 'cap', 1000);
+    engine.ctx.takeControl([], 'base', 'b');
+    expect(engine.state.regions.base.base_split).toBe(null);
+  });
 });
