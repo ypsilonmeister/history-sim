@@ -1333,7 +1333,18 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
     const origin = intent.origin_faction_id;
     const independence = intent.mode === 'independence';
     const roles: Incident['roles'] = { person: pid, faction: origin, target_faction: intent.target_faction_id };
-    const regionId = independence ? independenceRegion(state, origin) : null;
+    const corps = cfg.THEATER_CORPS_ENABLED === 1 ? corpsOfCommander(state, pid) : null;
+    const takeable = corps
+      ? corps.regions.filter((rid) => state.regions[rid].controller === origin && state.regions[rid].occupier === null)
+      : [];
+    const originHasOther = corps
+      ? sortedKeys(state.regions).some((rid) => state.regions[rid].controller === origin && !takeable.includes(rid))
+      : false;
+    const carryCorps = corps !== null && takeable.length > 0 && originHasOther;
+    // 年代記、帰還先の除外、新勢力の本拠で同じ独立先を使う。
+    const hq = carryCorps && corps ? (takeable.includes(corps.hq) ? corps.hq : takeable[0]) : null;
+    const ordinaryRegion = independence ? independenceRegion(state, origin) : null;
+    const regionId = ordinaryRegion === null ? null : (hq ?? ordinaryRegion);
     if (!(defectorOk(state, cfg, pid) && state.persons[pid].faction === origin)) {
       reject(ctx, 'defection', 'person_unavailable', roles);
       continue;
@@ -1382,17 +1393,8 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
     }
     const authority = effectiveAuthority(state, origin);
     const head = state.factions[origin].head;
-    const corps = cfg.THEATER_CORPS_ENABLED === 1 ? corpsOfCommander(state, pid) : null;
-    const takeable = corps
-      ? corps.regions.filter((rid) => state.regions[rid].controller === origin && state.regions[rid].occupier === null)
-      : [];
-    const originHasOther = corps
-      ? sortedKeys(state.regions).some((rid) => state.regions[rid].controller === origin && !takeable.includes(rid))
-      : false;
-    const carryCorps = corps !== null && takeable.length > 0 && originHasOther;
     if (independence) {
-      if (carryCorps && corps) {
-        const hq = takeable.includes(corps.hq) ? corps.hq : takeable[0];
+      if (hq !== null) {
         foundFaction(ctx, diffs, pid, origin, hq);
         const newFid = `fac_ind_${pid}`;
         state.factions[newFid].home_region = hq;

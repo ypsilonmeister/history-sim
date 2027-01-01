@@ -98,8 +98,11 @@ export function concentrationShares(
     state, cfg, fid, rid, floorDiv(safeInt(r.mobilizable_troops) * cfg.COMMIT_RATIO_PERCENT, 100));
   const out: [string, number][] = [[originId, share(originId, origin)]];
   if (cfg.CONCENTRATION === 1) {
+    // 判断と出陣の両方で、中央同士または同一軍団内の兵だけを集中する。
+    const corps = cfg.THEATER_CORPS_ENABLED === 1 ? corpsOfRegion(state, originId) : null;
     for (const n of [...req(origin, 'neighbors')].sort(compareStr)) {
       if (n === originId) continue;
+      if (cfg.THEATER_CORPS_ENABLED === 1 && corpsOfRegion(state, n) !== corps) continue;
       const r = req(state.regions, n);
       if (monthIdx !== undefined && snowClosed(cfg, state.regions, originId, n, monthIdx)) continue;
       if (r.controller === fid && r.occupier === null) out.push([n, share(n, r)]);
@@ -800,6 +803,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
     // 第2巡（§11-75）: 兵・兵糧の不足だけで上の候補から落ちた組を採点する。乱数・フック・プローブに触れない
     if (goalsEnabled || comparisonEnabled || observed) {
       for (const originId of sortedKeys(regions)) {
+        if (delegated?.has(originId)) continue;
         const origin = regions[originId];
         if (origin.controller !== fid || origin.occupier !== null) continue;
         const shares = concentrationShares(snapshot, cfg, fid, originId, month);
@@ -1802,12 +1806,17 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       continue;
     }
 
-    const corps = cfg.THEATER_CORPS_ENABLED === 1 && intent.corps_id
-      ? state.theater_corps?.[intent.corps_id] ?? null : null;
     const authority = effectiveAuthority(state, fid);
+    const corpsId = cfg.THEATER_CORPS_ENABLED === 1 ? intent.corps_id : undefined;
+    const corps = corpsId === undefined ? undefined : state.theater_corps?.[corpsId];
     let commanderId: string;
-    if (corps) {
-      if (corps.faction !== fid || !corps.regions.includes(intent.origin_region)
+    if (corpsId !== undefined) {
+      // 判断後の外交・支配移転と委任の失効を確認し、中央の命令には振り替えない。
+      if (corpsAttackBlockedByDiplomacy(state, fid, holder)) {
+        reject(intent, 'target_already_friendly_or_owned');
+        continue;
+      }
+      if (!corps || corps.commander !== intent.commander_id || corps.faction !== fid || !corps.regions.includes(intent.origin_region)
         || persons[corps.commander].active_campaign_id !== null
         || isActiveInfiltrationAgent(state, corps.commander)
         || !persons[corps.commander].alive || persons[corps.commander].minor) {

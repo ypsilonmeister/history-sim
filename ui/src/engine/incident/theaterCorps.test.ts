@@ -7,7 +7,7 @@ import {
   validateInvariants, type ConfigValues, type State,
 } from './index.ts';
 import { advanceLoyalty } from './loyalty.ts';
-import { evaluateDecisions, rearLevy, resolveCampaignsAndBattles, resolveConflictsAndLaunch } from './processes.ts';
+import { concentrationShares, evaluateDecisions, rearLevy, resolveCampaignsAndBattles, resolveConflictsAndLaunch } from './processes.ts';
 import { evaluateIntents, resolveDefections, resolveRebellions } from './repertoire.ts';
 import { PurposeRNG } from './rng.ts';
 import { corpsAttackBlockedByDiplomacy, corpsAutonomyDecay, corpsOfCommander, corpsOfRegion, syncTheaterCorps } from './theaterCorps.ts';
@@ -43,6 +43,15 @@ function engineOf(state: State, cfg: Partial<ConfigValues> = ON) {
   const eng = new IncidentEngine(state, { config: new IncidentConfig(cfg) });
   eng.ctx.month_index = START;
   return eng;
+}
+
+function corpsOrder(eng: IncidentEngine) {
+  eng.state.factions.a.maintainable_troops = 5000;
+  syncTheaterCorps(eng.ctx);
+  const [intents] = evaluateDecisions(eng.state, eng.config, new PurposeRNG(0), 0, START);
+  const order = intents.find((i): i is import('./types.ts').InvasionIntent => 'corps_id' in i && i.target_region === 'r4');
+  expect(order).toBeDefined();
+  return order!;
 }
 
 describe('方面軍の設定・編成・永続性（#32）', () => {
@@ -158,6 +167,57 @@ describe('半自律出兵・外交規律・兵力分離・現地防衛（#32）'
     expect(corpsAttackBlockedByDiplomacy(s, 'a', 'v')).toBe(true);
   });
 
+  it('同月の同盟成立で従属勢力が保護されたら、先に決めた軍団の出兵を取り消す', () => {
+    const s = corpsWorld();
+    s.factions.v = { ...faction('head_v'), home_region: 'r5', seat_region: 'r5' };
+    s.persons.head_v = person('v');
+    s.persons.head_v.stats.politics = 100;
+    s.persons.head_v.stats.ambition = 0;
+    s.regions.r5 = region('v', []);
+    s.factions.b.overlord = 'v';
+    s.relations.push({ between: ['v', 'b'], kind: 'subordinate' });
+    const eng = engineOf(s);
+    const order = corpsOrder(eng);
+    resolveConflictsAndLaunch(eng.ctx, [order, {
+      kind: 'alliance', proposer_id: 'a', deciding_head_id: 'head_a', target_id: 'v', priority_score: 100,
+    }]);
+    expect(corpsAttackBlockedByDiplomacy(eng.state, 'a', 'b')).toBe(true);
+    expect(eng.ctx.chronicle.some(e => e.kind === 'intent_rejected')).toBe(true);
+    expect(Object.values(eng.state.campaigns)).toHaveLength(0);
+  });
+
+  it.each(['解散', '軍団長交代'])('%s後に旧軍団長の命令を実行しない', change => {
+    const eng = engineOf(corpsWorld());
+    const order = corpsOrder(eng);
+    if (change === '解散') eng.state.theater_corps = {};
+    else eng.state.theater_corps![order.corps_id!]!.commander = 'ret_a';
+    resolveConflictsAndLaunch(eng.ctx, [order]);
+    expect(eng.ctx.chronicle.some(e => e.kind === 'intent_rejected')).toBe(true);
+    expect(Object.values(eng.state.campaigns)).toHaveLength(0);
+  });
+
+  it('兵力集中でも中央と軍団の供出元を分け、出陣時の引落しも中央に限る', () => {
+    const s = corpsWorld();
+    s.regions.r1.neighbors.push('r4');
+    s.regions.r4.neighbors.push('r1');
+    s.regions.r0.mobilizable_troops = 0;
+    s.regions.r1.mobilizable_troops = 400;
+    const eng = engineOf(s, { ...ON, CONCENTRATION: 1 });
+    syncTheaterCorps(eng.ctx);
+    expect(corpsOfRegion(eng.state, 'r2')).toBeTruthy();
+    const pool = (rid: string) => concentrationShares(eng.state, eng.config, 'a', rid, START).map(([id]) => id);
+    expect(pool('r1')).not.toContain('r2');
+    expect(pool('r2')).not.toContain('r1');
+    expect(pool('r2')).toContain('r3');
+    resolveConflictsAndLaunch(eng.ctx, [{
+      attacker_id: 'a', commander_id: 'head_a', deciding_head_id: 'head_a', origin_region: 'r1',
+      target_region: 'r4', troops_requested: 400, supply_requested: 80, priority_score: 300,
+    }]);
+    expect(Object.values(eng.state.campaigns)).toHaveLength(1);
+    expect(eng.state.regions.r1.mobilizable_troops).toBeLessThan(400);
+    expect(eng.state.regions.r2.mobilizable_troops).toBe(200);
+  });
+
   it('防衛戦では担当方面の軍団長が最優先で守将になる', () => {
     const s = corpsWorld();
     // ret_a より gen_a が軍団長になるよう確認し、さらに強い空き家臣 strong_a を置く
@@ -200,6 +260,7 @@ describe('方面軍の E4 接続・変換・決定性（#32 #448）', () => {
   it('方面軍長が独立離反すると担当地域をまとめて持ち出し、調略寝返りでは敵へ引き渡す', () => {
     // 1. 独立離反（忠誠が高い時に任命され、その後 loyalty が崩れて離反）
     const sInd = corpsWorld();
+    sInd.regions.r1.garrison = 350; // 通常の独立先 r1 と軍団本部 r2 を意図的に分ける
     const eInd = engineOf(sInd);
     syncTheaterCorps(eInd.ctx);
     expect(corpsOfCommander(eInd.state, 'gen_a')).not.toBeNull();
@@ -208,6 +269,7 @@ describe('方面軍の E4 接続・変換・決定性（#32 #448）', () => {
     resolveDefections(eInd.ctx, [{
       kind: 'defection', person_id: 'gen_a', origin_faction_id: 'a', mode: 'independence', target_faction_id: null, priority_score: 140,
     }]);
+    expect(eInd.ctx.chronicle.find(e => e.kind === 'defection_succeeded')?.region_id).toBe('r2');
     expect(eInd.state.regions.r2.controller).toBe('fac_ind_gen_a');
     expect(eInd.state.regions.r3.controller).toBe('fac_ind_gen_a');
     expect(eInd.state.regions.r0.controller).toBe('a');
