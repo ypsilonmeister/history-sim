@@ -34,7 +34,7 @@
 /* 破線は通行不可の境界のために空けておく。 */
 .region-border { fill: none; stroke: #4a3b28; stroke-width: 1.3; stroke-opacity: 0.85; vector-effect: non-scaling-stroke; pointer-events: none; }
 /* 方面軍の受け持ち。面で切り抜くので、見えるのは内側の半分 */
-.corps-area { fill: none; stroke-width: 12; vector-effect: non-scaling-stroke; }
+.corps-area { fill: none; vector-effect: non-scaling-stroke; }
 .region-border.division { stroke-width: 0.9; stroke-opacity: 0.55; }
 .relation { cursor: pointer; fill: none; & path { fill: none; stroke-width: 3; } }
 .relation .relation-hit { stroke: transparent; stroke-width: 12; }

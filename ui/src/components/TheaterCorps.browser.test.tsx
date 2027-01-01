@@ -63,6 +63,21 @@ describe('地図の方面軍', () => {
     expect(names()).toStrictEqual([]);
   });
 
+  it.each([[390, 844], [1366, 768]])('%i×%i の全国図の標準ズームで、縁が地域を塗りつぶさない', async (width, height) => {
+    await page.viewport(width, height);
+    host.style.cssText = `width: ${width}px; height: ${height / 2}px`;
+    map({ compact: width < 769 });
+    const edge = () => host.querySelector<SVGPathElement>('[data-corps="shinano_north"]')!;
+    const ratio = () => {
+      const box = edge().getBoundingClientRect();
+      // 線の半分は地域の外側で、切り抜かれて見えない。両側の縁を足すと線の太さになる
+      return parseFloat(getComputedStyle(edge()).strokeWidth) / Math.min(box.width, box.height);
+    };
+    await expect.poll(areas).toContain('shinano_north');
+    expect(getComputedStyle(edge()).vectorEffect).toBe('non-scaling-stroke');
+    await expect.poll(ratio).toBeLessThan(0.15);
+  });
+
   it('中部シートでは、そのシートにある受け持ちだけを出す', async () => {
     map({ geo: CHUBU_GEO });
     await expect.poll(areas).toStrictEqual(['shinano_north']);
