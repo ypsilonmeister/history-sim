@@ -96,6 +96,8 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     if ('absorbers' in f) f.absorbers = f.absorbers.map((v: string) => sub('factions', v));
     fields(f, 'factions', 'overlord');
     fields(f, 'regions', 'home_region', 'seat_region');
+    // 集団の世代・代表版・委任IDは不透明な台帳トークン。参照先勢力だけを写像する。
+    for (const mandate of f.collective_diplomacy?.mandates ?? []) fields(mandate, 'factions', 'counterpart');
     if (f.stub) {
       f.stub.replace_with = 'anonymized'; // 表示キーとして落ちるが、読込検査は非空を要求する
       for (const e of f.stub.schedule) {
@@ -124,7 +126,11 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
     fields(r, 'factions', 'controller', 'occupier');
     fields(r, 'campaigns', 'occupying_campaign_id');
   }
-  for (const rel of out.relations) rel.between = rel.between.map((f: string) => sub('factions', f));
+  if (out.mediated_pairs) out.mediated_pairs = out.mediated_pairs.map((pair: string[]) => pair.map(f => sub('factions', f)));
+  for (const rel of out.relations) {
+    rel.between = rel.between.map((f: string) => sub('factions', f));
+    if (rel.mutual_peace?.heads) rel.mutual_peace.heads = rel.mutual_peace.heads.map((p: string | null) => sub('persons', p));
+  }
   for (const c of Object.values<Rec>(out.campaigns)) {
     fields(c, 'factions', 'attacker');
     fields(c, 'persons', 'commander');
@@ -255,6 +261,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
   const lineage = out.lineage || {};
   const targets: [Rec[], string[]][] = [
     [Object.values<Rec>(out.factions).flatMap(f=>f.nominal_cause ?? []), ['expires_month']],
+    [Object.values<Rec>(out.factions).flatMap(f => f.collective_diplomacy?.mandates ?? []), ['from_month', 'expires_month']],
     [Object.values(out.persons), ['birth_month', 'died_month', 'pardoned_month']],
     [lineage.memberships ?? [], ['from', 'to']],
     [lineage.unions ?? [], ['from', 'to']],

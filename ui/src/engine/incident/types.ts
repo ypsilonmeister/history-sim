@@ -412,6 +412,8 @@ export interface State {
   repulse_counts?: Record<string, number>;
   /** 継続的な方面軍（Issue #32）。THEATER_CORPS_ENABLED が 0 ならキーを持たない。 */
   theater_corps?: Record<string, TheaterCorps>;
+  /** 選択型の仲介外交が管理する関係。既定世界には存在しない。 */
+  mediated_pairs?: [string, string][];
   meta?: unknown;
   flags?: unknown;
 }
