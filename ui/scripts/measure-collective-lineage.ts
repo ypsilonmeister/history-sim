@@ -73,18 +73,18 @@ function decision(s:State,group:string,id:string,purpose:string,to:string,month=
 const group=(id:string,name:string,delegate:string):Group=>({id,name,delegate,active:true,revision:1});
 const event=(s:State,b:Body,month=s.month):Event=>({...b,id:'event-'+(s.revision+1),month,revision:s.revision+1});
 const next=(s:State,b:Body,month=s.month)=>apply(s,event(s,b,month));
-function setup(shift=0,rename=false){
+function setup(shift=0,rename=false,terms?:{purpose:string;to:string;at?:number}){
   const id=(v:string)=>rename?'anon-'+v:v;
-  const [a,b,c,d]=['A','B','C','D'].map(id),name=id('House'),rep=id('person'),purpose=id('purpose'),to=id('recipient');
+  const [a,b,c,d]=['A','B','C','D'].map(id),name=id('House'),rep=id('person'),purpose=terms?.purpose??id('purpose'),to=terms?.to??id('recipient');
   const rights=['r1','r2'].map(id);
-  const s:State={month:18724+shift,revision:0,groups:[group(a,name,rep)],rights:[{id:rights[0],holder:a,units:40},{id:rights[1],holder:a,units:60}],consents:[],events:[]};
+  const s:State={month:terms?.at??18724+shift,revision:0,groups:[group(a,name,rep)],rights:[{id:rights[0],holder:a,units:40},{id:rights[1],holder:a,units:60}],consents:[],events:[]};
   const old=id('original'),fresh=id('fresh');
   return {s:next(s,{kind:'consent',consent:{id:old,group:a,revision:1,purpose,to,expires:s.month+1,answer:true}}),
     a,b,c,d,name,rep,purpose,to,rights,old,fresh};
 }
 type Result={split:number[];joined:number[];verdict:string;old:string;proxyVerdict:string;proxyUnits:number};
-function runCase(assign:readonly number[],evidence:readonly boolean[],answer:boolean|null,shift=0,rename=false,resume=false):Result{
-  const k=setup(shift,rename);
+export function runCase(assign:readonly number[],evidence:readonly boolean[],answer:boolean|null,shift=0,rename=false,resume=false,terms?:{purpose:string;to:string;at?:number}):Result{
+  const k=setup(shift,rename,terms);
   const {a,b,c,d,name,rep,purpose,to,rights,old,fresh}=k;
   const who=[b,c,null];
   // The independent expectations derive from the input declarations, not from state output.
