@@ -56,10 +56,10 @@ function corpsOrder(eng: IncidentEngine) {
 }
 
 describe('方面軍の設定・編成・永続性（#32）', () => {
-  it('既定は 1/6/20 で初期状態は theater_corps を持たず、不正値を拒否する', () => {
+  it('既定は 1/3/20 で初期状態は theater_corps を持たず、不正値を拒否する', () => {
     const cfg = new IncidentConfig();
     expect(cfg.THEATER_CORPS_ENABLED).toBe(1);
-    expect(cfg.THEATER_CORPS_MIN_REGIONS).toBe(6);
+    expect(cfg.THEATER_CORPS_MIN_REGIONS).toBe(3);
     expect(cfg.THEATER_CORPS_MIN_SHARE_PERCENT).toBe(20);
     expect(new IncidentEngine(corpsWorld()).state.theater_corps).toBeUndefined();
     for (const bad of [
@@ -72,23 +72,46 @@ describe('方面軍の設定・編成・永続性（#32）', () => {
     }
   });
 
-  it('既定で実効5地域では編成せず、6地域になれば軍団長が出陣する', () => {
+  it('既定で実効2地域では編成せず、3地域になれば軍団長が出陣する', () => {
     const s = corpsWorld();
-    for (const rid of ['r5', 'r6']) {
-      s.regions.r0.neighbors.push(rid);
-      s.regions[rid] = region('a', ['r0'], { kokudaka: 100, garrison: 0, mobilizable_troops: 0 });
+    for (const rid of ['r1', 'r2']) {
+      Object.assign(s.regions[rid], { kokudaka: 100, garrison: 0, mobilizable_troops: 0 });
     }
-    s.regions.r5.garrison = 100;
     const eng = engineOf(s, {});
     syncTheaterCorps(eng.ctx);
     expect(Object.keys(eng.state.theater_corps ?? {})).toHaveLength(0);
-    eng.state.regions.r6.garrison = 100;
+    eng.state.regions.r2.garrison = 200;
     const order = corpsOrder(eng);
     expect(order.commander_id).toBe('gen_a');
     resolveConflictsAndLaunch(eng.ctx, [order]);
     expect(Object.values(eng.state.campaigns)).toContainEqual(expect.objectContaining({
       commander: 'gen_a', origin: 'r3', target: 'r4',
     }));
+  });
+
+  it('当主の父と父方の祖父を中央に残し、ほかの家臣を任じる', () => {
+    const s = corpsWorld();
+    s.persons.elder = { ...person('a'), alive: false, died_month: START - 1 };
+    for (const father of ['gen_a', 'elder']) {
+      s.lineage = { parentage: { head_a: { father }, elder: { father: 'gen_a' } } };
+      const eng = engineOf(s, {});
+      syncTheaterCorps(eng.ctx);
+      expect(corpsOfCommander(eng.state, 'gen_a')).toBeNull();
+      expect(corpsOfCommander(eng.state, 'ret_a')?.faction).toBe('a');
+    }
+  });
+
+  it('当主が軍団長の子に交代すれば父を再任しない', () => {
+    const s = corpsWorld();
+    s.persons.child = person('a');
+    s.lineage = { parentage: { child: { father: 'gen_a' } } };
+    const eng = engineOf(s, {});
+    syncTheaterCorps(eng.ctx);
+    expect(corpsOfCommander(eng.state, 'gen_a')).not.toBeNull();
+    eng.state.factions.a.head = 'child';
+    eng.ctx.month_index++;
+    syncTheaterCorps(eng.ctx);
+    expect(corpsOfCommander(eng.state, 'gen_a')).toBeNull();
   });
 
   it('外縁連結成分で方面軍を編成し、拠点持ちを優先し、軍団長を継続する', () => {
