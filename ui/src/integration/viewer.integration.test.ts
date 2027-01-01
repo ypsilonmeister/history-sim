@@ -116,9 +116,9 @@ describe('発生型ビューア', () => {
 
   it('出陣と同じ月に占領へ移った作戦は、占領中の矢印1本だけになる', () => {
     // #421 で伊豆―相模の箱根峠 pass 付与により上総往復が解消したため、
-    // 全国版無介入の 1571-08 (18860) 三好の南近江侵攻で同月占領を同一作戦として厳密に照合する。
-    const r = run(NAT, [], 18860);
-    const launched = r.chronicle.filter((i) => i.month_index === 18860 && i.kind === 'invasion_launched'
+    // e4-0.51 の全国版無介入では、1569-06 (18834) の三好の南近江侵攻で同月占領を同一作戦として厳密に照合する。
+    const r = run(NAT, [], 18834);
+    const launched = r.chronicle.filter((i) => i.month_index === 18834 && i.kind === 'invasion_launched'
       && r.state.campaigns[i.campaign_id!]?.attacker === 'miyoshi'
       && r.state.campaigns[i.campaign_id!]?.target === 'omi_south');
     expect(launched).toHaveLength(1);

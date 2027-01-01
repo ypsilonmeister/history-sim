@@ -68,7 +68,7 @@ export class IncidentConfig {
       SIEGE_MONTHS: 1,
       SIEGE_GARRISON_RATIO: 75,
       SIEGE_SUPPLY_ENABLED: 1, // 籠城の兵糧。囲まれた守備兵が地域の蓄えを食べ、尽きたら開城（#313、e4-0.48 で既定1）
-      SIEGE_BASE_TURN_ENABLED: 0, // 囲まれた地域に拠点を持つ家臣が、毎月1人ずつ兵ごと寄せ手に付く（#280）
+      SIEGE_BASE_TURN_ENABLED: 1, // 囲まれた地域に拠点を持つ家臣が、毎月1人ずつ兵ごと寄せ手に付く（#280、e4-0.51 で既定有効）
       // 守将の同月別地域重複制限（e4-0.45 で既定1）・決断者優先（既定0）・当主統率の組織掌握上限（e4-0.47 で既定200）（Issue #313）・wife の非戦闘化（e4-0.46 で既定1、Issue #384）
       DEFENDER_SINGLE_REGION_ENABLED: 1,
       DEFENDER_RULER_FIRST_ENABLED: 0,
