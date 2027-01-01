@@ -51,7 +51,7 @@ export function report({ version, hashes, on, off, controlReversals }: { version
   controlReversals: { on: ControlReversalDiagnostics; off: ControlReversalDiagnostics } }) {
   return [
     `## 背骨${on.rows.length}項目の測定結果`, '',
-    `national_1560、振幅0、シード0、介入なし、層Cの各条件で1回。期間は ${range([on.first, on.last])}（wareki_month）。`,
+    `national_1560、振幅0、シード0、介入なし、層Cの各条件で1回。背骨の採点期間は ${range([on.first, on.last])}（wareki_month）。`,
     `RULE_VERSION は ${version}。入力の SHA-256 先頭12桁は ${Object.entries(hashes).map(([name, h]) => name + ' ' + h.slice(0, 12)).join('、')}。`, '',
     '既定の ON を現状点とする。FDM は失敗項目の最初の乖離月。ずれは史実の基準月からの差で、期間内は0。', '',
     '三河は一揆期の全域支配が保留のため月末の支配で代用し、係争中の駿河にも武田の期末までの保持を求めた。越後は #176 の指定による。', '',

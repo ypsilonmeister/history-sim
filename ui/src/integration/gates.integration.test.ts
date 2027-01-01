@@ -23,7 +23,7 @@ const FULL = process.env.GATES_FULL === '1';
 /** PR で回す全国版の範囲。振幅0はシードに依らないので、シードは決定性の比較に要る2本だけ。 */
 const NATIONAL_PR = { seeds: '0,1', amplitudes: '0,20' } as const;
 
-/** 受け入れ線は1567-12までなので、延長分（〜1573-12）は走らせずに実行を切る（#101、DESIGN.md §11）。 */
+/** 受け入れ線は1567-12までなので、1568年以降の延長分は走らせずに実行を切る（#101、DESIGN.md §11）。 */
 const ACCEPTED_PERIOD_END: [number, number] = [1567, 12];
 
 const cut = (world: any) => {
