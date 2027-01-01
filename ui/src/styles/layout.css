@@ -106,8 +106,8 @@
   & h2 { margin: 2px 0; font-size: 21px; } & button { color: var(--text); margin-top: 4px; } }
 .rank-S .cutin-panel h2 { font-size: 30px; }
 .cutin-list { list-style: none; padding: 0; }
-.cutin-people { display: flex; gap: 10px; justify-content: center; & figure { margin: 0; } }
-.seal { display: inline-block; border: 3px solid; padding: 0 12px; font: 700 18px var(--serif); rotate: -3deg; &.vermilion { color: var(--vermilion); } &.green { color: #1f7a55; } }
+.cutin-people { display: flex; gap: 10px; justify-content: center; & figure { margin: 0; } & .portrait { margin-inline: auto; } }
+.seal { display: inline-block; border: 3px solid; padding: 0 12px; font: 700 18px var(--serif); margin-inline: 10px; rotate: -3deg; &.vermilion { color: var(--vermilion); } &.green { color: #1f7a55; } }
 
 dialog.modal { background: var(--lacquer); color: var(--text); border: 2px solid var(--brass); padding: 0; width: min(640px, 94vw); max-height: 90dvh; overscroll-behavior: contain;
   /* 上下に固定した見出しと操作の裏に、選んだ欄が隠れないようにする */
@@ -154,7 +154,15 @@ fieldset.mech legend { padding: 0 6px 0 0; font-weight: 600; }
   /* 低いパネルでは人物の一覧を1行にして、選んだ人物と「手入れする」を見せる。広げると折り返す */
   .app:not(.sheet-open) .roster { flex-wrap: nowrap; overflow: auto hidden;
     & button { flex: none; } }
+  /* 「手入れする」は地域の欄と同じく名前の横に置き、低いパネルでも隠さない */
+  .inspector > header > div { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start;
+    & > p { grid-column: 1 / -1; }
+    & > button { grid-area: 1 / 2; } }
   dialog.modal :is(button, select) { min-height: 44px; }
+}
+/* 低いスマホは地図の段も低いので、開いた凡例を短くして地図を残す */
+@media (max-width: 768px) and (max-height: 700px) {
+  .iv-map[data-overview] > .legend[open] { max-height: 18dvh; }
 }
 /* スマホ横: 左地図 + 右タブ */
 @media (max-height: 500px) and (orientation: landscape) {

@@ -277,7 +277,7 @@ it.each([
 });
 
 it.each([
-  [1366, 768], [390, 844], [844, 390],
+  [1366, 768], [390, 844], [360, 640], [844, 390],
 ] as const)('%d×%dで本文をスクロールして飛ばせる', async (width, height) => {
   const original = [innerWidth, innerHeight] as const;
   await page.viewport(width, height);
@@ -306,6 +306,31 @@ it.each([
     await page.viewport(...original);
   }
 }, 15000);
+
+it.each([
+  [1366, 768], [390, 844], [360, 640], [844, 390],
+] as const)('%d×%dで印が日付に重ならず、家督譲渡の肖像と名前が送らずに見える', async (width, height) => {
+  const original = [innerWidth, innerHeight] as const;
+  await page.viewport(width, height);
+  try {
+    await mount(abdicationWorld(2));
+    await button('次の月').click();
+    await skipOtherCutIns();
+    await poll(succession).not.toBeNull();
+    await Promise.all(succession()!.querySelector('.cutin-panel')!.getAnimations().map((a) => a.finished));
+    const date = succession()!.querySelector('small')!.getBoundingClientRect();
+    const seal = succession()!.querySelector('.seal')!.getBoundingClientRect();
+    expect(date.right <= seal.left || date.bottom <= seal.top).toBe(true);
+    const names = [...succession()!.querySelectorAll('.cutin-people figcaption')];
+    expect(names).toHaveLength(2);
+    for (const name of names) {
+      const r = name.getBoundingClientRect();
+      expect(document.elementFromPoint(r.x + r.width / 2, r.bottom - 2)).toBe(name);
+    }
+  } finally {
+    await page.viewport(...original);
+  }
+});
 
 async function addIntervention() {
   await button('手入れ').click();

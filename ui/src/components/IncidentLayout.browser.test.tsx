@@ -41,7 +41,7 @@ function onScreen(element: Element) {
   }
 }
 
-const SIZES = [[1366, 768], [1100, 700], [769, 600], [390, 844], [844, 390]] as const;
+const SIZES = [[1366, 768], [1100, 700], [769, 600], [390, 844], [360, 640], [844, 390]] as const;
 
 describe('レイアウト', () => {
   it.each(SIZES)('%i×%i で操作と年代記に届く', async (width, height) => {
@@ -54,10 +54,10 @@ describe('レイアウト', () => {
         const element = [...host.querySelectorAll('button')].find((b) => b.textContent === name)!;
         // 開始前の「手入れ」「次の月」も含め、disabled でも位置は確かめる
         onScreen(element);
-        if (width === 390 && element.closest('.deck')) expect(element.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+        if (width < 400 && element.closest('.deck')) expect(element.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
       }
       // 横向きと PC の観察モードは右パネルを隠す
-      if (mode === '戦略' || width === 390) {
+      if (mode === '戦略' || width < 400) {
         const list = host.querySelector('.iv-chronicle ol')!.getBoundingClientRect();
         expect(list.height).toBeGreaterThan(40);
         expect(list.bottom).toBeLessThanOrEqual(height + 0.5);
@@ -120,8 +120,9 @@ describe('レイアウト', () => {
     await expect.poll(() => legend.open).toBe(false);
   });
 
-  it('狭い画面で人物を選ぶと、一覧がその人物まで動き「手入れする」が見える。通知は消せる', async () => {
-    await page.viewport(390, 844);
+  // 390×664 は、スマホのブラウザーで上下の操作列が出ているときの大きさ
+  it.each([[390, 844], [390, 664], [360, 640]])('%i×%i で人物を選ぶと、一覧がその人物まで動き「手入れする」が見える。通知は消せる', async (width, height) => {
+    await page.viewport(width, height);
     root.render(<App worlds={fixtureSource(NATIONAL_SHORT())} />);
     await computed();
     await page.getByRole('tab', { name: '人物', exact: true }).click();
@@ -140,5 +141,18 @@ describe('レイアウト', () => {
     await button('お知らせを消す').click();
     await expect.poll(() => host.querySelector('.iv-notice')).toBeNull();
     expect(host.querySelector('.iv-interventions')).not.toBeNull();
+    // 手入れの一覧が残っても、次に選ぶ人物の「手入れする」は隠れない
+    await page.getByRole('tab', { name: '人物', exact: true }).click();
+    onScreen([...host.querySelectorAll('.inspector button')].find((b) => b.textContent === '手入れする')!);
+  });
+
+  it.each([[390, 844, 80], [360, 640, 45]])('%i×%i で、手入れの直後も年代記が %ipx より高く残る', async (width, height, least) => {
+    await page.viewport(width, height);
+    root.render(<App worlds={source()} />);
+    await computed();
+    await button('手入れ').click();
+    await button('この手入れを投入').click();
+    await expect.poll(() => host.querySelector('.iv-notice')).not.toBeNull();
+    expect(host.querySelector('.iv-chronicle ol')!.getBoundingClientRect().height).toBeGreaterThan(least);
   });
 });
