@@ -67,6 +67,9 @@ describe('家督交替カットイン（全国版）', () => {
     });
     expect(cards.map((c) => c.key)).toStrictEqual(expected.map((i) => i.incident_id));
     expect(cards.length).toBeGreaterThan(0);
-    for (const c of cards) expect(c.faction).not.toMatch(/^fac_ind_|^uesugi$|^hojo$/);
+    for (const c of cards) {
+      expect(c.faction).not.toMatch(/^fac_ind_/);
+      expect(isStub(result.timeline.getStateAtMonth(c.month), c.faction)).toBe(false);
+    }
   });
 });
