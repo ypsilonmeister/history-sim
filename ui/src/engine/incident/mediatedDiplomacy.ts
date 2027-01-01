@@ -8,7 +8,7 @@ export type Benefit = { avoidedLoss: number; otherOpportunity: number; concessio
 export type Choice = true | false | null;
 export type Phase = 'negotiate' | 'perform';
 export type Terms = {
-  id: string; purpose: 'peace'; parties: readonly [Identity, Identity];
+  id: string; purpose: 'peace' | 'alliance'; proposer?: string; parties: readonly [Identity, Identity];
   implementers: readonly Identity[]; expires: number; obligations: readonly string[];
 };
 export type Signature = {
@@ -53,8 +53,9 @@ function uniqueIdentities(items: readonly Identity[]): Identity[] | null {
   return ordered([...ids.values()]);
 }
 function validTerms(t: Terms): boolean {
-  return typeof t.id === 'string' && t.id.length > 0 && t.purpose === 'peace' && t.parties.length === 2
+  return typeof t.id === 'string' && t.id.length > 0 && ['peace','alliance'].includes(t.purpose) && t.parties.length === 2
     && t.parties[0].id !== t.parties[1].id && isMonth(t.expires)
+    && (t.purpose === 'peace' ? t.proposer === undefined : t.parties.some(p=>p.id===t.proposer))
     && t.implementers.length > 0 && t.obligations.length > 0
     && t.obligations.every(x => typeof x === 'string' && x.length > 0)
     && uniqueIdentities([...t.parties, ...t.implementers]) !== null;
@@ -65,7 +66,7 @@ function validTerms(t: Terms): boolean {
 export function termsKey(t: Terms): string {
   return JSON.stringify([t.id, t.purpose, ordered([...t.parties]).map(identityKey),
     uniqueIdentities(t.implementers)?.map(identityKey) ?? null,
-    [...new Set(t.obligations)].sort(), t.expires]);
+    [...new Set(t.obligations)].sort(), t.expires, ...(t.purpose==='alliance'?[t.proposer]:[])]);
 }
 function actor(s: Snapshot, id: string): Actor | undefined {
   const matches = s.actors.filter(a => a.identity.id === id);

@@ -154,6 +154,17 @@ describe('mediated diplomacy research kernel', () => {
     expect(propose([], t, snap(0, { retired: [local.identity] }), 'C')).toHaveLength(0);
     expect(advance(start(), snap(1, { retired: [b.identity] }))[0].stage).toBe('ended');
   });
+  it('binds alliance proposer to terms independently of peace, rejecting wrong-side signatures',()=>{
+    const {a,b,t,start,snap,partySigns}=fixture();
+    const ally:Terms={...t,id:'alliance',purpose:'alliance',proposer:a.identity.id};
+    const reverse:Terms={...ally,proposer:b.identity.id};
+    expect(termsKey(ally)).not.toBe(termsKey(reverse));
+    expect(start({...ally,proposer:'outsider'})).toHaveLength(0);
+    expect(start({...ally,proposer:undefined})).toHaveLength(0);
+    expect(start({...t,proposer:a.identity.id})).toHaveLength(0);
+    expect(advance(start(ally),snap(1,{signatures:partySigns(reverse)}))[0].reason).toBe('negotiation-unknown');
+    expect(advance(start(ally),snap(1,{signatures:partySigns(ally)}))[0].stage).toBe('agreed');
+  });
   it('rejects malformed runtime choices rather than treating them as assent', () => {
     const { a, b, t, snap, start, sign } = fixture();
     const invalid = { ...sign(t, b.identity, 'negotiate'), decision: undefined } as unknown as Signature;
