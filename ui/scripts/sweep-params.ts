@@ -11,7 +11,7 @@
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { worlds } from '../src/data/worlds.ts';
-import { IncidentConfig, RULE_VERSION, type ConfigValues } from '../src/engine/incident/index.ts';
+import { IncidentConfig, RULE_VERSION, type ConfigValues, type IncidentEngine } from '../src/engine/incident/index.ts';
 import { historyDeviations } from '../src/engine/integration/digest.ts';
 import { checkReferenceFacts } from '../src/engine/integration/referenceFacts.ts';
 import { runWithNaming } from '../src/engine/integration/runner.ts';
@@ -90,13 +90,13 @@ export function expandInput(input: unknown): Overrides[] {
   })];
 }
 
-export function scoreNationalPoint(overrides: Overrides) {
+export function scoreNationalPoint(overrides: Overrides, configureEngine?: (engine: IncidentEngine) => void) {
   const def = worlds()[WORLD_ID];
   const config = resolveConfig(overrides);
   // runNational は層A・層Cの設定を固定するので使わない。上書きをそのまま効かせる
   const run = runWithNaming(def.world, {
     registry: def.registry, worldSeed: SEED, amplitude: AMPLITUDE, captureEveryMonth: true,
-    captureStateHashes: false, config: new IncidentConfig(config),
+    captureStateHashes: false, config: new IncidentConfig(config), configureEngine,
   });
   if (run.abortedOnInvariantViolation || run.invariantViolations.length) {
     throw new Error(`invariant violation: ${JSON.stringify(run.invariantViolations)}`);
