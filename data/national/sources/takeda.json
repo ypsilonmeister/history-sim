@@ -1916,5 +1916,158 @@
       }
     ],
     "head_succession_unknown": []
+  },
+  "review_draft_20270102_takeda_south": {
+    "issue": 226,
+    "as_of": "1557-02〜1568-12",
+    "checked_on": "2027-01-02",
+    "status": "unreviewed",
+    "record": "docs/decisions/2027-01-02_issue-226_takeda-south.md",
+    "note": "武田が北から南へ向きを変えた時期と、信越国境の雪についての調査。査読前で、盤面・採点・予定には使わない。すべて検索の抜粋だけで確かめたもので、全文は照合していない。",
+    "source_register": [
+      {
+        "id": "TAKEDASOUTH226-S01",
+        "title": "長野市誌 第二巻 歴史編 原始・古代・中世（ADEAC）",
+        "url": "https://adeac.jp/nagano-city/texthtml/d100020/ct00000002/ht003090",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "TAKEDASOUTH226-S02",
+        "title": "紙本墨書生島足島神社文書（上杉謙信と武田信玄の川中島の戦いの解説）",
+        "url": "https://museum.umic.jp/ikushima/history/takeda-kawanakajima.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "TAKEDASOUTH226-S03",
+        "title": "令和7年度中央四県文化財交流拡大事業シンポジウム SENGOKU お国自慢対決（奈良文化財研究所のサイトに掲載）",
+        "url": "https://sitereports.nabunken.go.jp/files/attach/74/74268/146427_1_%E4%BB%A4%E5%92%8C%EF%BC%97%E5%B9%B4%E5%BA%A6%E4%B8%AD%E5%A4%AE%E5%9B%9B%E7%9C%8C%E6%96%87%E5%8C%96%E8%B2%A1%E4%BA%A4%E6%B5%81%E6%8B%A1%E5%A4%A7%E4%BA%8B%E6%A5%AD%E3%82%B7%E3%83%B3%E3%83%9D%E3%82%B8%E3%82%A6%E3%83%A0SENGOK.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "TAKEDASOUTH226-S04",
+        "title": "武田の駿河侵攻と今川家臣団（静岡大学学術リポジトリ）",
+        "url": "https://shizuoka.repo.nii.ac.jp/record/2000917/files/2022-0060.pdf",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "TAKEDASOUTH226-S05",
+        "title": "戦国ヒストリー「駿河侵攻」",
+        "url": "https://sengoku-his.com/778",
+        "evidence_type": "secondary_web",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      }
+    ],
+    "observations": [
+      {
+        "id": "TAKEDASOUTH226-F01",
+        "kind": "observation",
+        "date_label": "1557-02",
+        "place": "北信濃",
+        "person_label": "武田信玄",
+        "label": "雪で越後勢が動きにくい時期に葛山城を攻め落としたとされる",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "TAKEDASOUTH226-S02"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "冬を選んだ意図は解説の解釈"
+      },
+      {
+        "id": "TAKEDASOUTH226-F02",
+        "kind": "observation",
+        "date_label": "1563-04",
+        "place": "信越国境",
+        "person_label": "武田信玄",
+        "label": "雪解けの増水で兵を動かしにくく、飯縄山麓に道を造らせたとされる",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "TAKEDASOUTH226-S01"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "旧暦4月でも国境の軍事行動が容易でなかったとみるのは市誌の解釈"
+      },
+      {
+        "id": "TAKEDASOUTH226-F03",
+        "kind": "observation",
+        "date_label": "1567-10〜1568-12",
+        "place": "甲斐・駿河・越後",
+        "person_label": "武田義信・今川氏真・上杉輝虎",
+        "label": "義信が病死し、冬から今川と上杉の交渉が始まり、翌年12月に武田が駿河へ侵攻したとされる",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "TAKEDASOUTH226-S03"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "年表の記述。交渉の中身は未確認"
+      },
+      {
+        "id": "TAKEDASOUTH226-F04",
+        "kind": "observation",
+        "date_label": "1568-12",
+        "place": "駿河",
+        "person_label": "武田信玄",
+        "label": "信越国境が深雪で閉ざされる時期を狙って駿河を攻めたと北条に伝えたとされる",
+        "basis": "source",
+        "evidence_type": "secondary_web",
+        "confidence": "possible",
+        "source_ids": [
+          "TAKEDASOUTH226-S05"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "1569年正月7日付の『上杉家文書』を紹介する商業サイトの記述。原文は未確認"
+      },
+      {
+        "id": "TAKEDASOUTH226-F05",
+        "kind": "observation",
+        "date_label": "1568-12-12〜1568-12-13",
+        "place": "駿河",
+        "person_label": "今川氏真",
+        "label": "家臣の離反を見て薩埵峠から退き、掛川城へ逃れたとされる",
+        "basis": "source",
+        "evidence_type": "compiled",
+        "confidence": "possible",
+        "source_ids": [
+          "TAKEDASOUTH226-S04",
+          "TAKEDASOUTH226-S05"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "同じ報告は、駿河の完全な制圧を1570年の第三次侵攻とする"
+      }
+    ]
   }
 }
