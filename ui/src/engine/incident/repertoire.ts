@@ -1,3 +1,4 @@
+import { collectiveActive, collectiveIdentity, collectiveMandate } from './collectiveDiplomacy.ts';
 import { nominal, rebellionBase, factionPower, share, clearNominal } from './authority.ts';
 import { afterConquest } from './succession.ts';
 /**
@@ -33,7 +34,7 @@ import {
   effectiveAuthority, latestLeadershipChange, withReadCache,
 } from './state.ts';
 import type {
-  AllianceProposalIntent, ConfigValues, DefectionIntent, Faction, Incident, Infiltration,
+  AllianceProposalIntent, ConfigValues, DefectionIntent, DiplomaticPurpose, Faction, Incident, Infiltration,
   InfiltrationIntent, IntrigueIntent, InvasionIntent, Membership, MutualPeaceMeta, RebellionIntent, RepertoireIntent, RngTrace, State,
   StateDiff, VassalIndependenceIntent,
 } from './types.ts';
@@ -157,6 +158,23 @@ export function canAct(state: State, fid: string): boolean {
   return req(head, 'alive') && !head.minor;
 }
 
+/** Deliberately separate from canAct, which continues to gate military/house action. */
+function canDiplomacy(state: State, fid: string, counterpart: string, purpose: DiplomaticPurpose, month: number): boolean {
+  return collectiveActive(state.factions[fid])
+    ? diplomaticProof(state, fid, counterpart, purpose, month) !== null
+    : canAct(state, fid);
+}
+
+function diplomaticProof(state: State, fid: string, counterpart: string, purpose: DiplomaticPurpose, month: number): string | null {
+  const proof = collectiveMandate(state.factions[fid], counterpart, purpose, month,
+    collectiveIdentity(state.factions[counterpart])?.generation ?? null).proof;
+  return proof === null ? null : JSON.stringify([fid, proof]);
+}
+
+function collectivePair(state: State, a: string, b: string): boolean {
+  return collectiveActive(state.factions[a]) || collectiveActive(state.factions[b]);
+}
+
 function isFreeAgent(state: State, pid: string, fid: string, excludeWife = false): boolean {
   const p = req(state.persons, pid);
   return req(p, 'alive') && p.faction === fid && !p.minor && !isNonAgentRole(req(p, 'role'), excludeWife)
@@ -253,7 +271,16 @@ export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, am
   compare?: (fid: string, plans: MeansPlan[]) => Map<MeansPlan['kind'], PlanIssue>): RepertoireIntent[] {
   const intents: RepertoireIntent[] = [];
   for (const fid of sortedFactionIds(snapshot)) {
-    if (isStub(snapshot, fid) || !canAct(snapshot, fid)) continue;
+    if (isStub(snapshot, fid)) continue;
+    if (collectiveActive(snapshot.factions[fid])) {
+      // Only alliance planning; do not pass a headless group into intrigue, infiltration,
+      // vassal independence or military comparison. The usual score/threshold still applies.
+      const plan = proposeAlliance(snapshot, cfg, rng, amplitude, fid, month);
+      const intent = issue(plan, month, defaultIssue(plan), probe);
+      if (intent) intents.push(intent);
+      continue;
+    }
+    if (!canAct(snapshot, fid)) continue;
     // 乱数の消費順は 同盟 → 調略 → 浸透
     const plans = [
       proposeAlliance(snapshot, cfg, rng, amplitude, fid, month),
@@ -337,6 +364,7 @@ function isSettling(state: State, cfg: ConfigValues, fid: string, month: number)
 
 /** 断られた相手に、断られたときより事情が良くなっていないか（§11-86）。 */
 function stillRefused(state: State, a: string, b: string): boolean {
+  if (collectivePair(state, a, b)) return false;
   const past = state.alliance_refusals?.find((r) => r.proposer === a && r.target === b);
   if (!past || state.factions[b].head !== past.target_head) return false;
   const [common, adjacent] = strategicMotives(state, b, a);
@@ -346,6 +374,7 @@ function stillRefused(state: State, a: string, b: string): boolean {
 
 /** 相手が断った提案の、判定時の相手の事情を (提案者, 相手) ごとに1件残す。 */
 function rememberRefusal(state: State, proposer: string, target: string, terms: AllianceTerms): void {
+  if (collectivePair(state, proposer, target)) return;
   const { common_enemy, adjacent_threat, hostile } = terms;
   state.alliance_refusals = [
     ...(state.alliance_refusals ?? []).filter((r) => r.proposer !== proposer || r.target !== target),
@@ -363,7 +392,8 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
   const remembers = cfg.ALLIANCE_REFUSAL_MEMORY === 1;
   const excluded = { no_motive: 0, refused: 0 };
   for (const b of sortedFactionIds(state)) {
-    if (b === a || isStub(state, b) || !canAct(state, b) || isCollapsed(state, b)
+    if (b === a || isStub(state, b) || !canDiplomacy(state, b, a, 'accept_alliance', month)
+      || !canDiplomacy(state, a, b, 'propose_alliance', month) || isCollapsed(state, b)
       || (isFriendly(state, a, b) && !(cfg.MUTUAL_PEACE === 1 && isMutualPeace(state, a, b))) || relationKind(state, a, b) === 'war'
       || campaignsBetween(state, a, b).length || !strategicMotives(state, a, b).some(Boolean)) continue;
     const score = safeInt(allianceScore(state, cfg, a, b)
@@ -379,7 +409,10 @@ function proposeAlliance(state: State, cfg: ConfigValues, rng: Rng, amplitude: n
     ranked: [...candidates].sort(compareTuple).map(([score, b]) =>
       ({ kind: 'faction', target: b, score: safeInt(-score) })),
     intent: (c) => ({
-      kind: 'alliance', proposer_id: a, deciding_head_id: state.factions[a].head!, target_id: c.target,
+      kind: 'alliance', proposer_id: a, deciding_head_id: state.factions[a].head, target_id: c.target,
+      ...(collectiveActive(state.factions[a]) ? {
+        collective_proof: diplomaticProof(state, a, c.target, 'propose_alliance', month)!,
+      } : {}),
       priority_score: c.score,
     }),
   };
@@ -751,7 +784,11 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
   const stale = new Map<string, Entry>();
   for (const p of proposals) {
     // 打診した当主が死亡・交代していれば、その提案は無効
-    const valid = canAct(state, p.proposer_id) && state.factions[p.proposer_id].head === p.deciding_head_id;
+    const actor = state.factions[p.proposer_id];
+    const valid = collectiveActive(actor)
+      ? p.deciding_head_id === null && typeof p.collective_proof === 'string'
+        && diplomaticProof(state, p.proposer_id, p.target_id, 'propose_alliance', ctx.month_index) === p.collective_proof
+      : p.collective_proof === undefined && canAct(state, p.proposer_id) && actor.head === p.deciding_head_id;
     const pair = [p.proposer_id, p.target_id].sort(compareStr) as [string, string];
     const key = JSON.stringify(pair);
     const group = valid ? pairs : stale;
@@ -790,7 +827,7 @@ export function resolveAlliances(ctx: Context, proposals: AllianceProposalIntent
       reason = 'at_war';
     } else if (aggression.has(setKey(a, b))) {
       reason = 'conflicting_hostile_action';
-    } else if (!acceptors.every((fid) => canAct(state, fid))) {
+    } else if (!acceptors.every((fid) => canDiplomacy(state, fid, fid === a ? b : a, 'accept_alliance', ctx.month_index))) {
       reason = 'target_incapacitated';
     } else if (lapsed.has(key)) {
       reason = 'proposer_incapacitated';
@@ -1908,7 +1945,9 @@ function sharesBridgeRegion(state: State, a: string, b: string): boolean {
 
 function mutualPeaceEligible(state: State, cfg: ConfigValues, month: number, a: string, b: string,
   allowExisting: boolean): { ok: boolean; ahead: boolean } {
-  if (isStub(state, a) || isStub(state, b) || !canAct(state, a) || !canAct(state, b)
+  if (isStub(state, a) || isStub(state, b)
+    || !canDiplomacy(state, a, b, allowExisting ? 'renew_peace' : 'make_peace', month)
+    || !canDiplomacy(state, b, a, allowExisting ? 'renew_peace' : 'make_peace', month)
     || isCollapsed(state, a) || isCollapsed(state, b)
     || isSettling(state, cfg, a, month) || isSettling(state, cfg, b, month)
     || campaignsBetween(state, a, b).length > 0) {
@@ -1983,6 +2022,31 @@ export function resolveMutualPeaces(ctx: Context): void {
     const end = (reason: string): void => {
       changes.push({ pair: [a, b], previous: 'truce', next: mp.from_war ? 'hostile' : null, reason, options: { addGrievance: false } });
     };
+    // The initial consent is not an expiry date for an already formed agreement.
+    // A generation is a different body; a representative revision requires fresh renewal.
+    if (mp.collective_authorities || collectivePair(state, a, b)) {
+      const old = mp.collective_authorities ?? [null, null];
+      const current = [collectiveIdentity(state.factions[a]), collectiveIdentity(state.factions[b])] as const;
+      const curHeads: [string | null, string | null] = [state.factions[a].head ?? null, state.factions[b].head ?? null];
+      if ([a, b].some(fid => isCollapsed(state, fid) || (!collectiveActive(state.factions[fid]) && !canAct(state, fid)))) {
+        end('mutual_peace_ended');
+      } else if (old.some((id, i) => id?.generation !== current[i]?.generation)) {
+        end('mutual_peace_collective_generation_changed');
+      } else if (cfg.PEACE_HOLDS === 1 && (attackedAllyOf(a, b) || attackedAllyOf(b, a))) {
+        changes.push({ pair: [a, b], previous: 'truce', next: 'hostile', reason: 'mutual_peace_ally_attacked', options: {} });
+      } else if (old.some((id, i) => id?.revision !== current[i]?.revision)
+          || mp.heads?.some((head, i) => head !== curHeads[i])) {
+        const check = mutualPeaceEligible(state, cfg, month, a, b, true);
+        if (check.ok) {
+          mp.collective_authorities = [current[0], current[1]];
+          mp.heads = curHeads;
+          mp.ahead = check.ahead;
+        } else {
+          end('mutual_peace_collective_renewal_unconfirmed');
+        }
+      }
+      continue;
+    }
     if (isCollapsed(state, a) || isCollapsed(state, b) || !canAct(state, a) || !canAct(state, b)) {
       end('mutual_peace_ended');
       continue;
@@ -2023,6 +2087,9 @@ export function resolveMutualPeaces(ctx: Context): void {
             mutualPeace: {
               from_war: previous === 'war',
               heads: [state.factions[a].head ?? null, state.factions[b].head ?? null],
+              ...(collectiveActive(state.factions[a]) || collectiveActive(state.factions[b]) ? {
+                collective_authorities: [collectiveIdentity(state.factions[a]), collectiveIdentity(state.factions[b])],
+              } : {}),
               ahead: check.ahead,
             },
           },

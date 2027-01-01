@@ -1,3 +1,4 @@
+import { collectiveActive } from './collectiveDiplomacy.ts';
 /** 死亡・継承・断絶・支配の移転。transferControl → afterConquest → distributeFaction の相互再帰をここに閉じる。 */
 import * as lineage from './lineage.ts';
 import type { Context } from './context.ts';
@@ -148,6 +149,10 @@ export function resolveFactions(ctx: Context, targets: Map<string, Target>, born
   for (const fid of fids) {
     const f = state.factions[fid];
     const { mode } = targets.get(fid)!;
+    if (mode === 'regency_reeval' && collectiveActive(f)) {
+      plans.set(fid, { action: 'stay_regency', successor: null, candidates: [], pending: null });
+      continue;
+    }
     const [heir, candidates] = lineage.evaluateHeirs(state, fid, ctx.month_index);
     const successor = heir ?? (mode === 'head_died' ? effectiveAuthority(state, fid) : null);
     if (successor !== null) {
@@ -286,6 +291,7 @@ export function retireFaction(ctx: Context, fid: string, record: Incident, cause
   const diffs = record.state_diffs;
   ctx.set(diffs, 'factions', fid, 'exists', false);
   if (f.de_facto_leader != null) ctx.set(diffs, 'factions', fid, 'de_facto_leader', null);
+  if (f.collective_diplomacy?.active) ctx.set(diffs, 'factions', fid, 'collective_diplomacy', { ...f.collective_diplomacy, active: false });
   ctx.set(diffs, 'factions', fid, 'status', 'extinct');
   ctx.set(diffs, 'factions', fid, 'head', null);
   ctx.set(diffs, 'factions', fid, 'abdication_progress', null);
