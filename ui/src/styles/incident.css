@@ -65,6 +65,9 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
   .app.iv-shell.mode-observe .deck { flex-wrap: wrap;
     & .ticker { flex: 0 0 100%; }
     & .note { display: block; } }
+  /* お知らせと手入れの一覧は中を送り、選んだ人物や年代記の高さを残す */
+  .app.iv-shell .iv-status { max-height: 60px; }
+  .iv-chronicle-head h2 { margin-block: 0; }
 }
 /* 低いスマホ（ブラウザーの操作列が出ているときを含む）は、地図を縮めて情報パネルの高さを残す。
    直近の出来事の1行は年代記の末尾と同じなので、横向きと同じく出さない */

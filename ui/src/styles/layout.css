@@ -150,6 +150,10 @@ fieldset.mech legend { padding: 0 6px 0 0; font-weight: 600; }
   /* 低いパネルでは人物の一覧を1行にして、選んだ人物と「手入れする」を見せる。広げると折り返す */
   .app:not(.sheet-open) .roster { flex-wrap: nowrap; overflow: auto hidden;
     & button { flex: none; } }
+  /* 「手入れする」は地域の欄と同じく名前の横に置き、低いパネルでも隠さない */
+  .inspector > header > div { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start;
+    & > p { grid-column: 1 / -1; }
+    & > button { grid-area: 1 / 2; } }
   dialog.modal :is(button, select) { min-height: 44px; }
 }
 /* 低いスマホは地図の段も低いので、開いた凡例を短くして地図を残す */

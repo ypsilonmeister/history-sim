@@ -71,10 +71,10 @@ describe('発生型ビューア', () => {
     await button('世界線を比較').click();
     await expect.poll(() => host.querySelectorAll('.iv-table tr[data-differs]').length).toBeGreaterThan(0);
     // 違う行だけを先に出し、同じ行は押すと元の並びで出る
-    const rows = () => host.querySelectorAll('.iv-table[aria-label="年代記"] tbody tr').length;
+    const rows = () => host.querySelectorAll('.iv-table[aria-label="最終勢力図"] tbody tr').length;
     const differing = rows();
-    expect(host.querySelectorAll('.iv-table[aria-label="年代記"] tr[data-differs]')).toHaveLength(differing);
-    const table = page.getByRole('region', { name: '年代記', exact: true });
+    expect(host.querySelectorAll('.iv-table[aria-label="最終勢力図"] tr[data-differs]')).toHaveLength(differing);
+    const table = page.getByRole('region', { name: '最終勢力図', exact: true });
     await table.getByRole('button', { name: /^同じ \d+ 件も見る$/ }).click();
     await expect.poll(rows).toBeGreaterThan(differing);
     await table.getByRole('button', { name: '違いだけにする' }).click();

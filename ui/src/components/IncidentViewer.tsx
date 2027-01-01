@@ -291,7 +291,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
             )}
           </div>
           {logs.length > 0 && (
-            <details className="iv-interventions" open={!compact}>
+            <details className="iv-interventions" open>
               <summary>手入れ {logs.length} 件</summary>
               <ul>
                 {logs.map((l, i) => (

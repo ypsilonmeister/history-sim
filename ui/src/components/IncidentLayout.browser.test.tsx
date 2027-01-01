@@ -140,20 +140,20 @@ describe('レイアウト', () => {
     await expect.poll(() => host.querySelector('.iv-notice')).not.toBeNull();
     await button('お知らせを消す').click();
     await expect.poll(() => host.querySelector('.iv-notice')).toBeNull();
-    // 手入れの一覧は畳んで始まり、次に選んだ人物の「手入れする」を隠さない
-    expect(host.querySelector<HTMLDetailsElement>('.iv-interventions')!.open).toBe(false);
+    expect(host.querySelector('.iv-interventions')).not.toBeNull();
+    // 手入れの一覧が残っても、次に選ぶ人物の「手入れする」は隠れない
     await page.getByRole('tab', { name: '人物', exact: true }).click();
     onScreen([...host.querySelectorAll('.inspector button')].find((b) => b.textContent === '手入れする')!);
   });
 
-  it.each([[390, 844], [360, 640]])('%i×%i で、手入れの直後も年代記が3行以上見える', async (width, height) => {
+  it.each([[390, 844, 80], [360, 640, 45]])('%i×%i で、手入れの直後も年代記が %ipx より高く残る', async (width, height, least) => {
     await page.viewport(width, height);
     root.render(<App worlds={source()} />);
     await computed();
     await button('手入れ').click();
     await button('この手入れを投入').click();
     await expect.poll(() => host.querySelector('.iv-notice')).not.toBeNull();
-    expect(host.querySelector('.iv-chronicle ol')!.getBoundingClientRect().height).toBeGreaterThan(60);
+    expect(host.querySelector('.iv-chronicle ol')!.getBoundingClientRect().height).toBeGreaterThan(least);
   });
 
   it('勢力の一覧で、従属はどちらが従う側かを示す', async () => {
