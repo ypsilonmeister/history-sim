@@ -73,7 +73,7 @@ describe('decisionRngAudit integration (Issue #380)', () => {
     expect(withoutOzaki.persons['ozaki-no-tsubone']).toBeDefined();
     delete withoutOzaki.persons['ozaki-no-tsubone'];
 
-    const legacy = { SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0, NON_COMBATANT_WIFE_ENABLED: 0 };
+    const legacy = { SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0, NON_COMBATANT_WIFE_ENABLED: 0, THEATER_CORPS_ENABLED: 0 };
     const baseCur = runAudit(frozenWorld, 'current', 7, 20, false, undefined, legacy);
     const targetCur = runAudit(withoutOzaki, 'current', 7, 20, false, undefined, legacy);
     const diffCur = compareDecisionAudit(baseCur.run, targetCur.run, baseCur.audit, targetCur.audit, frozenRegionIds);

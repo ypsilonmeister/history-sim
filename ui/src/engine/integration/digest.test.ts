@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { worlds } from '../../data/worlds.ts';
+import { IncidentConfig } from '../incident/index.ts';
 import { historyDeviations } from './digest.ts';
 import { runWithNaming } from './runner.ts';
 
@@ -36,7 +37,11 @@ describe('結末の表示', () => {
 
   it('時期だけ外れた合戦は部分一致で1回だけ出し、「起きていません」と重ねない', () => {
     const def = worlds().national_1560;
-    const run = runWithNaming(def.world, { worldSeed: 0, amplitude: 0, registry: def.registry, captureStateHashes: false });
+    // #32 の既定では川中島が完全一致する。部分一致の表示は #291 の7月出陣で検査する。
+    const run = runWithNaming(def.world, {
+      worldSeed: 0, amplitude: 0, registry: def.registry, captureStateHashes: false,
+      config: new IncidentConfig({ THEATER_CORPS_ENABLED: 0 }),
+    });
     const titles = historyDeviations(run, def.reference, def.registry, def.traceTargets).map((d) => d.title);
     expect(titles).toContain('第四次川中島の戦いは部分一致');
     expect(titles).not.toContain('参照事実が未達: uesugi_attacked_takeda_at_kawanakajima');

@@ -103,6 +103,12 @@ const richest = (state: State, rids: string[]): string =>
   rids.reduce((b, r) => (state.regions[r].kokudaka > state.regions[b].kokudaka ? r : b), rids[0]);
 
 function commanderEligible(state: State, cfg: ConfigValues, fid: string, pid: string): boolean {
+  // 当主の父系の直系尊属は中央に残す。血縁が欠けた先は推定しない。
+  const seen = new Set<string>();
+  for (let id = state.factions[fid].head; id && !seen.has(id); id = state.lineage?.parentage?.[id]?.father ?? null) {
+    if (id === pid) return false;
+    seen.add(id);
+  }
   const p = state.persons[pid];
   return p.alive && !p.minor && p.faction === fid && !isFactionHead(state, pid) && effectiveAuthority(state, fid) !== pid
     && p.role !== 'house_authority' && !(cfg.NON_COMBATANT_WIFE_ENABLED === 1 && p.role === 'wife')
