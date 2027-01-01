@@ -81,6 +81,34 @@ describe('制度拠点の史料参考', () => {
     root.render(<IncidentMap state={WORLD} geo={OKEHAZAMA_GEO} monthEvents={[]} changedRegions={[]} />);
     await expect.poll(()=>host.querySelectorAll('[data-institution-ref]')).toHaveLength(0);
   });
+
+  it.each([
+    ['スマホ', 390, 844, 600, true, 3],
+    ['パソコン', 1366, 900, 720, false, 0.5],
+  ] as const)('%sの幅で、名札は地域の名札と同じ大きさで印のそばに置く', async (_, width, screen, height, compact, near) => {
+    await page.viewport(width, screen);
+    host.style.cssText = `width: ${compact ? width : 900}px; height: ${height}px`;
+    const state = NATIONAL_SHORT().world;
+    for (const k of [1, 1.85]) {
+      root.render(<IncidentMap state={state} geo={NATIONAL_GEO} monthEvents={[]} changedRegions={[]}
+        view={{ ...fullView(NATIONAL_GEO), k }} compact={compact} />);
+      await expect.poll(() => host.querySelector<SVGGElement>('.camera')?.style.transform).toContain(`scale(${k})`);
+      // 名札の高さを単位にして、印の縁から名札の縁までの離れを測る（地図の縮尺に依らない）。
+      const measure = (id: string) => {
+        const ref = host.querySelector(`[data-institution-ref="${id}"]`)!;
+        const label = ref.querySelector('rect')!.getBoundingClientRect();
+        const mark = ref.querySelector('path')!.getBoundingClientRect();
+        const region = host.querySelector('[data-region] .chip rect')!.getBoundingClientRect();
+        const dx = Math.max(0, label.left - mark.right, mark.left - label.right);
+        const dy = Math.max(0, label.top - mark.bottom, mark.top - label.bottom);
+        return { size: label.height / region.height, gap: Math.hypot(dx, dy) / label.height };
+      };
+      for (const { id, name } of NATIONAL_GEO.institutionRefs!) {
+        await expect.poll(() => measure(id).size, { message: `${name} k=${k}` }).toBeCloseTo(1, 1);
+        await expect.poll(() => measure(id).gap, { message: `${name} k=${k}` }).toBeLessThan(near);
+      }
+    }
+  });
 });
 
 describe('発生型ビューア', () => {
