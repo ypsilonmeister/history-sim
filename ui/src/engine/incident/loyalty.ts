@@ -84,11 +84,6 @@ export function advanceLoyalty(ctx: Context): void {
     if (!isRetainer(state, pid)) continue;
     const fid = state.persons[pid].faction!;
     const faction = state.factions[fid];
-    const person = state.persons[pid];
-    if (cfg.BACKED_DEFECTION_ENABLED === 1 && cfg.BACKED_DEFECTION_FALL_ONLY === 1
-        && person.loyalty_baseline?.faction !== fid) {
-      person.loyalty_baseline = { faction: fid, value: loyaltyOf(person) };
-    }
     let delta = 0;
     if (isSlighted(state, fid, pid)) delta -= cfg.LOYALTY_SLIGHTED_DECAY;
     else if (isHeirCandidate(state,fid,pid) && rebellionBase(state,cfg,fid,pid) !== null) delta -= cfg.LOYALTY_BASE_DECAY;

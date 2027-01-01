@@ -656,159 +656,10 @@ function switchTarget(state: State, cfg: ConfigValues, pid: string, origin: stri
   return best((near.length ? near : candidates).map((fid) => [-factionTotalTroops(state, fid), fid]))![1] as string;
 }
 
-export interface Backing { base: string; backer: string; threshold: number }
-
-/** 本人が持つか、拠点を置く地域か。 */
-const holdsBase = (r: State['regions'][string], pid: string): boolean => r.resource_holder
-  ? r.resource_holder.kind === 'person' && r.resource_holder.person === pid
-  : (r.resource_bases ?? []).includes(pid);
-
-/** 移り先を通常の離反で決めたとき、持って出られる地盤（移り先の領に隣る自勢力の地盤）。敵対は問わない。 */
-function adjacentBase(state: State, pid: string, origin: string, target: string): BaseRoute | null {
-  const base = sortedRegionIds(state).find((rid) => {
-    const r = state.regions[rid];
-    return r.controller === origin && r.occupier === null && holdsBase(r, pid)
-      && req(r, 'neighbors').some((n) => state.regions[n].controller === target);
-  });
-  return base === undefined ? null : { base, backer: target };
-}
-
-/** 持ち出す地盤と、その行き先。 */
-type BaseRoute = Pick<Backing, 'base' | 'backer'>;
-
-const troopsIn = (state: State, rid: string): number =>
-  safeInt(state.regions[rid].garrison + state.regions[rid].mobilizable_troops);
-
-/**
- * 地盤（本人が持つか拠点を置く自勢力の地域）と、そこに隣る敵。敵の隣接兵が主家の隣接兵に比べて多いほど、
- * 離反に踏み切る忠誠の閾値が上がる。無効・地盤なし・隣に敵がいない場合は null。
- */
-export function backingOf(state: State, cfg: ConfigValues, pid: string): Backing | null {
-  if (cfg.BACKED_DEFECTION_ENABLED !== 1) return null;
+function defectorOk(state: State, cfg: ConfigValues, pid: string): boolean {
   const p = req(state.persons, pid);
-  const origin = p.faction;
-  if (origin === null) return null;
-  if (cfg.BACKED_DEFECTION_FALL_ONLY === 1
-      && !(p.loyalty_baseline?.faction === origin && loyaltyOf(p) < p.loyalty_baseline.value)) return null;
-  let best: Backing & { share: number } | null = null;
-  for (const base of sortedRegionIds(state)) {
-    const r = state.regions[base];
-    if (r.controller !== origin || r.occupier !== null) continue;
-    if (!holdsBase(r, pid)) continue;
-    const near = req(r, 'neighbors');
-    const lord = near.filter((n) => state.regions[n].controller === origin)
-      .reduce((sum, n) => safeInt(sum + troopsIn(state, n)), 0);
-    const enemies = [...new Set(near.map((n) => state.regions[n].controller))]
-      .filter((f): f is string => f !== null && canTakeIn(state, f, origin)
-        && ['war', 'hostile'].includes(relationKind(state, origin, f) ?? ''))
-      .sort(compareStr);
-    for (const f of enemies) {
-      const rescue = near.filter((n) => state.regions[n].controller === f)
-        .reduce((sum, n) => safeInt(sum + troopsIn(state, n)), 0);
-      if (rescue === 0) continue;
-      const share = floorDiv(safeInt(rescue * 100), safeInt(rescue + lord));
-      if (best === null || share > best.share || (share === best.share && f === p.subverted_by)) {
-        const bonus = floorDiv(safeInt(cfg.BACKED_DEFECTION_MAX_BONUS * share), 100);
-        best = { base, backer: f, share, threshold: cfg.DEFECTION_LOYALTY_THRESHOLD + bonus };
-      }
-    }
-  }
-  return best === null ? null : { base: best.base, backer: best.backer, threshold: best.threshold };
-}
-
-function defectorOk(state: State, cfg: ConfigValues, pid: string, backing = backingOf(state, cfg, pid)): boolean {
-  const p = req(state.persons, pid);
-  if (!(req(p, 'alive') && !p.minor && !isFactionHead(state, pid) && p.faction !== null
-    && req(state.factions, p.faction).exists)) return false;
-  return loyaltyOf(p) <= (backing?.threshold ?? cfg.DEFECTION_LOYALTY_THRESHOLD);
-}
-
-const BASE_FIELDS = ['population', 'kokudaka', 'appraised_kokudaka', 'garrison', 'mobilizable_troops',
-  'supply_stock'] as const;
-
-/** 地盤を持って出るときに移る範囲。決済の前の盤面で決め、同じ月の処理順で変わらないようにする。 */
-interface BaseClaim {
-  route: BaseRoute;
-  /** 地域ごと移る。 */
-  whole: boolean;
-  /** 分ける場合の持ち分。 */
-  share: Partial<Record<typeof BASE_FIELDS[number], number>>;
-  /** 地盤に隣る後ろ盾の領。 */
-  outside: string[];
-  /** 城に分けない場合に兵が移る先。 */
-  dest: string | undefined;
-}
-
-/**
- * 地盤が本拠でなく、他の家臣の拠点でもなければ地域ごと移る。そうでなければ本人の持ち分
- * （ATTESTED_BASE_PERCENT、拠点を置く家臣が多ければ 100/(人数+1) まで下げる）だけが移る。
- * 先に離れた拠点持ちがいる地域では地域ごと移らず、持ち分は先の人と同じ割合で決める（月をまたいでも順番で変わらない）。
- */
-function baseClaim(state: State, cfg: ConfigValues, pid: string, route: BaseRoute): BaseClaim {
-  const origin = state.persons[pid].faction!;
-  const r = state.regions[route.base];
-  const others = (r.resource_bases ?? []).filter((id) => id !== pid && id !== state.factions[origin].head
-    && state.persons[id].alive && state.persons[id].faction === origin);
-  const percent = Math.min(cfg.ATTESTED_BASE_PERCENT, floorDiv(100, others.length + 2));
-  const share: BaseClaim['share'] = {};
-  for (const field of BASE_FIELDS) {
-    const total = r[field];
-    if (total === undefined) continue;
-    const before = r.base_split?.[field];
-    const part = before && before.share > 0 && before.rest > 0
-      ? Math.min(total, floorDiv(safeInt(before.share * total), before.rest))
-      : floorDiv(safeInt(total * percent), 100);
-    if (field !== 'appraised_kokudaka' || part > 0) share[field] = part;
-  }
-  const outside = req(r, 'neighbors').filter((n) => state.regions[n].controller === route.backer);
-  const dest = [...outside].sort((x, y) => troopsIn(state, y) - troopsIn(state, x) || compareStr(x, y))[0];
-  return { route, whole: !r.base_split && seatOf(state.factions[origin]) !== route.base && others.length === 0,
-    share, outside, dest };
-}
-
-/** 持ち分が移った後に呼ぶ。次に離れる人が同じ割合を取れるように、移った量と残った量を地域に残す。 */
-function recordBaseSplit(ctx: Context, diffs: StateDiff[], base: string, moved: BaseClaim['share']): void {
-  const r = ctx.state.regions[base];
-  const next = { ...r.base_split };
-  for (const field of BASE_FIELDS) {
-    const share = moved[field];
-    if (share !== undefined) next[field] = { share, rest: r[field] ?? 0 };
-  }
-  ctx.set(diffs, 'regions', base, 'base_split', next);
-}
-
-function carryBase(ctx: Context, record: Incident, pid: string, origin: string, claim: BaseClaim): void {
-  const { state, config: cfg } = ctx;
-  const { base, backer } = claim.route;
-  const r = state.regions[base];
-  if (claim.whole) {
-    const change = ctx.emit('control_changed', {
-      regionId: base,
-      roles: { attacker: backer, defender: origin },
-      causalLinks: [record.incident_id],
-      preStateRef: { controller: r.controller, occupier: r.occupier },
-      outcome: { controller: backer, reason: 'base_defected' },
-    });
-    ctx.takeControl(change.state_diffs, base, backer);
-    afterConquest(ctx, change);
-    return;
-  }
-  if (cfg.BACKED_DEFECTION_SPLIT_SEAT === 1) {
-    splitSeat(ctx, record, pid, claim);
-    return;
-  }
-  if (claim.dest === undefined) return;
-  const diffs = record.state_diffs;
-  const garrison = claim.share.garrison ?? 0;
-  const levy = claim.share.mobilizable_troops ?? 0;
-  ctx.set(diffs, 'regions', base, 'garrison', safeInt(r.garrison - garrison));
-  ctx.set(diffs, 'regions', base, 'mobilizable_troops', safeInt(r.mobilizable_troops - levy));
-  ctx.set(diffs, 'regions', claim.dest, 'mobilizable_troops',
-    safeInt(state.regions[claim.dest].mobilizable_troops + garrison + levy));
-  if (r.resource_bases) {
-    ctx.set(diffs, 'regions', base, 'resource_bases', r.resource_bases.filter((id) => id !== pid));
-  }
-  recordBaseSplit(ctx, diffs, base, { garrison, mobilizable_troops: levy });
+  return req(p, 'alive') && !p.minor && !isFactionHead(state, pid) && p.faction !== null
+    && req(state.factions, p.faction).exists && loyaltyOf(p) <= cfg.DEFECTION_LOYALTY_THRESHOLD;
 }
 
 function planDefection(state: State, cfg: ConfigValues, pid: string): DefectionIntent | null {
@@ -816,12 +667,8 @@ function planDefection(state: State, cfg: ConfigValues, pid: string): DefectionI
   const p = state.persons[pid];
   const origin = p.faction!;
   const ambition = req(p.stats, 'ambition');
-  const backing = backingOf(state, cfg, pid);
-  const urgency = safeInt(((backing?.threshold ?? cfg.DEFECTION_LOYALTY_THRESHOLD) - loyaltyOf(p)) * 2 + ambition);
+  const urgency = safeInt((cfg.DEFECTION_LOYALTY_THRESHOLD - loyaltyOf(p)) * 2 + ambition);
   const base = { kind: 'defection', person_id: pid, origin_faction_id: origin, priority_score: urgency } as const;
-  if (backing && cfg.BACKED_DEFECTION_REDIRECT === 1) {
-    return { ...base, mode: 'switch_faction', target_faction_id: backing.backer, base_region: backing.base };
-  }
   if (ambition >= cfg.INDEPENDENCE_MIN_AMBITION && independenceRegion(state, origin)) {
     return { ...base, mode: 'independence', target_faction_id: null };
   }
@@ -1482,28 +1329,13 @@ export function resolveVassalIndependence(ctx: Context, intents: VassalIndepende
 export function resolveDefections(ctx: Context, intents: DefectionIntent[]): void {
   const { state, config: cfg } = ctx;
   const key = (i: DefectionIntent) => [-i.priority_score, i.person_id];
-  // 後ろ盾と持ち分は、この月の決済を始める前の盤面でまとめて決める
-  const backings = new Map(intents.map((i) => [i.person_id, backingOf(state, cfg, i.person_id)]));
-  const claims = new Map<string, BaseClaim>();
-  if (cfg.BACKED_DEFECTION_ENABLED === 1 && cfg.BACKED_DEFECTION_CARRY === 1) {
-    for (const i of intents) {
-      const route = i.base_region !== undefined ? backings.get(i.person_id)
-        : cfg.BACKED_DEFECTION_REDIRECT === 0 && i.mode === 'switch_faction'
-          ? adjacentBase(state, i.person_id, i.origin_faction_id, i.target_faction_id!) : null;
-      if (route) claims.set(i.person_id, baseClaim(state, cfg, i.person_id, route));
-    }
-  }
   for (const intent of [...intents].sort((x, y) => compareTuple(key(x), key(y)))) {
     const pid = intent.person_id;
     const origin = intent.origin_faction_id;
     const independence = intent.mode === 'independence';
     const roles: Incident['roles'] = { person: pid, faction: origin, target_faction: intent.target_faction_id };
     const regionId = independence ? independenceRegion(state, origin) : null;
-    const claim = claims.get(pid) ?? null;
-    // 行き先を変えるときは、後ろ盾つきの意図にだけ閾値の上乗せを使う
-    const backing = cfg.BACKED_DEFECTION_REDIRECT === 1 && intent.base_region === undefined
-      ? null : backings.get(pid) ?? null;
-    if (!(defectorOk(state, cfg, pid, backing) && state.persons[pid].faction === origin)) {
+    if (!(defectorOk(state, cfg, pid) && state.persons[pid].faction === origin)) {
       reject(ctx, 'defection', 'person_unavailable', roles);
       continue;
     }
@@ -1524,21 +1356,12 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
     const traces: RngTrace[] = [];
     // 漂流中の勢力には引き留める領地も兵もないので、判定せず成功とし、乱数も引かない（§11-79）
     const certain = cfg.LANDLESS_LOYALTY_DECAY > 0 && isAdrift(state, origin, cfg);
-    // 後ろ盾は決済前の盤面で取り直した。相手や地盤が変わっていれば、その月は見送る
-    if (intent.base_region !== undefined
-        && (backing?.backer !== intent.target_faction_id || backing?.base !== intent.base_region
-          || state.regions[intent.base_region].controller !== origin)) {
-      reject(ctx, 'defection', 'target_unavailable', roles);
-      continue;
-    }
-    const threshold = backing?.threshold ?? cfg.DEFECTION_LOYALTY_THRESHOLD;
-    const margin = certain ? 0 : safeInt((threshold - loyaltyOf(p)) * 2 + req(p.stats, 'ambition')
+    const margin = certain ? 0 : safeInt((cfg.DEFECTION_LOYALTY_THRESHOLD - loyaltyOf(p)) * 2 + req(p.stats, 'ambition')
       - headStat(cfg, state, origin, 'politics')
       + rngDelta(ctx.rng, ctx.amplitude, 'defection', `${pid}:${ctx.month_index}`, 2500, traces));
     const success = certain || margin >= cfg.DEFECTION_SUCCESS_MARGIN;
     const record = ctx.emit(success ? 'defection_succeeded' : 'defection_failed', {
-      regionId, roles, outcome: { mode: intent.mode, ...(certain ? { reason: 'landless' } : { margin }),
-        ...(backing && intent.base_region !== undefined ? { backed: true, base: backing.base } : {}) },
+      regionId, roles, outcome: { mode: intent.mode, ...(certain ? { reason: 'landless' } : { margin }) },
     });
     record.rng_traces.push(...traces);
     const diffs = record.state_diffs;
@@ -1549,7 +1372,7 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
       // 成功時に忠誠が再設定されるのと対称に、失敗も本人の状態を変える（反復に出口を作る）。
       if (cfg.DEFECTION_FAILURE_SETTLES > 0) {
         setLoyalty(ctx, diffs, pid, Math.min(100,
-          safeInt(threshold + (cfg.DEFECTION_SUCCESS_MARGIN - margin))));
+          safeInt(cfg.DEFECTION_LOYALTY_THRESHOLD + (cfg.DEFECTION_SUCCESS_MARGIN - margin))));
       }
       continue;
     }
@@ -1566,8 +1389,6 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
     } else {
       movePerson(ctx, diffs, pid, origin, intent.target_faction_id!, 'retainer');
       setLoyalty(ctx, diffs, pid, cfg.DEFECTION_NEW_LOYALTY);
-      // 同じ月の独立などで地盤が先に移っていれば、持ち出さない
-      if (claim && state.regions[claim.route.base].controller === origin) carryBase(ctx, record, pid, origin, claim);
     }
     reconcileAbdication(ctx, origin, diffs);
     const destination = state.persons[pid].faction!;
@@ -1581,116 +1402,10 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
   }
 }
 
-/**
- * 国の持ち分を城 `seat_<人物>` として分け、後ろ盾の支配にする。
- * 城は元の国と、元の国に隣る後ろ盾の領だけに接する。渡河・雪の辺は元の国のものを引き継ぐ。
- */
-function splitSeat(ctx: Context, record: Incident, pid: string, claim: BaseClaim): void {
-  const { state } = ctx;
-  const { base, backer } = claim.route;
-  const r = state.regions[base];
-  const id = `seat_${pid}`;
-  if (state.regions[id]) return;
-  const diffs = record.state_diffs;
-  for (const field of BASE_FIELDS) {
-    const part = claim.share[field];
-    if (part !== undefined) ctx.set(diffs, 'regions', base, field, safeInt((r[field] ?? 0) - part));
-  }
-  const { outside } = claim;
-  const neighbors = [base, ...outside].sort(compareStr);
-  const crossings = Object.fromEntries(outside.flatMap((n) => (r.crossings?.[n] ? [[n, r.crossings[n]]] : [])));
-  const snow = outside.filter((n) => r.snow_edges?.includes(n));
-  const seat = {
-    split_from: base, controller: backer, occupier: null, occupying_campaign_id: null, occupation_months: 0,
-    neighbors, terrain: r.terrain, devastation: r.devastation, resource_bases: [pid], ...claim.share,
-    ...(Object.keys(crossings).length ? { crossings } : {}), ...(snow.length ? { snow_edges: snow } : {}),
-  } as unknown as typeof r;
-  state.regions[id] = seat;
-  diffs.push({ path: `regions.${id}`, before: null, after: structuredClone(seat) });
-  ctx.set(diffs, 'regions', base, 'resource_bases', (r.resource_bases ?? []).filter((p) => p !== pid));
-  recordBaseSplit(ctx, diffs, base, claim.share);
-  for (const n of neighbors) {
-    const other = state.regions[n];
-    ctx.set(diffs, 'regions', n, 'neighbors', [...req(other, 'neighbors'), id].sort(compareStr));
-    if (n === base) continue;
-    if (other.crossings?.[base]) {
-      ctx.set(diffs, 'regions', n, 'crossings', { ...other.crossings, [id]: other.crossings[base] });
-    }
-    if (other.snow_edges?.includes(base)) {
-      ctx.set(diffs, 'regions', n, 'snow_edges', [...other.snow_edges, id].sort(compareStr));
-    }
-  }
-  (record.outcome as Record<string, unknown>).seat = id;
-}
-
-/**
- * 分けた城は、元の国と支配者が同じになったら国へ戻す（鎮圧、または後ろ盾が国ごと取った）。
- * 城を指す作戦が続く間は待つ。古い記録の地域参照は元の国へ付け替えるか外す。
- */
-export function returnSplitSeats(ctx: Context): void {
-  const { state } = ctx;
-  for (const id of sortedKeys(state.regions)) {
-    const seat = state.regions[id];
-    const base = seat.split_from;
-    if (base === undefined) continue;
-    const r = state.regions[base];
-    if (r.controller !== seat.controller || r.occupier !== null || seat.occupier !== null) continue;
-    const campaigns = Object.values(state.campaigns);
-    if (campaigns.some((c) => ACTIVE_PHASES.includes(c.phase)
-      && (c.target === id || c.origin === id || c.rear_levy?.sources.some(([rid]) => rid === id)))) continue;
-    const record = ctx.emit('seat_returned', {
-      regionId: base, roles: { actor: r.controller }, causalLinks: [], outcome: { seat: id },
-    });
-    const diffs = record.state_diffs;
-    for (const field of BASE_FIELDS) {
-      if (seat[field] === undefined) continue;
-      ctx.set(diffs, 'regions', base, field, safeInt((r[field] ?? 0) + seat[field]!));
-    }
-    if (r.base_split) {
-      // 戻った人の持ち分は残りに数え直す（城で増減した量には左右させない）
-      ctx.set(diffs, 'regions', base, 'base_split', Object.fromEntries(Object.entries(r.base_split).map(([field, v]) =>
-        [field, { share: v!.share, rest: safeInt(v!.rest + v!.share) }])));
-    }
-    const holders = (seat.resource_bases ?? []).filter((pid) => state.persons[pid].alive
-      && state.persons[pid].faction === r.controller && !(r.resource_bases ?? []).includes(pid));
-    if (holders.length) ctx.set(diffs, 'regions', base, 'resource_bases', [...(r.resource_bases ?? []), ...holders]);
-    for (const n of req(seat, 'neighbors')) {
-      const other = state.regions[n];
-      ctx.set(diffs, 'regions', n, 'neighbors', req(other, 'neighbors').filter((x) => x !== id));
-      if (other.crossings?.[id]) {
-        const { [id]: _, ...rest } = other.crossings;
-        ctx.set(diffs, 'regions', n, 'crossings', rest);
-      }
-      if (other.snow_edges?.includes(id)) {
-        ctx.set(diffs, 'regions', n, 'snow_edges', other.snow_edges.filter((x) => x !== id));
-      }
-    }
-    for (const c of campaigns) {
-      if (c.target === id) c.target = base;
-      if (c.origin === id) c.origin = base;
-    }
-    for (const i of Object.values(state.infiltrations ?? {})) {
-      if (i.target_region !== id) continue;
-      if (i.phase === 'active') i.phase = 'aborted';
-      i.target_region = base;
-    }
-    if (state.seat_wins) state.seat_wins = state.seat_wins.filter((w) => w.region !== id);
-    if (state.seat_resistances) state.seat_resistances = state.seat_resistances.filter((w) => w.region !== id);
-    if (state.means_failures) {
-      state.means_failures = state.means_failures.filter((f) => !(f.target_kind === 'region' && f.target === id));
-    }
-    if (state.strategic_goals) state.strategic_goals = state.strategic_goals.filter((g) => g.target !== id);
-    if (state.passage_requests) state.passage_requests = state.passage_requests.filter((g) => g.destination !== id);
-    diffs.push({ path: `regions.${id}`, before: structuredClone(seat), after: null });
-    delete state.regions[id];
-  }
-}
-
 /** 所属を移し、元の家の家所属を前月で閉じる。血統（parentage）は変えない。 */
 export function movePerson(ctx: Context, diffs: StateDiff[], pid: string, origin: string, newFaction: string | null,
   role: string): void {
   const state = ctx.state;
-  if (state.persons[pid].loyalty_baseline) state.persons[pid].loyalty_baseline = null;
   const house = req(state.factions, origin).house ?? null;
   const lin = state.lineage;
   if (house !== null && lin?.memberships?.length) {
