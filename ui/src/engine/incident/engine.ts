@@ -1,4 +1,5 @@
 import { resolveNominalAuthority } from './nominalAuthority.ts';
+import { reconcileTheaterCorps, syncTheaterCorps } from './theaterCorps.ts';
 /**
  * 月次ループの進行、年代記、保存と再開。
  * 入力は現在の世界状態と介入だけで、史実パターン・未来の時系列・発生日は受け取らない（§11-6）。
@@ -328,6 +329,9 @@ export class IncidentConfig {
       TARGET_COST_WEIGHT: 0,
       TARGET_ATTRITION_WEIGHT: 0,
       TARGET_VALUE_IN_THRESHOLD: 1,
+      THEATER_CORPS_ENABLED: 0,
+      THEATER_CORPS_MIN_REGIONS: 4,
+      THEATER_CORPS_MIN_SHARE_PERCENT: 20,
     };
     for (const key of Object.keys(overrides)) {
       if (!Object.hasOwn(values, key)) throw new IncidentValueError(`unknown config key: ${key}`);
@@ -356,6 +360,7 @@ export class IncidentConfig {
       'FORAGE_ENABLED', 'INFILTRATION_MOTIVE', 'FRONT_SUPPRESSION_GENERAL', 'RESERVE_THREAT_SHARED',
       'DISBAND_GARRISON_SURPLUS_FIRST', 'HOUSE_CONSENT_ENABLED', 'AGING_ENABLED', 'TENURE_AUTHORITY_ENABLED',
       'PROVISIONAL_VACANCY_CLOSED', 'ROUTE_PASSAGE_ENABLED', 'SNOW_CLOSURE_ENABLED', 'TARGET_VALUE_IN_THRESHOLD',
+      'THEATER_CORPS_ENABLED',
     ] as const) {
       if (this[key] !== 0 && this[key] !== 1) throw new IncidentValueError(`${key} must be 0 or 1`);
     }
@@ -382,6 +387,7 @@ export class IncidentConfig {
       'STALEMATE_CONTAIN_MIN_REPULSES', 'STALEMATE_CONTAIN_MIN_GARRISON', 'STALEMATE_CONTAIN_MIN_INTELLECT', 'STALEMATE_CONTAIN_PENALTY');
     atLeast(1, 'MEANS_FAILURE_MONTHS', 'FRONT_CONTINUITY_MONTHS', 'FRONT_CONTINUITY_MIN_LAUNCHES', 'REASON_WINDOW_MONTHS',
       'WAR_STALEMATE_MIN_BATTLES_EACH', 'TRUCE_DURATION_MONTHS');
+    atLeast(2, 'THEATER_CORPS_MIN_REGIONS');
     for (const key of ['MOTIVE_REQUEST_POINTS', 'MOTIVE_JUSTIFICATION_POINTS', 'DERIVED_REQUEST_POINTS'] as const) {
       if (!Number.isInteger(this[key]) || this[key] < 0) throw new IncidentValueError(`${key} must be a non-negative integer`);
     }
@@ -453,6 +459,7 @@ export class IncidentConfig {
     intIn('MEANS_ALLIANCE_CONTRIBUTION', 0, 100);
     intIn('ALLIANCE_BREAK_RELUCTANCE_PERCENT', 0, 100);
     intIn('RETAINER_BURDEN_UNATTESTED_PERCENT', 0, 100);
+    intIn('THEATER_CORPS_MIN_SHARE_PERCENT', 1, 100);
   }
 }
 
@@ -548,6 +555,7 @@ export class IncidentEngine {
     }
     if (this.config.ALLIANCE_REFUSAL_MEMORY !== 1) delete this.state.alliance_refusals;
     if (this.config.STALEMATE_CONTAIN_MIN_REPULSES === 0) delete this.state.repulse_counts;
+    if (this.config.THEATER_CORPS_ENABLED !== 1) delete this.state.theater_corps;
     for (const faction of Object.values(this.state.factions)) {
       if (this.config.RETAINER_BURDEN_ENABLED !== 1) delete faction.retainer_burden_progress;
       if (faction.leadership_head_changed_month === undefined) {
@@ -619,15 +627,18 @@ export class IncidentEngine {
       processes.applyInterventions(ctx, this.interventions);
       processes.advanceMortality(ctx);
       succession.resolveDeathsAndSuccession(ctx);
+      reconcileTheaterCorps(ctx);
       validateInvariants(this.state);
 
       processes.resolveBirthsAndRegencies(ctx);
       processes.resolveAbdications(ctx);
       resolveNominalAuthority(ctx);
+      reconcileTheaterCorps(ctx);
       validateInvariants(this.state);
 
       processes.resolveConflictsAndLaunch(ctx, intents);
       processes.reconcileRetainerPressure(ctx);
+      reconcileTheaterCorps(ctx);
       validateInvariants(this.state);
       processes.validateAbdicationProgress(this.state, idx);
 
@@ -641,6 +652,7 @@ export class IncidentEngine {
       repertoire.advanceAffinity(ctx);
       processes.mobilizeReserves(ctx);
       processes.reconcileRetainerPressure(ctx);
+      if (this.config.THEATER_CORPS_ENABLED === 1) syncTheaterCorps(ctx);
       validateInvariants(this.state);
       processes.validateAbdicationProgress(this.state, idx);
       this.currentMonth = idx;

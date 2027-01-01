@@ -75,7 +75,7 @@ function withdraw(ctx: Context, fid: string, entry: Entry<'withdraw'>): void {
     .filter(([, c]) => c.attacker === fid && c.target === entry.target && c.phase !== 'retreating');
   if (!campaigns.length) rejectEntry(ctx, fid, entry, 'no_campaign');
   for (const [cid, c] of campaigns) {
-    abortCampaign(ctx, cid, c.last_incident_id, 'scheduled_withdrawal', null, { scheduled: entry.id });
+    abortCampaign(ctx, cid, c.last_incident_id, 'scheduled_withdrawal', [], { scheduled: entry.id });
   }
 }
 

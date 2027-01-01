@@ -23,6 +23,7 @@ import {
   distributeFaction, killPerson, markHeadChange, recordAuthorityTransfer, resolveDeathsAndSuccession, retireFaction,
 } from './succession.ts';
 import { reconcileAbdication, abortInfiltration, adjacentToOwn, reconcileInfiltrations } from './reconcile.ts';
+import { corpsOfCommander, corpsTroopShare, reconcileTheaterCorps } from './theaterCorps.ts';
 import { recordMeansFailure } from './meansFailures.ts';
 import { edgeClosed, isClosedIsolated, isClosedVacancy } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
@@ -178,7 +179,8 @@ function collectivePair(state: State, a: string, b: string): boolean {
 function isFreeAgent(state: State, pid: string, fid: string, excludeWife = false): boolean {
   const p = req(state.persons, pid);
   return req(p, 'alive') && p.faction === fid && !p.minor && !isNonAgentRole(req(p, 'role'), excludeWife)
-    && !isFactionHead(state, pid) && p.active_campaign_id === null && !isActiveInfiltrationAgent(state, pid);
+    && !isFactionHead(state, pid) && p.active_campaign_id === null && !isActiveInfiltrationAgent(state, pid)
+    && !corpsOfCommander(state, pid);
 }
 
 export function setLoyalty(ctx: Context, diffs: StateDiff[], pid: string, value: number): void {
@@ -700,19 +702,25 @@ function planDefection(state: State, cfg: ConfigValues, pid: string): DefectionI
 function rebelOk(state: State, cfg: ConfigValues, pid: string): boolean {
   const p = req(state.persons, pid);
   const fid = p.faction;
-  return req(p, 'alive') && !p.minor && fid !== null && !isFactionHead(state, pid) && effectiveAuthority(state, fid) !== pid
-    && p.active_campaign_id === null && !isActiveInfiltrationAgent(state, pid) && canAct(state, fid) && isHeirCandidate(state, fid, pid)
-    && (isSlighted(state, fid, pid) || rebellionBase(state,cfg,fid,pid) !== null) && loyaltyOf(p) <= cfg.REBELLION_MAX_LOYALTY
-    && req(p.stats, 'ambition') >= cfg.REBELLION_MIN_AMBITION;
+  if (!(req(p, 'alive') && !p.minor && fid !== null && !isFactionHead(state, pid) && effectiveAuthority(state, fid) !== pid
+    && p.active_campaign_id === null && !isActiveInfiltrationAgent(state, pid) && canAct(state, fid)
+    && loyaltyOf(p) <= cfg.REBELLION_MAX_LOYALTY
+    && req(p.stats, 'ambition') >= cfg.REBELLION_MIN_AMBITION)) return false;
+  if (isHeirCandidate(state, fid, pid) && (isSlighted(state, fid, pid) || rebellionBase(state, cfg, fid, pid) !== null)) return true;
+  const corps = corpsOfCommander(state, pid);
+  return corps !== null && corpsTroopShare(state, corps) >= cfg.REBELLION_BASE_PERCENT;
 }
 
 function planRebellion(state: State, cfg: ConfigValues, pid: string): RebellionIntent | null {
   if (!rebelOk(state, cfg, pid)) return null;
   const p = state.persons[pid];
   const fid = p.faction!;
-  const lower = rebellionBase(state,cfg,fid,pid);
+  const corps = corpsOfCommander(state, pid);
+  const corpsBase = corps ? corpsTroopShare(state, corps) : null;
+  const lower = rebellionBase(state, cfg, fid, pid)
+    ?? (corpsBase !== null && corpsBase >= cfg.REBELLION_BASE_PERCENT ? corpsBase : null);
   return {
-    ...(lower !== null ? {base_lower:lower} : {}),
+    ...(lower !== null ? { base_lower: lower } : {}),
     kind: 'rebellion', person_id: pid, faction_id: fid, deciding_head_id: state.factions[fid].head!,
     priority_score: safeInt((cfg.REBELLION_MAX_LOYALTY - loyaltyOf(p)) * 2 + p.stats.ambition),
   };
@@ -1164,6 +1172,7 @@ function disperseFaction(ctx: Context, fid: string): void {
     ...record.outcome, months: month - since!, last_region: region, destination, retainers, released,
   };
   reconcileInfiltrations(ctx, record.incident_id);
+  reconcileTheaterCorps(ctx);
   validateInvariants(state);
 }
 
@@ -1288,6 +1297,7 @@ export function resolveRebellions(ctx: Context, intents: RebellionIntent[]): voi
         Math.min(100, safeInt(state.factions[fid].exhaustion + cfg.REBELLION_RECONCILED_EXHAUSTION_GAIN)));
     }
     reconcileInfiltrations(ctx, record.incident_id);
+    reconcileTheaterCorps(ctx);
     validateInvariants(state);
   }
 }
@@ -1295,12 +1305,14 @@ export function resolveRebellions(ctx: Context, intents: RebellionIntent[]): voi
 // ---------------------------------------------------------------- Stage 5a・5c: 従属勢力の自立と離反
 
 /** 隣接する占領されていない自領（ID順で最初）へ兵を退かせ、いなくなる分は離散させる。 */
-function withdrawFrom(ctx: Context, diffs: StateDiff[], rid: string, owner: string, kept: number): void {
+function withdrawFrom(ctx: Context, diffs: StateDiff[], rid: string, owner: string, kept: number,
+  excluded: readonly string[] = []): void {
   const { regions } = ctx.state;
   const r = req(regions, rid);
   const refuge = [...req(r, 'neighbors')].sort(compareStr).find((n) => {
     const neighbor = req(regions, n);
-    return neighbor.controller === owner && neighbor.occupier === null && !edgeClosed(ctx.config, regions, rid, n, ctx.month_index);
+    return neighbor.controller === owner && neighbor.occupier === null && !excluded.includes(n)
+      && !edgeClosed(ctx.config, regions, rid, n, ctx.month_index);
   });
   if (refuge !== undefined) {
     ctx.set(diffs, 'regions', refuge, 'garrison', safeInt(regions[refuge].garrison + r.garrison - kept));
@@ -1358,7 +1370,18 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
     const origin = intent.origin_faction_id;
     const independence = intent.mode === 'independence';
     const roles: Incident['roles'] = { person: pid, faction: origin, target_faction: intent.target_faction_id };
-    const regionId = independence ? independenceRegion(state, origin) : null;
+    const corps = corpsOfCommander(state, pid);
+    const takeable = corps
+      ? corps.regions.filter((rid) => state.regions[rid].controller === origin && state.regions[rid].occupier === null)
+      : [];
+    const originHasOther = corps
+      ? sortedKeys(state.regions).some((rid) => state.regions[rid].controller === origin && !takeable.includes(rid))
+      : false;
+    const carryCorps = corps !== null && takeable.length > 0 && originHasOther;
+    // 年代記、帰還先の除外、新勢力の本拠で同じ独立先を使う。
+    const hq = carryCorps && corps ? (takeable.includes(corps.hq) ? corps.hq : takeable[0]) : null;
+    const ordinaryRegion = independence ? independenceRegion(state, origin) : null;
+    const regionId = ordinaryRegion === null ? null : (hq ?? ordinaryRegion);
     if (!(defectorOk(state, cfg, pid) && state.persons[pid].faction === origin)) {
       reject(ctx, 'defection', 'person_unavailable', roles);
       continue;
@@ -1401,18 +1424,40 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
       continue;
     }
 
+    const handsOver = carryCorps && p.subverted_by === intent.target_faction_id;
+    const lost = hq !== null && (independence || handsOver) ? takeable : independence ? [regionId!] : [];
     if (p.active_campaign_id !== null) {
-      // 独立する地域へは帰還させない（兵力・物資は元勢力に残る）
-      abortCampaign(ctx, p.active_campaign_id, record.incident_id, 'aborted_commander_defected', regionId);
+      // 持ち出す地域へは帰還させない（兵力・物資は元勢力に残る）
+      abortCampaign(ctx, p.active_campaign_id, record.incident_id, 'aborted_commander_defected', lost);
     }
     const authority = effectiveAuthority(state, origin);
     const head = state.factions[origin].head;
     if (independence) {
-      foundFaction(ctx, diffs, pid, origin, regionId!);
+      if (hq !== null) {
+        foundFaction(ctx, diffs, pid, origin, hq, takeable);
+        const newFid = `fac_ind_${pid}`;
+        state.factions[newFid].home_region = hq;
+        state.factions[newFid].seat_region = hq;
+        for (const rid of takeable) {
+          if (rid === hq) continue;
+          ctx.set(diffs, 'regions', rid, 'controller', newFid);
+          abortFriendlySiege(ctx, rid, newFid, record.incident_id);
+        }
+        abortFriendlySiege(ctx, hq, newFid, record.incident_id);
+      } else {
+        foundFaction(ctx, diffs, pid, origin, regionId!);
+      }
       record.roles.target_faction = `fac_ind_${pid}`;
     } else {
-      movePerson(ctx, diffs, pid, origin, intent.target_faction_id!, 'retainer');
+      const targetFid = intent.target_faction_id!;
+      movePerson(ctx, diffs, pid, origin, targetFid, 'retainer');
       setLoyalty(ctx, diffs, pid, cfg.DEFECTION_NEW_LOYALTY);
+      if (handsOver) {
+        for (const rid of takeable) {
+          ctx.set(diffs, 'regions', rid, 'controller', targetFid);
+          abortFriendlySiege(ctx, rid, targetFid, record.incident_id);
+        }
+      }
     }
     reconcileAbdication(ctx, origin, diffs);
     const destination = state.persons[pid].faction!;
@@ -1423,6 +1468,7 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
       recordAuthorityTransfer(ctx, origin, authority, head, record.incident_id);
     }
     reconcileInfiltrations(ctx, record.incident_id);
+    reconcileTheaterCorps(ctx);
   }
 }
 
@@ -1458,7 +1504,8 @@ export function movePerson(ctx: Context, diffs: StateDiff[], pid: string, origin
 }
 
 /** 独立。兵力と物資は元勢力から移すだけで、新しくは作らない（§11-2）。 */
-function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: string, rid: string): void {
+function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: string, rid: string,
+  carried: readonly string[] = []): void {
   const { state, config: cfg } = ctx;
   const newFid = `fac_ind_${pid}`;
   const newHouse = `house_ind_${pid}`;
@@ -1485,7 +1532,7 @@ function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: str
   ctx.set(diffs, 'factions', origin, 'treasury_supply', safeInt(treasury - transfer));
 
   const kept = floorDiv(safeInt(r.garrison * cfg.INDEPENDENCE_GARRISON_KEEP_PERCENT), 100);
-  withdrawFrom(ctx, diffs, rid, origin, kept);
+  withdrawFrom(ctx, diffs, rid, origin, kept, carried);
 
   const popCeiling = floorDiv(
     safeInt(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation)), 100000);

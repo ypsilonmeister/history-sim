@@ -11,7 +11,8 @@ import { runWithNaming } from './realRuns.ts';
 import {
   diffLabel, factionFullLabel, factionLabel, factionStatusLabel, formatDiff, incidentTitle, interventionLabel,
 } from '../engine/integration/text.ts';
-import { compareWorlds, describeInterventions, makeIncidentSpecimen } from '../state/specimens.ts';
+import { describeInterventions } from '../state/specimenBase.ts';
+import { compareWorlds, makeIncidentSpecimen } from '../state/specimens.ts';
 
 const MAY = 18725;
 const stat = (person_id: string, name: string, value: number, month_index = MAY): Intervention =>

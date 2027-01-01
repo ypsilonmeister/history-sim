@@ -1,7 +1,8 @@
 /**
  * 発生型の標本の保存先（IndexedDB）。使えない環境ではメモリへ退避し、isPersistent() で知らせる。
  */
-import { INCIDENT_SPECIMEN_SCHEMA, type IncidentSpecimen } from './specimens.ts';
+import { INCIDENT_SPECIMEN_SCHEMA } from './specimenBase.ts';
+import type { IncidentSpecimen } from './specimens.ts';
 
 const DB_NAME = 'history-sim-viewer';
 const STORE = 'specimens';

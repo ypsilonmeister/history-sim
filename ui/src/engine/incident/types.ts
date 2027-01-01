@@ -370,6 +370,16 @@ export interface AllianceRefusal {
   hostile: boolean;
 }
 
+export interface TheaterCorps {
+  id: string;
+  faction: string;
+  commander: string;
+  hq: string;
+  regions: string[];
+  formed_month: number;
+  commander_since: number;
+}
+
 export interface State {
   period: { start: When; end: When };
   factions: Record<string, Faction>;
@@ -400,6 +410,8 @@ export interface State {
   alliance_refusals?: AllianceRefusal[];
   /** 攻め手->地域:守り手ごとの撃退（repulsed のみ、stalemate_withdrawal は含まない）累計。STALEMATE_CONTAIN_MIN_REPULSES が 0 ならキーを持たない。 */
   repulse_counts?: Record<string, number>;
+  /** 継続的な方面軍（Issue #32）。THEATER_CORPS_ENABLED が 0 ならキーを持たない。 */
+  theater_corps?: Record<string, TheaterCorps>;
   meta?: unknown;
   flags?: unknown;
 }
@@ -463,6 +475,8 @@ export interface InvasionIntent {
   breaks_alliance?: { with: string; reluctance: number };
   /** 互いの別の敵へ向かう和睦を自ら破る侵攻（Issue #226 PEACE_BREAK / PASSAGE_REQUEST）。 */
   breaks_peace?: { with: string; reluctance: number; via?: 'peace_break' | 'passage_request' };
+  /** 方面軍による半自律出兵の場合の軍団 ID（Issue #32）。 */
+  corps_id?: string;
 }
 
 export interface AllianceProposalIntent {
@@ -874,6 +888,12 @@ export interface ConfigValues {
   TARGET_ATTRITION_WEIGHT: number;
   /** 0/1。1 は value・cost を順位と閾値の両方に効かせ、0 は順位だけに効かせる（既定 1）。 */
   TARGET_VALUE_IN_THRESHOLD: number;
+  /** 0/1。1 なら継続的な方面軍（軍団長・半自律出兵・E4接続）を有効にする（Issue #32、既定 0）。 */
+  THEATER_CORPS_ENABLED: number;
+  /** 方面軍を編成する勢力の最低実効地域数（2以上、既定 4）。 */
+  THEATER_CORPS_MIN_REGIONS: number;
+  /** 後方飛び地を方面軍にする・または自律勾配が働く最低兵力比（1〜100%、既定 20）。 */
+  THEATER_CORPS_MIN_SHARE_PERCENT: number;
 }
 
 export interface RecentBattle {

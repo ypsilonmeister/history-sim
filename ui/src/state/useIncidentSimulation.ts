@@ -8,7 +8,8 @@ import { diffChronicles, diffSummaries, highlightIncidents, summarizeState } fro
 import { startRun, type IntegrationResult, type RunSteps } from '../engine/integration/runner.ts';
 import { monthLabel } from '../engine/integration/text.ts';
 import type { WorldDef } from '../data/worldDef.ts';
-import { describeInterventions, sameOverrides, type IncidentSettings } from './specimens.ts';
+import { describeInterventions, sameOverrides } from './specimenBase.ts';
+import type { IncidentSettings } from './specimens.ts';
 import { upsertIntervention } from './interventions.ts';
 import { runChunk } from './progressiveRun.ts';
 

@@ -394,6 +394,9 @@ export function canonicalStateHash(state: object): string {
   for (const f of Object.values(data.factions ?? {})) {
     if (f.stub) f.stub.schedule = [...req(f.stub, 'schedule')].sort((a, b) => compareStr(a.id, b.id));
   }
+  for (const c of Object.values(data.theater_corps ?? {})) {
+    c.regions = [...req(c, 'regions')].sort(compareStr);
+  }
   const lin = data.lineage;
   if (lin !== null && typeof lin === 'object' && !Array.isArray(lin)) {
     if (lin.unions !== undefined) {
@@ -813,6 +816,31 @@ export function validateInvariants(state: State): void {
     const start = m.from ?? null;
     const end = m.to ?? null;
     require(start === null || end === null || start <= end, `membership of ${m.person} ends before start`);
+  }
+
+  if (state.theater_corps !== undefined) {
+    require(state.theater_corps !== null && typeof state.theater_corps === 'object' && !Array.isArray(state.theater_corps),
+      'invalid theater_corps');
+    const seenCmd = new Set<string>();
+    const seenReg = new Set<string>();
+    for (const [cid, c] of Object.entries(state.theater_corps)) {
+      const label = `invalid theater_corps ${cid}`;
+      require(c !== null && typeof c === 'object' && c.id === cid, label);
+      require(exists(c.faction) && !isStub(state, c.faction) && !isNominalHouse(state, c.faction), label);
+      const p = Object.hasOwn(persons, c.commander) ? persons[c.commander] : null;
+      require(p !== null && p.alive && !p.minor && p.faction === c.faction
+        && !isFactionHead(state, c.commander) && effectiveAuthority(state, c.faction) !== c.commander
+        && p.role !== 'house_authority' && !isActiveInfiltrationAgent(state, c.commander), label);
+      require(!seenCmd.has(c.commander), `duplicate corps commander ${c.commander}`);
+      seenCmd.add(c.commander);
+      require(Array.isArray(c.regions) && c.regions.length > 0 && c.regions.includes(c.hq), label);
+      for (const rid of c.regions) {
+        require(Object.hasOwn(regions, rid) && regions[rid].controller === c.faction, `${label} region ${rid}`);
+        require(!seenReg.has(rid), `duplicate corps region ${rid}`);
+        seenReg.add(rid);
+      }
+      require(Number.isSafeInteger(c.formed_month) && Number.isSafeInteger(c.commander_since), label);
+    }
   }
 
   for (const [bid, b] of Object.entries(state.births ?? {})) {

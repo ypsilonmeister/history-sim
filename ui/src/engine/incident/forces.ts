@@ -34,7 +34,7 @@ export function closeCampaign(ctx: Context, diffs: StateDiff[], cid: string, pha
 
 /** 3段階の帰還先: 出撃元 → 自領（ID順で最初） → 離散。作戦を phase で閉じる。 */
 export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: string, phase: string,
-  excludeRegion: string | null = null): void {
+  excluded: readonly string[] = []): void {
   const state = ctx.state;
   const c = req(state.campaigns, cid);
   const fid = c.attacker;
@@ -43,7 +43,7 @@ export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: stri
   if (alive) {
     for (const rid of [req(c, 'origin'), ...sortedKeys(state.regions)]) {
       const r = req(state.regions, rid);
-      if (rid !== excludeRegion && r.controller === fid && r.occupier === null) {
+      if (!excluded.includes(rid) && r.controller === fid && r.occupier === null) {
         home = rid;
         break;
       }
@@ -53,7 +53,7 @@ export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: stri
     // 後方から合力した兵は出した地域へ返す（§11-90）。失った地域の分は帰還先へ合流する
     const rear: [string, number][] = campaignSplit(c, c.troops_active).slice(1).filter(([rid]) => {
       const r = req(state.regions, rid);
-      return rid !== home && rid !== excludeRegion && r.controller === fid && r.occupier === null;
+      return rid !== home && !excluded.includes(rid) && r.controller === fid && r.occupier === null;
     });
     const r = state.regions[home];
     const homeTroops = rear.reduce((left, [, v]) => safeInt(left - v), c.troops_active);
@@ -77,7 +77,7 @@ export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: stri
 }
 
 export function abortCampaign(ctx: Context, cid: string, cause: string | null | undefined,
-  objective = 'aborted_commander_died', excludeRegion: string | null = null,
+  objective = 'aborted_commander_died', excluded: readonly string[] = [],
   extraOutcome: Record<string, unknown> = {}): void {
   const c = req(ctx.state.campaigns, cid);
   const held = c.phase === 'occupying'
@@ -92,7 +92,7 @@ export function abortCampaign(ctx: Context, cid: string, cause: string | null | 
     outcome: { phase: 'aborted', objective_outcome: c.objective_outcome, ...extraOutcome },
   });
   if (held) clearOccupation(ctx, record.state_diffs, c.target);
-  returnCampaignForces(ctx, record.state_diffs, cid, 'aborted', excludeRegion);
+  returnCampaignForces(ctx, record.state_diffs, cid, 'aborted', excluded);
 }
 
 /** 相手の支配・占領地域へ向けて進軍中または占領・攻囲中の作戦 ID。 */
