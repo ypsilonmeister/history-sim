@@ -329,8 +329,8 @@ export class IncidentConfig {
       TARGET_COST_WEIGHT: 0,
       TARGET_ATTRITION_WEIGHT: 0,
       TARGET_VALUE_IN_THRESHOLD: 1,
-      THEATER_CORPS_ENABLED: 0,
-      THEATER_CORPS_MIN_REGIONS: 4,
+      THEATER_CORPS_ENABLED: 1, // #32、e4-0.52 から実効6地域以上で編成
+      THEATER_CORPS_MIN_REGIONS: 6,
       THEATER_CORPS_MIN_SHARE_PERCENT: 20,
     };
     for (const key of Object.keys(overrides)) {

@@ -12,7 +12,8 @@ import { evaluateIntents, resolveDefections, resolveRebellions } from './reperto
 import { PurposeRNG } from './rng.ts';
 import { corpsAttackBlockedByDiplomacy, corpsAutonomyDecay, corpsOfCommander, corpsOfRegion, corpsTroopShare, syncTheaterCorps } from './theaterCorps.ts';
 
-const ON: Partial<ConfigValues> = { THEATER_CORPS_ENABLED: 1 };
+// #497 の4地域の人工盤面は従来と同じ編成条件で検査する。
+const ON: Partial<ConfigValues> = { THEATER_CORPS_ENABLED: 1, THEATER_CORPS_MIN_REGIONS: 4 };
 
 /** a が r0(本拠)-r1-r2-r3 の4地域を持ち、r2-r3 が外縁方面（enemy b の r4 と接する）。 */
 function corpsWorld(overrides: Partial<State> = {}): State {
@@ -55,10 +56,10 @@ function corpsOrder(eng: IncidentEngine) {
 }
 
 describe('方面軍の設定・編成・永続性（#32）', () => {
-  it('既定は 0/4/20 で theater_corps を持たず、不正値を拒否する', () => {
+  it('既定は 1/6/20 で初期状態は theater_corps を持たず、不正値を拒否する', () => {
     const cfg = new IncidentConfig();
-    expect(cfg.THEATER_CORPS_ENABLED).toBe(0);
-    expect(cfg.THEATER_CORPS_MIN_REGIONS).toBe(4);
+    expect(cfg.THEATER_CORPS_ENABLED).toBe(1);
+    expect(cfg.THEATER_CORPS_MIN_REGIONS).toBe(6);
     expect(cfg.THEATER_CORPS_MIN_SHARE_PERCENT).toBe(20);
     expect(new IncidentEngine(corpsWorld()).state.theater_corps).toBeUndefined();
     for (const bad of [
@@ -69,6 +70,25 @@ describe('方面軍の設定・編成・永続性（#32）', () => {
     ] as Partial<ConfigValues>[]) {
       expect(() => new IncidentConfig(bad)).toThrow(IncidentValueError);
     }
+  });
+
+  it('既定で実効5地域では編成せず、6地域になれば軍団長が出陣する', () => {
+    const s = corpsWorld();
+    for (const rid of ['r5', 'r6']) {
+      s.regions.r0.neighbors.push(rid);
+      s.regions[rid] = region('a', ['r0'], { kokudaka: 100, garrison: 0, mobilizable_troops: 0 });
+    }
+    s.regions.r5.garrison = 100;
+    const eng = engineOf(s, {});
+    syncTheaterCorps(eng.ctx);
+    expect(Object.keys(eng.state.theater_corps ?? {})).toHaveLength(0);
+    eng.state.regions.r6.garrison = 100;
+    const order = corpsOrder(eng);
+    expect(order.commander_id).toBe('gen_a');
+    resolveConflictsAndLaunch(eng.ctx, [order]);
+    expect(Object.values(eng.state.campaigns)).toContainEqual(expect.objectContaining({
+      commander: 'gen_a', origin: 'r3', target: 'r4',
+    }));
   });
 
   it('外縁連結成分で方面軍を編成し、拠点持ちを優先し、軍団長を継続する', () => {
@@ -422,7 +442,7 @@ describe('方面軍の継続と中央との分担（#497 のレビュー指摘�
     };
     const plain = corpsWorld();
     plain.factions.a.treasury_supply = 5000;
-    const off = engineOf(plain, { INFILTRATION_THRESHOLD: -1000 });
+    const off = engineOf(plain, { THEATER_CORPS_ENABLED: 0, INFILTRATION_THRESHOLD: -1000 });
     expect(evaluateIntents(off.state, off.config, new PurposeRNG(0), 0, START)
       .flatMap((i) => (i.kind === 'infiltration' && i.actor_id === 'a' ? [i.agent_id] : []))).toEqual(['gen_a']);
     expect(agents(ON)).toEqual(['ret_a']);

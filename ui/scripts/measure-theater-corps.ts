@@ -19,7 +19,7 @@ function measureNational(label: string, layerC: boolean, extra: Partial<ConfigVa
   const world = structuredClone(def.world) as State;
   if (endYM) world.period.end = endYM;
   const cfg = new IncidentConfig({ ...extra, PROVISIONAL_VACANCY_CLOSED: layerC ? 1 : 0 });
-  const run = runWithNaming(world, { registry: def.registry, worldSeed: 0, amplitude: 0, captureEveryMonth: true, config: cfg });
+  const run = runWithNaming(world, { registry: def.registry, worldSeed: 0, amplitude: 0, captureEveryMonth: true, captureStateHashes: false, config: cfg });
   const facts = checkReferenceFacts(run.chronicle, def.reference, (m) => run.timeline.getStateAtMonth(m));
   const assign = assignTargets(run, def.traceTargets);
   const obs = observe(run, assign, facts, def.traceTargets);
@@ -29,7 +29,19 @@ function measureNational(label: string, layerC: boolean, extra: Partial<ConfigVa
   const req = sc.rows.filter((r) => r.required && (r.status === '合格（発生）' || r.status === '入力による一致')).map((r) => r.id);
   const tracePass = Object.values(assign).filter((a) => a.passed).length;
   const factPass = Object.values(facts).filter(Boolean).length;
-  const corpsLaunches = run.chronicle.filter((e) => e.kind === 'invasion_launched' && e.roles.attacker_commander).length;
+  // 月末の編成を翌月の指揮官と照合する。軍団の命令そのものの件数とは区別する。
+  const corpsMonths = new Map<string, number>();
+  const commanders = new Map<number, Set<string>>();
+  for (let m = run.first; m <= run.last; m++) {
+    const corps = Object.values(run.timeline.getStateAtMonth(m).theater_corps ?? {});
+    commanders.set(m + 1, new Set(corps.map(c => c.commander)));
+    for (const c of corps) corpsMonths.set(c.faction, (corpsMonths.get(c.faction) ?? 0) + 1);
+  }
+  const launches = run.chronicle.filter(e => e.kind === 'invasion_launched');
+  const led = launches.filter(e => typeof e.roles.attacker_commander === 'string'
+    && commanders.get(e.month_index)?.has(e.roles.attacker_commander)).length;
+  const defended = run.chronicle.filter(e => e.kind === 'battle'
+    && typeof e.roles.defender_commander === 'string' && commanders.get(e.month_index)?.has(e.roles.defender_commander)).length;
   const defections = run.chronicle.filter((e) => e.kind === 'defection_succeeded').length;
   const rebellions = run.chronicle.filter((e) => e.kind === 'rebellion_succeeded').length;
   const corpsFinal = Object.values(run.state.theater_corps ?? {}).map((c) => `${c.faction}:${c.hq}(${c.commander})`).join(', ');
@@ -38,29 +50,34 @@ function measureNational(label: string, layerC: boolean, extra: Partial<ConfigVa
   const top5 = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, n]) => `${f}=${n}`).join(', ');
   console.log(`\n[${label}] layerC=${layerC ? 'ON' : 'OFF'} end=${endYM ? `${endYM[0]}-${endYM[1]}` : '1577-12'}`);
   console.log(`  spine=${passed.length}/43 req=${req.length}/9 [${req.join(',')}] trace=${tracePass}/${Object.keys(assign).length} facts=${factPass}/${Object.keys(facts).length} rev=${rev.returns}(short=${rev.shortReturns})`);
-  console.log(`  launches=${corpsLaunches} defections=${defections} rebellions=${rebellions} top5=[${top5}]`);
+  console.log(`  launches=${launches.length} defections=${defections} rebellions=${rebellions} top5=[${top5}]`);
+  console.log(`  corpsMonths=${JSON.stringify(Object.fromEntries(corpsMonths))} priorCommanderLaunches=${led} priorCommanderDefenses=${defended}`);
   console.log(`  final_corps=[${corpsFinal || 'none'}]`);
   const rebEvents = run.chronicle.filter((e) => ['defection_succeeded', 'rebellion_succeeded', 'rebellion_failed', 'rebellion_reconciled'].includes(e.kind));
   for (const e of rebEvents) console.log(`    ${ym(e.month_index)} ${e.kind} ${JSON.stringify(e.roles)} ${JSON.stringify(e.outcome)}`);
   return { passed, req };
 }
 
-export function main() {
+export function main(args: string[] = []) {
   console.log('=== 1. NATIONAL_1560 (amp=0, 1560-05..1577-12) ===');
-  const baseOn = measureNational('BASE', true, {});
-  const c4On = measureNational('CORPS_MIN4', true, { THEATER_CORPS_ENABLED: 1, THEATER_CORPS_MIN_REGIONS: 4, THEATER_CORPS_MIN_SHARE_PERCENT: 20 });
-  const c3On = measureNational('CORPS_MIN3', true, { THEATER_CORPS_ENABLED: 1, THEATER_CORPS_MIN_REGIONS: 3, THEATER_CORPS_MIN_SHARE_PERCENT: 20 });
-  for (const [n, r] of [['CORPS_MIN4', c4On], ['CORPS_MIN3', c3On]] as const) {
-    console.log(`  DIFF ${n} vs BASE (ON): lost=[${baseOn.passed.filter((x) => !r.passed.includes(x)).join(',')}] gained=[${r.passed.filter((x) => !baseOn.passed.includes(x)).join(',')}]`);
+  const off = { THEATER_CORPS_ENABLED: 0 };
+  const baseOn = measureNational('BASE', true, off);
+  const defaults = new IncidentConfig();
+  for (const min of [3, 4, 5, 6, 7]) {
+    const isDefault = defaults.THEATER_CORPS_ENABLED === 1 && defaults.THEATER_CORPS_MIN_REGIONS === min;
+    const label = `CORPS_MIN${min}${isDefault ? ' (DEFAULT)' : ''}`;
+    const r = measureNational(label, true, { THEATER_CORPS_ENABLED: 1, THEATER_CORPS_MIN_REGIONS: min });
+    console.log(`  DIFF ${label} vs BASE (ON): lost=[${baseOn.passed.filter((x) => !r.passed.includes(x)).join(',')}] gained=[${r.passed.filter((x) => !baseOn.passed.includes(x)).join(',')}]`);
   }
+  if (args.includes('--national-only')) return;
 
   console.log('\n=== 2. NATIONAL_1560 LAYER C OFF (amp=0) ===');
-  const baseOff = measureNational('BASE', false, {});
+  const baseOff = measureNational('BASE', false, off);
   const c4Off = measureNational('CORPS_MIN4', false, { THEATER_CORPS_ENABLED: 1, THEATER_CORPS_MIN_REGIONS: 4, THEATER_CORPS_MIN_SHARE_PERCENT: 20 });
   console.log(`  DIFF CORPS_MIN4 vs BASE (OFF): lost=[${baseOff.passed.filter((x) => !c4Off.passed.includes(x)).join(',')}] gained=[${c4Off.passed.filter((x) => !baseOff.passed.includes(x)).join(',')}]`);
 
   console.log('\n=== 3. NATIONAL_1560 EXTENDED TO 1582-06 (#448) ===');
-  measureNational('BASE_1582', true, {}, [1582, 6]);
+  measureNational('BASE_1582', true, off, [1582, 6]);
   measureNational('CORPS_MIN4_1582', true, { THEATER_CORPS_ENABLED: 1, THEATER_CORPS_MIN_REGIONS: 4, THEATER_CORPS_MIN_SHARE_PERCENT: 20 }, [1582, 6]);
 
   console.log('\n=== 4. NATIONAL_1560 AMP=20 (seeds 0..19) ===');
@@ -92,7 +109,7 @@ export function main() {
 
   console.log('\n=== 5. OKEHAZAMA & OWARI S-1 ===');
   const oke = worlds().okehazama_world;
-  for (const [label, extra] of [['BASE', {}], ['CORPS_MIN4', { THEATER_CORPS_ENABLED: 1 }]] as const) {
+  for (const [label, extra] of [['BASE', off], ['DEFAULT', {}], ['CORPS_MIN4', { THEATER_CORPS_ENABLED: 1, THEATER_CORPS_MIN_REGIONS: 4 }]] as const) {
     const r = runWithNaming(oke.world, { registry: oke.registry, worldSeed: 0, amplitude: 0, config: new IncidentConfig(extra) });
     const a = assignTargets(r, oke.traceTargets);
     console.log(`  okehazama ${label}: trace=${Object.values(a).filter((x) => x.passed).length}/${Object.keys(a).length} corps=${Object.keys(r.state.theater_corps ?? {}).length}`);
@@ -101,8 +118,8 @@ export function main() {
     const seeds = amp === 0 ? 1 : 20;
     let sameState = 0;
     let corpsEver = 0;
-    const baseRun = owariRunner();
-    const corpsRun = owariRunner({ THEATER_CORPS_ENABLED: 1 });
+    const baseRun = owariRunner(off);
+    const corpsRun = owariRunner();
     for (let s = 0; s < seeds; s++) {
       const b = baseRun(undefined, s, 1, amp);
       const c = corpsRun(undefined, s, 1, amp);

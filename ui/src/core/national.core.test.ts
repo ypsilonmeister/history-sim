@@ -24,8 +24,8 @@ const spec = getWorld('national_1560')!;
 const ZERO = { amplitude: 0, enableNaming: false, captureStateHashes: false } as const;
 /** 振幅0の1 run（命名なし・通期）。 */
 const run = runWithNaming(world, { worldSeed: 0, ...ZERO });
-/** 命名つきの1 run（トレース目標と参照事実の照合用）。 */
-const named = runWithNaming(world, { worldSeed: 0, amplitude: 0, registry: spec.registry, captureStateHashes: false });
+/** 命名つきの1 run。背骨の採点は全月を読むので、6か月ごとの写しからの再走行を避ける。 */
+const named = runWithNaming(world, { worldSeed: 0, amplitude: 0, registry: spec.registry, captureStateHashes: false, captureEveryMonth: true });
 
 /**
  * 第四次川中島は成立しない（2026-12-30 のオーナー裁定、Issue #291）。理由のない攻めの減点で武田の 1560-06 の
@@ -274,6 +274,8 @@ it('README の全国版の一覧が盤面・採点期間・既定の走行結果
   const facts = checkReferenceFacts(named.chronicle, spec.reference, m => named.timeline.getStateAtMonth(m));
   const { rows, summary } = score(observe(named, targets, facts, spec.traceTargets));
   const required = rows.filter(row => row.required);
+  // #32 方面軍の編成を早めると、同じ合格数でも必須の出雲を失う。総数とは別に守る。
+  expect(required).toContainEqual(expect.objectContaining({ id: 'spine-39', status: '合格（発生）' }));
   const missing = required.filter(row => row.status !== '合格（発生）');
   const { regions, factions, persons, period } = worldData;
   const date = ([y, m]: number[]) => y + '-' + String(m).padStart(2, '0');
