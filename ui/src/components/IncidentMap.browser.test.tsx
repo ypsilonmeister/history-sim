@@ -388,7 +388,12 @@ describe('地図シート', () => {
     // 選んだ地域があれば、そこへ寄る
     await button('標準').click();
     await settle();
-    host.querySelector('[aria-label="出雲の詳細"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    // 実際の操作と同じく、押し下げてから離す（直前のドラッグの続きと見なされないように）
+    const izumo = host.querySelector('[aria-label="出雲の詳細"]')!;
+    izumo.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, clientX: 50 }));
+    izumo.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, isPrimary: true, clientX: 50 }));
+    izumo.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await expect.poll(() => host.querySelector('[data-region="izumo"] .select-ring')).not.toBeNull();
     await button('近接').click();
     await settle();
     centered(NATIONAL_GEO.sites.izumo.display);
