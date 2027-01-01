@@ -33,6 +33,8 @@
 .ghost-area { stroke: #b8901c; stroke-width: 4; }
 /* 破線は通行不可の境界のために空けておく。 */
 .region-border { fill: none; stroke: #4a3b28; stroke-width: 1.3; stroke-opacity: 0.85; vector-effect: non-scaling-stroke; pointer-events: none; }
+/* 方面軍の受け持ち。面で切り抜くので、見えるのは内側の半分 */
+.corps-area { fill: none; stroke-width: 12; vector-effect: non-scaling-stroke; }
 .region-border.division { stroke-width: 0.9; stroke-opacity: 0.55; }
 .relation { cursor: pointer; fill: none; & path { fill: none; stroke-width: 3; } }
 .relation .relation-hit { stroke: transparent; stroke-width: 12; }
@@ -51,6 +53,7 @@
 .select-ring { fill: #f6e7ae88; stroke: var(--gold); stroke-width: 3; }
 .chip { cursor: pointer; & rect { fill: #f2ead9e8; stroke: #6d5a2c; } & text { font-size: 11.5px; fill: var(--ink); } &.selected rect { fill: #ffe9a3; stroke-width: 2.5; } }
 /* 地域の名札は密集地でずれて隣の拠点に重なる。名札自体は操作を持たないので、下の拠点へ通す */
+.chip.corps rect { stroke: var(--ink); stroke-width: 2; }
 .castle .chip { pointer-events: none; }
 .chip-leader { stroke: #675440; stroke-width: 1.5; pointer-events: none; }
 
@@ -65,6 +68,7 @@
 .legend[open] summary { position: sticky; top: 0; background: var(--lacquer); }
 .legend-body { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 3px; }
 .legend span { display: inline-flex; align-items: center; gap: 3px; }
+.legend-corps { border: 3px solid #b0481e; padding: 0 4px; }
 .legend-ghost { border: 2px dashed var(--gold); padding: 0 4px; }
 
 .side { grid-area: side; display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
@@ -102,8 +106,8 @@
   & h2 { margin: 2px 0; font-size: 21px; } & button { color: var(--text); margin-top: 4px; } }
 .rank-S .cutin-panel h2 { font-size: 30px; }
 .cutin-list { list-style: none; padding: 0; }
-.cutin-people { display: flex; gap: 10px; justify-content: center; & figure { margin: 0; } }
-.seal { display: inline-block; border: 3px solid; padding: 0 12px; font: 700 18px var(--serif); rotate: -3deg; &.vermilion { color: var(--vermilion); } &.green { color: #1f7a55; } }
+.cutin-people { display: flex; gap: 10px; justify-content: center; & figure { margin: 0; } & .portrait { margin-inline: auto; } }
+.seal { display: inline-block; border: 3px solid; padding: 0 12px; font: 700 18px var(--serif); margin-inline: 10px; rotate: -3deg; &.vermilion { color: var(--vermilion); } &.green { color: #1f7a55; } }
 
 dialog.modal { background: var(--lacquer); color: var(--text); border: 2px solid var(--brass); padding: 0; width: min(640px, 94vw); max-height: 90dvh; overscroll-behavior: contain;
   /* 上下に固定した見出しと操作の裏に、選んだ欄が隠れないようにする */
@@ -150,7 +154,15 @@ fieldset.mech legend { padding: 0 6px 0 0; font-weight: 600; }
   /* 低いパネルでは人物の一覧を1行にして、選んだ人物と「手入れする」を見せる。広げると折り返す */
   .app:not(.sheet-open) .roster { flex-wrap: nowrap; overflow: auto hidden;
     & button { flex: none; } }
+  /* 「手入れする」は地域の欄と同じく名前の横に置き、低いパネルでも隠さない */
+  .inspector > header > div { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start;
+    & > p { grid-column: 1 / -1; }
+    & > button { grid-area: 1 / 2; } }
   dialog.modal :is(button, select) { min-height: 44px; }
+}
+/* 低いスマホは地図の段も低いので、開いた凡例を短くして地図を残す */
+@media (max-width: 768px) and (max-height: 700px) {
+  .iv-map[data-overview] > .legend[open] { max-height: 18dvh; }
 }
 /* スマホ横: 左地図 + 右タブ */
 @media (max-height: 500px) and (orientation: landscape) {

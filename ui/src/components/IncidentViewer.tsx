@@ -154,7 +154,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
         : panel?.kind === 'compare' ? ['世界線の比較', () => setPanel(null)]
           : sim.ending && !panel ? ['この世界の結末', sim.closeEnding] : null;
   // 地図を出した後に先読みする。失敗していたら、画面を開いたときに読み直す
-  const waiting = standIn !== null || tab === '人物' || sim.cutIn !== null;
+  const waiting = standIn !== null || tab !== '年代記' || sim.cutIn !== null;
   useEffect(() => { if (!dialogs) requestDialogs(); }, [waiting]);
   const geo = hasMapSheets && mapSheet === 'chubu' && chubuGeo ? chubuGeo : nationalGeo ?? def.geo;
   const eventPoint = sim.cutIn && sim.cutIn.type !== 'succession' && sim.cutIn.type !== 'pending_succession'
@@ -263,7 +263,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
           onRelation={(between) => open({ kind: 'faction', id: between[0] })} />
         <MapOverlayControls mapSheet={hasMapSheets ? mapSheet : undefined} onMapSheet={selectSheet} chubuBusy={chubuBusy} near={compact && geo.overview && home} view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
           onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
-          note={geo.note} attribution={geo.attribution} institutionReferenceLegend={!!geo.institutionRefs?.length && layers.castles} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
+          note={geo.note} attribution={geo.attribution} corpsLegend={layers.territory && Object.values(state.theater_corps ?? {}).length > 0} institutionReferenceLegend={!!geo.institutionRefs?.length && layers.castles} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
         {sim.cutIn && (dialogs && sim.cutIn.type !== 'pending_succession' ? (
           <dialogs.IncidentCutIn focused={!!eventPoint} key={sim.cutIn.key} card={sim.cutIn}
             state={sim.cutIn.type === 'succession' ? run.timeline.getStateAtMonth(sim.cutIn.month) : run.state} onDone={sim.dismissCutIn} />
@@ -307,7 +307,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
           )}
         </div>
         <IncidentPanel tab={tab} onTab={setTab} sim={sim} registry={registry} selection={selection} onSelect={open}
-          onTool={tool} PersonInspector={dialogs?.IncidentPersonInspector} dialogsFailed={dialogsFailed}
+          onTool={tool} details={dialogs} dialogsFailed={dialogsFailed}
           onRetryDialogs={requestDialogs} />
       </aside>
 

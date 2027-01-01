@@ -4,7 +4,7 @@ import { OKEHAZAMA_GEO, sitePoint, type GeoSet, type Point, type Site } from '..
 import { FACTIONS } from '../data/metadata';
 import { factionAnchor } from '../adapter/incidentView.ts';
 import { NEAR_REGION_OFFSETS, PERSON_OFFSETS, REGION_OFFSETS, gapTo, placeBox, type Box } from './chipLayout.ts';
-import { IncidentConfig, type Incident, type State } from '../engine/incident/index.ts';
+import { corpsOfCommander, IncidentConfig, type Incident, type State, type TheaterCorps } from '../engine/incident/index.ts';
 import { factionLabel, RELATION_LABELS, regionLabel } from '../engine/integration/text.ts';
 import { CrestMark } from './Crest';
 import { MapPlaces, MapRoads, MapTerrain, usePanZoom } from './MapBase';
@@ -180,6 +180,10 @@ export function IncidentMap(p: IncidentMapProps) {
     ? <path key={id} className="ghost-area" d={territoryPath(id)} fillRule="evenodd" fill={`url(#${uid}-ghost)`}
         vectorEffect={isLocal(id) ? 'non-scaling-stroke' : undefined} /> : null;
 
+  // 方面軍の受け持ち。勢力の色を濃くした内側の縁で囲む。局地拠点は面がないので、丸の外に輪を描く。
+  const corpsAreas = layers.territory ? Object.values(state.theater_corps ?? {}).flatMap((c) => c.regions
+    .filter((id) => geo.shapes[id]).map((id) => ({ id, color: factionMeta(c.faction, state).main }))) : [];
+
   // 両端の拠点が表示中のシートにある作戦を描く。
   const arrows = campaignArrows(state, monthEvents).filter((a) => geo.sites[a.origin] && geo.sites[a.target]);
   const current = new Set(arrows.map(arrowKey));
@@ -278,19 +282,24 @@ export function IncidentMap(p: IncidentMapProps) {
     }
     return visible;
   })();
-  // 当主と選択中の人物。同じ代表点に重なる分は上へ積む。
+  // 当主と軍団長、選択中の人物。同じ代表点に重なる分は上へ積む。
+  // 軍団長の名札は受け持ちの本拠に出す。狭い画面では、拡大するか、その家・地域・人物を選ぶまで隠す。
+  const corpsPicked = (c: TheaterCorps) => p.selection?.id === c.faction || c.regions.includes(p.selection?.id ?? '');
   const stacked: Record<string, number> = {};
   const chips = Object.entries(state.factions).filter(([, f]) => f.exists).flatMap(([fid, f]) => {
-    const at = factionAnchor(state, fid, geo);
-    if (!at) return [];
-    return Object.entries(state.persons)
-      .filter(([id, m]) => m.faction === fid && m.alive
-        && ((id === f.head && !hidden(fid)) || (p.selection?.kind === 'person' && p.selection.id === id)))
-      .map(([id, m]) => {
-        const n = (stacked[at.join()] = (stacked[at.join()] ?? 0) + 1) - 1;
-        return { id, fid, name: m.name ?? id, x: at[0] - 30, y: at[1] - 46 - n * 20 };
-      });
-  }).map((c) => {
+    const anchor = factionAnchor(state, fid, geo);
+    if (!anchor) return [];
+    return Object.entries(state.persons).filter(([, m]) => m.faction === fid && m.alive).flatMap(([id, m]) => {
+      const corps = corpsOfCommander(state, id);
+      const site = corps && geo.sites[corps.hq];
+      if (!((id === f.head && !hidden(fid)) || (p.selection?.kind === 'person' && p.selection.id === id)
+        || (site && (!hideMinor || corpsPicked(corps))))) return [];
+      const at = site ? site.display : anchor;
+      const n = (stacked[at.join()] = (stacked[at.join()] ?? 0) + 1) - 1;
+      return [{ id, fid, corps: !!site, name: `${site ? '方面軍 ' : ''}${m.name ?? id}`, x: at[0] - 30, y: at[1] - 46 - n * 20 }];
+    });
+  // 軍団長は当主の後に置き、当主の名札の位置を変えない
+  }).sort((a, b) => +a.corps - +b.corps).map((c) => {
     if (!geo.overview) return { ...c, leader: null };
     const center = (c.name.length * 6 + 3) * chipScale;
     const base = { x: c.x + center, y: c.y, hw: (c.name.length * 6 + 14) * chipScale, hh: 10 * chipScale };
@@ -316,6 +325,9 @@ export function IncidentMap(p: IncidentMapProps) {
           <path d="M0 0L10 5L0 10" fill="none" stroke="#3b3128" strokeWidth="2" />
         </marker>
         <clipPath id={`${uid}-land`}><path d={geo.land} clipRule="evenodd" /></clipPath>
+        {corpsAreas.map(({ id }) => (
+          <clipPath key={id} id={`${uid}-corps-${id}`}><path d={geo.shapes[id]} clipRule="evenodd" /></clipPath>
+        ))}
       </defs>
       <rect width={geo.width} height={height} className="sea" />
       <g className="camera" style={{ transform: `translate(${geo.width / 2 - cx * k}px, ${height / 2 - cy * k}px) scale(${k})` }}>
@@ -335,8 +347,20 @@ export function IncidentMap(p: IncidentMapProps) {
             ))}
           </g>
         )}
+        {corpsAreas.length > 0 && (
+          <g aria-hidden="true" clipPath={`url(#${uid}-land)`}>
+            {corpsAreas.filter(({ id }) => !isLocal(id)).map(({ id, color }) => (
+              <g key={id} clipPath={`url(#${uid}-corps-${id})`}>
+                <path data-corps={id} className="corps-area" d={geo.shapes[id]} stroke={color} />
+              </g>
+            ))}
+          </g>
+        )}
         {/* 局地の丸は領域でなく点記号。小島や海岸でも陸の形に切り抜かない。 */}
         {layers.territory && geo.localSiteIds && <g aria-hidden="true" pointerEvents="none">
+          {corpsAreas.filter(({ id }) => isLocal(id)).map(({ id, color }) => (
+            <path key={id} data-corps={id} className="corps-area" d={territoryPath(id)} stroke={color} />
+          ))}
           {shapeOrder.filter(isLocal).map(drawTerritory)}
         </g>}
 
@@ -465,7 +489,7 @@ export function IncidentMap(p: IncidentMapProps) {
 
         {layers.persons && chips.map((c) => (
           <g key={c.id} transform={`translate(${c.x} ${c.y})${visibleChips ? ` scale(${chipScale})` : ''}`}
-            className={`chip person${p.selection?.kind === 'person' && p.selection.id === c.id ? ' selected' : ''}`}
+            className={`chip person${c.corps ? ' corps' : ''}${p.selection?.kind === 'person' && p.selection.id === c.id ? ' selected' : ''}`}
             {...(p.onSelect ? button(`${c.name}を見る`, () => p.onSelect!({ kind: 'person', id: c.id })) : {})}>
             <rect x="-10" y="-9" width={c.name.length * 12 + 26} height="18" rx="9" />
             <CrestMark faction={c.fid} size={14} />

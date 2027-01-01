@@ -21,6 +21,8 @@ export function MapOverlayControls(p: {
   /** 凡例の注記（世界の地図ごと） */
   note?: string;
   institutionReferenceLegend?: boolean;
+  /** 方面軍の縁取りが地図に出ている */
+  corpsLegend?: boolean;
   attribution?: { name: string; url: string }[];
 }) {
   const names: Record<LayerKey, string> = {
@@ -69,6 +71,7 @@ export function MapOverlayControls(p: {
         <div className="legend-body">
           {p.legendFactions.map((f) => <span key={f.id}><Crest faction={f.id} size={14} label={f.name} />{f.name}</span>)}
           <span className="legend-ghost">{p.ghostName}</span>
+          {p.corpsLegend && <span className="legend-corps">方面軍の受け持ち（モデルの推定）</span>}
           <small>
             {p.note ?? '戦略地図として密集域の間隔を調整'}
             {p.attribution?.map(({ name, url }) => <span key={name}> · <a href={url}>{name}</a></span>)}

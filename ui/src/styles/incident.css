@@ -65,6 +65,15 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
   .app.iv-shell.mode-observe .deck { flex-wrap: wrap;
     & .ticker { flex: 0 0 100%; }
     & .note { display: block; } }
+  /* お知らせと手入れの一覧は中を送り、選んだ人物や年代記の高さを残す */
+  .app.iv-shell .iv-status { max-height: 60px; }
+  .iv-chronicle-head h2 { margin-block: 0; }
+}
+/* 低いスマホ（ブラウザーの操作列が出ているときを含む）は、地図を縮めて情報パネルの高さを残す。
+   直近の出来事の1行は年代記の末尾と同じなので、横向きと同じく出さない */
+@media (max-width: 768px) and (max-height: 700px) {
+  .app.iv-shell { grid-template-rows: auto 38dvh auto minmax(0, 1fr); }
+  .app.iv-shell .deck .ticker { display: none; }
 }
 @media (min-width: 769px) and (max-width: 1250px) and (min-height: 501px) {
   .app.iv-shell .iv-era { display: none; }
@@ -97,6 +106,23 @@ dialog.modal.iv-wide { width: min(980px, 96vw); }
   & .cutin-people { gap: 32px; flex-wrap: wrap; }
   & .row { justify-content: center; position: sticky; bottom: 0; background: var(--paper); padding: 4px; margin-bottom: 16px; }
   & .row button:focus-visible { outline-color: var(--ink); } }
+/* スマホのカットインは地図の段に収まる大きさにし、肖像と名前を「飛ばす」の上に見せる */
+@media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+  .app.iv-shell .cutin { padding: 8px; }
+  .app.iv-shell .cutin-panel { padding: 6px 12px;
+    & h2 { font-size: 22px; text-wrap: balance; }
+    & .seal { font-size: 15px; }
+    /* 幅は部品が style で決めている */
+    & .portrait { width: 64px !important; } }
+  .app.iv-shell .iv-succession {
+    & .cutin-people { gap: 12px; flex-wrap: nowrap; }
+    & .row { margin-bottom: 0; padding: 2px; } }
+}
+@media (max-width: 768px) and (max-height: 700px) {
+  .app.iv-shell .cutin-panel {
+    & h2 { font-size: 18px; }
+    & .portrait { width: 48px !important; } }
+}
 .iv-succession-authority { font-family: var(--serif); font-size: 15px; }
 .history-event { border: 1px solid #6d5a2c; padding: 4px 8px; }
 .history-unrecorded { border: 1px dashed #8a8272; color: #b3ac97; padding: 4px 8px; }
