@@ -155,4 +155,15 @@ describe('レイアウト', () => {
     await expect.poll(() => host.querySelector('.iv-notice')).not.toBeNull();
     expect(host.querySelector('.iv-chronicle ol')!.getBoundingClientRect().height).toBeGreaterThan(least);
   });
+
+  it('勢力の一覧で、従属はどちらが従う側かを示す', async () => {
+    await page.viewport(390, 844);
+    root.render(<App worlds={fixtureSource(NATIONAL_SHORT())} />);
+    await computed();
+    await page.getByRole('tab', { name: '勢力', exact: true }).click();
+    const section = (name: string) => [...host.querySelectorAll('.panel-body section')]
+      .find((s) => s.querySelector('h3')?.textContent!.trim().startsWith(name))?.textContent ?? '';
+    await expect.poll(() => section('田尻')).toContain('大友に従属');
+    expect(section('大友')).toContain('田尻を従える');
+  });
 });

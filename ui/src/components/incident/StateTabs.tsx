@@ -89,8 +89,12 @@ export function IncidentFactions(p: IncidentPanelProps) {
             {corpsOfFaction(state, id).map((c) => (
               <p key={c.id}>方面軍: {corpsArea(c)}（軍団長 {person(c.commander)}、{corpsDetail(state, c, p.sim.run.first)}）</p>
             ))}
-            <p>{relations.map((r) => `${r.between.filter((x) => x !== id).map((x) => factionLabel(x, state)).join('・')}と${
-              RELATION_LABELS[r.kind] ?? r.kind}`).join(' ／ ') || '関係なし'}</p>
+            <p>{relations.map((r) => {
+              // between は途中で成立した従属だと ID 順なので、向きは overlord で決める
+              const x = r.between.find((y) => y !== id)!;
+              return factionLabel(x, state) + (f.overlord === x ? 'に従属' : state.factions[x]?.overlord === id ? 'を従える'
+                : `と${RELATION_LABELS[r.kind] ?? r.kind}`);
+            }).join(' ／ ') || '関係なし'}</p>
           </section>
         );
       })}
