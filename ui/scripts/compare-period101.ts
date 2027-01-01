@@ -12,7 +12,7 @@ import { buildRegistry, mergePatternData } from '../src/engine/naming/index';
 import { intList, readJson } from './cli-common';
 import { relationKind } from '../src/engine/incident/relations';
 
-/** 共通範囲の最終月。既定は #101 段1の 1567-12。`--common-end YYYY-MM` で差し替える（#448 は 1573-12）。 */
+/** 共通範囲の最終月。既定は #101 段1の 1567-12。`--common-end YYYY-MM` で差し替える（#448 の第1段は 1573-12、第2段は 1574-12）。 */
 let commonEnd = monthIndex(1567, 12);
 
 function load(root: string) {
