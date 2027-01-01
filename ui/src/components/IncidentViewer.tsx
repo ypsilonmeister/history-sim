@@ -233,6 +233,9 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
     ...differing.persons.map((p) => `${personLabel(state, p)}: ${state.persons[p]?.alive ? '生存' : '死亡'}`),
   ] : [];
 
+  // スマホの全国図の「近接」で寄る先: 選んだ地域か、選んだ人物・勢力の本拠。何も選んでいなければ見出しの勢力の本拠
+  const home = selection?.kind === 'region' ? geo.sites[selection.id]?.display
+    : geo.anchors[selection?.kind === 'person' ? state.persons[selection.id].faction! : selection?.id ?? focus]?.at;
   const observing = mode === 'observe';
   const open = (next: Selection) => {
     setSelection(next);
@@ -258,7 +261,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
           ghost={sim.baselineState} ghostEvents={monthEvents(baseline.chronicle)} ghostLevel={ghostLevel}
           diffOnly={diffOnly} layers={layers} view={view} onView={setView} selection={selection} onSelect={open} compact={compact}
           onRelation={(between) => open({ kind: 'faction', id: between[0] })} />
-        <MapOverlayControls mapSheet={hasMapSheets ? mapSheet : undefined} onMapSheet={selectSheet} chubuBusy={chubuBusy} view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
+        <MapOverlayControls mapSheet={hasMapSheets ? mapSheet : undefined} onMapSheet={selectSheet} chubuBusy={chubuBusy} near={compact && geo.overview && home} view={view} defaultView={defaultView} onView={setView} layers={layers} onLayers={setLayers} diffOnly={diffOnly}
           onDiffOnly={setDiffOnly} ghost={ghostLevel} onGhost={setGhostLevel} ghostName="無介入"
           note={geo.note} attribution={geo.attribution} institutionReferenceLegend={!!geo.institutionRefs?.length && layers.castles} layerKeys={['territory', 'ghost', 'roads', 'castles', 'persons']} legendFactions={legend} />
         {sim.cutIn && (dialogs && sim.cutIn.type !== 'pending_succession' ? (
