@@ -26,6 +26,11 @@ export function IncidentSpecimenBoxModal({ specimens, persistent, lookup, loadin
             <article key={s.id} className="paper">
               <h2>{s.title}</h2>
               <p className="note">{new Date(s.savedAt).toLocaleString('ja-JP')}</p>
+              <div className="row">
+                <button type="button" className="gold" onClick={() => onRestore(s)}>この条件で再実行</button>
+                <button type="button" onClick={() => onCompare(s)}>比較</button>
+                <button type="button" onClick={() => onDelete(s.id)}>削除</button>
+              </div>
               {staleVersions(s, lookup).map((w) => <p key={w} className="note">⚠ {w}</p>)}
               <h3>命名された史実名</h3>
               <ul>
@@ -44,16 +49,13 @@ export function IncidentSpecimenBoxModal({ specimens, persistent, lookup, loadin
                 {s.interventionLogs.length === 0 && <li>なし</li>}
                 {s.interventionLogs.map((l, i) => <li key={i}>{l.label}</li>)}
               </ul>
-              <h3>最終勢力図と生死・断絶</h3>
-              {named && <p>{Object.entries(s.finalSummary.regionControllers).map(([r, f]) => `${regionLabel(r)}=${factionLabel(f, names)}`).join('、')}</p>}
-              <p>生存: {people.filter((p) => p.alive).map((p) => p.name).join('、') || 'なし'}</p>
-              <p>死亡: {people.filter((p) => !p.alive).map((p) => p.name).join('、') || 'なし'}</p>
-              {named && <p>断絶: {extinct.map(([f]) => factionFullLabel(f, names)).join('、') || 'なし'}</p>}
-              <div className="row">
-                <button type="button" className="gold" onClick={() => onRestore(s)}>この条件で再実行</button>
-                <button type="button" onClick={() => onCompare(s)}>比較</button>
-                <button type="button" onClick={() => onDelete(s.id)}>削除</button>
-              </div>
+              <details>
+                <summary>最終勢力図と生死・断絶</summary>
+                {named && <p>{Object.entries(s.finalSummary.regionControllers).map(([r, f]) => `${regionLabel(r)}=${factionLabel(f, names)}`).join('、')}</p>}
+                <p>生存: {people.filter((p) => p.alive).map((p) => p.name).join('、') || 'なし'}</p>
+                <p>死亡: {people.filter((p) => !p.alive).map((p) => p.name).join('、') || 'なし'}</p>
+                {named && <p>断絶: {extinct.map(([f]) => factionFullLabel(f, names)).join('、') || 'なし'}</p>}
+              </details>
             </article>
           );
         })}

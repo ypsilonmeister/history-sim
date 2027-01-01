@@ -7,7 +7,7 @@ import '../styles/layout.css';
 import '../styles/animations.css';
 import '../styles/incident.css';
 import { App } from '../App';
-import { fixtureSource, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
+import { fixtureSource, NATIONAL_SHORT, OKEHAZAMA_SHORT } from '../test-fixtures/worlds.ts';
 import { computed } from '../test-fixtures/computed.ts';
 
 const source = () => fixtureSource(OKEHAZAMA_SHORT());
@@ -82,5 +82,63 @@ describe('レイアウト', () => {
     // 前提: 年代記が表示領域より長い（溢れていなければスクロールの検査にならない）
     expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
     await expect.poll(() => list.scrollTop).toBeGreaterThan(0);
+  });
+
+  it.each(SIZES)('%i×%i で、設定の再実行と結末の操作がスクロールなしで押せる', async (width, height) => {
+    await page.viewport(width, height);
+    root.render(<App worlds={source()} />);
+    await computed();
+    await button('設定').click();
+    const dialog = () => host.querySelector('dialog')!;
+    const inDialog = (name: string) => [...dialog().querySelectorAll('button')].find((b) => b.textContent === name)!;
+    await expect.element(button('再実行')).toBeInTheDocument();
+    // 前提: 中身が画面より長い（溢れていなければ固定の検査にならない）
+    expect(dialog().scrollHeight).toBeGreaterThan(dialog().clientHeight);
+    expect(dialog().scrollTop).toBe(0);
+    onScreen(inDialog('再実行'));
+    dialog().scrollTop = dialog().scrollHeight;
+    onScreen(inDialog('再実行'));
+    await button('閉じる').click();
+    await button('最後まで').click();
+    await expect.element(button('標本を保存')).toBeInTheDocument();
+    for (const name of ['標本を保存', '世界線を比較', '最初から再生']) onScreen(inDialog(name));
+  });
+
+  it.each(SIZES)('%i×%i で、全国図の凡例を開いても地図が残り、閉じられる', async (width, height) => {
+    await page.viewport(width, height);
+    root.render(<App worlds={fixtureSource(NATIONAL_SHORT())} />);
+    await computed();
+    const legend = host.querySelector<HTMLDetailsElement>('.legend')!;
+    const summary = legend.querySelector('summary')!;
+    summary.click();
+    await expect.poll(() => legend.open).toBe(true);
+    onScreen(summary);
+    legend.scrollTop = legend.scrollHeight;
+    onScreen(summary);
+    expect(host.querySelector('.map')!.getBoundingClientRect().height).toBeGreaterThan(100);
+    await page.getByText('凡例', { exact: false }).first().click();
+    await expect.poll(() => legend.open).toBe(false);
+  });
+
+  it('狭い画面で人物を選ぶと、一覧がその人物まで動き「手入れする」が見える。通知は消せる', async () => {
+    await page.viewport(390, 844);
+    root.render(<App worlds={fixtureSource(NATIONAL_SHORT())} />);
+    await computed();
+    await page.getByRole('tab', { name: '人物', exact: true }).click();
+    const roster = host.querySelector('.roster')!;
+    const last = [...roster.querySelectorAll('button')].at(-1)!;
+    expect(last.getBoundingClientRect().left).toBeGreaterThan(innerWidth);
+    last.click();
+    await expect.poll(() => last.getAttribute('aria-pressed')).toBe('true');
+    await expect.poll(() => roster.scrollLeft).toBeGreaterThan(0);
+    onScreen(last);
+    onScreen([...host.querySelectorAll('.inspector button')].find((b) => b.textContent === '手入れする')!);
+
+    await button('手入れ').click();
+    await button('この手入れを投入').click();
+    await expect.poll(() => host.querySelector('.iv-notice')).not.toBeNull();
+    await button('お知らせを消す').click();
+    await expect.poll(() => host.querySelector('.iv-notice')).toBeNull();
+    expect(host.querySelector('.iv-interventions')).not.toBeNull();
   });
 });

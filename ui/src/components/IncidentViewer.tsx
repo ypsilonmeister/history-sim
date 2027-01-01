@@ -276,7 +276,12 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
         </button>
         <div className="iv-status">
           <div role="status" aria-live="polite">
-            {sim.notice && <p className={sim.notice.error ? 'notice warning' : 'notice'}>{sim.notice.text}</p>}
+            {sim.notice && (
+              <p className={sim.notice.error ? 'notice iv-notice warning' : 'notice iv-notice'}>
+                <span>{sim.notice.text}</span>
+                <button type="button" aria-label="お知らせを消す" onClick={sim.dismissNotice}>×</button>
+              </p>
+            )}
           </div>
           {logs.length > 0 && (
             <details className="iv-interventions" open>
@@ -317,17 +322,6 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
           <Suspense fallback={<p>共有リンクを準備しています…</p>}>
             <ShareLinkControl def={def} settings={settings} run={run} />
           </Suspense>
-          <dialogs.SettingsForm settings={settings} worldId={def.id} worlds={worlds} onApply={(world, next, suffix) => {
-            if (world !== def.id && worlds.ids().includes(world)) {
-              // 手入れは世界の人物・地域に結びつくので、別の世界へは持ち込まない
-              switchWorld(world, { settings: { ...next, interventions: [] }, notice: `${worlds.label(world)}に切り替えました${suffix}` });
-              setPanel(null);
-              return;
-            }
-            onStay();
-            sim.restart(next, `世界の設定を変えて最初から実行しました${suffix}`);
-            setPanel(null);
-          }} />
           <p>
             <label>
               <input type="checkbox" checked={reducedMotion} disabled={systemReduced}
@@ -340,6 +334,17 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
                 onChange={(e) => sim.setCutInsMuted(e.target.checked)} /> カットインなし（超速いでは自動で出ません）
             </label>
           </p>
+          <dialogs.SettingsForm settings={settings} worldId={def.id} worlds={worlds} onApply={(world, next, suffix) => {
+            if (world !== def.id && worlds.ids().includes(world)) {
+              // 手入れは世界の人物・地域に結びつくので、別の世界へは持ち込まない
+              switchWorld(world, { settings: { ...next, interventions: [] }, notice: `${worlds.label(world)}に切り替えました${suffix}` });
+              setPanel(null);
+              return;
+            }
+            onStay();
+            sim.restart(next, `世界の設定を変えて最初から実行しました${suffix}`);
+            setPanel(null);
+          }} />
         </Modal>
       )}
       {dialogs && panel?.kind === 'specimens' && (
