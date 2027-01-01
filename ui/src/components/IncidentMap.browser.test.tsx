@@ -402,7 +402,7 @@ describe('地図シート', () => {
     await button('中部').click();
     await expect.element(button('中部')).toHaveAttribute('aria-pressed', 'true');
     await button('近接').click();
-    await expect.poll(scale).toBe(1.85);
+    await expect.poll(() => camera().style.transform).toContain('scale(1.85)');
   });
 
   it('桶狭間版にはシートの操作を表示しない', async () => {
