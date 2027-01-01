@@ -15,6 +15,12 @@ export interface Deviation {
   detail: string;
 }
 
+/**
+ * 層3（命名も目標の割り当てもされなかった大事件）の題の頭。記録と測定（Issue #264）の呼び名で、史実に無かったという判定ではない。
+ * 画面では外して「無名の大事件」の見出しにまとめる。
+ */
+export const UNNAMED_PREFIX = '史実にない大事件: ';
+
 const FACT_LABELS: Record<string, string> = {
   imagawa_invaded_owari_in_window: '今川の尾張侵攻の合戦が起きなかった',
   oda_won_owari_battle: '尾張の合戦で織田が勝たなかった',
@@ -159,7 +165,7 @@ export function historyDeviations(
     }
     out.push({
       rank: [3, weight(i), i.month_index, keys.get(i.incident_id)!],
-      title: `史実にない大事件: ${incidentTitle(i, state)}`,
+      title: `${UNNAMED_PREFIX}${incidentTitle(i, state)}`,
       detail: monthLabel(i.month_index),
     });
   }

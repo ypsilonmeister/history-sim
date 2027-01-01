@@ -1,4 +1,4 @@
-import { historyDeviations, interventionEffect } from '../engine/integration/digest.ts';
+import { historyDeviations, interventionEffect, UNNAMED_PREFIX } from '../engine/integration/digest.ts';
 import type { Intervention } from '../engine/incident/index.ts';
 import type { IntegrationResult } from '../engine/integration/runner.ts';
 import { localizeDeviation, type WorldDef } from '../data/worldDef.ts';
@@ -9,8 +9,11 @@ export function IncidentEndingModal({ run, baseline, def, interventions, savedNo
   run: IntegrationResult; baseline: IntegrationResult; def: WorldDef; interventions: readonly Intervention[];
   savedNote: string; onSave: () => void; onCompare: () => void; onReplay: () => void; onClose: () => void;
 }) {
-  const deviations = historyDeviations(run, def.reference, def.registry, def.traceTargets).slice(0, 5)
+  const top = historyDeviations(run, def.reference, def.registry, def.traceTargets).slice(0, 5)
     .map((d) => localizeDeviation(d, def.factLabels));
+  const deviations = top.filter((d) => d.rank[0] !== 3);
+  // 登録した史実と照合できなかっただけの出来事。史実にあった離散や病死も入るので、ずれとしては並べない
+  const unnamed = top.filter((d) => d.rank[0] === 3);
   const effect = interventions.length ? interventionEffect(baseline, run, def.registry) : null;
   const names = effect?.naming ?? [];
   return (
@@ -25,6 +28,13 @@ export function IncidentEndingModal({ run, baseline, def, interventions, savedNo
         ) : <p>調べた史実の範囲では、ずれは見つかりません</p>}
         <p className="note">資源・能力値は人工の仮値で、原史料の直接照合は未実施です</p>
       </section>
+      {unnamed.length > 0 && (
+        <section aria-label="無名の大事件">
+          <h2>おもな無名の大事件</h2>
+          <p className="note">登録済みの史実の型に当てはまらなかった出来事です。史実になかったとは限りません</p>
+          <ol>{unnamed.map((d) => <li key={d.rank.join()}>{d.title.replace(UNNAMED_PREFIX, '')}<span className="note">（{d.detail}）</span></li>)}</ol>
+        </section>
+      )}
       <section aria-label="手入れによる変化">
         <h2>手入れによる変化</h2>
         {!effect ? <p>手入れなし（無介入の基準世界線）</p> : (
