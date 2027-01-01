@@ -1,7 +1,8 @@
 /** 勢力間の関係・遺恨・名分の読み書き。 */
 import type { Relation, MutualPeaceMeta, Faction, State, ConfigValues, ReasonRecord, StateDiff } from './types.ts';
 import { floorDiv, safeInt, sortedKeys, req, compareStr, compareTuple } from './pycompat.ts';
-import { isFriendly, isCollapsed, isStub, factionTotalTroops, getReadCache } from './state.ts';
+import { abortCampaignsBetween } from './forces.ts';
+import { isFriendly, isCollapsed, isNominalHouse, isStub, factionTotalTroops, getReadCache } from './state.ts';
 import { routeClosed } from './terrain.ts';
 import type { Context } from './context.ts';
 
@@ -28,12 +29,12 @@ export function invasionMotives(state: State, cfg: ConfigValues, month: number, 
  * read: factions, relations
  */
 export function askingFactions(state: State, attacker: string, holder: string | null, target: string): string[] {
-  if (holder === null || holder === attacker) return [];
+  if (holder === null || holder === attacker || isNominalHouse(state, attacker)) return [];
   if (!state.relations.some((r) => (r.kind === 'war' || r.kind === 'hostile')
     && r.between.includes(attacker) && r.between.includes(holder))) return [];
   return sortedKeys(state.factions).filter((fid) => {
     const f = state.factions[fid];
-    return f.exists && f.home_region === target && fid !== holder && fid !== attacker
+    return f.exists && !isNominalHouse(state, fid) && f.home_region === target && fid !== holder && fid !== attacker
       && !isFriendly(state, fid, holder);
   });
 }
@@ -352,6 +353,7 @@ export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: 
   const old = req(state, 'relations').filter((rel) => samePair(rel.between, a, b));
   if (kind === null ? old.length === 0 : old.length === 1 && old[0].kind === kind) return;
   const pair = [...new Set([a, b])].sort(compareStr);
+  const brokeSubordinate = kind !== 'subordinate' && old.some((rel) => rel.kind === 'subordinate');
   for (const rel of old) {
     if ((rel.kind === 'alliance' || rel.kind === 'subordinate') && rel.kind !== kind) {
       recordReason(ctx, rel.kind, a, b);
@@ -372,19 +374,38 @@ export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: 
   }
   const before = old.length ? structuredClone({ ...old[0], between: pair }) : null;
   diffs.push({ path: 'relations', before, after: structuredClone(created) });
+  if (brokeSubordinate) {
+    if (state.factions[a]?.overlord === b) ctx.set(diffs, 'factions', a, 'overlord', null);
+    if (state.factions[b]?.overlord === a) ctx.set(diffs, 'factions', b, 'overlord', null);
+  }
+}
+
+/** start の宗主鎖を辿り、candidateAncestor に到達すれば true（サイクル防止）。 */
+function isOverlordAncestor(state: State, start: string, candidateAncestor: string): boolean {
+  const seen = new Set<string>();
+  let cur: string | null | undefined = start;
+  while (cur != null && !seen.has(cur)) {
+    if (cur === candidateAncestor) return true;
+    seen.add(cur);
+    cur = state.factions[cur]?.overlord;
+  }
+  return false;
 }
 
 /**
  * 回復を求められた勢力がその本拠を取ったら、求めた勢力はそこに従属する（§11-59）。
- * すでに宗主を持つ勢力は変えない。支配が移る前の盤面で呼ぶ。
- * write: relations, factions.*.overlord
+ * すでに宗主を持つ勢力・名目上の権威・宗主循環を生む組は変えない。支配が移る前の盤面で呼ぶ。
+ * write: relations, factions.*.overlord, campaigns（中止）
  */
 export function acceptPatron(ctx: Context, diffs: StateDiff[], patron: string, holder: string | null,
-  rid: string): void {
+  rid: string, cause: string | null = null): void {
   if (ctx.config.DERIVED_REQUEST_POINTS === 0) return;
   for (const fid of askingFactions(ctx.state, patron, holder, rid)) {
-    if ((ctx.state.factions[fid].overlord ?? null) !== null) continue;
+    if ((ctx.state.factions[fid].overlord ?? null) !== null
+      || isNominalHouse(ctx.state, fid) || isNominalHouse(ctx.state, patron)
+      || isOverlordAncestor(ctx.state, patron, fid)) continue;
     setPairRelation(ctx, diffs, fid, patron, 'subordinate');
     ctx.set(diffs, 'factions', fid, 'overlord', patron);
+    abortCampaignsBetween(ctx, fid, patron, cause, 'aborted_alliance_formed');
   }
 }

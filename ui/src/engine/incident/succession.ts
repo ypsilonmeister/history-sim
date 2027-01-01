@@ -348,6 +348,9 @@ export function distributeFaction(ctx: Context, fid: string, record: Incident, a
       ctx.set(diffs, 'persons', pid, 'faction', absorbedBy);
       ctx.set(diffs, 'persons', pid, 'role', 'retainer');
       ctx.set(diffs, 'persons', pid, 'active_campaign_id', null);
+      if (absorbedBy !== null && p.subverted_by === absorbedBy) {
+        ctx.set(diffs, 'persons', pid, 'subverted_by', null);
+      }
     }
   }
 
@@ -397,7 +400,7 @@ export function transferControl(ctx: Context, cid: string, cause: string | null 
     outcome: { controller: c.attacker },
   });
   const diffs = record.state_diffs;
-  acceptPatron(ctx, diffs, c.attacker, r.controller, rid);
+  acceptPatron(ctx, diffs, c.attacker, r.controller, rid, record.incident_id);
   disperse(diffs, 'regions', rid, 'garrison', r.garrison);
   disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
   ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);

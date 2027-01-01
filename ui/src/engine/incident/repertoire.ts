@@ -6,7 +6,10 @@ import { afterConquest } from './succession.ts';
  * evaluateIntents は状態を読むだけで、書き込みは resolve* が最新状態を
  * 再検証してから行う（§11-5）。数値はすべて IncidentConfig の仮値。
  */
-import { abortCampaign, abortFriendlySiege, clearOccupation, closeCampaign, disperse } from './forces.ts';
+import {
+  abortCampaign, abortCampaignsBetween, abortFriendlySiege, campaignsBetween, clearOccupation, closeCampaign, disperse,
+} from './forces.ts';
+export { abortCampaignsBetween } from './forces.ts';
 import * as lineage from './lineage.ts';
 import { applyGrudge, isCloseKin, isHeirCandidate, isSlighted, membersOf } from './loyalty.ts';
 import {
@@ -143,23 +146,6 @@ export function advanceAffinity(ctx: Context): void {
       else if (cur < 0) addAffinity(ctx, null, a, b, Math.min(cfg.AFFINITY_DECAY, -cur));
     }
   }
-}
-
-/** 相手の支配・占領地域へ向けて進軍中または占領中の作戦 ID。 */
-function campaignsBetween(state: State, a: string, b: string): string[] {
-  const found: string[] = [];
-  for (const [cid, c] of activeCampaigns(state)) {
-    if (c.phase === 'retreating' || (c.attacker !== a && c.attacker !== b)) continue;
-    const other = c.attacker === a ? b : a;
-    const r = req(state.regions, req(c, 'target'));
-    if (r.controller === other || r.occupier === other) found.push(cid);
-  }
-  return found;
-}
-
-export function abortCampaignsBetween(ctx: Context, a: string, b: string, cause: string,
-  objective = 'aborted_alliance_formed'): void {
-  for (const cid of campaignsBetween(ctx.state, a, b)) abortCampaign(ctx, cid, cause, objective);
 }
 
 /** 勢力が自分の意思で動ける: 存続・active・成人の当主が生存。 */
@@ -1731,7 +1717,7 @@ function completeInfiltration(ctx: Context, iid: string): void {
   }
 
   let defected = floorDiv(safeInt(r.garrison * cfg.INFILTRATION_DEFECT_GARRISON_PERCENT), 100);
-  acceptPatron(ctx, diffs, actor, r.controller, rid);
+  acceptPatron(ctx, diffs, actor, r.controller, rid, record.incident_id);
   disperse(diffs, 'regions', rid, 'garrison', safeInt(r.garrison - defected));
   // 動員可能兵は住民と徴募基盤であり、支配者が替わっても地域に残る（§11-65）。既定では従来どおり散らす
   if (cfg.INFILTRATION_KEEP_MOBILIZABLE !== 1) {

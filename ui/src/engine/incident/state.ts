@@ -651,8 +651,22 @@ export function validateInvariants(state: State): void {
     const favored = f.favored_heir ?? null;
     require(favored === null || Object.hasOwn(persons, favored), `factions.${fid}.favored_heir not in persons`);
     const overlord = f.overlord ?? null;
-    require(overlord === null || (overlord !== fid && exists(overlord)),
-      `factions.${fid}.overlord is not another existing faction`);
+    if (overlord !== null) {
+      require(overlord !== fid && exists(overlord), `factions.${fid}.overlord is not another existing faction`);
+      require(!isNominalHouse(state, fid) && !isNominalHouse(state, overlord),
+        `factions.${fid}.overlord involves nominal house`);
+      const seenOverlords = new Set<string>([fid]);
+      let cur: string | null | undefined = overlord;
+      while (cur != null) {
+        require(!seenOverlords.has(cur), `factions.${fid}.overlord cycle involving ${cur}`);
+        seenOverlords.add(cur);
+        cur = factions[cur]?.overlord;
+      }
+      const lordRel = (state.relations ?? []).find((rel) =>
+        rel.between.includes(fid) && rel.between.includes(overlord) && rel.between.every((x) => x === fid || x === overlord));
+      require(lordRel === undefined || lordRel.kind === 'subordinate',
+        `factions.${fid}.overlord ${overlord} conflicts with relation ${lordRel?.kind}`);
+    }
     const home = f.home_region ?? null;
     require(home === null || Object.hasOwn(regions, home), `factions.${fid}.home_region is not a region`);
     const seat = f.seat_region ?? null;
@@ -681,7 +695,10 @@ export function validateInvariants(state: State): void {
       }
       if (c.phase === 'besieging') {
         require(!besieged.has(req(c, 'target')), `region ${c.target} has two besiegers`);
-        require(req(regions, c.target).controller !== c.attacker, `campaign ${cid} besieges own region ${c.target}`);
+        const targetController = req(regions, c.target).controller;
+        require(targetController !== c.attacker, `campaign ${cid} besieges own region ${c.target}`);
+        require(targetController === null || !isFriendly(state, c.attacker, targetController),
+          `campaign ${cid} besieges friendly region ${c.target}`);
         besieged.add(c.target);
       }
     } else {
@@ -707,6 +724,7 @@ export function validateInvariants(state: State): void {
 
   const pairs = new Set<string>();
   for (const rel of state.relations ?? []) {
+    require(VALID_RELATION_KINDS.includes(req(rel, 'kind')), `relation has unknown kind: ${rel.kind}`);
     for (const fid of req(rel, 'between')) {
       require(exists(fid), `relation includes non-existing faction ${fid}`);
     }
@@ -732,6 +750,7 @@ export function validateInvariants(state: State): void {
     require(loyalty >= 0 && loyalty <= 100, `persons.${pid} loyalty out of range`);
     const by = p.subverted_by ?? null;
     require(by === null || exists(by), `persons.${pid}.subverted_by is not an existing faction`);
+    require(by === null || !p.alive || by !== p.faction, `persons.${pid}.subverted_by is own faction ${by}`);
     require(p.health === undefined || HEALTH_KINDS.includes(p.health), `persons.${pid}.health is unknown`);
     const load = p.mortality_load;
     require(load === undefined || (Number.isSafeInteger(load) && load >= 0), `persons.${pid}.mortality_load is invalid`);
