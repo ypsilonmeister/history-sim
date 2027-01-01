@@ -152,6 +152,42 @@
       "access": "viewed",
       "checked_on": "2027-01-01",
       "note": "氏治の次子守治を元亀3年（1572）に世子とし、慶長15年（1610）に54歳で没。1557年生はこの享年からの逆算。"
+    },
+    {
+      "id": "SU-TAKANOBU-M",
+      "url": "https://kotobank.jp/word/%E6%9D%BE%E6%B5%A6%E9%9A%86%E4%BF%A1-136798",
+      "title": "コトバンク「松浦隆信」（日本大百科全書ほか）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "1568年に長子鎮信へ家督を譲り、慶長4年（1599）閏3月6日没。"
+    },
+    {
+      "id": "SU-MORITANE",
+      "url": "https://kotobank.jp/word/%E7%9B%B8%E9%A6%AC%E7%9B%9B%E8%83%A4-1085903",
+      "title": "コトバンク「相馬盛胤」（日本人名大辞典）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "慶長6年（1601）10月16日没、73歳。"
+    },
+    {
+      "id": "SU-NARISHIGE",
+      "url": "https://kotobank.jp/word/%E7%94%B1%E8%89%AF%E6%88%90%E7%B9%81-1119080",
+      "title": "コトバンク「由良成繁」（日本人名大辞典）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "天正6年（1578）6月30日没、73歳。"
+    },
+    {
+      "id": "SU-SUKEMASA",
+      "url": "https://kotobank.jp/word/%E5%A4%AA%E7%94%B0%E8%B3%87%E6%AD%A3-1060535",
+      "title": "コトバンク「太田資正」（日本人名大辞典）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-01",
+      "note": "永禄7年（1564）に岩槻城を失い、天正19年（1591）9月8日没、70歳。"
     }
   ],
   "records": [
@@ -853,7 +889,8 @@
       "faction": "matsura",
       "person": "matsura-shigenobu",
       "source_ids": [
-        "SU-SHIGENOBU"
+        "SU-SHIGENOBU",
+        "SU-TAKANOBU-M"
       ],
       "predecessor": "matsura-takanobu",
       "predecessor_death": "1599",
@@ -864,7 +901,8 @@
       "faction": "soma",
       "person": "soma-yoshitane",
       "source_ids": [
-        "SU-YOSHITANE"
+        "SU-YOSHITANE",
+        "SU-MORITANE"
       ],
       "predecessor": "soma-moritane",
       "predecessor_death": "1601",
@@ -898,12 +936,13 @@
       "faction": "yura",
       "person": "yura-kunishige",
       "source_ids": [
-        "SU-KUNISHIGE"
+        "SU-KUNISHIGE",
+        "SU-NARISHIGE"
       ],
       "predecessor": "yura-narishige",
       "predecessor_death": "1578-06",
       "succession": "1574",
-      "note": "相続の年は検索で見た範囲では1574年。"
+      "note": "生前の相続。1574年は検索の抜粋で見ただけで、本文は未確認。"
     },
     {
       "faction": "nanbu",
@@ -914,7 +953,7 @@
       "predecessor": "nanbu-harumasa",
       "predecessor_death": "1582-01",
       "succession": "1582",
-      "note": "晴政の没後に晴継（1570年生）が継ぎ、間もなく没して信直が継ぐ。"
+      "note": "1582年の没とするのは後世の南部家の記録で、1572年とする系図もある。晴政の没後に晴継（1570年生）が継ぎ、間もなく没して信直が継ぐ。"
     },
     {
       "faction": "ashina",
@@ -931,7 +970,8 @@
       "faction": "ota-iwatsuki",
       "person": "ota-ujisuke",
       "source_ids": [
-        "SU-UJISUKE"
+        "SU-UJISUKE",
+        "SU-SUKEMASA"
       ],
       "predecessor": "ota-sukemasa",
       "predecessor_death": "1591",
@@ -945,9 +985,9 @@
         "SU-NOBUYASU"
       ],
       "predecessor": "matsudaira-motoyasu",
-      "predecessor_death": "1616",
+      "predecessor_death": null,
       "succession": null,
-      "note": "1579年9月に自害し、継いでいない。"
+      "note": "1579年9月に自害し、継いでいない。父はその後も当主。"
     },
     {
       "faction": "oda-hitachi",
@@ -988,7 +1028,7 @@
       "id": "satomi-yoshiyori",
       "name": "里見義頼",
       "faction": "satomi",
-      "reason": "1580年に里見家を一本にまとめた人物。館山市の略歴は生年不詳とし、1543年生とする説は Wikipedia でしか確認していない。生年を欠いたまま置くとエンジンは1560年5月から成人の部将として扱い、1560年6月の合戦から結果が変わる。親も、義弘の子（館山市）と義堯の子で義弘の養子（日本人名大辞典）で食い違う。置くかどうかは裁定待ち。",
+      "reason": "1580年に里見家を一本にまとめた人物。館山市の略歴は生年不詳とし、1543年生とする説は Wikipedia でしか確認していない。生年を欠いたまま置くとエンジンは1560年5月から成人の部将として扱い、1560年6月の合戦で守将になる（振幅0の試走では、支配の推移は置かない場合と同じ）。親も、義弘の子（館山市）と義堯の子で義弘の養子（日本人名大辞典）で食い違う。置くかどうかは裁定待ち。",
       "source_ids": [
         "SU-SATOMI",
         "SU-SATOMI-N"
