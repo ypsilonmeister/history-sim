@@ -393,7 +393,7 @@
 
 - **死因（仮）**: 振幅0では何も落とさず、時期のずれが67か月→56か月に縮む。しかし振幅20で出雲（39、必須）が19/20→12/20、尾張版の振幅10で織田の清須取得が20/20→12/20に減る
 - **生き返る条件**: オーナーが振幅0の線だけで採ると決めること。または（推測）備後・石見の取り合いで毛利が疲れ切る流れか、清須取得の弱さが解けてから測り直す
-- **出典**: [battle-ratio-amplitude](decisions/2027-01-01_issue-264_battle-ratio-amplitude.md)・2027-01-01、[parameter-frontier](decisions/2026-12-31_issue-264_parameter-frontier.md)・2026-12-31
+- **出典**: [battle-ratio-amplitude](decisions/2027-01-01_issue-264_battle-ratio-amplitude.md)・2027-01-01、[parameter-frontier](decisions/2026-12-31_issue-264_parameter-frontier.md)・2026-12-31、[parameter-search-e4-052](decisions/2027-01-01_issue-264_parameter-search-e4-052.md)（`e4-0.52` の振幅0でも落とす項目はなく、ずれは77か月→73か月。07は不合格のまま）・2027-01-01
 
 ### ⚰ 本拠に退き先があれば、早く開城する（籠城の兵糧の相方）
 
