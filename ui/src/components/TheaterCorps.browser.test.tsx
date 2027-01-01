@@ -50,11 +50,14 @@ describe('地図の方面軍', () => {
     map({ state: plain });
     await expect.poll(() => heads().length).toBeGreaterThan(0);
     expect(areas()).toStrictEqual([]);
-    const before = heads();
     map();
     await expect.poll(areas).toStrictEqual(['iwami_yamabuki', 'shinano_north']);
     expect(names()).toStrictEqual(['方面軍 尼子義久', '方面軍 飯富虎昌']);
-    expect(heads()).toStrictEqual(before);
+    // 名札の位置は表示幅で決まる。幅を測り終えた後どうしで比べる
+    const withCorps = heads();
+    map({ state: plain });
+    await expect.poll(areas).toStrictEqual([]);
+    expect(heads()).toStrictEqual(withCorps);
     map({ layers: { ...ALL_LAYERS, territory: false, persons: false } });
     await expect.poll(areas).toStrictEqual([]);
     expect(names()).toStrictEqual([]);

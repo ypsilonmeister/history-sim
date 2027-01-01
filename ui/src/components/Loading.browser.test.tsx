@@ -300,14 +300,14 @@ describe('開く画面の読み込み', () => {
     requests[0].reject(new Error('offline'));
     await page.getByRole('tab', { name }).click();
     await expect.poll(() => requests.length).toBe(2);
-    const panel = page.getByRole('tabpanel', { name });
-    await expect.element(panel).toHaveTextContent('読み込んでいます…');
+    const body = () => host.querySelector('[role="tabpanel"]')?.textContent;
+    await expect.poll(body).toContain('読み込んでいます…');
     requests[1].reject(new Error('offline'));
-    await expect.element(panel).toHaveTextContent(`${name}を読み込めませんでした`);
+    await expect.poll(body).toContain(`${name}を読み込めませんでした`);
     await button('再試行').click();
     await expect.poll(() => requests.length).toBe(3);
     requests[2].resolve(dialogs);
-    await expect.element(panel).toHaveTextContent(shown);
+    await expect.poll(body).toContain(shown);
   });
 
   it('StrictMode でも、待ちの画面は開いたままで、閉じられる', async () => {
