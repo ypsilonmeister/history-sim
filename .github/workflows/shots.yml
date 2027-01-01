@@ -1,0 +1,27 @@
+name: shots
+on:
+  push:
+    branches: [claude/tmp-ui-shots]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: after }
+      - uses: actions/checkout@v4
+        with: { path: before, ref: c13f0416385cea92975980e667109dec271487aa }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: after/ui/package-lock.json }
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - run: cd after/ui && npm ci && npx playwright install --with-deps chromium && npx vite build --outDir dist
+      - run: cd before/ui && npm ci && npx vite build --outDir dist
+      - run: |
+          (cd before/ui && npx vite preview --outDir dist --port 5001 &)
+          (cd after/ui && npx vite preview --outDir dist --port 5002 &)
+          sleep 5
+          cd after/ui && node shots.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: after/ui/shots }
