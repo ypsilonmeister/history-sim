@@ -302,6 +302,7 @@ describe('発生型ビューア', () => {
 
 describe('地図シート', () => {
   it('中部と全国の視点を別々に保持し、表示中のシートを全景に戻せる', async () => {
+    await page.viewport(1366, 768);
     root.render(<IncidentViewer worlds={fixtureSource(NATIONAL_SHORT())} />);
     await computed();
     const national = page.getByRole('button', { name: '全国', exact: true });
@@ -346,6 +347,57 @@ describe('地図シート', () => {
     await expect.poll(camera).toContain('scale(0.85)');
     await page.getByRole('button', { name: '標準', exact: true }).click();
     await expect.poll(camera).toBe('translate(0px, 0px) scale(1)');
+  });
+
+  it.each([[390, 844], [390, 664], [844, 390]])('スマホ %i×%i の全国図は、「近接」で名札が読める大きさになる（docs/decisions/2027-01-02_phone-near-zoom.md）', async (width, height) => {
+    await page.viewport(width, height);
+    root.render(<IncidentViewer worlds={fixtureSource(NATIONAL_SHORT())} />);
+    await computed();
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    const svg = host.querySelector<SVGSVGElement>('svg.map')!;
+    const camera = () => host.querySelector<SVGGElement>('.camera')!;
+    const settle = () => Promise.all(camera().getAnimations().map((a) => a.finished));
+    const scale = () => new DOMMatrix(camera().style.transform).a;
+    /** 名札の字の、画面上の大きさ */
+    const label = () => 11.5 * host.querySelector<SVGTextElement>('[data-region="kai"] .chip text')!.getScreenCTM()!.a;
+    const centered = ([x, y]: readonly [number, number]) => {
+      const r = svg.getBoundingClientRect();
+      const at = new DOMPoint(x, y).matrixTransform(camera().getScreenCTM()!);
+      expect(at.x).toBeCloseTo(r.left + r.width / 2, 0);
+      expect(at.y).toBeCloseTo(r.top + r.height / 2, 0);
+    };
+    await button('近接').click();
+    await expect.poll(scale).toBeGreaterThan(1.85);
+    await settle();
+    expect(label()).toBeGreaterThan(9);
+    await expect.element(button('近接')).toHaveAttribute('aria-pressed', 'true');
+    await expect.element(button('標準')).toHaveAttribute('aria-pressed', 'false');
+    // 全国図の真ん中は海なので、何も選んでいなければ見出しの勢力（武田）の本拠へ寄る
+    centered(NATIONAL_GEO.anchors.takeda.at);
+
+    // 動かした後は見ている所を保つ
+    svg.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, clientX: 50 }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, isPrimary: true, buttons: 1, clientX: 90 }));
+    svg.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, isPrimary: true, clientX: 90 }));
+    await settle();
+    const moved = camera().style.transform;
+    await button('近接').click();
+    await settle();
+    expect(camera().style.transform).toBe(moved);
+
+    // 選んだ地域があれば、そこへ寄る
+    await button('標準').click();
+    await settle();
+    host.querySelector('[aria-label="出雲の詳細"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await button('近接').click();
+    await settle();
+    centered(NATIONAL_GEO.sites.izumo.display);
+
+    // 中部シートの倍率は変えない
+    await button('中部').click();
+    await expect.element(button('中部')).toHaveAttribute('aria-pressed', 'true');
+    await button('近接').click();
+    await expect.poll(scale).toBe(1.85);
   });
 
   it('桶狭間版にはシートの操作を表示しない', async () => {
