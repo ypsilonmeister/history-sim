@@ -133,6 +133,14 @@ export class IncidentConfig {
       // §11-69: 1 なら、離反の失敗で本人の忠誠を「閾値＋（成功線−margin）」へ戻し、機を逸したとして
       // 同じ試みが状態変化なしに反復しないようにする（2026-12-19 採用、e4-0.29）。
       DEFECTION_FAILURE_SETTLES: 1,
+      // 後ろ盾のある離反（試作）。1 なら、地盤を持つ家臣は、隣に助けに来られる敵がいるほど高い忠誠でも離れ、地盤ごと移る
+      BACKED_DEFECTION_ENABLED: 0,
+      // 後ろ盾が忠誠の閾値を引き上げる上限。basis=model
+      BACKED_DEFECTION_MAX_BONUS: 30,
+      // 1 なら、後ろ盾は今の家で仕え始めた時点より忠誠が下がった家臣にだけ効く
+      BACKED_DEFECTION_FALL_ONLY: 1,
+      // 1 なら、地域ごと移れない地盤（本拠か、他の家臣と同居）は、持ち分（ATTESTED_BASE_PERCENT）を城として国から分け、城ごと後ろ盾へ移る
+      BACKED_DEFECTION_SPLIT_SEAT: 0,
       // §11-70: 友好度（関係の感情層、Issue #201 第1段）。1 なら出来事からの蓄積と記録だけを行い、
       // 判断への効果はまだ持たない。初期値は全ペア0。
       AFFINITY_ENABLED: 0,
@@ -343,7 +351,7 @@ export class IncidentConfig {
         || (key === 'REBELLION_BASE_PERCENT' && v > 100)) throw new IncidentValueError(key);
     }
     for (const key of [
-      'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES',
+      'INTRIGUE_SUBVERTED_EXCLUSION', 'BATTLE_HOSTILE_DERIVATION', 'DEFECTION_FAILURE_SETTLES', 'BACKED_DEFECTION_ENABLED', 'BACKED_DEFECTION_FALL_ONLY', 'BACKED_DEFECTION_SPLIT_SEAT',
       'AFFINITY_ENABLED', 'RELATION_GATE', 'INFILTRATION_KEEP_MOBILIZABLE', 'SEAT_RESIST_ENABLED', 'CONCENTRATION',
       'INFILTRATION_RESIST_MEMORY',
       'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
@@ -393,6 +401,7 @@ export class IncidentConfig {
         throw new IncidentValueError(`${key} must be an integer in ${lo}..${hi}`);
       }
     };
+    intIn('BACKED_DEFECTION_MAX_BONUS', 0, 100);
     intIn('FORAGE_LOSS_PERCENT', 0, 99);
     intIn('DEFENDER_LEVY_RETURN_PERCENT', 0, 100);
     intIn('RESERVE_THREAT_FLOOR_PERCENT', 0, 100);
@@ -600,6 +609,7 @@ export class IncidentEngine {
       relations.expireReasonRecords(ctx);
       relations.expireSeatWins(ctx);
       repertoire.expireTruces(ctx);
+      repertoire.returnSplitSeats(ctx);
       processes.advanceEconomyAndSupply(ctx);
       repertoire.advanceInfiltrationUpkeep(ctx);
       advanceLoyalty(ctx);

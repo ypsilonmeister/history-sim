@@ -7,6 +7,8 @@ export interface RetainerPressurePair {
 
 export interface Person {
   pardoned_month?: number | null;
+  /** 後ろ盾のある離反が比べる、今の家で仕え始めた時点の忠誠。 */
+  loyalty_baseline?: { faction: string; value: number } | null;
   retainer_pressure_profile?: {
     faction: string;
     independent_authority: boolean;
@@ -114,6 +116,8 @@ export type CrossingValue = Crossing | { obstacle: Crossing; route: RouteGrade }
 export interface Region {
   /** 未記載と null は帰属不明。 */
   resource_holder?: { kind: 'head' } | { kind: 'person'; person: string } | null;
+  /** 離反で国から分けた城の、元の国。 */
+  split_from?: string;
   /** この地域に自前の拠点を持つと確認できた家臣（§11-41）。resource_holder とは併用しない。 */
   resource_bases?: string[];
   /** 本統合まで仮置き（#127・§11-50）。史実で無主だったという主張ではない。 */
@@ -456,6 +460,8 @@ export interface DefectionIntent {
   person_id: string;
   origin_faction_id: string;
   mode: 'switch_faction' | 'independence';
+  /** 後ろ盾のある離反で持って出る地盤。 */
+  base_region?: string;
   /** 独立では null。 */
   target_faction_id: string | null;
   priority_score: number;
@@ -757,6 +763,10 @@ export interface ConfigValues {
   DEFECTION_NEW_LOYALTY: number;
   DEFECTION_FAILED_EXHAUSTION_GAIN: number;
   DEFECTION_FAILURE_SETTLES: number;
+  BACKED_DEFECTION_ENABLED: number;
+  BACKED_DEFECTION_MAX_BONUS: number;
+  BACKED_DEFECTION_FALL_ONLY: number;
+  BACKED_DEFECTION_SPLIT_SEAT: number;
   AFFINITY_ENABLED: number;
   AFFINITY_BATTLE_LOSS: number;
   AFFINITY_COMMON_ENEMY_GAIN: number;
