@@ -1,7 +1,7 @@
 /** 作戦と占領の後始末。processes・repertoire・succession などが使う（engine/incident/forces.py の移植）。 */
 import type { Context } from './context.ts';
 import { req, safeInt, sortedKeys } from './pycompat.ts';
-import { ACTIVE_PHASES, campaignSplit } from './state.ts';
+import { ACTIVE_PHASES, activeCampaigns, campaignSplit, isFriendly } from './state.ts';
 import type { StateDiff } from './types.ts';
 
 export function disperse(diffs: StateDiff[], section: string, key: string, label: string, amount: number): void {
@@ -93,4 +93,15 @@ export function abortCampaign(ctx: Context, cid: string, cause: string | null | 
   });
   if (held) clearOccupation(ctx, record.state_diffs, c.target);
   returnCampaignForces(ctx, record.state_diffs, cid, 'aborted', excludeRegion);
+}
+
+/** 支配交代で新支配者本人または友好勢力が攻囲中となった作戦を打ち切って帰還させる（Issue #465）。 */
+export function abortFriendlySiege(
+  ctx: Context, rid: string, newController: string, cause: string | null | undefined,
+): void {
+  const siegeEntry = activeCampaigns(ctx.state).find(
+    ([, c]) => c.phase === 'besieging' && c.target === rid
+      && (c.attacker === newController || isFriendly(ctx.state, c.attacker, newController)),
+  );
+  if (siegeEntry) abortCampaign(ctx, siegeEntry[0], cause, 'aborted_ally_occupied');
 }

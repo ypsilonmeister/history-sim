@@ -6,7 +6,7 @@ import { afterConquest } from './succession.ts';
  * evaluateIntents は状態を読むだけで、書き込みは resolve* が最新状態を
  * 再検証してから行う（§11-5）。数値はすべて IncidentConfig の仮値。
  */
-import { abortCampaign, clearOccupation, closeCampaign, disperse } from './forces.ts';
+import { abortCampaign, abortFriendlySiege, clearOccupation, closeCampaign, disperse } from './forces.ts';
 import * as lineage from './lineage.ts';
 import { applyGrudge, isCloseKin, isHeirCandidate, isSlighted, membersOf } from './loyalty.ts';
 import {
@@ -1315,6 +1315,7 @@ export function resolveVassalIndependence(ctx: Context, intents: VassalIndepende
     ctx.set(diffs, 'regions', rid!, 'controller', fid);
     ctx.set(diffs, 'regions', rid!, 'garrison', kept);
     ctx.set(diffs, 'regions', rid!, 'mobilizable_troops', 0);
+    abortFriendlySiege(ctx, rid!, fid, record.incident_id);
     setPairRelation(ctx, diffs, fid, overlord, 'hostile');
     ctx.set(diffs, 'factions', fid, 'overlord', null);
     ctx.set(diffs, 'factions', fid, 'independent_since_month', ctx.month_index);
@@ -1748,6 +1749,7 @@ function completeInfiltration(ctx: Context, iid: string): void {
     closeCampaign(ctx, diffs, occCid!, 'completed');
   }
   ctx.set(diffs, 'regions', rid, 'garrison', defected);
+  abortFriendlySiege(ctx, rid, actor, record.incident_id);
   afterConquest(ctx,record);
   reconcileInfiltrations(ctx, record.incident_id);
 }
