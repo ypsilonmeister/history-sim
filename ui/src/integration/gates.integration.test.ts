@@ -74,16 +74,16 @@ describe('4軸ゲートの合否（gates CLI の既定値）', () => {
       trace_targets: data('national/trace_targets.json'),
     }, { extra_patterns: data('national/patterns.json'), extra_eval_cases: data('national/naming_eval_cases.json') },
     FULL ? GATE_DEFAULTS : NATIONAL_PR);
-    // 第四次川中島だけは成立しない（2026-12-30 のオーナー裁定、Issue #291）。落ちるゲートはその1件による2つだけ
-    expect(gateFailures(report)).toEqual(['amplitude_zero_exact_gate.passed', 'trace.amplitude_zero.passed']);
+    // #32 で第四次川中島が戻り、#291 で認めた例外を閉じる。
+    expect(gateFailures(report)).toEqual([]);
     const exact = report.generation.amplitude_zero_exact_gate.patterns;
-    expect(Object.keys(exact).filter((id) => !exact[id].passed)).toEqual(['pat-1561-kawanakajima4']);
+    expect(exact['pat-1561-kawanakajima4'].passed).toBe(true);
     const zero = report.generation.trace.amplitude_zero;
-    expect(Object.keys(zero.targets).filter((id) => !zero.targets[id].passed)).toEqual(['evt-1561-kawanakajima4']);
+    expect(Object.keys(zero.targets).filter((id) => !zero.targets[id].passed)).toEqual([]);
     expect(report.generation.trace.denominator).toBe(10);
     // 上杉の予定はなく、出兵はエンジンが導出する（依存の印は付かない）
     expect(zero.targets['evt-1561-kawanakajima4']).not.toHaveProperty('scheduled_dependency');
-    expect(report.generation.by_amplitude['0'].reference_fact_rates!.uesugi_attacked_takeda_at_kawanakajima).toBe(0);
+    expect(report.generation.by_amplitude['0'].reference_fact_rates!.uesugi_attacked_takeda_at_kawanakajima).toBe(1);
     expect(report.classification.resolution_mismatches).toEqual([]);
     expect(report.world.anonymous_control_amp0_identical).toBe(true);
     expect(report.world.time_shift_amp0_identical).toBe(true);

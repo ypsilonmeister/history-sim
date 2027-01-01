@@ -115,10 +115,10 @@ describe('発生型ビューア', () => {
   });
 
   it('出陣と同じ月に占領へ移った作戦は、占領中の矢印1本だけになる', () => {
-    // #421 で伊豆―相模の箱根峠 pass 付与により上総往復が解消したため、
-    // e4-0.51 の全国版無介入では、1569-06 (18834) の三好の南近江侵攻で同月占領を同一作戦として厳密に照合する。
-    const r = run(NAT, [], 18834);
-    const launched = r.chronicle.filter((i) => i.month_index === 18834 && i.kind === 'invasion_launched'
+    // #32 で織田の南近江取得が2か月遅れ、三好の出陣と同月占領も1569-08に移る。
+    const month = toIndex([1569, 8]);
+    const r = run(NAT, [], month);
+    const launched = r.chronicle.filter((i) => i.month_index === month && i.kind === 'invasion_launched'
       && r.state.campaigns[i.campaign_id!]?.attacker === 'miyoshi'
       && r.state.campaigns[i.campaign_id!]?.target === 'omi_south');
     expect(launched).toHaveLength(1);
@@ -144,11 +144,12 @@ describe('全国版の表示', () => {
     expect(factionLabel('takeda', NAT.world)).toBe('武田');
   });
 
-  // 史実の窓（1561-08〜10）より1か月早いので、第四次川中島とは名付かない（2026-12-30 のオーナー裁定、Issue #291）
-  it('上杉は予定ではなく、1561-07 に春日山から北信濃へ出陣して武田と戦う', () => {
+  // #32 で史実の窓（1561-08〜10）に戻り、第四次川中島が成立する。
+  it('上杉は予定ではなく、1561-09 に春日山から北信濃へ出陣して武田と戦う', () => {
+    const month = toIndex([1561, 9]);
     const r = run(NAT);
     for (const kind of ['invasion_launched', 'battle']) {
-      expect(r.chronicle.some((i) => i.month_index === 18739 && i.kind === kind
+      expect(r.chronicle.some((i) => i.month_index === month && i.kind === kind
         && i.roles.attacker === 'uesugi' && i.region_id === 'shinano_north'), kind).toBe(true);
     }
   });

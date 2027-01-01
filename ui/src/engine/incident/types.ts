@@ -888,9 +888,9 @@ export interface ConfigValues {
   TARGET_ATTRITION_WEIGHT: number;
   /** 0/1。1 は value・cost を順位と閾値の両方に効かせ、0 は順位だけに効かせる（既定 1）。 */
   TARGET_VALUE_IN_THRESHOLD: number;
-  /** 0/1。1 なら継続的な方面軍（軍団長・半自律出兵・E4接続）を有効にする（Issue #32、既定 0）。 */
+  /** 0/1。1 なら継続的な方面軍（軍団長・半自律出兵・E4接続）を有効にする（Issue #32、既定 1）。 */
   THEATER_CORPS_ENABLED: number;
-  /** 方面軍を編成する勢力の最低実効地域数（2以上、既定 4）。 */
+  /** 方面軍を編成する勢力の最低実効地域数（2以上、既定 3）。 */
   THEATER_CORPS_MIN_REGIONS: number;
   /** 後方飛び地を方面軍にする・または自律勾配が働く最低兵力比（1〜100%、既定 20）。 */
   THEATER_CORPS_MIN_SHARE_PERCENT: number;
