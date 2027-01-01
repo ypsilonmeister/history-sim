@@ -177,7 +177,7 @@ function isFreeAgent(state: State, pid: string, fid: string, excludeWife = false
     && !isFactionHead(state, pid) && p.active_campaign_id === null && !isActiveInfiltrationAgent(state, pid);
 }
 
-function setLoyalty(ctx: Context, diffs: StateDiff[], pid: string, value: number): void {
+export function setLoyalty(ctx: Context, diffs: StateDiff[], pid: string, value: number): void {
   const stats = req(req(ctx.state.persons, pid), 'stats');
   const before = Object.hasOwn(stats, 'loyalty') ? stats.loyalty : null;
   if (before !== value) {
@@ -1404,7 +1404,7 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
 }
 
 /** 所属を移し、元の家の家所属を前月で閉じる。血統（parentage）は変えない。 */
-function movePerson(ctx: Context, diffs: StateDiff[], pid: string, origin: string, newFaction: string | null,
+export function movePerson(ctx: Context, diffs: StateDiff[], pid: string, origin: string, newFaction: string | null,
   role: string): void {
   const state = ctx.state;
   const house = req(state.factions, origin).house ?? null;

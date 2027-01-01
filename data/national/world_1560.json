@@ -39,7 +39,7 @@
       5
     ],
     "end": [
-      1574,
+      1577,
       12
     ]
   },
@@ -5167,6 +5167,198 @@
         "politics": 50,
         "loyalty": 70
       }
+    },
+    "uesugi-kagekatsu": {
+      "name": "喜平次（後の上杉景勝）",
+      "alive": true,
+      "faction": "uesugi",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18671
+    },
+    "ryuzoji-masaie": {
+      "name": "龍造寺政家",
+      "alive": true,
+      "faction": "ryuzoji",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18673
+    },
+    "matsura-shigenobu": {
+      "name": "松浦鎮信",
+      "alive": true,
+      "faction": "matsura",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18589
+    },
+    "soma-yoshitane": {
+      "name": "相馬義胤",
+      "alive": true,
+      "faction": "soma",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18577
+    },
+    "otomo-yoshimune": {
+      "name": "大友義統",
+      "alive": true,
+      "faction": "otomo",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 20,
+        "valor": 15,
+        "intellect": 25,
+        "politics": 20,
+        "loyalty": 65,
+        "ambition": 20
+      },
+      "birth_month": 18697
+    },
+    "hongo-tadatora": {
+      "name": "北郷忠虎",
+      "alive": true,
+      "faction": "hongo",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18673
+    },
+    "yura-kunishige": {
+      "name": "由良国繁",
+      "alive": true,
+      "faction": "yura",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18601
+    },
+    "nanbu-nobunao": {
+      "name": "南部信直",
+      "alive": true,
+      "faction": "nanbu",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18555
+    },
+    "ashina-morioki": {
+      "name": "蘆名盛興",
+      "alive": true,
+      "faction": "ashina",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18565
+    },
+    "ota-ujisuke": {
+      "name": "太田氏資",
+      "alive": true,
+      "faction": "ota-iwatsuki",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 53,
+        "valor": 55,
+        "intellect": 56,
+        "politics": 57,
+        "loyalty": 65,
+        "ambition": 50
+      },
+      "birth_month": 18517
+    },
+    "matsudaira-nobuyasu": {
+      "name": "松平信康",
+      "alive": true,
+      "faction": "matsudaira",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18711
+    },
+    "oda-moriharu": {
+      "name": "小田守治",
+      "alive": true,
+      "faction": "oda-hitachi",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18685
     }
   },
   "regions": {
@@ -7981,7 +8173,8 @@
       "yukawa-hidaka-house": {},
       "yamana-tajima-house": {},
       "miura-mimasaka-house": {},
-      "so-tsushima-house": {}
+      "so-tsushima-house": {},
+      "matsudaira-house": {}
     },
     "parentage": {
       "imagawa-ujizane": {
@@ -8150,6 +8343,50 @@
       },
       "kosokabe-chikayasu": {
         "father": "chosokabe-kunichika",
+        "mother": null
+      },
+      "uesugi-kagekatsu": {
+        "father": "nagao-masakage",
+        "mother": null
+      },
+      "ryuzoji-masaie": {
+        "father": "ryuzoji-takanobu",
+        "mother": null
+      },
+      "matsura-shigenobu": {
+        "father": "matsura-takanobu",
+        "mother": null
+      },
+      "soma-yoshitane": {
+        "father": "soma-moritane",
+        "mother": null
+      },
+      "otomo-yoshimune": {
+        "father": "otomo-yoshishige",
+        "mother": null
+      },
+      "hongo-tadatora": {
+        "father": "hongo-tokihisa",
+        "mother": null
+      },
+      "yura-kunishige": {
+        "father": "yura-narishige",
+        "mother": "yura-myoinni"
+      },
+      "ashina-morioki": {
+        "father": "ashina-moriuji",
+        "mother": null
+      },
+      "ota-ujisuke": {
+        "father": "ota-sukemasa",
+        "mother": null
+      },
+      "matsudaira-nobuyasu": {
+        "father": "matsudaira-motoyasu",
+        "mother": null
+      },
+      "oda-moriharu": {
+        "father": "oda-ujiharu",
         "mother": null
       }
     },
@@ -9279,6 +9516,97 @@
         "house": "so-tsushima-house",
         "kind": "birth",
         "from": null,
+        "to": null
+      },
+      {
+        "person": "uesugi-kagekatsu",
+        "house": "nagao-ueda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ryuzoji-masaie",
+        "house": "ryuzoji-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "matsura-shigenobu",
+        "house": "matsura-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "soma-yoshitane",
+        "house": "soma-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "otomo-yoshimune",
+        "house": "otomo-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "hongo-tadatora",
+        "house": "hongo-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "yura-kunishige",
+        "house": "yura-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "nanbu-nobunao",
+        "house": "nanbu-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ashina-morioki",
+        "house": "ashina-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "ota-ujisuke",
+        "house": "ota-iwatsuki-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "matsudaira-nobuyasu",
+        "house": "matsudaira-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "oda-moriharu",
+        "house": "oda-hitachi-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "uesugi-kagekatsu",
+        "house": "nagao-fuchu-house",
+        "kind": "adoption",
+        "from": 18781,
         "to": null
       }
     ],

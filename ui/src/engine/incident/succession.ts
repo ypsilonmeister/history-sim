@@ -402,6 +402,10 @@ export function transferControl(ctx: Context, cid: string, cause: string | null 
   disperse(diffs, 'regions', rid, 'mobilizable', r.mobilizable_troops);
   ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
   ctx.takeControl(diffs, rid, c.attacker);
+  // 攻囲中に付いた家臣は、拠点を新しい主の下で保つ（#280）
+  const kept = (c.siege_turned ?? []).filter((pid) => state.persons[pid].alive
+    && state.persons[pid].faction === c.attacker && state.factions[c.attacker].head !== pid);
+  if (kept.length) ctx.set(diffs, 'regions', rid, 'resource_bases', kept.sort(compareStr));
   clearOccupation(ctx, diffs, rid);
   ctx.set(diffs, 'regions', rid, 'garrison', c.troops_active);
   ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));

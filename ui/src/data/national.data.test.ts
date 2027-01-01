@@ -24,6 +24,7 @@ import stubsOu from '@data/national/sources/stubs_ou.json';
 import stubsTanba from '@data/national/sources/stubs_tanba.json';
 import abdication from '@data/national/sources/abdication.json';
 import background12 from '@data/national/sources/background12.json';
+import successors from '@data/national/sources/successors.json';
 import appraisal from '@data/national/sources/appraisal.json';
 import hojo from '@data/national/sources/hojo.json';
 import oda from '@data/national/sources/oda.json';
@@ -55,11 +56,22 @@ import { } from '../engine/integration/referenceFacts';
 import { } from '../engine/integration/trace';
 
 const world = worldData as any;
+/**
+ * 後継者の束（#448、sources/successors.json）を除いた盤面。
+ * 地域ごとの配置一覧は束より前の判定なので、こちらと照合する。束そのものは successors.data.test.ts が照合する。
+ */
+const SUCCESSOR_IDS = new Set(successors.records.filter((r) => r.kind === 'person').map((r) => r.id));
+const worldBeforeSuccessors = structuredClone(world);
+for (const id of SUCCESSOR_IDS) {
+  delete worldBeforeSuccessors.persons[id];
+  delete worldBeforeSuccessors.lineage.parentage[id];
+}
+worldBeforeSuccessors.lineage.memberships = world.lineage.memberships.filter((m: any) => !SUCCESSOR_IDS.has(m.person));
 const base = baseWorld as any;
 const CHUGOKU_ACTIVE_REGIONS = ['aki', 'suo', 'nagato', 'izumo', 'iwami', 'bingo'];
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira, background12] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira, background12, successors] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira, background12] as any[];
+const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira, background12, successors] as any[];
 /** 上野は Issue #159（2026-12-16 裁定、R-07）で西・北・東の3地域に分けた。 */
 const BACKGROUND_FACES = ['izumi', 'kii', 'tajima', 'mimasaka', 'iki', 'tsushima', 'izu', 'ise_north', 'iga', 'sado', 'oki', 'tango'];
 const BACKGROUND_LOCAL = ['izumi_kishiwada', 'kii_kameyama', 'tajima_konosumiyama', 'mimasaka_takada', 'tsushima_kaneishi', 'ise_north_kanbe', 'sado_hamochi', 'tango_fuchu', 'iga_momochi', 'oki_kounoo'];
@@ -156,7 +168,7 @@ describe('全国版のデータ整合', () => {
     }
     expect(world.relations.slice(0, base.relations.length)).toEqual(base.relations);
     expect(world.period.start).toEqual(base.period.start);
-    expect(world.period.end).toEqual([1574, 12]);
+    expect(world.period.end).toEqual([1577, 12]);
     const { month } = (referenceData as any).final_state;
     const at = (m: number[]) => m[0] * 12 + m[1];
     expect(at(month)).toBeGreaterThanOrEqual(at(world.period.start));
@@ -262,7 +274,7 @@ describe('上杉（越後）の本データ化（Issue #87）', () => {
   const NEW9 = ['nagao-masakage', 'naoe-kagetsuna', 'nakajo-fujisuke', 'irobe-katsunaga', 'honjo-shigenaga',
     'kitajo-takahiro', 'takanashi-masayori', 'murakami-yoshikiyo', 'kawada-nagachika'];
   const persons = uesugi.records.filter((r: any) => r.kind === 'person') as any[];
-  const inWorld = Object.keys(world.persons).filter((id) => world.persons[id].faction === 'uesugi');
+  const inWorld = Object.keys(worldBeforeSuccessors.persons).filter((id) => world.persons[id].faction === 'uesugi');
 
   it('world の上杉の人物は、既存2名と採用・注記つき採用の新規9名だけ', () => {
     expect(inWorld.sort()).toEqual(['uesugi-kakizaki-kageie', 'uesugi-kenshin', ...NEW9].sort());
@@ -273,7 +285,7 @@ describe('上杉（越後）の本データ化（Issue #87）', () => {
       expect(uesugi.records.some((x: any) => x.kind === 'stats' && x.id === id && x.evidence_type === 'model'), id).toBe(true);
     }
     for (const r of persons.filter((p) => ['held', 'downgraded'].includes(p.verdict) || p.in_world === false)) {
-      if (r.id !== 'uesugi-kakizaki-kageie') expect(world.persons, r.id).not.toHaveProperty(r.id);
+      if (r.id !== 'uesugi-kakizaki-kageie') expect(worldBeforeSuccessors.persons, r.id).not.toHaveProperty(r.id);
     }
   });
 
@@ -721,7 +733,7 @@ describe('今川・織田・松平の薄い肉入れ（Issue #264 工程2）', (
   });
 
   it('松平の家臣は人物・能力値・所属の記録を持ち、能力値は雛形値', () => {
-    const roster = Object.keys(world.persons).filter((id) => world.persons[id].faction === 'matsudaira');
+    const roster = Object.keys(worldBeforeSuccessors.persons).filter((id) => world.persons[id].faction === 'matsudaira');
     const people = thin.filter((r) => r.kind === 'person');
     expect(roster.sort()).toEqual(['matsudaira-motoyasu', ...people.map((r) => r.id)].sort());
     for (const r of people) {
@@ -2372,7 +2384,7 @@ describe('九州データの統合（Issue #93）', () => {
   });
 
   it('V2/V5: 配置一覧と世界が事実ごとに完全一致し、生月・家所属の反例がすべて失敗する', () => {
-    expect(verifyKyushuPlacement(world, KYUSHU_DATA)).toEqual([]);
+    expect(verifyKyushuPlacement(worldBeforeSuccessors, KYUSHU_DATA)).toEqual([]);
 
     // 反例1: 両方の義弘を1月（18421）にする
     const badYoshiWorld = structuredClone(world);
@@ -2769,7 +2781,7 @@ describe('関東残部データの統合（Issue #96）', () => {
   });
 
   it('V2/V3/V5: 配置一覧と世界・生年・系譜・没年除外が一致し、反例をすべて検出する', () => {
-    expect(verifyKantoState(world, KANTO_DATA, abdication)).toEqual([]);
+    expect(verifyKantoState(worldBeforeSuccessors, KANTO_DATA, abdication)).toEqual([]);
 
     // V3: 新規14名のうち生年月を持つのは義重・高増・邦胤・業盛と Issue #254 の7名
     const births = Object.fromEntries(
@@ -3039,7 +3051,7 @@ describe('奥羽データの統合（Issue #94）', () => {
   it('V2: 世界の奥羽の人物は採用系の部分集合で、保留・格下げの ID は世界のどこにも無い', () => {
     const byId = (id: string) => OU_DATA.records.find((r: any) => r.kind === 'person' && r.id === id);
     for (const id of OU_PERSON_SET) expect(ADOPTED_CODES, id).toContain(byId(id).verdict);
-    const worldText = JSON.stringify(world);
+    const worldText = JSON.stringify(worldBeforeSuccessors);
     const notPlaced = claimedOu(OU_DATA).filter((r: any) => !ADOPTED_CODES.includes(r.verdict) && ['person', 'castle', 'place'].includes(r.kind));
     expect(notPlaced.length).toBeGreaterThan(0);
     for (const r of notPlaced) {
@@ -3048,7 +3060,7 @@ describe('奥羽データの統合（Issue #94）', () => {
     }
     // 採用系でも置かない人物（裁定5・本拠の城に当たらない地点）は、世界に無い
     for (const id of ['date-masamune', 'tozawa-moriyasu', 'katakura-kagetsuna']) expect(worldText.includes(`"${id}"`), id).toBe(false);
-    expect(verifyOuPlacement(world)).toEqual([]);
+    expect(verifyOuPlacement(worldBeforeSuccessors)).toEqual([]);
   });
 
   it('V2: 伊達政宗は persons・births・lineage・heirs のどこにも無い', () => {
@@ -3177,7 +3189,7 @@ describe('奥羽データの統合（Issue #94）', () => {
   });
 
   it('V2: 実際の値の照合。表に無い父子・後継・役割を足した複製は不合格になる', () => {
-    expect(verifyOuPlacement(world)).toEqual([]);
+    expect(verifyOuPlacement(worldBeforeSuccessors)).toEqual([]);
     // 表に無い父子（稙宗→中野）。両者が名簿にいても書かれない
     const extraParent = structuredClone(world);
     extraParent.lineage.parentage['nakano-munetoki'] = { father: 'date-tanemune', mother: null };
