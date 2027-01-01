@@ -4,6 +4,8 @@ import {
   IncidentConfig, IncidentEngine, IncidentValueError, validateInvariants, type ConfigValues, type Region, type State,
 } from './index.ts';
 import { advanceEconomyAndSupply, defenseRelief, reliefLosses, resolveCampaignsAndBattles, resolveConflictsAndLaunch } from './processes.ts';
+import { resolveInfiltrations, resolveVassalIndependence } from './repertoire.ts';
+import { distributeFaction, retireFaction } from './succession.ts';
 import { person, region, START, twoSides } from '../../test-fixtures/twoSides.ts';
 
 /** a は r0（後方）と r1（前線の起点）、b は r2（目標）と r3（その後背）。 */
@@ -341,6 +343,115 @@ describe('攻囲', () => {
     expect(engine.chronicle.filter((i) => i.kind === 'battle' && i.campaign_id === 'c2')).toHaveLength(0);
     expect(engine.state.campaigns.c2).toMatchObject({ phase: 'retreated', objective_outcome: 'aborted_ally_occupied' });
     expect(engine.state.campaigns.c1.phase).toBe('besieging');
+  });
+
+  it('自軍攻囲中に浸透が完了すると、攻囲作戦を aborted_ally_occupied で帰還させ、同月の敵侵攻で自領攻囲が残らない（#465）', () => {
+    const state = besiegeable();
+    state.persons.agent_a = { ...person('a'), role: 'retainer', stats: { ...person('a').stats, intellect: 100 } };
+    const engine = engineOf(state, { ...SIEGE, SEAT_RESIST_ENABLED: 0 });
+    resolveCampaignsAndBattles(engine.ctx);
+    expect(engine.state.campaigns.c1.phase).toBe('besieging');
+    const originMobileBefore = engine.state.regions.r1.mobilizable_troops;
+    const besiegerTroops = engine.state.campaigns.c1.troops_active;
+    const besiegerSupply = engine.state.campaigns.c1.supply_carried;
+    const originSupplyBefore = engine.state.regions.r1.supply_stock;
+
+    engine.state.infiltrations = {
+      inf1: {
+        actor: 'a', target_region: 'r2', target_faction: 'b', agent: 'agent_a',
+        progress: 99, phase: 'active', start_month: START, months_active: 1, last_incident_id: 'inc-0',
+      },
+    };
+    resolveInfiltrations(engine.ctx, []);
+    validateInvariants(engine.state);
+
+    expect(engine.state.regions.r2.controller).toBe('a');
+    expect(engine.state.campaigns.c1).toMatchObject({ phase: 'aborted', objective_outcome: 'aborted_ally_occupied', troops_active: 0, supply_carried: 0 });
+    expect(engine.state.persons.head_a.active_campaign_id).toBeNull();
+    expect(engine.state.regions.r1.mobilizable_troops).toBe(originMobileBefore + besiegerTroops);
+    expect(engine.state.regions.r1.supply_stock).toBe(originSupplyBefore + besiegerSupply);
+
+    // 同月の敵（b）からの侵攻でも attacker === defender の siege_lifted は起きない
+    engine.state.persons.atk_b = { ...person('b'), stats: { ...person('b').stats, leadership: 100, valor: 100, intellect: 100 } };
+    engine.state.campaigns.c2 = {
+      attacker: 'b', commander: 'atk_b', origin: 'r3', target: 'r2', troops_active: 500, supply_carried: 500,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START + 1,
+    };
+    engine.state.persons.atk_b.active_campaign_id = 'c2';
+    step(engine);
+    validateInvariants(engine.state);
+    expect(engine.chronicle.filter((i) => i.kind === 'siege_lifted' && i.roles.attacker === i.roles.defender)).toHaveLength(0);
+  });
+
+  it('友好勢力が攻囲中の地域を浸透で取得した場合も、友好勢力の攻囲作戦が閉じて帰還する（#465）', () => {
+    const state = withThirdParty(true);
+    state.persons.agent_a = { ...person('a'), role: 'retainer', stats: { ...person('a').stats, intellect: 100 } };
+    state.campaigns.c1.attacker = 'c';
+    state.campaigns.c1.commander = 'head_c';
+    state.campaigns.c1.origin = 'r4';
+    state.persons.head_a.active_campaign_id = null;
+    state.persons.head_c.active_campaign_id = 'c1';
+    const engine = engineOf(state, { ...SIEGE, SEAT_RESIST_ENABLED: 0 });
+    resolveCampaignsAndBattles(engine.ctx);
+    expect(engine.state.campaigns.c1.phase).toBe('besieging');
+
+    engine.state.infiltrations = {
+      inf1: {
+        actor: 'a', target_region: 'r2', target_faction: 'b', agent: 'agent_a',
+        progress: 99, phase: 'active', start_month: START, months_active: 1, last_incident_id: 'inc-0',
+      },
+    };
+    resolveInfiltrations(engine.ctx, []);
+    validateInvariants(engine.state);
+    expect(engine.state.regions.r2.controller).toBe('a');
+    expect(engine.state.campaigns.c1).toMatchObject({ phase: 'aborted', objective_outcome: 'aborted_ally_occupied' });
+    expect(engine.state.persons.head_c.active_campaign_id).toBeNull();
+  });
+
+  it('吸収・従属独立で攻囲先が自領になったときも攻囲作戦を閉じ、自領攻囲の不変条件で守る（#465）', () => {
+    // 吸収
+    const absorbed = besiegeable();
+    absorbed.factions.b.absorbers = ['a'];
+    const e1 = engineOf(absorbed, SIEGE);
+    resolveCampaignsAndBattles(e1.ctx);
+    expect(e1.state.campaigns.c1.phase).toBe('besieging');
+    const ext = e1.ctx.emit('faction_extinct', { roles: { faction: 'b', predecessor: 'head_b' } });
+    retireFaction(e1.ctx, 'b', ext, ext.incident_id);
+    distributeFaction(e1.ctx, 'b', ext, 'a', ext.incident_id, []);
+    validateInvariants(e1.state);
+    expect(e1.state.regions.r2.controller).toBe('a');
+    expect(e1.state.campaigns.c1).toMatchObject({ phase: 'aborted', objective_outcome: 'aborted_ally_occupied' });
+
+    // 不変条件が自領攻囲を拒否すること
+    const bad = besiegeable();
+    const e2 = engineOf(bad, SIEGE);
+    resolveCampaignsAndBattles(e2.ctx);
+    e2.state.regions.r2.controller = 'a';
+    expect(() => validateInvariants(e2.state)).toThrow(/besieges own region/);
+
+    // 従属独立（新支配者の友好勢力が攻囲していた場合）
+    const indep = withThirdParty(true);
+    indep.factions.c.overlord = 'b';
+    indep.factions.c.home_region = 'r4';
+    indep.factions.b.head_changed_month = START - 1;
+    indep.factions.b.leadership_head_changed_month = START - 1;
+    indep.factions.b.leadership_head_change_incident_id = 'inc-hd';
+    indep.persons.head_c.stats.ambition = 90;
+    indep.relations = [{ between: ['a', 'c'], kind: 'alliance' }, { between: ['b', 'c'], kind: 'subordinate' }];
+    indep.regions.r4.controller = 'b';
+    indep.regions.r4.garrison = 500;
+    indep.campaigns.c1.target = 'r4';
+    indep.regions.r4.neighbors.push('r1');
+    indep.regions.r1.neighbors.push('r4');
+    const e3 = engineOf(indep, SIEGE);
+    resolveCampaignsAndBattles(e3.ctx);
+    expect(e3.state.campaigns.c1.phase).toBe('besieging');
+    resolveVassalIndependence(e3.ctx, [{
+      kind: 'vassal_independence', faction_id: 'c', overlord_id: 'b', deciding_head_id: 'head_c', priority_score: 100,
+    }]);
+    validateInvariants(e3.state);
+    expect(e3.state.regions.r4.controller).toBe('c');
+    expect(e3.state.campaigns.c1).toMatchObject({ phase: 'aborted', objective_outcome: 'aborted_ally_occupied' });
   });
 });
 

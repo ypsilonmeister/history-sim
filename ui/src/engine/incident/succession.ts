@@ -5,7 +5,7 @@ import type { Incident, State, StateDiff, Relation } from './types.ts';
 import { req, sortedKeys, compareStr, compareTuple, safeInt, pyJson } from './pycompat.ts';
 import { reconcileAbdication, reconcileInfiltrations } from './reconcile.ts';
 import { activeCampaigns, effectiveAuthority } from './state.ts';
-import { abortCampaign, clearOccupation, disperse, closeCampaign } from './forces.ts';
+import { abortCampaign, abortFriendlySiege, clearOccupation, disperse, closeCampaign } from './forces.ts';
 import { clearNominal, nominal } from './authority.ts';
 import { acceptPatron } from './relations.ts';
 
@@ -321,6 +321,7 @@ export function distributeFaction(ctx: Context, fid: string, record: Incident, a
       regionsOutcome[rid] = { disposition: 'occupied', controller: newOwner };
     } else if (absorbedBy !== null) {
       ctx.set(diffs, 'regions', rid, 'controller', absorbedBy);
+      abortFriendlySiege(ctx, rid, absorbedBy, transferCause);
       regionsOutcome[rid] = { disposition: 'absorbed', controller: absorbedBy };
     } else {
       disperse(diffs, 'regions', rid, 'garrison', r.garrison);
