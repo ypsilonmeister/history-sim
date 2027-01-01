@@ -34,6 +34,8 @@ export type Ledger = {
   moved: Record<string, Record<string, number>>;
   /** 権利ごとの支払済みの量（親をたどった先にも数える） */
   spent: Record<string, number>;
+  /** 移籍（人物と月）ごとに採った要請の ID */
+  adopted: Record<string, string>;
   done: string[];
 };
 export type Request = {
@@ -44,17 +46,19 @@ export type Request = {
   /** その行動に必要な量（ある場合だけ） */
   need?: Partial<Record<Part, number>>;
 };
-/** 離反が成立した出来事。エンジンの defection_succeeded か、盤面の操作で与える。 */
-export type Moved = { person: string; from: string; to: string; month: number };
+/** 離反が成立した出来事。request は採った要請の ID（1回の移籍で決済するのは1件だけ）。
+ * エンジンの defection_succeeded は要請を持たないので、呼ぶ側が与える。 */
+export type Moved = { request: string; person: string; from: string; to: string; month: number };
 export type Judged = {
   request: Request; month: number; version: string;
   parts: Record<Part, Judgement>; consent: Judgement; overall: Verdict;
 };
-export type Outcome = { id: string; status: 'settled' | 'not-defected' | 'stale' | 'blocked' | 'held' | 'already-done';
+export type Outcome = { id: string;
+  status: 'settled' | 'not-defected' | 'not-adopted' | 'stale' | 'blocked' | 'held' | 'already-done';
   moved: Partial<Record<Part, number>>; held: Part[] };
 
 export const emptyLedger = (): Ledger =>
-  ({ controlEpoch: {}, delegateEpoch: {}, rights: [], consents: {}, moved: {}, spent: {}, done: [] });
+  ({ controlEpoch: {}, delegateEpoch: {}, rights: [], consents: {}, moved: {}, spent: {}, adopted: {}, done: [] });
 
 const judgement = (verdict: Verdict, reason: string, amount: number | null = null): Judgement =>
   ({ verdict, reason, amount });
@@ -273,6 +277,7 @@ function usedRight(state: State, ledger: Ledger, j: Judged, part: Part): string 
 /**
  * 同じ月の請求を一括で決済する。before は決済前の盤面、after は離反を解決した後の盤面、events は成立した移籍。
  * 生きている本人が、この月に別の所属から移り先へ移った出来事がなければ何も移さない。
+ * 移るのは出来事が採った要請だけ。同じ人の同じ月の移籍で採った要請が食い違えば保留する。
  * 判定の後に地域の権限が変わった請求も移さない。同じ資源（親子の権利を含む）の合計が確定量を
  * 超えたら、その資源への請求をすべて保留する。渡した台帳は書き換えず、全部成功した場合だけ新しい台帳を返す。
  */
@@ -281,6 +286,7 @@ export function settle(before: State, after: State, ledger: Ledger, candidates: 
   const outcomes = new Map<string, Outcome>();
   type Claim = { j: Judged; part: Part; amount: number; right: string };
   let claims: Claim[] = [];
+  const adopted: [string, string][] = [];
   // 実行の直前にもう一度確かめる。版が違う候補は判定し直したものに置き換える。
   const judged = candidates.map((j) => recheck(before, ledger, j, month));
   const ids = judged.map((j) => j.request.id);
@@ -292,11 +298,17 @@ export function settle(before: State, after: State, ledger: Ledger, candidates: 
     if (ledger.done.includes(request.id)) { outcome.status = 'already-done'; continue; }
     const from = before.persons[request.person]?.faction;
     const person = after.persons[request.person];
-    const happened = events.some((e) => e.person === request.person && e.month === month
-      && e.from === from && e.to === request.to);
-    if (!happened || from === request.to || !person?.alive || person.faction !== request.to) {
+    const moves = events.filter((e) => e.person === request.person && e.month === month);
+    const happened = moves.filter((e) => e.from === from && e.to === request.to);
+    if (!happened.length || from === request.to || !person?.alive || person.faction !== request.to) {
       outcome.status = 'not-defected'; continue;
     }
+    if (!happened.some((e) => e.request === request.id)) { outcome.status = 'not-adopted'; continue; }
+    const move = JSON.stringify([request.person, month]);
+    if (new Set(moves.map((e) => e.request)).size > 1 || (ledger.adopted[move] ?? request.id) !== request.id) {
+      outcome.status = 'held'; continue;
+    }
+    adopted.push([move, request.id]);
     if (authorityOf(after, request.region) !== authorityOf(before, request.region)) { outcome.status = 'stale'; continue; }
     if (request.action === 'independent-with-base' && j.overall !== '可') { outcome.status = 'blocked'; continue; }
     for (const part of PARTS) {
@@ -325,6 +337,7 @@ export function settle(before: State, after: State, ledger: Ledger, candidates: 
     && outcomes.get(j.request.id)!.held.length).map((j) => j.request.id));
   claims = claims.filter((c) => !held.includes(c) && !aborted.has(c.j.request.id));
   const next = structuredClone(ledger);
+  for (const [move, id] of adopted) next.adopted[move] = id;
   claims.forEach((c, i) => {
     if (i === failAt) throw Error('injected failure');
     const account = next.moved[keyOf(c)] ??= {};

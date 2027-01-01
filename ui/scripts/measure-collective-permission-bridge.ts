@@ -45,7 +45,7 @@ function authorize(history: History, month: number, request: Request, b: Binding
 }
 
 function bridge(history:History, month:number, state:State, ledger:Ledger, requests:Request[],
-  bindings:Binding[], cohorts:Cohorts|null, allocations:Assignments|null) {
+  bindings:Binding[], cohorts:Cohorts|null, allocations:Assignments|null, accepted?:string[]) {
   const row=history.rows.find(r=>r.month===month);
   const base=structuredClone(ledger);
   // Never inherit a previously issued consent in the synthetic integration.
@@ -63,9 +63,8 @@ function bridge(history:History, month:number, state:State, ledger:Ledger, reque
     const matches=bindings.filter(b=>b.actionId===r.id);
     if(matches.length>1) return decision('不明','ambiguous-binding');
     const b=matches[0];
-    // #458's movement event has no accepted action ID yet. Multiple
-    // proposals for one person/destination cannot be distinguished safely.
-    if(requests.filter(q=>q.person===r.person && q.to===r.to).length!==1)
+    // With no explicit selection, competing proposals cannot be distinguished.
+    if(!accepted && requests.filter(q=>q.person===r.person).length!==1)
       return decision('不明','ambiguous-move-event');
     const auth=authorize(history,month,r,b);
     if(auth.verdict!=='可') return auth;
@@ -83,9 +82,13 @@ function bridge(history:History, month:number, state:State, ledger:Ledger, reque
   });
   const judged=requests.map(r=>judge(state,base,r,month));
   const before=structuredClone(state),after=structuredClone(state);
-  const events:Moved[]=requests.map(r=>({person:r.person,from:state.persons[r.person].faction!,to:r.to,month}));
-  // Synthetic counterfactual: personal movement is held fixed as in #458.
-  for(const r of requests) after.persons[r.person].faction=r.to;
+  const selected=accepted===undefined?requests.filter(r=>requests.filter(q=>q.person===r.person).length===1):
+    requests.filter(r=>accepted.includes(r.id));
+  if(accepted && (new Set(accepted).size!==accepted.length||selected.length!==accepted.length||
+    new Set(selected.map(r=>r.person)).size!==selected.length)) throw Error('invalid accepted actions');
+  const events:Moved[]=selected.map(r=>({request:r.id,person:r.person,from:state.persons[r.person].faction!,to:r.to,month}));
+  // Synthetic counterfactual: personal movement is supplied explicitly.
+  for(const r of selected) after.persons[r.person].faction=r.to;
   const snapshot=structuredClone([before,after,base]);
   const result=settle(before,after,base,judged,events,month);
   assert.deepEqual([before,after,base],snapshot,'no engine or input ledger writes');
@@ -156,17 +159,54 @@ export function verifyBridge() {
   noMove(wrongAction);
   const partial=run({ledger:{...s.ledger,rights:s.ledger.rights.filter(r=>r.kind!=='revenue')}});
   assert(partial.gates.every(d=>d.verdict==='可'));noMove(partial);
-  noMove(run({month:m-1,allocations:[]}));
+  const missingRow=run({month:m-1,allocations:[]});
+  noMove(missingRow);assert(missingRow.gates.every(g=>g.reason==='no-current-row'));
+  const wrongScope=structuredClone(h);wrongScope.grants[0].region='other';
+  const wrongScopeResult=run({history:wrongScope});
+  assert.deepEqual(wrongScopeResult.gates[0],decision('不可','scope-mismatch'));
+  assert.deepEqual(wrongScopeResult.outcomes.map(o=>o.moved),[{},expected]);
+  const wrongSource=run({bindings:[{...bind[0],issuer:'other'},bind[1]]});
+  assert.deepEqual(wrongSource.gates[0],decision('不可','source-mismatch'));
+  assert.deepEqual(wrongSource.outcomes.map(o=>o.moved),[{},expected]);
+  const multiBind=run({bindings:[...bind,bind[0]]});
+  assert.deepEqual(multiBind.gates[0],decision('不明','ambiguous-binding'));
+  assert.deepEqual(multiBind.outcomes.map(o=>o.moved),[{},expected]);
   noMove(run({bindings:bind.map(b=>({...b,to:'other'}))}));
   noMove(run({bindings:bind.map(b=>({...b,group:'other'}))}));
   const expired=structuredClone(h);for(const e of expired.events)if(e.kind==='request')e.request.expires=m-1;
   noMove(run({history:expired}));
-  const unknown=structuredClone(h);for(const g of unknown.rows[0].groups){g.central={allowed:false,reason:'unresolved'};g.local={allowed:false,reason:'unresolved'};g.support=0;}
-  noMove(run({history:unknown,allocations:[]}));
-  const ref=structuredClone(h);for(const g of ref.rows[0].groups){g.central={allowed:false,reason:'refused'};g.local={allowed:false,reason:'refused'};g.support=0;}
-  noMove(run({history:ref,allocations:[]}));
-  const conflict=structuredClone(h);for(const g of conflict.rows[0].groups){g.central={allowed:false,reason:'conflicting-replies'};g.local={allowed:false,reason:'conflicting-replies'};g.support=0;}
-  noMove(run({history:conflict,allocations:[]}));
+  // Keep a different channel able to supply participation (50 units
+  // each). The action's particular consent, not resource availability,
+  // must stop the transfer. These are synthetic counterfactual rows.
+  for(const [reason,verdict,mapped] of [['unresolved','不明','unanswered'],
+    ['refused','不可','refused'],['conflicting-replies','不明','conflicting-evidence']] as const) {
+    const history=structuredClone(h);
+    history.rows[0].groups[0].central={allowed:false,reason};
+    history.rows[0].groups[0].local={allowed:true,reason:'assented'};
+    history.rows[0].groups[1].local={allowed:false,reason};
+    history.rows[0].groups[1].central={allowed:true,reason:'assented'};
+    const x=run({history});assert.equal(x.assigned,100);
+    assert(x.gates.every(g=>g.verdict===verdict && g.reason===mapped));noMove(x);
+  }
+  // Two independently authorized actions ask to use ONE group's explicit
+  // allocation. Prevent assigning its same 50 units to both.
+  const groupHistory=structuredClone(h), sourceEvent=groupHistory.events.find(e=>e.kind==='request'&&e.request.id===bind[0].source)!;
+  assert(sourceEvent.kind==='request');
+  groupHistory.events.push({...sourceEvent,id:'synthetic-local-action-event',request:{...sourceEvent.request,
+    id:'synthetic-local-action',channel:'local',issuer:s.a+'-local'}});
+  groupHistory.rows[0].groups[0].local={allowed:true,reason:'assented'};
+  const groupReq=[s.requests[0],{...s.requests[1],region:s.requests[0].region}];
+  const groupBind=[bind[0],{...bind[1],source:'synthetic-local-action',group:s.a,channel:'local' as const,
+     issuer:s.a+'-local',region:groupReq[1].region}];
+  const groupWorld=structuredClone(s.world);groupWorld.regions[groupReq[0].region].resource_bases=[groupReq[0].person,groupReq[1].person];
+  const groupLedger={...s.ledger,rights:s.ledger.rights.map(r=>r.region===s.requests[1].region?{...r,region:groupReq[0].region}:r)};
+  const groupDouble=bridge(groupHistory,m,groupWorld,groupLedger,groupReq,groupBind,s.cohorts,s.plans[0]);
+  assert.equal(groupDouble.assigned,100);
+  assert(groupDouble.gates.every(g=>g.reason==='ambiguous-action-allocation'));noMove(groupDouble);
+  for(let n=0;n<2;n++){
+    const single=bridge(groupHistory,m,groupWorld,groupLedger,[groupReq[n]],[groupBind[n]],s.cohorts,s.plans[0]);
+    assert.deepEqual(single.outcomes[0].moved,expected);
+  }
   const withdrawn=run({month:h.rows[2].month,allocations:s.plans[2]});assert.equal(withdrawn.gates[0].reason,'old-request');
   const replaced=run({month:h.rows[6].month,allocations:s.plans[6]});assert.equal(replaced.gates[1].reason,'scope-changed');
   // Both distinct requests have their own source assent and non-overlapping
@@ -179,11 +219,18 @@ export function verifyBridge() {
   const doubleLedger={...s.ledger,rights:s.ledger.rights.map(r=>r.region===doubleRequests[1].region?{...r,holder:doubleRequests[1].person}:r)};
   const ambiguous=bridge(h,m,doubleWorld,doubleLedger,doubleRequests,doubleBindings,s.cohorts,s.plans[0]);
   assert(ambiguous.gates.every(g=>g.reason==='ambiguous-move-event'));noMove(ambiguous);
+  for(let n=0;n<2;n++){
+    const explicit=bridge(h,m,doubleWorld,doubleLedger,doubleRequests,doubleBindings,s.cohorts,s.plans[0],[doubleRequests[n].id]);
+    assert.deepEqual(explicit.outcomes.map(o=>o.moved),n===0?[expected,{}]:[{},expected]);
+    assert.equal(explicit.outcomes[1-n].status,'not-adopted');
+    assert.equal(explicit.events[0].request,doubleRequests[n].id);
+  }
+  assert.throws(()=>bridge(h,m,doubleWorld,doubleLedger,doubleRequests,doubleBindings,s.cohorts,s.plans[0],doubleRequests.map(r=>r.id)),/invalid accepted actions/);
   const once=run(), twice=settle(once.before,once.after,JSON.parse(JSON.stringify(once.ledger)),once.judged,once.events,m);
   assert(twice.outcomes.every(o=>o.status==='already-done'));assert.deepEqual(twice.ledger,once.ledger);
   const personal=run({requests:s.requests.map(r=>({...r,action:'move-with-base',rights:{}})),bindings:[],cohorts:null});
   assert(personal.after.persons[s.requests[0].person].faction===s.requests[0].to);
   assert(personal.gates.every(d=>d.verdict==='対象外'));noMove(personal);
-  return {trajectories,variants,monthCases:variants*8,expectedUnits,expectedAssets,boundaryChecks:20};
+  return {trajectories,variants,monthCases:variants*8,expectedUnits,expectedAssets,boundaryChecks:25, additionalPositiveControls:4};
 }
 export function main(){console.log(JSON.stringify(verifyBridge(),null,2));}
