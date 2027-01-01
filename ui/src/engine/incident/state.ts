@@ -1,3 +1,4 @@
+import { collectiveActive } from './collectiveDiplomacy.ts';
 /** 状態の参照ヘルパ、正規化ハッシュ、不変条件の検査（§11-2, §11-7）。 */
 import { floorDiv, compareStr, compareTuple, IncidentValueError, pyJson, req, safeInt, sha256Strict, sortedKeys } from './pycompat.ts';
 import { VALID_MEMBERSHIP_KINDS } from './lineage.ts';
@@ -163,7 +164,7 @@ export const isCollapsed = (state: State, fid: string): boolean => {
 /** 無領（または層Cの孤立地域のみ）のまま数えている勢力（§11-79）。月の途中で領地・作戦・宗主を得た変化も拾う。 */
 export const isAdrift = (state: State, fid: string, cfg?: ConfigValues): boolean => {
   const f = req(state.factions, fid);
-  if ((f.landless?.since_month ?? null) === null || f.overlord || !f.exists || isNominalHouse(state, fid)) return false;
+  if ((f.landless?.since_month ?? null) === null || f.overlord || !f.exists || isNominalHouse(state, fid) || collectiveActive(f)) return false;
   if (isCollapsed(state, fid)) return true;
   if (!cfg || cfg.PROVISIONAL_VACANCY_CLOSED !== 1) return false;
   return regionsOfFaction(state, fid).every(([, r]) => isClosedIsolated(cfg, state.regions, r))
@@ -637,6 +638,26 @@ export function validateInvariants(state: State): void {
     }
     require(f.exhaustion <= 100, `factions.${fid}.exhaustion > 100`);
     const head = req(f, 'head');
+    const collective = f.collective_diplomacy;
+    if (collective) {
+      const label = `factions.${fid}.collective_diplomacy`;
+      require(typeof collective.active === 'boolean'
+        && typeof collective.generation === 'string' && !!collective.generation
+        && typeof collective.revision === 'string' && !!collective.revision
+        && Array.isArray(collective.mandates), `${label} invalid identity`);
+      require(!collective.active || (collectiveActive(f) && f.de_facto_leader == null), `${label} must be headless`);
+      const ids = new Set<string>();
+      for (const m of collective.mandates) {
+        require(typeof m.id === 'string' && !!m.id && !ids.has(m.id)
+          && typeof m.generation === 'string' && !!m.generation && typeof m.revision === 'string' && !!m.revision
+          && m.counterpart !== fid && Object.hasOwn(factions, m.counterpart)
+          && (m.counterpart_generation === undefined || (typeof m.counterpart_generation === 'string' && !!m.counterpart_generation))
+          && ['propose_alliance', 'accept_alliance', 'make_peace', 'renew_peace'].includes(m.purpose)
+          && Number.isSafeInteger(m.from_month) && Number.isSafeInteger(m.expires_month)
+          && m.from_month < m.expires_month && [true, false, null].includes(m.assent), `${label} invalid mandate`);
+        ids.add(m.id);
+      }
+    }
     if (head !== null) {
       require(Object.hasOwn(persons, head), `factions.${fid} head ${head} not in persons`);
       require(req(persons[head], 'alive'), `factions.${fid} has a dead head`);

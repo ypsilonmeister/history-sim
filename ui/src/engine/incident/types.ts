@@ -53,7 +53,27 @@ export interface NominalCause {
   incident_id: string;
 }
 
+/** Experiment #102: an externally attested ongoing collective, not a substitute head.
+ * Generation and revision are non-reusable identities supplied by the collective ledger. */
+export type DiplomaticPurpose = 'propose_alliance' | 'accept_alliance' | 'make_peace' | 'renew_peace';
+export interface CollectiveIdentity { generation: string; revision: string }
+export interface DiplomaticMandate extends CollectiveIdentity {
+  id: string;
+  counterpart: string;
+  /** Required when the counterpart is also a collective; binds its generation. */
+  counterpart_generation?: string;
+  purpose: DiplomaticPurpose;
+  from_month: number;
+  expires_month: number;
+  assent: true | false | null;
+}
+export interface CollectiveDiplomacy extends CollectiveIdentity {
+  active: boolean;
+  mandates: DiplomaticMandate[];
+}
 export interface Faction {
+  /** No real world currently supplies this opt-in experimental record. */
+  collective_diplomacy?: CollectiveDiplomacy;
   nominal_cause?: NominalCause | null;
   nominal_superior?: string | null;
   nominal_house?: {
@@ -171,6 +191,7 @@ export interface WarProgress {
 }
 
 export interface MutualPeaceMeta {
+  collective_authorities?: [CollectiveIdentity | null, CollectiveIdentity | null];
   from_war?: boolean;
   heads?: [string | null, string | null];
   ahead?: boolean;
@@ -461,7 +482,8 @@ export interface InvasionIntent {
 export interface AllianceProposalIntent {
   readonly kind: 'alliance';
   proposer_id: string;
-  deciding_head_id: string;
+  deciding_head_id: string | null;
+  collective_proof?: string;
   target_id: string;
   priority_score: number;
   scheduled?: string;
