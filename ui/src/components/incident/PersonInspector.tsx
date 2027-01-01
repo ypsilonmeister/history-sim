@@ -1,7 +1,9 @@
 import {
   heirSummary, incidentsOfPerson, personFactionLabel, portraitPerson,
 } from '../../adapter/incidentView.ts';
+import { CORPS_NOTE, corpsArea, corpsDetail } from '../../adapter/corpsView.ts';
 import { ROLE_LABELS } from '../../data/metadata';
+import { corpsOfCommander } from '../../engine/incident/index.ts';
 import { incidentTitle, monthLabel, regionLabel, STAT_LABELS } from '../../engine/integration/text.ts';
 import type { IncidentSimulation } from '../../state/useIncidentSimulation.ts';
 import { PortraitFrame } from '../PortraitFrame';
@@ -16,6 +18,7 @@ export function IncidentPersonInspector({ id, sim, onTool }: {
   const campaign = person.active_campaign_id ? state.campaigns[person.active_campaign_id] : null;
   const headed = Object.keys(state.factions).find((fid) => state.factions[fid].head === id);
   const succession = headed ? heirSummary(state, headed) : null;
+  const corps = corpsOfCommander(state, id);
   const events = incidentsOfPerson(run.chronicle, id, viewMonth);
   return (
     <article className="inspector">
@@ -29,6 +32,10 @@ export function IncidentPersonInspector({ id, sim, onTool }: {
             onClick={() => onTool(id)}>手入れする</button>
         </div>
       </header>
+      {corps && (
+        <p>方面軍の軍団長: {corpsArea(corps)}（{corpsDetail(state, corps, run.first)}）
+          <span className="note">{CORPS_NOTE}</span></p>
+      )}
       <ul className="stats">
         {Object.entries(STAT_LABELS).filter(([key]) => person.stats[key] !== undefined).map(([key, label]) => {
           const value = person.stats[key];

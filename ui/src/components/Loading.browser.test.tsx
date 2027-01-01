@@ -293,6 +293,23 @@ describe('開く画面の読み込み', () => {
     await expect.poll(() => host.querySelectorAll('.iv-table').length).toBeGreaterThan(0);
   });
 
+  it.each([['戦況', '進行中の作戦'], ['勢力', '当主:'], ['地域・城', '支配の移り変わり']])('%sのタブは、失敗したら知らせ、再試行で中身が出る', async (name, shown) => {
+    const { requests, loadDialogs } = later();
+    root.render(<App worlds={source()} loadDialogs={loadDialogs} />);
+    await expect.poll(() => requests.length).toBe(1);
+    requests[0].reject(new Error('offline'));
+    await page.getByRole('tab', { name }).click();
+    await expect.poll(() => requests.length).toBe(2);
+    const body = () => host.querySelector('[role="tabpanel"]')?.textContent;
+    await expect.poll(body).toContain('読み込んでいます…');
+    requests[1].reject(new Error('offline'));
+    await expect.poll(body).toContain(`${name}を読み込めませんでした`);
+    await button('再試行').click();
+    await expect.poll(() => requests.length).toBe(3);
+    requests[2].resolve(dialogs);
+    await expect.poll(body).toContain(shown);
+  });
+
   it('StrictMode でも、待ちの画面は開いたままで、閉じられる', async () => {
     const { loadDialogs } = later();
     root.render(<StrictMode><App worlds={source()} loadDialogs={loadDialogs} /></StrictMode>);
