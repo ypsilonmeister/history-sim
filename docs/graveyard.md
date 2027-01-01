@@ -33,6 +33,7 @@
 | `REAR_LEVY_ENABLED` | 1 | [§11-93](design_11/11-093.md)（撃退時の荒廃軽減との組は下の墓） |
 | `SIEGE_GARRISON_RATIO` / `NON_COMBATANT_WIFE_ENABLED` | 75 / 1 | [攻囲比](decisions/2026-12-30_issue-313_siege-garrison-ratio.md)、[正室非戦闘化](decisions/2026-12-30_issue-384_exclude-wife-combatant.md) |
 | `PEACE_HOLDS` | 1 | [和睦の持続](decisions/2026-12-27_issue-226_peace-end.md)（2026-12-31 `e4-0.49` で単独既定化、[追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)） |
+| `SIEGE_BASE_TURN_ENABLED` | 1 | [囲まれた城の拠点持ちの家臣](decisions/2027-01-01_issue-280_besieged-base-holders.md)（2027-01-01 `e4-0.51` で既定化） |
 
 ## 索引
 
@@ -84,7 +85,6 @@
 | 家中 | #63 | ⚰ 美濃は内側から崩れる | なし |
 | 家中 | #63 | 💤 家中の同意・加齢・在位・遠征の兵の上限 | `HOUSE_CONSENT_ENABLED` `AGING_ENABLED` `TENURE_AUTHORITY_ENABLED` `VASSAL_LEVY_WITHHELD_PERCENT` |
 | 家中 | #63 | 💤 拠点持ちの家臣が攻め手に付く | なし（未実装） |
-| 家中 | #280 #63 | 💤 囲まれた城では拠点持ちの家臣が寄せ手に付く | `SIEGE_BASE_TURN_ENABLED` |
 | 家中 | #103 | 💤 家臣団の負担で代替わり | `RETAINER_BURDEN_ENABLED` |
 | 家中 | #384 | 💤 毛利元就を実権者に置く | なし（データ `de_facto_leader`） |
 | 家中 | #384 | ⚰ 実権者も浸透の役に就ける | なし（コードなし） |
@@ -381,12 +381,6 @@
 - **状態の理由**: 未実装の設計。美濃は落ちるが 1563-08 で史実より4年早く、駿河は悪くなる
 - **生き返る条件**: （記録）美濃の中に、城を順に失う段階を先に作る
 - **出典**: [base-holders-turn](decisions/2026-12-27_issue-63_base-holders-turn.md)・2026-12-27
-
-### 💤 囲まれた城では、拠点を持つ家臣が寄せ手に付く — `SIEGE_BASE_TURN_ENABLED`
-
-- **状態の理由**: 既定無効で実装済み。オーナーの判断待ち。振幅0では何も落とさず、南近江の取得が1571-01→1569-05、出雲が1567-07→1566-10と史実に近づく。しかし出雲（39、必須）の合格が、振幅10で19/20→14/20、振幅20で19/20→11/20に減る
-- **生き返る条件**: （記録）オーナーが振幅0の線で採ると決めること。または（推測）出雲の侵攻・支城・補給の遮断・包囲を段階に分けてから測り直す
-- **出典**: [besieged-base-holders](decisions/2027-01-01_issue-280_besieged-base-holders.md)・2027-01-01
 
 ### 💤 家臣団の負担で代替わり — `RETAINER_BURDEN_ENABLED`
 

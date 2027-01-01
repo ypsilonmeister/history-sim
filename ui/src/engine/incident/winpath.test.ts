@@ -216,8 +216,8 @@ describe('攻囲', () => {
     };
     const turned = (engine: IncidentEngine) => engine.chronicle.filter((i) => i.kind === 'siege_base_turned');
 
-    it('既定では誰も付かない', () => {
-      expect(new IncidentConfig().SIEGE_BASE_TURN_ENABLED).toBe(0);
+    it('既定で有効。0 なら誰も付かない', () => {
+      expect(new IncidentConfig().SIEGE_BASE_TURN_ENABLED).toBe(1);
       const engine = begin(held(), { ...TURN, SIEGE_BASE_TURN_ENABLED: 0 });
       step(engine);
       expect(turned(engine)).toEqual([]);
