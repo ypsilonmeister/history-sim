@@ -5,11 +5,12 @@ import type { SuccessionCutIn } from '../adapter/successionView.ts';
 import { IncidentConfig, type Intervention } from '../engine/incident/index.ts';
 import type { ConfigValues } from '../engine/incident/types.ts';
 import { diffChronicles, diffSummaries, highlightIncidents, summarizeState } from '../engine/integration/compare.ts';
-import { startRun, type IntegrationResult, type RunSteps } from '../engine/integration/runner.ts';
+import { startRun } from '../engine/integration/runner.ts';
 import { monthLabel } from '../engine/integration/text.ts';
 import type { WorldDef } from '../data/worldDef.ts';
 import { describeInterventions, sameOverrides } from './specimenBase.ts';
 import type { IncidentSettings } from './specimens.ts';
+import { withCorpsLog, type ViewerRun, type ViewerSteps } from './corpsLog.ts';
 import { upsertIntervention } from './interventions.ts';
 import { runChunk } from './progressiveRun.ts';
 
@@ -19,29 +20,29 @@ export type Speed = keyof typeof SPEEDS;
 /** カットインを出さない条件（#246）: 手動の無効化、または超速い（割り込みで止めない）。 */
 export const cutInsSuppressed = (speed: Speed, muted: boolean): boolean => muted || speed === '超速い';
 
-const startIn = (def: WorldDef, s: IncidentSettings): RunSteps =>
-  startRun(def.world, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions, registry: def.registry,
+const startIn = (def: WorldDef, s: IncidentSettings): ViewerSteps =>
+  withCorpsLog(startRun(def.world, { worldSeed: s.worldSeed, amplitude: s.amplitude, interventions: s.interventions, registry: def.registry,
     // 実験機構の上書き（#242）。無いときは既定の IncidentConfig のまま
     config: s.configOverrides ? new IncidentConfig(s.configOverrides as Partial<ConfigValues>) : undefined,
     // UI は状態ハッシュを読まない。毎月の SHA-256 を省く
-    captureStateHashes: false });
+    captureStateHashes: false }));
 
-export const runIn = (def: WorldDef, s: IncidentSettings): IntegrationResult => startIn(def, s).finish();
+export const runIn = (def: WorldDef, s: IncidentSettings): ViewerRun => startIn(def, s).finish();
 
 interface WorldState {
   settings: IncidentSettings;
-  run: IntegrationResult;
+  run: ViewerRun;
   /** 無介入の結果。手入れが 0 件なら run と同一参照。 */
-  baseline: IntegrationResult;
+  baseline: ViewerRun;
 }
 
 /** 無介入の結果を、再実行せずに済むなら再利用して返す。 */
 const baselineFor = (
   prev: WorldState | null,
   next: IncidentSettings,
-  result: IntegrationResult,
-  run: (s: IncidentSettings) => IntegrationResult,
-): IntegrationResult => {
+  result: ViewerRun,
+  run: (s: IncidentSettings) => ViewerRun,
+): ViewerRun => {
   if (next.interventions.length === 0) return result;
   if (prev && prev.settings.worldSeed === next.worldSeed && prev.settings.amplitude === next.amplitude
     && sameOverrides(prev.settings.configOverrides, next.configOverrides)) return prev.baseline;
@@ -52,12 +53,12 @@ const baselineFor = (
 export interface SimulationStart {
   settings: IncidentSettings;
   notice: string;
-  verify?: (run: IntegrationResult) => void;
-  result?: IntegrationResult;
+  verify?: (run: ViewerRun) => void;
+  result?: ViewerRun;
 }
 
 export type SuccessionCutInsFor = typeof import('../adapter/successionView.ts').successionCutInsFor;
-type PendingSuccession = { type: 'pending_succession'; key: string; month: number; run: IntegrationResult };
+type PendingSuccession = { type: 'pending_succession'; key: string; month: number; run: ViewerRun };
 type CutInEntry = CutInCard | SuccessionCutIn | PendingSuccession;
 
 /** def が変わる場合は呼び出し側で key を変えて作り直す（世界ごとに状態を持ち越さない）。 */
@@ -100,7 +101,7 @@ export function useIncidentSimulation(
   /** 表示待ちのカットイン。空になるまで再生も結末も待つ。 */
   const [cutIns, setCutIns] = useState<CutInEntry[]>([]);
 
-  const cardsOf = useCallback((result: IntegrationResult, month: number): CutInEntry[] => {
+  const cardsOf = useCallback((result: ViewerRun, month: number): CutInEntry[] => {
     const base: CutInEntry[] = cutInsFor(result, month);
     if (successionCutIns) return [...base, ...successionCutIns(result, def, month)];
     const hasSuccession = result.chronicle.some((i) =>
@@ -111,8 +112,8 @@ export function useIncidentSimulation(
   }, [def, successionCutIns]);
 
   /** 計算中に命名まで済ませた途中結果と、その時点の計算済みの月。表示月が追い越したら作り直す。 */
-  const named = useRef<{ through: number; run: IntegrationResult } | null>(null);
-  const resultFor = useCallback((month: number): IntegrationResult => {
+  const named = useRef<{ through: number; run: ViewerRun } | null>(null);
+  const resultFor = useCallback((month: number): ViewerRun => {
     if (!steps || !computing || month < first) return current;
     // timeline はエンジンと共有して先へ進むので、命名した時点の月は別に持つ
     if (!named.current || named.current.through < month) {
@@ -189,7 +190,7 @@ export function useIncidentSimulation(
   };
 
   /** 再計算に失敗したら（対象の作戦が消えた等）、世界は変えずに理由を出す。 */
-  const apply = (next: IncidentSettings): IntegrationResult | null => {
+  const apply = (next: IncidentSettings): ViewerRun | null => {
     if (computing) return null;
     try {
       const result = run(next);

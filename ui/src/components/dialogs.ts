@@ -8,5 +8,6 @@ export { SettingsForm } from './SettingsForm';
 export { IncidentCutIn } from './incident/CutIn';
 export { IncidentPersonInspector } from './incident/PersonInspector';
 export { IncidentFactions, IncidentRegions, IncidentStatus } from './incident/StateTabs';
+export { corpsChronicle } from '../adapter/corpsView.ts';
 export { successionCutInsFor } from '../adapter/successionView.ts';
 export { makeIncidentSpecimen } from '../state/specimens.ts';

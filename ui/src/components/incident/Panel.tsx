@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { personFactionLabel } from '../../adapter/incidentView.ts';
 import type { PatternRegistry } from '../../engine/naming/index.ts';
 import type { IncidentSimulation } from '../../state/useIncidentSimulation.ts';
@@ -7,9 +7,9 @@ import { IncidentChronicle } from '../IncidentChronicle';
 import type { Selection } from '../StrategicMap';
 import { useReveal } from './useReveal.ts';
 
-/** 年代記のほかのタブの中身は、地図を出した後に届く（dialogs.ts）。 */
+/** 年代記のほかのタブの中身と、年代記に足す方面軍の変化は、地図を出した後に届く（dialogs.ts）。 */
 type Details = Pick<typeof import('../dialogs'),
-  'IncidentPersonInspector' | 'IncidentStatus' | 'IncidentFactions' | 'IncidentRegions'>;
+  'IncidentPersonInspector' | 'IncidentStatus' | 'IncidentFactions' | 'IncidentRegions' | 'corpsChronicle'>;
 
 export const INCIDENT_TABS = ['戦況', '人物', '勢力', '地域・城', '年代記'] as const;
 export type IncidentTab = (typeof INCIDENT_TABS)[number];
@@ -62,6 +62,7 @@ function People(p: IncidentPanelProps) {
 export function IncidentPanel(p: IncidentPanelProps) {
   // 年代記はタブを離れるとアンマウントされるので、設定はここで持つ
   const [logDetail, setLogDetail] = useState(false);
+  const corps = useMemo(() => p.details?.corpsChronicle(p.sim.run), [p.details, p.sim.run]);
   return (
     <section className="panel" aria-label="情報パネル">
       <div className="tabs" role="tablist">
@@ -77,7 +78,7 @@ export function IncidentPanel(p: IncidentPanelProps) {
         {p.tab === '地域・城' && <Detail p={p} of={p.tab}>{(d) => <d.IncidentRegions {...p} />}</Detail>}
         {p.tab === '年代記' && (
           <IncidentChronicle run={p.sim.run} registry={p.registry} viewMonth={p.sim.viewMonth} marks={p.sim.marks}
-            detail={logDetail} onDetail={setLogDetail} />
+            corps={corps} detail={logDetail} onDetail={setLogDetail} />
         )}
       </div>
     </section>
