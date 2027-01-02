@@ -1272,7 +1272,7 @@
         ],
         "house": "chosokabe-house",
         "home_region": "tosa_okou",
-        "stub": true
+        "stub": false
       },
       "source_ids": [
         "W166-S01",
@@ -1291,7 +1291,7 @@
         "heirs": [],
         "house": "motoyama-house",
         "home_region": "tosa_motoyama",
-        "stub": true
+        "stub": false
       },
       "source_ids": [
         "W166-S02",
@@ -1309,7 +1309,7 @@
         "heirs": [],
         "house": "aki-tosa-house",
         "home_region": "tosa_aki",
-        "stub": true
+        "stub": false
       },
       "source_ids": [
         "W166-S03",
@@ -1328,7 +1328,7 @@
         "heirs": [],
         "house": "tosa-ichijo-house",
         "home_region": "tosa_nakamura",
-        "stub": true
+        "stub": false
       },
       "source_ids": [
         "W166-S03",
@@ -1346,7 +1346,7 @@
         "heirs": [],
         "house": "kono-house",
         "home_region": "iyo_yuzuki",
-        "stub": true
+        "stub": false
       },
       "source_ids": [
         "W166-S05",
@@ -1365,7 +1365,7 @@
         "heirs": [],
         "house": "saionji-iyo-house",
         "home_region": "iyo_kurose",
-        "stub": true
+        "stub": false
       },
       "source_ids": [
         "W166-S07",
@@ -1383,7 +1383,7 @@
         "heirs": [],
         "house": "utsunomiya-iyo-house",
         "home_region": "iyo_jizogatake",
-        "stub": true
+        "stub": false
       },
       "source_ids": [
         "W166-S25",
@@ -1401,7 +1401,7 @@
         "heirs": [],
         "house": "kagawa-sanuki-house",
         "home_region": "sanuki_amagiri",
-        "stub": true
+        "stub": false
       },
       "source_ids": [
         "W166-S23"

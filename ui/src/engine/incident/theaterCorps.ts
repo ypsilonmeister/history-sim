@@ -165,7 +165,7 @@ export function syncTheaterCorps(ctx: Context): void {
     const outerSet = new Set(outer);
     const visited = new Set<string>();
     const totalTroops = Math.max(1, factionTotalTroops(state, fid));
-    const comps: { regions: string[]; bases: string[]; previous?: TheaterCorps; commander?: string }[] = [];
+    const comps: { regions: string[]; bases: string[]; troops: number; kokudaka: number; previous?: TheaterCorps; commander?: string }[] = [];
 
     for (const start of outer) {
       if (visited.has(start)) continue;
@@ -184,11 +184,13 @@ export function syncTheaterCorps(ctx: Context): void {
       }
       comp.sort(compareStr);
       let troops = 0;
+      let kokudaka = 0;
       let hasFront = false;
       const bases = comp.flatMap((rid) => state.regions[rid].resource_bases ?? []);
       for (const rid of comp) {
         const r = state.regions[rid];
         troops = safeInt(troops + safeInt(r.garrison + r.mobilizable_troops));
+        kokudaka = safeInt(kokudaka + r.kokudaka);
         for (const nb of r.neighbors) {
           const nr = state.regions[nb];
           if (isClosedVacancy(cfg, nr)) continue;
@@ -198,7 +200,7 @@ export function syncTheaterCorps(ctx: Context): void {
       const sharePct = floorDiv(safeInt(troops * 100), totalTroops);
       if (!hasFront && sharePct < cfg.THEATER_CORPS_MIN_SHARE_PERCENT) continue;
 
-      comps.push({ regions: comp, bases });
+      comps.push({ regions: comp, bases, troops, kokudaka });
     }
 
     // 担当地域の重なりが大きい順に前の軍団を引き継ぐ。1つの軍団を引き継ぐのは1つだけ
@@ -218,7 +220,8 @@ export function syncTheaterCorps(ctx: Context): void {
       }
     }
 
-    // 続投をすべて決めてから、残った人物で空席を埋める
+    // 続投をすべて決めてから、規模の大きい方面から空席を埋める
+    comps.sort((a, b) => compareTuple([-a.troops, -a.kokudaka, a.regions[0]], [-b.troops, -b.kokudaka, b.regions[0]]));
     for (const { regions, bases, previous, commander } of comps) {
       const pick = (pids: string[]) => best(pids.filter((p) => commanderEligible(state, cfg, fid, p) && !assigned.has(p)
         && loyaltyOf(state.persons[p]) >= MIN_APPOINT_LOYALTY).map((p) => {
