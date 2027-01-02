@@ -1,10 +1,10 @@
 /** 人工世界で、機構ごとの成立例と「条件を1つ外すと起きない例」を調べる（固有名・史実の年は使わない）。 */
 import { describe, expect, it } from 'vitest';
-import { incidentTitle, diffLabel } from '../integration/text';
+import { incidentTitle, diffLabel, interventionLabel } from '../integration/text';
 import { anonymizedWorld, restoreIds, restoreMonths, timeShiftedWorld } from '../integration/transforms';
 import { closeCampaign, returnCampaignForces } from './forces';
 import {
-  IncidentConfig, IncidentEngine, validateInvariants, type ConfigValues, type InvasionIntent, type Intervention, type RebellionIntent, type State,
+  IncidentConfig, IncidentEngine, validateInvariants, vitalityOf, type ConfigValues, type InvasionIntent, type Intervention, type RebellionIntent, type State,
 } from './index';
 import * as succession from './succession';
 import * as relations from './relations';
@@ -465,6 +465,82 @@ describe('自然死', () => {
     const engine = play(state, 36, []);
     expect(engine.state.persons.head_a).not.toHaveProperty('mortality_load');
     expect(ofKind(engine, 'person_died')).toStrictEqual([]);
+  });
+
+  describe('丈夫さ', () => {
+    const vital = (months: number, vitality?: number, health?: 'robust' | 'frail'): State => {
+      const state = aging(months, health);
+      if (vitality !== undefined) state.persons.head_a.stats = { ...state.persons.head_a.stats, vitality };
+      return state;
+    };
+    const set = (value: number, month = START, person_id = 'head_a'): Intervention =>
+      ({ kind: 'set_stat', month_index: month, person_id, stat: 'vitality', value });
+    /** 病死するまでの月数。limit か月のうちに死ななければ limit。 */
+    const survives = (state: State, interventions: Intervention[] = [], limit = 300) => {
+      const death = ofKind(play(state, limit, interventions), 'person_died').find((d) => d.roles.person === 'head_a');
+      return death ? death.month_index - START : limit;
+    };
+
+    it.each([[0, 60, 120, 300], [25, 33, 66, 166], [50, 20, 40, 100], [75, 12, 24, 60], [100, 6, 13, 33]])(
+      '%i の増分は40歳未満 %i、60歳未満 %i、以上 %i', (vitality, ...expected) => {
+        expect([360, 600, 800].map((months) => playNoInit(vital(months, vitality), 1).state.persons.head_a.mortality_load))
+          .toStrictEqual(expected);
+      });
+
+    it('50 と書いても、書かない世界と出来事・積算が同じ', () => {
+      const [plain, written] = [vital(560), vital(560, 50)].map((state) => play(state, 60, []));
+      expect(written.chronicle).toStrictEqual(plain.chronicle);
+      expect(written.state.persons.head_a.mortality_load).toBe(plain.state.persons.head_a.mortality_load);
+    });
+
+    it('手入れは、その月から先の積算だけを変える', () => {
+      const load = (interventions: Intervention[], months: number) =>
+        play(vital(450), months, interventions).state.persons.head_a.mortality_load!;
+      const first = load([], 1);
+      expect(load([set(50)], 1)).toBe(first);
+      expect(load([set(100)], 1)).toBe(first - 20 + 6);
+      expect(load([set(100, START + 3)], 5)).toBe(load([], 3) + 2 * 6);
+    });
+
+    it('高いほど長く生き、効き目は手入れでも初期値でも同じ向き', () => {
+      const values = [0, 25, 50, 75, 100];
+      const edited = values.map((v) => survives(vital(560), [set(v)]));
+      const written = values.map((v) => survives(vital(560, v)));
+      for (const months of [edited, written]) {
+        expect(months).toStrictEqual([...months].sort((a, b) => a - b));
+        expect(months[4]).toBeGreaterThan(months[2]);
+        expect(months[2]).toBeGreaterThan(months[0]);
+      }
+    });
+
+    it('弱い人物も、開始時点で生きていれば最初の月には病死しない', () => {
+      expect(survives(vital(720, 0))).toBeGreaterThan(0);
+    });
+
+    it('frail の余命も延びる', () => {
+      expect(survives(vital(360, undefined, 'frail'))).toBe(23);
+      expect(survives(vital(360, undefined, 'frail'), [set(100)])).toBe(Math.ceil(15600 / 216) - 1);
+    });
+
+    it('病死の計算が無い人物には効かない', () => {
+      const state = vital(360);
+      delete state.persons.head_a.birth_month;
+      expect(vitalityOf(state.persons.head_a)).toBeNull();
+      const engine = play(state, 36, [set(0)]);
+      expect(engine.state.persons.head_a).not.toHaveProperty('mortality_load');
+      expect(ofKind(engine, 'person_died')).toStrictEqual([]);
+    });
+
+    it('0〜100 の外は受け付けない', () => {
+      expect(() => play(vital(360), 1, [set(101)])).toThrow('invalid stat intervention');
+      expect(() => validateInvariants(vital(360, 101))).toThrow('vitality out of range');
+    });
+
+    it('手入れの表記は、書かれていない値を50と示す', () => {
+      const engine = play(vital(360), 1, [set(90)]);
+      const [record] = ofKind(engine, 'intervention');
+      expect(interventionLabel(set(90), engine.state, record.state_diffs[0].before)).toContain('丈夫さ(vitality) 50 → 90');
+    });
   });
 
   it('normal の若い人物は期間内に死なない', () => {

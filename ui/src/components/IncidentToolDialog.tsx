@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { isCollapsed, isStub, type Intervention, type State } from '../engine/incident/index.ts';
+import { isCollapsed, isStub, vitalityOf, type Intervention, type State } from '../engine/incident/index.ts';
 import { factionFullLabel, factionLabel, FIELD_LABELS, monthLabel, regionLabel, RELATION_LABELS, STAT_LABELS } from '../engine/integration/text.ts';
 import { Modal } from './Modal';
 
@@ -21,6 +21,7 @@ export function IncidentToolDialog({ state, targetMonth, initial, onCommit, onCl
   const stubPerson = (id: string) => isStub(state, state.persons[id]?.faction);
   const alive = Object.entries(state.persons).filter(([, p]) => p.alive);
   const peopleFor = (k: Kind) => (k === 'kill_person' ? alive.filter(([id]) => !stubPerson(id)) : alive);
+  const vitality = (id: string) => (state.persons[id] ? vitalityOf(state.persons[id]) : null);
   const campaigns = Object.entries(state.campaigns)
     .filter(([, c]) => ACTIVE.includes(c.phase) && !isStub(state, c.attacker));
   const targets: Record<TargetType, [string, string][]> = {
@@ -52,17 +53,17 @@ export function IncidentToolDialog({ state, targetMonth, initial, onCommit, onCl
   relations.push({ id: 'clear', label: '解消', disabled: false });
 
   const section = state[`${type}s`] as unknown as Record<string, Record<string, number>>;
-  const before = kind === 'set_stat' ? state.persons[person]?.stats[stat] : section[target]?.[field];
+  const before = kind === 'set_stat' ? (stat === 'vitality' ? vitality(person) : state.persons[person]?.stats[stat]) : section[target]?.[field];
   const max = kind === 'set_stat' || field === 'devastation' || field === 'exhaustion' ? 100 : 1_000_000;
   const value = input ?? String(before ?? 0);
   const ready = kind === 'set_relation'
     ? validPair && relations.some(({ id, disabled }) => id === relation && !disabled)
     : kind === 'set_resource' ? !!target : !!person;
 
-  /** 人物を替える。仮勢力の人物では忠誠を選べない。 */
+  /** 人物を替える。仮勢力の人物では忠誠を、病死の計算が無い人物では丈夫さを選べない。 */
   const pickPerson = (id: string) => {
     setPerson(id);
-    if (stat === 'loyalty' && stubPerson(id)) setStat('leadership');
+    if ((stat === 'loyalty' && stubPerson(id)) || (stat === 'vitality' && vitality(id) === null)) setStat('leadership');
   };
 
   const submit = (e: FormEvent) => {
@@ -136,10 +137,16 @@ export function IncidentToolDialog({ state, targetMonth, initial, onCommit, onCl
         {kind === 'set_stat' && (
           <label>能力{' '}
             <select value={stat} onChange={(e) => reset(setStat)(e.target.value)}>
-              {Object.entries(STAT_LABELS).filter(([id]) => id !== 'loyalty' || !stubPerson(person))
+              {Object.entries(STAT_LABELS).filter(([id]) => (id !== 'loyalty' || !stubPerson(person)) && (id !== 'vitality' || vitality(person) !== null))
                 .map(([id, label]) => <option key={id} value={id}>{label}</option>)}
             </select>
           </label>
+        )}
+        {kind === 'set_stat' && stat === 'vitality' && (
+          <p className="note">高いほど病死が遅くなります。50が普通で、手入れした月から効きます。</p>
+        )}
+        {kind === 'set_stat' && stat === 'vitality' && (
+          <p className="note">高いほど病死が遅くなります。50が普通で、手入れした月から効きます。</p>
         )}
         {kind === 'set_resource' && (
           <>

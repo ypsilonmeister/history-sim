@@ -218,6 +218,7 @@ export const REASON_LABELS: Record<string, string> = {
 
 export const STAT_LABELS: Record<string, string> = {
   ambition: '野心', leadership: '統率', valor: '武勇', intellect: '知略', politics: '政治', loyalty: '忠誠',
+  vitality: '丈夫さ',
 };
 
 export const FIELD_LABELS: Record<string, string> = {
@@ -445,7 +446,8 @@ export function interventionLabel(
     (before === undefined ? `→ ${word(value)}` : `${word(before)} → ${word(value)}`);
   if (iv.kind === 'kill_person') return `${monthLabel(iv.month_index)} 投入: ${personLabel(state, iv.person_id)}を死亡させる`;
   if (iv.kind === 'set_stat') {
-    return `${monthLabel(iv.month_index)} 投入: ${personLabel(state, iv.person_id)} ${STAT_LABELS[iv.stat!] ?? iv.stat}(${iv.stat}) ${change(iv.value)}`;
+    return `${monthLabel(iv.month_index)} 投入: ${personLabel(state, iv.person_id)} ${STAT_LABELS[iv.stat!] ?? iv.stat}(${iv.stat}) ${
+      change(iv.value, (v) => v ?? (iv.stat === 'vitality' ? 50 : '未設定'))}`;
   }
   if (iv.kind === 'set_relation') {
     // before は差分のオブジェクト（{between, kind}）か、関係なしの null

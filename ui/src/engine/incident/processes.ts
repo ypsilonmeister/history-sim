@@ -26,7 +26,7 @@ import {
   ACTIVE_PHASES, activeCampaigns, besiegedRegions, campaignSplit, factionTotalTroops, freeCommanders, FRIENDLY_KINDS, isActiveInfiltrationAgent, isCollapsed,
   isFriendly, effectiveAuthority, heldByStubFront, withReadCache, invasionDecisionMaker, InvariantViolationError, isNominalHouse,
   observationMonthsLeft,
-  isStub, loyaltyOf, VALID_RELATION_KINDS,
+  isStub, loyaltyOf, VALID_RELATION_KINDS, vitalityOf,
 } from './state.ts';
 import type {
   AllianceProposalIntent, AnyIntent, Campaign, ConfigValues, DecisionEntry, DefectionIntent, Incident,
@@ -1367,8 +1367,8 @@ export function applyInterventions(ctx: Context, interventions: Intervention[]):
       const stats = req(state.persons[pid], 'stats');
       const stat = req(iv, 'stat');
       const value = req(iv, 'value');
-      if ((!Object.hasOwn(stats, stat) && stat !== 'loyalty') || !isNonNegativeInt(value)
-        || (stat === 'loyalty' && value > 100)) {
+      if ((!Object.hasOwn(stats, stat) && stat !== 'loyalty' && stat !== 'vitality') || !isNonNegativeInt(value)
+        || ((stat === 'loyalty' || stat === 'vitality') && value > 100)) {
         throw new IncidentValueError(`invalid stat intervention: ${JSON.stringify(iv)}`);
       }
       const { faction } = state.persons[pid];
@@ -1376,6 +1376,9 @@ export function applyInterventions(ctx: Context, interventions: Intervention[]):
         rejectStubIntervention(ctx, kind, { faction, person: pid });
         continue;
       }
+      // 丈夫さの手入れは、その月から先の積算だけを変える。それまでの分は直前の値で確定しておく。
+      const vitality = stat === 'vitality' ? vitalityOf(state.persons[pid]) : null;
+      if (vitality !== null) ctx.set(null, 'persons', pid, 'mortality_load', mortalityLoad(ctx, pid, vitality));
       const record = ctx.emit('intervention', { roles: { person: pid } });
       record.state_diffs.push({ path: `persons.${pid}.stats.${stat}`, before: Object.hasOwn(stats, stat) ? stats[stat] : null, after: value });
       stats[stat] = value;
@@ -1472,6 +1475,10 @@ const MORTALITY_INCREMENTS: Record<string, readonly [number, number, number]> = 
   normal: [20, 40, 100],
   frail: [650, 650, 650],
 };
+/** 丈夫さに応じた月ごとの積算量。50 で倍率1、50 から上下に同じだけ離れると倍率は逆数になる。 */
+function mortalityIncrements(health: string | undefined, vitality: number): readonly number[] {
+  return MORTALITY_INCREMENTS[health ?? 'normal'].map((n) => floorDiv(n * (150 - vitality), 50 + vitality));
+}
 /** 年齢による初期化（§11-62）とあわせて較正した限度。normal の病死年齢は約52歳になる。 */
 const MORTALITY_LIMIT = 15600;
 const LIMIT_SWING_PERCENT = 50;
@@ -1506,17 +1513,17 @@ function variedLimit(ctx: Context, base: number, purpose: string, scope: string)
  * read: persons / write: persons.{mortality_load,mortality_limit,alive,died_month,death_incident_id}
  */
 /** 開始時点の年齢まで、生まれてから積み上がったはずの積算量（年齢帯ごとの増分で数える）。 */
-function initialMortalityLoad(ctx: Context, health: string | undefined, born: number, limit: number): number {
+function initialMortalityLoad(ctx: Context, inc: readonly number[], born: number, limit: number): number {
   const lived = ctx.month_index - born;
   if (lived <= 0) return 0;
-  const inc = MORTALITY_INCREMENTS[health ?? 'normal'];
-  const loadAt = (months: number) => safeInt(inc[0] * Math.min(months, 480)
+  const loadAt = (months: number, inc: readonly number[]) => safeInt(inc[0] * Math.min(months, 480)
     + inc[1] * Math.min(Math.max(months - 480, 0), 240) + inc[2] * Math.max(months - 720, 0));
-  let load = loadAt(lived);
+  let load = loadAt(lived, inc);
   // 開始時点で生きている人物は限度に達していない。超過分 x を room*x/(room+x) に写す（傾きは境目で1、限度未満）。
   const knee = ctx.config.MORTALITY_INIT_KNEE_MONTHS;
-  if (knee > 0 && lived > knee) {
-    const floor = loadAt(knee);
+  // 弱い人物は境目の積算だけで限度を超えうるので、中立の人物の境目を上限にする。
+  const floor = Math.min(loadAt(knee, inc), loadAt(knee, MORTALITY_INCREMENTS.normal));
+  if (knee > 0 && load > floor) {
     const room = limit - floor;
     const excess = load - floor;
     if (room > 0) load = floor + floorDiv(room * excess, room + excess);
@@ -1524,16 +1531,24 @@ function initialMortalityLoad(ctx: Context, health: string | undefined, born: nu
   return load;
 }
 
+/** 保存済みの積算量。未保存なら、開始時点の年齢から決まる初期値。 */
+function mortalityLoad(ctx: Context, pid: string, vitality: number): number {
+  const p = ctx.state.persons[pid];
+  if (p.mortality_load !== undefined) return p.mortality_load;
+  const born = p.birth_month ?? null;
+  if (ctx.config.MORTALITY_AGE_INIT <= 0 || born === null || p.health === 'frail') return 0;
+  return initialMortalityLoad(ctx, mortalityIncrements(p.health, vitality), born, mortalityLimit(ctx, pid));
+}
+
 export function advanceMortality(ctx: Context): void {
   for (const pid of sortedKeys(ctx.state.persons)) {
     const p = ctx.state.persons[pid];
     const born = p.birth_month ?? null;
-    if (!p.alive || (born === null && p.health !== 'frail')) continue;
+    const vitality = vitalityOf(p);
+    if (!p.alive || vitality === null) continue;
     const band = born === null ? 0 : ctx.month_index - born < 480 ? 0 : ctx.month_index - born < 720 ? 1 : 2;
     const limit = mortalityLimit(ctx, pid);
-    const base = p.mortality_load
-      ?? (ctx.config.MORTALITY_AGE_INIT > 0 && born !== null && p.health !== 'frail' ? initialMortalityLoad(ctx, p.health, born, limit) : 0);
-    const load = safeInt(base + MORTALITY_INCREMENTS[p.health ?? 'normal'][band]);
+    const load = safeInt(mortalityLoad(ctx, pid, vitality) + mortalityIncrements(p.health, vitality)[band]);
     ctx.set(null, 'persons', pid, 'mortality_load', load);
     if (load >= limit) killPerson(ctx, pid, null, 'illness');
   }
