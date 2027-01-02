@@ -265,6 +265,8 @@ export function incidentTitle(incident: Incident, named: Named): string {
     case 'battle':
       return `${region}の合戦（${faction('attacker')}対${defender()}・${OUTCOME_LABELS[String(outcome.battle_outcome)] ?? '結果不明'}${
         typeof outcome.attacker_losses === 'number' ? `・損害 ${outcome.attacker_losses}/${outcome.defender_losses}` : ''}）`;
+    case 'person_born':
+      return `${person('person')}の誕生`;
     case 'person_died':
       return `${person('person')}の${REASON_LABELS[String(outcome.reason)] ?? '死亡'}`;
     case 'faction_extinct':

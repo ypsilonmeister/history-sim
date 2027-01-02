@@ -85,19 +85,26 @@ export function recordAuthorityTransfer(ctx: Context, fid: string, predecessor: 
   ctx.set(transfer.state_diffs, 'factions', fid, 'authority_transfer_incident_id', transfer.incident_id);
 }
 
-/** 未成年の当主 head と同じ勢力にいる、最も近い父方の直系尊属。後見になれる者がいなければ undefined。 */
+/**
+ * 未成年の当主 head の後見になれる、同じ勢力の最も近い父方の親族。いなければ undefined。
+ * 直系尊属を近い順に探し、いなければ父の子（兄）、祖父の子（叔父）の順に、年長（生年不明は後）、ID の順で選ぶ。
+ */
 function nearestGuardian(state: State, fid: string, head: string): string | undefined {
-  const father = (pid: string) => state.lineage?.parentage?.[pid]?.father;
-  // 血縁に循環が無いことは validateInvariants が確かめている
-  for (let pid = father(head); pid != null; pid = father(pid)) {
+  const parentage = state.lineage?.parentage ?? {};
+  const fit = (pid: string) => {
     const p = state.persons[pid];
-    if (p?.alive && !p.minor && p.faction === fid && !NON_AGENT_ROLES.includes(p.role)
-      && !isActiveInfiltrationAgent(state, pid)) return pid;
-  }
+    return p?.alive && !p.minor && p.faction === fid && !NON_AGENT_ROLES.includes(p.role) && !isActiveInfiltrationAgent(state, pid);
+  };
+  const born = (pid: string) => state.persons[pid].birth_month ?? Number.MAX_SAFE_INTEGER;
+  const line: string[] = [];
+  // 血縁に循環が無いことは validateInvariants が確かめている
+  for (let pid = parentage[head]?.father; pid != null; pid = parentage[pid]?.father) line.push(pid);
+  return line.find(fit) ?? line.flatMap((father) => sortedKeys(parentage)
+    .filter((pid) => parentage[pid].father === father && fit(pid)).sort((a, b) => born(a) - born(b)))[0];
 }
 
 /**
- * 当主が未成年で実権者もいない家では、父方の直系尊属が後見として実権を持つ（Issue #384）。
+ * 当主が未成年で実権者もいない家では、父方の直系尊属か、兄・叔父などの傍系が後見として実権を持つ（Issue #384）。
  * 当主が成人するか替わったら実権を返し、後見は就く前の役に戻る。
  * 生年の記録がない当主は、未成年と記録されていても成人する月が決まらないので対象にしない。
  * 死亡と継承の後に呼ぶので、当主は生きている。

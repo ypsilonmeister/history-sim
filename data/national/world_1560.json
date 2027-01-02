@@ -5279,6 +5279,53 @@
         "ambition": 46
       },
       "birth_month": 18685
+    },
+    "oda-nobukatsu": {
+      "name": "茶筅丸（後の織田信雄）",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18697
+    },
+    "oda-nobutaka": {
+      "name": "三七（後の織田信孝）",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18697
+    },
+    "sanboshi-mother": {
+      "name": "三法師の母（素性は諸説）",
+      "alive": true,
+      "faction": "oda",
+      "role": "wife",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      }
     }
   },
   "regions": {
@@ -8308,6 +8355,14 @@
       "oda-moriharu": {
         "father": "oda-ujiharu",
         "mother": null
+      },
+      "oda-nobukatsu": {
+        "father": "oda-nobunaga",
+        "mother": null
+      },
+      "oda-nobutaka": {
+        "father": "oda-nobunaga",
+        "mother": null
       }
     },
     "memberships": [
@@ -9528,6 +9583,20 @@
         "kind": "adoption",
         "from": 18781,
         "to": null
+      },
+      {
+        "person": "oda-nobukatsu",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "oda-nobutaka",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
       }
     ],
     "unions": [
@@ -9560,10 +9629,37 @@
         "b": "obaiin",
         "from": null,
         "to": null
+      },
+      {
+        "a": "oda-nobutada",
+        "b": "sanboshi-mother",
+        "from": null,
+        "to": null
       }
     ]
   },
-  "births": {},
+  "births": {
+    "oda-hidenobu": {
+      "status": "pending",
+      "father": "oda-nobutada",
+      "mother": "sanboshi-mother",
+      "house": "oda-house",
+      "heir_to": "oda",
+      "window": [
+        18961,
+        18972
+      ],
+      "name": "三法師（後の織田秀信）",
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      }
+    }
+  },
   "passage_requests": [
     {
       "requester": "ashikaga-yoshiaki",

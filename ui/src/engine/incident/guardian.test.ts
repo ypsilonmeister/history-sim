@@ -79,10 +79,41 @@ describe('幼い当主の後見', () => {
     expect(engine.state.factions.a).not.toHaveProperty('guardian');
   });
 
-  it('祖先がいない家では、叔父や家臣は後見にならない', () => {
-    const state = world(6, { father_a: { alive: false }, grand_a: { alive: false }, uncle_a: {}, elder_a: {} });
-    state.lineage!.parentage!.uncle_a = { father: 'grand_a', mother: null };
-    expect(play(state, 2).state.factions.a.de_facto_leader ?? null).toBeNull();
+  /** 父と祖父を失った家。祖父の子 uncle_*、父の子 brother_a、血縁のない家臣 elder_a を置く。 */
+  const orphan = (people: Record<string, Partial<Person>>) => {
+    const state = world(6, { father_a: { alive: false }, grand_a: { alive: false }, ...people });
+    for (const pid of Object.keys(people)) {
+      if (!pid.startsWith('elder')) state.lineage!.parentage![pid] = { father: pid.startsWith('brother') ? 'father_a' : 'grand_a', mother: null };
+    }
+    return state;
+  };
+  it.each([
+    ['年長の叔父', { uncle_a: { birth_month: START - 400 }, uncle_b: { birth_month: START - 500 }, uncle_c: {} }, 'uncle_b'],
+    ['叔父より近い兄', { uncle_a: { birth_month: START - 500 }, brother_a: { birth_month: START - 200 } }, 'brother_a'],
+    ['未成年と他家の者を除いた叔父', { uncle_a: { minor: true }, uncle_b: { faction: 'b' }, uncle_c: {} }, 'uncle_c'],
+  ])('直系の祖先がいなければ、%sが後見になり、成人した当主に返す', (_, people, expected) => {
+    const engine = play(orphan(people), 8);
+    expect(transfers(engine)).toStrictEqual([[0, 'head_a', expected, 'guardian'], [6, expected, 'head_a', null]]);
+  });
+
+  it('血縁のない家臣は後見にならない', () => {
+    expect(transfers(play(orphan({ elder_a: {} }), 2))).toStrictEqual([]);
+  });
+
+  it('当主と成人の後継ぎを同じ月に失うと、幼い孫が家を継ぎ、次男が後見になる（清洲会議の形）', () => {
+    const state = twoSides();
+    state.relations = [];
+    Object.assign(state.factions.a, { heirs: ['first_a', 'grandson_a'], heir_status: 'known' });
+    for (const [pid, birth] of [['first_a', -320], ['second_a', -290], ['third_a', -289], ['grandson_a', -26]] as const) {
+      state.persons[pid] = { ...person('a'), role: 'retainer', birth_month: START + birth };
+    }
+    state.lineage = { parentage: {
+      first_a: { father: 'head_a', mother: null }, second_a: { father: 'head_a', mother: null },
+      third_a: { father: 'head_a', mother: null }, grandson_a: { father: 'first_a', mother: null },
+    } };
+    const engine = play(state, 3, [kill('head_a', START + 1), kill('first_a', START + 1)]);
+    expect(engine.state.factions.a).toMatchObject({ status: 'active', head: 'grandson_a', de_facto_leader: 'second_a' });
+    expect(invasionDecisionMaker(engine.state, 'a')).toBe('second_a');
   });
 
   it('既に実権者がいる家には立てない', () => {
