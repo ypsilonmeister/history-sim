@@ -16,7 +16,7 @@
 | 実行を延ばすと何が変わるか | [#101 期間延長](../PERIOD_101.md) | [#448 第1段](2027-01-01_issue-448_period-stage1.md)で実行終端と背骨の採点終端を分離 → [第2段](2027-01-01_issue-448_period-stage2.md)で1577-12へ → [後継者データ](2027-01-01_issue-448_successors.md)で1578年以降の当主の空きを減らす → [第3段](2027-01-02_issue-448_period-stage3.md)で1582-06へ |
 | 既存合格を守って時期を改善できるか | [探索方法](2026-12-31_issue-442_parameter-search.md) → [一般設定の比較](2026-12-31_issue-264_parameter-frontier.md) | [未合格項目までの距離](2027-01-01_issue-445_spine-window-distance.md)と[野戦の戦力比105%の振幅・尾張での追試](2027-01-01_issue-264_battle-ratio-amplitude.md)。105%への変更は保留 |
 | 南近江を期限内に取り、守れるか | [籠城中の兵糧消費](2026-12-31_issue-313_siege-end.md) → [地域の蓄え上限](2026-12-31_issue-420_supply-stock-cap.md) | [取得と失陥の分岐](2027-01-01_issue-280_omi-timing.md) → [蓄え上限の比較](2027-01-01_issue-280_siege-stock.md) → [補給遮断と籠城用上限の併用は不採用](2027-01-01_issue-280_reserve.md) |
-| 織田が1582年に最大勢力にならないのはなぜか | [第3段](2027-01-02_issue-448_period-stage3.md)の観測 | [止まる場所の調査](2027-01-02_issue-448_oda-growth.md)。美濃・取った直後の城・先へ進む理由・三好の四つが順に並ぶ。下見した規則は不採用 |
+| 織田が1582年に最大勢力にならないのはなぜか | [第3段](2027-01-02_issue-448_period-stage3.md)の観測 | [止まる場所の調査](2027-01-02_issue-448_oda-growth.md)。美濃・取った直後の城・先へ進む理由・三好の四つが順に並ぶ。下見した規則は不採用 → [戦が続いた年数で調略を通りやすくする形](2027-01-02_issue-448_long-war-infiltration.md)は美濃に効くが保留 |
 | 地域集団の参加をどう数えるか | [結束と離反](2027-01-01_issue-102_collective-continuity.md) → [参加・撤回・委任の台帳](2027-01-01_issue-102_collective-participation-ledger.md) | [重複所属の扱い](2027-01-01_issue-102_collective-overlap.md)までを合成盤面で試作。本番の判定には未接続 |
 
 全国版の次の課題は[ロードマップ](../ROADMAP_nationwide.md)、不採用・保留の理由と再検証の条件は[反証案の墓場](../graveyard.md)にまとめている。
