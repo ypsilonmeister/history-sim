@@ -15,7 +15,8 @@ describe('伊賀・隠岐：局地の足場と当主欠測を区別（#450）',(
     expect(w.regions[parent]).toMatchObject({controller:null,provisional:true});
     expect(w.regions[region]).toMatchObject({controller:faction,neighbors:[parent]});
     expect(w.regions[region]).not.toHaveProperty('provisional');
-    expect(w.factions[faction]).toMatchObject({head:null,heir_status:'unknown',heirs:[],home_region:region,treasury_supply:0,maintainable_troops:0,stub:{replace_with:faction,schedule:[]}});
+    expect(w.factions[faction]).toMatchObject({head:null,heir_status:'unknown',heirs:[],home_region:region,treasury_supply:0,maintainable_troops:0});
+    expect(w.factions[faction]).not.toHaveProperty('stub');
     expect(Object.values(w.persons).filter(p=>p.faction===faction)).toHaveLength(0);
     expect(w.relations.filter(r=>r.between.includes(faction))).toEqual([]);
     expect(Object.keys(w.regions).filter(id=>w.regions[id].neighbors.includes(region))).toEqual([parent]);

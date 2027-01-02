@@ -15,7 +15,8 @@ describe('因幡・壱岐の局地限定、当主欠測',()=>{
     expect(w.regions[parent]).toMatchObject({controller:null,provisional:true});
     expect(w.regions[region]).toMatchObject({controller:faction,neighbors:[parent]});
     expect(w.regions[region]).not.toHaveProperty('provisional');
-    expect(w.factions[faction]).toMatchObject({head:null,heir_status:'unknown',heirs:[],home_region:region,treasury_supply:0,maintainable_troops:0,stub:{replace_with:faction,schedule:[]}});
+    expect(w.factions[faction]).toMatchObject({head:null,heir_status:'unknown',heirs:[],home_region:region,treasury_supply:0,maintainable_troops:0});
+    expect(w.factions[faction]).not.toHaveProperty('stub');
     expect(Object.values(w.persons).filter(p=>p.faction===faction)).toHaveLength(0);
     expect(Object.keys(w.regions).filter(k=>w.regions[k].neighbors.includes(region))).toEqual([parent]);
     for(const [k,total] of Object.entries(budget)){
