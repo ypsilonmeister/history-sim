@@ -1863,7 +1863,6 @@ function startInfiltration(ctx: Context, intent: InfiltrationIntent): void {
   reconcileAbdication(ctx, actor, diffs);
 }
 
-
 function orderedRelations(state: State, ...kinds: string[]) {
   return req(state, 'relations').filter(r => kinds.includes(req(r, 'kind')))
     .map(rel => ({ rel, pair: [...req(rel, 'between')].sort(compareStr) as [string, string] }))
