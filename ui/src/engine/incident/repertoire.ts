@@ -28,7 +28,7 @@ import { recordMeansFailure } from './meansFailures.ts';
 import { edgeClosed, isClosedIsolated, isClosedVacancy } from './terrain.ts';
 import { compareStr, compareTuple, floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import {
-  ACTIVE_PHASES, activeCampaigns, activeInfiltrations, cached, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed,
+  ACTIVE_PHASES, activeCampaigns, activeInfiltrations, cached, factionTotalTroops, isActiveInfiltrationAgent, isCollapsed, isDiplomaticallyCollapsed,
   isAdrift, isFactionHead, isFriendly, heldByStubFront, hasMarchedOn,
   isNominalHouse, isStub, loyaltyOf, isNonAgentRole, personsOfFaction, regionsOfFaction,
   sortedFactionIds, sortedPersonIds, sortedRegionIds, validateInvariants,
@@ -1039,7 +1039,9 @@ export function dissolveCollapsedAlliances(ctx: Context): void {
 }
 
 function dissolveIfCollapsed(ctx: Context, pair: [string, string], previous?: string): boolean {
-  const collapsed = pair.find(fid => isCollapsed(ctx.state, fid));
+  const managed = previous === undefined && ctx.fulfilledMediatedAlliances?.some(p=>samePair(p,pair[0],pair[1]));
+  const collapsed = pair.find(fid => managed
+    ? isDiplomaticallyCollapsed(ctx.state, fid, fid===pair[0]?pair[1]:pair[0]) : isCollapsed(ctx.state, fid));
   if (collapsed === undefined) return false;
   const record = ctx.emit('relation_changed', {
     roles: { faction: collapsed, factions: pair },

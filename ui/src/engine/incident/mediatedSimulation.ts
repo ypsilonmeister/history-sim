@@ -5,7 +5,7 @@ import { collectiveIdentity, collectiveMandate } from './collectiveDiplomacy.ts'
 import { addAffinity, allianceTerms, canAct, raiseAffinityFloor } from './repertoire.ts';
 import { abortCampaignsBetween, campaignsBetween } from './forces.ts';
 import { relationKind, samePair, setPairRelation } from './relations.ts';
-import { factionTotalTroops, isCollapsed, validateInvariants } from './state.ts';
+import { factionTotalTroops, isDiplomaticallyCollapsed, validateInvariants } from './state.ts';
 import { reconcileInfiltrations } from './reconcile.ts';
 import { floorDiv } from './pycompat.ts';
 import { advance, propose, termsKey } from './mediatedDiplomacy.ts';
@@ -93,7 +93,7 @@ export class MediatedSimulation {
   private retirement(){
     for(const reg of this.setup.factions){
       const f=this.core.state.factions[reg.id], c=collectiveIdentity(f);
-      if(!f?.exists||(reg.kind==='collective'&&c&&c.generation!==reg.generation))this.retire(reg.id,reg.generation);
+      if(!f?.exists||(reg.kind==='collective'&&(f.collective_diplomacy?.active===false||(c&&c.generation!==reg.generation))))this.retire(reg.id,reg.generation);
     }
     for(const i of this.setup.institutions)if(!i.active)this.retire(i.identity.id,i.identity.generation);
     const generations=new Map([...this.setup.factions.map(f=>[f.id,f.generation] as const),...this.setup.institutions.map(i=>[i.identity.id,i.identity.generation] as const)]);
@@ -113,7 +113,20 @@ export class MediatedSimulation {
     // Reject structural roster/pair mutations before the core step. Evidence and current authority are mutable observations.
     checkSetup(this.core.state,this.setup);
     if(JSON.stringify(this.setup.pairs)!==this.pairPolicy||JSON.stringify(this.core.state.mediated_pairs)!==JSON.stringify(this.setup.pairs.map(p=>p.parties)))throw new Error('managed pair modification requires a new experiment');
-    this.core.stepMonth(month);this.retirement();
+    // Only a fulfilled ledger agreement may protect a landless collective.
+    // Reconstruct on each month/reopen; a managed pair or a preexisting relation alone is not proof.
+    const ctx=this.core.ctx, prior=ctx.fulfilledMediatedAlliances;
+    const current=(identity:Identity)=>{
+      const reg=this.setup.factions.find(f=>f.id===identity.id),f=this.core.state.factions[identity.id];
+      return !!f?.exists&&reg?.generation===identity.generation
+        &&(reg.kind==='ordinary'||collectiveIdentity(f)?.generation===identity.generation)
+        &&!this.retired.some(r=>r.id===identity.id&&r.generation===identity.generation);
+    };
+    ctx.fulfilledMediatedAlliances=this.setup.pairs.filter((p,i)=>p.cooperation
+      &&this.ledgers[i].some(e=>e.terms.purpose==='peace'&&e.stage==='fulfilled'&&e.terms.parties.every(current))
+      &&this.ledgers[i].some(e=>e.terms.purpose==='alliance'&&e.stage==='fulfilled'&&e.terms.parties.every(current))).map(p=>p.parties);
+    try{this.core.stepMonth(month);}finally{ctx.fulfilledMediatedAlliances=prior;}
+    this.retirement();
     for(let i=0;i<this.setup.pairs.length;i++)this.stepPair(i,month);
     validateInvariants(this.core.state);
   }
@@ -190,7 +203,7 @@ export class MediatedSimulation {
     // thresholds and mandates. Reevaluate the motives, not the signed scope.
     const termsByParty=new Map(p.parties.map(id=>{
       const other=id===a?b:a,f=state.factions[id],terms=allianceTerms(state,cfg,id,other);
-      const eligible=f.exists&&!isCollapsed(state,id)&&(f.independent_since_month==null||month-f.independent_since_month>=cfg.DIPLOMACY_SETTLE_MONTHS);
+      const eligible=f.exists&&!isDiplomaticallyCollapsed(state,id,other)&&(f.independent_since_month==null||month-f.independent_since_month>=cfg.DIPLOMACY_SETTLE_MONTHS);
       return [id,{score:terms.score,motive:eligible&&(terms.common_enemy||terms.adjacent_threat)}] as const;
     }));
     const qualified=(id:string,threshold:number)=>{const t=termsByParty.get(id)!;return t.motive&&t.score>=threshold;};

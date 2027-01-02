@@ -79,6 +79,8 @@ export class Context {
   /** 勢力・月ごとの戦略判断の計測（Issue #238）。状態・年代記・乱数・判断ログには触れない。 */
   strategyProbe?: (event: StrategyProbeEvent) => void;
   campaignEnded?: (id: string, month: number) => void;
+  /** Research wrapper only: reconstructed from fulfilled agreements each step, never saved as authority. */
+  fulfilledMediatedAlliances?: readonly [string,string][];
   pending_deaths: [string, string, Incident][] = [];
 
   constructor(state: State, config: ConfigValues, rng: Rng, amplitude: number, chronicle: Incident[],
