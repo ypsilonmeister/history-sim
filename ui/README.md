@@ -158,6 +158,6 @@ npx playwright install chromium && npm run test:ui   # headless Chromium での�
 | L3 UI（fixture を渡す部品テスト・短い fixture 世界での `<App />`） | `src/components/**/*.browser.test.tsx`、`src/adapter/*.test.ts` | `npm run test:ui`、`npm test` |
 | L4 統合（実データ全走行・世界の結果。node のみ） | `src/integration/` | `npm run test:integration` |
 
-`npm test` は「速い層が緑」の意味で、実データの全走行は含まない。統合の合否は `npm run test:integration`。
+`npm test` は「速い層が緑」の意味で、実データの全走行は含まない。統合の合否は `npm run test:integration`。CI では3組（`gates`・`audit`・`rest`）に分けて同時に走らせる。組は `vitest.integration.config.ts` にあり、環境変数 `INTEGRATION_GROUP` で1組だけを走らせられる。指定がなければ全部走る。
 
 L3 で `<App />` を動かすときは、実データの世界ではなく `src/test-fixtures/worlds.ts` の fixture（期間は最大 3 か月）を `<App worlds={fixtureSource(...)} />` で渡す。画面に出る世界の結果（最終の支配者・出来事の有無と月・カットインの中身）は `src/integration/viewer.integration.test.ts` で node から確かめる。
