@@ -54,4 +54,13 @@ describe('independent local military authorization in the monthly engine',()=>{
    for(let t=0;t<7;t++)b.stepMonth(start+t+1200);
    expect(launches(b).map(e=>[e.month_index-1200,e.outcome.troops,e.outcome.supply])).toEqual(launches(a).map(e=>[e.month_index,e.outcome.troops,e.outcome.supply]));
  });
+ it('rejects duplicate, invalid cap and fabricated execution record after save',()=>{
+   const d=steps(AutonomousCollectiveDriver.start(world()),5);
+   const dup=d.snapshot();dup.core.state.collective_military!.orders.push(structuredClone(dup.core.state.collective_military!.orders[0]));
+   expect(()=>AutonomousCollectiveDriver.resume(dup)).toThrow('invalid collective command ledger');
+   const cap=d.snapshot();cap.core.state.collective_military!.orders[0].maxTroops=-1;
+   expect(()=>AutonomousCollectiveDriver.resume(cap)).toThrow('invalid collective command ledger');
+   const done=steps(d,7,5).snapshot();done.core.state.collective_military!.orders[0].launch='not-an-event';
+   expect(()=>AutonomousCollectiveDriver.resume(done)).toThrow('invalid collective command ledger');
+ });
 });

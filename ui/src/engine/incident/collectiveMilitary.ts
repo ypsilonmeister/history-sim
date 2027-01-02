@@ -22,9 +22,9 @@ const ready=(s:State,p:CollectiveMilitaryPolicy)=>{
 const voted=(p:CollectiveMilitaryPolicy)=>p.council===true&&p.commanderAssent===true;
 const hostile=(s:State,p:CollectiveMilitaryPolicy)=>['hostile','war'].includes(relationKind(s,p.faction,p.opponent)??'');
 function scope(s:State,p:CollectiveMilitaryPolicy){
- const from=s.regions[p.origin],to=s.regions[p.target];
+ const from=s.regions[p.origin],to=s.regions[p.target],sieges=besiegedRegions(s);
  return !!from&&!!to&&from.controller===p.faction&&from.occupier===null&&to.controller===p.opponent&&to.occupier===null
-  &&from.neighbors.includes(p.target)&&to.neighbors.includes(p.origin)&&!besiegedRegions(s).has(p.origin);
+  &&from.neighbors.includes(p.target)&&to.neighbors.includes(p.origin)&&!sieges.has(p.origin)&&!sieges.has(p.target);
 }
 function changed(ctx:Context,o:CollectiveOrder){
  return ctx.chronicle.some(e=>e.month_index>o.proposed&&e.state_diffs.some(d=>[o.origin,o.target].some(r=>d.path==='regions.'+r+'.controller')&&d.before!==d.after));
@@ -93,8 +93,7 @@ function continueOrder(ctx:Context,cid:string){
  if(!p||!o||o.stage!=='used'||o.history.at(-1)?.month!==ctx.month_index||changed(ctx,o)||!scope(s,p)||!voted(p)||!hostile(s,p))return false;
  const a=collectiveIdentity(s.factions[p.faction]),person=s.persons[p.commander];
  return !!a&&a.generation===o.generation&&a.revision===o.revision&&o.faction===p.faction&&o.commander===p.commander&&o.origin===p.origin&&o.target===p.target&&o.opponent===p.opponent
-  &&person?.alive===true&&person.collective_command_only===true&&person.faction===p.faction&&person.active_campaign_id===cid&&c.attacker===p.faction&&c.commander===p.commander&&c.origin===p.origin&&c.target===p.target
-  &&!activeCampaigns(s).some(([id,x])=>id!==cid&&x.phase==='besieging'&&x.target===p.target);
+  &&person?.alive===true&&!person.minor&&!isActiveInfiltrationAgent(s,p.commander)&&person.collective_command_only===true&&person.faction===p.faction&&person.active_campaign_id===cid&&c.attacker===p.faction&&c.commander===p.commander&&c.origin===p.origin&&c.target===p.target&&!edgeClosed(ctx.config,s.regions,p.origin,p.target,ctx.month_index);
 }
 function consume(ctx:Context,i:InvasionIntent,event:Incident){
  const o=ctx.state.collective_military!.orders.find(x=>x.id===i.collective_order)!;
