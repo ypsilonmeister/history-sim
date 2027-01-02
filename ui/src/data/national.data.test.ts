@@ -125,7 +125,12 @@ describe('全国版のデータ整合', () => {
       for (const n of r.neighbors) expect(world.regions[n].neighbors, `${id}-${n}`).toContain(id);
     }
     for (const [id, p] of Object.entries<any>(world.persons)) {
-      expect(Object.keys(world.factions), id).toContain(p.faction);
+      if (p.faction === null) {
+        expect(p.role, id).toBe('ronin');
+        expect(Object.keys(world.regions), id).toContain(p.location);
+      } else {
+        expect(Object.keys(world.factions), id).toContain(p.faction);
+      }
       expect(Object.keys(p.stats).sort(), id).toEqual(STATS);
       for (const v of Object.values<number>(p.stats)) expect(v >= 0 && v <= 100, id).toBe(true);
       // 没年は世界に入れない（読むと台本になる）

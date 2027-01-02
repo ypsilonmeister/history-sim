@@ -81,18 +81,31 @@ describe('途中仕官・浪人登用（resolveServiceEntry, #448 #503）', () =
     const e1 = new IncidentEngine(neighborOnly);
     e1.ctx.month_index = START;
     resolveServiceEntry(e1.ctx);
-    // pol=75 + size=5 + ambMatch=20 = 100 >= 90
+    // merit=floor((80+75)/2)=77 + size=5 + ambMatch=20 = 102 >= 90
     expect(e1.state.persons.ronin.faction).toBe('a');
 
     const preferLocal = serviceWorld((s) => {
       s.regions.r1.controller = 'b';
-      s.persons.head_b.stats = stats(60, 60, 60, 100); // same(30)+pol(60)+size(5)+amb(15)=110
-      s.persons.head_a.stats = stats(80, 75, 80, 100); // pol(75)+size(5)+amb(20)=100
+      s.persons.head_b.stats = stats(60, 60, 60, 100); // same(30)+merit(60)+size(5)+amb(15)=110
+      s.persons.head_a.stats = stats(80, 75, 80, 100); // merit(77)+size(5)+amb(20)=102
     });
     const e2 = new IncidentEngine(preferLocal);
     e2.ctx.month_index = START;
     resolveServiceEntry(e2.ctx);
     expect(e2.state.persons.ronin.faction).toBe('b');
+
+    // 初期仮値 politics=50 でも統率が高ければ在国家が隣接の高政治家に優先して登用する
+    const placeholderPol = serviceWorld((s) => {
+      s.regions.r1.controller = 'b';
+      s.persons.ronin.stats.ambition = 45;
+      s.persons.head_b.stats = stats(95, 50, 90, 100); // same(30)+merit(72)+size(5)=107
+      s.persons.head_a.stats = stats(85, 90, 80, 100); // merit(87)+size(5)=92
+    });
+    const e3 = new IncidentEngine(placeholderPol);
+    e3.ctx.month_index = START;
+    resolveServiceEntry(e3.ctx);
+    expect(e3.state.persons.ronin.faction).toBe('b');
+    expect(e3.state.persons.ronin.stats.loyalty).toBe(71); // 65 + floor((72-45)/4)
   });
 
   it('拡大後の外縁にいた浪人が仕官して方面軍長に就任し、匿名化・100年シフト・スナップショットが一致する', () => {

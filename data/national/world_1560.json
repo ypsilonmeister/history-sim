@@ -5343,6 +5343,23 @@
         "ambition": 46
       },
       "minor": true
+    },
+    "maeda-toshiie": {
+      "name": "前田利家",
+      "alive": true,
+      "faction": null,
+      "role": "ronin",
+      "location": "owari",
+      "active_campaign_id": null,
+      "birth_month": 18445,
+      "stats": {
+        "leadership": 65,
+        "valor": 61,
+        "intellect": 67,
+        "politics": 66,
+        "loyalty": 80,
+        "ambition": 45
+      }
     }
   },
   "regions": {

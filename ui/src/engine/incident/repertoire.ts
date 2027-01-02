@@ -2291,18 +2291,18 @@ export function resolveServiceEntry(ctx: Context): void {
       const ruler = effectiveAuthority(state, fid) ?? f.head;
       return ruler !== null && Boolean(state.persons[ruler]?.alive) && !state.persons[ruler]?.minor;
     });
-    const ranked: [number, number, string, number][] = [];
+    const ranked: [number, number, string, number, number][] = [];
     for (const fid of candidates) {
       const f = state.factions[fid];
       const sameRegion = loc.controller === fid ? 30 : 0;
-      const pol = headStat(cfg, state, fid, 'politics');
+      const merit = floorDiv(safeInt(headStat(cfg, state, fid, 'leadership') + headStat(cfg, state, fid, 'politics')), 2);
       const size = Math.min(30, regionsOfFaction(state, fid).length * 5);
       const ambMatch = (p.stats.ambition ?? 50) >= 60 ? floorDiv(headStat(cfg, state, fid, 'ambition'), 4) : 0;
-      const sc = safeInt(sameRegion + pol + size + ambMatch - floorDiv(f.exhaustion, 2));
-      if (sc >= 90) ranked.push([-sc, -factionTotalTroops(state, fid), fid, sc]);
+      const sc = safeInt(sameRegion + merit + size + ambMatch - floorDiv(f.exhaustion, 2));
+      if (sc >= 90) ranked.push([-sc, -factionTotalTroops(state, fid), fid, sc, merit]);
     }
     if (!ranked.length) continue;
-    const [, , chosen, chosenScore] = ranked.sort(compareTuple)[0];
+    const [, , chosen, chosenScore, chosenMerit] = ranked.sort(compareTuple)[0];
     const record = ctx.emit('service_entered', {
       regionId: rid, roles: { person: pid, faction: chosen },
       outcome: { location: rid, score: chosenScore },
@@ -2312,7 +2312,7 @@ export function resolveServiceEntry(ctx: Context): void {
     ctx.set(diffs, 'persons', pid, 'role', 'retainer');
     ctx.set(diffs, 'persons', pid, 'location', null);
     const initLoyalty = Math.max(55, Math.min(80, safeInt(
-      65 + floorDiv(safeInt(headStat(cfg, state, chosen, 'politics') - (p.stats.ambition ?? 50)), 4))));
+      65 + floorDiv(safeInt(chosenMerit - (p.stats.ambition ?? 50)), 4))));
     setLoyalty(ctx, diffs, pid, initLoyalty);
   }
 }

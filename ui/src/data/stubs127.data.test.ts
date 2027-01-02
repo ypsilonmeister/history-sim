@@ -173,8 +173,8 @@ const SUCCESSOR_PERSONS = [
   'ashina-morioki', 'ota-ujisuke', 'matsudaira-nobuyasu', 'oda-moriharu',
 ] as const;
 
-/** 1574〜1582年に向けた織田家臣団台帳（Issue #448・#503）で足した1558年生3名。 */
-const ODA_1582_PERSONS = ['oda-nobukatsu', 'oda-nobutaka', 'mori-nagayoshi'] as const;
+/** 1574〜1582年に向けた織田家臣団台帳（Issue #448・#503）で足した1558年生3名と浪人1名。 */
+const ODA_1582_PERSONS = ['oda-nobukatsu', 'oda-nobutaka', 'mori-nagayoshi', 'maeda-toshiie'] as const;
 
 /** 三法師の母（Issue #384、仮の人物）。三法師は出生の予定に置く。 */
 const ODA_HEIR_PERSONS = ['sanboshi-mother'] as const;
