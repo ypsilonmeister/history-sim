@@ -1,7 +1,7 @@
 /** #503 二方面軍の編成後、当主・後継者の死亡だけを変える合成対照。 */
 import { strict as assert } from 'node:assert';
 import { IncidentEngine, monthIndex, type State, type Intervention } from '../src/engine/incident/index.ts';
-import { resolveCampaignsAndBattles } from '../src/engine/incident/processes.ts';
+import { evaluateDecisions, resolveConflictsAndLaunch, resolveCampaignsAndBattles } from '../src/engine/incident/processes.ts';
 import { factionTotalTroops } from '../src/engine/incident/state.ts';
 import { person, region, twoSides } from '../src/test-fixtures/twoSides.ts';
 
@@ -39,6 +39,7 @@ function observe(s: State) {
 }
 
 export function main(args: string[] = []) {
+  if (args.includes('--authority')) return compareKin(true);
   if (args.includes('--kin')) return compareKin();
   for (const partial of [false, true]) {
     for (const losses of [[], ['child'], ['head_a'], ['head_a', 'child']]) {
@@ -109,8 +110,9 @@ function defense(s: State, previous: State['theater_corps']) {
   });
 }
 
-function compareKin() {
+function compareKin(authority = false) {
   for (const connected of [false, true]) for (const partial of [false, true]) for (const variant of variants) {
+    if (authority && !(partial ? variant === 'none' : variant === 'single' || variant === 'minor')) continue;
     const engine = new IncidentEngine(withKin(variant, connected, partial), {
       worldSeed: 0, amplitude: 0,
       interventions: ['head_a', 'child'].map(person_id => ({ kind: 'kill_person', person_id, month_index: first + 1 })),
@@ -127,6 +129,11 @@ function compareKin() {
       const retained = before.commanders.filter(id => s.persons[id].alive && s.persons[id].faction === 'a'
         && s.regions[id].controller === 'a' && s.regions[id].resource_bases?.includes(id)
         && s.regions[id].garrison + s.regions[id].mobilizable_troops > 0);
+      if (authority) {
+        assert.equal(retained.length, before.commanders.length);
+        compareAuthority(s, old, connected, partial, variant);
+        break;
+      }
       const probe = m === first + 1 ? {
         actual: defense(s, undefined),
         restored: !view.commanders.length && retained.length === before.commanders.length ? defense(s, old) : null,
@@ -134,6 +141,48 @@ function compareKin() {
       history.push({ ...view, probe, successor: view.head ? s.persons[view.head].name : null, retained });
     }
     assert.ok(!engine.state.persons.head_a.alive && !engine.state.persons.child.alive);
+    if (authority) continue;
     console.log(JSON.stringify({ connected, partial, variant, before, history }));
+  }
+}
+
+// 出兵案だけ別の写しで作り、実行段階は実年齢のまま照合する。
+function sortie(s: State, previous: State['theater_corps'], mobilize: boolean, adultPlan: boolean) {
+  const copy = structuredClone(s);
+  if (mobilize) for (const id of wings) {
+    const r = copy.regions[id];
+    assert.ok(r.garrison === 200 && r.mobilizable_troops === 200);
+    r.garrison -= 150;
+    r.mobilizable_troops += 150;
+  }
+  if (previous) copy.theater_corps = structuredClone(previous);
+  const e = new IncidentEngine(copy, { worldSeed: 0, amplitude: 0 });
+  e.ctx.month_index = first + 2;
+  const plan = structuredClone(e.state);
+  if (adultPlan) {
+    const head = plan.factions.a.head;
+    assert.ok(head && plan.persons[head].minor);
+    plan.persons[head].minor = false;
+  }
+  const [intents, trace] = evaluateDecisions(plan, e.config, e.ctx.rng, 0, e.ctx.month_index);
+  const existing = new Set(Object.keys(e.state.campaigns));
+  resolveConflictsAndLaunch(e.ctx, intents);
+  const rejected = e.chronicle.filter(ev => ev.kind === 'intent_rejected').map(ev => ev.outcome);
+  return { intents, trace, rejected, launched: Object.entries(e.state.campaigns)
+    .filter(([id, c]) => !existing.has(id) && c.attacker === 'a')
+    .map(([, c]) => [c.origin, c.commander, c.troops_active]) };
+}
+
+function compareAuthority(s: State, old: State['theater_corps'], connected: boolean, partial: boolean, variant: Variant) {
+  const modes = variant === 'single' ? ['default'] : ['default', 'restore'];
+  if (variant === 'minor') modes.push('adultPlan', 'adultPlanWithCorps');
+  for (const guard of variant === 'single' ? [false] : [false, true]) {
+    const defenders = defense(s, guard ? old : undefined);
+    for (const mobilize of [false, true]) for (const mode of modes) {
+      const result = sortie(s, mode === 'restore' || mode === 'adultPlanWithCorps' ? old : undefined,
+        mobilize, mode.startsWith('adultPlan'));
+      console.log(JSON.stringify({ connected, partial, variant, head: s.factions.a.head, guard,
+        mobilize, mode, defense: defenders, ...result }));
+    }
   }
 }
