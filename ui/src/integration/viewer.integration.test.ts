@@ -115,8 +115,8 @@ describe('発生型ビューア', () => {
   });
 
   it('出陣と同じ月に占領へ移った作戦は、占領中の矢印1本だけになる', () => {
-    // #32 で織田の南近江取得が2か月遅れ、三好の出陣と同月占領も1569-08に移る。
-    const month = toIndex([1569, 8]);
+    // e4-0.54（#448）で織田の南近江取得が1568-01に早まり、三好が取り返す出陣と同月占領は1571-09に移る。
+    const month = toIndex([1571, 9]);
     const r = run(NAT, [], month);
     const launched = r.chronicle.filter((i) => i.month_index === month && i.kind === 'invasion_launched'
       && r.state.campaigns[i.campaign_id!]?.attacker === 'miyoshi'

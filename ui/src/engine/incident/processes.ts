@@ -36,7 +36,7 @@ import type {
 } from './types.ts';
 import { Context, type EmitArgs, type Rng, type Section } from './context.ts';
 import {
-  warGrievance, invasionMotives, isUnmotivated, recordReason, recordSeatWin, relationKind, isMutualPeace,
+  warGrievance, invasionMotives, isUnmotivated, recordReason, recordSeatWin, recordWarAttack, relationKind, isMutualPeace,
   activePassageRequests, hasPassageRequestFor, addWarGrievance, setPairRelation,
 } from './relations.ts';
 import {
@@ -2521,6 +2521,7 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
     attacker_commander: c.commander, defender_commander: defCommander,
   };
   if (defFaction !== null) recordReason(ctx, 'attack', attacker, defFaction);
+  if (defFaction !== null) recordWarAttack(ctx, attacker, defFaction);
   // 交戦の関係化（§11-60、Issue #178 の 1a）: 関係が未設定の組にだけ hostile を立てる。
   // 既存の war・alliance・subordinate・truce は一切変えない（上書きすると前線抑制や従属が壊れる）。
   // 敵対は反復から生まれる（Issue #183）: 窓の内に MIN_BATTLES 回交戦した組に限る。

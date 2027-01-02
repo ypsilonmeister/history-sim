@@ -131,6 +131,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
   if (out.mediated_pairs) out.mediated_pairs = out.mediated_pairs.map((pair: string[]) => pair.map(f => sub('factions', f)));
   for (const rel of out.relations) {
     rel.between = rel.between.map((f: string) => sub('factions', f));
+    if (rel.attacks) rel.attacks = rekey('factions', rel.attacks);
     if (rel.mutual_peace?.heads) rel.mutual_peace.heads = rel.mutual_peace.heads.map((p: string | null) => sub('persons', p));
   }
   for (const c of Object.values<Rec>(out.campaigns)) {
@@ -244,6 +245,8 @@ export function restoreIds<T>(value: T, maps: IdMaps): T {
 }
 
 const shift = (value: number | null, offset: number) => (value === null ? null : value + offset);
+const shiftAll = (table: Record<string, number>, offset: number) =>
+  Object.fromEntries(Object.entries(table).map(([k, m]) => [k, m + offset]));
 
 /** 絶対月の欄をすべて平行移動する。occupation_months は期間なので動かさない。 */
 export function timeShiftedWorld(world: State, yearOffset = 100, interventions: Intervention[] = []) {
@@ -253,6 +256,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     for (const key of ['since_month', 'expires_month', 'last_month']) {
       if (typeof rel[key] === 'number') rel[key] += offset;
     }
+    if (rel.attacks) rel.attacks = shiftAll(rel.attacks, offset);
     const progress = rel.war_progress;
     if (progress) {
       progress.last_month += offset;
@@ -327,6 +331,7 @@ export function restoreMonths<T>(value: T, yearOffset = 100): T {
         out.period = Object.fromEntries(Object.entries<number[]>(out.period)
           .map(([k, [y, m]]) => [k, [y - yearOffset, m]]));
       }
+      if (isDict(out.attacks)) out.attacks = shiftAll(out.attacks as Record<string, number>, offset);
       for (const key of ['attacks_a', 'attacks_b']) {
         if (Array.isArray(out[key])) out[key] = out[key].map((m: number) => m + offset);
       }

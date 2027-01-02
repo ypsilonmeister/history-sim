@@ -314,7 +314,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     // e4-0.46 で既定化した攻囲（最小1・比率75）・role=wife の非戦闘化、
     // e4-0.47 で既定化した当主統率による組織掌握上限（200%）、
     // e4-0.48 で既定化した籠城の兵糧、
-    // e4-0.49 で既定化した和睦の持続（PEACE_HOLDS）は採用前の無効にして比べる
+    // e4-0.49 で既定化した和睦の持続（PEACE_HOLDS）、
+    // e4-0.54 で既定化した攻め返してこない交戦相手への加点は採用前の無効にして比べる
     const cfg = new IncidentConfig({
       ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0, ALLIANCE_THIRD_PARTY_DISSOLUTION: 0,
       INFILTRATION_THRESHOLD: 120, REAR_LEVY_ENABLED: 0, DEFENSE_RELIEF_ENABLED: 0, SEAT_RESIST_ENABLED: 0,
@@ -325,6 +326,7 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       UNMOTIVATED_INVASION_PENALTY: 0, PASSAGE_REQUEST: 0, DEFENDER_SINGLE_REGION_ENABLED: 0,
       SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0, NON_COMBATANT_WIFE_ENABLED: 0, LORD_COMMAND_CAP_PERCENT: 0,
       SIEGE_SUPPLY_ENABLED: 0, PEACE_HOLDS: 0, THEATER_CORPS_ENABLED: 0, REGION_SCALE_INCOME: 0,
+      INFILTRATION_WAR_YEAR_BONUS: 0,
     });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);

@@ -79,7 +79,7 @@ export function samePair(between: string[], a: string, b: string): boolean {
 const pairKey = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 /** a と b の関係（並びで最初の1件）。控えの区間では、組ごとの索引を1度だけ作って引く。 */
-function findRelation(state: State, a: string, b: string): Relation | undefined {
+export function findRelation(state: State, a: string, b: string): Relation | undefined {
   const rc = getReadCache(state);
   if (!rc) return req(state, 'relations').find((r) => samePair(req(r, 'between'), a, b));
   let index = rc.pairIndex;
@@ -268,6 +268,14 @@ export function expireReasonRecords(ctx: Context): void {
 /** 勢力の本領（§11-106）。 */
 export const seatOf = (f: Faction): string | null => f.seat_region ?? f.home_region ?? null;
 
+/** 交戦相手を攻めた月を戦ごとに残す（#448）。点が0なら何もしない。 */
+export function recordWarAttack(ctx: Context, attacker: string, defender: string): void {
+  const rel = findRelation(ctx.state, attacker, defender);
+  if (rel?.kind === 'war' && ctx.config.INFILTRATION_WAR_YEAR_BONUS) {
+    (rel.attacks ??= {})[attacker] = ctx.month_index;
+  }
+}
+
 export const remembersSeatResistance = (cfg: ConfigValues): boolean =>
   cfg.INFILTRATION_RESIST_MEMORY === 1 && cfg.INFILTRATION_WAR_BONUS > 0 && cfg.SEAT_RESIST_ENABLED === 1;
 
@@ -361,7 +369,7 @@ export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: 
     }
   }
   const created: Relation | null = kind === null ? null : { between: pair, kind };
-  if (created?.kind === 'war' && ctx.config.WAR_STALEMATE_MONTHS) created.since_month = ctx.month_index;
+  if (created?.kind === 'war' && (ctx.config.WAR_STALEMATE_MONTHS || ctx.config.INFILTRATION_WAR_YEAR_BONUS)) created.since_month = ctx.month_index;
   if (created?.kind === 'hostile' && ctx.config.HOSTILE_SOFTEN_MONTHS) created.last_month = ctx.month_index;
   if (created?.kind === 'truce' && options.expiresMonth !== undefined) created.expires_month = options.expiresMonth;
   if (created?.kind === 'truce' && options.mutualPeace !== undefined) created.mutual_peace = options.mutualPeace;
