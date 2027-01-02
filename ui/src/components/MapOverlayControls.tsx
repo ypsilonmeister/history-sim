@@ -63,6 +63,8 @@ export function MapOverlayControls(p: {
         <summary>凡例{p.institutionReferenceLegend && "（◇史料参考）"}</summary>
         <div className="legend-body">
           {p.legendFactions.map((f) => <span key={f.id}><Crest faction={f.id} size={14} label={f.name} />{f.name}</span>)}
+          <span className="legend-ghost">{p.ghostName}</span>
+          <small>{p.note ?? '戦略地図として密集域の間隔を調整'}</small>
           {legendOpen && <Suspense fallback={<p role="status">読込中…</p>}><LegendNotes {...p}/></Suspense>}
         </div>
       </details>
