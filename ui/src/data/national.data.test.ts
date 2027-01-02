@@ -25,6 +25,7 @@ import stubsTanba from '@data/national/sources/stubs_tanba.json';
 import abdication from '@data/national/sources/abdication.json';
 import background12 from '@data/national/sources/background12.json';
 import successors from '@data/national/sources/successors.json';
+import oda1582 from '@data/national/sources/oda_1582.json';
 import appraisal from '@data/national/sources/appraisal.json';
 import hojo from '@data/national/sources/hojo.json';
 import oda from '@data/national/sources/oda.json';
@@ -69,9 +70,9 @@ for (const id of SUCCESSOR_IDS) {
 worldBeforeSuccessors.lineage.memberships = world.lineage.memberships.filter((m: any) => !SUCCESSOR_IDS.has(m.person));
 const base = baseWorld as any;
 const CHUGOKU_ACTIVE_REGIONS = ['aki', 'suo', 'nagato', 'izumo', 'iwami', 'bingo'];
-const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira, background12, successors] as any[];
+const SIDECARS = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira, background12, successors, oda1582] as any[];
 /** つむぎの判定案と裁定を反映したサイドカー。上杉は W-173 の判定を反映済み（Issue #87）。北条は未判定（not_reviewed_here）。 */
-const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira, background12, successors] as any[];
+const REVIEWED = [takeda, uesugi, hojo, saito, imagawa, ise, omi, kinai, tanba, mori, kyushu, shikoku, hokuriku, ou, kanto, oda, matsudaira, background12, successors, oda1582] as any[];
 /** 上野は Issue #159（2026-12-16 裁定、R-07）で西・北・東の3地域に分けた。 */
 const BACKGROUND_FACES = ['izumi', 'kii', 'tajima', 'mimasaka', 'iki', 'tsushima', 'izu', 'ise_north', 'iga', 'sado', 'oki', 'tango'];
 const BACKGROUND_LOCAL = ['izumi_kishiwada', 'kii_kameyama', 'tajima_konosumiyama', 'mimasaka_takada', 'tsushima_kaneishi', 'ise_north_kanbe', 'sado_hamochi', 'tango_fuchu', 'iga_momochi', 'oki_kounoo'];
