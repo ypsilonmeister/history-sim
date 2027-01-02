@@ -1,6 +1,6 @@
 /** #503 二方面軍の編成後、当主・後継者の死亡だけを変える合成対照。 */
 import { strict as assert } from 'node:assert';
-import { evaluateIntents, resolveRebellions } from '../src/engine/incident/repertoire.ts';
+import { evaluateIntents, resolveDefections, resolveRebellions } from '../src/engine/incident/repertoire.ts';
 import { IncidentEngine, monthIndex, type State, type Intervention } from '../src/engine/incident/index.ts';
 import { evaluateDecisions, resolveConflictsAndLaunch, resolveCampaignsAndBattles } from '../src/engine/incident/processes.ts';
 import { factionTotalTroops } from '../src/engine/incident/state.ts';
@@ -40,6 +40,7 @@ function observe(s: State) {
 }
 
 export function main(args: string[] = []) {
+  if (args.includes('--troops')) return compareTroops();
   if (args.includes('--guardian')) return compareGuardian();
   if (args.includes('--authority')) return compareKin(true);
   if (args.includes('--kin')) return compareKin();
@@ -244,4 +245,64 @@ function dispute(s: State, corps: State['theater_corps'], loyalty: number, west 
   resolveRebellions(e.ctx, plans);
   return { loyalty: [loyalty, west], challengers: plans.map(i => i.person_id), events: e.chronicle.map(ev => [ev.kind, ev.outcome]),
     after: observe(e.state), months, transfers };
+}
+
+// 幼主継承直後から分岐。出陣中の兵は現地から差し引き、離反の案は毎回エンジンに作らせる。
+function compareTroops() {
+  const e = new IncidentEngine(withKin('minor', false, false), { worldSeed: 0, amplitude: 0,
+    interventions: ['head_a', 'child'].map(person_id => ({ kind: 'kill_person', person_id, month_index: first + 1 })) });
+  e.stepMonth(first);
+  assert.deepEqual(observe(e.state).commanders, wings);
+  const old = structuredClone(e.state.theater_corps);
+  e.stepMonth(first + 1);
+  assert.equal(e.state.factions.a.head, 'kin_1');
+  assert.deepEqual(observe(e.state).commanders, []);
+  for (const strongerSeat of [false, true]) for (const both of [false, true]) {
+    const copy = structuredClone(e.state);
+    if (strongerSeat) copy.regions.home.kokudaka++;
+    for (const id of both ? wings : ['east']) Object.assign(copy.persons[id].stats, { loyalty: 10, ambition: 70 });
+    const run = new IncidentEngine(copy, { worldSeed: 0, amplitude: 0 });
+    const months = [];
+    for (let m = first + 2; m < first + 14; m++) {
+      run.stepMonth(m);
+      months.push({ ...observe(run.state), owners: Object.fromEntries(Object.entries(run.state.regions)
+        .map(([id, r]) => [id, r.controller])) });
+    }
+    console.log(JSON.stringify({ strongerSeat, both, months }));
+  }
+  for (const command of ['none', 'new', 'old']) for (const base of [false, true])
+  for (const deployed of [null, 'mobilizable_troops', 'garrison'] as const) for (const subverted of [false, true])
+  for (const ambition of [69, 70]) for (const loyalty of [10, 36]) {
+    const s = structuredClone(e.state);
+    if (command !== 'none') {
+      s.theater_corps = structuredClone(old);
+      if (command === 'new') for (const c of Object.values(s.theater_corps!)) c.commander_since = first + 1;
+    }
+    const p = s.persons.east;
+    Object.assign(p.stats, { loyalty, ambition });
+    if (!base) delete s.regions.east.resource_bases;
+    if (subverted) p.subverted_by = 'b';
+    if (deployed) {
+      s.regions.east[deployed] -= 100;
+      assert.ok(s.regions.east[deployed] >= 0);
+      s.campaigns.out = {
+        attacker: 'a', commander: 'east', origin: 'east', target: 'border', troops_active: 100,
+        supply_carried: 0, supply_line_ok: true, phase: 'besieging', contested: false,
+        objective_outcome: null, launch_month: first + 1,
+      };
+      p.active_campaign_id = 'out';
+    }
+    const run = new IncidentEngine(s, { worldSeed: 0, amplitude: 0 });
+    run.ctx.month_index = first + 2;
+    const plans = evaluateIntents(run.state, run.config, run.ctx.rng, 0, run.ctx.month_index)
+      .filter(i => i.kind === 'defection');
+    resolveDefections(run.ctx, plans);
+    const after = run.state;
+    const troops = Object.fromEntries(Object.keys(after.factions).map(id => [id, factionTotalTroops(after, id)]));
+    assert.equal(Object.values(troops).reduce((a, b) => a + b, 0), 2000);
+    const regions = Object.fromEntries(Object.entries(after.regions).map(([id, r]) =>
+      [id, [r.controller, r.garrison + r.mobilizable_troops]]));
+    console.log(JSON.stringify({ command, base, deployed, subverted, ambition, loyalty, plans,
+      events: run.chronicle.map(ev => ev.kind), leader: after.persons.east.faction, troops, regions }));
+  }
 }
