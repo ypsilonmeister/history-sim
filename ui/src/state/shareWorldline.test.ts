@@ -24,6 +24,7 @@ describe('共有リンク: 入力、版、結果は別々に照合する', () =>
     const target = world.world.factions[world.defaultFocus].head!;
     const s: IncidentSettings = { worldSeed: 73, amplitude: 20, configOverrides: { STRATEGIC_GOAL_ENABLED: 1, INVASION_MEMORY_MONTHS: 12 },
       interventions: [{ month_index: at, kind: 'set_stat', person_id: target, stat: 'leadership', value: 12 },
+        { month_index: at, kind: 'set_stat', person_id: target, stat: 'vitality', value: 80 },
         { month_index: at, kind: 'set_resource', target_type: 'faction', target_id: world.defaultFocus, field: 'exhaustion', value: 3 }] };
     const run = (w: typeof world, k: IncidentSettings) => runWithNaming(w.world, {
       ...k, registry: w.registry, config: new IncidentConfig(k.configOverrides),
@@ -36,7 +37,7 @@ describe('共有リンク: 入力、版、結果は別々に照合する', () =>
     const after = run(loaded.def, loaded.start.settings);
     expect(after.stateHashes).toEqual(before.stateHashes);
     expect(after.chronicle).toEqual(before.chronicle);
-    expect(after.chronicle.filter(i => i.kind === 'intervention')).toHaveLength(2);
+    expect(after.chronicle.filter(i => i.kind === 'intervention')).toHaveLength(s.interventions.length);
     expect(() => loaded.start.verify(after)).not.toThrow();
   });
   it.each([

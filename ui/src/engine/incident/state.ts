@@ -295,6 +295,12 @@ export const loyaltyOf = (person: Person): number => {
   return Object.hasOwn(stats, 'loyalty') ? stats.loyalty : DEFAULT_LOYALTY;
 };
 
+/** 丈夫さ（0〜100、未記入は50）。病死の計算が無い人物（生年が無く frail でもない）は null。 */
+export function vitalityOf(person: Person): number | null {
+  if (person.birth_month == null && person.health !== 'frail') return null;
+  return person.stats.vitality ?? 50;
+}
+
 /** role の表記がずれた入力でも当主を当主として扱う。 */
 export function isFactionHead(state: State, pid: string): boolean {
   if (req(req(state.persons, pid), 'role') === 'head') return true;
@@ -779,6 +785,8 @@ export function validateInvariants(state: State): void {
   for (const [pid, p] of Object.entries(persons)) {
     const loyalty = loyaltyOf(p);
     require(loyalty >= 0 && loyalty <= 100, `persons.${pid} loyalty out of range`);
+    const vitality = p.stats.vitality ?? 50;
+    require(vitality >= 0 && vitality <= 100, `persons.${pid} vitality out of range`);
     const by = p.subverted_by ?? null;
     require(by === null || exists(by), `persons.${pid}.subverted_by is not an existing faction`);
     require(by === null || !p.alive || by !== p.faction, `persons.${pid}.subverted_by is own faction ${by}`);

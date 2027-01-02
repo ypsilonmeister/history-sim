@@ -58,6 +58,17 @@ describe('仮勢力の手入れ', () => {
     await expect.element(select('能力')).toHaveValue('leadership');
   });
 
+  it('丈夫さは生年のある人物だけに出て、現在値は50になる', async () => {
+    const state = { ...STATE, persons: { ...STATE.persons, ha: { ...STATE.persons.ha, birth_month: 1 } } };
+    root.render(<IncidentToolDialog state={state} targetMonth={13} initial={{ person: 'ha' }} onCommit={() => {}} onClose={() => {}} />);
+    await expect.element(select('能力')).toBeInTheDocument();
+    await userEvent.selectOptions(select('能力'), 'vitality');
+    await expect.element(page.getByLabelText('値（現在 50）')).toHaveValue(50);
+    await userEvent.selectOptions(select('人物'), 'hs');
+    expect(options('能力')).not.toContain('vitality');
+    await expect.element(select('能力')).toHaveValue('leadership');
+  });
+
   it('死亡と資源の候補に仮勢力が出ない', async () => {
     dialog({ person: 'hs' });
     await expect.element(select('種類')).toBeInTheDocument();

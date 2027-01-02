@@ -3,7 +3,7 @@ import {
 } from '../../adapter/incidentView.ts';
 import { CORPS_NOTE, corpsArea, corpsDetail } from '../../adapter/corpsView.ts';
 import { ROLE_LABELS } from '../../data/metadata';
-import { corpsOfCommander } from '../../engine/incident/index.ts';
+import { corpsOfCommander, vitalityOf } from '../../engine/incident/index.ts';
 import { incidentTitle, monthLabel, regionLabel, STAT_LABELS } from '../../engine/integration/text.ts';
 import type { IncidentSimulation } from '../../state/useIncidentSimulation.ts';
 import { PortraitFrame } from '../PortraitFrame';
@@ -37,8 +37,9 @@ export function IncidentPersonInspector({ id, sim, onTool }: {
           <span className="note">{CORPS_NOTE}</span></p>
       )}
       <ul className="stats">
-        {Object.entries(STAT_LABELS).filter(([key]) => person.stats[key] !== undefined).map(([key, label]) => {
-          const value = person.stats[key];
+        {Object.entries(STAT_LABELS).map(([key, label]) => {
+          const value = key === 'vitality' ? vitalityOf(person) : person.stats[key];
+          if (value == null) return null;
           return (
             <li key={key} data-stat={key}>
               <span>{label}</span>
