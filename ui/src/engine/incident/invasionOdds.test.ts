@@ -23,7 +23,7 @@ function front(target: Partial<Region> = {}): State {
 }
 
 const estimate = (state: State, overrides: Partial<ConfigValues> = ODDS, troops = 1185, commander: string | undefined = 'head_a') =>
-  estimateInvasion(state, new IncidentConfig(overrides), START, 'a', 'r1', 'r2', troops, 400, commander);
+  estimateInvasion(state, new IncidentConfig({ REGION_SCALE_INCOME: 0, ...overrides }), START, 'a', 'r1', 'r2', troops, 400, commander);
 
 function occupy(state: State, troops: number) {
   Object.assign(state.regions.r2, { occupier: 'b', occupying_campaign_id: 'army' });

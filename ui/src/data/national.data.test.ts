@@ -1783,10 +1783,15 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       errors.push(`memberships mismatch: ${JSON.stringify(addedMemberships)}`);
     }
 
-    // 4. 外交関係（C-1 等を含め四国の8勢力は relations に入らない）
+    // 4. 外交関係（#430 裁定C-1承認により長宗我部–本山の war のみ許可し、その他の四国勢力関係は禁止）
     const shikokuRels = w.relations.filter((r: any) => r.between.some((fid: string) => factionSet.has(fid)));
-    if (shikokuRels.length > 0) {
-      errors.push(`disallowed shikoku relations present: ${JSON.stringify(shikokuRels)}`);
+    const isTosaWar = (r: any) => r.kind === 'war' && JSON.stringify([...r.between].sort()) === JSON.stringify(['chosokabe', 'motoyama']);
+    if (!shikokuRels.some(isTosaWar)) {
+      errors.push('missing chosokabe~motoyama war relation');
+    }
+    const disallowedRels = shikokuRels.filter((r: any) => !isTosaWar(r));
+    if (disallowedRels.length > 0) {
+      errors.push(`disallowed shikoku relations present: ${JSON.stringify(disallowedRels)}`);
     }
 
     return errors;
@@ -1871,9 +1876,9 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
     badAdoption.lineage.memberships.push({ person: 'sogo-kazumasa', house: 'sogo-house', kind: 'adoption', from: null, to: null });
     expect(verifyShikokuWorld(badAdoption)).toContainEqual(expect.stringContaining('disallowed adoption membership: sogo-kazumasa->sogo-house'));
 
-    // 反例4: 裁定C-1の長宗我部–本山交戦を足すと失敗する
+    // 反例4: 許可外の四国勢力間関係を足すと失敗する
     const badRel = structuredClone(world);
-    badRel.relations.push({ between: ['chosokabe', 'motoyama'], kind: 'war' });
+    badRel.relations.push({ between: ['aki-tosa', 'chosokabe'], kind: 'war' });
     expect(verifyShikokuWorld(badRel)).toContainEqual(expect.stringContaining('disallowed shikoku relations present'));
 
     // 反例5: 義継の minor を外すと失敗する
@@ -1896,10 +1901,19 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
       expect(world.regions[rid].controller, rid).toBe(['awa', 'awaji'].includes(rid) ? 'miyoshi' : null);
     }
     for (const rid of SHIKOKU_LOCAL_REGIONS) {
-      expect(world.regions[rid], rid).toMatchObject({
-        occupier: null, occupying_campaign_id: null, occupation_months: 0,
-        neighbors: [], population: 0, kokudaka: 0, devastation: 0, garrison: 0, mobilizable_troops: 0, supply_stock: 0,
-      });
+      if (rid === 'tosa_okou' || rid === 'tosa_motoyama') {
+        expect(world.regions[rid], rid).toMatchObject({
+          occupier: null, occupying_campaign_id: null, occupation_months: 0,
+          neighbors: [rid === 'tosa_okou' ? 'tosa_motoyama' : 'tosa_okou'],
+          population: 2000, kokudaka: 600, devastation: 0, garrison: 100, mobilizable_troops: 40, supply_stock: 40,
+          appraised_kokudaka: 19640,
+        });
+      } else {
+        expect(world.regions[rid], rid).toMatchObject({
+          occupier: null, occupying_campaign_id: null, occupation_months: 0,
+          neighbors: [], population: 0, kokudaka: 0, devastation: 0, garrison: 0, mobilizable_troops: 0, supply_stock: 0,
+        });
+      }
       expect(Object.keys(world.regions[rid].crossings ?? {}), rid).toEqual([]);
       // V9: 中部シートには出ず、全国シートに拠点と面がある
       expect(CHUBU_GEO.sites, rid).not.toHaveProperty(rid);
