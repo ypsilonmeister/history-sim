@@ -6,7 +6,7 @@ import type { Incident, State, StateDiff, Relation } from './types.ts';
 import { req, sortedKeys, compareStr, compareTuple, safeInt, pyJson } from './pycompat.ts';
 import { reconcileAbdication, reconcileInfiltrations } from './reconcile.ts';
 import { activeCampaigns, effectiveAuthority, isActiveInfiltrationAgent, isStub, NON_AGENT_ROLES } from './state.ts';
-import { abortCampaign, abortFriendlySiege, clearOccupation, disperse, closeCampaign } from './forces.ts';
+import { abortCampaign, abortFriendlySiege, clearOccupation, disperse, closeCampaign, conquestGarrisonCap, returnTroopsToOrigins } from './forces.ts';
 import { clearNominal, nominal } from './authority.ts';
 import { acceptPatron } from './relations.ts';
 
@@ -471,7 +471,15 @@ export function transferControl(ctx: Context, cid: string, cause: string | null 
     && state.persons[pid].faction === c.attacker && state.factions[c.attacker].head !== pid);
   if (kept.length) ctx.set(diffs, 'regions', rid, 'resource_bases', kept.sort(compareStr));
   clearOccupation(ctx, diffs, rid);
-  ctx.set(diffs, 'regions', rid, 'garrison', c.troops_active);
+  let garrison = c.troops_active;
+  if (ctx.config.CONQUEST_RETURN_EXCESS === 1) {
+    const cap = conquestGarrisonCap(state, ctx.config, rid);
+    const excess = safeInt(c.troops_active - cap);
+    if (excess > 0 && returnTroopsToOrigins(ctx, diffs, cid, excess, 0, [rid])) {
+      garrison = cap;
+    }
+  }
+  ctx.set(diffs, 'regions', rid, 'garrison', garrison);
   ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
   closeCampaign(ctx, diffs, cid, 'completed');
   if (reconcile) afterConquest(ctx, record);

@@ -5,6 +5,7 @@ import type {
   AllianceProbeEvent, CapacityProbeEvent, DecisionProbeEvent, EconomyProbeEvent, InvasionCandidate, InvasionEvaluation, MarginProbeEvent,
   ProbeEvent, ResourceProbeEvent, StrategyProbeEvent,
 } from './probes.ts';
+import { forgetReleasedHqs } from './independenceSeat.ts';
 import { refAppraisedKokudaka } from './targetValue.ts';
 import { req, deepEqual, sortedKeys } from './pycompat.ts';
 
@@ -119,7 +120,8 @@ export class Context {
   /** 占領・浸透が完了した新領。吸収や独立で移った領地は含めない。 */
   takeControl(diffs: StateDiff[], rid: string, faction: string): void {
     this.set(diffs, 'regions', rid, 'controller', faction);
-    if (this.config.INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0) {
+    if (this.config.INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0
+      || (this.config.PASSAGE_REQUEST_DESTINATION === 1 && !!this.state.passage_requests?.some((pr) => pr.destination === rid))) {
       this.set(diffs, 'regions', rid, 'last_control_change_month', this.month_index);
     }
     if (this.config.PREPARED_RELIEF_ENABLED === 1 && this.config.DEFENSE_RELIEF_ENABLED === 1) {
@@ -134,6 +136,10 @@ export class Context {
     const before = Object.hasOwn(target, field) ? target[field] : null;
     if (deepEqual(before, value)) return;
     target[field] = value;
+    if (this.state.released_corps_hqs) {
+      if (section === 'persons' && (field === 'faction' || (field === 'alive' && !value))) forgetReleasedHqs(this.state, 'person', key);
+      if (section === 'regions' && (field === 'controller' || field === 'occupier')) forgetReleasedHqs(this.state, 'region', key);
+    }
     if (section === 'regions' && field === 'controller' && target.relief_preparation != null) {
       this.set(diffs, 'regions', key, 'relief_preparation', null);
     }

@@ -302,7 +302,11 @@ export class IncidentConfig {
       PEACE_AHEAD: 0,
       PEACE_BREAK: 0,
       PASSAGE_REQUEST: 1,
-      PASSAGE_REQUEST_SKIP_ADJACENT: 1, // 次に通る土地が目的地の持ち主のものである家を要請の候補から外す（#280、e4-0.55 から 1）
+      CONQUEST_RETURN_EXCESS: 1,
+      SIEGE_INFILTRATION_GARRISON: 1,
+      PASSAGE_REQUEST_DESTINATION: 1,
+      PASSAGE_REQUEST_INFILTRATION: 1,
+      PASSAGE_REQUEST_EACH_ROUTE: 1, // 目的地を直接攻められる家と、途中の家に断られる家を別々に選ぶ（#280、e4-0.56 から 1）
       LANDLESS_LOYALTY_DECAY: 0,
       LANDLESS_DISPERSAL_MONTHS: 12,
       // 手段の比較・排他化と失敗補正（§11-76、Issue #248）。既定は無効。後ろの2つは比較が有効なときだけ効く
@@ -335,7 +339,7 @@ export class IncidentConfig {
       TARGET_ATTRITION_WEIGHT: 0,
       TARGET_VALUE_IN_THRESHOLD: 1,
       THEATER_CORPS_ENABLED: 1, // #32、e4-0.52 から実効3地域以上で編成
-      // 先代の実子でない者が継いだ広い家から、家外の有力者が離れた地盤ごと分かれる（#280）。e4-0.55 から 1
+      // 先代の実子でない者が継いだ広い家から、家外の有力者が離れた地盤ごと分かれる（#280）。e4-0.56 から 1
       HOUSE_SPLIT: 1,
       THEATER_CORPS_MIN_REGIONS: 3,
       THEATER_CORPS_MIN_SHARE_PERCENT: 20,
@@ -360,7 +364,9 @@ export class IncidentConfig {
       'INFILTRATION_RESIST_MEMORY',
       'MORTALITY_AGE_INIT', 'STRATEGIC_GOAL_ENABLED', 'MEANS_COMPARISON_ENABLED',
       'ALLIANCE_BREAK_ENABLED',
-      'MUTUAL_PEACE', 'WAR_MUTUAL_PEACE', 'PEACE_HOLDS', 'PEACE_AHEAD', 'PEACE_BREAK', 'PASSAGE_REQUEST', 'PASSAGE_REQUEST_SKIP_ADJACENT',
+      'MUTUAL_PEACE', 'WAR_MUTUAL_PEACE', 'PEACE_HOLDS', 'PEACE_AHEAD', 'PEACE_BREAK', 'PASSAGE_REQUEST',
+      'CONQUEST_RETURN_EXCESS', 'SIEGE_INFILTRATION_GARRISON',
+      'PASSAGE_REQUEST_DESTINATION', 'PASSAGE_REQUEST_INFILTRATION', 'PASSAGE_REQUEST_EACH_ROUTE',
       'ALLIANCE_MUTUAL_MOTIVE', 'ALLIANCE_REFUSAL_MEMORY', 'INVASION_ODDS_ENABLED', 'RETAINER_BURDEN_ENABLED',
       'REAR_LEVY_ENABLED', 'DEFENSE_RELIEF_ENABLED', 'PREPARED_RELIEF_ENABLED', 'ALLIANCE_THIRD_PARTY_DISSOLUTION',
       'DEFENDER_SINGLE_REGION_ENABLED', 'DEFENDER_RULER_FIRST_ENABLED', 'NON_COMBATANT_WIFE_ENABLED', 'SIEGE_SUPPLY_ENABLED', 'SIEGE_BASE_TURN_ENABLED',
@@ -562,7 +568,10 @@ export class IncidentEngine {
     }
     if (this.config.ALLIANCE_REFUSAL_MEMORY !== 1) delete this.state.alliance_refusals;
     if (this.config.STALEMATE_CONTAIN_MIN_REPULSES === 0) delete this.state.repulse_counts;
-    if (this.config.THEATER_CORPS_ENABLED !== 1) delete this.state.theater_corps;
+    if (this.config.THEATER_CORPS_ENABLED !== 1) {
+      delete this.state.theater_corps;
+      delete this.state.released_corps_hqs;
+    }
     for (const faction of Object.values(this.state.factions)) {
       if (this.config.RETAINER_BURDEN_ENABLED !== 1) delete faction.retainer_burden_progress;
       if (faction.leadership_head_changed_month === undefined) {

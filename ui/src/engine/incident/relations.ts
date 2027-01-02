@@ -2,7 +2,7 @@
 import type { Relation, MutualPeaceMeta, Faction, State, ConfigValues, ReasonRecord, StateDiff } from './types.ts';
 import { floorDiv, safeInt, sortedKeys, req, compareStr, compareTuple } from './pycompat.ts';
 import { abortCampaignsBetween } from './forces.ts';
-import { isFriendly, isCollapsed, isNominalHouse, isStub, factionTotalTroops, getReadCache } from './state.ts';
+import { cached, isFriendly, isCollapsed, isNominalHouse, isStub, factionTotalTroops, getReadCache } from './state.ts';
 import { routeClosed } from './terrain.ts';
 import type { Context } from './context.ts';
 
@@ -138,14 +138,18 @@ export interface ActivePassageRefusal {
  * 名前・年月による分岐は置かない。
  */
 export function activePassageRequests(state: State, cfg: ConfigValues, month: number): ActivePassageRefusal[] {
-  if (cfg.PASSAGE_REQUEST !== 1 || !state.passage_requests?.length) return [];
+  const reqs = state.passage_requests;
+  if (cfg.PASSAGE_REQUEST !== 1 || !reqs?.length) return [];
+  return cached(state, 'activePassageRequests', `${month}:${cfg.PASSAGE_REQUEST_DESTINATION}:${cfg.PASSAGE_REQUEST_EACH_ROUTE}`, () => {
   const results: ActivePassageRefusal[] = [];
   const regions = state.regions;
   const fids = sortedKeys(state.factions);
 
-  for (const pr of state.passage_requests) {
+  for (const pr of reqs) {
     if (month < pr.start_month) continue;
     const destRegion = req(regions, pr.destination);
+    if (cfg.PASSAGE_REQUEST_DESTINATION === 1 && destRegion.last_control_change_month !== undefined
+      && destRegion.last_control_change_month >= pr.start_month) continue;
     const holder = destRegion.occupier ?? destRegion.controller;
     if (holder === null) continue;
 
@@ -215,8 +219,9 @@ export function activePassageRequests(state: State, cfg: ConfigValues, month: nu
         const nextRegion = req(regions, nextRid);
         const blocker = nextRegion.occupier ?? nextRegion.controller;
         if (blocker === fid) continue;
-        // 次に通る土地の持ち主が目的地の持ち主と同じなら、道を断る家がいないので候補にしない
-        if (cfg.PASSAGE_REQUEST_SKIP_ADJACENT === 1 && blocker === holder) continue;
+        // 次の土地が目的地の持ち主のものなら、道を断る家はいない。目的地そのものへ続ける場合だけ候補にする
+        if (cfg.PASSAGE_REQUEST_EACH_ROUTE === 1 && blocker === holder
+          && !(cfg.PASSAGE_REQUEST_DESTINATION === 1 && nextRid === pr.destination)) continue;
         // X と H のほかに接する敵がいないこと
         let hasOtherEnemy = false;
         for (const e of adjEnemies) {
@@ -226,31 +231,40 @@ export function activePassageRequests(state: State, cfg: ConfigValues, month: nu
           }
         }
         if (hasOtherEnemy) continue;
-        // X の総兵力が自分以下であること
-        if (blocker !== null && factionTotalTroops(state, blocker) > ownTroops) continue;
+        // X の総兵力が自分以下であること（目的地本人まで続ける場合は本人のみ例外）
+        const isDestHolder = cfg.PASSAGE_REQUEST_DESTINATION === 1 && nextRid === pr.destination && blocker === holder;
+        if (blocker !== null && !isDestHolder && factionTotalTroops(state, blocker) > ownTroops) continue;
         candidates.push({ fid, dist: minDist, troops: ownTroops, nextRid, blocker });
         break;
       }
     }
 
-    if (!candidates.length) continue;
     candidates.sort((a, b) => compareTuple([a.dist, -a.troops, a.fid], [b.dist, -b.troops, b.fid]));
-    const chosen = candidates[0];
-    const blocker = chosen.blocker;
-    // X が H と同盟・従属・停戦の関係にあるとき「断った」とみなす（MUTUAL_PEACE は数えない）
-    if (blocker !== null && blocker !== holder && blocker !== chosen.fid
-      && isFriendly(state, blocker, holder) && !isMutualPeace(state, blocker, holder)) {
-      results.push({
-        requester: pr.requester,
-        destination: pr.destination,
-        acceptor: chosen.fid,
-        target: chosen.nextRid,
-        blocker,
-        holder,
-      });
+    // 目的地を直接攻められる家と、途中の家に断られる家は、互いをふさがないよう別々に1家ずつ選ぶ
+    const picks = cfg.PASSAGE_REQUEST_EACH_ROUTE === 1
+      ? [candidates.find((c) => c.blocker !== holder), candidates.find((c) => c.blocker === holder)]
+      : [candidates[0]];
+    for (const chosen of picks) {
+      if (!chosen) continue;
+      const blocker = chosen.blocker;
+      // X が H と同盟・従属・停戦の関係にあるとき「断った」とみなす（MUTUAL_PEACE は数えない）。
+      // PASSAGE_REQUEST_DESTINATION=1 では目的地の持ち主本人（blocker === holder）にも要請を続ける。
+      const directHolder = cfg.PASSAGE_REQUEST_DESTINATION === 1 && chosen.nextRid === pr.destination && blocker === holder;
+      if (blocker !== null && blocker !== chosen.fid
+        && (directHolder || (blocker !== holder && isFriendly(state, blocker, holder) && !isMutualPeace(state, blocker, holder)))) {
+        results.push({
+          requester: pr.requester,
+          destination: pr.destination,
+          acceptor: chosen.fid,
+          target: chosen.nextRid,
+          blocker,
+          holder,
+        });
+      }
     }
   }
   return results;
+  });
 }
 
 export function hasPassageRequestFor(state: State, cfg: ConfigValues, month: number,

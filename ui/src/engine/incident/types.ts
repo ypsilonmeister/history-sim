@@ -426,6 +426,8 @@ export interface State {
   repulse_counts?: Record<string, number>;
   /** 継続的な方面軍（Issue #32）。THEATER_CORPS_ENABLED が 0 ならキーを持たない。 */
   theater_corps?: Record<string, TheaterCorps>;
+  /** 月末解散後の一判断のみ参照する地理的記録（人物ID→旧本部）。指揮権ではない。 */
+  released_corps_hqs?: Record<string, { faction: string; hq: string; released_month: number }>;
   /** 選択型の仲介外交が管理する関係。既定世界には存在しない。 */
   mediated_pairs?: [string, string][];
   meta?: unknown;
@@ -494,6 +496,8 @@ export interface InvasionIntent {
   breaks_peace?: { with: string; reluctance: number; via?: 'peace_break' | 'passage_request' };
   /** 方面軍による半自律出兵の場合の軍団 ID（Issue #32）。 */
   corps_id?: string;
+  /** 後見下の方面軍命令を判断した時点の幼主。同じ後見人の別の当主に承認を持ち越さない。 */
+  corps_ward_id?: string;
 }
 
 export interface AllianceProposalIntent {
@@ -704,9 +708,17 @@ export interface ConfigValues {
   /** 0/1。別の接する敵がいなくなり支えられる相手に自分から和睦を破って出兵する（Issue #226 試作）。 */
   PEACE_BREAK: number;
   /** 0/1。ある地を取り戻したい者の要請と、道を断る相手への出兵・和睦破棄（Issue #226 試作）。 */
+  /** 0/1。占領→支配移行時に max(popCeiling, reserveFloor) を超える余り兵を出撃元・合力元へ帰還させる（#384/#448、e4-0.55 で既定 1）。 */
+  CONQUEST_RETURN_EXCESS: number;
+  /** 0/1。自軍攻囲中の浸透完了時に守備目標（popCeiling/2）の不足分を攻囲軍から城へ残し、残りを帰還させる（#280/#448、e4-0.55 で既定 1）。 */
+  SIEGE_INFILTRATION_GARRISON: number;
+  /** 0/1。上洛の要請を目的地の持ち主本人まで続け、開始後に目的地の支配が替わったら要請を完了とする（#280/#448、e4-0.55 で既定 1）。 */
+  PASSAGE_REQUEST_DESTINATION: number;
+  /** 0/1。上洛の要請の動機（MOTIVE_REQUEST_POINTS）を浸透の評価にも加える（#280/#448、e4-0.55 で既定 1）。 */
+  PASSAGE_REQUEST_INFILTRATION: number;
   PASSAGE_REQUEST: number;
-  /** 0/1。1 なら次に通る土地が目的地の持ち主のものである家を要請の候補から外す（#280、既定 1）。 */
-  PASSAGE_REQUEST_SKIP_ADJACENT: number;
+  /** 0/1。1 なら要請の引き受け手を、目的地を直接攻められる家と途中の家に断られる家から別々に1家ずつ選ぶ（#280、既定 1）。 */
+  PASSAGE_REQUEST_EACH_ROUTE: number;
   /** 無領で漂流中の勢力の家臣の忠誠が毎月下がる量（0 = 無効）。 */
   LANDLESS_LOYALTY_DECAY: number;
   /** 無領のまま勢力が離散するまでの月数（0 = 無効）。 */

@@ -43,16 +43,21 @@ it('PASSAGE_REQUEST フラグの真偽値（0/1）を検証する', () => {
   expect(() => new IncidentConfig({ PASSAGE_REQUEST: -1 })).toThrow(IncidentValueError);
 });
 
-it('PASSAGE_REQUEST_SKIP_ADJACENT=1 なら、次の土地が目的地の持ち主のものである家が候補を塞がない', () => {
-  // n(r4) は h(r3) に直接接し、h と敵対する
+it('PASSAGE_REQUEST_EACH_ROUTE=1 なら、目的地を直接攻められる家と、途中の家に断られる家が互いをふさがない', () => {
+  // n(r4) は目的地 r3 に直接接し、h と敵対する。a は途中の b に断られる
   const w = corridorWorld('truce');
   w.factions.n = { ...faction('p4'), home_region: 'r4', maintainable_troops: 1000 };
   w.persons.p4 = person('n');
   w.regions.r4 = region('n', ['r3'], { mobilizable_troops: 1800, supply_stock: 400 });
   w.regions.r3.neighbors = ['r2', 'r4'];
-  const ask = (skip: number) => activePassageRequests(w, new IncidentConfig({ PASSAGE_REQUEST_SKIP_ADJACENT: skip }), START);
-  expect(ask(0)).toEqual([]);
-  expect(ask(1)).toMatchObject([{ acceptor: 'a', target: 'r2', blocker: 'b', holder: 'h' }]);
+  const direct = { acceptor: 'n', target: 'r3', blocker: 'h', holder: 'h' };
+  const refused = { acceptor: 'a', target: 'r2', blocker: 'b', holder: 'h' };
+  const ask = (each: number, destination: number) => activePassageRequests(w,
+    new IncidentConfig({ PASSAGE_REQUEST_EACH_ROUTE: each, PASSAGE_REQUEST_DESTINATION: destination }), START);
+  expect(ask(0, 1)).toMatchObject([direct]);
+  expect(ask(1, 1)).toMatchObject([refused, direct]);
+  expect(ask(0, 0)).toEqual([]);
+  expect(ask(1, 0)).toMatchObject([refused]);
 });
 
 it('PASSAGE_REQUEST=0 では passage_requests があっても導出・侵攻判断に影響しない', () => {
