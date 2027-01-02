@@ -92,6 +92,8 @@ export interface Faction {
   de_facto_leader?: string | null;
   /** 未成年の当主の後見として実権を持つ人物、就く前の役、後見される当主。後見がいない間はキーを持たないか null。 */
   guardian?: { person: string; role: string; ward: string } | null;
+  /** 継承危機中に分裂した親家と分離月（#503）。 */
+  split_origin?: { faction: string; since_month: number };
   authority_transferred_month?: number | null;
   authority_transfer_incident_id?: string | null;
   leadership_head_changed_month?: number | null;

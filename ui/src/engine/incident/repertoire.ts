@@ -321,7 +321,10 @@ function strategicMotives(state: State, a: string, b: string): [boolean, boolean
   const own = troops(a);
   const enemies = enemiesOf(state, a);
   const theirs = new Set(enemiesOf(state, b));
-  const common = enemies.some((e) => theirs.has(e) && e !== a && e !== b && troops(e) > own);
+  const sa = state.factions[a]?.split_origin;
+  const sb = state.factions[b]?.split_origin;
+  const sharedOrigin = sa && sb && sa.faction === sb.faction ? sa.faction : null;
+  const common = enemies.some((e) => theirs.has(e) && e !== a && e !== b && e !== sharedOrigin && troops(e) > own);
   const adjacent = cached(state, 'adjacent', a, () => {
     const regions = state.regions;
     const found = new Set<string | null>();
@@ -1527,6 +1530,14 @@ export function movePerson(ctx: Context, diffs: StateDiff[], pid: string, origin
   ctx.set(diffs, 'persons', pid, 'subverted_by', null);
 }
 
+function isSuccessionCrisis(state: State, cfg: ConfigValues, fid: string, month: number): boolean {
+  const f = state.factions[fid];
+  if (!f) return false;
+  const changed = latestLeadershipChange(f).month;
+  return f.head === null || Boolean(state.persons[f.head]?.minor)
+    || (changed !== null && month - changed <= cfg.SUCCESSION_UNSETTLED_MONTHS);
+}
+
 /** 独立。兵力と物資は元勢力から移すだけで、新しくは作らない（§11-2）。 */
 export function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: string, rid: string,
   carried: readonly string[] = []): void {
@@ -1535,6 +1546,7 @@ export function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, orig
   const newHouse = `house_ind_${pid}`;
   const { persons, regions } = state;
   const r = regions[rid];
+  const crisis = isSuccessionCrisis(state, cfg, origin, ctx.month_index);
 
   const birthOrder = (child: string) => {
     const month = persons[child].birth_month ?? null;
@@ -1563,6 +1575,7 @@ export function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, orig
   const faction: Faction = {
     exists: true, status: 'active', head: pid, house: newHouse,
     ...(carried.length ? { home_region: rid, seat_region: rid } : {}),
+    ...(crisis ? { split_origin: { faction: origin, since_month: ctx.month_index } } : {}),
     leadership_head_changed_month: null, leadership_head_change_incident_id: null,
     heir_status: children.length ? 'partial' : 'none', heirs: children,
     treasury_supply: transfer,
@@ -1570,7 +1583,7 @@ export function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, orig
     exhaustion: 0,
   };
   state.factions[newFid] = faction;
-  diffs.push({ path: `factions.${newFid}`, before: null, after: { ...faction, heirs: [...children] } });
+  diffs.push({ path: `factions.${newFid}`, before: null, after: { ...faction, heirs: [...children], ...(faction.split_origin ? { split_origin: { ...faction.split_origin } } : {}) } });
   ctx.set(diffs, 'regions', rid, 'controller', newFid);
   ctx.set(diffs, 'regions', rid, 'garrison', kept);
   ctx.set(diffs, 'regions', rid, 'mobilizable_troops', 0);
@@ -1587,6 +1600,16 @@ export function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, orig
   }
   setLoyalty(ctx, diffs, pid, 100);
   setPairRelation(ctx, diffs, newFid, origin, 'hostile');
+  if (crisis) {
+    for (const otherFid of sortedFactionIds(state)) {
+      if (otherFid === newFid || otherFid === origin) continue;
+      const other = state.factions[otherFid];
+      if (other.exists && other.split_origin?.faction === origin
+        && ctx.month_index - other.split_origin.since_month <= cfg.SUCCESSION_UNSETTLED_MONTHS) {
+        setPairRelation(ctx, diffs, newFid, otherFid, 'hostile');
+      }
+    }
+  }
 }
 
 // ---------------------------------------------------------------- Stage 5d: 調略

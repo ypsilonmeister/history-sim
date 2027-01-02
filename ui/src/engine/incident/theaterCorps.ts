@@ -144,6 +144,105 @@ export function guardedCorpsWard(state: State, fid: string): string | null {
     && effectiveAuthority(state, fid) === g.person && !isActiveInfiltrationAgent(state, g.person) ? g.ward : null;
 }
 
+/** 外縁の連結成分を、複数前線（距離2以上で互いに別の敵）または直径3以上のときに方面ごとへ分ける。 */
+export function partitionTheaterComponent(
+  state: State,
+  cfg: ConfigValues,
+  fid: string,
+  comp: string[],
+  prevCorps: TheaterCorps[],
+): string[][] {
+  if (comp.length <= 2) return [comp];
+  const compSet = new Set(comp);
+  const dists = new Map<string, Map<string, number>>();
+  let maxDiam = 0;
+  for (const start of comp) {
+    const dm = new Map<string, number>([[start, 0]]);
+    const q = [start];
+    for (let i = 0; i < q.length; i++) {
+      const u = q[i];
+      const du = dm.get(u)!;
+      for (const nb of state.regions[u].neighbors) {
+        if (compSet.has(nb) && !dm.has(nb)) {
+          dm.set(nb, du + 1);
+          if (du + 1 > maxDiam) maxDiam = du + 1;
+          q.push(nb);
+        }
+      }
+    }
+    dists.set(start, dm);
+  }
+  const dist = (a: string, b: string) => dists.get(a)?.get(b) ?? Infinity;
+
+  const fronts = new Map<string, Set<string>>();
+  for (const rid of comp) {
+    const s = new Set<string>();
+    for (const nb of state.regions[rid].neighbors) {
+      const nr = state.regions[nb];
+      if (!isClosedVacancy(cfg, nr) && nr.controller !== null && nr.controller !== fid && !isFriendly(state, fid, nr.controller)) {
+        s.add(nr.controller);
+      }
+    }
+    fronts.set(rid, s);
+  }
+  let distinctFronts = false;
+  for (let i = 0; i < comp.length && !distinctFronts; i++) {
+    const fu = fronts.get(comp[i])!;
+    if (!fu.size) continue;
+    for (let j = i + 1; j < comp.length; j++) {
+      const fv = fronts.get(comp[j])!;
+      if (!fv.size || dist(comp[i], comp[j]) < 2) continue;
+      if ([...fu].some((e) => !fv.has(e)) && [...fv].some((e) => !fu.has(e))) {
+        distinctFronts = true;
+        break;
+      }
+    }
+  }
+  if (maxDiam < 3 && !distinctFronts) return [comp];
+
+  const seeds: string[] = [];
+  const koku = (r: string) => state.regions[r].kokudaka;
+  const minDist = (r: string) => seeds.reduce((m, s) => Math.min(m, dist(r, s)), Infinity);
+  const prevHqs = [...new Set(prevCorps.map((c) => c.hq).filter((hq) => compSet.has(hq)))]
+    .sort((a, b) => compareTuple([-koku(a), a], [-koku(b), b]));
+  for (const hq of prevHqs) if (seeds.every((s) => dist(s, hq) >= 2)) seeds.push(hq);
+  if (!seeds.length) {
+    const fronted = comp.filter((r) => fronts.get(r)!.size > 0);
+    seeds.push(richest(state, fronted.length ? fronted : comp));
+  }
+  if (distinctFronts) {
+    const covered = new Set<string>(seeds.flatMap((s) => [...fronts.get(s)!]));
+    while (true) {
+      const pick = comp
+        .filter((r) => minDist(r) >= 2 && [...fronts.get(r)!].some((e) => !covered.has(e)))
+        .sort((a, b) => compareTuple([-minDist(a), -koku(a), a], [-minDist(b), -koku(b), b]))[0];
+      if (!pick) break;
+      seeds.push(pick);
+      for (const e of fronts.get(pick)!) covered.add(e);
+    }
+  }
+  while (true) {
+    const pick = comp
+      .filter((r) => minDist(r) >= 2)
+      .sort((a, b) => compareTuple([-minDist(a), -koku(a), a], [-minDist(b), -koku(b), b]))[0];
+    if (!pick) break;
+    seeds.push(pick);
+  }
+  if (seeds.length <= 1) return [comp];
+
+  const prevByHq = new Map<string, Set<string>>();
+  for (const c of prevCorps) prevByHq.set(c.hq, new Set(c.regions));
+  const buckets = new Map<string, string[]>(seeds.map((s) => [s, []]));
+  for (const rid of comp) {
+    const owner = [...seeds].sort((a, b) => compareTuple(
+      [dist(a, rid), prevByHq.get(a)?.has(rid) ? 0 : 1, -koku(a), a],
+      [dist(b, rid), prevByHq.get(b)?.has(rid) ? 0 : 1, -koku(b), b],
+    ))[0];
+    buckets.get(owner)!.push(rid);
+  }
+  return [...buckets.values()].filter((b) => b.length > 0).map((b) => b.sort(compareStr));
+}
+
 /** 月末に外縁の連結成分から方面軍を編成・継続・解散する。 */
 export function syncTheaterCorps(ctx: Context): void {
   const { state, config: cfg, month_index: month } = ctx;
@@ -188,6 +287,7 @@ export function syncTheaterCorps(ctx: Context): void {
     const totalTroops = Math.max(1, factionTotalTroops(state, fid));
     const comps: { regions: string[]; bases: string[]; troops: number; kokudaka: number; previous?: TheaterCorps; commander?: string }[] = [];
 
+    const prevFactionCorps = Object.values(prev).filter((c) => c.faction === fid);
     for (const start of outer) {
       if (visited.has(start)) continue;
       const comp: string[] = [];
@@ -205,24 +305,27 @@ export function syncTheaterCorps(ctx: Context): void {
         }
       }
       comp.sort(compareStr);
-      let troops = 0;
-      let kokudaka = 0;
-      let hasFront = false;
-      const bases = comp.flatMap((rid) => state.regions[rid].resource_bases ?? []);
-      for (const rid of comp) {
-        const r = state.regions[rid];
-        troops = safeInt(troops + safeInt(r.garrison + r.mobilizable_troops));
-        kokudaka = safeInt(kokudaka + r.kokudaka);
-        for (const nb of r.neighbors) {
-          const nr = state.regions[nb];
-          if (isClosedVacancy(cfg, nr)) continue;
-          if (nr.controller !== fid && (nr.controller === null || !isFriendly(state, fid, nr.controller))) hasFront = true;
+      const parts = previousDistrict ? [comp] : partitionTheaterComponent(state, cfg, fid, comp, prevFactionCorps);
+      for (const part of parts) {
+        let troops = 0;
+        let kokudaka = 0;
+        let hasFront = false;
+        const bases = part.flatMap((rid) => state.regions[rid].resource_bases ?? []);
+        for (const rid of part) {
+          const r = state.regions[rid];
+          troops = safeInt(troops + safeInt(r.garrison + r.mobilizable_troops));
+          kokudaka = safeInt(kokudaka + r.kokudaka);
+          for (const nb of r.neighbors) {
+            const nr = state.regions[nb];
+            if (isClosedVacancy(cfg, nr)) continue;
+            if (nr.controller !== fid && (nr.controller === null || !isFriendly(state, fid, nr.controller))) hasFront = true;
+          }
         }
-      }
-      const sharePct = floorDiv(safeInt(troops * 100), totalTroops);
-      if (!hasFront && sharePct < cfg.THEATER_CORPS_MIN_SHARE_PERCENT) continue;
+        const sharePct = floorDiv(safeInt(troops * 100), totalTroops);
+        if (!hasFront && sharePct < cfg.THEATER_CORPS_MIN_SHARE_PERCENT) continue;
 
-      comps.push({ regions: comp, bases, troops, kokudaka });
+        comps.push({ regions: part, bases, troops, kokudaka });
+      }
     }
 
     // 担当地域の重なりが大きい順に前の軍団を引き継ぐ。1つの軍団を引き継ぐのは1つだけ
