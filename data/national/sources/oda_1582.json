@@ -6,8 +6,8 @@
     "as_of": "1560-05",
     "checked_on": "2027-01-02",
     "record": "docs/decisions/2027-01-02_issue-448-503_oda-1582-cast-and-gaps.md",
-    "scope": "1574〜1582年の織田家臣団（明智光秀ほか）の史料確認と、1560年5月時点に生年を確認できる織田・森家の一門3名の配置。heirs・heir_status・当主・領地・外交・期間の終端・エンジン・既存台帳 oda.json は変えない。",
-    "prior_verdicts": "oda.json・saito.json・kinai.json・tanba.json の既存判定はそのまま凍結する。本台帳は新規3名の配置根拠と1582年視点での保留・相互参照を収める。",
+    "scope": "1574〜1582年の織田家臣団（明智光秀ほか）の史料確認と、1560年5月時点に生年を確認できる織田・森家の一門3名および浪人1名（前田利家）の配置。heirs・heir_status・当主・領地・外交・期間の終端・エンジン・既存台帳 oda.json は変えない。",
+    "prior_verdicts": "oda.json・saito.json・kinai.json・tanba.json の既存判定はそのまま凍結する。本台帳は新規4名の配置根拠と1582年視点での保留・相互参照を収める。",
     "held_note": "held_candidates は盤面に置かない。source_ids を持つ項目は閲覧済みのコトバンク本文（compiled）で、1560年5月時点の所属未確定または生年・仕官年の異説を理由に保留とする。"
   },
   "sources": [
@@ -288,6 +288,59 @@
       "father": "mori-yoshinari",
       "mother": null,
       "note": "父・森可成は既に world_1560.json に登録済みで家所属を持たないため、lineage.parentage のみ登録し memberships は追加しない。"
+    },
+    {
+      "id": "maeda-toshiie",
+      "kind": "person",
+      "claim_id": "O82-P-maeda-toshiie",
+      "name": "前田利家",
+      "faction": null,
+      "role": "ronin",
+      "location": "owari",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "O82-TOSHIIE"
+      ],
+      "cross_ref": {
+        "file": "data/national/sources/oda.json",
+        "target_id": "O-P11",
+        "source_ids": [
+          "S13",
+          "S14"
+        ]
+      },
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "1560-05時点は浪人・出仕停止（oda.json O-P11 / S13・S14 の official_secondary・probable）。途中仕官ルール resolveServiceEntry により尾張の支配勢力への仕官候補として扱う。生年は1537年（O-P11）と1538年（O82-TOSHIIE）の両説あり、暫定的に1537年1月の仮置き（birth_month: 18445、§11-82）。既存台帳 oda.json は凍結維持。",
+      "life_history": {
+        "birth_year": 1537,
+        "birth_month": null,
+        "death_year": 1599
+      }
+    },
+    {
+      "id": "maeda-toshiie",
+      "kind": "stats",
+      "claim_id": "O82-S-maeda-toshiie",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "values": {
+        "leadership": 65,
+        "valor": 61,
+        "intellect": 67,
+        "politics": 66,
+        "loyalty": 80,
+        "ambition": 45
+      },
+      "note": "world_1560.json の生存・成人扱い（!minor）role=retainer 126名の項目別上側中央値（sorted[floor(n/2)]）を一律使用。固有調整・人物の評価ではない。"
     }
   ],
   "held_candidates": [
@@ -355,19 +408,6 @@
       "cross_ref": {
         "file": "data/national/sources/oda.json",
         "target_id": "O-P09"
-      }
-    },
-    {
-      "id": "maeda-toshiie",
-      "name": "前田利家",
-      "faction_later": "oda",
-      "reason": "oda.json O-P11（公式資料 S13/S14）により1560年開始時点は浪人・出仕停止（1561年帰参）。途中帰参の仕組みが未実装のため保留を維持。",
-      "source_ids": [
-        "O82-TOSHIIE"
-      ],
-      "cross_ref": {
-        "file": "data/national/sources/oda.json",
-        "target_id": "O-P11"
       }
     }
   ],

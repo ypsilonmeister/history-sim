@@ -300,7 +300,9 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       // 全フラグOFF（REGION_SCALE_INCOME=0）では年代記ハッシュ不変（07cf6c146cbdce4f）、判断ログ・期末状態のみ旧 5c99b86b742dd77b:224698cf63471799 から更新。
       // #384 三法師の母（仮の人物、生年不明の未成年）と三法師の出生予定を追加（2027-01-02 JST）。旧値は 07cf6c146cbdce4f:be780fc4bc2a3670:4e069365440017c2。
       // 年代記・判断ログは不変で、足した母・婚姻・出生予定を除くと期末状態も旧値と完全一致する。
-      national_1560: '07cf6c146cbdce4f:be780fc4bc2a3670:440a56c6835b139d',
+      // #448/#503 前田利家（1560-05 浪人・尾張）を追加（2027-01-02 JST）。maeda-toshiie を除くと旧値 07cf6c146cbdce4f:be780fc4bc2a3670:440a56c6835b139d と完全一致。
+      // 判断ログ（be780fc4bc2a3670）は不変。年代記は 1717→1720（1560-05 の service_entered ほか）。
+      national_1560: '4c43e251ba9aaade:be780fc4bc2a3670:a238d66285cadda3',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };
