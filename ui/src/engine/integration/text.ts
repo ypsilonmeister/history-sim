@@ -184,7 +184,7 @@ export const KIND_LABELS: Record<string, string> = {
   infiltration_started: '浸透開始', infiltration_progressed: '浸透進展', infiltration_stalled: '浸透停滞',
   infiltration_exposed: '浸透発覚', infiltration_completed: '浸透完了', infiltration_resisted: '浸透不成立', infiltration_aborted: '浸透中断',
   infiltration_retargeted: '浸透対象変更',
-  vassal_independence: '自立', loyalty_wavered: '忠誠の揺らぎ', relation_changed: '関係の変化',
+  vassal_independence: '自立', loyalty_wavered: '忠誠の揺らぎ', relation_changed: '関係の変化', service_entered: '仕官',
   rebellion_succeeded: '謀反', rebellion_failed: '謀反失敗', rebellion_reconciled: '謀反の和解',
 };
 
@@ -239,7 +239,7 @@ export const FIELD_LABELS: Record<string, string> = {
   leadership_head_changed_month: '指導者交代の月', leadership_head_change_incident_id: '指導者交代の記録',
   abdication_progress: '生前譲渡の進捗', retainer_burden_progress: '家臣団の負担の積算', de_facto_leader: '実権者', authority_transferred_month: '実権移行の月',
   authority_transfer_incident_id: '実権移行の記録',
-  head: '当主', heirs: '後継候補',
+  head: '当主', heirs: '後継候補', location: '所在',
 };
 
 /** 作戦・浸透の ID（cmp-月-勢力-地域）。独立勢力を含むときだけ読み替える。 */
@@ -288,6 +288,7 @@ export function incidentTitle(incident: Incident, named: Named): string {
         .map((d) => `（${factionLabel(d.before as string | null, state)}→${factionLabel(d.after as string | null, state)}）`).join('')}`;
     case 'invasion_launched':
       return `${faction('attacker')}が${region}へ出陣`;
+    case 'service_entered': return `${person('person')}が${faction('faction')}に仕官（${region}）`;
     case 'retreat':
       return `${faction('attacker')}の撤退（${region}）`;
     case 'authority_transferred':
@@ -375,7 +376,7 @@ function valueLabel(field: string, value: unknown, state: Named): string {
   switch (field) {
     case 'faction': case 'subverted_by': case 'controller': case 'occupier': case 'target_faction': case 'overlord':
       return factionLabel(s, state);
-    case 'home_region': case 'seat_region': return regionLabel(s);
+    case 'home_region': case 'seat_region': case 'location': return regionLabel(s);
     case 'favored_heir': case 'head': case 'de_facto_leader': case 'late_base': return state.persons[s]?.name ?? s;
     case 'head_changed_month': case 'leadership_head_changed_month': case 'authority_transferred_month': case 'independent_since_month': return monthLabel(Number(value));
     case 'relief_preparation': {

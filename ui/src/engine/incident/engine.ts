@@ -670,6 +670,7 @@ export class IncidentEngine {
       repertoire.advanceAffinity(ctx);
       processes.mobilizeReserves(ctx);
       processes.reconcileRetainerPressure(ctx);
+      repertoire.resolveServiceEntry(ctx);
       if (this.config.THEATER_CORPS_ENABLED === 1) syncTheaterCorps(ctx);
       validateInvariants(this.state);
       processes.validateAbdicationProgress(this.state, idx);

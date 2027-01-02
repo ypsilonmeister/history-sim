@@ -5,7 +5,6 @@ import type { GeoSet } from '../data/geography.ts';
 import type { WorldDef, WorldSource } from '../data/worldDef.ts';
 import { loadChubuGeo, loadNationalGeo } from '../data/worldSource.ts';
 import { useWorldLookup } from '../state/useWorldLookup.ts';
-import { deleteSpecimen, isPersistent, listSpecimens, saveSpecimen } from '../state/specimenDb.ts';
 import { describeInterventions } from '../state/specimenBase.ts';
 import type { IncidentSpecimen } from '../state/specimens.ts';
 import { runIn, useIncidentSimulation, type SimulationStart } from '../state/useIncidentSimulation.ts';
@@ -201,8 +200,8 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
       : `${name}を読み込めませんでした。今の世界のままです。繰り返し失敗するときは、ページを再読み込みしてください`, true));
   };
 
-  const reload = () => listSpecimens().then(setSpecimens);
-  useEffect(() => { void reload(); }, []);
+  const reload = (d = dialogs) => (d ? d.listSpecimens().then(setSpecimens) : Promise.resolve());
+  useEffect(() => { if (dialogs) void reload(dialogs); }, [dialogs]);
   useEffect(() => setSavedNote(''), [run]);
 
   type MakeSpecimen = Awaited<ReturnType<LoadDialogs>>['makeIncidentSpecimen'];
@@ -213,8 +212,8 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
       setSavedNote('保存できません（必要な部品を読み込めませんでした。もう一度押してください）');
       return;
     }
-    const stored = await saveSpecimen(specimenOfCurrent(loaded.makeIncidentSpecimen));
-    await reload();
+    const stored = await loaded.saveSpecimen(specimenOfCurrent(loaded.makeIncidentSpecimen));
+    await reload(loaded);
     setSavedNote(stored ? '保存しました' : '一時保存のみ（閉じると消えます）');
   };
   const choices = (make: MakeSpecimen): IncidentSpecimen[] => [
@@ -361,8 +360,8 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
       )}
       {dialogs && panel?.kind === 'specimens' && (
         <dialogs.IncidentSpecimenBoxModal specimens={specimens}
-          persistent={isPersistent()} lookup={lookup} loading={loading} onClose={() => setPanel((p) => (p?.kind === 'specimens' ? null : p))}
-          onDelete={(id) => void deleteSpecimen(id).then(reload)}
+          persistent={dialogs.isPersistent()} lookup={lookup} loading={loading} onClose={() => setPanel((p) => (p?.kind === 'specimens' ? null : p))}
+          onDelete={(id) => void dialogs.deleteSpecimen(id).then(() => reload(dialogs))}
           onCompare={(s) => setPanel({ kind: 'compare', left: s.id })}
           onRestore={(s) => {
             const { worldSeed, amplitude, interventions, worldId, configOverrides } = s.replay;

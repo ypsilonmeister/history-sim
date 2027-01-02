@@ -113,6 +113,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
   }
   for (const p of Object.values<Rec>(out.persons)) {
     fields(p, 'factions', 'faction');
+    if (p.location) fields(p, 'regions', 'location');
     fields(p, 'campaigns', 'active_campaign_id');
     const profile = p.retainer_pressure_profile;
     if (profile) {
@@ -290,7 +291,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     [Object.values(out.infiltrations || {}), ['start_month']],
     [out.defense_observations ?? [], ['month_index']],
     [out.invasion_motives ?? [], ['start_month', 'expires_month']],
-    [out.passage_requests ?? [], ['start_month']],
+    [out.passage_requests ?? [], ['start_month', 'fulfilled_month']],
     [out.war_grievances ?? [], ['month_index']],
     [out.reason_records ?? [], ['month_index']],
     [out.seat_wins ?? [], ['month_index']],
@@ -326,7 +327,7 @@ const shiftGeneratedId = (id: string, offset: number): string =>
 
 const MONTH_KEYS = [
   'month_index', 'since_month', 'birth_month', 'died_month', 'pardoned_month', 'extinct_month', 'launch_month', 'head_changed_month', 'authority_transferred_month',
-  'leadership_head_changed_month', 'independent_since_month', 'last_control_change_month', 'start_month', 'first_month', 'last_month', 'expires_month', 'from', 'to',
+  'leadership_head_changed_month', 'independent_since_month', 'last_control_change_month', 'start_month', 'fulfilled_month', 'first_month', 'last_month', 'expires_month', 'from', 'to',
   'formed_month', 'commander_since', 'released_month',
 ];
 

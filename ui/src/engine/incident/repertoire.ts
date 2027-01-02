@@ -2266,3 +2266,53 @@ export function resolveHostileSoftening(ctx: Context): void {
     setPairRelation(ctx, record.state_diffs, a, b, null);
   }
 }
+
+/** 所在または隣接する非閉鎖地域を治める勢力へ、無所属（浪人）が途中仕官する（#448 #503）。 */
+export function resolveServiceEntry(ctx: Context): void {
+  const { state, config: cfg, month_index: month } = ctx;
+  for (const pid of sortedPersonIds(state)) {
+    const p = state.persons[pid];
+    if (!p.alive || p.minor || p.faction !== null || p.location == null
+      || p.active_campaign_id !== null || isNonAgentRole(p.role)) continue;
+    const rid = p.location;
+    const loc = state.regions[rid];
+    const candSet = new Set<string>();
+    if (loc.controller !== null) candSet.add(loc.controller);
+    for (const nb of loc.neighbors) {
+      const nr = state.regions[nb];
+      if (!edgeClosed(cfg, state.regions, rid, nb, month) && !isClosedVacancy(cfg, nr) && nr.controller !== null) {
+        candSet.add(nr.controller);
+      }
+    }
+    const candidates = [...candSet].sort(compareStr).filter((fid) => {
+      const f = state.factions[fid];
+      if (!f?.exists || f.status !== 'active' || isStub(state, fid) || isNominalHouse(state, fid)
+        || isCollapsed(state, fid) || f.exhaustion >= 80) return false;
+      const ruler = effectiveAuthority(state, fid) ?? f.head;
+      return ruler !== null && Boolean(state.persons[ruler]?.alive) && !state.persons[ruler]?.minor;
+    });
+    const ranked: [number, number, string, number][] = [];
+    for (const fid of candidates) {
+      const f = state.factions[fid];
+      const sameRegion = loc.controller === fid ? 30 : 0;
+      const pol = headStat(cfg, state, fid, 'politics');
+      const size = Math.min(30, regionsOfFaction(state, fid).length * 5);
+      const ambMatch = (p.stats.ambition ?? 50) >= 60 ? floorDiv(headStat(cfg, state, fid, 'ambition'), 4) : 0;
+      const sc = safeInt(sameRegion + pol + size + ambMatch - floorDiv(f.exhaustion, 2));
+      if (sc >= 90) ranked.push([-sc, -factionTotalTroops(state, fid), fid, sc]);
+    }
+    if (!ranked.length) continue;
+    const [, , chosen, chosenScore] = ranked.sort(compareTuple)[0];
+    const record = ctx.emit('service_entered', {
+      regionId: rid, roles: { person: pid, faction: chosen },
+      outcome: { location: rid, score: chosenScore },
+    });
+    const diffs = record.state_diffs;
+    ctx.set(diffs, 'persons', pid, 'faction', chosen);
+    ctx.set(diffs, 'persons', pid, 'role', 'retainer');
+    ctx.set(diffs, 'persons', pid, 'location', null);
+    const initLoyalty = Math.max(55, Math.min(80, safeInt(
+      65 + floorDiv(safeInt(headStat(cfg, state, chosen, 'politics') - (p.stats.ambition ?? 50)), 4))));
+    setLoyalty(ctx, diffs, pid, initLoyalty);
+  }
+}

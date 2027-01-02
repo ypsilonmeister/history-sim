@@ -148,8 +148,7 @@ export function activePassageRequests(state: State, cfg: ConfigValues, month: nu
   for (const pr of reqs) {
     if (month < pr.start_month) continue;
     const destRegion = req(regions, pr.destination);
-    if (cfg.PASSAGE_REQUEST_DESTINATION === 1 && destRegion.last_control_change_month !== undefined
-      && destRegion.last_control_change_month >= pr.start_month) continue;
+    if (cfg.PASSAGE_REQUEST_DESTINATION === 1 && pr.fulfilled_month !== undefined) continue;
     const holder = destRegion.occupier ?? destRegion.controller;
     if (holder === null) continue;
 

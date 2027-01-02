@@ -748,6 +748,9 @@ export function validateInvariants(state: State): void {
   }
 
   for (const [pid, p] of Object.entries(persons)) {
+    if (p.location != null) {
+      require(Object.hasOwn(regions, p.location) && (p.faction === null || !p.alive), `persons.${pid}.location is invalid`);
+    }
     if (req(p, 'alive') && req(p, 'faction') !== null) {
       require(exists(p.faction!), `living person ${pid} belongs to non-existing faction ${p.faction}`);
     }

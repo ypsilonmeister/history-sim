@@ -10,7 +10,8 @@ import {
   assignTargets, defaultTraceTargets, traceRates, traceReport,
   type TraceTargets,
 } from '../engine/integration/trace.ts';
-import { REFERENCE, WORLD } from '../engine/integration/world.ts';
+import { REFERENCE } from '../engine/integration/okehazamaReference.ts';
+import { WORLD } from '../engine/integration/world.ts';
 
 const TARGETS = defaultTraceTargets();
 const registry = defaultRegistry();

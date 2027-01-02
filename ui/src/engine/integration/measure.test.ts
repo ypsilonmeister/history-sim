@@ -4,7 +4,8 @@ import { evaluateClassification } from '../naming/metrics.ts';
 import { fitParameters, type FitOptions } from './fitting.ts';
 import { evaluateFourAxes, parseNamingEvalCases } from './gates.ts';
 import { fixed4, floatRepr, pyRepr, pySum, signed4 } from './pyformat.ts';
-import { REFERENCE, WORLD } from './world.ts';
+import { REFERENCE } from './okehazamaReference.ts';
+import { WORLD } from './world.ts';
 
 
 describe('Python と同じ数値表記', () => {

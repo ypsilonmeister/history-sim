@@ -119,10 +119,21 @@ export class Context {
 
   /** 占領・浸透が完了した新領。吸収や独立で移った領地は含めない。 */
   takeControl(diffs: StateDiff[], rid: string, faction: string): void {
+    const prev = this.state.regions[rid].controller;
+    const sameSplitLine = prev !== null && (
+      this.state.factions[prev]?.split_origin?.faction === faction
+      || this.state.factions[faction]?.split_origin?.faction === prev
+    );
     this.set(diffs, 'regions', rid, 'controller', faction);
-    if (this.config.INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0
-      || (this.config.PASSAGE_REQUEST_DESTINATION === 1 && !!this.state.passage_requests?.some((pr) => pr.destination === rid))) {
+    if (this.config.INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0) {
       this.set(diffs, 'regions', rid, 'last_control_change_month', this.month_index);
+    }
+    if (this.config.PASSAGE_REQUEST_DESTINATION === 1 && !sameSplitLine && this.state.passage_requests?.length) {
+      for (const pr of this.state.passage_requests) {
+        if (pr.destination === rid && this.month_index >= pr.start_month && pr.fulfilled_month === undefined) {
+          pr.fulfilled_month = this.month_index;
+        }
+      }
     }
     if (this.config.PREPARED_RELIEF_ENABLED === 1 && this.config.DEFENSE_RELIEF_ENABLED === 1) {
       this.set(diffs, 'regions', rid, 'relief_preparation', { phase: 'acquired', since_month: this.month_index });
