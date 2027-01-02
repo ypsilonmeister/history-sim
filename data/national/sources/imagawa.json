@@ -2881,5 +2881,160 @@
         "reason": "父広忠の没（1549年3月）は公的資料にあるが、継承を明記する非Wikipedia出典を確認できない。"
       }
     ]
+  },
+  "review_draft_20270102_retainers_leaving": {
+    "issue": 63,
+    "as_of": "1561-04〜1569-02",
+    "checked_on": "2027-01-02",
+    "status": "unreviewed",
+    "record": "docs/decisions/2027-01-02_issue-63_defended-loyalty.md",
+    "note": "今川の国衆と家臣が離れた時期と理由の調査。査読前で、盤面・採点・予定には使わない。すべて検索の抜粋だけで確かめたもので、全文は照合していない。",
+    "source_register": [
+      {
+        "id": "IMARETAIN63-S01",
+        "title": "シンポジウム資料 SENGOKU お国自慢対決（奈良文化財研究所のサイトに掲載）",
+        "url": "https://sitereports.nabunken.go.jp/files/attach/74/74268/146427_1_%E4%BB%A4%E5%92%8C%EF%BC%97%E5%B9%B4%E5%BA%A6%E4%B8%AD%E5%A4%AE%E5%9B%9B%E7%9C%8C%E6%96%87%E5%8C%96%E8%B2%A1%E4%BA%A4%E6%B5%81%E6%8B%A1%E5%A4%A7%E4%BA%8B%E6%A5%AD%E3%82%B7%E3%83%B3%E3%83%9D%E3%82%B8%E3%82%A6%E3%83%A0SENGOK.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "IMARETAIN63-S02",
+        "title": "富士宮市 市史 第四章 戦国時代の富士宮地域",
+        "url": "https://www.city.fujinomiya.lg.jp/documents/7739/tusi12_4.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "IMARETAIN63-S03",
+        "title": "武田の駿河侵攻と今川家臣団（静岡大学学術リポジトリ）",
+        "url": "https://shizuoka.repo.nii.ac.jp/record/2000917/files/2022-0060.pdf",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "IMARETAIN63-S04",
+        "title": "Wikipedia「遠州忩劇」",
+        "url": "https://ja.wikipedia.org/wiki/%E9%81%A0%E5%B7%9E%E5%BF%A9%E5%8A%87",
+        "evidence_type": "secondary_web",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "IMARETAIN63-S05",
+        "title": "re:know「葛山・瀬名は本当に今川に反したのか」",
+        "url": "https://www.rek.jp/039",
+        "evidence_type": "secondary_web",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      }
+    ],
+    "observations": [
+      {
+        "id": "IMARETAIN63-F01",
+        "kind": "observation",
+        "date_label": "1561-04〜",
+        "place": "三河",
+        "person_label": "今川氏真・松平元康",
+        "label": "氏真が三河の国衆へ援軍を送らなかったことが離反の一因と考えられている",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "IMARETAIN63-S01"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "原因の説明は資料の解釈"
+      },
+      {
+        "id": "IMARETAIN63-F02",
+        "kind": "observation",
+        "date_label": "1563-12（1562-12とする報告もある）",
+        "place": "遠江",
+        "person_label": "飯尾連龍ほか",
+        "label": "引間城主の離反をきっかけに国衆の反乱が広がったとされる（遠州忩劇）",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "IMARETAIN63-S01",
+          "IMARETAIN63-S02",
+          "IMARETAIN63-S03"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "S03 の年表は1562年12月とする"
+      },
+      {
+        "id": "IMARETAIN63-F03",
+        "kind": "observation",
+        "date_label": "1564-12（1565-10とする記述もある）",
+        "place": "駿府",
+        "person_label": "飯尾連龍",
+        "label": "いったん許された後、今川に殺されたとされる",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "IMARETAIN63-S02",
+          "IMARETAIN63-S04"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "S02 は1564年12月、S04 は1565年10月。両論を並べる"
+      },
+      {
+        "id": "IMARETAIN63-F04",
+        "kind": "observation",
+        "date_label": "1563-閏12",
+        "place": "関東",
+        "person_label": "武田信玄",
+        "label": "遠江で今川が敗れるなら駿河へ急ぐという意味の文書を出したとされる",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "possible",
+        "source_ids": [
+          "IMARETAIN63-S01"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "文書の解釈には諸説あると資料が断っている。閏12月6日とする日付は Wikipedia「駿河侵攻」の記述で未照合"
+      },
+      {
+        "id": "IMARETAIN63-F05",
+        "kind": "observation",
+        "date_label": "1568-12〜1569-02",
+        "place": "駿河",
+        "person_label": "葛山氏元・瀬名氏",
+        "label": "葛山が武田に付いた。瀬名氏も背いたとする説に対し、瀬名元世は掛川城で今川方にいたとする異論がある",
+        "basis": "source",
+        "evidence_type": "secondary_web",
+        "confidence": "possible",
+        "source_ids": [
+          "IMARETAIN63-S05"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "異論は個人サイトによる史料の読み。両論を並べる"
+      }
+    ]
   }
 }
