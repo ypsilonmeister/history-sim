@@ -1,6 +1,7 @@
 /** #503 二方面軍の編成後、当主・後継者の死亡だけを変える合成対照。 */
 import { strict as assert } from 'node:assert';
 import { IncidentEngine, monthIndex, type State, type Intervention } from '../src/engine/incident/index.ts';
+import { resolveCampaignsAndBattles } from '../src/engine/incident/processes.ts';
 import { factionTotalTroops } from '../src/engine/incident/state.ts';
 import { person, region, twoSides } from '../src/test-fixtures/twoSides.ts';
 
@@ -37,7 +38,8 @@ function observe(s: State) {
   };
 }
 
-export function main() {
+export function main(args: string[] = []) {
+  if (args.includes('--kin')) return compareKin();
   for (const partial of [false, true]) {
     for (const losses of [[], ['child'], ['head_a'], ['head_a', 'child']]) {
       const interventions: Intervention[] = losses.map(person_id => ({
@@ -53,5 +55,85 @@ export function main() {
       for (const id of losses) assert.equal(engine.state.persons[id].alive, false);
       console.log(JSON.stringify({ partial, losses, history }));
     }
+  }
+}
+
+// #538 の論点を史実の人物から切り離す。候補A・Bは名前で追い、IDと登録順を別々に動かす。
+const variants = ['none', 'single', 'tie', 'reverse', 'swap', 'olderB', 'minor', 'commanders'] as const;
+type Variant = typeof variants[number];
+
+function withKin(variant: Variant, connected: boolean, partial: boolean) {
+  const s = world(partial);
+  if (connected) {
+    s.regions.east.neighbors.push('west');
+    s.regions.west.neighbors.push('east');
+  }
+  s.factions.a.house = 'house_a';
+  const kin = variant === 'none' ? [] : ['single', 'minor'].includes(variant) ? ['A'] : ['A', 'B'];
+  if (variant === 'reverse') kin.reverse();
+  const ids = kin.map(name => {
+    const id = variant === 'commanders' ? (name === 'A' ? 'east' : 'west')
+      : (name === 'A') !== (variant === 'swap') ? 'kin_1' : 'kin_2';
+    s.persons[id] = { ...person('a'), role: 'retainer', name,
+      minor: variant === 'minor', birth_month: variant === 'minor' ? -60 :
+        variant === 'olderB' && name === 'B' ? -301 : -300 };
+    return id;
+  });
+  s.lineage = {
+    parentage: Object.fromEntries(ids.map(id => [id, { father: 'head_a' }])),
+    memberships: ids.map(id => ({ person: id, house: 'house_a', kind: 'birth' })),
+  };
+  return s;
+}
+
+// 死亡月末の写しで東西を別々に攻める。旧指揮のみを戻し、兵・領有・所属には触れない。
+function defense(s: State, previous: State['theater_corps']) {
+  if (!s.factions.a.exists) return null;
+  return wings.map(target => {
+    const copy = structuredClone(s);
+    if (previous) copy.theater_corps = structuredClone(previous);
+    const e = new IncidentEngine(copy, { worldSeed: 0, amplitude: 0 });
+    e.ctx.month_index = first + 1;
+    e.state.campaigns.probe = {
+      attacker: 'b', commander: 'head_b', origin: 'border', target, troops_active: 200,
+      supply_carried: 50, supply_line_ok: true, phase: 'marching', contested: false,
+      objective_outcome: null, launch_month: first + 1,
+    };
+    assert.ok(e.state.regions.border.garrison >= 200);
+    e.state.regions.border.garrison -= 200;
+    e.state.persons.head_b.active_campaign_id = 'probe';
+    resolveCampaignsAndBattles(e.ctx);
+    const battle = e.chronicle.find(ev => ev.kind === 'battle');
+    assert.ok(battle);
+    return battle.roles.defender_commander;
+  });
+}
+
+function compareKin() {
+  for (const connected of [false, true]) for (const partial of [false, true]) for (const variant of variants) {
+    const engine = new IncidentEngine(withKin(variant, connected, partial), {
+      worldSeed: 0, amplitude: 0,
+      interventions: ['head_a', 'child'].map(person_id => ({ kind: 'kill_person', person_id, month_index: first + 1 })),
+    });
+    engine.stepMonth(first);
+    const before = observe(engine.state);
+    const old = structuredClone(engine.state.theater_corps);
+    assert.equal(before.commanders.length, connected ? 1 : 2);
+    const history = [];
+    for (let m = first + 1; m <= first + 12; m++) {
+      engine.stepMonth(m);
+      const s = engine.state;
+      const view = observe(s);
+      const retained = before.commanders.filter(id => s.persons[id].alive && s.persons[id].faction === 'a'
+        && s.regions[id].controller === 'a' && s.regions[id].resource_bases?.includes(id)
+        && s.regions[id].garrison + s.regions[id].mobilizable_troops > 0);
+      const probe = m === first + 1 ? {
+        actual: defense(s, undefined),
+        restored: !view.commanders.length && retained.length === before.commanders.length ? defense(s, old) : null,
+      } : undefined;
+      history.push({ ...view, probe, successor: view.head ? s.persons[view.head].name : null, retained });
+    }
+    assert.ok(!engine.state.persons.head_a.alive && !engine.state.persons.child.alive);
+    console.log(JSON.stringify({ connected, partial, variant, before, history }));
   }
 }
