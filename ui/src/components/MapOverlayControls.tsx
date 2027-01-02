@@ -1,8 +1,10 @@
 import type { Point } from '../data/geography';
+import { lazy,Suspense,useState } from 'react';
 import { Crest } from './Crest';
+const LayerOptions=lazy(()=>import('./MapLayerOptions.tsx'));
 import { readable } from './mapCamera';
 import {
-  GHOST_LEVELS, type GhostLevel, type LayerKey, type Layers, type View,
+  type GhostLevel, type LayerKey, type Layers, type View,
 } from './StrategicMap';
 
 const ZOOMS = [['広域', 0.85], ['標準', 1], ['近接', 1.85]] as const;
@@ -25,9 +27,7 @@ export function MapOverlayControls(p: {
   corpsLegend?: boolean;
   attribution?: { name: string; url: string }[];
 }) {
-  const names: Record<LayerKey, string> = {
-    territory: '勢力圏', ghost: `${p.ghostName}ゴースト`, roads: '街道・部隊', castles: '城・関係線', persons: '人物',
-  };
+  const [layersOpen,setLayersOpen]=useState(false);
   return (
     <>
       <div className="map-controls">
@@ -52,18 +52,9 @@ export function MapOverlayControls(p: {
               }}>{name}</button>
           ))}
         </div>
-        <details className="layers">
+        <details className="layers" onToggle={e=>setLayersOpen(e.currentTarget.open)}>
           <summary>表示</summary>
-          {p.layerKeys.map((key) => (
-            <label key={key}><input type="checkbox" checked={p.layers[key]}
-              onChange={(e) => p.onLayers({ ...p.layers, [key]: e.target.checked })} /> {names[key]}</label>
-          ))}
-          <label>ゴースト濃度
-            <select value={p.ghost} onChange={(e) => p.onGhost(e.target.value as GhostLevel)}>
-              {Object.keys(GHOST_LEVELS).map((g) => <option key={g}>{g}</option>)}
-            </select>
-          </label>
-          <label><input type="checkbox" checked={p.diffOnly} onChange={(e) => p.onDiffOnly(e.target.checked)} /> 差分だけ表示</label>
+          {layersOpen&&<Suspense fallback={<p role="status">読込中…</p>}><LayerOptions {...p}/></Suspense>}
         </details>
       </div>
       <details className="legend">

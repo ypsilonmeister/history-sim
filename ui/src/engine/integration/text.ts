@@ -3,6 +3,7 @@ import type { Incident, Intervention, State, StateDiff } from '../incident/index
 import { WORLD } from './world.ts';
 
 const REGIONS: Record<string, string> = {
+  'kaga-enuma-local': '江沼東組（仮説）', 'kaga-nomi-local': '能美南組（仮説）',
   'kaga-local-hypothesis': '大聖寺（仮説）',
   kiyosu:'清洲',iwakura:'岩倉',nagoya:'那古野',suemori:'末森',shobata:'勝幡',inuyama:'犬山',narumi:'鳴海',ogawa:'緒川',
   suruga: '駿河', mikawa: '三河', owari: '尾張', mino: '美濃',
@@ -62,6 +63,7 @@ const REGIONS: Record<string, string> = {
   shimousa: '下総', kazusa: '上総', awa_boso: '安房', musashi: '武蔵', yamashiro: '山城', kawachi: '河内',
 };
 const FACTION_NAMES: Record<string, string> = {
+  'kaga-enuma-east': '江沼東組（仮説）', 'kaga-nomi-south': '能美南組（仮説）',
   'kaga-ikki': '加賀一揆（仮説）',
   oda_yamato:'清洲織田',oda_ise:'岩倉織田',shiba:'斯波',mizuno:'水野',
   mori: '毛利', amago: '尼子', miki: '三木（姉小路）', tajiri: '田尻',

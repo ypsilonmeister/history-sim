@@ -364,10 +364,10 @@ export const isActiveInfiltrationAgent = (state: State, pid: string): boolean =>
   activeInfiltrations(state).some(([, i]) => i.agent === pid);
 
 /** 勢力が指揮官に任命できる成人の生存者を (leadership, valor, intellect) の高い順で返す。 */
-export function freeCommanders(state: State, fid: string, excludeWife = false): string[] {
+export function freeCommanders(state: State, fid: string, excludeWife = false, scoped?:string): string[] {
   return Object.entries(state.persons)
     .filter(([pid, p]) => req(p, 'alive') && p.faction === fid && p.active_campaign_id === null && !p.minor
-      && p.role !== 'house_authority' && !(excludeWife && p.role === 'wife')
+      && (!p.collective_command_only || pid===scoped) && p.role !== 'house_authority' && !(excludeWife && p.role === 'wife')
       && !isActiveInfiltrationAgent(state, pid) && !isAutonomousLord(state, pid))
     .map(([pid, p]) => {
       const s = req(p, 'stats');
