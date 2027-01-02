@@ -58,8 +58,13 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:ui
 
+  # 組の中身は ui/vitest.integration.config.ts。1組が落ちても、残りの組の結果は最後まで出す
   integration:
     if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [gates, audit, rest]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -71,9 +76,10 @@ jobs:
       - run: npm ci
       - run: npm run test:integration
         env:
+          INTEGRATION_GROUP: ${{ matrix.group }}
           GATES_OUT: ${{ runner.temp }}/gates
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.group == 'gates'
         with:
           name: gates
           path: ${{ runner.temp }}/gates
