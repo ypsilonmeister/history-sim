@@ -76,7 +76,7 @@ export function toyWorld(common:boolean,consent:Consent,kind:'hostile'|'war'='ho
 }
 export function synthetic(common:boolean,consent:Consent,kind:'hostile'|'war'='hostile',allowWar=false,names=['a','b','c'],shift=0){
   const [a,b]=names;const {w,verdict}=toyWorld(common,consent,kind,names,shift);
-  const c=new IncidentConfig({WAR_MUTUAL_PEACE:allowWar?1:0});
+  const c=new IncidentConfig({WAR_MUTUAL_PEACE:allowWar?1:0,REGION_SCALE_INCOME:0});
   const e=new IncidentEngine(w,{config:c,amplitude:0,worldSeed:0});
   e.ctx.month_index=START+shift;
   resolveMutualPeaces(e.ctx);

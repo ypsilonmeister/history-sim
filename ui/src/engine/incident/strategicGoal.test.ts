@@ -178,7 +178,7 @@ describe('兵・兵糧が不足する候補', () => {
   it.each(cases)('%s: ほかに候補がなければ目標になり、出兵しない', (_, why, shrink) => {
     const state = single();
     shrink(state);
-    const run = decide(state, { ...LOW, ...ON });
+    const run = decide(state, { ...LOW, ...ON, REGION_SCALE_INCOME: 0 });
     expect(run.goal!.target).toBe('r2');
     expect(run.invasion).toBeUndefined();
     expect(run.event.priority).toMatchObject({ short: true, passes: false });

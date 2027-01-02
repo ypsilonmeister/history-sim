@@ -134,7 +134,7 @@ describe('合戦', () => {
 });
 
 describe('侵攻評価', () => {
-  const cfgWith = (extra: Record<string, unknown> = {}) => new IncidentConfig({ INVASION_THRESHOLD: -999, TERRAIN_EVAL_PERCENT: 100, ...extra });
+  const cfgWith = (extra: Record<string, unknown> = {}) => new IncidentConfig({ INVASION_THRESHOLD: -999, TERRAIN_EVAL_PERCENT: 100, REGION_SCALE_INCOME: 0, ...extra });
   const scores = (state: State, cfg = cfgWith()) => {
     const engine = new IncidentEngine(state, { config: cfg });
     const [intents, entries] = processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 0, START);

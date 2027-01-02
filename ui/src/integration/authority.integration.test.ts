@@ -294,7 +294,9 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       // 当主が空いていた由良・南部・蘆名に後継が立ち、年代記・判断ログ・期末状態が変わる。
       // #430 残存仮勢力20家を一括通常化（2027-01-02 JST オーナー承認）。旧値は e309aa3fd66bad6e:b9db94de85c0f2d2:a88a3684abff2814。
       // 既定（層C ON）では全124地域・266か月で地域支配・生死・当主・背骨（16/43）ともに差0。
-      national_1560: '5f92f69de5f539ca:5c99b86b742dd77b:4441bd7d80ccd3ad',
+      // #430 土佐（岡豊・本山各20%保存分割・隣接・初期war、C-1承認）と REGION_SCALE_INCOME=3000 既定化（2027-01-02 JST）。
+      // 全フラグOFF（REGION_SCALE_INCOME=0）では年代記ハッシュ不変（5f92f69de5f539ca）、判断ログ・期末状態のみ旧 5c99b86b742dd77b:4441bd7d80ccd3ad から更新。
+      national_1560: '5f92f69de5f539ca:be780fc4bc2a3670:36b4ed36494f46ef',
       owari_1552: 'eded5c65ea8bd9dd:893bccf111a021d0:9faede20bf3c7df4',
       okehazama: 'bb47ef2e91f148dc:a3de4aeb83f564b9:0e6e36a7e48c8b62',
     };
@@ -318,7 +320,7 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       MUTUAL_PEACE: 0, LANDLESS_DISPERSAL_MONTHS: 0, PREPARED_RELIEF_ENABLED: 0,
       UNMOTIVATED_INVASION_PENALTY: 0, PASSAGE_REQUEST: 0, DEFENDER_SINGLE_REGION_ENABLED: 0,
       SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0, NON_COMBATANT_WIFE_ENABLED: 0, LORD_COMMAND_CAP_PERCENT: 0,
-      SIEGE_SUPPLY_ENABLED: 0, PEACE_HOLDS: 0, THEATER_CORPS_ENABLED: 0,
+      SIEGE_SUPPLY_ENABLED: 0, PEACE_HOLDS: 0, THEATER_CORPS_ENABLED: 0, REGION_SCALE_INCOME: 0,
     });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);

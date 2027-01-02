@@ -6116,14 +6116,14 @@
         "iyo"
       ],
       "terrain": "mountain",
-      "population": 10000,
-      "kokudaka": 3000,
+      "population": 6000,
+      "kokudaka": 1800,
       "devastation": 0,
-      "garrison": 500,
-      "mobilizable_troops": 200,
-      "supply_stock": 200,
+      "garrison": 300,
+      "mobilizable_troops": 120,
+      "supply_stock": 120,
       "provisional": true,
-      "appraised_kokudaka": 98200
+      "appraised_kokudaka": 58920
     },
     "iyo": {
       "controller": null,
@@ -6682,28 +6682,34 @@
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
-      "neighbors": [],
+      "neighbors": [
+        "tosa_motoyama"
+      ],
       "terrain": "hill",
-      "population": 0,
-      "kokudaka": 0,
+      "population": 2000,
+      "kokudaka": 600,
       "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
+      "garrison": 100,
+      "mobilizable_troops": 40,
+      "supply_stock": 40,
+      "appraised_kokudaka": 19640
     },
     "tosa_motoyama": {
       "controller": "motoyama",
       "occupier": null,
       "occupying_campaign_id": null,
       "occupation_months": 0,
-      "neighbors": [],
+      "neighbors": [
+        "tosa_okou"
+      ],
       "terrain": "mountain",
-      "population": 0,
-      "kokudaka": 0,
+      "population": 2000,
+      "kokudaka": 600,
       "devastation": 0,
-      "garrison": 0,
-      "mobilizable_troops": 0,
-      "supply_stock": 0
+      "garrison": 100,
+      "mobilizable_troops": 40,
+      "supply_stock": 40,
+      "appraised_kokudaka": 19640
     },
     "tosa_aki": {
       "controller": "aki-tosa",
@@ -7971,6 +7977,13 @@
         "otomo"
       ],
       "kind": "subordinate"
+    },
+    {
+      "between": [
+        "chosokabe",
+        "motoyama"
+      ],
+      "kind": "war"
     }
   ],
   "campaigns": {},

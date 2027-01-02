@@ -135,7 +135,7 @@ it('PEACE_BREAK は別に隣接敵がいる場合、または相手が格上の�
 });
 
 it('PEACE_BREAK は同月内の先行出陣や判断後の兵力変動で条件が崩れたら出陣直前に見送る', () => {
-  const cfg = new IncidentConfig(HAB);
+  const cfg = new IncidentConfig({ ...HAB, REGION_SCALE_INCOME: 0 });
 
   // ケース1: 同月内の出陣順（c→a が先に和睦を破って敵対すると、a は隣接敵を抱えるため a→b の和睦を破らない）
   const w1 = twoSides({ r1: { mobilizable_troops: 1000, supply_stock: 300 }, r2: { mobilizable_troops: 400 } });

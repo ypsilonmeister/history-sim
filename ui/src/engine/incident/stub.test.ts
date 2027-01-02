@@ -684,7 +684,7 @@ describe('S13: 牽制', () => {
     }
     return state;
   };
-  const towardB = (variant: Parameters<typeof front>[0]) => ofKind(play(front(variant), 12, { config: new IncidentConfig({ FRONT_NEGLIGIBLE_PERCENT: 0, FAILED_OBJECTIVE_EXHAUSTION: 0, SIEGE_MONTHS: 0 }) }), 'invasion_launched')
+  const towardB = (variant: Parameters<typeof front>[0]) => ofKind(play(front(variant), 12, { config: new IncidentConfig({ FRONT_NEGLIGIBLE_PERCENT: 0, FAILED_OBJECTIVE_EXHAUSTION: 0, SIEGE_MONTHS: 0, REGION_SCALE_INCOME: 0 }) }), 'invasion_launched')
     .filter((i) => i.roles.attacker === 'a' && i.region_id === 'b1').map((i) => i.month_index - START);
 
   // この世界の実測。仮勢力が居るだけでは変わらず、予定の出兵があると b への侵攻が 5 回目まで続く（指揮の掌握限度の追加後の実測。#51）

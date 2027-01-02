@@ -200,9 +200,11 @@ describe('全国の仮置き（Issue #127）', () => {
       };
       // #264: 仮資源値と家臣拠点を混同しない。候補3件だけを個別に検査。
       expect(resource_bases, id).toEqual(draftBases[id]);
+      const pct = id === 'tosa' ? 60 : split ? 90 : 100;
       expect(rest, id).toEqual({
-        occupier: null, occupying_campaign_id: null, occupation_months: 0, terrain: ['hida', 'tosa'].includes(id) ? 'mountain' : 'plain', population: split ? 9000 : 10000,
-        kokudaka: split ? 2700 : 3000, devastation: 0, garrison: split ? 450 : 500, mobilizable_troops: split ? 180 : 200, supply_stock: split ? 180 : 200, provisional: true,
+        occupier: null, occupying_campaign_id: null, occupation_months: 0, terrain: ['hida', 'tosa'].includes(id) ? 'mountain' : 'plain',
+        population: (10000 * pct) / 100, kokudaka: (3000 * pct) / 100, devastation: 0,
+        garrison: (500 * pct) / 100, mobilizable_troops: (200 * pct) / 100, supply_stock: (200 * pct) / 100, provisional: true,
       });
       expect(Number.isSafeInteger(ak) && ak > 0, id).toBe(true);
       if (crossings !== undefined) {

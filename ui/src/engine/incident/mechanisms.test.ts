@@ -21,7 +21,7 @@ import { recoveryWorld, resetRecoveryFront, FORAGE_REGRESSION } from '../../test
 
 describe('動員と復興', () => {
   const mobilize = (state: State) => {
-    const engine = new IncidentEngine(state);
+    const engine = new IncidentEngine(state, { config: new IncidentConfig({ REGION_SCALE_INCOME: 0 }) });
     processes.mobilizeReserves(engine.ctx);
     return engine.state.regions;
   };
@@ -909,7 +909,7 @@ describe('合戦と忠誠', () => {
     expect([on.state.factions.a.exhaustion, on.state.factions.b.exhaustion]).toStrictEqual([40, 20]);
 
     // 占領成功（守備100）では目的失敗の疲弊は付かない
-    const occupied = fightWith(war(100), new IncidentConfig({ FAILED_OBJECTIVE_EXHAUSTION: 20 }));
+    const occupied = fightWith(war(100), new IncidentConfig({ FAILED_OBJECTIVE_EXHAUSTION: 20, REGION_SCALE_INCOME: 0 }));
     expect(ofKind(occupied, 'battle')[0].outcome.objective_outcome).toBe('occupied');
     expect(occupied.state.factions.a.exhaustion).toBe(0);
   });
@@ -2110,7 +2110,7 @@ describe('戦と村（Issue #98）', () => {
     };
 
     it('荒廃 0 から占領を 1 回通す: 調達 1 回で 20、支配移転の翌々月から月 1 で戻り START+21 に 0', () => {
-      const e = new IncidentEngine(recoveryWorld([START], 21), { config: cfg(forageOn) });
+      const e = new IncidentEngine(recoveryWorld([START], 21), { config: cfg({ ...forageOn, REGION_SCALE_INCOME: 0 }) });
       e.stepMonth(START);
       expect(e.state.regions.r2.devastation).toBe(10);
       expect(e.state.regions.r2.occupier).toBe('a');
@@ -2130,7 +2130,7 @@ describe('戦と村（Issue #98）', () => {
     });
 
     it('占領地の在庫が 0 なら調達 0 回で、ピークは 10', () => {
-      const e = new IncidentEngine(recoveryWorld([START], 21), { config: cfg(forageOn) });
+      const e = new IncidentEngine(recoveryWorld([START], 21), { config: cfg({ ...forageOn, REGION_SCALE_INCOME: 0 }) });
       e.stepMonth(START);
       e.state.regions.r2.supply_stock = 0;
       const dev = devAt(e, START + 1, START + 3);
@@ -2139,7 +2139,7 @@ describe('戦と村（Issue #98）', () => {
     });
 
     it('反復被害: 2 回目の占領で 36 に達し、START+7 から回復して START+42 に 0', () => {
-      const e = new IncidentEngine(recoveryWorld([START, START + 5], 42), { config: cfg(forageOn) });
+      const e = new IncidentEngine(recoveryWorld([START, START + 5], 42), { config: cfg({ ...forageOn, REGION_SCALE_INCOME: 0 }) });
       const first = devAt(e, START, START + 4);
       expect(first.at(-1)).toBe(17);
       // 持ち主 b・守備 100・在庫 50・出撃可能兵 0 へ戻し、攻め手の本国も整える
@@ -2165,7 +2165,7 @@ describe('戦と村（Issue #98）', () => {
   });
 
 describe('侵攻判断の守備情報（Issue #71）', () => {
-  const config = new IncidentConfig({ INVASION_FIRST_CONTACT_PERCENT: 10, INVASION_MEMORY_MONTHS: 12 });
+  const config = new IncidentConfig({ INVASION_FIRST_CONTACT_PERCENT: 10, INVASION_MEMORY_MONTHS: 12, REGION_SCALE_INCOME: 0 });
   const estimate = (state: State, month = START, cfg = config, supply = 50) =>
     processes.estimateInvasion(state, cfg, month, 'a', 'r1', 'r2', 200, supply);
 
@@ -2251,7 +2251,7 @@ describe('侵攻判断の守備情報（Issue #71）', () => {
       { kind: 'justification', attacker: 'a', defender: 'b', target: 'r2', start_month: START - 1,
         expires_month: START + 2, points: 7, source: 'test' },
     ];
-    const cfg = new IncidentConfig({ INVASION_THRESHOLD: 260 - delta, COMMIT_RATIO_PERCENT: 50 });
+    const cfg = new IncidentConfig({ INVASION_THRESHOLD: 260 - delta, COMMIT_RATIO_PERCENT: 50, REGION_SCALE_INCOME: 0 });
     const engine = new IncidentEngine(state, { config: cfg });
     const candidates: probes.InvasionEvaluation[] = [];
     processes.evaluateDecisions(engine.state, cfg, engine.ctx.rng, 0, START, undefined, c => candidates.push(c));
@@ -2394,7 +2394,7 @@ describe('地域の兵糧蓄え上限（Issue #420）', () => {
       r2: { kokudaka: 1000, population: 10000, garrison: 200, mobilizable_troops: 0, supply_stock: 200 },
     });
     const capped = new IncidentEngine(structuredClone(world), {
-      config: new IncidentConfig({ SUPPLY_STOCK_CAP_PERCENT: 20, SIEGE_SUPPLY_ENABLED: 1, SIEGE_MONTHS: 30 }),
+      config: new IncidentConfig({ SUPPLY_STOCK_CAP_PERCENT: 20, SIEGE_SUPPLY_ENABLED: 1, SIEGE_MONTHS: 30, REGION_SCALE_INCOME: 0 }),
     });
     // 10 か月平時を経ても r2 の在庫は cap = floor(1000 * 20 / 100) = 200 を超えない
     for (let m = START; m < START + 10; m++) {
