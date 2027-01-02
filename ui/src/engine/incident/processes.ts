@@ -1,3 +1,4 @@
+import { collectiveActive } from './collectiveDiplomacy.ts';
 import { expeditionTroops, houseAuthorityDetail, houseCohesion, nominal } from './authority.ts';
 import {
   killPerson, type Target, resolveFactions, markHeadChange, transferControl, resolveDeathsAndSuccession,
@@ -1796,7 +1797,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     const head = intent.deciding_head_id === null ? null : persons[intent.deciding_head_id];
     const commander = persons[intent.commander_id];
     if (!(faction.exists && commander?.alive && (scoped
-      ? intent.deciding_head_id === null && faction.head === null && faction.collective_diplomacy?.active === true
+      ? intent.deciding_head_id === null && collectiveActive(faction)
         && ctx.collectiveMilitary?.approve(ctx,intent)
       : faction.status === 'active' && head?.alive && !commander.collective_command_only
         && invasionDecisionMaker(state, fid) === intent.deciding_head_id))) {

@@ -2,7 +2,6 @@ import type { Point } from '../data/geography';
 import { lazy,Suspense,useState } from 'react';
 import { Crest } from './Crest';
 const LayerOptions=lazy(()=>import('./MapLayerOptions.tsx'));
-const LegendNotes=lazy(()=>import('./MapLayerOptions.tsx').then(m=>({default:m.LegendNotes})));
 import { readable } from './mapCamera';
 import {
   type GhostLevel, type LayerKey, type Layers, type View,
@@ -29,7 +28,6 @@ export function MapOverlayControls(p: {
   attribution?: { name: string; url: string }[];
 }) {
   const [layersOpen,setLayersOpen]=useState(false);
-  const [legendOpen,setLegendOpen]=useState(false);
   return (
     <>
       <div className="map-controls">
@@ -59,13 +57,16 @@ export function MapOverlayControls(p: {
           {layersOpen&&<Suspense fallback={<p role="status">読込中…</p>}><LayerOptions {...p}/></Suspense>}
         </details>
       </div>
-      <details className="legend" onToggle={e=>setLegendOpen(e.currentTarget.open)}>
+      <details className="legend">
         <summary>凡例{p.institutionReferenceLegend && "（◇史料参考）"}</summary>
         <div className="legend-body">
           {p.legendFactions.map((f) => <span key={f.id}><Crest faction={f.id} size={14} label={f.name} />{f.name}</span>)}
           <span className="legend-ghost">{p.ghostName}</span>
-          <small>{p.note ?? '戦略地図として密集域の間隔を調整'}</small>
-          {legendOpen && <Suspense fallback={<p role="status">読込中…</p>}><LegendNotes {...p}/></Suspense>}
+          {p.corpsLegend && <span className="legend-corps">方面軍の受け持ち（モデルの推定）</span>}
+          <small>
+            {p.note ?? '戦略地図として密集域の間隔を調整'}
+            {p.attribution?.map(({ name, url }) => <span key={name}> · <a href={url}>{name}</a></span>)}
+          </small>
         </div>
       </details>
     </>

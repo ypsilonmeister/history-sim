@@ -12,12 +12,3 @@ return <>{p.layerKeys.map((key) => (
           </label>
           <label><input type="checkbox" checked={p.diffOnly} onChange={(e) => p.onDiffOnly(e.target.checked)} /> 差分だけ表示</label></>;
 }
-
-/** 補足情報は凡例を開いたときにだけ読み込む。勢力・ゴースト・地図注記は初期表示に残す。 */
-export function LegendNotes(p:{corpsLegend?:boolean;attribution?:{name:string;url:string}[]}){
- return <>
-  {p.corpsLegend && <span className="legend-corps">方面軍の受け持ち（モデルの推定）</span>}
-  <small>
-  {p.attribution?.map(({name,url})=><span key={name}> · <a href={url}>{name}</a></span>)}</small>
- </>;
-}

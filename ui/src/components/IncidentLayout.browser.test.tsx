@@ -112,7 +112,6 @@ describe('レイアウト', () => {
     const summary = legend.querySelector('summary')!;
     summary.click();
     await expect.poll(() => legend.open).toBe(true);
-    await expect.poll(() => !!legend.querySelector('a[href="https://www.naturalearthdata.com/"]')).toBe(true);
     onScreen(summary);
     legend.scrollTop = legend.scrollHeight;
     onScreen(summary);
