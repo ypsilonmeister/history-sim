@@ -323,6 +323,7 @@ export function incidentTitle(incident: Incident, named: Named): string {
     case 'defection_succeeded':
       return outcome.mode === 'independence'
         ? `${person('person')}の独立（${faction('faction')}から・${region}）`
+        : outcome.mode === 'house_split' ? `${person('person')}の自立（代替わり後の${faction('faction')}から・${region}）`
         : `${person('person')}の離反（${faction('faction')}→${faction('target_faction')}）`;
     case 'vassal_independence':
       return `${faction('faction')}の自立（${faction('overlord')}から・${region}）`;

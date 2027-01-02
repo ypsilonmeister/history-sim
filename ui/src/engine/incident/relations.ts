@@ -215,6 +215,8 @@ export function activePassageRequests(state: State, cfg: ConfigValues, month: nu
         const nextRegion = req(regions, nextRid);
         const blocker = nextRegion.occupier ?? nextRegion.controller;
         if (blocker === fid) continue;
+        // 目的地に接していて、自分で攻められる家には頼まない
+        if (cfg.PASSAGE_REQUEST_SKIP_ADJACENT === 1 && blocker === holder) continue;
         // X と H のほかに接する敵がいないこと
         let hasOtherEnemy = false;
         for (const e of adjEnemies) {

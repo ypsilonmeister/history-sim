@@ -577,6 +577,9 @@ export function validateInvariants(state: State): void {
           && !isFactionHead(state, pid), `invalid resource_base ${rid}:${pid}`);
       }
     }
+    if (r.late_base != null) {
+      require(Object.hasOwn(persons, r.late_base) && !persons[r.late_base].alive, 'invalid late_base ' + rid);
+    }
     for (const field of ['population', 'kokudaka', 'devastation', 'garrison',
       'mobilizable_troops', 'supply_stock', 'occupation_months'] as const) {
       require(req(r, field) >= 0, `negative regions.${rid}.${field}`);

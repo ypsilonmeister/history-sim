@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "issue": 280,
+    "batch": "house-splits-20270102",
+    "checked_on": "2027-01-02",
+    "status": "unreviewed",
+    "record": "docs/decisions/2027-01-02_issue-280_house-split.md",
+    "scope": "当主が替わったときに家が割れた例と割れなかった例。盤面・採点・予定には使わない。どの出典も検索の抜粋だけで確かめた。三好の1564〜67年は kinai.json の review_draft_20261229_miyoshi_split にある。",
+    "selection": "網羅した一覧ではない。規則の向きを確かめるために選んだ6例で、割れる割合は読めない。"
+  },
+  "sources": [
+    {
+      "id": "SPLIT280-S01",
+      "title": "コトバンク「御館の乱」",
+      "url": "https://kotobank.jp/word/%E5%BE%A1%E9%A4%A8%E3%81%AE%E4%B9%B1-822886",
+      "evidence_type": "compiled",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-02"
+    },
+    {
+      "id": "SPLIT280-S02",
+      "title": "館山市「さとみ物語・完全版」4章-3",
+      "url": "https://www.city.tateyama.chiba.jp/satomi/kanzenban/kan_4shou/k4shou_3/k4shou_3min.html",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-02"
+    },
+    {
+      "id": "SPLIT280-S03",
+      "title": "館山市「里見氏歴代略歴」",
+      "url": "https://www.city.tateyama.chiba.jp/satomi/siryouhen/ryakureki/ryaku_min.html",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-02"
+    },
+    {
+      "id": "SPLIT280-S04",
+      "title": "焼津市「方ノ上城跡」（花蔵の乱）",
+      "url": "https://www.city.yaizu.lg.jp/museum/rekimin/bunkazai/joseki/katanokami.html",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-02"
+    },
+    {
+      "id": "SPLIT280-S05",
+      "title": "山口県文書館「毛利輝元 没後400年」",
+      "url": "https://archives.pref.yamaguchi.lg.jp/cms/wp-content/uploads/2025/06/AW20_kinen_001.pdf",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-02"
+    },
+    {
+      "id": "SPLIT280-S06",
+      "title": "龍谷大学の論文（武田勝頼の代替わり、r-ho_051_04_013）",
+      "url": "https://opac.ryukoku.ac.jp/iwjs0005opc/bdyview.do?bodyid=TD32080759&elmid=Body&fname=r-ho_051_04_013.pdf",
+      "evidence_type": "scholarly_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-02"
+    },
+    {
+      "id": "SPLIT280-S07",
+      "title": "小田原市「四代氏政の時代」",
+      "url": "https://www.city.odawara.kanagawa.jp/encycl/neohojo5/009/",
+      "evidence_type": "official_secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-02"
+    }
+  ],
+  "observations": [
+    {
+      "id": "SPLIT280-F01",
+      "kind": "observation",
+      "date_label": "1578-03",
+      "house": "上杉",
+      "label": "謙信が死に、養子の景勝と景虎が家督を争って家中が割れた",
+      "successor_relation": "養子どうし",
+      "house_divided": true,
+      "leading_side": "一門",
+      "basis": "source",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "source_ids": [
+        "SPLIT280-S01"
+      ],
+      "verdict": "not_reviewed_here",
+      "in_world": false,
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "note": ""
+    },
+    {
+      "id": "SPLIT280-F02",
+      "kind": "observation",
+      "date_label": "1578-05",
+      "house": "里見",
+      "label": "義弘が死に、上総は子の梅王丸、安房は義頼が持ち、領国が二つに分かれた。小田喜の正木憲時も離れようとした",
+      "successor_relation": "実子（梅王丸）と、先に後継とされた義頼",
+      "house_divided": true,
+      "leading_side": "一門",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SPLIT280-S02",
+        "SPLIT280-S03"
+      ],
+      "verdict": "not_reviewed_here",
+      "in_world": false,
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "note": "義頼を義弘の弟とする説と庶長子とする説がある。実子が継いでも割れた例。"
+    },
+    {
+      "id": "SPLIT280-F03",
+      "kind": "observation",
+      "date_label": "1536-03〜06",
+      "house": "今川",
+      "label": "氏輝と弟の彦五郎が死に、僧だった二人の弟が家督を争った（花蔵の乱）",
+      "successor_relation": "弟どうし",
+      "house_divided": true,
+      "leading_side": "一門",
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SPLIT280-S04"
+      ],
+      "verdict": "not_reviewed_here",
+      "in_world": false,
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "note": ""
+    },
+    {
+      "id": "SPLIT280-F04",
+      "kind": "observation",
+      "date_label": "1563-08",
+      "house": "毛利",
+      "label": "隆元が死に、子の輝元が幼くして継いだ。祖父の元就が実際の当主の役を務めた",
+      "successor_relation": "実子",
+      "house_divided": false,
+      "leading_side": null,
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SPLIT280-S05"
+      ],
+      "verdict": "not_reviewed_here",
+      "in_world": false,
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "note": ""
+    },
+    {
+      "id": "SPLIT280-F05",
+      "kind": "observation",
+      "date_label": "1573-04",
+      "house": "武田",
+      "label": "信玄が死に、子の勝頼が継いだ。代替わりの当初は家臣との関係が安定しなかったが、家は割れなかった",
+      "successor_relation": "実子",
+      "house_divided": false,
+      "leading_side": null,
+      "basis": "source",
+      "evidence_type": "scholarly_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SPLIT280-S06"
+      ],
+      "verdict": "not_reviewed_here",
+      "in_world": false,
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "note": ""
+    },
+    {
+      "id": "SPLIT280-F06",
+      "kind": "observation",
+      "date_label": "1571-10",
+      "house": "北条",
+      "label": "氏康が死んだ。氏政は1559年に家督を継いでいて、家は割れなかった",
+      "successor_relation": "実子",
+      "house_divided": false,
+      "leading_side": null,
+      "basis": "source",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "source_ids": [
+        "SPLIT280-S07"
+      ],
+      "verdict": "not_reviewed_here",
+      "in_world": false,
+      "engine_input": false,
+      "scored_in_fitting": false,
+      "note": "家督の交代は1559年。1571年は実権を持つ前当主の死に当たる。"
+    }
+  ]
+}
