@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { CorpsChronicle } from '../adapter/corpsView.ts';
 import { chronicleEntries, EXPOSURE_KINDS, foldRepulsed } from '../adapter/chronicleDetail.ts';
 import { namingOfIncident } from '../adapter/incidentView.ts';
 import type { Incident } from '../engine/incident/index.ts';
@@ -75,9 +76,13 @@ function Repulsed({ battles, run }: { battles: Incident[]; run: IntegrationResul
   );
 }
 
+/** 方面軍の変化。出来事の記録ではなく、月末の盤面を比べて拾ったモデルの推定。 */
+const Corps = ({ children }: { children: ReactNode }) => <><span className="iv-badge">モデルの推定</span>{children}</>;
+
 /** 表示月までの出来事を古い順に並べる。命名は期間を通した照合の結果。 */
-export function IncidentChronicle({ run, registry, viewMonth, marks, detail, onDetail }: {
+export function IncidentChronicle({ run, registry, viewMonth, marks, corps, detail, onDetail }: {
   run: IntegrationResult; registry: PatternRegistry; viewMonth: number; marks: Map<string, HighlightMark>;
+  corps?: CorpsChronicle;
   detail: boolean; onDetail: (detail: boolean) => void;
 }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('すべて');
@@ -86,11 +91,17 @@ export function IncidentChronicle({ run, registry, viewMonth, marks, detail, onD
   const entries = chronicleEntries(run.chronicle, detail).filter((i) => i.month_index <= viewMonth && (
     filter === 'すべて' || (filter === '大事件と命名' ? isMajorKind(i.kind) || named(i) : marks.has(i.incident_id))));
   // ログ詳細がオフの間は、撃退に終わった出兵を畳む。命名・手入れとの差がある出来事は畳まない
-  const rows = detail ? entries.map((incident) => ({ type: 'incident' as const, incident }))
+  const records = detail ? entries.map((incident) => ({ type: 'incident' as const, incident }))
     : foldRepulsed(entries, (i) => {
       const { matches, partOf } = namingOfIncident(run, i);
       return marks.has(i.incident_id) || named(i) || matches.length > 0 || partOf.length > 0;
     });
+  const monthOf = (row: (typeof rows)[number]) => (row.type === 'incident' ? row.incident.month_index
+    : row.type === 'repulsed' ? row.battles.at(-1)!.month_index : row.month);
+  // 絞り込みは出来事の記録を選ぶものなので、記録のない方面軍の変化は「すべて」でだけ出す。同じ月の最後に置く
+  const rows = [...records, ...(filter === 'すべて' ? corps?.rows ?? [] : [])
+    .filter((r) => r.month <= viewMonth && (detail || !r.detail)).map((r) => ({ type: 'corps' as const, ...r }))];
+  rows.sort((a, b) => monthOf(a) - monthOf(b));
 
   useEffect(() => {
     const el = list.current;
@@ -110,6 +121,13 @@ export function IncidentChronicle({ run, registry, viewMonth, marks, detail, onD
         {!rows.length && <li className="note">まだ出来事はありません</li>}
         {rows.map((row) => {
           if (row.type === 'repulsed') return <Repulsed key={row.battles[0].incident_id} battles={row.battles} run={run} />;
+          if (row.type === 'corps') {
+            return (
+              <li key={`${row.month}-${row.text}`} data-kind="corps">
+                <p><time className="num">{monthLabel(row.month)}</time> <Corps>{row.text}</Corps></p>
+              </li>
+            );
+          }
           const i = row.incident;
           const mark = marks.get(i.incident_id);
           const { matches, partOf } = namingOfIncident(run, i);
@@ -128,6 +146,7 @@ export function IncidentChronicle({ run, registry, viewMonth, marks, detail, onD
               </p>
               {matches.map((m) => <Naming key={m.match_id} match={m} run={run} registry={registry} />)}
               {partOf.map((m) => <p key={m.match_id} className="note">└ {m.display_name} の一部</p>)}
+              {corps?.notes.get(i.incident_id)?.map((text) => <p key={text} className="note">└ <Corps>{text}</Corps></p>)}
             </li>
           );
         })}

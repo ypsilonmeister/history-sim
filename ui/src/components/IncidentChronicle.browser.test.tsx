@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import type { Incident, StateDiff } from '../engine/incident/index.ts';
 import type { IncidentSimulation } from '../state/useIncidentSimulation.ts';
 import * as dialogs from './dialogs.ts';
@@ -32,9 +32,9 @@ const SIM = {
   run: { chronicle: CHRONICLE, state: { persons: {}, factions: {} }, unverifiedScope: [] },
 } as unknown as IncidentSimulation;
 
-function Host() {
+function Host({ sim = SIM }: { sim?: IncidentSimulation }) {
   const [tab, setTab] = useState<IncidentTab>('年代記');
-  return <IncidentPanel tab={tab} onTab={setTab} sim={SIM} registry={{ patterns: [] } as never}
+  return <IncidentPanel tab={tab} onTab={setTab} sim={sim} registry={{ patterns: [] } as never}
     details={dialogs} selection={null} onSelect={() => {}} onTool={() => {}} />;
 }
 
@@ -76,5 +76,41 @@ describe('年代記のログ詳細', () => {
     expect(kinds()).toStrictEqual(visible);
     await toggle().click();
     await expect.poll(kinds).toStrictEqual(defaults);
+  });
+});
+
+describe('年代記の方面軍', () => {
+  const corps = (faction: string, commander: string, hq: string) =>
+    ({ [hq]: { id: `corps-${faction}-${hq}`, faction, commander, hq, regions: [hq], formed_month: 1, commander_since: 1 } });
+  const control = { path: 'regions.owari.controller', before: 'oda', after: 'saito' } as unknown as StateDiff;
+  const taken = { ...incident('8', 'control_changed', 12, [control]), roles: {} } as Incident;
+  const withCorps = (viewMonth: number) => ({
+    ...SIM, viewMonth,
+    run: {
+      ...SIM.run, chronicle: [taken, ...CHRONICLE],
+      state: { factions: {}, persons: { a: { name: '甲' }, b: { name: '乙' }, c: { name: '丙' } } },
+      corpsLog: new Map([
+        [11, corps('oda', 'a', 'owari')], [12, corps('saito', 'b', 'owari')], [13, corps('saito', 'c', 'owari')], [14, {}],
+      ]),
+    },
+  }) as unknown as IncidentSimulation;
+  const row = (kind: string) => [...host.querySelectorAll(`li[data-kind="${kind}"]`)].map((li) => li.textContent);
+
+  it('軍団長の交代を、支配変化の行に添えるか、月の最後に1行で出す。モデルの推定と示す', async () => {
+    root.render(<Host sim={withCorps(13)} />);
+    await expect.poll(() => row('corps')).toStrictEqual(['1-01 モデルの推定尾張の方面軍の軍団長が替わる: 乙（斎藤） → 丙（斎藤）']);
+    expect(row('control_changed')[0]).toMatch(/支配変化（織田→斎藤）.*└ モデルの推定尾張の方面軍の軍団長が替わる: 甲（織田） → 乙（斎藤）$/);
+    expect(kinds()).toStrictEqual(['control_changed', ...defaults, 'corps']);
+    await userEvent.selectOptions(page.getByRole('combobox', { name: '年代記の絞り込み' }), '大事件と命名');
+    await expect.poll(kinds).toStrictEqual(['control_changed']);
+  });
+
+  it('表示月より先の変化は出さず、編成・解消だけの行はログ詳細で出す', async () => {
+    root.render(<Host sim={withCorps(12)} />);
+    await expect.poll(kinds).toStrictEqual(['control_changed']);
+    root.render(<Host sim={withCorps(14)} />);
+    await expect.poll(() => row('corps').length).toBe(1);
+    await toggle().click();
+    await expect.poll(() => row('corps').at(-1)).toBe('1-02 モデルの推定尾張の方面軍がなくなる: 軍団長だった丙（斎藤）');
   });
 });
