@@ -1,5 +1,6 @@
 /** #503 二方面軍の編成後、当主・後継者の死亡だけを変える合成対照。 */
 import { strict as assert } from 'node:assert';
+import { evaluateIntents, resolveRebellions } from '../src/engine/incident/repertoire.ts';
 import { IncidentEngine, monthIndex, type State, type Intervention } from '../src/engine/incident/index.ts';
 import { evaluateDecisions, resolveConflictsAndLaunch, resolveCampaignsAndBattles } from '../src/engine/incident/processes.ts';
 import { factionTotalTroops } from '../src/engine/incident/state.ts';
@@ -39,6 +40,7 @@ function observe(s: State) {
 }
 
 export function main(args: string[] = []) {
+  if (args.includes('--guardian')) return compareGuardian();
   if (args.includes('--authority')) return compareKin(true);
   if (args.includes('--kin')) return compareKin();
   for (const partial of [false, true]) {
@@ -92,16 +94,17 @@ function defense(s: State, previous: State['theater_corps']) {
   if (!s.factions.a.exists) return null;
   return wings.map(target => {
     const copy = structuredClone(s);
+    const origin = copy.regions[target].neighbors.find(id => copy.regions[id].controller === 'b')!;
     if (previous) copy.theater_corps = structuredClone(previous);
     const e = new IncidentEngine(copy, { worldSeed: 0, amplitude: 0 });
     e.ctx.month_index = first + 1;
     e.state.campaigns.probe = {
-      attacker: 'b', commander: 'head_b', origin: 'border', target, troops_active: 200,
+      attacker: 'b', commander: 'head_b', origin, target, troops_active: 200,
       supply_carried: 50, supply_line_ok: true, phase: 'marching', contested: false,
       objective_outcome: null, launch_month: first + 1,
     };
-    assert.ok(e.state.regions.border.garrison >= 200);
-    e.state.regions.border.garrison -= 200;
+    assert.ok(e.state.regions[origin].garrison >= 200);
+    e.state.regions[origin].garrison -= 200;
     e.state.persons.head_b.active_campaign_id = 'probe';
     resolveCampaignsAndBattles(e.ctx);
     const battle = e.chronicle.find(ev => ev.kind === 'battle');
@@ -185,4 +188,60 @@ function compareAuthority(s: State, old: State['theater_corps'], connected: bool
         mobilize, mode, defense: defenders, ...result }));
     }
   }
+}
+
+// 直接の父は死亡。祖父の所属・能力を固定して父系の記録だけを変える。
+function compareGuardian() {
+  for (const linked of [false, true]) for (const split of [false, true]) {
+    for (const heir of ['minor', 'single'] as const) {
+      const initial = withKin(heir, false, false);
+      initial.persons.grand = { ...person('a'), role: 'retainer', birth_month: -700 };
+      if (linked) initial.lineage!.parentage!.head_a = { father: 'grand' };
+      if (split) {
+        initial.regions.border.neighbors = ['east'];
+        initial.regions.west.neighbors = ['near', 'border2'];
+        initial.regions.border2 = region('b', ['west']);
+      }
+      const e = new IncidentEngine(initial, { worldSeed: 0, amplitude: 0,
+        interventions: ['head_a', 'child'].map(person_id => ({ kind: 'kill_person', person_id, month_index: first + 1 })) });
+      e.stepMonth(first);
+      assert.deepEqual(observe(e.state).commanders, wings);
+      const old = structuredClone(e.state.theater_corps);
+      e.stepMonth(first + 1);
+      const s = e.state;
+      assert.equal(s.factions.a.head, 'kin_1');
+      assert.equal(!!s.persons.kin_1.minor, heir === 'minor');
+      for (const restore of heir === 'minor' ? [false, true] : [false]) {
+        const corps = restore ? old : undefined;
+        console.log(JSON.stringify({ heir, linked, split, restore, authority: s.factions.a.de_facto_leader ?? null,
+          commanders: observe(s).commanders, defense: defense(s, corps), ...sortie(s, corps, true, false),
+          disputes: [80, 35, 10].map(loyalty => dispute(s, corps, loyalty)).concat(dispute(s, corps, 11, 10)) }));
+      }
+    }
+  }
+}
+
+function dispute(s: State, corps: State['theater_corps'], loyalty: number, west = loyalty) {
+  const copy = structuredClone(s);
+  if (corps) copy.theater_corps = structuredClone(corps);
+  copy.persons.east.stats.loyalty = loyalty;
+  copy.persons.west.stats.loyalty = west;
+  const months = [];
+  const transfers = [];
+  if (!corps) {
+    const run = new IncidentEngine(structuredClone(copy), { worldSeed: 0, amplitude: 0 });
+    for (let m = first + 2; m < first + 14; m++) {
+      run.stepMonth(m);
+      months.push(observe(run.state));
+    }
+    for (const ev of run.chronicle) if (ev.kind === 'rebellion_succeeded' || ev.kind === 'defection_succeeded') {
+      transfers.push({ kind: ev.kind, month: ev.month_index, roles: ev.roles, outcome: ev.outcome });
+    }
+  }
+  const e = new IncidentEngine(copy, { worldSeed: 0, amplitude: 0 });
+  e.ctx.month_index = first + 2;
+  const plans = evaluateIntents(e.state, e.config, e.ctx.rng, 0, e.ctx.month_index).filter(i => i.kind === 'rebellion');
+  resolveRebellions(e.ctx, plans);
+  return { loyalty: [loyalty, west], challengers: plans.map(i => i.person_id), events: e.chronicle.map(ev => [ev.kind, ev.outcome]),
+    after: observe(e.state), months, transfers };
 }
