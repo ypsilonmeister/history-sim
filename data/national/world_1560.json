@@ -5281,7 +5281,7 @@
       "birth_month": 18685
     },
     "oda-nobukatsu": {
-      "name": "茶筅丸（後の織田信雄）",
+      "name": "織田信雄",
       "alive": true,
       "faction": "oda",
       "role": "retainer",
@@ -5297,7 +5297,23 @@
       "birth_month": 18697
     },
     "oda-nobutaka": {
-      "name": "三七（後の織田信孝）",
+      "name": "織田信孝",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18697
+    },
+    "mori-nagayoshi": {
+      "name": "森長可",
       "alive": true,
       "faction": "oda",
       "role": "retainer",
@@ -5315,7 +5331,7 @@
     "sanboshi-mother": {
       "name": "三法師の母（素性は諸説）",
       "alive": true,
-      "faction": null,
+      "faction": "oda",
       "role": "wife",
       "active_campaign_id": null,
       "stats": {
@@ -5325,7 +5341,8 @@
         "politics": 53,
         "loyalty": 74,
         "ambition": 46
-      }
+      },
+      "minor": true
     }
   },
   "regions": {
@@ -8362,6 +8379,10 @@
       },
       "oda-nobutaka": {
         "father": "oda-nobunaga",
+        "mother": null
+      },
+      "mori-nagayoshi": {
+        "father": "mori-yoshinari",
         "mother": null
       }
     },

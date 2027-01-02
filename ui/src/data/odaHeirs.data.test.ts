@@ -11,20 +11,14 @@ const at = (year: number, month: number) => year * 12 + month;
 
 describe('織田家の次の世代（Issue #384）', () => {
   it('台帳の人物・出生・能力値・血縁が盤面と一致し、出典がある', () => {
-    expect(records.filter((r) => r.kind === 'person').map((r) => r.id).sort()).toEqual(['oda-nobukatsu', 'oda-nobutaka', 'sanboshi-mother']);
+    expect(records.filter((r) => r.kind === 'person').map((r) => r.id).sort()).toEqual(['sanboshi-mother']);
     for (const r of records) for (const id of r.source_ids) expect(sourceIds, r.id).toContain(id);
     for (const r of records.filter((x) => x.kind === 'person')) {
       const p = world.persons[r.id];
       expect(p, r.id).toMatchObject({ name: r.name, faction: r.faction, role: r.role, alive: true });
-      // 仮の人物は、調略や離反の対象にならないよう勢力に属させない
-      expect(r.faction, r.id).toBe(r.basis === 'model' ? null : 'oda');
+      // 仮の人物は、調略や離反の対象にならないよう、生年不明の未成年として置く
+      if (r.basis === 'model') expect(p.minor, r.id).toBe(true);
       expect(p.birth_month, r.id).toBe(r.life_history.birth_year === undefined ? undefined : at(r.life_history.birth_year, 1));
-    }
-    for (const id of ['oda-nobukatsu', 'oda-nobutaka']) {
-      const kin = records.find((r) => r.id === id && r.kind === 'kinship');
-      expect(world.lineage.parentage[id]).toEqual({ father: kin.father, mother: kin.mother });
-      // 1560年の後継指定は主張しない
-      expect(world.factions.oda.heirs).not.toContain(id);
     }
     const birth = records.find((r) => r.kind === 'birth');
     const kin = records.find((r) => r.id === birth.id && r.kind === 'kinship');

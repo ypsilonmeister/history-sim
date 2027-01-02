@@ -5,7 +5,7 @@
     "as_of": "1560-05",
     "checked_on": "2027-01-02",
     "record": "docs/decisions/2027-01-02_issue-384_guardian.md",
-    "scope": "信長と信忠を失った織田家で、三法師の継承と叔父の後見が起こりうるように、信長の次男・三男と信忠の長男を置く。没年は置かない。",
+    "scope": "信長と信忠を失った織田家で、三法師の継承と叔父の後見が起こりうるように、信忠の長男を出生の予定として置く。信雄・信孝の配置と出典は oda_1582.json にある。没年は置かない。",
     "access_note": "viewed はページの該当箇所を読んだもの。search_excerpt は検索結果の抜粋だけで確かめたもの。"
   },
   "sources": [
@@ -17,15 +17,6 @@
       "access": "viewed",
       "checked_on": "2027-01-02",
       "note": "永禄元年（1558）生、信長の次男。1569年に北畠家の養子。清洲会議で信孝とともに三法師の後見になったとする。"
-    },
-    {
-      "id": "OH-NOBUTAKA",
-      "url": "https://kotobank.jp/word/%E7%B9%94%E7%94%B0%E4%BF%A1%E5%AD%9D-40520",
-      "title": "コトバンク「織田信孝」（日本大百科全書・ブリタニカ）",
-      "evidence_type": "compiled",
-      "access": "viewed",
-      "checked_on": "2027-01-02",
-      "note": "永禄元年（1558）生、信長の三男、信雄の異母弟。1571年に神戸家の養子（1568年説あり）。"
     },
     {
       "id": "OH-GIFU",
@@ -62,115 +53,9 @@
       "access": "search_excerpt",
       "checked_on": "2027-01-02",
       "note": "『多聞院日記』天正10年7月7日条を引き、信雄と信孝が名代を争い、両人とも名代にしなかったとする。"
-    },
-    {
-      "id": "OH-RANK",
-      "url": "https://rekishikaido.php.co.jp/detail/8347",
-      "title": "WEB歴史街道（谷口克広）「織田信長の二男と三男」",
-      "evidence_type": "secondary",
-      "access": "search_excerpt",
-      "checked_on": "2027-01-02",
-      "note": "信雄と信孝はともに1558年生。信孝が20日ほど早いという伝えは、確かなことは分からないとする。"
     }
   ],
   "records": [
-    {
-      "id": "oda-nobukatsu",
-      "kind": "person",
-      "name": "茶筅丸（後の織田信雄）",
-      "faction": "oda",
-      "role": "retainer",
-      "verdict": "adopted",
-      "evidence_type": "compiled",
-      "confidence": "probable",
-      "basis": "source",
-      "source_ids": [
-        "OH-NOBUKATSU"
-      ],
-      "in_world": true,
-      "stats_basis": "model",
-      "month_assumed": true,
-      "life_history": {
-        "birth_year": 1558
-      },
-      "note": "生月は不明のため1月の仮置き。信孝のほうが早く生まれたという伝えがあるが確かめられないため、生年月は同じにする。1560年の後継指定は主張せず、heirs に入れない。北畠家への養子入りは置かない。"
-    },
-    {
-      "id": "oda-nobukatsu",
-      "kind": "stats",
-      "verdict": "not_applicable",
-      "evidence_type": "model",
-      "confidence": null,
-      "basis": "model",
-      "source_ids": [],
-      "in_world": true,
-      "note": "successors.json と同じ、role=heir 16名の項目別中央値。人物の評価ではない。"
-    },
-    {
-      "id": "oda-nobukatsu",
-      "kind": "kinship",
-      "father": "oda-nobunaga",
-      "mother": null,
-      "house": "oda-house",
-      "membership": "birth",
-      "verdict": "adopted",
-      "evidence_type": "compiled",
-      "confidence": "probable",
-      "basis": "source",
-      "source_ids": [
-        "OH-NOBUKATSU"
-      ],
-      "in_world": true
-    },
-    {
-      "id": "oda-nobutaka",
-      "kind": "person",
-      "name": "三七（後の織田信孝）",
-      "faction": "oda",
-      "role": "retainer",
-      "verdict": "adopted",
-      "evidence_type": "official_secondary",
-      "confidence": "probable",
-      "basis": "source",
-      "source_ids": [
-        "OH-NOBUTAKA",
-        "OH-GIFU"
-      ],
-      "in_world": true,
-      "stats_basis": "model",
-      "month_assumed": true,
-      "life_history": {
-        "birth_year": 1558
-      },
-      "note": "生月は4月4日とする記述があるが一次史料で確かめていないため、1月の仮置き。神戸家への養子入りは置かない。"
-    },
-    {
-      "id": "oda-nobutaka",
-      "kind": "stats",
-      "verdict": "not_applicable",
-      "evidence_type": "model",
-      "confidence": null,
-      "basis": "model",
-      "source_ids": [],
-      "in_world": true,
-      "note": "successors.json と同じ、role=heir 16名の項目別中央値。人物の評価ではない。"
-    },
-    {
-      "id": "oda-nobutaka",
-      "kind": "kinship",
-      "father": "oda-nobunaga",
-      "mother": null,
-      "house": "oda-house",
-      "membership": "birth",
-      "verdict": "adopted",
-      "evidence_type": "compiled",
-      "confidence": "probable",
-      "basis": "source",
-      "source_ids": [
-        "OH-NOBUTAKA"
-      ],
-      "in_world": true
-    },
     {
       "id": "oda-hidenobu",
       "kind": "birth",
@@ -226,7 +111,7 @@
       "id": "sanboshi-mother",
       "kind": "person",
       "name": "三法師の母（素性は諸説）",
-      "faction": null,
+      "faction": "oda",
       "role": "wife",
       "verdict": "adopted_with_note",
       "evidence_type": "model",
@@ -239,7 +124,7 @@
       "stats_basis": "model",
       "month_assumed": false,
       "life_history": {},
-      "note": "出生の計算に母が要るための仮の人物。塩川長満の娘とする説と松姫とする説などがあり、どれとも断定しない。信忠との婚姻の開始も不明として空欄にする。盤面で調略や離反の対象にならないよう、勢力には属させない。"
+      "note": "出生の計算に母が要るための仮の人物。塩川長満の娘とする説と松姫とする説などがあり、どれとも断定しない。信忠との婚姻の開始も不明として空欄にする。1580年に子を産むことから1560年には幼いと推定し、生年不明の未成年として置く（武田信豊・北畠具房と同じ方式）。生年が不明なので期末まで未成年のままで、調略や離反の対象にならない。織田家への所属は仮置き。"
     },
     {
       "id": "sanboshi-mother",
