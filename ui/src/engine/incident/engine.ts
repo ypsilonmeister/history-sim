@@ -564,7 +564,10 @@ export class IncidentEngine {
     }
     if (this.config.ALLIANCE_REFUSAL_MEMORY !== 1) delete this.state.alliance_refusals;
     if (this.config.STALEMATE_CONTAIN_MIN_REPULSES === 0) delete this.state.repulse_counts;
-    if (this.config.THEATER_CORPS_ENABLED !== 1) delete this.state.theater_corps;
+    if (this.config.THEATER_CORPS_ENABLED !== 1) {
+      delete this.state.theater_corps;
+      delete this.state.released_corps_hqs;
+    }
     for (const faction of Object.values(this.state.factions)) {
       if (this.config.RETAINER_BURDEN_ENABLED !== 1) delete faction.retainer_burden_progress;
       if (faction.leadership_head_changed_month === undefined) {

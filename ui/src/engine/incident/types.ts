@@ -424,6 +424,8 @@ export interface State {
   repulse_counts?: Record<string, number>;
   /** 継続的な方面軍（Issue #32）。THEATER_CORPS_ENABLED が 0 ならキーを持たない。 */
   theater_corps?: Record<string, TheaterCorps>;
+  /** 月末解散後の一判断のみ参照する地理的記録（人物ID→旧本部）。指揮権ではない。 */
+  released_corps_hqs?: Record<string, { faction: string; hq: string; released_month: number }>;
   /** 選択型の仲介外交が管理する関係。既定世界には存在しない。 */
   mediated_pairs?: [string, string][];
   meta?: unknown;
@@ -492,6 +494,8 @@ export interface InvasionIntent {
   breaks_peace?: { with: string; reluctance: number; via?: 'peace_break' | 'passage_request' };
   /** 方面軍による半自律出兵の場合の軍団 ID（Issue #32）。 */
   corps_id?: string;
+  /** 後見下の方面軍命令を判断した時点の幼主。同じ後見人の別の当主に承認を持ち越さない。 */
+  corps_ward_id?: string;
 }
 
 export interface AllianceProposalIntent {

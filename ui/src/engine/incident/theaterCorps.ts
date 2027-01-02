@@ -1,4 +1,5 @@
 /** 継続的な方面軍（Issue #32）。循環を避け、下位層のみを参照する。 */
+import { rememberReleasedHqs } from './independenceSeat.ts';
 import type { Context } from './context.ts';
 import { DEFAULT_HEIR_MEMBERSHIP_KINDS, hasHouseMembership } from './lineage.ts';
 import { compareStr, compareTuple, floorDiv, safeInt, sortedKeys } from './pycompat.ts';
@@ -134,6 +135,15 @@ export function reconcileTheaterCorps(ctx: Context): void {
   state.theater_corps = next;
 }
 
+/** 既任方面軍の委任を維持できる、現に後見されている当主。空位や単なる実権者は後見としない。 */
+export function guardedCorpsWard(state: State, fid: string): string | null {
+  const f = state.factions[fid];
+  const head = f.head ? state.persons[f.head] : null;
+  const g = f.guardian;
+  return head?.alive && head.minor && head.birth_month != null && head.faction === fid && g && g.ward === f.head
+    && effectiveAuthority(state, fid) === g.person && !isActiveInfiltrationAgent(state, g.person) ? g.ward : null;
+}
+
 /** 月末に外縁の連結成分から方面軍を編成・継続・解散する。 */
 export function syncTheaterCorps(ctx: Context): void {
   const { state, config: cfg, month_index: month } = ctx;
@@ -143,7 +153,17 @@ export function syncTheaterCorps(ctx: Context): void {
     const f = state.factions[fid];
     if (!f.exists || isStub(state, fid) || isNominalHouse(state, fid) || f.status !== 'active' || !f.head) continue;
     const head = state.persons[f.head];
-    if (!head?.alive || head.minor) continue;
+    if (!head?.alive) continue;
+    // 幼主の下では、#384 の正式な後見人がその当主の実権を持つ間だけ、
+    // 所属・担当地が今も有効な軍団を継続する。別人の新任や委任範囲の拡張はしない。
+    let previousDistrict: Map<string, string> | undefined;
+    if (head.minor) {
+      if (guardedCorpsWard(state, fid) === null) continue;
+      previousDistrict = new Map();
+      for (const c of Object.values(prev)) if (c.faction === fid && commanderEligible(state, cfg, fid, c.commander)) {
+        for (const rid of c.regions) previousDistrict.set(rid, c.id);
+      }
+    }
     const own = sortedKeys(state.regions).filter((rid) => state.regions[rid].controller === fid);
     const activeCount = own.filter((rid) => {
       const r = state.regions[rid];
@@ -159,7 +179,8 @@ export function syncTheaterCorps(ctx: Context): void {
     const near = state.regions[seat].neighbors;
     const outer = own.filter((rid) => {
       const r = state.regions[rid];
-      return rid !== seat && !near.includes(rid) && r.garrison + r.mobilizable_troops > 0;
+      return rid !== seat && !near.includes(rid) && r.garrison + r.mobilizable_troops > 0
+        && (!previousDistrict || previousDistrict.has(rid));
     });
     if (!outer.length) continue;
     const outerSet = new Set(outer);
@@ -176,7 +197,8 @@ export function syncTheaterCorps(ctx: Context): void {
         const u = cq[i];
         comp.push(u);
         for (const nb of state.regions[u].neighbors) {
-          if (outerSet.has(nb) && !visited.has(nb)) {
+          if (outerSet.has(nb) && !visited.has(nb)
+            && (!previousDistrict || previousDistrict.get(u) === previousDistrict.get(nb))) {
             visited.add(nb);
             cq.push(nb);
           }
@@ -223,6 +245,7 @@ export function syncTheaterCorps(ctx: Context): void {
     // 続投をすべて決めてから、規模の大きい方面から空席を埋める
     comps.sort((a, b) => compareTuple([-a.troops, -a.kokudaka, a.regions[0]], [-b.troops, -b.kokudaka, b.regions[0]]));
     for (const { regions, bases, previous, commander } of comps) {
+      if (previousDistrict && !commander) continue;
       const pick = (pids: string[]) => best(pids.filter((p) => commanderEligible(state, cfg, fid, p) && !assigned.has(p)
         && loyaltyOf(state.persons[p]) >= MIN_APPOINT_LOYALTY).map((p) => {
         const s = state.persons[p].stats;
@@ -241,5 +264,6 @@ export function syncTheaterCorps(ctx: Context): void {
       };
     }
   }
+  rememberReleasedHqs(state, prev, next, month);
   state.theater_corps = next;
 }

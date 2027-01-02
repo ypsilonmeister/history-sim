@@ -1,3 +1,4 @@
+import { independenceSites } from './independenceSeat.ts';
 import { collectiveActive, collectiveIdentity, collectiveMandate } from './collectiveDiplomacy.ts';
 import { nominal, rebellionBase, factionPower, share, clearNominal } from './authority.ts';
 import { afterConquest } from './succession.ts';
@@ -303,7 +304,7 @@ export function evaluateIntents(snapshot: State, cfg: ConfigValues, rng: Rng, am
   for (const pid of sortedPersonIds(snapshot)) {
     if (isStub(snapshot, snapshot.persons[pid].faction) || isNominalHouse(snapshot,snapshot.persons[pid].faction)) continue;
     // 謀反に立つ人物は、その月は外へ出ない
-    const intent = planRebellion(snapshot, cfg, pid) ?? planDefection(snapshot, cfg, pid);
+    const intent = planRebellion(snapshot, cfg, pid) ?? planDefection(snapshot, cfg, pid, month);
     if (intent) intents.push(intent);
   }
   return intents;
@@ -643,19 +644,6 @@ function infiltrationTargetProblem(state: State, cfg: ConfigValues, month: numbe
   return null;
 }
 
-const freeRegions = (state: State, fid: string): string[] => sortedKeys(state.regions)
-  .filter((rid) => state.regions[rid].controller === fid && state.regions[rid].occupier === null);
-
-/** 本拠（石高最大）を除き、守備隊・石高の多い順で 1 地域。2 地域未満なら null。 */
-function independenceRegion(state: State, fid: string): string | null {
-  const regions = state.regions;
-  const owned = freeRegions(state, fid);
-  if (owned.length < 2) return null;
-  const capital = best(owned.map((rid) => [-regions[rid].kokudaka, rid]))![1];
-  return best(owned.filter((rid) => rid !== capital)
-    .map((rid) => [-regions[rid].garrison, -regions[rid].kokudaka, rid]))![2] as string;
-}
-
 /** 家を出た人物を受け入れられる勢力。 */
 function canTakeIn(state: State, fid: string, origin: string): boolean {
   const f = state.factions[fid];
@@ -695,14 +683,14 @@ function defectorOk(state: State, cfg: ConfigValues, pid: string): boolean {
     && req(state.factions, p.faction).exists && loyaltyOf(p) <= cfg.DEFECTION_LOYALTY_THRESHOLD;
 }
 
-function planDefection(state: State, cfg: ConfigValues, pid: string): DefectionIntent | null {
+function planDefection(state: State, cfg: ConfigValues, pid: string, month: number): DefectionIntent | null {
   if (!defectorOk(state, cfg, pid)) return null;
   const p = state.persons[pid];
   const origin = p.faction!;
   const ambition = req(p.stats, 'ambition');
   const urgency = safeInt((cfg.DEFECTION_LOYALTY_THRESHOLD - loyaltyOf(p)) * 2 + ambition);
   const base = { kind: 'defection', person_id: pid, origin_faction_id: origin, priority_score: urgency } as const;
-  if (ambition >= cfg.INDEPENDENCE_MIN_AMBITION && independenceRegion(state, origin)) {
+  if (ambition >= cfg.INDEPENDENCE_MIN_AMBITION && independenceSites(state, origin, pid, month).site !== null) {
     return { ...base, mode: 'independence', target_faction_id: null };
   }
   const target = switchTarget(state, cfg, pid, origin);
@@ -1210,10 +1198,19 @@ function leaveHouse(ctx: Context, diffs: StateDiff[], pid: string, origin: strin
   }
 }
 
+/** 簒奪前の家督を継ぐ資格があるか。単なる同勢力・同姓や軍の指揮権は家督の根拠にしない。 */
+function couldSucceedBeforeCoup(ctx: Context, fid: string, rebel: string, head: string): boolean {
+  const { state, month_index: month } = ctx;
+  // 順位の先頭だけでなく、下位でも適格な登録候補なら家中の継承争い。
+  const [nominated] = lineage.evaluateHeirs(state, fid, month, pid => pid === rebel ? null : 'not_rebel');
+  return nominated === rebel || lineage.kinHeirs(state, fid, head, month).some(k => k.person === rebel);
+}
+
 /** 謀反の成功。先に当主を替える（逆順だと後継順位の先頭が継ぐ）。 */
 function overthrow(ctx: Context, record: Incident, fid: string, rebel: string, head: string, killed: boolean): void {
   const { state } = ctx;
   const diffs = record.state_diffs;
+  const outsideTakeover = killed && !couldSucceedBeforeCoup(ctx, fid, rebel, head);
   const succession = ctx.emit('succession', {
     roles: { faction: fid, predecessor: head, successor: rebel }, causalLinks: [record.incident_id],
   });
@@ -1222,7 +1219,20 @@ function overthrow(ctx: Context, record: Incident, fid: string, rebel: string, h
   markHeadChange(ctx, succession.state_diffs, fid, succession.incident_id);
   setLoyalty(ctx, diffs, rebel, 100);
   ctx.set(diffs, 'persons', rebel, 'subverted_by', null);
-  removeHeirs(ctx, diffs, fid, rebel, head);
+  if (outsideTakeover) {
+    // 旧指名の網羅性も新当主には引き継がない。旧家の所属・血統・生存者は保持する。
+    ctx.set(succession.state_diffs, 'factions', fid, 'heirs', []);
+    ctx.set(succession.state_diffs, 'factions', fid, 'heir_status', 'unknown');
+    // 出生予約の任命だけを閉じる。出生・旧家への所属・別勢力の指名・成立済みの履歴は変えない。
+    const births = state.births ?? {};
+    for (const child of sortedKeys(births)) {
+      if (births[child].status === 'pending' && births[child].heir_to === fid) {
+        ctx.set(succession.state_diffs, 'births', child, 'heir_to', null);
+      }
+    }
+  } else {
+    removeHeirs(ctx, diffs, fid, rebel, head);
+  }
 
   if (killed) {
     const death = killPerson(ctx, head, record.incident_id, 'rebellion');
@@ -1241,7 +1251,7 @@ function overthrow(ctx: Context, record: Incident, fid: string, rebel: string, h
 
 /**
  * read: intents, factions, persons, regions, lineage
- * write: factions.{head,heirs,favored_heir,exhaustion}, persons.*, lineage.memberships, campaigns, regions,
+ * write: factions.{head,heirs,heir_status,favored_heir,exhaustion}, births.*.heir_to, persons.*, lineage.memberships, campaigns, regions,
  * infiltrations
  */
 export function resolveRebellions(ctx: Context, intents: RebellionIntent[]): void {
@@ -1384,18 +1394,20 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
     const origin = intent.origin_faction_id;
     const independence = intent.mode === 'independence';
     const roles: Incident['roles'] = { person: pid, faction: origin, target_faction: intent.target_faction_id };
-    const corps = corpsOfCommander(state, pid);
+    const active = corpsOfCommander(state, pid);
+    const corps = active?.faction === origin ? active : null;
+    const ordinary = independence ? independenceSites(state, origin, pid, ctx.month_index) : null;
     const takeable = corps
-      ? corps.regions.filter((rid) => state.regions[rid].controller === origin && state.regions[rid].occupier === null)
+      ? corps.regions.filter((rid) => state.regions[rid].controller === origin && state.regions[rid].occupier === null
+        && rid !== ordinary?.capital)
       : [];
     const originHasOther = corps
       ? sortedKeys(state.regions).some((rid) => state.regions[rid].controller === origin && !takeable.includes(rid))
       : false;
     const carryCorps = corps !== null && takeable.length > 0 && originHasOther;
-    // 年代記、帰還先の除外、新勢力の本拠で同じ独立先を使う。
+    // 現役だけが管区を持ち出せる。旧本部は通常の一地域独立の場所にしか使わない。
     const hq = carryCorps && corps ? (takeable.includes(corps.hq) ? corps.hq : takeable[0]) : null;
-    const ordinaryRegion = independence ? independenceRegion(state, origin) : null;
-    const regionId = ordinaryRegion === null ? null : (hq ?? ordinaryRegion);
+    const regionId = ordinary?.site == null ? null : (hq ?? ordinary.site);
     if (!(defectorOk(state, cfg, pid) && state.persons[pid].faction === origin)) {
       reject(ctx, 'defection', 'person_unavailable', roles);
       continue;
