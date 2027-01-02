@@ -18,11 +18,12 @@ const dist = (a: string, b: string) => {
 
 describe('世界の選択', () => {
   it('既定は全国版で、未知の ID・継承プロパティは既定に落ちる', () => {
-    expect(DEFAULT_WORLD_ID).toBe('national_1560');
-    expect(initialWorldId('')).toBe('national_1560');
+    expect(DEFAULT_WORLD_ID).toBe('national_1560_institutions');
+    expect(initialWorldId('')).toBe('national_1560_institutions');
+    expect(initialWorldId('?world=national_1560')).toBe('national_1560');
     expect(initialWorldId('?world=okehazama_world')).toBe('okehazama_world');
-    expect(initialWorldId('?world=nowhere')).toBe('national_1560');
-    expect(initialWorldId('?world=constructor')).toBe('national_1560');
+    expect(initialWorldId('?world=nowhere')).toBe('national_1560_institutions');
+    expect(initialWorldId('?world=constructor')).toBe('national_1560_institutions');
     expect(getWorld('toString')).toBeUndefined();
   });
 });

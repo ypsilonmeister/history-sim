@@ -25,7 +25,7 @@ const startIn = (def: WorldDef, s: IncidentSettings): ViewerSteps =>
     // 実験機構の上書き（#242）。無いときは既定の IncidentConfig のまま
     config: s.configOverrides ? new IncidentConfig(s.configOverrides as Partial<ConfigValues>) : undefined,
     // UI は状態ハッシュを読まない。毎月の SHA-256 を省く
-    captureStateHashes: false }));
+    captureStateHashes: false, createDriver: def.createDriver }));
 
 export const runIn = (def: WorldDef, s: IncidentSettings): ViewerRun => startIn(def, s).finish();
 

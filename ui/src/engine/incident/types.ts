@@ -381,6 +381,8 @@ export interface TheaterCorps {
 }
 
 export interface State {
+  /** Opt-in institutional case; no default world contains this record. */
+  institutional_case?: import("./institutionalTypes.ts").InstitutionalCaseState;
   period: { start: When; end: When };
   factions: Record<string, Faction>;
   persons: Record<string, Person>;
@@ -628,6 +630,8 @@ export interface ConfigValues {
   OVER_CAPACITY_DISBAND: number;
   STARVATION_ATTRITION_PERCENT: number;
   MAX_EXHAUSTION_FOR_INVASION: number;
+  /** 地域の規模（収入 kokudaka ÷ 基準収入）で出兵最少・徴兵・守備補充・占領下限を比例伸縮する基準収入（0=無効。標準区画は3000） */
+  REGION_SCALE_INCOME: number;
   MIN_INVASION_TROOPS: number;
   COMMIT_RATIO_PERCENT: number;
   MIN_LAUNCH_SUPPLY: number;

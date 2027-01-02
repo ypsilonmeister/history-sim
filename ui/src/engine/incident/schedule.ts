@@ -17,8 +17,10 @@ import type {
 type Entry<A extends ScheduleEntry['action']> = ScheduleEntry & { action: A };
 
 /** 出陣に持たせる兵糧。野望による侵攻と予定の出兵で共通。 */
-export const launchSupply = (cfg: ConfigValues, stock: number, troops: number, percent = 100): number => Math.min(stock, Math.max(
-  cfg.MIN_LAUNCH_SUPPLY,
+export const launchSupply = (
+  cfg: ConfigValues, stock: number, troops: number, percent = 100, minSupply = cfg.MIN_LAUNCH_SUPPLY,
+): number => Math.min(stock, Math.max(
+  minSupply,
   floorDiv(floorDiv(troops * cfg.SUPPLY_PER_100_TROOPS * cfg.LAUNCH_SUPPLY_MONTHS, 100) * percent, 100),
 ));
 

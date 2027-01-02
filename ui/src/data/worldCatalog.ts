@@ -3,11 +3,12 @@ export const WORLD_LABELS = {
   okehazama_world: '桶狭間（縦切り）',
   owari_1552: '尾張掌握（1552–1560）',
   national_1560: '全国版（1560–1582）',
+  national_1560_institutions: '全国版（加賀仮説あり）',
 } as const;
 
 export type WorldId = keyof typeof WORLD_LABELS;
 
-export const DEFAULT_WORLD_ID: WorldId = 'national_1560';
+export const DEFAULT_WORLD_ID: WorldId = 'national_1560_institutions';
 export const worldIds = (): WorldId[] => Object.keys(WORLD_LABELS) as WorldId[];
 export const isWorldId = (id: string): id is WorldId => Object.hasOwn(WORLD_LABELS, id);
 export const worldLabel = (id: string): string | undefined => (isWorldId(id) ? WORLD_LABELS[id] : undefined);

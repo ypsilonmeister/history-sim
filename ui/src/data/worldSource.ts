@@ -8,6 +8,7 @@ export type WorldLoaders = Record<WorldId, () => Promise<WorldDef>>;
 const LOADERS: WorldLoaders = {
   okehazama_world: () => import('./worlds/okehazama.ts').then((m) => m.okehazamaWorld()),
   owari_1552: () => import('./worlds/owari.ts').then((m) => m.owariWorld()),
+  national_1560_institutions: () => import('./worlds/institutional.tsx').then(m=>m.institutionalWorld()),
   national_1560: () => {
     // 国の面は世界と並行して取りに行くが、待たない（失敗の通知はビューアが出す）。
     void loadNationalGeo().catch(() => {});

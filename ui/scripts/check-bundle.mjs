@@ -39,6 +39,8 @@ const lazy = (name, path, exclude) => {
   return new Set([...closure(starts)].filter((c) => !exclude.some((set) => set.has(c))));
 };
 const national = lazy('全国版', 'ui/src/data/worlds/national.ts', [entry]);
+const institutional = lazy('全国版（加賀仮説あり）', 'ui/src/data/worlds/institutional.tsx', [entry]);
+if ([...institutional].some(c=>has(c,'ui/src/data/worlds/institutionalPanel.tsx'))) failures.push('制度詳細: 既定世界に静的同梱されています');
 const sets = {
   入口: entry,
   全国版: national,
@@ -92,7 +94,7 @@ for (const [key, text] of Object.entries(meta).filter(([k]) => k.endsWith('_note
   if (chunks.some((c) => c.code.includes(text.slice(0, 30)))) failures.push(`${key}: 世界データの調査メモが配布物にあります`);
 }
 
-const sizes = [['入口', gzip(entry), ENTRY_LIMIT], ['入口+全国版', gzip(entry) + gzip(national), NATIONAL_LIMIT]];
+const sizes = [['入口', gzip(entry), ENTRY_LIMIT], ['入口+全国版', gzip(entry) + gzip(national), NATIONAL_LIMIT], ['入口+既定全国版（加賀仮説あり）', gzip(entry) + gzip(institutional), NATIONAL_LIMIT]];
 for (const [name, size, limit] of sizes) {
   console.log(`${name}: ${size} B（gzip、上限 ${limit}）`);
   if (size > limit) failures.push(`${name}: ${size} B が上限 ${limit} B を超えています`);

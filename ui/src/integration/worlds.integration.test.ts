@@ -7,16 +7,22 @@ import { getWorld, lookupWorld, worldIds, worlds } from '../data/worlds.ts';
 import { runWithNaming } from './realRuns.ts';
 
 describe('世界の選択', () => {
-  it.each(['okehazama_world', 'national_1560', 'owari_1552'])('%s は不変条件を満たし、その世界の命名器で最後まで走る', (id) => {
+  it.each(['okehazama_world', 'national_1560', 'owari_1552', 'national_1560_institutions'])('%s は不変条件を満たし、その世界の命名器で最後まで走る', (id) => {
     const def = getWorld(id)!;
     expect(() => validateInvariants(structuredClone(def.world))).not.toThrow();
-    const run = runWithNaming(def.world, { registry: def.registry });
+    const run = runWithNaming(def.world, { registry: def.registry, createDriver: def.createDriver });
     expect(run.last).toBeGreaterThan(run.first);
     expect(def.registryVersion).toBe(def.registry.registry_version);
-    if (id === 'national_1560') {
+    if (id.startsWith('national_1560')) {
       const names = (run.namingReport?.matches ?? []).filter((m) => m.resolution_state === 'accepted')
         .map((m) => m.pattern_id);
       expect(names).toContain('pat-1561-kawanakajima4');
+      if (id === 'national_1560_institutions') {
+        expect(run.state.institutional_case?.rights).toBe('permitted');
+        expect(run.state.institutional_case?.hasConflict).toBe(true);
+        expect(run.state.regions.kaga.controller).toBeNull();
+        expect(run.invariantViolations).toEqual([]);
+      }
     }
   });
 });
@@ -24,7 +30,7 @@ describe('世界の選択', () => {
 describe('標本の世界', () => {
   const make = (worldId: string) => {
     const def = getWorld(worldId)!;
-    const run = runWithNaming(def.world, { registry: def.registry });
+    const run = runWithNaming(def.world, { registry: def.registry, createDriver: def.createDriver });
     return makeIncidentSpecimen(run, { worldSeed: 0, amplitude: 0, interventions: [] }, def.registry,
       new Date('2026-01-01T00:00:00Z'), undefined, worldId);
   };
