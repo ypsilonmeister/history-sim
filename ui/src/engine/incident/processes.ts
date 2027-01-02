@@ -743,7 +743,8 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
       for (const corps of Object.values(snapshot.theater_corps ?? {}).sort((a, b) => compareStr(a.id, b.id))) {
         if (corps.faction !== fid || persons[corps.commander].active_campaign_id !== null) continue;
         const pinned = corps.regions.some((rid) => regions[rid].neighbors.some((n) => {
-          const other = regions[n].controller;
+          if (edgeClosed(cfg, regions, rid, n, month)) return false;
+          const other = regions[n].occupier ?? regions[n].controller;
           return other !== null && other !== fid && relationKind(snapshot, fid, other) === 'war';
         }));
         const found: [number, string, string, number, number][] = [];

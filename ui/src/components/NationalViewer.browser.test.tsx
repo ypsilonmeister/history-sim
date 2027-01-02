@@ -21,11 +21,11 @@ const LAST = toIndex(NAT.world.period.end);
 let root: Root;
 let host: HTMLElement;
 
-const mount = () => {
+const mount = (nat = NAT) => {
   host = document.body.appendChild(document.createElement('div'));
   host.id = 'root';
   root = createRoot(host);
-  root.render(<App worlds={fixtureSource(NAT, OKEHAZAMA_SHORT())} />);
+  root.render(<App worlds={fixtureSource(nat, OKEHAZAMA_SHORT())} />);
 };
 // 画面幅で名札の出し方が変わるので、各テストは既定のスマホ幅から始める
 beforeEach(async () => { await page.viewport(414, 896); await clearSpecimens(); });
@@ -137,20 +137,20 @@ describe('全国版の表示', () => {
     }
   });
 
-  it('広い画面の全国シートに四国10拠点と8仮勢力（「（仮）」付き）を表示し、中部シートには出ない（Issue #92 V9）', async () => {
+  it('広い画面の全国シートに四国10拠点と8勢力（「（仮）」なし）を表示し、中部シートには出ない（Issue #92 V9 / #430）', async () => {
     await page.viewport(1366, 900);
     mount();
     await computed();
     const map = host.querySelector<SVGSVGElement>('svg.map')!;
     const shikokuExpected: [string, string][] = [
-      ['tosa_okou', '岡豊周辺（長宗我部（仮））'],
-      ['tosa_motoyama', '本山周辺（本山（仮））'],
-      ['tosa_aki', '安芸城周辺（安芸（仮））'],
-      ['tosa_nakamura', '中村周辺（土佐一条（仮））'],
-      ['iyo_yuzuki', '湯築周辺（河野（仮））'],
-      ['iyo_kurose', '黒瀬周辺（西園寺（仮））'],
-      ['iyo_jizogatake', '地蔵嶽周辺（伊予宇都宮（仮））'],
-      ['sanuki_amagiri', '天霧周辺（香川（仮））'],
+      ['tosa_okou', '岡豊周辺（長宗我部）'],
+      ['tosa_motoyama', '本山周辺（本山）'],
+      ['tosa_aki', '安芸城周辺（安芸）'],
+      ['tosa_nakamura', '中村周辺（土佐一条）'],
+      ['iyo_yuzuki', '湯築周辺（河野）'],
+      ['iyo_kurose', '黒瀬周辺（西園寺）'],
+      ['iyo_jizogatake', '地蔵嶽周辺（伊予宇都宮）'],
+      ['sanuki_amagiri', '天霧周辺（香川）'],
       ['sanuki_sogo', '十河周辺（三好）'],
       ['awa_shozui', '勝瑞周辺（三好）'],
     ];
@@ -205,15 +205,15 @@ describe('全国版の表示', () => {
       ['tajima_konosumiyama', '此隅山城周辺（但馬山名）'],
       ['mimasaka_takada', '高田城周辺（美作三浦）'],
       ['tsushima_kaneishi', '金石屋形（対馬宗）'],
-      ['ise_north_kanbe', '神戸城周辺（神戸（仮））'],
-      ['sado_hamochi', '羽茂城周辺（羽茂本間（仮））'],
-      ['tango_fuchu', '丹後府中（丹後一色（仮））'],
+      ['ise_north_kanbe', '神戸城周辺（神戸）'],
+      ['sado_hamochi', '羽茂城周辺（羽茂本間）'],
+      ['tango_fuchu', '丹後府中（丹後一色）'],
       ['bingo_kannabe', '神辺城周辺（毛利）'],
       ['iwami_yamabuki', '山吹城周辺（尼子）'],
-      ['inaba_fuse_tenjin', '布施天神山城周辺（因幡山名（仮））'],
-      ['iki_tateishi', '立石周辺（立石（壱岐）（仮））'],
-      ['iga_momochi', '百地砦周辺（喰代百地（仮））'],
-      ['oki_kounoo', '国府尾城周辺（隠岐（国府尾）（仮））'],
+      ['inaba_fuse_tenjin', '布施天神山城周辺（因幡山名）'],
+      ['iki_tateishi', '立石周辺（立石（壱岐））'],
+      ['iga_momochi', '百地砦周辺（喰代百地）'],
+      ['oki_kounoo', '国府尾城周辺（隠岐（国府尾））'],
     ];
     for(const [id,label] of expected){
       const node=map.querySelector(`[data-region="${id}"]`);
@@ -230,7 +230,18 @@ describe('全国版の表示', () => {
 
   it('スマホ幅では、拡大するまで領地1つの仮勢力の名札を隠す（docs/decisions/2026-12-26_compact-map-labels.md）', async () => {
     await page.viewport(414, 896);
-    mount();
+    // 全国版から仮勢力が全廃されたため、合成 stub でスマホ幅の省略表示を検証する
+    const stubbedNat = {
+      ...NAT,
+      world: {
+        ...NAT.world,
+        factions: {
+          ...NAT.world.factions,
+          motoyama: { ...NAT.world.factions.motoyama, stub: { replace_with: '本山', schedule: [] } },
+        },
+      },
+    };
+    mount(stubbedNat);
     await computed();
     const map = host.querySelector<SVGSVGElement>('svg.map')!;
     const region = (id: string) => map.querySelector(`[data-region="${id}"]`)!.textContent;
