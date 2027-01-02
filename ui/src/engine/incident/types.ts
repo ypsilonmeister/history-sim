@@ -705,6 +705,7 @@ export interface ConfigValues {
   PEACE_BREAK: number;
   /** 0/1。ある地を取り戻したい者の要請と、道を断る相手への出兵・和睦破棄（Issue #226 試作）。 */
   PASSAGE_REQUEST: number;
+  /** 0/1。1 なら次に通る土地が目的地の持ち主のものである家を要請の候補から外す（#280、既定 1）。 */
   PASSAGE_REQUEST_SKIP_ADJACENT: number;
   /** 無領で漂流中の勢力の家臣の忠誠が毎月下がる量（0 = 無効）。 */
   LANDLESS_LOYALTY_DECAY: number;
@@ -913,8 +914,9 @@ export interface ConfigValues {
   TARGET_VALUE_IN_THRESHOLD: number;
   /** 0/1。1 なら継続的な方面軍（軍団長・半自律出兵・E4接続）を有効にする（Issue #32、既定 1）。 */
   THEATER_CORPS_ENABLED: number;
-  /** 方面軍を編成する勢力の最低実効地域数（2以上、既定 3）。 */
+  /** 0/1。1 なら先代の実子でない者が継いだ広い家が割れる（#280、既定 1）。 */
   HOUSE_SPLIT: number;
+  /** 方面軍を編成する勢力の最低実効地域数（2以上、既定 3）。 */
   THEATER_CORPS_MIN_REGIONS: number;
   /** 後方飛び地を方面軍にする・または自律勾配が働く最低兵力比（1〜100%、既定 20）。 */
   THEATER_CORPS_MIN_SHARE_PERCENT: number;

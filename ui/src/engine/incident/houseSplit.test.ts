@@ -72,6 +72,37 @@ describe('代替わり後の家の分裂（#280）', () => {
     expect(kind('a', 'b')?.kind).toBe('truce');
   });
 
+  it('分かれた土地で進む他家の浸透は、新しい家を相手に半分の進み具合から続く', () => {
+    const eng = split(world((s) => {
+      Object.assign(s.relations[0], { kind: 'hostile', expires_month: undefined });
+      s.persons.agent = { ...person('b'), role: 'retainer', stats: stats(100) };
+      s.infiltrations = { inf1: { actor: 'b', target_region: 'r4', target_faction: 'a', agent: 'agent', progress: 60,
+        phase: 'active', start_month: START - 2, months_active: 2, last_incident_id: null } };
+    }));
+    expect(eng.state.infiltrations!.inf1).toMatchObject({ target_faction: 'fac_ind_vassal', progress: 30, phase: 'active' });
+  });
+
+  it('占領されている孤立拠点は持ち出さない', () => {
+    const lone = (occupied: boolean) => {
+      const eng = new IncidentEngine(world((s) => { s.regions.r6 = { ...structuredClone(s.regions.r3), neighbors: [] }; }),
+        { config: new IncidentConfig({ HOUSE_SPLIT: 1 }) });
+      eng.ctx.month_index = START;
+      if (occupied) eng.state.regions.r6.occupier = 'b';
+      resolveHouseSplits(eng.ctx);
+      return owners(eng);
+    };
+    expect(lone(false)).toBe(`${SPLIT} fac_ind_vassal`);
+    expect(lone(true)).toBe(`${SPLIT} a`);
+  });
+
+  it('条件つきの和睦は無期限の停戦にせず、分かれた家の当主で条件を見直す', () => {
+    const { relations } = split(world((s) => {
+      s.relations = [{ between: ['a', 'b'], kind: 'truce', mutual_peace: { from_war: true, heads: ['nephew', 'head_b'], ahead: false } }];
+    })).state;
+    expect(relations.find((r) => r.between.includes('fac_ind_vassal') && r.between.includes('b')))
+      .toMatchObject({ kind: 'truce', mutual_peace: { from_war: true, heads: [null, null] } });
+  });
+
   const stays: [string, (s: State) => void][] = [
     ['先代の実子が継いだ', (s) => { s.lineage!.parentage!.nephew = { father: 'old_head', mother: null }; }],
     ['有力者が当主を上回らない', (s) => { s.persons.nephew.stats = stats(140); }],

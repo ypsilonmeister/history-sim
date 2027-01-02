@@ -2,6 +2,7 @@
 import type { Context } from './context.ts';
 import { abortFriendlySiege } from './forces.ts';
 import { compareStr, compareTuple, safeInt, sortedKeys } from './pycompat.ts';
+import { reconcileInfiltrations } from './reconcile.ts';
 import { seatOf, setPairRelation } from './relations.ts';
 import { foundFaction, movePerson } from './repertoire.ts';
 import { effectiveAuthority, isActiveInfiltrationAgent, isFactionHead, isNominalHouse, isStub } from './state.ts';
@@ -33,7 +34,7 @@ function outerParts(state: State, own: string[], seat: string): string[][] {
 
 /**
  * read: factions, persons, regions, lineage, relations
- * write: factions, persons.faction, regions.controller, relations, lineage.memberships
+ * write: factions, persons.faction, regions.controller, relations, lineage.memberships, infiltrations
  */
 export function resolveHouseSplits(ctx: Context): void {
   const { state, config: cfg, month_index: month } = ctx;
@@ -73,7 +74,8 @@ export function resolveHouseSplits(ctx: Context): void {
 
     const based = (rid: string) => basesOf(state, rid).includes(leader);
     // 隣のない拠点は、本人の地盤なら付いていく
-    const enclaves = own.filter((rid) => rid !== seat && !state.regions[rid].neighbors.length && based(rid));
+    const enclaves = own.filter((rid) => rid !== seat && !state.regions[rid].neighbors.length
+      && state.regions[rid].occupier === null && based(rid));
     const part = outerParts(state, own, seat)
       .filter((rids) => (enclaves.length > 0 || rids.some(based)) && rids.some(manned)
         && !rids.some((rid) => basesOf(state, rid).some((pid) => isOwnHouseMember(state, fid, pid, month))))
@@ -96,11 +98,15 @@ export function resolveHouseSplits(ctx: Context): void {
       abortFriendlySiege(ctx, rid, newFid, record.incident_id);
     }
     for (const pid of followers) if (state.persons[pid].faction === fid) movePerson(ctx, diffs, pid, fid, newFid, 'retainer');
-    // 元の家が外と結んだ停戦・同盟・戦は、分かれた家にも続く
+    // 元の家が外と結んだ停戦・同盟・戦は、分かれた家にも続く。条件つきの和睦は、当主を空にして月末に条件を見直させる
     for (const rel of [...state.relations]) {
       const other = rel.between.find((id) => id !== fid);
       if (!rel.between.includes(fid) || !other || other === newFid || rel.kind === 'subordinate') continue;
-      setPairRelation(ctx, diffs, newFid, other, rel.kind, { addGrievance: false, expiresMonth: rel.expires_month });
+      setPairRelation(ctx, diffs, newFid, other, rel.kind, {
+        addGrievance: false, expiresMonth: rel.expires_month,
+        mutualPeace: rel.mutual_peace && { from_war: rel.mutual_peace.from_war, heads: [null, null], ahead: rel.mutual_peace.ahead },
+      });
     }
+    reconcileInfiltrations(ctx, record.incident_id);
   }
 }
