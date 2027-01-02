@@ -156,7 +156,8 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
   // 地図を出した後に先読みする。失敗していたら、画面を開いたときに読み直す
   const waiting = standIn !== null || tab !== '年代記' || sim.cutIn !== null;
   useEffect(() => { if (!dialogs) requestDialogs(); }, [waiting]);
-  const geo = hasMapSheets && mapSheet === 'chubu' && chubuGeo ? chubuGeo : nationalGeo ?? def.geo;
+  const baseGeo = hasMapSheets && mapSheet === 'chubu' && chubuGeo ? chubuGeo : nationalGeo ?? def.geo;
+  const geo = def.decorateGeo?.(baseGeo) ?? baseGeo;
   const eventPoint = sim.cutIn && sim.cutIn.type !== 'succession' && sim.cutIn.type !== 'pending_succession'
     ? cutInPoint(sim.cutIn, geo) : null;
   const defaultView = fullView(geo);
@@ -306,6 +307,7 @@ function IncidentWorldView({ worlds, loadChubu, loadNational, loadDialogs, def, 
             </details>
           )}
         </div>
+        {def.ResearchPanel && <def.ResearchPanel state={state} />}
         <IncidentPanel tab={tab} onTab={setTab} sim={sim} registry={registry} selection={selection} onSelect={open}
           onTool={tool} details={dialogs} dialogsFailed={dialogsFailed}
           onRetryDialogs={requestDialogs} />

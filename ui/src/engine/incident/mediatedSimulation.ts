@@ -1,4 +1,4 @@
-/** Explicit research entry point; not loaded by the default UI. */
+/** Shared mediation engine; the peace-only entry omits optional alliance execution. */
 import { IncidentEngine } from './engine.ts';
 import type { EngineOptions } from './engine.ts';
 import { collectiveIdentity, collectiveMandate } from './collectiveDiplomacy.ts';
@@ -72,23 +72,26 @@ function matchingBattle(core:IncidentEngine,p:ManagedPair,month:number):boolean 
 }
 /** State and chronicle are real IncidentEngine state. Explicit opt-in guards
  * prevent the existing automatic peace/alliance path from bypassing the modeled consent. */
-export class MediatedSimulation {
+export class MediatedPeaceSimulation {
+  protected static readonly allowsCooperation: boolean = false;
   private readonly pairPolicy:string;
-  private constructor(readonly core:IncidentEngine,readonly setup:MediationSetup,private readonly ledgers:Ledger[],private readonly retired:{id:string;generation:string}[],private readonly versions:Record<string,string[]>,private serial:number){this.pairPolicy=JSON.stringify(setup.pairs);}
-  static start(world:State,setup:MediationSetup,options:EngineOptions={}):MediatedSimulation {
-    const s=structuredClone(setup);checkSetup(world,s);s.pairs.sort((a,b)=>cmp(pairKey(a),pairKey(b)));
+  protected constructor(readonly core:IncidentEngine,readonly setup:MediationSetup,private readonly ledgers:Ledger[],protected readonly retired:{id:string;generation:string}[],private readonly versions:Record<string,string[]>,protected serial:number){this.pairPolicy=JSON.stringify(setup.pairs);}
+  static start(world:State,setup:MediationSetup,options:EngineOptions={}):MediatedPeaceSimulation {
+    const s=structuredClone(setup);checkSetup(world,s);
+    if(!this.allowsCooperation&&s.pairs.some(p=>p.cooperation))throw new Error("cooperation requires full mediation driver");s.pairs.sort((a,b)=>cmp(pairKey(a),pairKey(b)));
     const w=structuredClone(world);
     w.mediated_pairs=s.pairs.map(p=>[...p.parties]);
-    return new MediatedSimulation(new IncidentEngine(w,options),s,s.pairs.map(()=>[]),[],{},0);
+    return new this(new IncidentEngine(w,options),s,s.pairs.map(()=>[]),[],{},0);
   }
-  static resume(snapshot:MediationSnapshot):MediatedSimulation {
+  static resume(snapshot:MediationSnapshot):MediatedPeaceSimulation {
     const s=structuredClone(snapshot);
     if(s.format!=='mediated-v1'||s.ledgers.length!==s.setup.pairs.length||!Number.isSafeInteger(s.serial)||s.serial<0)throw new Error('invalid mediated snapshot');
     // The research-only civil ledger has no monthly world projection yet.
     if(s.ledgers.some(l=>l.some(e=>e.terms.purpose!=='peace'&&e.terms.purpose!=='alliance')))throw new Error('unsupported monthly mediation purpose');
     checkSetup(s.core.state,s.setup);
+    if(!this.allowsCooperation&&(s.setup.pairs.some(p=>p.cooperation)||s.ledgers.some(l=>l.some(e=>e.terms.purpose==="alliance"))))throw new Error("cooperation requires full mediation driver");
     if(JSON.stringify(s.core.state.mediated_pairs)!==JSON.stringify(s.setup.pairs.map(p=>p.parties)))throw new Error('managed pairs missing from snapshot');
-    return new MediatedSimulation(IncidentEngine.fromSnapshot(s.core),s.setup,s.ledgers,s.retired,s.versions,s.serial);
+    return new this(IncidentEngine.fromSnapshot(s.core),s.setup,s.ledgers,s.retired,s.versions,s.serial);
   }
   snapshot():MediationSnapshot {return structuredClone({format:'mediated-v1',core:this.core.toSnapshot(),setup:this.setup,ledgers:this.ledgers,retired:this.retired,versions:this.versions,serial:this.serial});}
   ledger(index=0):Ledger {return structuredClone(this.ledgers[index]);}
@@ -195,7 +198,21 @@ export class MediatedSimulation {
     const byId=new Map([...next,...allied].map(e=>[e.terms.id,e]));
     this.ledgers[i]=[...prior.map(e=>byId.get(e.terms.id)!),...[...next,...allied].filter(e=>!prior.some(o=>o.terms.id===e.terms.id))];
   }
-  private stepCooperation(p:ManagedPair,month:number,actors:Actor[],peace:Ledger,before:Ledger):Ledger {
+  protected stepCooperation(_p:ManagedPair,_month:number,_actors:Actor[],_peace:Ledger,_before:Ledger):Ledger {
+    throw new Error("cooperation requires full mediation driver");
+  }
+}
+
+/** Full research driver retains the same peace logic plus independent military cooperation. */
+export class MediatedSimulation extends MediatedPeaceSimulation {
+  protected static override readonly allowsCooperation = true;
+  static override start(world:State,setup:MediationSetup,options:EngineOptions={}):MediatedSimulation {
+    return super.start(world,setup,options) as MediatedSimulation;
+  }
+  static override resume(snapshot:MediationSnapshot):MediatedSimulation {
+    return super.resume(snapshot) as MediatedSimulation;
+  }
+  protected override stepCooperation(p:ManagedPair,month:number,actors:Actor[],peace:Ledger,before:Ledger):Ledger {
     const [a,b]=p.parties, state=this.core.state,ctx=this.core.ctx,cfg=this.core.config;
     const parent=peace.find(e=>e.stage==='fulfilled');
     const safe=!!parent&&['truce','alliance'].includes(relationKind(state,a,b)??'')

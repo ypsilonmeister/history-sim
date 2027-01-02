@@ -1,7 +1,7 @@
 /** 発生器を回し、結果の写しを命名器へ渡す読み取り専用の接続（engine/integration/runner.py の移植）。 */
 import {
   canonicalStateHash, IncidentConfig, IncidentEngine, InvariantViolationError, loyaltyOf, monthIndex,
-  type DecisionLogEntry, type Incident, type Intervention, type State, type When,
+  type DecisionLogEntry, type EngineOptions, type Incident, type Intervention, type State, type When,
 } from '../incident/index.ts';
 import { compareTuple } from '../incident/pycompat.ts';
 import { Namer, type HistoryPattern, type NamingReport, type PatternMatch, type PatternRegistry } from '../naming/index.ts';
@@ -72,6 +72,8 @@ export interface RunOptions {
   start?: When;
   end?: When;
   catchInvariantErrors?: boolean;
+  /** 任意の月次ドライバー。stepMonth は core の月次処理と追加処理をともに完了する。 */
+  createDriver?: (initialState: State, options: EngineOptions) => { core: IncidentEngine; stepMonth(idx: number): void };
   /** 計測用。判断を変更する実験では月末状態を毎月保存する。 */
   configureEngine?: (engine: IncidentEngine) => void;
   captureEveryMonth?: boolean;
@@ -179,7 +181,9 @@ export function startRun(initialState: State, options: RunOptions = {}): RunStep
     worldSeed = 0, amplitude = 0, interventions, config, registry = null, enableNaming = true,
     catchInvariantErrors = false,
   } = options;
-  const engine = new IncidentEngine(initialState, { worldSeed, amplitude, interventions, config });
+  const engineOptions = { worldSeed, amplitude, interventions, config };
+  const driver = options.createDriver?.(initialState, engineOptions);
+  const engine = driver?.core ?? new IncidentEngine(initialState, engineOptions);
   options.configureEngine?.(engine);
   const period = engine.state.period;
   const first = toIndex(options.start ?? period.start);
@@ -190,7 +194,7 @@ export function startRun(initialState: State, options: RunOptions = {}): RunStep
   const seriesStates: Record<number, SeriesState> = {};
   const stateHashes: string[] = [];
   const violations: IntegrationResult['invariantViolations'] = [];
-  const timeline = new KeyframeTimeline(engine, first, last, options.captureEveryMonth ? 1 : undefined);
+  const timeline = new KeyframeTimeline(engine, first, last, options.captureEveryMonth || driver ? 1 : undefined);
   let next = first;
   const step = (): boolean => {
     if (next > last || violations.length) return false;
@@ -201,7 +205,7 @@ export function startRun(initialState: State, options: RunOptions = {}): RunStep
       preByMonth[idx] = { persons: personAliveSnapshot(persons), relations: relationKindSnapshot(relations) };
     }
     try {
-      engine.stepMonth(idx);
+      (driver ?? engine).stepMonth(idx);
     } catch (error) {
       if (!(error instanceof InvariantViolationError) || !catchInvariantErrors) throw error;
       violations.push({ seed: worldSeed, amplitude, month: idx, error: error.message });

@@ -39,7 +39,9 @@ export class KeyframeTimeline {
 
   /** monthIndex の月末状態の写し。first - 1 は開始前。 */
   getStateAtMonth(monthIndex: number): State {
-    if (!Number.isInteger(monthIndex) || monthIndex < this.first - 1 || monthIndex > this.last) {
+    // 全月保存モードではドライバーを通さない再実行を禁止する。
+    if (!Number.isInteger(monthIndex) || monthIndex < this.first - 1 || monthIndex > this.last
+        || (this.interval === 1 && !this.keyframes.has(monthIndex))) {
       throw new RangeError(`month out of range: ${monthIndex}`);
     }
     let state = this.cache.get(monthIndex);

@@ -1,4 +1,6 @@
 /** 世界の定義の型と、データを持たない共通部分。ここからデータを import しない（入口の JS に入る）。 */
+import type { ComponentType } from 'react';
+import type { RunOptions } from '../engine/integration/runner.ts';
 import type { State } from '../engine/incident/index.ts';
 import type { Deviation } from '../engine/integration/digest.ts';
 import type { Reference } from '../engine/integration/referenceFacts.ts';
@@ -8,6 +10,9 @@ import type { GeoSet } from './geography.ts';
 
 export interface WorldDef {
   id: string;
+  createDriver?: RunOptions['createDriver'];
+  decorateGeo?: (geo: GeoSet) => GeoSet;
+  ResearchPanel?: ComponentType<{state: State}>;
   label: string;
   world: State;
   reference: Reference;

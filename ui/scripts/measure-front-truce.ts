@@ -48,6 +48,7 @@ function distribution(overrides: Partial<ConfigValues>) {
 export function main(args: string[]) {
   if (!args.length || args.includes('controls')) {
     for (const [id, def] of Object.entries(worlds())) {
+      if (def.createDriver) continue; // separate institutional research scenario, not a base control
       console.log(JSON.stringify({ id, current: controls(def.world, {}, id), combined: controls(def.world, points.combined) }));
     }
   }
