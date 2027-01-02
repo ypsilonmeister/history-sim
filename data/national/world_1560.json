@@ -5279,6 +5279,54 @@
         "ambition": 46
       },
       "birth_month": 18685
+    },
+    "oda-nobukatsu": {
+      "name": "織田信雄",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18697
+    },
+    "oda-nobutaka": {
+      "name": "織田信孝",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18697
+    },
+    "mori-nagayoshi": {
+      "name": "森長可",
+      "alive": true,
+      "faction": "oda",
+      "role": "retainer",
+      "active_campaign_id": null,
+      "stats": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "birth_month": 18697
     }
   },
   "regions": {
@@ -8308,6 +8356,18 @@
       "oda-moriharu": {
         "father": "oda-ujiharu",
         "mother": null
+      },
+      "oda-nobukatsu": {
+        "father": "oda-nobunaga",
+        "mother": null
+      },
+      "oda-nobutaka": {
+        "father": "oda-nobunaga",
+        "mother": null
+      },
+      "mori-nagayoshi": {
+        "father": "mori-yoshinari",
+        "mother": null
       }
     },
     "memberships": [
@@ -9527,6 +9587,20 @@
         "house": "nagao-fuchu-house",
         "kind": "adoption",
         "from": 18781,
+        "to": null
+      },
+      {
+        "person": "oda-nobukatsu",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
+        "to": null
+      },
+      {
+        "person": "oda-nobutaka",
+        "house": "oda-house",
+        "kind": "birth",
+        "from": null,
         "to": null
       }
     ],
