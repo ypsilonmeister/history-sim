@@ -557,5 +557,218 @@
         "reason": "父信秀の没年が1551年と1552年で食い違う。"
       }
     ]
+  },
+  "review_draft_20270102_oda_takeda": {
+    "issue": 226,
+    "as_of": "1564-06〜1572-12",
+    "checked_on": "2027-01-02",
+    "status": "unreviewed",
+    "record": "docs/decisions/2027-01-02_issue-226_oda-takeda-pact.md",
+    "note": "織田と武田の同盟の始まりから断交までの調査。既存の判定・件数は変えず、別の記録として置く。査読前で、盤面・採点・予定には使わない。すべて検索の抜粋だけで確かめたもので、全文は照合していない。",
+    "source_register": [
+      {
+        "id": "ODATAKEDA226-S01",
+        "title": "ウィキソース「甲陽軍鑑 品第卅三」",
+        "url": "https://ja.wikisource.org/wiki/%E7%94%B2%E9%99%BD%E8%BB%8D%E9%91%91/%E5%93%81%E7%AC%AC%E5%8D%85%E4%B8%89",
+        "evidence_type": "compiled",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "ODATAKEDA226-S02",
+        "title": "龍谷大学の紀要『龍谷法学』51巻4号の論説（武田氏の禁制。題名と著者は未確認）",
+        "url": "https://opac.ryukoku.ac.jp/iwjs0005opc/bdyview.do?bodyid=TD32080759&elmid=Body&fname=r-ho_051_04_013.pdf",
+        "evidence_type": "scholarly_paper",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "ODATAKEDA226-S03",
+        "title": "岐阜市の冊子 第4章（織田信忠）",
+        "url": "https://www.city.gifu.lg.jp/_res/projects/default_project/_page_/001/005/148/chapter_4_s.pdf",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "ODATAKEDA226-S04",
+        "title": "WEB歴史街道「五郎八姫と松姫」（遠藤珠紀の論文を引用）",
+        "url": "https://rekishikaido.php.co.jp/detail/13435",
+        "evidence_type": "secondary_web",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "ODATAKEDA226-S05",
+        "title": "Wikipedia「龍勝院」",
+        "url": "https://ja.wikipedia.org/wiki/%E9%BE%8D%E5%8B%9D%E9%99%A2",
+        "evidence_type": "wikipedia",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "ODATAKEDA226-S06",
+        "title": "中津川市「信玄書状」",
+        "url": "https://www.city.nakatsugawa.lg.jp/museum/t/archives/materials/1629.html",
+        "evidence_type": "official_secondary",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      },
+      {
+        "id": "ODATAKEDA226-S07",
+        "title": "らいそく「信玄西上」（個人サイト。古文書の引用）",
+        "url": "https://raisoku.com/7119",
+        "evidence_type": "secondary_web",
+        "access": "search_excerpt",
+        "checked_on": "2027-01-02"
+      }
+    ],
+    "observations": [
+      {
+        "id": "ODATAKEDA226-F01",
+        "kind": "observation",
+        "date_label": "1564-06-13",
+        "place": "東美濃",
+        "person_label": "武田信玄",
+        "label": "遠山氏が織田方と親しいことを喜ぶ書状を送ったとされる",
+        "basis": "source",
+        "evidence_type": "secondary_web",
+        "confidence": "possible",
+        "source_ids": [
+          "ODATAKEDA226-S07"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "個人サイトの引用。原文書と年次比定は未確認"
+      },
+      {
+        "id": "ODATAKEDA226-F02",
+        "kind": "observation",
+        "date_label": "1565-09〜1565-11",
+        "place": "甲府・高遠",
+        "person_label": "龍勝院",
+        "label": "織田の使者が縁組を申し入れ、信長の養女が武田勝頼に嫁いだとされる",
+        "basis": "source",
+        "evidence_type": "compiled",
+        "confidence": "possible",
+        "source_ids": [
+          "ODATAKEDA226-S01",
+          "ODATAKEDA226-S05"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "申し入れを9月9日、輿入れを11月13日とするのは『甲陽軍鑑』。S05 は文書の上では確かめられないとする"
+      },
+      {
+        "id": "ODATAKEDA226-F03",
+        "kind": "observation",
+        "date_label": "1565",
+        "place": "美濃・信濃の境",
+        "person_label": "織田信長・武田信玄",
+        "label": "縁組以来、両家の同盟が続いた",
+        "basis": "source",
+        "evidence_type": "scholarly_paper",
+        "confidence": "probable",
+        "source_ids": [
+          "ODATAKEDA226-S02",
+          "ODATAKEDA226-S03",
+          "ODATAKEDA226-S04"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "縁組の年は S02・S04 が1565年とする。S03 は友好関係の継続を述べる"
+      },
+      {
+        "id": "ODATAKEDA226-F04",
+        "kind": "observation",
+        "date_label": "1565",
+        "place": "美濃",
+        "person_label": "織田信長",
+        "label": "一両年で美濃を取れば武田の木曽と境を接する、と縁組を申し入れた理由を述べる",
+        "basis": "source",
+        "evidence_type": "compiled",
+        "confidence": "possible",
+        "source_ids": [
+          "ODATAKEDA226-S01"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "後の編纂物が伝える言い分。同時代の史料で確かめていない"
+      },
+      {
+        "id": "ODATAKEDA226-F05",
+        "kind": "observation",
+        "date_label": "1560年代",
+        "place": "東美濃",
+        "person_label": "苗木・岩村の遠山氏",
+        "label": "織田と武田の両方に縁を通じ、両家の仲を取り持ったとされる",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "ODATAKEDA226-S06"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "仲立ちの具体的な経過は未確認"
+      },
+      {
+        "id": "ODATAKEDA226-F06",
+        "kind": "observation",
+        "date_label": "1567-11 または 1570〜1572",
+        "place": "甲府・岐阜",
+        "person_label": "松姫・織田信忠",
+        "label": "婚約。時期に2説ある",
+        "basis": "source",
+        "evidence_type": "secondary_web",
+        "confidence": "possible",
+        "source_ids": [
+          "ODATAKEDA226-S03",
+          "ODATAKEDA226-S04"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "S03 は1567-11の成立とされるとする。S04 は遠藤珠紀の論文により、1570年から縁談が出て、1572年閏正月に準備が進んだとする。両論併記"
+      },
+      {
+        "id": "ODATAKEDA226-F07",
+        "kind": "observation",
+        "date_label": "1572",
+        "place": "三河・遠江・東美濃",
+        "person_label": "武田信玄",
+        "label": "徳川領への侵攻などで織田と断交した",
+        "basis": "source",
+        "evidence_type": "official_secondary",
+        "confidence": "probable",
+        "source_ids": [
+          "ODATAKEDA226-S03",
+          "ODATAKEDA226-S04"
+        ],
+        "related_claim_ids": [],
+        "verdict": "not_reviewed_here",
+        "in_world": false,
+        "engine_input": false,
+        "scored_in_fitting": false,
+        "note": "断交の月は未確定"
+      }
+    ]
   }
 }

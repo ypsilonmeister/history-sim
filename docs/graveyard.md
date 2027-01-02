@@ -95,6 +95,7 @@
 | 家中 | #63 | ⚰ 美濃は内側から崩れる | なし |
 | 家中 | #63 | 💤 家中の同意・加齢・在位・遠征の兵の上限 | `HOUSE_CONSENT_ENABLED` `AGING_ENABLED` `TENURE_AUTHORITY_ENABLED` `VASSAL_LEVY_WITHHELD_PERCENT` |
 | 家中 | #63 | 💤 拠点持ちの家臣が攻め手に付く | なし（未実装） |
+| 家中 | #63 #226 | ⚰ 割れた家は内応が通りやすい・外縁から順に取る | なし（コードなし） |
 | 家中 | #103 | 💤 家臣団の負担で代替わり | `RETAINER_BURDEN_ENABLED` |
 | 家中 | #384 | 💤 毛利元就を実権者に置く | なし（データ `de_facto_leader`） |
 | 家中 | #384 | ⚰ 実権者も浸透の役に就ける | なし（コードなし） |
@@ -123,7 +124,7 @@
 
 - **死因**: 交戦中の和睦は、元の盤面で美濃（06）と武田・織田の敵対（22）を落とした。先に結ぶ和睦（H＋A）は4盤面の1つで攻める行が4→3。自分から破る規則は織田を六角へ向かわせたが、南近江は取れず、石高比例の盤面で落ちた。H＋A の既定化は 2026-12-27 にオーナーが見送り。`PEACE_HOLDS` 単独は 2026-12-31 `e4-0.49` で既定化（上の「墓から出た案」）。残る3キーの 2026-12-31（`e4-0.48`, 120地域）追試では、`PEACE_AHEAD` 併用が `09` を落とし、単独は桶狭間版に差分が生じた。`PEACE_BREAK` 単独は変化なし。`WAR_MUTUAL_PEACE` 単独は `15/43 (5/9)` を保ったが、`PEACE_HOLDS=1` との併用で振幅0の集計差はなく、振幅20が未検証のため既定0維持
 - **生き返る条件**: （記録）H＋A の既定化には、振幅つき検査が落ちる理由の調査が要る。美濃が1人の人物に依存する点も残る。（推測）`WAR_MUTUAL_PEACE` は `PEACE_HOLDS=1` 既定化後の振幅20分布で再評価できる
-- **出典**: [war-peace](decisions/2026-12-27_issue-226_war-peace.md)、[peace-end](decisions/2026-12-27_issue-226_peace-end.md)、[peace-ahead](decisions/2026-12-27_issue-226_peace-ahead.md)、[peace-break](decisions/2026-12-27_issue-226_peace-break.md)、[peace-purpose](decisions/2026-12-27_issue-226_peace-purpose.md)・2026-12-27、[e4-0.49 追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)・2026-12-31
+- **出典**: [war-peace](decisions/2026-12-27_issue-226_war-peace.md)、[peace-end](decisions/2026-12-27_issue-226_peace-end.md)、[peace-ahead](decisions/2026-12-27_issue-226_peace-ahead.md)、[peace-break](decisions/2026-12-27_issue-226_peace-break.md)、[peace-purpose](decisions/2026-12-27_issue-226_peace-purpose.md)・2026-12-27、[e4-0.49 追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)・2026-12-31、[e4-0.52 追試](decisions/2027-01-02_issue-226_oda-takeda-pact.md)（`PEACE_AHEAD=1` は振幅0で `09` を落とす。織田と六角の和睦は1568-10に敵対へ変わり、美濃の残りやすさは既定と同じ）・2027-01-02
 
 ### 💤 和睦中は、理由のない新しい戦を開かない
 
@@ -450,6 +451,12 @@
 - **状態の理由**: 未実装の設計。美濃は落ちるが 1563-08 で史実より4年早く、駿河は悪くなる
 - **生き返る条件**: （記録）美濃の中に、城を順に失う段階を先に作る
 - **出典**: [base-holders-turn](decisions/2026-12-27_issue-63_base-holders-turn.md)・2026-12-27
+
+### ⚰ 割れた家は内応が通りやすい・外縁から順に取る（コードなし）
+
+- **死因**: 当主の統率と政治の和が100に足りない家へ浸透の点を足すと、振幅0で背骨 16/43→10/43（必須 5→1）。駿河を武田より先に松平が取る。外縁だけに勝てばよい形は、机上で3回以上戦った全戦線のすべての合戦に当たる。疲弊の門を交戦相手にだけ外す形は 09 を失う
+- **生き返る条件**: （推測）武田が今川の弱さ以外の理由で駿河へ向かうようになり、美濃が早く落ちすぎない形が見つかったとき。遠江と駿河を分けるだけでは直らない（2027-01-02に測定）
+- **出典**: [mino-stages](decisions/2027-01-02_issue-63_mino-stages.md)・2027-01-02
 
 ### 💤 家臣団の負担で代替わり — `RETAINER_BURDEN_ENABLED`
 
