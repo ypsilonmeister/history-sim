@@ -5315,7 +5315,7 @@
     "sanboshi-mother": {
       "name": "三法師の母（素性は諸説）",
       "alive": true,
-      "faction": "oda",
+      "faction": null,
       "role": "wife",
       "active_campaign_id": null,
       "stats": {

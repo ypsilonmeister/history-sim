@@ -226,7 +226,7 @@
       "id": "sanboshi-mother",
       "kind": "person",
       "name": "三法師の母（素性は諸説）",
-      "faction": "oda",
+      "faction": null,
       "role": "wife",
       "verdict": "adopted_with_note",
       "evidence_type": "model",
@@ -239,7 +239,7 @@
       "stats_basis": "model",
       "month_assumed": false,
       "life_history": {},
-      "note": "出生の計算に母が要るための仮の人物。塩川長満の娘とする説と松姫とする説などがあり、どれとも断定しない。信忠との婚姻の開始も不明として空欄にする。"
+      "note": "出生の計算に母が要るための仮の人物。塩川長満の娘とする説と松姫とする説などがあり、どれとも断定しない。信忠との婚姻の開始も不明として空欄にする。盤面で調略や離反の対象にならないよう、勢力には属させない。"
     },
     {
       "id": "sanboshi-mother",

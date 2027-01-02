@@ -15,7 +15,9 @@ describe('織田家の次の世代（Issue #384）', () => {
     for (const r of records) for (const id of r.source_ids) expect(sourceIds, r.id).toContain(id);
     for (const r of records.filter((x) => x.kind === 'person')) {
       const p = world.persons[r.id];
-      expect(p, r.id).toMatchObject({ name: r.name, faction: 'oda', role: r.role, alive: true });
+      expect(p, r.id).toMatchObject({ name: r.name, faction: r.faction, role: r.role, alive: true });
+      // 仮の人物は、調略や離反の対象にならないよう勢力に属させない
+      expect(r.faction, r.id).toBe(r.basis === 'model' ? null : 'oda');
       expect(p.birth_month, r.id).toBe(r.life_history.birth_year === undefined ? undefined : at(r.life_history.birth_year, 1));
     }
     for (const id of ['oda-nobukatsu', 'oda-nobutaka']) {
