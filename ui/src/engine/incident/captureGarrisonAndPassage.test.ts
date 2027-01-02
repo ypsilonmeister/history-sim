@@ -185,7 +185,7 @@ describe('PASSAGE_REQUEST_DESTINATION / PASSAGE_REQUEST_INFILTRATION（要請の
 
     // a が r3 を奪取して支配交代月が記録されると、要請は完了し、旧持ち主 c へは渡らない
     s.regions.r3.controller = 'a';
-    s.regions.r3.last_control_change_month = M;
+    s.passage_requests![0].fulfilled_month = M;
     expect(activePassageRequests(s, cfgOn, M + 1)).toEqual([]);
     expect(infiltrationMotive(s, cfgOn, M + 1, 'c', 'a', 'r3')).toBe(0);
   });

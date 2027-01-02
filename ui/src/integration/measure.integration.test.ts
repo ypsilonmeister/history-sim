@@ -7,7 +7,8 @@ import { type FitOptions } from '../engine/integration/fitting.ts';
 import { parseNamingEvalCases, type Runs } from '../engine/integration/gates.ts';
 import { checkpointScores, validateReference } from '../engine/integration/referenceFacts.ts';
 import { anonymizedWorld, restoreIds, restoreMonths, stripDisplay, timeShiftedWorld } from '../engine/integration/transforms.ts';
-import { REFERENCE, WORLD } from '../engine/integration/world.ts';
+import { REFERENCE } from '../engine/integration/okehazamaReference.ts';
+import { WORLD } from '../engine/integration/world.ts';
 import { evaluateFourAxes, fitParameters, runWithNaming } from './realRuns.ts';
 
 const CASES = parseNamingEvalCases(evalCases);

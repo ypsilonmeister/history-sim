@@ -66,7 +66,7 @@ const EXPECTED = {
     'ui/src/components/incident/SuccessionCutIn.tsx',
     'ui/src/components/incident/CutInFrame.tsx',
     'ui/src/components/PortraitFrame.tsx',
-    'ui/src/adapter/successionView.ts', 'ui/src/state/specimens.ts',
+    'ui/src/adapter/successionView.ts', 'ui/src/state/specimens.ts', 'ui/src/state/specimenDb.ts',
   ],
   尾張版: ['world_1552', 'patterns', 'reference', 'trace_targets'].map((n) => `data/owari/${n}.json`),
   入口: ['data/integration/okehazama_world.json', 'data/patterns/s0_patterns.json', 'data/national/map_projection.json'],

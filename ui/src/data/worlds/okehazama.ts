@@ -1,4 +1,5 @@
-import { REFERENCE, WORLD, WORLD_ID } from '../../engine/integration/world.ts';
+import { REFERENCE } from '../../engine/integration/okehazamaReference.ts';
+import { WORLD, WORLD_ID } from '../../engine/integration/world.ts';
 import { defaultTraceTargets } from '../../engine/integration/trace.ts';
 import { defaultRegistry } from '../../engine/naming/index.ts';
 import { OKEHAZAMA_GEO } from '../geography.ts';
