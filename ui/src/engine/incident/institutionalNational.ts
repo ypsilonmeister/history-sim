@@ -1,5 +1,5 @@
 /**
- * End-to-end opt-in #102 experiment, not a national default or historical
+ * End-to-end #102 institution scenario, not a historical
  * event schedule. The normal engine owns combat/territory; the mediation
  * kernel owns exact agreements. Local civil rights are a separate state.
  */
@@ -10,7 +10,7 @@ import type { State } from './types.ts';
 import { collectiveIdentity } from './collectiveDiplomacy.ts';
 import { canAct } from './repertoire.ts';
 import { relationKind, setPairRelation } from './relations.ts';
-import { MediatedSimulation, type MediationSetup, type MediationSnapshot } from './mediatedSimulation.ts';
+import { MediatedPeaceSimulation, type MediationSetup, type MediationSnapshot } from './mediatedSimulation.ts';
 import { advance, propose, termsKey, type Actor, type Choice, type CivilPreference, type Identity, type Signature, type Terms } from './mediatedDiplomacy.ts';
 import type { Region } from './types.ts';
 
@@ -93,16 +93,16 @@ const signature=(actor:Identity,t:Terms,month:number,phase:Signature['phase'],de
   ({...scoped(actor,t,month,decision),phase});
 
 export class InstitutionalNationalDriver {
-  private constructor(readonly mediated:MediatedSimulation){}
+  private constructor(readonly mediated:MediatedPeaceSimulation){}
   get core(): IncidentEngine { return this.mediated.core; }
   static start(projected:State,options:EngineOptions={}):InstitutionalNationalDriver {
     const c=projected.institutional_case;
     if(!c||c.history.length||c.civilLedger.length||c.peaceLedger.length)throw new Error('use initial institutional projection');
-    return new InstitutionalNationalDriver(MediatedSimulation.start(projected,setup(c.input),options));
+    return new InstitutionalNationalDriver(MediatedPeaceSimulation.start(projected,setup(c.input),options));
   }
   static resume(snapshot:MediationSnapshot):InstitutionalNationalDriver {
     if(!snapshot.core.state.institutional_case)throw new Error('missing institutional state');
-    return new InstitutionalNationalDriver(MediatedSimulation.resume(snapshot));
+    return new InstitutionalNationalDriver(MediatedPeaceSimulation.resume(snapshot));
   }
   snapshot():MediationSnapshot {return this.mediated.snapshot();}
   stepMonth(month:number) {

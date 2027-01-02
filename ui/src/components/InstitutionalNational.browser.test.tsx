@@ -22,6 +22,7 @@ describe('national institutional scenario in the real viewer',()=>{
    host=document.body.appendChild(document.createElement('div'));host.id='root';root=createRoot(host);
    root.render(<App worlds={fixtureSource(def)} />);
    await computed();
+   await page.getByText("加賀・朝倉　制度研究（仮説）",{exact:true}).click();
    const p=()=>[...host!.querySelectorAll('details')].find(e=>e.querySelector('summary')?.textContent?.includes('制度研究（仮説）'))!;
    const first=toIndex(def.world.period.start);
    await page.getByRole('slider',{name:'表示月'}).fill(String(first-1));
@@ -41,6 +42,7 @@ describe('national institutional scenario in the real viewer',()=>{
    host=document.body.appendChild(document.createElement('div'));host.id='root';root=createRoot(host);
    root.render(<App worlds={fixtureSource(def)} />);
    await computed();
+   await page.getByText("加賀・朝倉　制度研究（仮説）",{exact:true}).click();
    await page.getByRole('slider',{name:'表示月'}).fill(String(toIndex(def.world.period.end)));
    const p=()=>[...host!.querySelectorAll('details')].find(e=>e.querySelector('summary')?.textContent?.includes('制度研究（仮説）'))!;
    await expect.poll(()=>p()?.textContent).toContain('制限／未実施');

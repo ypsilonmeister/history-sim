@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { staleVersions } from '../components/WorldCompareModal';
 import { runWithNaming } from '../engine/integration/runner.ts';
+import { makeShareLink, openShareLink } from '../state/shareWorldline.ts';
 import { makeIncidentSpecimen } from '../state/specimens.ts';
 import { shortWorld } from '../test-fixtures/worlds.ts';
 import { WORLD_LABELS, worldIds } from './worldCatalog.ts';
@@ -48,6 +49,23 @@ describe('世界の読み込み', () => {
     }
   });
 
+  it('既定の制度仮説と従来全国版の明示リンクを別の世界として共有・再演できる', async () => {
+    const source = defaultWorldSource;
+    const modeled = await source.load(source.initialId(''));
+    const baseline = await source.load(source.initialId('?world=national_1560'));
+    expect(modeled.id).toBe('national_1560_institutions');
+    expect(baseline.id).toBe('national_1560');
+    expect(baseline.world.institutional_case).toBeUndefined();
+    const settings = {worldSeed:0,amplitude:0,interventions:[]};
+    for(const def of [shortWorld(modeled,3),shortWorld(baseline,3)]) {
+      const run = runWithNaming(def.world,{...settings,registry:def.registry,createDriver:def.createDriver});
+      const link = makeShareLink('https://example.org/',def,settings,run);
+      const shortSource = {...source,load:async (id:string)=>id===def.id?def:source.load(id)};
+      const restored = await openShareLink(link,shortSource);
+      expect(restored.def.id).toBe(def.id);
+      restored.start.verify(runWithNaming(restored.def.world,{...restored.start.settings,registry:restored.def.registry,createDriver:restored.def.createDriver}));
+    }
+  });
   it('標本の版ずれは ready・unavailable・unknown で別の結果になる', () => {
     const world = shortWorld(def(), 1);
     const run = runWithNaming(world.world, { worldSeed: 0, amplitude: 0, registry: world.registry });

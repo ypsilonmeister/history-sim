@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MediatedSimulation, transformMediationInput } from './mediatedSimulation.ts';
+import { MediatedSimulation, MediatedPeaceSimulation, transformMediationInput } from './mediatedSimulation.ts';
 import type { MediationSetup } from './mediatedSimulation.ts';
 import { termsKey } from './mediatedDiplomacy.ts';
 import { IncidentConfig, IncidentEngine } from './engine.ts';
@@ -48,6 +48,16 @@ function run(assent:Choice=true, opts?:{localConsent?:Choice;performed?:Choice;n
 function hasPeace(sim:MediatedSimulation){return sim.core.chronicle.some(e=>e.kind==='relation_changed'&&e.outcome.reason==='mediated_peace_fulfilled');}
 
 describe('opt-in real monthly mediated diplomacy',()=>{
+  it('peace-only entry has identical peace results and rejects an alliance configuration',()=>{
+    const {w,setup}=fixture();
+    const full=MediatedSimulation.start(w,setup),peace=MediatedPeaceSimulation.start(w,setup);
+    for(let m=START;m<START+4;m++){full.stepMonth(m);peace.stepMonth(m);expect(peace.snapshot()).toEqual(full.snapshot());}
+    const saved=peace.snapshot();
+    expect(MediatedPeaceSimulation.resume(saved).snapshot()).toEqual(saved);
+    setup.pairs[0].cooperation=true;
+    expect(()=>MediatedPeaceSimulation.start(w,setup)).toThrow('cooperation requires full mediation driver');
+    expect(()=>MediatedSimulation.start(w,setup)).not.toThrow();
+  });
   it('rejects isolated civil compacts at the real monthly snapshot boundary',()=>{
     const {sim}=run();
     const snapshot=sim.snapshot();

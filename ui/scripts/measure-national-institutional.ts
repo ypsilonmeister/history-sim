@@ -11,6 +11,10 @@ import { factionTotalTroops } from '../src/engine/incident/state.ts';
 import { relationKind } from '../src/engine/incident/relations.ts';
 
 export function main(args:string[]=[]){
+  const seed=Number(args.find(a=>a.startsWith('--seed='))?.split('=')[1]??0);
+  const amplitude=Number(args.find(a=>a.startsWith('--amp='))?.split('=')[1]??0);
+  if(!Number.isSafeInteger(seed)||!Number.isFinite(amplitude)||amplitude<0)throw new Error('invalid seed or amplitude');
+  const labels=args.filter(a=>!a.startsWith('--'));
   const d=nationalWorld(),group=INSTITUTIONAL_INPUT.group,owner=INSTITUTIONAL_INPUT.grantor,
     seat=INSTITUTIONAL_INPUT.defense!.seat;
   const modeled=(share?:number,connection=true,extra:Partial<InstitutionalInput>={}):InstitutionalInput=>({
@@ -25,7 +29,7 @@ export function main(args:string[]=[]){
   let baseline:Record<number,Record<string,string|null>>={};
   const summarize=(input:InstitutionalInput|null)=>{
     const w=input?institutionalProjection(d.world,input):d.world;
-    const run=runWithNaming(w,{registry:d.registry,worldSeed:0,amplitude:0,captureEveryMonth:true,captureStateHashes:false,
+    const run=runWithNaming(w,{registry:d.registry,worldSeed:seed,amplitude,captureEveryMonth:true,captureStateHashes:false,
       createDriver:input?InstitutionalNationalDriver.start:undefined});
     const assignments=assignTargets(run,d.traceTargets),facts=checkReferenceFacts(run.chronicle,d.reference,m=>run.timeline.getStateAtMonth(m));
     const {rows,summary}=score(observe(run,assignments,facts,d.traceTargets));
@@ -49,5 +53,5 @@ export function main(args:string[]=[]){
       ownInvasions:run.chronicle.filter(e=>e.kind==='invasion_launched'&&e.roles.attacker===group).length,
       civilHistory:run.state.institutional_case?.history??[],invariantViolations:run.invariantViolations};
   };
-  for(const [label,input] of conditions)if(!args.length||label==='base'||args.includes(label))console.log(JSON.stringify({label,...summarize(input)}));
+  for(const [label,input] of conditions)if(!labels.length||label==='base'||labels.includes(label))console.log(JSON.stringify({label,seed,amplitude,...summarize(input)}));
 }

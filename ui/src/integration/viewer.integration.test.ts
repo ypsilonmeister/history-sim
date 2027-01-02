@@ -138,7 +138,8 @@ describe('発生型ビューア', () => {
 
 describe('全国版の表示', () => {
   it('既定の世界は全国版で、武田・上杉・北条に仮勢力の表記が付かない', () => {
-    expect(initialWorldId('')).toBe('national_1560');
+    expect(initialWorldId('')).toBe('national_1560_institutions');
+    expect(initialWorldId('?world=national_1560')).toBe('national_1560');
     expect(factionLabel('uesugi', NAT.world)).toBe('越後長尾');
     expect(factionLabel('hojo', NAT.world)).toBe('北条');
     expect(factionLabel('takeda', NAT.world)).toBe('武田');
