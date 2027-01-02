@@ -35,6 +35,7 @@
 | `PEACE_HOLDS` | 1 | [和睦の持続](decisions/2026-12-27_issue-226_peace-end.md)（2026-12-31 `e4-0.49` で単独既定化、[追試](decisions/2026-12-31_issue-226_e4-049-peace-holds-and-graveyard-retest.md)） |
 | `SIEGE_BASE_TURN_ENABLED` | 1 | [囲まれた城の拠点持ちの家臣](decisions/2027-01-01_issue-280_besieged-base-holders.md)（2027-01-01 `e4-0.51` で既定化） |
 | `THEATER_CORPS_ENABLED` / `THEATER_CORPS_MIN_REGIONS` / `THEATER_CORPS_MIN_SHARE_PERCENT` | 1 / 3 / 20 | [継続的な方面軍](decisions/2027-01-01_issue-32_theater-corps-default.md)（#32 #448、2027-01-01 `e4-0.52` で既定化） |
+| `INFILTRATION_UNANSWERED_WAR_POINTS` | 1 | 戦の全年数を国力によらず足す形は[保留の下見](https://github.com/ypsilonmeister/history-sim/pull/540)。攻め返されていない年数を、国力で劣らない家だけに足す形にして[既定化](decisions/2027-01-02_issue-448_unanswered-war.md)（#448、`e4-0.54`） |
 
 ## 索引
 
