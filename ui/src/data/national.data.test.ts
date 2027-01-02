@@ -1883,10 +1883,10 @@ describe('四国・長宗我部データの統合（Issue #92）', () => {
   it('V4/V5: 重点の構造（国親当主・元親唯一後継・義継幼少除外・阿波・淡路は三好・3国無支配・局地10拠点・重複共有IDなし・地図配置）', () => {
     expect(world.factions.chosokabe).toMatchObject({
       head: 'chosokabe-kunichika', heirs: ['chosokabe-motochika'], heir_status: 'partial',
-      house: 'chosokabe-house', home_region: 'tosa_okou', stub: { replace_with: 'chosokabe', schedule: [] },
+      house: 'chosokabe-house', home_region: 'tosa_okou',
     });
     for (const fid of SHIKOKU_STUB_FACTIONS) {
-      expect(world.factions[fid].stub, fid).toEqual({ replace_with: fid, schedule: [] });
+      expect(world.factions[fid], fid).not.toHaveProperty('stub');
       expect(world.factions[fid].treasury_supply, fid).toBe(0);
     }
     for (const hid of SHIKOKU_HOUSES) expect(world.lineage.houses, hid).toHaveProperty(hid);

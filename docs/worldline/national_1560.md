@@ -23,7 +23,7 @@
 | 越後 (echigo) | 越後長尾 (uesugi) | 越後長尾 (uesugi) |
 | 西上野 (kozuke_west) | 箕輪長野 (nagano-minowa) | 箕輪長野 (nagano-minowa) |
 | 北上野 (kozuke_north) | 北条 (hojo) | 越後長尾 (uesugi) |
-| 東上野 (kozuke_east) | 由良（仮） (yura) | 由良（仮） (yura) |
+| 東上野 (kozuke_east) | 由良 (yura) | 由良 (yura) |
 | 相模 (sagami) | 北条 (hojo) | 北条 (hojo) |
 | 多気谷 (ise_south) | 北畠 (kitabatake) | 北畠 (kitabatake) |
 | 田城周辺 (shima_tashiro) | 九鬼 (kuki) | 九鬼 (kuki) |
@@ -73,14 +73,14 @@
 | 上総 (kazusa) | 里見 (satomi) | 里見 (satomi) |
 | 安房 (awa_boso) | 里見 (satomi) | 里見 (satomi) |
 | 武蔵 (musashi) | 岩付太田 (ota-iwatsuki) | 岩付太田 (ota-iwatsuki) |
-| 岡豊周辺 (tosa_okou) | 長宗我部（仮） (chosokabe) | 長宗我部（仮） (chosokabe) |
-| 本山周辺 (tosa_motoyama) | 本山（仮） (motoyama) | 本山（仮） (motoyama) |
-| 安芸城周辺 (tosa_aki) | 安芸（仮） (aki-tosa) | 安芸（仮） (aki-tosa) |
-| 中村周辺 (tosa_nakamura) | 土佐一条（仮） (tosa-ichijo) | 土佐一条（仮） (tosa-ichijo) |
-| 湯築周辺 (iyo_yuzuki) | 河野（仮） (kono) | 河野（仮） (kono) |
-| 黒瀬周辺 (iyo_kurose) | 西園寺（仮） (saionji-iyo) | 西園寺（仮） (saionji-iyo) |
-| 地蔵嶽周辺 (iyo_jizogatake) | 伊予宇都宮（仮） (utsunomiya-iyo) | 伊予宇都宮（仮） (utsunomiya-iyo) |
-| 天霧周辺 (sanuki_amagiri) | 香川（仮） (kagawa-sanuki) | 香川（仮） (kagawa-sanuki) |
+| 岡豊周辺 (tosa_okou) | 長宗我部 (chosokabe) | 長宗我部 (chosokabe) |
+| 本山周辺 (tosa_motoyama) | 本山 (motoyama) | 本山 (motoyama) |
+| 安芸城周辺 (tosa_aki) | 安芸 (aki-tosa) | 安芸 (aki-tosa) |
+| 中村周辺 (tosa_nakamura) | 土佐一条 (tosa-ichijo) | 土佐一条 (tosa-ichijo) |
+| 湯築周辺 (iyo_yuzuki) | 河野 (kono) | 河野 (kono) |
+| 黒瀬周辺 (iyo_kurose) | 西園寺 (saionji-iyo) | 西園寺 (saionji-iyo) |
+| 地蔵嶽周辺 (iyo_jizogatake) | 伊予宇都宮 (utsunomiya-iyo) | 伊予宇都宮 (utsunomiya-iyo) |
+| 天霧周辺 (sanuki_amagiri) | 香川 (kagawa-sanuki) | 香川 (kagawa-sanuki) |
 | 十河周辺 (sanuki_sogo) | 三好 (miyoshi) | 三好 (miyoshi) |
 | 勝瑞周辺 (awa_shozui) | 三好 (miyoshi) | 三好 (miyoshi) |
 | 七尾周辺 (noto_nanao) | 能登畠山 (hatakeyama-noto) | 能登畠山 (hatakeyama-noto) |
@@ -128,15 +128,15 @@
 | 此隅山城周辺 (tajima_konosumiyama) | 但馬山名 (yamana-tajima) | 但馬山名 (yamana-tajima) |
 | 高田城周辺 (mimasaka_takada) | 美作三浦 (miura-mimasaka) | 美作三浦 (miura-mimasaka) |
 | 金石屋形周辺 (tsushima_kaneishi) | 対馬宗 (so-tsushima) | 対馬宗 (so-tsushima) |
-| 神戸城周辺 (ise_north_kanbe) | 神戸（仮） (kanbe-ise) | 神戸（仮） (kanbe-ise) |
-| 羽茂城周辺 (sado_hamochi) | 羽茂本間（仮） (honma-hamochi) | 羽茂本間（仮） (honma-hamochi) |
-| 丹後府中周辺 (tango_fuchu) | 丹後一色（仮） (isshiki-tango) | 丹後一色（仮） (isshiki-tango) |
+| 神戸城周辺 (ise_north_kanbe) | 神戸 (kanbe-ise) | 神戸 (kanbe-ise) |
+| 羽茂城周辺 (sado_hamochi) | 羽茂本間 (honma-hamochi) | 羽茂本間 (honma-hamochi) |
+| 丹後府中周辺 (tango_fuchu) | 丹後一色 (isshiki-tango) | 丹後一色 (isshiki-tango) |
 | 神辺城周辺 (bingo_kannabe) | 毛利 (mori) | 毛利 (mori) |
 | 山吹城周辺 (iwami_yamabuki) | 尼子 (amago) | 毛利 (mori) |
-| 布施天神山城周辺 (inaba_fuse_tenjin) | 因幡山名（仮） (yamana-inaba) | 因幡山名（仮） (yamana-inaba) |
-| 立石周辺 (iki_tateishi) | 立石（壱岐）（仮） (tateishi-iki) | 立石（壱岐）（仮） (tateishi-iki) |
-| 百地砦周辺 (iga_momochi) | 喰代百地（仮） (momochi-iga) | 喰代百地（仮） (momochi-iga) |
-| 国府尾城周辺 (oki_kounoo) | 隠岐（国府尾）（仮） (oki-kounoo) | 隠岐（国府尾）（仮） (oki-kounoo) |
+| 布施天神山城周辺 (inaba_fuse_tenjin) | 因幡山名 (yamana-inaba) | 因幡山名 (yamana-inaba) |
+| 立石周辺 (iki_tateishi) | 立石（壱岐） (tateishi-iki) | 立石（壱岐） (tateishi-iki) |
+| 百地砦周辺 (iga_momochi) | 喰代百地 (momochi-iga) | 喰代百地 (momochi-iga) |
+| 国府尾城周辺 (oki_kounoo) | 隠岐（国府尾） (oki-kounoo) | 隠岐（国府尾） (oki-kounoo) |
 
 | 勢力 | 期末当主 | 状態 |
 |---|---|---|
@@ -167,26 +167,26 @@
 | 龍造寺 (ryuzoji) | 龍造寺政家 (ryuzoji-masaie) | 存続 |
 | 大村 (omura) | 大村純忠 (omura-sumitada) | 存続 |
 | 松浦 (matsura) | 松浦鎮信 (matsura-shigenobu) | 存続 |
-| 長宗我部（仮） (chosokabe) | 長宗我部元親 (chosokabe-motochika) | 存続 |
-| 本山（仮） (motoyama) | 本山茂辰 (motoyama-shigetoki) | 存続 |
-| 安芸（仮） (aki-tosa) | 安芸国虎 (aki-kunitora) | 存続 |
-| 土佐一条（仮） (tosa-ichijo) | 一条兼定 (ichijo-kanesada) | 存続 |
-| 河野（仮） (kono) | 河野通宣 (kono-michinobu-sakyo) | 存続 |
-| 西園寺（仮） (saionji-iyo) | 西園寺実清 (saionji-sanekiyo) | 存続 |
-| 伊予宇都宮（仮） (utsunomiya-iyo) | 宇都宮豊綱 (utsunomiya-toyotsuna) | 存続 |
-| 香川（仮） (kagawa-sanuki) | 不在 | 存続（regency） |
+| 長宗我部 (chosokabe) | 長宗我部元親 (chosokabe-motochika) | 存続 |
+| 本山 (motoyama) | 本山茂辰 (motoyama-shigetoki) | 存続 |
+| 安芸 (aki-tosa) | 安芸国虎 (aki-kunitora) | 存続 |
+| 土佐一条 (tosa-ichijo) | 一条兼定 (ichijo-kanesada) | 存続 |
+| 河野 (kono) | 河野通宣 (kono-michinobu-sakyo) | 存続 |
+| 西園寺 (saionji-iyo) | 西園寺実清 (saionji-sanekiyo) | 存続 |
+| 伊予宇都宮 (utsunomiya-iyo) | 宇都宮豊綱 (utsunomiya-toyotsuna) | 存続 |
+| 香川 (kagawa-sanuki) | 不在 | 存続（regency） |
 | 能登畠山 (hatakeyama-noto) | 畠山義綱 (hatakeyama-yoshitsuna) | 存続 |
 | 椎名 (shiina) | 椎名康胤 (shiina-yasutane) | 存続 |
 | 佐竹 (satake) | 佐竹義昭 (satake-yoshiaki) | 存続 |
-| 常陸小田（仮） (oda-hitachi) | 小田氏治 (oda-ujiharu) | 存続 |
+| 常陸小田 (oda-hitachi) | 小田氏治 (oda-ujiharu) | 存続 |
 | 結城 (yuki) | 結城晴朝 (yuki-harutomo) | 存続 |
-| 那須（仮） (nasu) | 那須資胤 (nasu-suketane) | 存続 |
+| 那須 (nasu) | 那須資胤 (nasu-suketane) | 存続 |
 | 千葉 (chiba) | 千葉邦胤 (chiba-kunitane) | 存続 |
 | 箕輪長野 (nagano-minowa) | 長野業盛 (nagano-narimori) | 存続 |
-| 由良（仮） (yura) | 由良国繁 (yura-kunishige) | 存続 |
-| 沼田（仮） (numata) | 沼田顕泰 (numata-akiyasu) | 存続 |
+| 由良 (yura) | 由良国繁 (yura-kunishige) | 存続 |
+| 沼田 (numata) | 沼田顕泰 (numata-akiyasu) | 存続 |
 | 岩付太田 (ota-iwatsuki) | 太田氏資 (ota-ujisuke) | 存続 |
-| 成田（仮） (narita) | 成田長泰 (narita-nagayasu) | 存続 |
+| 成田 (narita) | 成田長泰 (narita-nagayasu) | 存続 |
 | 伊達 (date) | 伊達輝宗 (date-terumune) | 存続 |
 | 最上 (mogami) | 最上義守 (mogami-yoshimori) | 存続 |
 | 蘆名 (ashina) | 蘆名盛興 (ashina-morioki) | 存続 |
@@ -206,13 +206,13 @@
 | 但馬山名 (yamana-tajima) | 山名祐豊 (yamana-suketoyo) | 存続 |
 | 美作三浦 (miura-mimasaka) | 三浦貞勝 (miura-sadakatsu) | 存続 |
 | 対馬宗 (so-tsushima) | 宗義調 (so-yoshishige) | 存続 |
-| 神戸（仮） (kanbe-ise) | 不在 | 存続 |
-| 羽茂本間（仮） (honma-hamochi) | 不在 | 存続 |
-| 丹後一色（仮） (isshiki-tango) | 不在 | 存続 |
-| 因幡山名（仮） (yamana-inaba) | 不在 | 存続 |
-| 立石（壱岐）（仮） (tateishi-iki) | 不在 | 存続 |
-| 喰代百地（仮） (momochi-iga) | 不在 | 存続 |
-| 隠岐（国府尾）（仮） (oki-kounoo) | 不在 | 存続 |
+| 神戸 (kanbe-ise) | 不在 | 存続 |
+| 羽茂本間 (honma-hamochi) | 不在 | 存続 |
+| 丹後一色 (isshiki-tango) | 不在 | 存続 |
+| 因幡山名 (yamana-inaba) | 不在 | 存続 |
+| 立石（壱岐） (tateishi-iki) | 不在 | 存続 |
+| 喰代百地 (momochi-iga) | 不在 | 存続 |
+| 隠岐（国府尾） (oki-kounoo) | 不在 | 存続 |
 
 ## 支配の推移（シード0、区間）
 
@@ -226,7 +226,7 @@
 - 越後 (echigo): 1560-05〜1582-06 越後長尾 (uesugi)
 - 西上野 (kozuke_west): 1560-05〜1582-06 箕輪長野 (nagano-minowa)
 - 北上野 (kozuke_north): 1560-05〜1560-08 北条 (hojo) → 1560-09〜1582-06 越後長尾 (uesugi)
-- 東上野 (kozuke_east): 1560-05〜1582-06 由良（仮） (yura)
+- 東上野 (kozuke_east): 1560-05〜1582-06 由良 (yura)
 - 相模 (sagami): 1560-05〜1582-06 北条 (hojo)
 - 多気谷 (ise_south): 1560-05〜1582-06 北畠 (kitabatake)
 - 田城周辺 (shima_tashiro): 1560-05〜1582-06 九鬼 (kuki)
@@ -276,14 +276,14 @@
 - 上総 (kazusa): 1560-05〜1582-06 里見 (satomi)
 - 安房 (awa_boso): 1560-05〜1582-06 里見 (satomi)
 - 武蔵 (musashi): 1560-05〜1582-06 岩付太田 (ota-iwatsuki)
-- 岡豊周辺 (tosa_okou): 1560-05〜1582-06 長宗我部（仮） (chosokabe)
-- 本山周辺 (tosa_motoyama): 1560-05〜1582-06 本山（仮） (motoyama)
-- 安芸城周辺 (tosa_aki): 1560-05〜1582-06 安芸（仮） (aki-tosa)
-- 中村周辺 (tosa_nakamura): 1560-05〜1582-06 土佐一条（仮） (tosa-ichijo)
-- 湯築周辺 (iyo_yuzuki): 1560-05〜1582-06 河野（仮） (kono)
-- 黒瀬周辺 (iyo_kurose): 1560-05〜1582-06 西園寺（仮） (saionji-iyo)
-- 地蔵嶽周辺 (iyo_jizogatake): 1560-05〜1582-06 伊予宇都宮（仮） (utsunomiya-iyo)
-- 天霧周辺 (sanuki_amagiri): 1560-05〜1582-06 香川（仮） (kagawa-sanuki)
+- 岡豊周辺 (tosa_okou): 1560-05〜1582-06 長宗我部 (chosokabe)
+- 本山周辺 (tosa_motoyama): 1560-05〜1582-06 本山 (motoyama)
+- 安芸城周辺 (tosa_aki): 1560-05〜1582-06 安芸 (aki-tosa)
+- 中村周辺 (tosa_nakamura): 1560-05〜1582-06 土佐一条 (tosa-ichijo)
+- 湯築周辺 (iyo_yuzuki): 1560-05〜1582-06 河野 (kono)
+- 黒瀬周辺 (iyo_kurose): 1560-05〜1582-06 西園寺 (saionji-iyo)
+- 地蔵嶽周辺 (iyo_jizogatake): 1560-05〜1582-06 伊予宇都宮 (utsunomiya-iyo)
+- 天霧周辺 (sanuki_amagiri): 1560-05〜1582-06 香川 (kagawa-sanuki)
 - 十河周辺 (sanuki_sogo): 1560-05〜1582-06 三好 (miyoshi)
 - 勝瑞周辺 (awa_shozui): 1560-05〜1582-06 三好 (miyoshi)
 - 七尾周辺 (noto_nanao): 1560-05〜1582-06 能登畠山 (hatakeyama-noto)
@@ -331,15 +331,15 @@
 - 此隅山城周辺 (tajima_konosumiyama): 1560-05〜1582-06 但馬山名 (yamana-tajima)
 - 高田城周辺 (mimasaka_takada): 1560-05〜1582-06 美作三浦 (miura-mimasaka)
 - 金石屋形周辺 (tsushima_kaneishi): 1560-05〜1582-06 対馬宗 (so-tsushima)
-- 神戸城周辺 (ise_north_kanbe): 1560-05〜1582-06 神戸（仮） (kanbe-ise)
-- 羽茂城周辺 (sado_hamochi): 1560-05〜1582-06 羽茂本間（仮） (honma-hamochi)
-- 丹後府中周辺 (tango_fuchu): 1560-05〜1582-06 丹後一色（仮） (isshiki-tango)
+- 神戸城周辺 (ise_north_kanbe): 1560-05〜1582-06 神戸 (kanbe-ise)
+- 羽茂城周辺 (sado_hamochi): 1560-05〜1582-06 羽茂本間 (honma-hamochi)
+- 丹後府中周辺 (tango_fuchu): 1560-05〜1582-06 丹後一色 (isshiki-tango)
 - 神辺城周辺 (bingo_kannabe): 1560-05〜1582-06 毛利 (mori)
 - 山吹城周辺 (iwami_yamabuki): 1560-05〜1562-01 尼子 (amago) → 1562-02〜1582-06 毛利 (mori)
-- 布施天神山城周辺 (inaba_fuse_tenjin): 1560-05〜1582-06 因幡山名（仮） (yamana-inaba)
-- 立石周辺 (iki_tateishi): 1560-05〜1582-06 立石（壱岐）（仮） (tateishi-iki)
-- 百地砦周辺 (iga_momochi): 1560-05〜1582-06 喰代百地（仮） (momochi-iga)
-- 国府尾城周辺 (oki_kounoo): 1560-05〜1582-06 隠岐（国府尾）（仮） (oki-kounoo)
+- 布施天神山城周辺 (inaba_fuse_tenjin): 1560-05〜1582-06 因幡山名 (yamana-inaba)
+- 立石周辺 (iki_tateishi): 1560-05〜1582-06 立石（壱岐） (tateishi-iki)
+- 百地砦周辺 (iga_momochi): 1560-05〜1582-06 喰代百地 (momochi-iga)
+- 国府尾城周辺 (oki_kounoo): 1560-05〜1582-06 隠岐（国府尾） (oki-kounoo)
 
 ## 当主の推移（シード0、区間）
 
@@ -370,26 +370,26 @@
 - 龍造寺 (ryuzoji): 1560-05〜1581-05 龍造寺隆信 (ryuzoji-takanobu) → 1581-06〜1582-06 龍造寺政家 (ryuzoji-masaie)
 - 大村 (omura): 1560-05〜1582-06 大村純忠 (omura-sumitada)
 - 松浦 (matsura): 1560-05〜1581-05 松浦隆信 (matsura-takanobu) → 1581-06〜1582-06 松浦鎮信 (matsura-shigenobu)
-- 長宗我部（仮） (chosokabe): 1560-05〜1562-03 長宗我部国親 (chosokabe-kunichika) → 1562-04〜1582-06 長宗我部元親 (chosokabe-motochika)
-- 本山（仮） (motoyama): 1560-05〜1582-06 本山茂辰 (motoyama-shigetoki)
-- 安芸（仮） (aki-tosa): 1560-05〜1582-06 安芸国虎 (aki-kunitora)
-- 土佐一条（仮） (tosa-ichijo): 1560-05〜1582-06 一条兼定 (ichijo-kanesada)
-- 河野（仮） (kono): 1560-05〜1582-06 河野通宣 (kono-michinobu-sakyo)
-- 西園寺（仮） (saionji-iyo): 1560-05〜1582-06 西園寺実清 (saionji-sanekiyo)
-- 伊予宇都宮（仮） (utsunomiya-iyo): 1560-05〜1582-06 宇都宮豊綱 (utsunomiya-toyotsuna)
-- 香川（仮） (kagawa-sanuki): 1560-05〜1579-05 香川之景 (kagawa-yukikage) → 1579-06〜1582-06 不在
+- 長宗我部 (chosokabe): 1560-05〜1562-03 長宗我部国親 (chosokabe-kunichika) → 1562-04〜1582-06 長宗我部元親 (chosokabe-motochika)
+- 本山 (motoyama): 1560-05〜1582-06 本山茂辰 (motoyama-shigetoki)
+- 安芸 (aki-tosa): 1560-05〜1582-06 安芸国虎 (aki-kunitora)
+- 土佐一条 (tosa-ichijo): 1560-05〜1582-06 一条兼定 (ichijo-kanesada)
+- 河野 (kono): 1560-05〜1582-06 河野通宣 (kono-michinobu-sakyo)
+- 西園寺 (saionji-iyo): 1560-05〜1582-06 西園寺実清 (saionji-sanekiyo)
+- 伊予宇都宮 (utsunomiya-iyo): 1560-05〜1582-06 宇都宮豊綱 (utsunomiya-toyotsuna)
+- 香川 (kagawa-sanuki): 1560-05〜1579-05 香川之景 (kagawa-yukikage) → 1579-06〜1582-06 不在
 - 能登畠山 (hatakeyama-noto): 1560-05〜1582-06 畠山義綱 (hatakeyama-yoshitsuna)
 - 椎名 (shiina): 1560-05〜1582-06 椎名康胤 (shiina-yasutane)
 - 佐竹 (satake): 1560-05〜1582-06 佐竹義昭 (satake-yoshiaki)
-- 常陸小田（仮） (oda-hitachi): 1560-05〜1582-06 小田氏治 (oda-ujiharu)
+- 常陸小田 (oda-hitachi): 1560-05〜1582-06 小田氏治 (oda-ujiharu)
 - 結城 (yuki): 1560-05〜1582-06 結城晴朝 (yuki-harutomo)
-- 那須（仮） (nasu): 1560-05〜1582-06 那須資胤 (nasu-suketane)
+- 那須 (nasu): 1560-05〜1582-06 那須資胤 (nasu-suketane)
 - 千葉 (chiba): 1560-05〜1579-05 千葉胤富 (chiba-tanetomi) → 1579-06〜1582-06 千葉邦胤 (chiba-kunitane)
 - 箕輪長野 (nagano-minowa): 1560-05〜1562-06 長野業正 (nagano-narimasa) → 1562-07〜1582-06 長野業盛 (nagano-narimori)
-- 由良（仮） (yura): 1560-05〜1566-06 由良成繁 (yura-narishige) → 1566-07〜1582-06 由良国繁 (yura-kunishige)
-- 沼田（仮） (numata): 1560-05〜1582-06 沼田顕泰 (numata-akiyasu)
+- 由良 (yura): 1560-05〜1566-06 由良成繁 (yura-narishige) → 1566-07〜1582-06 由良国繁 (yura-kunishige)
+- 沼田 (numata): 1560-05〜1582-06 沼田顕泰 (numata-akiyasu)
 - 岩付太田 (ota-iwatsuki): 1560-05〜1574-07 太田資正 (ota-sukemasa) → 1574-08〜1582-06 太田氏資 (ota-ujisuke)
-- 成田（仮） (narita): 1560-05〜1582-06 成田長泰 (narita-nagayasu)
+- 成田 (narita): 1560-05〜1582-06 成田長泰 (narita-nagayasu)
 - 伊達 (date): 1560-05〜1572-03 伊達晴宗 (date-harumune) → 1572-04〜1582-06 伊達輝宗 (date-terumune)
 - 最上 (mogami): 1560-05〜1582-06 最上義守 (mogami-yoshimori)
 - 蘆名 (ashina): 1560-05〜1573-09 蘆名盛氏 (ashina-moriuji) → 1573-10〜1582-06 蘆名盛興 (ashina-morioki)
@@ -409,13 +409,13 @@
 - 但馬山名 (yamana-tajima): 1560-05〜1582-06 山名祐豊 (yamana-suketoyo)
 - 美作三浦 (miura-mimasaka): 1560-05〜1582-06 三浦貞勝 (miura-sadakatsu)
 - 対馬宗 (so-tsushima): 1560-05〜1582-06 宗義調 (so-yoshishige)
-- 神戸（仮） (kanbe-ise): 1560-05〜1582-06 不在
-- 羽茂本間（仮） (honma-hamochi): 1560-05〜1582-06 不在
-- 丹後一色（仮） (isshiki-tango): 1560-05〜1582-06 不在
-- 因幡山名（仮） (yamana-inaba): 1560-05〜1582-06 不在
-- 立石（壱岐）（仮） (tateishi-iki): 1560-05〜1582-06 不在
-- 喰代百地（仮） (momochi-iga): 1560-05〜1582-06 不在
-- 隠岐（国府尾）（仮） (oki-kounoo): 1560-05〜1582-06 不在
+- 神戸 (kanbe-ise): 1560-05〜1582-06 不在
+- 羽茂本間 (honma-hamochi): 1560-05〜1582-06 不在
+- 丹後一色 (isshiki-tango): 1560-05〜1582-06 不在
+- 因幡山名 (yamana-inaba): 1560-05〜1582-06 不在
+- 立石（壱岐） (tateishi-iki): 1560-05〜1582-06 不在
+- 喰代百地 (momochi-iga): 1560-05〜1582-06 不在
+- 隠岐（国府尾） (oki-kounoo): 1560-05〜1582-06 不在
 
 ## トレース目標（シード0）
 
@@ -798,7 +798,7 @@
 | 越後 (echigo) | 越後長尾 (uesugi) 20/20 |
 | 西上野 (kozuke_west) | 箕輪長野 (nagano-minowa) 20/20 |
 | 北上野 (kozuke_north) | 越後長尾 (uesugi) 20/20 |
-| 東上野 (kozuke_east) | 由良（仮） (yura) 20/20 |
+| 東上野 (kozuke_east) | 由良 (yura) 20/20 |
 | 相模 (sagami) | 北条 (hojo) 20/20 |
 | 多気谷 (ise_south) | 北畠 (kitabatake) 20/20 |
 | 田城周辺 (shima_tashiro) | 九鬼 (kuki) 20/20 |
@@ -848,14 +848,14 @@
 | 上総 (kazusa) | 里見 (satomi) 20/20 |
 | 安房 (awa_boso) | 里見 (satomi) 20/20 |
 | 武蔵 (musashi) | 岩付太田 (ota-iwatsuki) 20/20 |
-| 岡豊周辺 (tosa_okou) | 長宗我部（仮） (chosokabe) 20/20 |
-| 本山周辺 (tosa_motoyama) | 本山（仮） (motoyama) 20/20 |
-| 安芸城周辺 (tosa_aki) | 安芸（仮） (aki-tosa) 20/20 |
-| 中村周辺 (tosa_nakamura) | 土佐一条（仮） (tosa-ichijo) 20/20 |
-| 湯築周辺 (iyo_yuzuki) | 河野（仮） (kono) 20/20 |
-| 黒瀬周辺 (iyo_kurose) | 西園寺（仮） (saionji-iyo) 20/20 |
-| 地蔵嶽周辺 (iyo_jizogatake) | 伊予宇都宮（仮） (utsunomiya-iyo) 20/20 |
-| 天霧周辺 (sanuki_amagiri) | 香川（仮） (kagawa-sanuki) 20/20 |
+| 岡豊周辺 (tosa_okou) | 長宗我部 (chosokabe) 20/20 |
+| 本山周辺 (tosa_motoyama) | 本山 (motoyama) 20/20 |
+| 安芸城周辺 (tosa_aki) | 安芸 (aki-tosa) 20/20 |
+| 中村周辺 (tosa_nakamura) | 土佐一条 (tosa-ichijo) 20/20 |
+| 湯築周辺 (iyo_yuzuki) | 河野 (kono) 20/20 |
+| 黒瀬周辺 (iyo_kurose) | 西園寺 (saionji-iyo) 20/20 |
+| 地蔵嶽周辺 (iyo_jizogatake) | 伊予宇都宮 (utsunomiya-iyo) 20/20 |
+| 天霧周辺 (sanuki_amagiri) | 香川 (kagawa-sanuki) 20/20 |
 | 十河周辺 (sanuki_sogo) | 三好 (miyoshi) 20/20 |
 | 勝瑞周辺 (awa_shozui) | 三好 (miyoshi) 20/20 |
 | 七尾周辺 (noto_nanao) | 能登畠山 (hatakeyama-noto) 20/20 |
@@ -903,15 +903,15 @@
 | 此隅山城周辺 (tajima_konosumiyama) | 但馬山名 (yamana-tajima) 20/20 |
 | 高田城周辺 (mimasaka_takada) | 美作三浦 (miura-mimasaka) 20/20 |
 | 金石屋形周辺 (tsushima_kaneishi) | 対馬宗 (so-tsushima) 20/20 |
-| 神戸城周辺 (ise_north_kanbe) | 神戸（仮） (kanbe-ise) 20/20 |
-| 羽茂城周辺 (sado_hamochi) | 羽茂本間（仮） (honma-hamochi) 20/20 |
-| 丹後府中周辺 (tango_fuchu) | 丹後一色（仮） (isshiki-tango) 20/20 |
+| 神戸城周辺 (ise_north_kanbe) | 神戸 (kanbe-ise) 20/20 |
+| 羽茂城周辺 (sado_hamochi) | 羽茂本間 (honma-hamochi) 20/20 |
+| 丹後府中周辺 (tango_fuchu) | 丹後一色 (isshiki-tango) 20/20 |
 | 神辺城周辺 (bingo_kannabe) | 毛利 (mori) 20/20 |
 | 山吹城周辺 (iwami_yamabuki) | 毛利 (mori) 20/20 |
-| 布施天神山城周辺 (inaba_fuse_tenjin) | 因幡山名（仮） (yamana-inaba) 20/20 |
-| 立石周辺 (iki_tateishi) | 立石（壱岐）（仮） (tateishi-iki) 20/20 |
-| 百地砦周辺 (iga_momochi) | 喰代百地（仮） (momochi-iga) 20/20 |
-| 国府尾城周辺 (oki_kounoo) | 隠岐（国府尾）（仮） (oki-kounoo) 20/20 |
+| 布施天神山城周辺 (inaba_fuse_tenjin) | 因幡山名 (yamana-inaba) 20/20 |
+| 立石周辺 (iki_tateishi) | 立石（壱岐） (tateishi-iki) 20/20 |
+| 百地砦周辺 (iga_momochi) | 喰代百地 (momochi-iga) 20/20 |
+| 国府尾城周辺 (oki_kounoo) | 隠岐（国府尾） (oki-kounoo) 20/20 |
 
 | 目標 | 成立 |
 |---|---|

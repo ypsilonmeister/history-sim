@@ -28,7 +28,8 @@ describe('旧背景12面：1560年5月の実効帰属と数値の根拠', () => 
   it('当主の欠測を含めて既存の世界不変条件を満たす', () => {
     expect(() => validateInvariants(structuredClone(w))).not.toThrow();
     for (const fid of unknownHeads) {
-      expect(w.factions[fid]).toMatchObject({ exists:true, status:'active', head:null, heirs:[], heir_status:'unknown',stub:{replace_with:fid,schedule:[]} });
+      expect(w.factions[fid]).toMatchObject({ exists:true, status:'active', head:null, heirs:[], heir_status:'unknown' });
+      expect(w.factions[fid]).not.toHaveProperty('stub');
       expect(Object.values(w.persons).filter(p=>p.faction===fid)).toHaveLength(0);
     }
     for (const [fid,pid] of Object.entries(heads)) {
