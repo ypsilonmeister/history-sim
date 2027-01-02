@@ -1,19 +1,25 @@
 /**
- * Opt-in research kernel for #102/#470. Deliberately not imported by the
- * simulation runner yet: no territory, armies, transfers or existing treaties
- * are written by this module. Inputs are synthetic until evidence is supplied.
+ * Opt-in research kernel for #102/#470. No world effects are written here.
+ * The monthly wrapper projects peace/alliance; civil compacts remain isolated
+ * research until a separate, explicit projection contract is established.
  */
 export type Identity = { id: string; generation: string; revision: string };
 export type Benefit = { avoidedLoss: number; otherOpportunity: number; concessionCost: number };
 export type Choice = true | false | null;
 export type Phase = 'negotiate' | 'perform';
 export type Terms = {
-  id: string; purpose: 'peace' | 'alliance'; proposer?: string; parties: readonly [Identity, Identity];
+  id: string; purpose: 'peace' | 'alliance' | 'civil'; proposer?: string; parties: readonly [Identity, Identity];
   implementers: readonly Identity[]; expires: number; obligations: readonly string[];
 };
 export type Signature = {
   actor: Identity; terms: string; phase: Phase; decision: Choice;
   from: number; until: number;
+};
+/** Comparison with the status quo for this exact civil proposal, not a score
+ * or consent to sign. True means preferable; false means not preferable;
+ * null/missing means unknown. Quantities and military motives cannot supply it. */
+export type CivilPreference = {
+  actor: Identity; terms: string; decision: Choice; from: number; until: number;
 };
 export type Contact = readonly [string, string];
 export type Actor = {
@@ -22,6 +28,7 @@ export type Actor = {
 export type Snapshot = {
   month: number; actors: readonly Actor[]; contacts: readonly Contact[];
   signatures: readonly Signature[];
+  civilPreferences?: readonly CivilPreference[];
   /** Positive observations, not inferred from signatures or elapsed time. */
   performed: readonly { actor: Identity; terms: string; month: number }[];
   breaches: readonly { terms: string; month: number }[];
@@ -53,9 +60,9 @@ function uniqueIdentities(items: readonly Identity[]): Identity[] | null {
   return ordered([...ids.values()]);
 }
 function validTerms(t: Terms): boolean {
-  return typeof t.id === 'string' && t.id.length > 0 && ['peace','alliance'].includes(t.purpose) && t.parties.length === 2
+  return typeof t.id === 'string' && t.id.length > 0 && ['peace','alliance','civil'].includes(t.purpose) && t.parties.length === 2
     && t.parties[0].id !== t.parties[1].id && isMonth(t.expires)
-    && (t.purpose === 'peace' ? t.proposer === undefined : t.parties.some(p=>p.id===t.proposer))
+    && (t.purpose === 'alliance' ? t.parties.some(p=>p.id===t.proposer) : t.proposer === undefined)
     && t.implementers.length > 0 && t.obligations.length > 0
     && t.obligations.every(x => typeof x === 'string' && x.length > 0)
     && uniqueIdentities([...t.parties, ...t.implementers]) !== null;
@@ -100,6 +107,15 @@ function signature(s: Snapshot, t: Terms, who: Identity, phase: Phase): Choice {
   const decision = matches.length === 1 ? matches[0].decision : null;
   return decision === true || decision === false ? decision : null;
 }
+function civilPreference(s: Snapshot, t: Terms, who: Identity): Choice {
+  const current = actor(s, who.id);
+  if (!current || !same(current.identity, who)) return null;
+  const key = termsKey(t);
+  const matches = (s.civilPreferences ?? []).filter(r => same(r.actor, who) && r.terms === key
+    && isMonth(r.from) && isMonth(r.until) && r.from <= s.month && s.month < r.until);
+  const decision = matches.length === 1 ? matches[0].decision : null;
+  return decision === true || decision === false ? decision : null;
+}
 function executionActors(t: Terms): Identity[] {
   return uniqueIdentities(t.implementers) ?? [];
 }
@@ -109,13 +125,16 @@ function transition(e: Episode, month: number, stage: Stage, reason: string): Ep
 }
 const ended = (e: Episode, month: number, reason: string): Episode => transition(e, month, 'ended', reason);
 function samePair(a: Terms, b: Terms): boolean {
+  // Peace/alliance maintain their original exclusivity; a civil compact has
+  // a separate lifecycle. Concurrent civil compacts for a pair remain excluded.
+  if ((a.purpose === 'civil') !== (b.purpose === 'civil')) return false;
   const key = (t: Terms) => JSON.stringify(t.parties.map(p => p.id).sort());
   return key(a) === key(b);
 }
 
 /** Start one proposal, not an automatic agreement. A broker has to be a
  * third party with reach and a positive incentive. Direct contact is enough.
- * Reused proposal IDs and concurrent proposals for the same pair are rejected.
+ * Reused proposal IDs and competing proposals for the same pair are rejected.
  */
 export function propose(ledger: Ledger, t: Terms, s: Snapshot,
   mediator: string | null): Ledger {
@@ -172,7 +191,11 @@ export function advance(ledger: Ledger, s: Snapshot): Ledger {
     if (revised) return ended(e, s.month, 'scope-revised');
     if (e.stage === 'proposed') {
       if (t.parties.some(p => negotiate(s, p) !== true)) return next('proposed', 'authority-held');
-      if (t.parties.some(p => net(actor(s, p.id)) <= 0)) return next('proposed', 'benefit-held');
+      if (t.purpose === 'civil') {
+        const preferences = t.parties.map(p => civilPreference(s, t, p));
+        if (preferences.includes(false)) return next('proposed', 'civil-benefit-refused');
+        if (preferences.includes(null)) return next('proposed', 'civil-benefit-unknown');
+      } else if (t.parties.some(p => net(actor(s, p.id)) <= 0)) return next('proposed', 'benefit-held');
       const decisions = t.parties.map(p => signature(s, t, p, 'negotiate'));
       if (decisions.includes(false)) return next('proposed', 'negotiation-refused');
       if (decisions.includes(null)) return next('proposed', 'negotiation-unknown');
