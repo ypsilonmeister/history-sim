@@ -567,4 +567,74 @@ describe('方面軍の継続と中央との分担（#497 のレビュー指摘�
     expect(troops('r3')).toBe(front);
     expect(troops('r0') + troops('r9')).toBeGreaterThan(home + (campaigning ? 200 : 0));
   });
+
+  it('複数の新軍団を同時に作るとき、地域ID順ではなく規模の大きい方面から強い軍団長を任じ、匿名化でも一致する', () => {
+    const s = corpsWorld();
+    // 地域IDが先に来る小さな飛び地 a2（兵力200）と、大きい方面 r2-r3（兵力950）
+    s.regions.a2 = region('a', ['a3'], { kokudaka: 500, garrison: 100, mobilizable_troops: 100, supply_stock: 500 });
+    s.regions.a3 = region('b', ['a2'], { kokudaka: 500, garrison: 100, mobilizable_troops: 0, supply_stock: 300 });
+    const eng = ready(s);
+    expect(corpsOfRegion(eng.state, 'r2')?.commander).toBe('gen_a');
+    expect(corpsOfRegion(eng.state, 'a2')?.commander).toBe('ret_a');
+
+    // 匿名化（地域IDの並びが変わる）でも同じ割り当てになる
+    const anon = anonymizedWorld(s);
+    const eAnon = engineOf(anon.world);
+    syncTheaterCorps(eAnon.ctx);
+    const restored = restoreIds(eAnon.state, anon.maps) as State;
+    expect(corpsOfRegion(restored, 'r2')?.commander).toBe('gen_a');
+    expect(corpsOfRegion(restored, 'a2')?.commander).toBe('ret_a');
+  });
+
+  it('軍団長の独立時の home_region / seat_region が state_diffs と一致する', () => {
+    const eng = ready(corpsWorld());
+    eng.state.persons.gen_a.stats.loyalty = 10;
+    eng.state.persons.gen_a.stats.ambition = 90;
+    resolveDefections(eng.ctx, [{
+      kind: 'defection', person_id: 'gen_a', origin_faction_id: 'a', mode: 'independence', target_faction_id: null, priority_score: 140,
+    }]);
+    const inc = eng.chronicle.find((i) => i.kind === 'defection_succeeded')!;
+    const fDiff = inc.state_diffs.find((d) => d.path === 'factions.fac_ind_gen_a')!;
+    expect(fDiff.after).toMatchObject({ home_region: 'r2', seat_region: 'r2' });
+    expect(eng.state.factions.fac_ind_gen_a).toMatchObject({ home_region: 'r2', seat_region: 'r2' });
+  });
+
+  it('planCorps の pinned は占領中の交戦相手を含め、閉鎖辺の向こうの交戦相手は除外する', () => {
+    // 占領者が war 相手なら pinned（hostile 相手への出兵を抑止）
+    const occupied = corpsWorld();
+    occupied.factions.c = { ...faction('head_c'), house: 'house_c', home_region: 'r5', seat_region: 'r5', exhaustion: 0 };
+    occupied.factions.w = { ...faction('head_w'), house: 'house_w', home_region: 'r6', seat_region: 'r6', exhaustion: 0 };
+    occupied.persons.head_c = person('c');
+    occupied.persons.head_w = person('w');
+    occupied.regions.r5 = region('c', ['r3', 'r6'], {
+      garrison: 100, occupier: 'w', occupying_campaign_id: 'occ', occupation_months: 1,
+    });
+    occupied.regions.r6 = region('w', ['r5'], { garrison: 100 });
+    occupied.regions.r3.neighbors.push('r5');
+    occupied.campaigns.occ = {
+      attacker: 'w', commander: 'head_w', origin: 'r6', target: 'r5', troops_active: 100, supply_carried: 100,
+      supply_line_ok: true, phase: 'occupying', contested: false, objective_outcome: null, launch_month: START - 1,
+    };
+    occupied.persons.head_w.active_campaign_id = 'occ';
+    occupied.relations = [
+      { between: ['a', 'b'], kind: 'hostile' },
+      { between: ['a', 'w'], kind: 'war' },
+    ];
+    const engOcc = ready(occupied, { ...ON, FRONT_SUPPRESSION_GENERAL: 1, FRONT_NEGLIGIBLE_PERCENT: 0 });
+    expect(invasions(engOcc).filter((i) => i.corps_id !== undefined && i.target_region === 'r4')).toHaveLength(0);
+
+    // 閉鎖辺（no_route）の向こうの war 相手は pinned にしない
+    const closed = corpsWorld();
+    closed.factions.w = { ...faction('head_w'), house: 'house_w', home_region: 'r5', seat_region: 'r5', exhaustion: 0 };
+    closed.persons.head_w = person('w');
+    closed.regions.r5 = region('w', ['r3'], { garrison: 100, crossings: { r3: { obstacle: 'pass', route: 'no_route' } } });
+    closed.regions.r3.neighbors.push('r5');
+    closed.regions.r3.crossings = { r5: { obstacle: 'pass', route: 'no_route' } };
+    closed.relations = [
+      { between: ['a', 'b'], kind: 'hostile' },
+      { between: ['a', 'w'], kind: 'war' },
+    ];
+    const engClosed = ready(closed, { ...ON, ROUTE_PASSAGE_ENABLED: 1, FRONT_SUPPRESSION_GENERAL: 1, FRONT_NEGLIGIBLE_PERCENT: 0 });
+    expect(invasions(engClosed).filter((i) => i.corps_id !== undefined && i.target_region === 'r4')).toHaveLength(1);
+  });
 });

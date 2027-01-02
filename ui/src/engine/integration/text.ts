@@ -3,6 +3,7 @@ import type { Incident, Intervention, State, StateDiff } from '../incident/index
 import { WORLD } from './world.ts';
 
 const REGIONS: Record<string, string> = {
+  'kaga-local-hypothesis': '大聖寺（仮説）',
   kiyosu:'清洲',iwakura:'岩倉',nagoya:'那古野',suemori:'末森',shobata:'勝幡',inuyama:'犬山',narumi:'鳴海',ogawa:'緒川',
   suruga: '駿河', mikawa: '三河', owari: '尾張', mino: '美濃',
   kai: '甲斐', shinano_south: '南信濃', shinano_north: '北信濃', echigo: '越後', kozuke: '上野', kozuke_west: '西上野', kozuke_north: '北上野', kozuke_east: '東上野', sagami: '相模',
@@ -61,6 +62,7 @@ const REGIONS: Record<string, string> = {
   shimousa: '下総', kazusa: '上総', awa_boso: '安房', musashi: '武蔵', yamashiro: '山城', kawachi: '河内',
 };
 const FACTION_NAMES: Record<string, string> = {
+  'kaga-ikki': '加賀一揆（仮説）',
   oda_yamato:'清洲織田',oda_ise:'岩倉織田',shiba:'斯波',mizuno:'水野',
   mori: '毛利', amago: '尼子', miki: '三木（姉小路）', tajiri: '田尻',
   'yukawa-hidaka': '日高湯河',
@@ -82,6 +84,9 @@ const FACTION_NAMES: Record<string, string> = {
   date: '伊達', mogami: '最上', ashina: '蘆名', tamura: '田村', soma: '相馬', nanbu: '南部', 'ando-hiyama': '檜山安東', onodera: '小野寺',
   satake: '佐竹', yuki: '結城', chiba: '千葉', 'ota-iwatsuki': '岩付太田', satomi: '里見',
   'nagano-minowa': '箕輪長野',
+  chosokabe: '長宗我部', motoyama: '本山', 'aki-tosa': '安芸', 'tosa-ichijo': '土佐一条',
+  kono: '河野', 'saionji-iyo': '西園寺', 'utsunomiya-iyo': '伊予宇都宮', 'kagawa-sanuki': '香川',
+  'oda-hitachi': '常陸小田', nasu: '那須', yura: '由良', numata: '沼田', narita: '成田',
 };
 
 export const regionLabel = (id: string | null | undefined) => (id ? REGIONS[id] ?? id : '所在不明');

@@ -1439,8 +1439,6 @@ export function resolveDefections(ctx: Context, intents: DefectionIntent[]): voi
       if (hq !== null) {
         foundFaction(ctx, diffs, pid, origin, hq, takeable);
         const newFid = `fac_ind_${pid}`;
-        state.factions[newFid].home_region = hq;
-        state.factions[newFid].seat_region = hq;
         for (const rid of takeable) {
           if (rid === hq) continue;
           ctx.set(diffs, 'regions', rid, 'controller', newFid);
@@ -1541,6 +1539,7 @@ function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: str
     safeInt(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation)), 100000);
   const faction: Faction = {
     exists: true, status: 'active', head: pid, house: newHouse,
+    ...(carried.length ? { home_region: rid, seat_region: rid } : {}),
     leadership_head_changed_month: null, leadership_head_change_incident_id: null,
     heir_status: children.length ? 'partial' : 'none', heirs: children,
     treasury_supply: transfer,

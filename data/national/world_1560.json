@@ -425,11 +425,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "長宗我部",
-      "stub": {
-        "replace_with": "chosokabe",
-        "schedule": []
-      }
+      "name": "長宗我部"
     },
     "motoyama": {
       "exists": true,
@@ -442,11 +438,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "本山",
-      "stub": {
-        "replace_with": "motoyama",
-        "schedule": []
-      }
+      "name": "本山"
     },
     "aki-tosa": {
       "exists": true,
@@ -459,11 +451,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "安芸",
-      "stub": {
-        "replace_with": "aki-tosa",
-        "schedule": []
-      }
+      "name": "安芸"
     },
     "tosa-ichijo": {
       "exists": true,
@@ -476,11 +464,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "土佐一条",
-      "stub": {
-        "replace_with": "tosa-ichijo",
-        "schedule": []
-      }
+      "name": "土佐一条"
     },
     "kono": {
       "exists": true,
@@ -493,11 +477,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "河野",
-      "stub": {
-        "replace_with": "kono",
-        "schedule": []
-      }
+      "name": "河野"
     },
     "saionji-iyo": {
       "exists": true,
@@ -510,11 +490,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "西園寺",
-      "stub": {
-        "replace_with": "saionji-iyo",
-        "schedule": []
-      }
+      "name": "西園寺"
     },
     "utsunomiya-iyo": {
       "exists": true,
@@ -527,11 +503,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "伊予宇都宮",
-      "stub": {
-        "replace_with": "utsunomiya-iyo",
-        "schedule": []
-      }
+      "name": "伊予宇都宮"
     },
     "kagawa-sanuki": {
       "exists": true,
@@ -544,11 +516,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "香川",
-      "stub": {
-        "replace_with": "kagawa-sanuki",
-        "schedule": []
-      }
+      "name": "香川"
     },
     "hatakeyama-noto": {
       "exists": true,
@@ -601,11 +569,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "常陸小田",
-      "stub": {
-        "replace_with": "oda-hitachi",
-        "schedule": []
-      }
+      "name": "常陸小田"
     },
     "yuki": {
       "exists": true,
@@ -633,11 +597,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "那須",
-      "stub": {
-        "replace_with": "nasu",
-        "schedule": []
-      }
+      "name": "那須"
     },
     "chiba": {
       "exists": true,
@@ -683,10 +643,6 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "由良",
-      "stub": {
-        "replace_with": "yura",
-        "schedule": []
-      },
       "overlord": "hojo"
     },
     "numata": {
@@ -700,11 +656,7 @@
       "treasury_supply": 0,
       "maintainable_troops": 0,
       "exhaustion": 0,
-      "name": "沼田",
-      "stub": {
-        "replace_with": "numata",
-        "schedule": []
-      }
+      "name": "沼田"
     },
     "ota-iwatsuki": {
       "exists": true,
@@ -732,10 +684,6 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "成田",
-      "stub": {
-        "replace_with": "narita",
-        "schedule": []
-      },
       "overlord": "hojo"
     },
     "date": {
@@ -1002,11 +950,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "神戸",
-      "home_region": "ise_north_kanbe",
-      "stub": {
-        "replace_with": "kanbe-ise",
-        "schedule": []
-      }
+      "home_region": "ise_north_kanbe"
     },
     "honma-hamochi": {
       "exists": true,
@@ -1018,11 +962,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "羽茂本間",
-      "home_region": "sado_hamochi",
-      "stub": {
-        "replace_with": "honma-hamochi",
-        "schedule": []
-      }
+      "home_region": "sado_hamochi"
     },
     "isshiki-tango": {
       "exists": true,
@@ -1034,11 +974,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "丹後一色",
-      "home_region": "tango_fuchu",
-      "stub": {
-        "replace_with": "isshiki-tango",
-        "schedule": []
-      }
+      "home_region": "tango_fuchu"
     },
     "yamana-inaba": {
       "exists": true,
@@ -1050,11 +986,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "因幡山名",
-      "home_region": "inaba_fuse_tenjin",
-      "stub": {
-        "replace_with": "yamana-inaba",
-        "schedule": []
-      }
+      "home_region": "inaba_fuse_tenjin"
     },
     "tateishi-iki": {
       "exists": true,
@@ -1066,11 +998,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "立石（壱岐）",
-      "home_region": "iki_tateishi",
-      "stub": {
-        "replace_with": "tateishi-iki",
-        "schedule": []
-      }
+      "home_region": "iki_tateishi"
     },
     "momochi-iga": {
       "exists": true,
@@ -1082,11 +1010,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "喰代百地",
-      "home_region": "iga_momochi",
-      "stub": {
-        "replace_with": "momochi-iga",
-        "schedule": []
-      }
+      "home_region": "iga_momochi"
     },
     "oki-kounoo": {
       "exists": true,
@@ -1098,11 +1022,7 @@
       "maintainable_troops": 0,
       "exhaustion": 0,
       "name": "隠岐（国府尾）",
-      "home_region": "oki_kounoo",
-      "stub": {
-        "replace_with": "oki-kounoo",
-        "schedule": []
-      }
+      "home_region": "oki_kounoo"
     }
   },
   "persons": {

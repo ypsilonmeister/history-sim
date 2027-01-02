@@ -4,6 +4,7 @@
  */
 import { isWorldId } from './worldCatalog.ts';
 import type { WorldDef, WorldLookup } from './worldDef.ts';
+import { institutionalWorld } from './worlds/institutional.tsx';
 import { nationalWorld } from './worlds/national.ts';
 import { okehazamaWorld } from './worlds/okehazama.ts';
 import { owariWorld } from './worlds/owari.ts';
@@ -14,7 +15,7 @@ export { localizeDeviation, type WorldDef, type WorldLookup, type WorldSource } 
 let cache: Record<string, WorldDef> | null = null;
 
 export const worlds = (): Record<string, WorldDef> => (cache ??= Object.fromEntries(
-  [okehazamaWorld(), owariWorld(), nationalWorld()].map((def) => [def.id, def]),
+  [okehazamaWorld(), owariWorld(), nationalWorld(), institutionalWorld()].map((def) => [def.id, def]),
 ));
 
 export const getWorld = (id: string): WorldDef | undefined => (isWorldId(id) ? worlds()[id] : undefined);

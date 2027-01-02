@@ -10,7 +10,7 @@ import { getWorld, lookupWorld } from './worlds.ts';
 
 const def = () => getWorld('okehazama_world')!;
 const loaders = (okehazama: () => Promise<WorldDef>): WorldLoaders =>
-  ({ okehazama_world: okehazama, owari_1552: okehazama, national_1560: okehazama });
+  ({ okehazama_world: okehazama, owari_1552: okehazama, national_1560: okehazama, national_1560_institutions: okehazama });
 
 describe('世界の読み込み', () => {
   it('同じ世界の同時要求を1回にまとめ、読み込み後は get で引ける', async () => {
