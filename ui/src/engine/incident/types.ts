@@ -383,6 +383,7 @@ export interface TheaterCorps {
 export interface State {
   /** Opt-in institutional case; no default world contains this record. */
   institutional_case?: import("./institutionalTypes.ts").InstitutionalCaseState;
+  local_autonomy?: import("./localAutonomyTypes.ts").LocalAutonomyState;
   period: { start: When; end: When };
   factions: Record<string, Faction>;
   persons: Record<string, Person>;

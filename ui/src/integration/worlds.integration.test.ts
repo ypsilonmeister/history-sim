@@ -7,7 +7,7 @@ import { getWorld, lookupWorld, worldIds, worlds } from '../data/worlds.ts';
 import { runWithNaming } from './realRuns.ts';
 
 describe('世界の選択', () => {
-  it.each(['okehazama_world', 'national_1560', 'owari_1552', 'national_1560_institutions'])('%s は不変条件を満たし、その世界の命名器で最後まで走る', (id) => {
+  it.each(['okehazama_world', 'national_1560', 'owari_1552', 'national_1560_institutions', 'national_1560_local_autonomy'])('%s は不変条件を満たし、その世界の命名器で最後まで走る', (id) => {
     const def = getWorld(id)!;
     expect(() => validateInvariants(structuredClone(def.world))).not.toThrow();
     const run = runWithNaming(def.world, { registry: def.registry, createDriver: def.createDriver });
@@ -17,6 +17,11 @@ describe('世界の選択', () => {
       const names = (run.namingReport?.matches ?? []).filter((m) => m.resolution_state === 'accepted')
         .map((m) => m.pattern_id);
       expect(names).toContain('pat-1561-kawanakajima4');
+      if (id === 'national_1560_local_autonomy') {
+        expect(run.invariantViolations).toEqual([]);
+        expect(run.state.local_autonomy?.units.map(u=>u.activity)).toEqual([true,false]);
+        expect(run.chronicle.some(e=>e.kind==='collective_local_aid'&&Number(e.outcome.amount)>0)).toBe(true);
+      }
       if (id === 'national_1560_institutions') {
         expect(run.state.institutional_case?.rights).toBe('permitted');
         expect(run.state.institutional_case?.hasConflict).toBe(true);

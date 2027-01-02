@@ -4,6 +4,7 @@ export const WORLD_LABELS = {
   owari_1552: '尾張掌握（1552–1560）',
   national_1560: '全国版（1560–1582）',
   national_1560_institutions: '全国版（加賀仮説あり）',
+  national_1560_local_autonomy: '全国・局地自律仮説',
 } as const;
 
 export type WorldId = keyof typeof WORLD_LABELS;
