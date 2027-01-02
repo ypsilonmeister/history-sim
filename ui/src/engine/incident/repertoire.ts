@@ -1528,7 +1528,7 @@ export function movePerson(ctx: Context, diffs: StateDiff[], pid: string, origin
 }
 
 /** 独立。兵力と物資は元勢力から移すだけで、新しくは作らない（§11-2）。 */
-function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: string, rid: string,
+export function foundFaction(ctx: Context, diffs: StateDiff[], pid: string, origin: string, rid: string,
   carried: readonly string[] = []): void {
   const { state, config: cfg } = ctx;
   const newFid = `fac_ind_${pid}`;

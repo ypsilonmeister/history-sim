@@ -178,7 +178,7 @@ export function markHeadChange(ctx: Context, diffs: StateDiff[], fid: string, in
 }
 
 /** 当主不在の家で、最後に死んだ当主。同月なら死亡記録の連番で比べ、同順位は ID 順。 */
-function lastHead(state: State, fid: string): string | null {
+export function lastHead(state: State, fid: string): string | null {
   let last: string | null = null;
   let latest: [number, number] | null = null;
   for (const pid of sortedKeys(state.persons)) {

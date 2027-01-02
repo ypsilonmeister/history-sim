@@ -147,6 +147,9 @@ export class Context {
       && Array.isArray(target.resource_bases) && target.resource_bases.length > 0) {
       this.set(diffs, 'regions', key, 'resource_bases', []);
     }
+    if (section === 'regions' && field === 'controller' && target.late_base != null) {
+      this.set(diffs, 'regions', key, 'late_base', null);
+    }
     if (section === 'regions' && field === 'controller' && !Object.hasOwn(target, 'resource_bases')
       && Object.values(this.state.regions).some((r) => Object.hasOwn(r, 'resource_holder'))) {
       this.set(diffs, 'regions', key, 'resource_holder', value === null ? null : { kind: 'head' });
@@ -159,6 +162,7 @@ export class Context {
           this.set(diffs, 'regions', id, 'resource_holder', { kind: 'head' });
         }
         if (r.resource_bases?.includes(relinquished as string)) {
+          if (field === 'alive' && this.config.HOUSE_SPLIT) this.set(diffs, 'regions', id, 'late_base', relinquished);
           this.set(diffs, 'regions', id, 'resource_bases', r.resource_bases.filter((p) => p !== relinquished));
         }
       }

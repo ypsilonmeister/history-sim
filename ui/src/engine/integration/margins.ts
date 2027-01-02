@@ -109,6 +109,7 @@ export function chronicleMargins(chronicle: Incident[], cfg: IncidentConfig): Ma
         break;
       case 'defection_succeeded':
       case 'defection_failed':
+        if (o.mode === 'house_split') break; // 点で決まる離反ではない
         add('defection', 'success', o.margin, cfg.DEFECTION_SUCCESS_MARGIN,
           { faction: role('faction')!, person: role('person') }, typeof o.reason === 'string' ? o.reason : undefined);
         break;

@@ -140,6 +140,8 @@ export interface Region {
   resource_holder?: { kind: 'head' } | { kind: 'person'; person: string } | null;
   /** この地域に自前の拠点を持つと確認できた家臣（§11-41）。resource_holder とは併用しない。 */
   resource_bases?: string[];
+  /** 死んで地盤を離れた最後の持ち主。支配が替われば消える（HOUSE_SPLIT が 1 のときだけ記録、#280）。 */
+  late_base?: string | null;
   /** 本統合まで仮置き（#127・§11-50）。史実で無主だったという主張ではない。 */
   provisional?: true;
   /** 侵攻評価の相対的な豊かさの参照値（慶長3年国別石高など、正の整数。生産・徴募には使わない。§11-50）。 */
@@ -715,6 +717,8 @@ export interface ConfigValues {
   /** 0/1。上洛の要請の動機（MOTIVE_REQUEST_POINTS）を浸透の評価にも加える（#280/#448、e4-0.55 で既定 1）。 */
   PASSAGE_REQUEST_INFILTRATION: number;
   PASSAGE_REQUEST: number;
+  /** 0/1。1 なら要請の引き受け手を、目的地を直接攻められる家と途中の家に断られる家から別々に1家ずつ選ぶ（#280、既定 1）。 */
+  PASSAGE_REQUEST_EACH_ROUTE: number;
   /** 無領で漂流中の勢力の家臣の忠誠が毎月下がる量（0 = 無効）。 */
   LANDLESS_LOYALTY_DECAY: number;
   /** 無領のまま勢力が離散するまでの月数（0 = 無効）。 */
@@ -922,6 +926,8 @@ export interface ConfigValues {
   TARGET_VALUE_IN_THRESHOLD: number;
   /** 0/1。1 なら継続的な方面軍（軍団長・半自律出兵・E4接続）を有効にする（Issue #32、既定 1）。 */
   THEATER_CORPS_ENABLED: number;
+  /** 0/1。1 なら先代の実子でない者が継いだ広い家が割れる（#280、既定 1）。 */
+  HOUSE_SPLIT: number;
   /** 方面軍を編成する勢力の最低実効地域数（2以上、既定 3）。 */
   THEATER_CORPS_MIN_REGIONS: number;
   /** 後方飛び地を方面軍にする・または自律勾配が働く最低兵力比（1〜100%、既定 20）。 */

@@ -17,6 +17,7 @@
 | 既存合格を守って時期を改善できるか | [探索方法](2026-12-31_issue-442_parameter-search.md) → [一般設定の比較](2026-12-31_issue-264_parameter-frontier.md) | [未合格項目までの距離](2027-01-01_issue-445_spine-window-distance.md)と[野戦の戦力比105%の振幅・尾張での追試](2027-01-01_issue-264_battle-ratio-amplitude.md)。105%への変更は保留 |
 | 南近江を期限内に取り、守れるか | [籠城中の兵糧消費](2026-12-31_issue-313_siege-end.md) → [地域の蓄え上限](2026-12-31_issue-420_supply-stock-cap.md) | [取得と失陥の分岐](2027-01-01_issue-280_omi-timing.md) → [蓄え上限の比較](2027-01-01_issue-280_siege-stock.md) → [補給遮断と籠城用上限の併用は不採用](2027-01-01_issue-280_reserve.md) |
 | 織田が1582年に最大勢力にならないのはなぜか | [第3段](2027-01-02_issue-448_period-stage3.md)の観測 | [止まる場所の調査](2027-01-02_issue-448_oda-growth.md)。美濃・取った直後の城・先へ進む理由・三好の四つが順に並ぶ。下見した規則は不採用 → [戦が続いた年数で調略を通りやすくする形](2027-01-02_issue-448_long-war-infiltration.md)は美濃に効くが保留 → [攻め返してこない、国力で勝らない相手だけに絞る](2027-01-02_issue-448_unanswered-war.md)と、北信濃を崩さずに美濃が史実の時期に寄る。南近江が残る |
+| 三好が割れずに最大勢力のまま残るのはなぜか | [割れない理由の調査](2026-12-29_issue-280_miyoshi-split.md) | 途中で養子や一門が継ぐ[後継ぎの補充](2026-12-29_issue-280_kin-succession.md) → 実子でない者が継いだ家が割れる[代替わり後の分裂](2027-01-02_issue-280_house-split.md)。既定の走行では長慶の実子が継ぐので動かない |
 | 地域集団の参加をどう数えるか | [結束と離反](2027-01-01_issue-102_collective-continuity.md) → [参加・撤回・委任の台帳](2027-01-01_issue-102_collective-participation-ledger.md) | [重複所属の扱い](2027-01-01_issue-102_collective-overlap.md)までを合成盤面で試作。本番の判定には未接続 |
 
 全国版の次の課題は[ロードマップ](../ROADMAP_nationwide.md)、不採用・保留の理由と再検証の条件は[反証案の墓場](../graveyard.md)にまとめている。
