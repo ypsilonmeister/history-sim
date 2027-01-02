@@ -409,10 +409,10 @@ describe('攻囲', () => {
     expect(engine.state.campaigns.c1.phase).toBe('besieging');
   });
 
-  it('自軍攻囲中に浸透が完了すると、攻囲作戦を aborted_ally_occupied で帰還させ、同月の敵侵攻で自領攻囲が残らない（#465）', () => {
+  it('自軍攻囲中に浸透が完了すると、攻囲作戦を aborted_ally_occupied で帰還させ、同月の敵侵攻で自領攻囲が残らない（#465、残置OFF対照）', () => {
     const state = besiegeable();
     state.persons.agent_a = { ...person('a'), role: 'retainer', stats: { ...person('a').stats, intellect: 100 } };
-    const engine = engineOf(state, { ...SIEGE, SEAT_RESIST_ENABLED: 0 });
+    const engine = engineOf(state, { ...SIEGE, SEAT_RESIST_ENABLED: 0, SIEGE_INFILTRATION_GARRISON: 0 });
     resolveCampaignsAndBattles(engine.ctx);
     expect(engine.state.campaigns.c1.phase).toBe('besieging');
     const originMobileBefore = engine.state.regions.r1.mobilizable_troops;
@@ -436,6 +436,35 @@ describe('攻囲', () => {
     expect(engine.state.regions.r1.supply_stock).toBe(originSupplyBefore + besiegerSupply);
 
     // 同月の敵（b）からの侵攻でも attacker === defender の siege_lifted は起きない
+    engine.state.persons.atk_b = { ...person('b'), stats: { ...person('b').stats, leadership: 100, valor: 100, intellect: 100 } };
+    engine.state.campaigns.c2 = {
+      attacker: 'b', commander: 'atk_b', origin: 'r3', target: 'r2', troops_active: 500, supply_carried: 500,
+      supply_line_ok: true, phase: 'marching', contested: false, objective_outcome: null, launch_month: START + 1,
+    };
+    engine.state.persons.atk_b.active_campaign_id = 'c2';
+    step(engine);
+    validateInvariants(engine.state);
+    expect(engine.chronicle.filter((i) => i.kind === 'siege_lifted' && i.roles.attacker === i.roles.defender)).toHaveLength(0);
+  });
+
+  it('自軍攻囲中に浸透が完了した既定（e4-0.55）では守備目標まで残置して completed で閉じ、同月の敵侵攻で自領攻囲が残らない', () => {
+    const state = besiegeable();
+    state.persons.agent_a = { ...person('a'), role: 'retainer', stats: { ...person('a').stats, intellect: 100 } };
+    const engine = engineOf(state, { ...SIEGE, SEAT_RESIST_ENABLED: 0 });
+    resolveCampaignsAndBattles(engine.ctx);
+    expect(engine.state.campaigns.c1.phase).toBe('besieging');
+    engine.state.infiltrations = {
+      inf1: {
+        actor: 'a', target_region: 'r2', target_faction: 'b', agent: 'agent_a',
+        progress: 99, phase: 'active', start_month: START, months_active: 1, last_incident_id: 'inc-0',
+      },
+    };
+    resolveInfiltrations(engine.ctx, []);
+    validateInvariants(engine.state);
+
+    expect(engine.state.regions.r2.controller).toBe('a');
+    expect(engine.state.campaigns.c1).toMatchObject({ phase: 'completed', troops_active: 0, supply_carried: 0 });
+    expect(engine.state.persons.head_a.active_campaign_id).toBeNull();
     engine.state.persons.atk_b = { ...person('b'), stats: { ...person('b').stats, leadership: 100, valor: 100, intellect: 100 } };
     engine.state.campaigns.c2 = {
       attacker: 'b', commander: 'atk_b', origin: 'r3', target: 'r2', troops_active: 500, supply_carried: 500,

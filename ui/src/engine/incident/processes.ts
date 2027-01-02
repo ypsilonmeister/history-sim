@@ -5,7 +5,7 @@ import {
 } from './succession.ts';
 import { tenureConsentPercent, tenureMonths } from './aging.ts';
 /** 月次の閉ループを構成する過程（§11-1）。各関数の doc コメントが read/write の契約。 */
-import { abortCampaign, clearOccupation, closeCampaign, returnCampaignForces } from './forces.ts';
+import { abortCampaign, clearOccupation, closeCampaign, enemyLaunch, popCeiling, reserveFloor, returnCampaignForces } from './forces.ts';
 import * as lineage from './lineage.ts';
 import { applyBattleLoyalty, isCloseKin, membersOf } from './loyalty.ts';
 import { compareStr, compareTuple, floorDiv, IncidentValueError, req, safeInt, sortedKeys } from './pycompat.ts';
@@ -87,23 +87,6 @@ const minTroopsForFaction = (state: State, cfg: ConfigValues, fid: string): numb
 // ---------------------------------------------------------------- Stage 1
 
 /**
- * 地域 n から勢力 fid へ投入されうる兵（§11-35）。n の支配者が fid 以外に存在し、n が占領されておらず、
- * fid と war か hostile の関係にあるときだけ、出撃可能兵に COMMIT_RATIO_PERCENT を掛けた値。そうでなければ 0。
- * 脅威床（reserveFloor）と背後の脅威（rearTerm）が共有する。
- * read: regions, relations
- */
-function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string, targetId: string, monthIdx?: number): number {
-  const other = req(state.regions, n);
-  if (other.controller === null || other.controller === fid || other.occupier !== null) return 0;
-  const hostile = state.relations.some((rel) =>
-    (rel.kind === 'war' || rel.kind === 'hostile') && rel.between.includes(fid) && rel.between.includes(other.controller!));
-  if (!hostile) return 0;
-  const raw = floorDiv(other.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100);
-  if (edgeClosed(cfg, state.regions, n, targetId, monthIdx)) return 0;
-  return routeTroops(cfg, state.regions, n, targetId, raw);
-}
-
-/**
  * 遠征の編成プール（§11-68、Issue #196）。起点地域と、CONCENTRATION 有効時は起点に隣接する
  * 自領（fid が支配し、占領されていない地域）について、各地域の動員可能兵に
  * COMMIT_RATIO_PERCENT を掛けた寄せ分を [起点, ...隣接（ID順）] の順で返す。
@@ -160,31 +143,6 @@ export function pretextTerm(state: State, cfg: ConfigValues, month: number, fid:
   const rels = state.relations.filter((rel) => rel.between.includes(fid) && rel.between.includes(holder));
   if (rels.some((rel) => rel.kind === 'war') || !rels.some((rel) => rel.kind === 'hostile')) return 0;
   return 0 - Math.max(0, cfg.HOSTILE_PRETEXT_PENALTY - warGrievance(state, month, fid, holder));
-}
-
-/**
- * 守備隊の下限（§11-34）。人口由来の下限と、隣接する交戦・敵対勢力が投入できる兵に脅威床の係数を掛けた値の大きい方。
- * read: regions, relations
- */
-function reserveFloor(state: State, cfg: ConfigValues, rid: string): { populationFloor: number; threatFloor: number; floor: number } {
-  const { regions } = state;
-  const r = regions[rid];
-  const fid = r.controller;
-  const populationFloor = floorDiv(floorDiv(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation), 100000), 2);
-  let threatFloor = 0;
-  if (fid !== null) {
-    for (const n of req(r, 'neighbors')) {
-      let launch = enemyLaunch(state, cfg, fid, n, rid);
-      if (launch === 0) continue;
-      if (cfg.RESERVE_THREAT_SHARED === 1) {
-        const own = req(regions[n], 'neighbors')
-          .filter((m) => regions[m].controller === fid && regions[m].occupier === null && !routeClosed(cfg, regions, n, m)).length;
-        launch = floorDiv(launch, Math.max(1, own));
-      }
-      threatFloor = Math.max(threatFloor, floorDiv(launch * cfg.RESERVE_THREAT_FLOOR_PERCENT, 100));
-    }
-  }
-  return { populationFloor, threatFloor, floor: Math.max(populationFloor, threatFloor) };
 }
 
 /**
@@ -300,8 +258,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
       regionShare: share, treasuryShare });
   }
 
-  const popCeiling = (r: Region) =>
-    floorDiv(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation), 100000);
+  const ceilingOf = (r: Region) => popCeiling(cfg, r);
 
   const overCapacity = new Set<string>();
   // 削減順の下限は月初の状態で固定する（勢力の処理順に依存させない。§11-34）
@@ -318,8 +275,8 @@ export function advanceEconomyAndSupply(ctx: Context): void {
     for (const [rid, r] of Object.entries(regions)) {
       if (r.controller === fid && r.occupier === null) {
         const upkeep = safeInt(safeInt(r.supply_stock + produced.get(rid)!) * cfg.TROOPS_PER_SUPPLY_UPKEEP);
-        maintainable = safeInt(maintainable + Math.min(popCeiling(r), upkeep));
-        if (ctx.capacityProbe) probeRegions.push({ rid, popCeiling: popCeiling(r), upkeep });
+        maintainable = safeInt(maintainable + Math.min(ceilingOf(r), upkeep));
+        if (ctx.capacityProbe) probeRegions.push({ rid, popCeiling: ceilingOf(r), upkeep });
       }
     }
     f.maintainable_troops = maintainable;
@@ -336,7 +293,7 @@ export function advanceEconomyAndSupply(ctx: Context): void {
     const r = regions[rid];
     const fid = r.controller;
     if (fid === null || r.occupier !== null || besieged.has(rid)) continue;
-    const ceiling = popCeiling(r);
+    const ceiling = ceilingOf(r);
     const field = away.get(rid) ?? 0;
     const headroom = safeInt(ceiling - safeInt(safeInt(r.mobilizable_troops + r.garrison) + field));
     const recruitCap = scaleForRegion(cfg, r, cfg.MAX_MONTHLY_RECRUIT);

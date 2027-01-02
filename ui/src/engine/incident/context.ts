@@ -119,7 +119,8 @@ export class Context {
   /** 占領・浸透が完了した新領。吸収や独立で移った領地は含めない。 */
   takeControl(diffs: StateDiff[], rid: string, faction: string): void {
     this.set(diffs, 'regions', rid, 'controller', faction);
-    if (this.config.INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0) {
+    if (this.config.INFILTRATION_CONTROL_COOLDOWN_MONTHS > 0
+      || (this.config.PASSAGE_REQUEST_DESTINATION === 1 && !!this.state.passage_requests?.some((pr) => pr.destination === rid))) {
       this.set(diffs, 'regions', rid, 'last_control_change_month', this.month_index);
     }
     if (this.config.PREPARED_RELIEF_ENABLED === 1 && this.config.DEFENSE_RELIEF_ENABLED === 1) {

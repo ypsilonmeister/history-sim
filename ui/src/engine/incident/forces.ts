@@ -1,8 +1,96 @@
 /** 作戦と占領の後始末。processes・repertoire・succession などが使う（engine/incident/forces.py の移植）。 */
 import type { Context } from './context.ts';
-import { req, safeInt, sortedKeys } from './pycompat.ts';
+import { floorDiv, req, safeInt, sortedKeys } from './pycompat.ts';
 import { ACTIVE_PHASES, activeCampaigns, campaignSplit, isFriendly } from './state.ts';
-import type { State, StateDiff } from './types.ts';
+import { edgeClosed, routeClosed, routeTroops } from './terrain.ts';
+import type { ConfigValues, Region, State, StateDiff } from './types.ts';
+
+export function popCeiling(cfg: ConfigValues, r: Region): number {
+  return floorDiv(r.population * cfg.MOBILIZATION_RATE_PERMILLE * (100 - r.devastation), 100000);
+}
+
+/** 地域 n から勢力 fid へ投入されうる兵（§11-35）。脅威床と背後の脅威が共有する。 */
+export function enemyLaunch(state: State, cfg: ConfigValues, fid: string, n: string, targetId: string, monthIdx?: number): number {
+  const other = req(state.regions, n);
+  if (other.controller === null || other.controller === fid || other.occupier !== null) return 0;
+  const hostile = state.relations.some((rel) =>
+    (rel.kind === 'war' || rel.kind === 'hostile') && rel.between.includes(fid) && rel.between.includes(other.controller!));
+  if (!hostile) return 0;
+  const raw = floorDiv(other.mobilizable_troops * cfg.COMMIT_RATIO_PERCENT, 100);
+  if (edgeClosed(cfg, state.regions, n, targetId, monthIdx)) return 0;
+  return routeTroops(cfg, state.regions, n, targetId, raw);
+}
+
+/** 守備隊の下限（§11-34）。人口由来の下限と、隣接する交戦・敵対勢力の脅威床の大きい方。 */
+export function reserveFloor(state: State, cfg: ConfigValues, rid: string): { populationFloor: number; threatFloor: number; floor: number } {
+  const { regions } = state;
+  const r = regions[rid];
+  const fid = r.controller;
+  const populationFloor = floorDiv(popCeiling(cfg, r), 2);
+  let threatFloor = 0;
+  if (fid !== null) {
+    for (const n of req(r, 'neighbors')) {
+      let launch = enemyLaunch(state, cfg, fid, n, rid);
+      if (launch === 0) continue;
+      if (cfg.RESERVE_THREAT_SHARED === 1) {
+        const own = req(regions[n], 'neighbors')
+          .filter((m) => regions[m].controller === fid && regions[m].occupier === null && !routeClosed(cfg, regions, n, m)).length;
+        launch = floorDiv(launch, Math.max(1, own));
+      }
+      threatFloor = Math.max(threatFloor, floorDiv(launch * cfg.RESERVE_THREAT_FLOOR_PERCENT, 100));
+    }
+  }
+  return { populationFloor, threatFloor, floor: Math.max(populationFloor, threatFloor) };
+}
+
+/** 支配獲得時の守備上限（CONQUEST_RETURN_EXCESS、#384 G2）。 */
+export function conquestGarrisonCap(state: State, cfg: ConfigValues, rid: string): number {
+  return Math.max(popCeiling(cfg, req(state.regions, rid)), reserveFloor(state, cfg, rid).floor);
+}
+
+/** 攻囲中浸透の守備目標（SIEGE_INFILTRATION_GARRISON、#280/#448 EC）。 */
+export function siegeInfiltrationTarget(state: State, cfg: ConfigValues, rid: string): number {
+  return floorDiv(popCeiling(cfg, req(state.regions, rid)), 2);
+}
+
+/** 作戦の余り兵（および任意で携行兵糧）を出撃元・合力元へ帰還させる。帰還先がなければ false。 */
+export function returnTroopsToOrigins(
+  ctx: Context, diffs: StateDiff[], cid: string, troops: number, supply: number,
+  excluded: readonly string[] = [],
+): boolean {
+  const state = ctx.state;
+  const c = req(state.campaigns, cid);
+  const fid = c.attacker;
+  const alive = req(state.factions, fid).exists;
+  let home: string | null = null;
+  if (alive) {
+    for (const rid of c.collective_order ? [c.origin] : [req(c, 'origin'), ...sortedKeys(state.regions)]) {
+      const r = req(state.regions, rid);
+      if (!excluded.includes(rid) && r.controller === fid && r.occupier === null) {
+        home = rid;
+        break;
+      }
+    }
+  }
+  if (home === null) return false;
+  if (troops > 0) {
+    const rear: [string, number][] = campaignSplit(c, troops).slice(1).filter(([rid]) => {
+      const r = req(state.regions, rid);
+      return rid !== home && !excluded.includes(rid) && r.controller === fid && r.occupier === null;
+    });
+    const r = state.regions[home];
+    const homeTroops = rear.reduce((left, [, v]) => safeInt(left - v), troops);
+    ctx.set(diffs, 'regions', home, 'mobilizable_troops', safeInt(r.mobilizable_troops + homeTroops));
+    for (const [rid, v] of rear) {
+      ctx.set(diffs, 'regions', rid, 'mobilizable_troops', safeInt(state.regions[rid].mobilizable_troops + v));
+    }
+  }
+  if (supply > 0) {
+    const r = state.regions[home];
+    ctx.set(diffs, 'regions', home, 'supply_stock', safeInt(r.supply_stock + supply));
+  }
+  return true;
+}
 
 export function disperse(diffs: StateDiff[], section: string, key: string, label: string, amount: number): void {
   if (amount) diffs.push({ path: `${section}.${key}.dispersed_${label}`, before: 0, after: amount });

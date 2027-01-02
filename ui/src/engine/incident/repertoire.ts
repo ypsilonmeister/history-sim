@@ -8,7 +8,8 @@ import { afterConquest } from './succession.ts';
  * 再検証してから行う（§11-5）。数値はすべて IncidentConfig の仮値。
  */
 import {
-  abortCampaign, abortCampaignsBetween, abortFriendlySiege, campaignsBetween, clearOccupation, closeCampaign, disperse,
+  abortCampaign, abortCampaignsBetween, abortFriendlySiege, campaignsBetween, clearOccupation, closeCampaign,
+  conquestGarrisonCap, disperse, returnTroopsToOrigins, siegeInfiltrationTarget,
 } from './forces.ts';
 export { abortCampaignsBetween } from './forces.ts';
 import * as lineage from './lineage.ts';
@@ -16,7 +17,7 @@ import { applyGrudge, isCloseKin, isHeirCandidate, isSlighted, membersOf } from 
 import {
   warGrievance, derivedRequest, invasionMotives, isUnmotivated, relationKind, isMutualPeace, hasRecentReason,
   seatOf, setPairRelation, samePair, acceptPatron, recordSeatResistance, remembersSeatResistance,
-  findRelation,
+  findRelation, hasPassageRequestFor,
 } from './relations.ts';
 import type { Context, Rng } from './context.ts';
 import type { AllianceTerms, DecisionProbeEvent } from './probes.ts';
@@ -538,9 +539,11 @@ export function infiltrationAuthority(state: State, cfg: ConfigValues, month: nu
 export function infiltrationMotive(state: State, cfg: ConfigValues, month: number, actor: string,
   holder: string | null, rid: string): number {
   const derived = derivedRequest(state, cfg, actor, holder, rid);
-  if (cfg.INFILTRATION_MOTIVE !== 1) return derived;
+  const passage = cfg.PASSAGE_REQUEST_INFILTRATION === 1 && hasPassageRequestFor(state, cfg, month, actor, holder, rid)
+    ? cfg.MOTIVE_REQUEST_POINTS : 0;
+  if (cfg.INFILTRATION_MOTIVE !== 1) return safeInt(derived + passage);
   const { request, justification } = invasionMotives(state, cfg, month, actor, holder, rid);
-  return safeInt(derived + request + justification);
+  return safeInt(derived + passage + request + justification);
 }
 
 /** 理由のない浸透から引く点（§11-100）。 */
@@ -1823,10 +1826,40 @@ function completeInfiltration(ctx: Context, iid: string): void {
     // 自軍の占領は定着させ、占領軍と携行物資を合流させる
     const c = req(state.campaigns, occCid!);
     record.campaign_id = occCid;
-    defected = safeInt(defected + c.troops_active);
+    let join = c.troops_active;
+    if (cfg.CONQUEST_RETURN_EXCESS === 1) {
+      const cap = conquestGarrisonCap(state, cfg, rid);
+      const excess = safeInt(defected + c.troops_active - cap);
+      const ret = Math.min(c.troops_active, Math.max(0, excess));
+      if (ret > 0 && returnTroopsToOrigins(ctx, diffs, occCid!, ret, 0, [rid])) {
+        join = safeInt(c.troops_active - ret);
+      }
+    }
+    defected = safeInt(defected + join);
     ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(r.supply_stock + c.supply_carried));
     clearOccupation(ctx, diffs, rid);
     closeCampaign(ctx, diffs, occCid!, 'completed');
+  }
+  if (cfg.SIEGE_INFILTRATION_GARRISON === 1) {
+    const siegeEntry = activeCampaigns(state).find(
+      ([, c]) => c.phase === 'besieging' && c.target === rid && c.attacker === actor,
+    );
+    if (siegeEntry) {
+      const [scid, sc] = siegeEntry;
+      const target = siegeInfiltrationTarget(state, cfg, rid);
+      const enter = Math.max(0, Math.min(sc.troops_active, safeInt(target - defected)));
+      if (enter > 0) {
+        const rem = safeInt(sc.troops_active - enter);
+        const returned = returnTroopsToOrigins(ctx, diffs, scid, rem, sc.supply_carried, [rid]);
+        if (returned) {
+          defected = safeInt(defected + enter);
+        } else {
+          defected = safeInt(defected + sc.troops_active);
+          ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(r.supply_stock + sc.supply_carried));
+        }
+        closeCampaign(ctx, diffs, scid, 'completed');
+      }
+    }
   }
   ctx.set(diffs, 'regions', rid, 'garrison', defected);
   abortFriendlySiege(ctx, rid, actor, record.incident_id);

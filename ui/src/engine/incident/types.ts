@@ -702,6 +702,14 @@ export interface ConfigValues {
   /** 0/1。別の接する敵がいなくなり支えられる相手に自分から和睦を破って出兵する（Issue #226 試作）。 */
   PEACE_BREAK: number;
   /** 0/1。ある地を取り戻したい者の要請と、道を断る相手への出兵・和睦破棄（Issue #226 試作）。 */
+  /** 0/1。占領→支配移行時に max(popCeiling, reserveFloor) を超える余り兵を出撃元・合力元へ帰還させる（#384/#448、e4-0.55 で既定 1）。 */
+  CONQUEST_RETURN_EXCESS: number;
+  /** 0/1。自軍攻囲中の浸透完了時に守備目標（popCeiling/2）の不足分を攻囲軍から城へ残し、残りを帰還させる（#280/#448、e4-0.55 で既定 1）。 */
+  SIEGE_INFILTRATION_GARRISON: number;
+  /** 0/1。上洛の要請を目的地の持ち主本人まで続け、開始後に目的地の支配が替わったら要請を完了とする（#280/#448、e4-0.55 で既定 1）。 */
+  PASSAGE_REQUEST_DESTINATION: number;
+  /** 0/1。上洛の要請の動機（MOTIVE_REQUEST_POINTS）を浸透の評価にも加える（#280/#448、e4-0.55 で既定 1）。 */
+  PASSAGE_REQUEST_INFILTRATION: number;
   PASSAGE_REQUEST: number;
   /** 無領で漂流中の勢力の家臣の忠誠が毎月下がる量（0 = 無効）。 */
   LANDLESS_LOYALTY_DECAY: number;

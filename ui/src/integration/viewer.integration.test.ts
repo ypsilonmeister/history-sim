@@ -115,15 +115,15 @@ describe('発生型ビューア', () => {
   });
 
   it('出陣と同じ月に占領へ移った作戦は、占領中の矢印1本だけになる', () => {
-    // e4-0.54（#448）で織田の南近江取得が1568-01に早まり、三好が取り返す出陣と同月占領は1571-09に移る。
-    const month = toIndex([1571, 9]);
+    // e4-0.55（#448/#280）で織田が南近江と山城を保持し三好の再奪還が起きないため、1561-07の長宗我部（岡豊→本山）の同月占領で検証する。
+    const month = toIndex([1561, 7]);
     const r = run(NAT, [], month);
     const launched = r.chronicle.filter((i) => i.month_index === month && i.kind === 'invasion_launched'
-      && r.state.campaigns[i.campaign_id!]?.attacker === 'miyoshi'
-      && r.state.campaigns[i.campaign_id!]?.target === 'omi_south');
+      && r.state.campaigns[i.campaign_id!]?.attacker === 'chosokabe'
+      && r.state.campaigns[i.campaign_id!]?.target === 'tosa_motoyama');
     expect(launched).toHaveLength(1);
     expect(r.state.campaigns[launched[0].campaign_id!]).toMatchObject({
-      attacker:'miyoshi', origin:'yamashiro', target:'omi_south', phase:'occupying',
+      attacker:'chosokabe', origin:'tosa_okou', target:'tosa_motoyama', phase:'occupying',
     });
   });
 

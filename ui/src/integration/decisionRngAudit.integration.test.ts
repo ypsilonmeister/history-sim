@@ -74,7 +74,9 @@ describe('decisionRngAudit integration (Issue #380)', () => {
     delete withoutOzaki.persons['ozaki-no-tsubone'];
 
     const legacy = { SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0, NON_COMBATANT_WIFE_ENABLED: 0, THEATER_CORPS_ENABLED: 0,
-      INFILTRATION_WAR_YEAR_BONUS: 0 };
+      INFILTRATION_WAR_YEAR_BONUS: 0,
+      CONQUEST_RETURN_EXCESS: 0, SIEGE_INFILTRATION_GARRISON: 0,
+      PASSAGE_REQUEST_DESTINATION: 0, PASSAGE_REQUEST_INFILTRATION: 0 };
     const baseCur = runAudit(frozenWorld, 'current', 7, 20, false, undefined, legacy);
     const targetCur = runAudit(withoutOzaki, 'current', 7, 20, false, undefined, legacy);
     const diffCur = compareDecisionAudit(baseCur.run, targetCur.run, baseCur.audit, targetCur.audit, frozenRegionIds);
