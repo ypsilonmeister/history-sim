@@ -130,6 +130,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
   if (out.mediated_pairs) out.mediated_pairs = out.mediated_pairs.map((pair: string[]) => pair.map(f => sub('factions', f)));
   for (const rel of out.relations) {
     rel.between = rel.between.map((f: string) => sub('factions', f));
+    for (const e of rel.last_attacks ?? []) fields(e, 'factions', 'actor');
     if (rel.mutual_peace?.heads) rel.mutual_peace.heads = rel.mutual_peace.heads.map((p: string | null) => sub('persons', p));
   }
   for (const c of Object.values<Rec>(out.campaigns)) {
@@ -252,6 +253,7 @@ export function timeShiftedWorld(world: State, yearOffset = 100, interventions: 
     for (const key of ['since_month', 'expires_month', 'last_month']) {
       if (typeof rel[key] === 'number') rel[key] += offset;
     }
+    for (const e of rel.last_attacks ?? []) e.month_index += offset;
     const progress = rel.war_progress;
     if (progress) {
       progress.last_month += offset;

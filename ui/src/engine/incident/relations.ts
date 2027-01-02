@@ -3,6 +3,7 @@ import type { Relation, MutualPeaceMeta, Faction, State, ConfigValues, ReasonRec
 import { floorDiv, safeInt, sortedKeys, req, compareStr, compareTuple } from './pycompat.ts';
 import { abortCampaignsBetween } from './forces.ts';
 import { isFriendly, isCollapsed, isNominalHouse, isStub, factionTotalTroops, getReadCache } from './state.ts';
+import * as lineage from './lineage.ts';
 import { routeClosed } from './terrain.ts';
 import type { Context } from './context.ts';
 
@@ -268,6 +269,38 @@ export function expireReasonRecords(ctx: Context): void {
 /** 勢力の本領（§11-106）。 */
 export const seatOf = (f: Faction): string | null => f.seat_region ?? f.home_region ?? null;
 
+// §11-112 過去の月の履歴を読まず、再開に必要な情報を関係に残す。
+export function periodStartMonth(state: State): number {
+  const start = state.period.start;
+  return typeof start === 'number' ? start : lineage.monthIndex(start[0], start[1]);
+}
+
+/** 交戦相手を攻めた月を戦ごとに残す（#448）。点が0なら何もしない。 */
+export function recordWarAttack(ctx: Context, attacker: string, defender: string): void {
+  if (!ctx.config.INFILTRATION_UNANSWERED_WAR_POINTS) return;
+  const rel = ctx.state.relations.find((r) => r.kind === 'war' && samePair(r.between, attacker, defender));
+  if (!rel) return;
+  rel.last_attacks = [...(rel.last_attacks ?? []).filter((e) => e.actor !== attacker),
+    { actor: attacker, month_index: ctx.month_index }];
+}
+
+/** 支配する地域の石高の合計。 */
+const controlledKokudaka = (state: State, fid: string): number =>
+  safeInt(Object.values(state.regions).reduce((sum, r) => (r.controller === fid ? sum + r.kokudaka : sum), 0));
+
+/** other が攻め返してこなくなってからの満年数（#448）。交戦相手を最近攻めていて、
+ *  国力（支配する石高）で劣らない家だけが数える。負けている家の寝返りは、弱い側へは向かわない。 */
+export function unansweredWarYears(state: State, cfg: ConfigValues, month: number, actor: string, other: string): number {
+  const rel = findRelation(state, actor, other);
+  if (rel?.kind !== 'war') return 0;
+  const last = (fid: string): number | undefined => rel.last_attacks?.find((e) => e.actor === fid)?.month_index;
+  const own = last(actor);
+  if (own === undefined || month - own > cfg.REASON_WINDOW_MONTHS) return 0;
+  const since = Math.max(rel.since_month ?? periodStartMonth(state), last(other) ?? Number.MIN_SAFE_INTEGER);
+  const years = Math.max(0, floorDiv(safeInt(month - since), 12));
+  return years > 0 && controlledKokudaka(state, actor) >= controlledKokudaka(state, other) ? years : 0;
+}
+
 export const remembersSeatResistance = (cfg: ConfigValues): boolean =>
   cfg.INFILTRATION_RESIST_MEMORY === 1 && cfg.INFILTRATION_WAR_BONUS > 0 && cfg.SEAT_RESIST_ENABLED === 1;
 
@@ -361,7 +394,7 @@ export function setPairRelation(ctx: Context, diffs: StateDiff[], a: string, b: 
     }
   }
   const created: Relation | null = kind === null ? null : { between: pair, kind };
-  if (created?.kind === 'war' && ctx.config.WAR_STALEMATE_MONTHS) created.since_month = ctx.month_index;
+  if (created?.kind === 'war' && (ctx.config.WAR_STALEMATE_MONTHS || ctx.config.INFILTRATION_UNANSWERED_WAR_POINTS)) created.since_month = ctx.month_index;
   if (created?.kind === 'hostile' && ctx.config.HOSTILE_SOFTEN_MONTHS) created.last_month = ctx.month_index;
   if (created?.kind === 'truce' && options.expiresMonth !== undefined) created.expires_month = options.expiresMonth;
   if (created?.kind === 'truce' && options.mutualPeace !== undefined) created.mutual_peace = options.mutualPeace;

@@ -201,6 +201,8 @@ export interface Relation {
   since_month?: number;
   expires_month?: number;
   war_progress?: WarProgress;
+  /** この戦（war）で双方が最後に相手を攻めた月（INFILTRATION_UNANSWERED_WAR_POINTS > 0 のときだけ記録、#448）。 */
+  last_attacks?: { actor: string; month_index: number }[];
   last_month?: number;
   mutual_peace?: MutualPeaceMeta;
   between: string[];
@@ -832,6 +834,9 @@ export interface ConfigValues {
   INFILTRATION_THRESHOLD: number;
   /** 対象地域の支配勢力と交戦状態（war）にあるとき浸透の評価点へ足す加点。0 で無効（既定 10）。 */
   INFILTRATION_WAR_BONUS: number;
+  /** 交戦相手が攻め返してこなくなってからの満1年ごとに、交戦加点へ足す点（既定 1、0 で無効）。
+   *  足すのは、支配する石高が相手以上で、直近に相手を攻めている家だけ。足す分は交戦加点と同じ大きさまで。 */
+  INFILTRATION_UNANSWERED_WAR_POINTS: number;
   /** 同じ本領で抵抗を受けた経験が続く間、交戦加点を外す。 */
   INFILTRATION_RESIST_MEMORY: number;
   /** 支配交代から新規の浸透開始を抑える冷却期間（か月）。0 で無効（既定 12、Issue #280）。 */

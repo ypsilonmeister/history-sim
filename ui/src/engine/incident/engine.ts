@@ -181,6 +181,8 @@ export class IncidentConfig {
       INFILTRATION_THRESHOLD: 122,
       // 交戦相手（war）の領地への浸透加点（0 で無効）。荒廃・守備減を戦っている当事者が活かしやすくする（e4-0.37 で既定 10）
       INFILTRATION_WAR_BONUS: 10,
+      // 攻め返してこない、国力で勝らない交戦相手へは、満1年ごとに交戦加点を増やす（0 で無効、#448、e4-0.54 で既定 1）
+      INFILTRATION_UNANSWERED_WAR_POINTS: 1,
       // 本領抵抗を受けた地域・相手・当主では交戦加点を外す（e4-0.37 で既定 1）
       INFILTRATION_RESIST_MEMORY: 1,
       // 支配交代から新規の浸透開始を抑える冷却期間（か月、既定 12、0 で無効、Issue #280）
@@ -383,7 +385,7 @@ export class IncidentConfig {
       }
     };
     atLeast(0, 'REGION_SCALE_INCOME', 'FRONT_CONTINUITY_PENALTY', 'UNMOTIVATED_INVASION_PENALTY', 'UNMOTIVATED_INFILTRATION_PENALTY',
-      'INFILTRATION_WAR_BONUS', 'INFILTRATION_CONTROL_COOLDOWN_MONTHS', 'WAR_STALEMATE_MONTHS', 'FRONT_SUPPRESSION_RECENT_MONTHS', 'HOSTILE_SOFTEN_MONTHS',
+      'INFILTRATION_WAR_BONUS', 'INFILTRATION_UNANSWERED_WAR_POINTS', 'INFILTRATION_CONTROL_COOLDOWN_MONTHS', 'WAR_STALEMATE_MONTHS', 'FRONT_SUPPRESSION_RECENT_MONTHS', 'HOSTILE_SOFTEN_MONTHS',
       'MORTALITY_INIT_KNEE_MONTHS',
       'STALEMATE_CONTAIN_MIN_REPULSES', 'STALEMATE_CONTAIN_MIN_GARRISON', 'STALEMATE_CONTAIN_MIN_INTELLECT', 'STALEMATE_CONTAIN_PENALTY');
     atLeast(1, 'MEANS_FAILURE_MONTHS', 'FRONT_CONTINUITY_MONTHS', 'FRONT_CONTINUITY_MIN_LAUNCHES', 'REASON_WINDOW_MONTHS',
@@ -557,6 +559,7 @@ export class IncidentEngine {
     if (this.config.ALLIANCE_REFUSAL_MEMORY !== 1) delete this.state.alliance_refusals;
     if (this.config.STALEMATE_CONTAIN_MIN_REPULSES === 0) delete this.state.repulse_counts;
     if (this.config.THEATER_CORPS_ENABLED !== 1) delete this.state.theater_corps;
+    if (!this.config.INFILTRATION_UNANSWERED_WAR_POINTS) for (const rel of this.state.relations) delete rel.last_attacks;
     for (const faction of Object.values(this.state.factions)) {
       if (this.config.RETAINER_BURDEN_ENABLED !== 1) delete faction.retainer_burden_progress;
       if (faction.leadership_head_changed_month === undefined) {

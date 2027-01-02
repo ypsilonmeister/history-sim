@@ -773,6 +773,12 @@ export function validateInvariants(state: State): void {
     for (const field of ['since_month', 'expires_month', 'last_month'] as const) {
       require(rel[field] === undefined || Number.isSafeInteger(rel[field]), `invalid ${field} for ${key}`);
     }
+    if (rel.last_attacks !== undefined) {
+      require(rel.kind === 'war' && Array.isArray(rel.last_attacks) && rel.last_attacks.length <= 2
+        && new Set(rel.last_attacks.map((e) => e.actor)).size === rel.last_attacks.length
+        && rel.last_attacks.every((e) => rel.between.includes(e.actor) && Number.isSafeInteger(e.month_index)),
+      `invalid last_attacks for ${key}`);
+    }
     const progress = rel.war_progress;
     if (progress !== undefined) {
       require(Number.isSafeInteger(progress?.last_month), `invalid war progress for ${key}`);
