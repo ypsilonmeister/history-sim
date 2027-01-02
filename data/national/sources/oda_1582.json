@@ -1,0 +1,394 @@
+{
+  "meta": {
+    "issue": 448,
+    "related_issues": [503],
+    "batch": "oda-1582-20270102",
+    "as_of": "1560-05",
+    "checked_on": "2027-01-02",
+    "record": "docs/decisions/2027-01-02_issue-448-503_oda-1582-cast-and-gaps.md",
+    "scope": "1574〜1582年の織田家臣団（明智光秀ほか）の史料確認と、1560年5月時点に生年を確認できる織田・森家の一門3名の配置。heirs・heir_status・当主・領地・外交・期間の終端・エンジン・既存台帳 oda.json は変えない。",
+    "prior_verdicts": "oda.json・saito.json・kinai.json・tanba.json の既存判定はそのまま凍結する。本台帳は新規3名の配置根拠と1582年視点での保留・相互参照を収める。",
+    "held_note": "held_candidates は盤面に置かない。source_ids を持つ項目は閲覧済みのコトバンク本文（compiled）で、1560年5月時点の所属未確定または生年・仕官年の異説を理由に保留とする。"
+  },
+  "sources": [
+    {
+      "id": "O82-NOBUKATSU",
+      "url": "https://kotobank.jp/word/%E7%B9%94%E7%94%B0%E4%BF%A1%E9%9B%84-17784",
+      "title": "コトバンク「織田信雄」",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "永禄元～寛永7年（1558～1630）。織田信長の次男。生月は未記載。"
+    },
+    {
+      "id": "O82-NOBUTAKA",
+      "url": "https://kotobank.jp/word/%E7%B9%94%E7%94%B0%E4%BF%A1%E5%AD%9D-40520",
+      "title": "コトバンク「織田信孝」",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "永禄元～天正11年（1558～1583）。織田信長の三男、伊勢神戸氏の養子（養子入りの時期・生月は未記載）。"
+    },
+    {
+      "id": "O82-NAGAYOSHI",
+      "url": "https://kotobank.jp/word/%E6%A3%AE%E9%95%B7%E5%8F%AF-142913",
+      "title": "コトバンク「森長可」",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "永禄元年（1558）～1584年（天正12年4月9日討死、27歳）。森可成の子・次男。生月は未記載。"
+    },
+    {
+      "id": "O82-MITSUHIDE",
+      "url": "https://kotobank.jp/word/%E6%98%8E%E6%99%BA%E5%85%89%E7%A7%80-14506",
+      "title": "コトバンク「明智光秀」（デジタル大辞泉・精選版 日本国語大辞典・改訂新版 世界大百科事典・日本大百科全書）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "生年は1528ころ／1528?／？（享年55歳とも57歳とも）。没年は天正10年（1582）。世界大百科・ニッポニカは初め越前の朝倉義景に仕え、ついで足利義昭・織田信長に従ったと記すが、朝倉・織田への仕官開始年は閲覧本文に未記載。"
+    },
+    {
+      "id": "O82-HIDENAGA",
+      "url": "https://kotobank.jp/word/%E8%B1%8A%E8%87%A3%E7%A7%80%E9%95%B7-19046",
+      "title": "コトバンク「豊臣秀長」（改訂新版 世界大百科事典）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "生没年1541-91（天文10-天正19）。豊臣秀吉の異父弟。1577年以降秀吉の中国征伐に従って頭角をあらわすと記す。1560-05時点の織田仕官は未記載。別項目「羽柴秀長」は未閲覧。"
+    },
+    {
+      "id": "O82-TOSHIMITSU",
+      "url": "https://kotobank.jp/word/%E6%96%8E%E8%97%A4%E5%88%A9%E4%B8%89-68118",
+      "title": "コトバンク「斎藤利三」",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "1534/38－1582（天文3／7年生まれ）。斎藤義竜・稲葉一鉄・織田信長に従い、天正8年（1580）明智光秀に仕える。"
+    },
+    {
+      "id": "O82-HIDEMITSU",
+      "url": "https://kotobank.jp/word/%E6%98%8E%E6%99%BA%E7%A7%80%E6%BA%80-423749",
+      "title": "コトバンク「明智秀満」",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "天文6～天正10年（1537～1582）。明智光秀の女婿とも従弟ともいう。1560-05時点の所属は未記載。"
+    },
+    {
+      "id": "O82-KAWAJIRI",
+      "url": "https://kotobank.jp/word/%E6%B2%B3%E5%B0%BB%E7%A7%80%E9%9A%86-1067871",
+      "title": "コトバンク「河尻秀隆」",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "大永7年（1527）～天正10年（1582）6月18日。通称与兵衛。織田信秀に仕え、ついで信長の黒母衣衆。1569年美濃勝山城主、1575年岩村城将、1582年甲斐一国を与えられ一揆で殺害。"
+    },
+    {
+      "id": "O82-SASSA",
+      "url": "https://kotobank.jp/word/%E4%BD%90%E3%80%85%E6%88%90%E6%94%BF-69187",
+      "title": "コトバンク「佐々成政」",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "生年は「?」および天文8年（1539）。没年は天正16年（1588）。はじめ織田信長に仕えるが、1560-05時点の入仕時期は未記載。oda.json の S15（1536–1588）とも生年が異なる。"
+    },
+    {
+      "id": "O82-TOSHIIE",
+      "url": "https://kotobank.jp/word/%E5%89%8D%E7%94%B0%E5%88%A9%E5%AE%B6-16541",
+      "title": "コトバンク「前田利家」",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "天文7～慶長4年（1538～1599）。初め信長に従い桶狭間の戦いなどに武功。1560年開始時点の浪人・帰参経緯は oda.json O-P11（S13/S14）を参照。"
+    }
+  ],
+  "records": [
+    {
+      "id": "oda-nobukatsu",
+      "kind": "person",
+      "claim_id": "O82-P-oda-nobukatsu",
+      "name": "織田信雄",
+      "faction": "oda",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "O82-NOBUKATSU"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "永禄元年（1558）生、信長の次男。生月は不明のため1月の仮置き（§11-82）。1560年5月時点の後継指定は確認できないため heirs には入れず、一門としてだけ置く。",
+      "life_history": {
+        "birth_year": 1558,
+        "birth_month": null,
+        "death_year": 1630
+      }
+    },
+    {
+      "id": "oda-nobukatsu",
+      "kind": "stats",
+      "claim_id": "O82-S-oda-nobukatsu",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "values": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "note": "successors.json と同じ role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "oda-nobukatsu",
+      "kind": "kinship",
+      "claim_id": "O82-K-oda-nobukatsu",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "O82-NOBUKATSU"
+      ],
+      "in_world": true,
+      "house": "oda-house",
+      "membership": "birth",
+      "father": "oda-nobunaga",
+      "mother": null,
+      "note": "織田家への出生所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "oda-nobutaka",
+      "kind": "person",
+      "claim_id": "O82-P-oda-nobutaka",
+      "name": "織田信孝",
+      "faction": "oda",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "O82-NOBUTAKA"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "永禄元年（1558）生、信長の三男。生月は不明のため1月の仮置き（§11-82）。伊勢神戸氏への養子入りは時期未照合のため盤面には入れず、heirs にも入れない。",
+      "life_history": {
+        "birth_year": 1558,
+        "birth_month": null,
+        "death_year": 1583
+      }
+    },
+    {
+      "id": "oda-nobutaka",
+      "kind": "stats",
+      "claim_id": "O82-S-oda-nobutaka",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "values": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "note": "successors.json と同じ role=heir 16名の項目別中央値（端数切り捨て）。人物の評価ではない。"
+    },
+    {
+      "id": "oda-nobutaka",
+      "kind": "kinship",
+      "claim_id": "O82-K-oda-nobutaka",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "O82-NOBUTAKA"
+      ],
+      "in_world": true,
+      "house": "oda-house",
+      "membership": "birth",
+      "father": "oda-nobunaga",
+      "mother": null,
+      "note": "織田家への出生所属は血縁からの推定。年月は不明のため from/to は null。"
+    },
+    {
+      "id": "mori-nagayoshi",
+      "kind": "person",
+      "claim_id": "O82-P-mori-nagayoshi",
+      "name": "森長可",
+      "faction": "oda",
+      "role": "retainer",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "O82-NAGAYOSHI"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": true,
+      "note": "永禄元年（1558）生、織田家臣森可成の子（次男）。生月は不明のため1月の仮置き（§11-82）。1560-05時点は2歳（幼児）のため出陣・守将・継承には影響しない。",
+      "life_history": {
+        "birth_year": 1558,
+        "birth_month": null,
+        "death_year": 1584
+      }
+    },
+    {
+      "id": "mori-nagayoshi",
+      "kind": "stats",
+      "claim_id": "O82-S-mori-nagayoshi",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "values": {
+        "leadership": 43,
+        "valor": 45,
+        "intellect": 54,
+        "politics": 53,
+        "loyalty": 74,
+        "ambition": 46
+      },
+      "note": "successors.json と同じ role=heir 16名の項目別中央値（端数切り捨て）を一律使用。人物の評価ではない。"
+    },
+    {
+      "id": "mori-nagayoshi",
+      "kind": "kinship",
+      "claim_id": "O82-K-mori-nagayoshi",
+      "verdict": "adopted_with_note",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "O82-NAGAYOSHI"
+      ],
+      "in_world": true,
+      "house": null,
+      "membership": null,
+      "father": "mori-yoshinari",
+      "mother": null,
+      "note": "父・森可成は既に world_1560.json に登録済みで家所属を持たないため、lineage.parentage のみ登録し memberships は追加しない。"
+    }
+  ],
+  "held_candidates": [
+    {
+      "id": "akechi-mitsuhide",
+      "name": "明智光秀",
+      "faction_later": "oda",
+      "reason": "1560-05時点の織田所属は時代逆行（越前朝倉→足利義昭→織田信長の順）。生年も1528ころ／1528?／？（享年55歳とも57歳とも）で確定せず、朝倉への仕官開始年も閲覧本文に未記載。途中仕官・移籍の仕組みも未実装のため保留。",
+      "source_ids": [
+        "O82-MITSUHIDE"
+      ]
+    },
+    {
+      "id": "hashiba-hidenaga",
+      "name": "羽柴秀長（豊臣秀長）",
+      "faction_later": "oda",
+      "reason": "世界大百科事典は1541-91生没・1577年以降秀吉の中国征伐に従って頭角をあらわすと記す。1560-05時点の織田仕官が確認できず、別項目「羽柴秀長」も未確認のため保留。",
+      "source_ids": [
+        "O82-HIDENAGA"
+      ]
+    },
+    {
+      "id": "akechi-hidemitsu",
+      "name": "明智秀満",
+      "faction_later": "oda",
+      "reason": "1537-1582生没、明智光秀の女婿とも従弟ともいう。1560-05時点の所属が確認できず、光秀の途中仕官も未実装のため保留。",
+      "source_ids": [
+        "O82-HIDEMITSU"
+      ]
+    },
+    {
+      "id": "saito-toshimitsu",
+      "name": "斎藤利三",
+      "faction_later": "oda",
+      "reason": "1534/38-1582生没、斎藤義竜・稲葉一鉄・織田信長に従い、天正8年（1580）明智光秀に仕える。生年異説と1560-05時点の帰属未確定、saito.json W158-P26 の保留を維持。",
+      "source_ids": [
+        "O82-TOSHIMITSU"
+      ],
+      "cross_ref": {
+        "file": "data/national/sources/saito.json",
+        "target_id": "W158-P26"
+      }
+    },
+    {
+      "id": "kawajiri-hidetaka",
+      "name": "河尻秀隆",
+      "faction_later": "oda",
+      "reason": "格上げ候補。oda.json O-P10 は source_ids 空・unverified だが、O82-KAWAJIRI で1527-1582生没と織田信秀→信長黒母衣衆への仕官を確認。一方、O-P10 が挙げた清洲側の「河尻与一」との異同確認と1560-05当月の公的／一次確認が残るため本台帳でも保留とし、oda.json は凍結する。",
+      "source_ids": [
+        "O82-KAWAJIRI"
+      ],
+      "cross_ref": {
+        "file": "data/national/sources/oda.json",
+        "target_id": "O-P10"
+      }
+    },
+    {
+      "id": "sassa-narimasa",
+      "name": "佐々成政",
+      "faction_later": "oda",
+      "reason": "O82-SASSA は生年を「?」および1539とし、oda.json の S15（1536-1588）とも相違。1560-05時点の入仕時期も未確認のため O-P09 の保留を維持。",
+      "source_ids": [
+        "O82-SASSA"
+      ],
+      "cross_ref": {
+        "file": "data/national/sources/oda.json",
+        "target_id": "O-P09"
+      }
+    },
+    {
+      "id": "maeda-toshiie",
+      "name": "前田利家",
+      "faction_later": "oda",
+      "reason": "oda.json O-P11（公式資料 S13/S14）により1560年開始時点は浪人・出仕停止（1561年帰参）。途中帰参の仕組みが未実装のため保留を維持。",
+      "source_ids": [
+        "O82-TOSHIIE"
+      ],
+      "cross_ref": {
+        "file": "data/national/sources/oda.json",
+        "target_id": "O-P11"
+      }
+    }
+  ],
+  "cross_refs": [
+    {
+      "id": "hosokawa-fujitaka",
+      "file": "data/national/sources/kinai.json",
+      "target_id": "W159-FUJITAKA",
+      "note": "1534-1610、1560-05時点は足利義輝の近侍。後の光秀との連携は途中仕官・移籍の仕組み待ち。"
+    },
+    {
+      "id": "ashikaga-yoshiaki",
+      "file": "data/national/sources/kinai.json",
+      "target_id": "W159-YOSHIAKI",
+      "note": "義輝の弟。将軍就任や1560年の所在・動静は未確定。world_1560.json では passage_requests の記録のみ。"
+    },
+    {
+      "id": "araki-murashige",
+      "file": "data/national/sources/tanba.json",
+      "target_id": "STR-01",
+      "note": "1535-1586。1560-05時点の直接奉公先を未確定とし、1574年伊丹城奪取・1578年信長離反を遡及しない。"
+    }
+  ]
+}
