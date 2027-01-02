@@ -6,6 +6,8 @@ export interface RetainerPressurePair {
 }
 
 export interface Person {
+  /** Scoped collective commander, never a general free commander. */
+  collective_command_only?: boolean;
   pardoned_month?: number | null;
   retainer_pressure_profile?: {
     faction: string;
@@ -163,6 +165,8 @@ export interface Region {
 }
 
 export interface Campaign {
+  /** One-month limited collective operation, not land acquisition authority. */
+  collective_order?: string;
   defense_observed?: boolean;
   attacker: string;
   commander: string;
@@ -383,6 +387,8 @@ export interface TheaterCorps {
 export interface State {
   /** Opt-in institutional case; no default world contains this record. */
   institutional_case?: import("./institutionalTypes.ts").InstitutionalCaseState;
+  local_autonomy?: import("./localAutonomyTypes.ts").LocalAutonomyState;
+  collective_military?: import("./collectiveMilitaryTypes.ts").CollectiveMilitaryState;
   period: { start: When; end: When };
   factions: Record<string, Faction>;
   persons: Record<string, Person>;
@@ -466,7 +472,8 @@ export interface InvasionIntent {
   /** 種別の判別用（内部のみ。省略は侵攻）。 */
   readonly kind?: 'invasion';
   attacker_id: string;
-  deciding_head_id: string;
+  deciding_head_id: string | null;
+  collective_order?: string;
   commander_id: string;
   origin_region: string;
   target_region: string;

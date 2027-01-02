@@ -7,11 +7,11 @@ import { shortWorld } from '../test-fixtures/worlds.ts';
 import { WORLD_LABELS, worldIds } from './worldCatalog.ts';
 import type { WorldDef, WorldLookup } from './worldDef.ts';
 import { createWorldSource, defaultWorldSource, type WorldLoaders } from './worldSource.ts';
-import { getWorld, lookupWorld } from './worlds.ts';
+import { getWorld, lookupWorld, worlds } from './worlds.ts';
 
 const def = () => getWorld('okehazama_world')!;
 const loaders = (okehazama: () => Promise<WorldDef>): WorldLoaders =>
-  ({ okehazama_world: okehazama, owari_1552: okehazama, national_1560: okehazama, national_1560_institutions: okehazama });
+  ({ okehazama_world: okehazama, owari_1552: okehazama, national_1560: okehazama, national_1560_institutions: okehazama, national_1560_local_autonomy: okehazama, national_1560_local_command: okehazama });
 
 describe('世界の読み込み', () => {
   it('同じ世界の同時要求を1回にまとめ、読み込み後は get で引ける', async () => {
@@ -42,6 +42,7 @@ describe('世界の読み込み', () => {
   });
 
   it('動的 import の経路と getWorld が同じ定義を返し、id と表示名がカタログに一致する', async () => {
+    expect(worldIds()).toEqual(Object.keys(worlds()));
     for (const id of worldIds()) {
       const loaded = await defaultWorldSource.load(id);
       expect(loaded).toBe(getWorld(id));

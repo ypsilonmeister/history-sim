@@ -11,3 +11,5 @@ export { IncidentFactions, IncidentRegions, IncidentStatus } from './incident/St
 export { corpsChronicle } from '../adapter/corpsView.ts';
 export { successionCutInsFor } from '../adapter/successionView.ts';
 export { makeIncidentSpecimen } from '../state/specimens.ts';
+
+export { default as People } from './incident/People.tsx';
