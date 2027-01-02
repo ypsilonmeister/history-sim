@@ -287,7 +287,7 @@ export function incidentTitle(incident: Incident, named: Named): string {
     case 'retreat':
       return `${faction('attacker')}の撤退（${region}）`;
     case 'authority_transferred':
-      return `${factionFullLabel(role('faction'), state)}の実権移行: ${person('predecessor')} → ${person('successor')}`;
+      return `${factionFullLabel(role('faction'), state)}の実権移行: ${person('predecessor')} → ${person('successor')}${outcome.reason ? '（後見）' : ''}`;
     case 'abdication':
       return `${factionFullLabel(role('faction'), state)}の家督譲渡: ${person('predecessor')} → ${person('successor')}`;
     case 'succession':

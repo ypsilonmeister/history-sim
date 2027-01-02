@@ -5,7 +5,7 @@ import type { Context } from './context.ts';
 import type { Incident, State, StateDiff, Relation } from './types.ts';
 import { req, sortedKeys, compareStr, compareTuple, safeInt, pyJson } from './pycompat.ts';
 import { reconcileAbdication, reconcileInfiltrations } from './reconcile.ts';
-import { activeCampaigns, effectiveAuthority } from './state.ts';
+import { activeCampaigns, effectiveAuthority, isActiveInfiltrationAgent, isStub, NON_AGENT_ROLES } from './state.ts';
 import { abortCampaign, abortFriendlySiege, clearOccupation, disperse, closeCampaign } from './forces.ts';
 import { clearNominal, nominal } from './authority.ts';
 import { acceptPatron } from './relations.ts';
@@ -83,6 +83,54 @@ export function recordAuthorityTransfer(ctx: Context, fid: string, predecessor: 
   ctx.set(transfer.state_diffs, 'factions', fid, 'de_facto_leader', null);
   ctx.set(transfer.state_diffs, 'factions', fid, 'authority_transferred_month', ctx.month_index);
   ctx.set(transfer.state_diffs, 'factions', fid, 'authority_transfer_incident_id', transfer.incident_id);
+}
+
+/** 未成年の当主 head と同じ勢力にいる、最も近い父方の直系尊属。後見になれる者がいなければ undefined。 */
+function nearestGuardian(state: State, fid: string, head: string): string | undefined {
+  const father = (pid: string) => state.lineage?.parentage?.[pid]?.father;
+  // 血縁に循環が無いことは validateInvariants が確かめている
+  for (let pid = father(head); pid != null; pid = father(pid)) {
+    const p = state.persons[pid];
+    if (p?.alive && !p.minor && p.faction === fid && !NON_AGENT_ROLES.includes(p.role)
+      && !isActiveInfiltrationAgent(state, pid)) return pid;
+  }
+}
+
+/**
+ * 当主が未成年で実権者もいない家では、父方の直系尊属が後見として実権を持つ（Issue #384）。
+ * 当主が成人するか替わったら実権を返し、後見は就く前の役に戻る。
+ * 生年の記録がない当主は、未成年と記録されていても成人する月が決まらないので対象にしない。
+ * 死亡と継承の後に呼ぶので、当主は生きている。
+ * read: persons, lineage, infiltrations / write: factions.{guardian,de_facto_leader}, persons.role
+ */
+export function resolveGuardians(ctx: Context): void {
+  const { state } = ctx;
+  for (const fid of sortedKeys(state.factions)) {
+    const f = state.factions[fid];
+    const { head, guardian } = f;
+    const child = head !== null && !isStub(state, fid) ? state.persons[head] : null;
+    const ward = child?.minor && child.birth_month != null ? head : null;
+    const handOver = (predecessor: string, successor: string | null, leader: string | null, person: string, role: string,
+      outcome?: Record<string, unknown>) => {
+      const { state_diffs: diffs } = ctx.emit('authority_transferred', {
+        roles: { faction: fid, predecessor, successor }, outcome, causalLinks: [f.head_change_incident_id],
+      });
+      ctx.set(diffs, 'factions', fid, 'de_facto_leader', leader);
+      ctx.set(diffs, 'persons', person, 'role', role);
+    };
+    if (guardian) {
+      const { person, role } = guardian;
+      const holds = f.de_facto_leader === person;
+      if (holds && ward === guardian.ward) continue;
+      ctx.set(null, 'factions', fid, 'guardian', null);
+      // 後見が死ぬか家を出るか当主になったときは、実権は既に外れている
+      if (holds) handOver(person, head, null, person, role);
+    }
+    const person = ward && f.de_facto_leader == null && nearestGuardian(state, fid, ward);
+    if (!person) continue;
+    ctx.set(null, 'factions', fid, 'guardian', { person, role: state.persons[person].role, ward });
+    handOver(ward, person, person, person, 'de_facto_leader', { reason: 'guardian' });
+  }
 }
 
 export interface Target {

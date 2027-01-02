@@ -88,6 +88,8 @@ export interface Faction {
   /** 領地を失った勢力の記録（§11-79）。since_month は数え始めの月で、数えていない間は null。 */
   landless?: { region: string; incident_id: string; since_month: number | null } | null;
   de_facto_leader?: string | null;
+  /** 未成年の当主の後見として実権を持つ人物、就く前の役、後見される当主。後見がいない間はキーを持たないか null。 */
+  guardian?: { person: string; role: string; ward: string } | null;
   authority_transferred_month?: number | null;
   authority_transfer_incident_id?: string | null;
   leadership_head_changed_month?: number | null;

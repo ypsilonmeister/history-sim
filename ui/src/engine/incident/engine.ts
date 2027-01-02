@@ -632,6 +632,7 @@ export class IncidentEngine {
       validateInvariants(this.state);
 
       processes.resolveBirthsAndRegencies(ctx);
+      succession.resolveGuardians(ctx);
       processes.resolveAbdications(ctx);
       resolveNominalAuthority(ctx);
       reconcileTheaterCorps(ctx);

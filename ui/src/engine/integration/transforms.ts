@@ -82,6 +82,7 @@ export function anonymizedWorld(world: State, interventions: Intervention[] = []
   out.meta = { anonymized: true };
   for (const f of Object.values<Rec>(out.factions)) {
     fields(f, 'persons', 'head', 'de_facto_leader', 'favored_heir');
+    if (f.guardian) fields(f.guardian, 'persons', 'person', 'ward');
     fields(f, 'houses', 'house');
     if (f.abdication_progress) fields(f.abdication_progress, 'persons', 'head', 'successor');
     if (f.retainer_burden_progress) fields(f.retainer_burden_progress, 'persons', 'head', 'successor');
