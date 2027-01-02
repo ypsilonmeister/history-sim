@@ -1,5 +1,5 @@
 /** 過程が共有する実行文脈と、状態の書込み。 */
-import type { RecentBattle, RngTrace, Incident, State, ConfigValues, StateDiff, RetainerPressurePair } from './types.ts';
+import type { RecentBattle, RngTrace, Incident, State, ConfigValues, StateDiff, RetainerPressurePair, InvasionIntent } from './types.ts';
 import type { RngRollHook } from './rng.ts';
 import type {
   AllianceProbeEvent, CapacityProbeEvent, DecisionProbeEvent, EconomyProbeEvent, InvasionCandidate, InvasionEvaluation, MarginProbeEvent,
@@ -81,6 +81,9 @@ export class Context {
   campaignEnded?: (id: string, month: number) => void;
   /** Research wrapper only: reconstructed from fulfilled agreements each step, never saved as authority. */
   fulfilledMediatedAlliances?: readonly [string,string][];
+  /** Optional scoped military driver; reconstructed from durable orders, never a head substitution. */
+  collectiveMilitary?: { plan(ctx:Context):InvasionIntent[]; approve(ctx:Context,intent:InvasionIntent):boolean;
+    consume(ctx:Context,intent:InvasionIntent,record:Incident):void; continue(ctx:Context,campaignId:string):boolean };
   pending_deaths: [string, string, Incident][] = [];
 
   constructor(state: State, config: ConfigValues, rng: Rng, amplitude: number, chronicle: Incident[],

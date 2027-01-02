@@ -1,3 +1,4 @@
+import { collectiveActive } from './collectiveDiplomacy.ts';
 import { expeditionTroops, houseAuthorityDetail, houseCohesion, nominal } from './authority.ts';
 import {
   killPerson, type Target, resolveFactions, markHeadChange, transferControl, resolveDeathsAndSuccession,
@@ -1249,7 +1250,7 @@ export function estimateInvasion(state: State, cfg: ConfigValues, month: number,
   let commanderDelta = observation && available
     ? floorDiv((observation.modifier - garrisonMod) * left, cfg.INVASION_MEMORY_MONTHS) : 0;
   if (odds) {
-    const defender = occupation ? occupation.commander : expectedDefender(state, cfg, holder, visible, targetId);
+    const defender = occupation ? occupation.commander : expectedDefender(state, cfg, holder, visible, targetId,undefined,month);
     commanderDelta = defender === null ? 0 : safeInt(modifierOf(defender) - garrisonMod);
   }
   const attackerModifier = odds ? modifierOf(commanderId!) : undefined;
@@ -1315,10 +1316,13 @@ function expectedDefender(
   faction: string | null,
   troops: number,
   rid?: string,
-  defendedRegion?: ReadonlyMap<string, string>,
+  defendedRegion?: ReadonlyMap<string, string>, month?:number,
 ): string | null {
   if (faction === null || troops <= 0 || troops < cfg.MIN_NAMED_DEFENDER_TROOPS) return null;
-  let candidates = freeCommanders(state, faction, cfg.NON_COMBATANT_WIFE_ENABLED === 1);
+  const d=state.collective_military?.defense,f=state.factions[faction]?.collective_diplomacy;
+  const scoped=d&&d.faction===faction&&d.region===rid&&d.month===month&&d.assent===true
+    &&f?.active&&f.generation===d.generation&&f.revision===d.revision?d.commander:undefined;
+  let candidates = freeCommanders(state, faction, cfg.NON_COMBATANT_WIFE_ENABLED === 1, scoped);
   if (cfg.DEFENDER_SINGLE_REGION_ENABLED === 1 && rid !== undefined && defendedRegion) {
     candidates = candidates.filter((pid) => {
       const used = defendedRegion.get(pid);
@@ -1723,7 +1727,7 @@ function applyAbdication(ctx: Context, fid: string, head: string, successor: str
  * campaigns.*
  */
 export function resolveConflictsAndLaunch(ctx: Context, intents: AnyIntent[]): void {
-  const invasions: InvasionIntent[] = [];
+  const invasions: InvasionIntent[] = ctx.collectiveMilitary?.plan(ctx) ?? [];
   const alliances: AllianceProposalIntent[] = [];
   const defections: DefectionIntent[] = [];
   const intrigues: IntrigueIntent[] = [];
@@ -1789,10 +1793,14 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
   for (const intent of intents) {
     const fid = intent.attacker_id;
     const faction = req(state.factions, fid);
-    const head = req(persons, intent.deciding_head_id);
-    const commander = req(persons, intent.commander_id);
-    if (!(faction.exists && req(faction, 'status') === 'active' && head.alive
-      && invasionDecisionMaker(state, fid) === intent.deciding_head_id && commander.alive)) {
+    const scoped = intent.collective_order !== undefined;
+    const head = intent.deciding_head_id === null ? null : persons[intent.deciding_head_id];
+    const commander = persons[intent.commander_id];
+    if (!(faction.exists && commander?.alive && (scoped
+      ? intent.deciding_head_id === null && collectiveActive(faction)
+        && ctx.collectiveMilitary?.approve(ctx,intent)
+      : faction.status === 'active' && head?.alive && !commander.collective_command_only
+        && invasionDecisionMaker(state, fid) === intent.deciding_head_id))) {
       reject(intent, 'head_or_commander_dead');
       continue;
     }
@@ -1825,7 +1833,8 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     const corpsId = intent.corps_id;
     const corps = corpsId === undefined ? undefined : state.theater_corps?.[corpsId];
     let commanderId: string;
-    if (corpsId !== undefined) {
+    if (scoped) commanderId = intent.commander_id;
+    else if (corpsId !== undefined) {
       // 判断後の外交・支配移転と委任の失効を確認し、中央の命令には振り替えない。
       if (corpsAttackBlockedByDiplomacy(state, fid, holder)) {
         reject(intent, 'target_already_friendly_or_owned');
@@ -1876,8 +1885,8 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       reject(intent, 'snow_closed');
       continue;
     }
-    const launchShares = concentrationShares(state, cfg, fid, intent.origin_region, ctx.month_index);
-    const launchCap = cfg.CONCENTRATION === 1
+    const launchShares = scoped ? [[intent.origin_region, Math.min(origin.mobilizable_troops,intent.troops_requested)] as [string,number]] : concentrationShares(state, cfg, fid, intent.origin_region, ctx.month_index);
+    const launchCap = scoped || cfg.CONCENTRATION === 1
       ? launchShares.reduce((sum, [, v]) => safeInt(sum + v), 0)
       : expeditionTroops(state, cfg, fid, intent.origin_region, origin.mobilizable_troops);
     const troops = routeTroops(
@@ -1934,7 +1943,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     // 後方からの合力（§11-90）。出兵の可否は起点の兵で決めた後に足す。仮勢力の予定出兵には足さない
     const delegated = corpsRegionsOfFaction(state, fid);
     const allowRear = (rid: string) => (corps ? corps.regions.includes(rid) : !delegated.has(rid));
-    const rear = cfg.REAR_LEVY_ENABLED === 1 && intent.scheduled === undefined
+    const rear = !scoped && cfg.REAR_LEVY_ENABLED === 1 && intent.scheduled === undefined
       ? rearLevy(state, cfg, fid, intent.origin_region, intent.target_region, commanderId, troops, ctx.month_index, allowRear) : [];
     const rearTotal = rear.reduce((sum, s) => safeInt(sum + s.mobilizable + s.garrison), 0);
     const total = safeInt(troops + rearTotal);
@@ -1955,7 +1964,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
         supply_stock: origin.supply_stock,
       },
       outcome: {
-        troops: total, supply, ...scheduledRef(intent),
+        troops: total, supply, ...scheduledRef(intent), ...(scoped?{collective_order:intent.collective_order}:{}),
         ...(rearTotal > 0 ? { rear_levy: rear.map((s) => [s.rid, s.mobilizable + s.garrison]) } : {}),
       },
     });
@@ -1963,7 +1972,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     const diffs = record.state_diffs;
     // 引き落としは編成プールと同じ順（起点→隣接のID順）・同じ上限で行う（§11-68）。
     // 無効時は起点から全量を引く従来の形になる
-    const drawList: [string, number][] = cfg.CONCENTRATION === 1 ? launchShares : [[intent.origin_region, troops]];
+    const drawList: [string, number][] = scoped || cfg.CONCENTRATION === 1 ? launchShares : [[intent.origin_region, troops]];
     let remaining = troops;
     for (const [rid, cap] of drawList) {
       if (remaining <= 0) break;
@@ -1982,6 +1991,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     ctx.set(diffs, 'regions', intent.origin_region, 'supply_stock', safeInt(origin.supply_stock - supply));
     state.campaigns[cid] = {
       attacker: fid,
+      ...(scoped?{collective_order:intent.collective_order}:{}),
       commander: commanderId,
       origin: intent.origin_region,
       target: intent.target_region,
@@ -1998,6 +2008,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       } } : {}),
     };
     ctx.set(diffs, 'persons', commanderId, 'active_campaign_id', cid);
+    if(scoped)ctx.collectiveMilitary!.consume(ctx,intent,record);
     reconcileFactionRetainerPressure(ctx, fid, diffs);
     if (!approved.has(intent.target_region)) approved.set(intent.target_region, []);
     approved.get(intent.target_region)!.push(cid);
@@ -2117,7 +2128,7 @@ function siegeSuperior(ctx: Context, c: Campaign): boolean {
     }
   }
   const defTroops = safeInt(safeInt(target.garrison + expectedLevy(cfg, target)) + relief);
-  const defender = expectedDefender(state, cfg, holder, defTroops, rid);
+  const defender = expectedDefender(state, cfg, holder, defTroops, rid,undefined,ctx.month_index);
   const { atkPower, defEff } = battlePowers(cfg, {
     atkTroops: c.troops_active, atkStats: req(req(state.persons, c.commander), 'stats'), atkHasSupply: true,
     defTroops, defStats: defender ? req(req(state.persons, defender), 'stats') : cfg.DEFAULT_GARRISON_COMMANDER,
@@ -2432,6 +2443,7 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
   const { state, config: cfg } = ctx;
   const persons = state.persons;
   const c = state.campaigns[cid];
+  if(c.collective_order&&!ctx.collectiveMilitary?.continue(ctx,cid)){retreat(ctx,cid,'retreated',c.last_incident_id,'collective_scope_ended');return;}
   const attacker = c.attacker;
   const rid = req(c, 'target');
   const target = req(state.regions, rid);
@@ -2497,7 +2509,7 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
           Math.max(1, floorDiv(defTroops * cfg.SUPPLY_PER_100_TROOPS, 100)));
         ctx.set(diffs, 'regions', rid, 'supply_stock', safeInt(target.supply_stock - used));
       }
-      defCommander = expectedDefender(state, cfg, defFaction, defTroops, rid, defendedRegion);
+      defCommander = expectedDefender(state, cfg, defFaction, defTroops, rid, defendedRegion,ctx.month_index);
       if (defCommander !== null && defendedRegion && !defendedRegion.has(defCommander)) {
         defendedRegion.set(defCommander, rid);
       }
@@ -2702,9 +2714,10 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
   else if (holder !== null && isFriendly(state, attacker, holder)) objective = 'aborted_ally_occupied';
   else objective = 'occupied';
   const succeeded = objective === 'occupied' || objective === 'liberated';
+  if (c.collective_order && succeeded) objective = 'limited_mission_complete';
   const droveOffBesieger = siegeCid !== null && battleOutcome === 'attacker_victory';
   // 攻囲に入れる形（§11-90）。優勢の確認は防衛招集を戻した後に行うので、失敗の記録はそこまで待つ
-  const siegeCandidate = cfg.SIEGE_MONTHS > 0 && objective === 'failed_garrison_held' && campDefCid === null
+  const siegeCandidate = !c.collective_order && cfg.SIEGE_MONTHS > 0 && objective === 'failed_garrison_held' && campDefCid === null
     && !liberation && c.phase === 'marching' && c.troops_active >= minOccGarrison
     && c.supply_carried >= minOccSupply && !besiegedRegions(state).has(rid);
   // 目的失敗の疲弊（Issue #178 候補A'）: 野戦勝利でも占領に失敗した攻めは、攻める側にも疲弊が付く。

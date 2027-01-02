@@ -139,6 +139,7 @@ function play(mode: RunMode) {
           const { controller: defender, occupier } = state.regions[region];
           if (!defender || defender === actor || occupier !== null) continue;
           assert.equal(invasionDecisionMaker(state, actor), maker);
+          assert(maker!==null);
           assert(!pending.has(actor));
           pending.set(actor, { month, actor, region, defender, commander, maker, ...read(actor, region, defender) });
         }
