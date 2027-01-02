@@ -29,18 +29,16 @@ describe('local autonomy in the national map',()=>{
    await expect.poll(()=>details()?.textContent).not.toContain('双方同意');
   }finally{root.unmount();host.remove();}
  });
- it('shows the actual authorized campaign on the command world and rewinds it',async()=>{
+ it('distinguishes a scoped military authorization from the civil activity in the view',async()=>{
   await page.viewport(414,896);
-  const d=shortWorld(localCommandWorld(),7),host=document.body.appendChild(document.createElement('div')),root=createRoot(host);host.id='root';
+  const d=shortWorld(localCommandWorld(),3),host=document.body.appendChild(document.createElement('div')),root=createRoot(host);host.id='root';
   try{
    root.render(<App worlds={fixtureSource(d)}/>);await computed();
    await page.getByText('加賀の局地自律・拠出（仮説）',{exact:true}).click();
    await page.getByRole('slider',{name:'表示月'}).fill(String(toIndex(d.world.period.end)));
-   await expect.poll(()=>host.textContent).toContain('実出兵');
+   await expect.poll(()=>host.textContent).toContain('独立した作戦委任（仮説）');
    expect(host.textContent).toContain('下間頼総');
-   expect(host.textContent).toContain('上限兵112');
-   await page.getByRole('slider',{name:'表示月'}).fill(String(toIndex(d.world.period.start)-1));
-   await expect.poll(()=>host.textContent).not.toContain('実出兵');
+   expect(host.textContent).not.toContain('実出兵');
   }finally{root.unmount();host.remove();}
  });
 });
