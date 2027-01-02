@@ -418,7 +418,7 @@ describe('失敗の記録', () => {
     };
     const engine = new IncidentEngine(state, {
       config: new IncidentConfig({
-        ...MEANS, INVASION_THRESHOLD: -999, MIN_OCCUPATION_GARRISON: 200, CONSOLIDATION_MONTHS: 12, COMMANDER_DEATH_RISK: 100000,
+        ...MEANS, REGION_SCALE_INCOME: 0, INVASION_THRESHOLD: -999, MIN_OCCUPATION_GARRISON: 200, CONSOLIDATION_MONTHS: 12, COMMANDER_DEATH_RISK: 100000,
         TERRAIN_DEFENSE: { plain: 0, hill: 15, mountain: 30, fort: 900 },
       }),
     });

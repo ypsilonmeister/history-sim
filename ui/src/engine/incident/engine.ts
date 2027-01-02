@@ -43,7 +43,7 @@ export class IncidentConfig {
       OVER_CAPACITY_DISBAND: 25,
       STARVATION_ATTRITION_PERCENT: 25,
       MAX_EXHAUSTION_FOR_INVASION: 70,
-      REGION_SCALE_INCOME: 0,
+      REGION_SCALE_INCOME: 3000, // #430、標準収入3000に対する地域規模の比例伸縮（既定有効）
       MIN_INVASION_TROOPS: 200,
       COMMIT_RATIO_PERCENT: 75,
       MIN_LAUNCH_SUPPLY: 20,
@@ -632,6 +632,7 @@ export class IncidentEngine {
       validateInvariants(this.state);
 
       processes.resolveBirthsAndRegencies(ctx);
+      succession.resolveGuardians(ctx);
       processes.resolveAbdications(ctx);
       resolveNominalAuthority(ctx);
       reconcileTheaterCorps(ctx);

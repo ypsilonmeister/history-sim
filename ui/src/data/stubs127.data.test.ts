@@ -176,6 +176,9 @@ const SUCCESSOR_PERSONS = [
 /** 1574〜1582年に向けた織田家臣団台帳（Issue #448・#503）で足した1558年生3名。 */
 const ODA_1582_PERSONS = ['oda-nobukatsu', 'oda-nobutaka', 'mori-nagayoshi'] as const;
 
+/** 三法師の母（Issue #384、仮の人物）。三法師は出生の予定に置く。 */
+const ODA_HEIR_PERSONS = ['sanboshi-mother'] as const;
+
 /** Issue #102 で足した河内畠山。 */
 const KINAI_FACTIONS = ['hatakeyama-kawachi'] as const;
 const CHUGOKU_THIN_PERSONS = ['honjo-tsunemitsu', 'yonehara-tsunahiro', 'mimura-iechika',
@@ -203,9 +206,11 @@ describe('全国の仮置き（Issue #127）', () => {
       };
       // #264: 仮資源値と家臣拠点を混同しない。候補3件だけを個別に検査。
       expect(resource_bases, id).toEqual(draftBases[id]);
+      const pct = id === 'tosa' ? 60 : split ? 90 : 100;
       expect(rest, id).toEqual({
-        occupier: null, occupying_campaign_id: null, occupation_months: 0, terrain: ['hida', 'tosa'].includes(id) ? 'mountain' : 'plain', population: split ? 9000 : 10000,
-        kokudaka: split ? 2700 : 3000, devastation: 0, garrison: split ? 450 : 500, mobilizable_troops: split ? 180 : 200, supply_stock: split ? 180 : 200, provisional: true,
+        occupier: null, occupying_campaign_id: null, occupation_months: 0, terrain: ['hida', 'tosa'].includes(id) ? 'mountain' : 'plain',
+        population: (10000 * pct) / 100, kokudaka: (3000 * pct) / 100, devastation: 0,
+        garrison: (500 * pct) / 100, mobilizable_troops: (200 * pct) / 100, supply_stock: (200 * pct) / 100, provisional: true,
       });
       expect(Number.isSafeInteger(ak) && ak > 0, id).toBe(true);
       if (crossings !== undefined) {
@@ -231,7 +236,7 @@ describe('全国の仮置き（Issue #127）', () => {
 
   it('勢力・人物は基準の全 ID 集合と四国・北陸・九州・丹波・奥羽・関東・中国追加分の完全一致で欠落が無く、毛利・尼子は通常勢力に移る', () => {
     expect(Object.keys(world.factions).sort()).toEqual([...BASELINE_FACTIONS, ...SHIKOKU_FACTIONS, ...HOKURIKU_FACTIONS, ...KYUSHU_FACTIONS, ...OU_FACTIONS, ...KANTO_FACTIONS, ...KINAI_FACTIONS, 'miki', 'tajiri', 'akai', 'akamatsu-tatsuno', 'uragami', 'mimura', 'yukawa-hidaka', 'yamana-tajima', 'miura-mimasaka', 'so-tsushima', 'kanbe-ise', 'honma-hamochi', 'isshiki-tango', 'yamana-inaba', 'tateishi-iki', 'momochi-iga', 'oki-kounoo'].sort());
-    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS, ...KINAI_PERSONS, ...HOJO_ADDED_PERSONS, ...ODA_ADDED_PERSONS, ...AZAI_THIN_PERSONS, ...MATSUDAIRA_THIN_PERSONS, ...KOSHIN_THIN_PERSONS, ...KINKI_THIN_PERSONS, ...CHUGOKU_THIN_PERSONS, ...SUCCESSOR_PERSONS, ...ODA_1582_PERSONS, 'miki-yoshiyori', 'tajiri-chikatane', 'yukawa-naomitsu', 'yamana-suketoyo', 'miura-sadakatsu', 'so-yoshishige'].sort());
+    expect(Object.keys(world.persons).sort()).toEqual([...BASELINE_PERSONS, ...SHIKOKU_ADDED_PERSONS, ...HOKURIKU_ADDED_PERSONS, ...KYUSHU_PERSONS, ...TANBA_ADDED_PERSONS, ...OU_PERSONS, ...KANTO_PERSONS, ...KINAI_PERSONS, ...HOJO_ADDED_PERSONS, ...ODA_ADDED_PERSONS, ...AZAI_THIN_PERSONS, ...MATSUDAIRA_THIN_PERSONS, ...KOSHIN_THIN_PERSONS, ...KINKI_THIN_PERSONS, ...CHUGOKU_THIN_PERSONS, ...SUCCESSOR_PERSONS, ...ODA_1582_PERSONS, ...ODA_HEIR_PERSONS, 'miki-yoshiyori', 'tajiri-chikatane', 'yukawa-naomitsu', 'yamana-suketoyo', 'miura-sadakatsu', 'so-yoshishige'].sort());
 
     expect(STUB_FACTIONS).toEqual([]);
     for (const id of ['mori', 'amago']) {

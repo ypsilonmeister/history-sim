@@ -13,7 +13,7 @@ describe('制度拠点の開始時の史料参考（#102）', () => {
     expect(rawWorld.regions.kaga).toMatchObject({controller:null, provisional:true});
     expect(Object.keys(rawWorld.regions)).toHaveLength(124);
     expect(Object.keys(rawWorld.factions)).toHaveLength(73);
-    expect(Object.keys(rawWorld.persons)).toHaveLength(279);
+    expect(Object.keys(rawWorld.persons)).toHaveLength(280);
     expect(NATIONAL_GEO.localSiteIds?.size).toBe(54);
     expect(OKEHAZAMA_GEO.institutionRefs).toBeUndefined();
     expect(CHUBU_GEO.institutionRefs).toBeUndefined();

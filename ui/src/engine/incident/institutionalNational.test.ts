@@ -122,7 +122,7 @@ describe('national institutional interaction, model and evidence separated',()=>
     const def=institutionalWorld(),run=runWithNaming(def.world,{createDriver:def.createDriver,enableNaming:false,end:[1561,1]});
     expect(run.timeline.getStateAtMonth(start-1).institutional_case?.history).toEqual([]);
     expect(run.timeline.getStateAtMonth(start+0).institutional_case?.hasConflict).toBe(true);
-    expect(run.timeline.getStateAtMonth(start+4).institutional_case?.activity).toBe(true);
+    expect(run.timeline.getStateAtMonth(start+5).institutional_case?.activity).toBe(true);
     expect(run.timeline.getStateAtMonth(start+1).institutional_case?.activity).toBe(false);
     expect(run.timeline.keyframes.size).toBe(run.last-run.first+2);
   });

@@ -140,7 +140,7 @@ describe('被覆', () => {
       seen(incidents.filter((i) => i.kind === kind).map((i) => i.outcome[key]));
 
     expect(seen(incidents.map((i) => i.kind))).toStrictEqual([
-      'alliance_formed', 'alliance_rejected', 'battle', 'birth_cancelled', 'conflict_resolved', 'control_changed',
+      'alliance_formed', 'alliance_rejected', 'authority_transferred', 'battle', 'birth_cancelled', 'conflict_resolved', 'control_changed',
       'defection_failed', 'defection_succeeded', 'faction_dispersed', 'faction_extinct', 'foraging', 'infiltration_aborted', 'infiltration_completed',
       'infiltration_exposed', 'infiltration_progressed', 'infiltration_retargeted', 'infiltration_stalled',
       'infiltration_started', 'intent_rejected', 'intervention', 'intrigue_exposed', 'intrigue_failed',
