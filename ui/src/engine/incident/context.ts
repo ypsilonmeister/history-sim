@@ -5,6 +5,7 @@ import type {
   AllianceProbeEvent, CapacityProbeEvent, DecisionProbeEvent, EconomyProbeEvent, InvasionCandidate, InvasionEvaluation, MarginProbeEvent,
   ProbeEvent, ResourceProbeEvent, StrategyProbeEvent,
 } from './probes.ts';
+import { forgetReleasedHqs } from './independenceSeat.ts';
 import { refAppraisedKokudaka } from './targetValue.ts';
 import { req, deepEqual, sortedKeys } from './pycompat.ts';
 
@@ -134,6 +135,10 @@ export class Context {
     const before = Object.hasOwn(target, field) ? target[field] : null;
     if (deepEqual(before, value)) return;
     target[field] = value;
+    if (this.state.released_corps_hqs) {
+      if (section === 'persons' && (field === 'faction' || (field === 'alive' && !value))) forgetReleasedHqs(this.state, 'person', key);
+      if (section === 'regions' && (field === 'controller' || field === 'occupier')) forgetReleasedHqs(this.state, 'region', key);
+    }
     if (section === 'regions' && field === 'controller' && target.relief_preparation != null) {
       this.set(diffs, 'regions', key, 'relief_preparation', null);
     }

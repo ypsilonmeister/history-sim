@@ -836,6 +836,16 @@ export function validateInvariants(state: State): void {
     require(start === null || end === null || start <= end, `membership of ${m.person} ends before start`);
   }
 
+  if (state.released_corps_hqs !== undefined) {
+    require(isRecord(state.released_corps_hqs), 'invalid released_corps_hqs');
+    const sites = new Set<string>();
+    for (const [pid, r] of Object.entries(state.released_corps_hqs)) {
+      require(isRecord(r) && Object.hasOwn(persons, pid) && Object.hasOwn(factions, r.faction)
+        && Object.hasOwn(regions, r.hq) && !sites.has(r.hq) && Number.isSafeInteger(r.released_month),
+        `invalid released_corps_hqs ${pid}`);
+      sites.add(r.hq);
+    }
+  }
   if (state.theater_corps !== undefined) {
     require(state.theater_corps !== null && typeof state.theater_corps === 'object' && !Array.isArray(state.theater_corps),
       'invalid theater_corps');

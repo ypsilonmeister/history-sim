@@ -44,7 +44,7 @@ import {
   availableAbdicationHead, abdicationCandidates, retainerPressure, isCurrentBurdenPair, reconcileRetainerBurden,
   retainerBurden,
 } from './reconcile.ts';
-import { centralCommanders, corpsAttackBlockedByDiplomacy, corpsOfRegion, corpsRegionsOfFaction } from './theaterCorps.ts';
+import { centralCommanders, corpsAttackBlockedByDiplomacy, corpsOfRegion, corpsRegionsOfFaction, guardedCorpsWard } from './theaterCorps.ts';
 
 function retreat(ctx: Context, cid: string, phase: string, cause: string | null | undefined,
   objective: string | null = null): void {
@@ -764,6 +764,8 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
     const taken = new Set<string>();
     /** 継続的な方面軍の半自律出兵（Issue #32）。担当地域から、軍団長の能力値で決める。 */
     const planCorps = () => {
+      const ward = guardedCorpsWard(snapshot, fid);
+      if (f.head && persons[f.head].minor && ward === null) return;
       for (const corps of Object.values(snapshot.theater_corps ?? {}).sort((a, b) => compareStr(a.id, b.id))) {
         if (corps.faction !== fid || persons[corps.commander].active_campaign_id !== null) continue;
         const pinned = corps.regions.some((rid) => regions[rid].neighbors.some((n) => {
@@ -802,6 +804,7 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
         intents.push({
           ...(cause ? { nominal_cause: { ...cause } } : {}),
           attacker_id: fid, deciding_head_id: head!, commander_id: corps.commander, corps_id: corps.id,
+          ...(ward !== null ? { corps_ward_id: ward } : {}),
           origin_region: originId, target_region: targetId, troops_requested: troops, supply_requested: supply,
           priority_score: -score,
         });
@@ -1838,6 +1841,11 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       // 判断後の外交・支配移転と委任の失効を確認し、中央の命令には振り替えない。
       if (corpsAttackBlockedByDiplomacy(state, fid, holder)) {
         reject(intent, 'target_already_friendly_or_owned');
+        continue;
+      }
+      const ward = guardedCorpsWard(state, fid);
+      if ((faction.head && persons[faction.head].minor && ward === null) || (intent.corps_ward_id ?? null) !== ward) {
+        reject(intent, 'no_available_commander');
         continue;
       }
       if (!corps || corps.commander !== intent.commander_id || corps.faction !== fid || !corps.regions.includes(intent.origin_region)
