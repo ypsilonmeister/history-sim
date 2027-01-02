@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "issue": 384,
+    "batch": "oda-heirs-20270102",
+    "as_of": "1560-05",
+    "checked_on": "2027-01-02",
+    "record": "docs/decisions/2027-01-02_issue-384_guardian.md",
+    "scope": "信長と信忠を失った織田家で、三法師の継承と叔父の後見が起こりうるように、信忠の長男を出生の予定として置く。信雄・信孝の配置と出典は oda_1582.json にある。没年は置かない。",
+    "access_note": "viewed はページの該当箇所を読んだもの。search_excerpt は検索結果の抜粋だけで確かめたもの。"
+  },
+  "sources": [
+    {
+      "id": "OH-NOBUKATSU",
+      "url": "https://kotobank.jp/word/%E7%B9%94%E7%94%B0%E4%BF%A1%E9%9B%84-17784",
+      "title": "コトバンク「織田信雄」（日本大百科全書・ブリタニカ）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "永禄元年（1558）生、信長の次男。1569年に北畠家の養子。清洲会議で信孝とともに三法師の後見になったとする。"
+    },
+    {
+      "id": "OH-GIFU",
+      "url": "https://www.city.gifu.lg.jp/kankoubunka/kankou/1013051/1005097/1034742/1034737.html",
+      "title": "岐阜市「岐阜城の歴代城主」",
+      "evidence_type": "official_secondary",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "信孝は1558年生、信長の三男で三法師の補佐役。秀信（三法師）は1580年生、信忠の長男。のち信雄が後見した。"
+    },
+    {
+      "id": "OH-HIDENOBU",
+      "url": "https://kotobank.jp/word/%E7%B9%94%E7%94%B0%E7%A7%80%E4%BF%A1-1063508",
+      "title": "コトバンク「織田秀信」（世界大百科事典・日本人名大辞典）",
+      "evidence_type": "compiled",
+      "access": "viewed",
+      "checked_on": "2027-01-02",
+      "note": "1580年生、信忠の長男で信長の孫。清洲会議で家督を継ぐ。"
+    },
+    {
+      "id": "OH-HIDENOBU-W",
+      "url": "https://ja.wikipedia.org/wiki/%E7%B9%94%E7%94%B0%E7%A7%80%E4%BF%A1",
+      "title": "Wikipedia「織田秀信」",
+      "evidence_type": "wikipedia",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-02",
+      "note": "母は塩川長満の娘とする説（『荒木略記』）、武田信玄の娘の松姫とする説など諸説。"
+    },
+    {
+      "id": "OH-KIYOSU",
+      "url": "https://jbpress.ismedia.jp/articles/-/96432",
+      "title": "JBpress「三法師は武田信玄の孫なのか」",
+      "evidence_type": "secondary",
+      "access": "search_excerpt",
+      "checked_on": "2027-01-02",
+      "note": "『多聞院日記』天正10年7月7日条を引き、信雄と信孝が名代を争い、両人とも名代にしなかったとする。"
+    }
+  ],
+  "records": [
+    {
+      "id": "oda-hidenobu",
+      "kind": "birth",
+      "name": "三法師（後の織田秀信）",
+      "faction": "oda",
+      "heir_to": "oda",
+      "birth_year": 1580,
+      "window": [
+        18961,
+        18972
+      ],
+      "verdict": "adopted",
+      "evidence_type": "official_secondary",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "OH-GIFU",
+        "OH-HIDENOBU"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "note": "1580年のうちに、両親が生きていて織田家が続いているときだけ生まれる。条件を欠けば生まれない。生月は不明のため年の12か月を窓にする。"
+    },
+    {
+      "id": "oda-hidenobu",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "successors.json と同じ、role=heir 16名の項目別中央値。人物の評価ではない。"
+    },
+    {
+      "id": "oda-hidenobu",
+      "kind": "kinship",
+      "father": "oda-nobutada",
+      "mother": "sanboshi-mother",
+      "house": "oda-house",
+      "membership": "birth",
+      "verdict": "adopted",
+      "evidence_type": "compiled",
+      "confidence": "probable",
+      "basis": "source",
+      "source_ids": [
+        "OH-GIFU",
+        "OH-HIDENOBU"
+      ],
+      "in_world": true
+    },
+    {
+      "id": "sanboshi-mother",
+      "kind": "person",
+      "name": "三法師の母（素性は諸説）",
+      "faction": "oda",
+      "role": "wife",
+      "verdict": "adopted_with_note",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [
+        "OH-HIDENOBU-W"
+      ],
+      "in_world": true,
+      "stats_basis": "model",
+      "month_assumed": false,
+      "life_history": {},
+      "note": "出生の計算に母が要るための仮の人物。塩川長満の娘とする説と松姫とする説などがあり、どれとも断定しない。信忠との婚姻の開始も不明として空欄にする。1580年に子を産むことから1560年には幼いと推定し、生年不明の未成年として置く（武田信豊・北畠具房と同じ方式）。生年が不明なので期末まで未成年のままで、調略や離反の対象にならない。織田家への所属は仮置き。"
+    },
+    {
+      "id": "sanboshi-mother",
+      "kind": "stats",
+      "verdict": "not_applicable",
+      "evidence_type": "model",
+      "confidence": null,
+      "basis": "model",
+      "source_ids": [],
+      "in_world": true,
+      "note": "successors.json と同じ、role=heir 16名の項目別中央値。人物の評価ではない。"
+    }
+  ],
+  "history": {
+    "id": "kiyosu-kaigi",
+    "year_month": "1582-06",
+    "source_ids": [
+      "OH-KIYOSU",
+      "OH-GIFU",
+      "OH-NOBUKATSU"
+    ],
+    "note": "三法師が家督を継ぎ、名代を信雄と信孝が争った。『多聞院日記』では両人とも名代にせず宿老が支えた。一方、事典や市の解説には両人または信孝を後見・補佐とするものがあり、両論を併記する。エンジンには渡さない。"
+  }
+}

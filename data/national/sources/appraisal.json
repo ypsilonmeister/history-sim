@@ -7,8 +7,6 @@
       "ise_south",
       "shima_tashiro",
       "yamato_shigisan",
-      "tosa_okou",
-      "tosa_motoyama",
       "tosa_aki",
       "tosa_nakamura",
       "iyo_yuzuki",
@@ -631,14 +629,15 @@
       ],
       "raw_kokudaka": 98200,
       "divisor": 1,
-      "appraised_kokudaka": 98200,
+      "appraised_kokudaka": 58920,
       "source_ids": [
         "RS-1"
       ],
       "evidence_type": "unverified",
       "confidence": "probable",
       "basis": "inference",
-      "note": "同上。"
+      "note": "同上。2027-01-02 局地分割（岡豊・本山各20%）の親残余（Issue #430）。",
+      "whole_province_appraised_kokudaka": 98200
     },
     {
       "id": "iyo",
@@ -2104,6 +2103,44 @@
       "note": "国別高を局地10%（整数床）、親に残余として分配。局地の検地高・支配率ではない。",
       "whole_province_appraised_kokudaka": 10980,
       "parent": "oki"
+    },
+    {
+      "id": "tosa_okou",
+      "parent": "tosa",
+      "provinces": [
+        "土佐国"
+      ],
+      "rs1_no": [
+        57
+      ],
+      "whole_province_appraised_kokudaka": 98200,
+      "appraised_kokudaka": 19640,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値（20%保存分割、Issue #430）。局地の実際の石高ではない。"
+    },
+    {
+      "id": "tosa_motoyama",
+      "parent": "tosa",
+      "provinces": [
+        "土佐国"
+      ],
+      "rs1_no": [
+        57
+      ],
+      "whole_province_appraised_kokudaka": 98200,
+      "appraised_kokudaka": 19640,
+      "source_ids": [
+        "RS-1"
+      ],
+      "evidence_type": "unverified",
+      "confidence": "model",
+      "basis": "model",
+      "note": "国別参考値から局地へ割り当てた人工値（20%保存分割、Issue #430）。局地の実際の石高ではない。"
     }
   ]
 }
