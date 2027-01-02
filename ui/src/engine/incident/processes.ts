@@ -63,6 +63,26 @@ function retreat(ctx: Context, cid: string, phase: string, cause: string | null 
   returnCampaignForces(ctx, record.state_diffs, cid, phase);
 }
 
+/**
+ * 地域の規模（収入 kokudaka ÷ REGION_SCALE_INCOME）で定数を比例伸縮する。
+ * REGION_SCALE_INCOME <= 0（既定=無効）または kokudaka <= 0 のときは元の定数を返す。
+ */
+export const scaleForRegion = (cfg: ConfigValues, region: Region, base: number): number => {
+  if (cfg.REGION_SCALE_INCOME <= 0 || region.kokudaka <= 0 || base <= 0) return base;
+  return Math.max(1, floorDiv(safeInt(base * region.kokudaka), cfg.REGION_SCALE_INCOME));
+};
+
+const minTroopsForFaction = (state: State, cfg: ConfigValues, fid: string): number => {
+  if (cfg.REGION_SCALE_INCOME <= 0) return cfg.MIN_INVASION_TROOPS;
+  let min: number | null = null;
+  for (const r of Object.values(state.regions)) {
+    if (r.controller !== fid || r.kokudaka <= 0) continue;
+    const s = scaleForRegion(cfg, r, cfg.MIN_INVASION_TROOPS);
+    if (min === null || s < min) min = s;
+  }
+  return min ?? cfg.MIN_INVASION_TROOPS;
+};
+
 // ---------------------------------------------------------------- Stage 1
 
 /**
@@ -318,18 +338,20 @@ export function advanceEconomyAndSupply(ctx: Context): void {
     const ceiling = popCeiling(r);
     const field = away.get(rid) ?? 0;
     const headroom = safeInt(ceiling - safeInt(safeInt(r.mobilizable_troops + r.garrison) + field));
+    const recruitCap = scaleForRegion(cfg, r, cfg.MAX_MONTHLY_RECRUIT);
+    const reinforceCap = scaleForRegion(cfg, r, cfg.MAX_MONTHLY_GARRISON_REINFORCE);
     ctx.resourceProbe?.({ kind: 'recruitment', rid, field, headroom,
-      supplyLimit: r.supply_stock * cfg.TROOPS_PER_SUPPLY, monthlyLimit: cfg.MAX_MONTHLY_RECRUIT,
+      supplyLimit: r.supply_stock * cfg.TROOPS_PER_SUPPLY, monthlyLimit: recruitCap,
       overCapacity: overCapacity.has(fid) }, state);
     if (!overCapacity.has(fid) && headroom > 0 && r.supply_stock > 0) {
-      const recruited = Math.min(headroom, safeInt(r.supply_stock * cfg.TROOPS_PER_SUPPLY), cfg.MAX_MONTHLY_RECRUIT);
+      const recruited = Math.min(headroom, safeInt(r.supply_stock * cfg.TROOPS_PER_SUPPLY), recruitCap);
       r.supply_stock = safeInt(r.supply_stock - floorDiv(recruited + cfg.TROOPS_PER_SUPPLY - 1, cfg.TROOPS_PER_SUPPLY));
       r.mobilizable_troops = safeInt(r.mobilizable_troops + recruited);
       ctx.resourceProbe?.({ kind: 'recruited', rid, amount: recruited }, state);
     }
     const shortfall = safeInt(floorDiv(ceiling, 2) - r.garrison);
     if (shortfall > 0 && r.mobilizable_troops > 0) {
-      const transfer = Math.min(cfg.MAX_MONTHLY_GARRISON_REINFORCE, shortfall, r.mobilizable_troops);
+      const transfer = Math.min(reinforceCap, shortfall, r.mobilizable_troops);
       r.mobilizable_troops = safeInt(r.mobilizable_troops - transfer);
       r.garrison = safeInt(r.garrison + transfer);
       ctx.resourceProbe?.({ kind: 'garrison_transfer', rid, amount: transfer }, state);
@@ -593,10 +615,11 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
     else if (head === null || !req(persons, head).alive) reason = 'no_living_head';
     else if (persons[head].minor) reason = 'minor_head';
     else if (f.exhaustion >= cfg.MAX_EXHAUSTION_FOR_INVASION) reason = 'exhausted';
-    else if (f.maintainable_troops < cfg.MIN_INVASION_TROOPS) reason = 'cannot_maintain_army';
+    const factionMinTroops = minTroopsForFaction(snapshot, cfg, fid);
+    if (reason === null && f.maintainable_troops < factionMinTroops) reason = 'cannot_maintain_army';
     if (reason === null || reason === 'cannot_maintain_army') {
       marginProbe?.({ kind: 'launch_gate', item: 'maintainable_troops', month, faction: fid,
-        value: f.maintainable_troops - cfg.MIN_INVASION_TROOPS });
+        value: f.maintainable_troops - factionMinTroops });
     }
     if (reason) {
       trace.push({ faction: fid, reason });
@@ -760,10 +783,12 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
               || corpsAttackBlockedByDiplomacy(snapshot, fid, holder) || isClosedVacancy(cfg, target)
               || edgeClosed(cfg, regions, originId, targetId, month)
               || (pinned && frontSuppressed(target, holder))) continue;
+            const minTroops = scaleForRegion(cfg, origin, cfg.MIN_INVASION_TROOPS);
+            const minSupply = scaleForRegion(cfg, origin, cfg.MIN_LAUNCH_SUPPLY);
             const troops = routeTroops(cfg, regions, originId, targetId, baseTroops);
             const supply = launchSupply(cfg, origin.supply_stock, troops,
-              crossingSupplyPercent(cfg, regions, originId, targetId));
-            if (troops < cfg.MIN_INVASION_TROOPS || supply < cfg.MIN_LAUNCH_SUPPLY) continue;
+              crossingSupplyPercent(cfg, regions, originId, targetId), minSupply);
+            if (troops < minTroops || supply < minSupply) continue;
             const { total, thresholdScore, gated } = assess(
               originId, targetId, holder, troops, supply, shares[0][1], corps.commander, corps.commander, corps.id);
             if (!gated && thresholdScore >= cfg.INVASION_THRESHOLD) found.push([-total, targetId, originId, troops, supply]);
@@ -794,11 +819,13 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
       const shares = concentrationShares(snapshot, cfg, fid, originId, month);
       const baseTroops = shares.reduce((sum, [, v]) => safeInt(sum + v), 0);
       const originShare = shares[0][1];
+      const minTroops = scaleForRegion(cfg, origin, cfg.MIN_INVASION_TROOPS);
+      const minSupply = scaleForRegion(cfg, origin, cfg.MIN_LAUNCH_SUPPLY);
       marginProbe?.({ kind: 'launch_gate', item: 'origin_troops', month, faction: fid, origin: originId,
-        value: baseTroops - cfg.MIN_INVASION_TROOPS });
+        value: baseTroops - minTroops });
       marginProbe?.({ kind: 'launch_gate', item: 'origin_supply', month, faction: fid, origin: originId,
-        value: origin.supply_stock - cfg.MIN_LAUNCH_SUPPLY });
-      if (baseTroops < cfg.MIN_INVASION_TROOPS || origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY) continue;
+        value: origin.supply_stock - minSupply });
+      if (baseTroops < minTroops || origin.supply_stock < minSupply) continue;
       for (const targetId of [...req(origin, 'neighbors')].sort(compareStr)) {
         const target = req(regions, targetId);
         const holder = target.occupier !== null ? target.occupier : target.controller;
@@ -820,13 +847,13 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
         if (Object.hasOwn(snapshot.campaigns, `cmp-${month}-${fid}-${targetId}`)) continue;
         const troops = routeTroops(cfg, regions, originId, targetId, baseTroops);
         marginProbe?.({ kind: 'launch_gate', item: 'route_troops', month, faction: fid, origin: originId,
-          target: targetId, value: troops - cfg.MIN_INVASION_TROOPS });
-        if (troops < cfg.MIN_INVASION_TROOPS) continue;
+          target: targetId, value: troops - minTroops });
+        if (troops < minTroops) continue;
         const crossing = crossingSupplyPercent(cfg, regions, originId, targetId);
-        const supply = launchSupply(cfg, origin.supply_stock, troops, crossing);
+        const supply = launchSupply(cfg, origin.supply_stock, troops, crossing, minSupply);
         marginProbe?.({ kind: 'launch_gate', item: 'route_supply', month, faction: fid, origin: originId,
-          target: targetId, value: supply - cfg.MIN_LAUNCH_SUPPLY });
-        if (supply < cfg.MIN_LAUNCH_SUPPLY) continue;
+          target: targetId, value: supply - minSupply });
+        if (supply < minSupply) continue;
         const { candidate, estimate, terms, val, total, thresholdScore, gated } = assess(
           originId, targetId, holder, troops, supply, originShare, commander, head!);
         if (terms.alliance !== undefined) reluctanceOf.set(`${originId}>${targetId}`, 0 - terms.alliance);
@@ -873,11 +900,13 @@ function evaluateSnapshot(snapshot: State, cfg: ConfigValues, rng: Rng, amplitud
             continue;
           }
           if (Object.hasOwn(snapshot.campaigns, `cmp-${month}-${fid}-${targetId}`)) continue;
+          const minTroops = scaleForRegion(cfg, origin, cfg.MIN_INVASION_TROOPS);
+          const minSupply = scaleForRegion(cfg, origin, cfg.MIN_LAUNCH_SUPPLY);
           const troops = routeTroops(cfg, regions, originId, targetId, baseTroops);
           const supply = launchSupply(cfg, origin.supply_stock, troops,
-            crossingSupplyPercent(cfg, regions, originId, targetId));
-          const fewTroops = baseTroops < cfg.MIN_INVASION_TROOPS || troops < cfg.MIN_INVASION_TROOPS;
-          const fewSupply = origin.supply_stock < cfg.MIN_LAUNCH_SUPPLY || supply < cfg.MIN_LAUNCH_SUPPLY;
+            crossingSupplyPercent(cfg, regions, originId, targetId), minSupply);
+          const fewTroops = baseTroops < minTroops || troops < minTroops;
+          const fewSupply = origin.supply_stock < minSupply || supply < minSupply;
           if (!fewTroops && !fewSupply) continue;
           if (fewTroops) block(targetId, 'insufficient_troops');
           if (fewSupply) block(targetId, 'insufficient_supply');
@@ -1235,7 +1264,8 @@ export function estimateInvasion(state: State, cfg: ConfigValues, month: number,
     cfg, troops, crossingSupplyPercent(cfg, state.regions, origin, targetId),
   )
     ? floorDiv(force * cfg.NO_SUPPLY_POWER_PERCENT, 100) : force;
-  const strength = floorDiv(floorDiv(attack * 100, Math.max(1, effVisible + 100)) * cfg.INVASION_STRENGTH_PERCENT, 100);
+  const strengthPad = scaleForRegion(cfg, target, 100);
+  const strength = floorDiv(floorDiv(attack * 100, Math.max(1, effVisible + strengthPad)) * cfg.INVASION_STRENGTH_PERCENT, 100);
   return {
     attack, visible, effVisible, strength, observation: observation && { ...observation }, levyPercent, commanderDelta, terrain,
     ...(attackerModifier === undefined ? {} : { attackerModifier }),
@@ -1844,14 +1874,16 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
       reject(intent, 'target_under_own_siege');
       continue;
     }
+    const minTroops = scaleForRegion(cfg, origin, cfg.MIN_INVASION_TROOPS);
+    const minSupply = scaleForRegion(cfg, origin, cfg.MIN_LAUNCH_SUPPLY);
     let supply = Math.min(safeInt(intent.supply_requested), origin.supply_stock);
     ctx.resourceProbe?.({ kind: 'launch_resources', rid: intent.origin_region, target: intent.target_region,
-      schedule: intent.scheduled, troops, supply, minTroops: cfg.MIN_INVASION_TROOPS, minSupply: cfg.MIN_LAUNCH_SUPPLY }, state);
+      schedule: intent.scheduled, troops, supply, minTroops, minSupply }, state);
     ctx.marginProbe?.({ kind: 'launch_gate', item: 'launch_troops', month: ctx.month_index, faction: fid,
-      origin: intent.origin_region, target: intent.target_region, value: troops - cfg.MIN_INVASION_TROOPS });
+      origin: intent.origin_region, target: intent.target_region, value: troops - minTroops });
     ctx.marginProbe?.({ kind: 'launch_gate', item: 'launch_supply', month: ctx.month_index, faction: fid,
-      origin: intent.origin_region, target: intent.target_region, value: supply - cfg.MIN_LAUNCH_SUPPLY });
-    if (troops < cfg.MIN_INVASION_TROOPS || supply < cfg.MIN_LAUNCH_SUPPLY) {
+      origin: intent.origin_region, target: intent.target_region, value: supply - minSupply });
+    if (troops < minTroops || supply < minSupply) {
       reject(intent, 'insufficient_resources');
       continue;
     }
@@ -1893,7 +1925,7 @@ function launchInvasions(ctx: Context, intents: InvasionIntent[], approved: Appr
     const total = safeInt(troops + rearTotal);
     if (rearTotal > 0) {
       supply = launchSupply(cfg, origin.supply_stock, total,
-        crossingSupplyPercent(cfg, state.regions, intent.origin_region, intent.target_region));
+        crossingSupplyPercent(cfg, state.regions, intent.origin_region, intent.target_region), minSupply);
     }
 
     const record = ctx.emit('invasion_launched', {
@@ -2639,14 +2671,17 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
   holder = target.occupier !== null
     ? target.occupier
     : (siegeCid !== null ? state.campaigns[siegeCid].attacker : target.controller);
+  const maxResidual = scaleForRegion(cfg, target, cfg.MAX_RESIDUAL_GARRISON_FOR_OCCUPATION);
+  const minOccGarrison = scaleForRegion(cfg, target, cfg.MIN_OCCUPATION_GARRISON);
+  const minOccSupply = scaleForRegion(cfg, target, cfg.MIN_OCCUPATION_SUPPLY);
   const liberation = target.controller === attacker;
   let objective: string;
   if (c.phase === 'aborted') objective = 'aborted_commander_died';
   else if (battleOutcome === 'stalemate') objective = 'stalemate_withdrawal';
   else if (battleOutcome === 'defender_victory') objective = 'repulsed';
   else if (siegeCid !== null) objective = liberation ? 'liberated' : 'failed_garrison_held';
-  else if (defenderRemaining > cfg.MAX_RESIDUAL_GARRISON_FOR_OCCUPATION) objective = 'failed_garrison_held';
-  else if (c.troops_active < cfg.MIN_OCCUPATION_GARRISON || c.supply_carried < cfg.MIN_OCCUPATION_SUPPLY) {
+  else if (defenderRemaining > maxResidual) objective = 'failed_garrison_held';
+  else if (c.troops_active < minOccGarrison || c.supply_carried < minOccSupply) {
     objective = 'failed_insufficient_force_or_supply';
   } else if (liberation) objective = 'liberated';
   else if (holder !== null && isFriendly(state, attacker, holder)) objective = 'aborted_ally_occupied';
@@ -2655,8 +2690,8 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
   const droveOffBesieger = siegeCid !== null && battleOutcome === 'attacker_victory';
   // 攻囲に入れる形（§11-90）。優勢の確認は防衛招集を戻した後に行うので、失敗の記録はそこまで待つ
   const siegeCandidate = cfg.SIEGE_MONTHS > 0 && objective === 'failed_garrison_held' && campDefCid === null
-    && !liberation && c.phase === 'marching' && c.troops_active >= cfg.MIN_OCCUPATION_GARRISON
-    && c.supply_carried >= cfg.MIN_OCCUPATION_SUPPLY && !besiegedRegions(state).has(rid);
+    && !liberation && c.phase === 'marching' && c.troops_active >= minOccGarrison
+    && c.supply_carried >= minOccSupply && !besiegedRegions(state).has(rid);
   // 目的失敗の疲弊（Issue #178 候補A'）: 野戦勝利でも占領に失敗した攻めは、攻める側にも疲弊が付く。
   // 敗北（repulsed）・引き分けは既に敗者側の疲弊が付いているので対象外。量は設定値（既定0=無効）で、
   // 有効時は DEFEAT_EXHAUSTION_GAIN と同量を想定する。作戦終了の疲弊（closeCampaign）とは別に積む
@@ -2668,9 +2703,9 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
   // 占領の3条件は、攻撃側が勝ち作戦が続いている場合だけ判定される
   if (ctx.marginProbe && c.phase !== 'aborted' && battleOutcome === 'attacker_victory' && siegeCid === null) {
     const at = { kind: 'occupation' as const, month: ctx.month_index, faction: attacker, target: rid, campaign: cid };
-    ctx.marginProbe({ ...at, item: 'residual_garrison', value: cfg.MAX_RESIDUAL_GARRISON_FOR_OCCUPATION - defenderRemaining });
-    ctx.marginProbe({ ...at, item: 'occupation_troops', value: c.troops_active - cfg.MIN_OCCUPATION_GARRISON });
-    ctx.marginProbe({ ...at, item: 'occupation_supply', value: c.supply_carried - cfg.MIN_OCCUPATION_SUPPLY });
+    ctx.marginProbe({ ...at, item: 'residual_garrison', value: maxResidual - defenderRemaining });
+    ctx.marginProbe({ ...at, item: 'occupation_troops', value: c.troops_active - minOccGarrison });
+    ctx.marginProbe({ ...at, item: 'occupation_supply', value: c.supply_carried - minOccSupply });
   }
   c.objective_outcome = objective;
   record.outcome = {
@@ -2698,14 +2733,14 @@ function resolveMarching(ctx: Context, cid: string, defendedRegion?: Map<string,
 
   // 先客の占領軍: 追い落とされたか、守りきれない兵数なら撤退
   if (occCid !== null && state.campaigns[occCid].phase === 'occupying') {
-    if (succeeded || state.campaigns[occCid].troops_active < cfg.MIN_OCCUPATION_GARRISON) {
+    if (succeeded || state.campaigns[occCid].troops_active < minOccGarrison) {
       clearOccupation(ctx, diffs, rid);
       retreat(ctx, occCid, 'retreated', battleId);
     }
   }
   // 先客の攻囲軍: 野戦で敗れるか、攻囲維持の下限を割ったら囲みを解いて撤退
   if (siegeCid !== null && state.campaigns[siegeCid].phase === 'besieging') {
-    if (battleOutcome === 'attacker_victory' || state.campaigns[siegeCid].troops_active < cfg.MIN_OCCUPATION_GARRISON) {
+    if (battleOutcome === 'attacker_victory' || state.campaigns[siegeCid].troops_active < minOccGarrison) {
       const sc = state.campaigns[siegeCid];
       const lifted = ctx.emit('siege_lifted', {
         campaignId: siegeCid, regionId: rid, causalLinks: [battleId],
@@ -2784,7 +2819,7 @@ export function mobilizeReserves(ctx: Context): void {
     const fid = r.controller;
     if (fid === null || r.occupier !== null || besieged.has(rid)) continue;
     const { populationFloor, threatFloor, floor } = reserveFloor(state, cfg, rid);
-    const amount = Math.min(cfg.MAX_MONTHLY_GARRISON_REINFORCE, Math.max(0, safeInt(r.garrison - floor)));
+    const amount = Math.min(scaleForRegion(cfg, r, cfg.MAX_MONTHLY_GARRISON_REINFORCE), Math.max(0, safeInt(r.garrison - floor)));
     ctx.resourceProbe?.({ kind: 'reserve_release', rid, populationFloor, threatFloor, floor, amount }, state);
     if (amount > 0) moves.push([r, amount]);
   }
