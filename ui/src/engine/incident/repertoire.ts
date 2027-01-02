@@ -16,7 +16,7 @@ import { applyGrudge, isCloseKin, isHeirCandidate, isSlighted, membersOf } from 
 import {
   warGrievance, derivedRequest, invasionMotives, isUnmotivated, relationKind, isMutualPeace, hasRecentReason,
   seatOf, setPairRelation, samePair, acceptPatron, recordSeatResistance, remembersSeatResistance,
-  periodStartMonth, unansweredWarYears,
+  findRelation,
 } from './relations.ts';
 import type { Context, Rng } from './context.ts';
 import type { AllianceTerms, DecisionProbeEvent } from './probes.ts';
@@ -552,15 +552,20 @@ function unmotivatedInfiltration(state: State, cfg: ConfigValues, month: number,
   return isUnmotivated(state, cfg, month, actor, holder, rid, motive) ? cfg.UNMOTIVATED_INFILTRATION_PENALTY : 0;
 }
 
-/** 本領抵抗の経験はこの地域の交戦加点だけに効く。ほかの動機や実行条件には触れない。 */
+/** 交戦相手の領地への加点。相手が攻め返してこなくなってからの満年数で増える（#448）。増やすのは、相手を最近攻めていて、
+ *  国力（支配する石高）で劣らない家だけ。負けている家の寝返りは、弱い側へは向かわない。
+ *  本領抵抗の経験はこの地域の交戦加点だけに効く。ほかの動機や実行条件には触れない。 */
 function infiltrationWarBonus(state: State, cfg: ConfigValues, month: number, actor: string, region: string): number {
+  const bonus = cfg.INFILTRATION_WAR_BONUS;
   const other = state.regions[region].controller;
-  if (!cfg.INFILTRATION_WAR_BONUS || other === null || relationKind(state, actor, other) !== 'war') return 0;
+  if (!bonus || other === null || relationKind(state, actor, other) !== 'war') return 0;
   if (remembersSeatResistance(cfg) && state.seat_resistances?.some(e =>
     e.actor === actor && e.region === region && e.other === other && e.head === state.factions[other].head)) return 0;
-  if (!cfg.INFILTRATION_UNANSWERED_WAR_POINTS) return cfg.INFILTRATION_WAR_BONUS;
-  return safeInt(cfg.INFILTRATION_WAR_BONUS + Math.min(cfg.INFILTRATION_WAR_BONUS,
-    unansweredWarYears(state, cfg, month, actor, other) * cfg.INFILTRATION_UNANSWERED_WAR_POINTS));
+  const { since_month = periodStartMonth(state), attacks = {} } = findRelation(state, actor, other)!;
+  const kokudaka = (fid: string) => regionsOfFaction(state, fid).reduce((sum, [, r]) => sum + r.kokudaka, 0);
+  return month - attacks[actor] <= cfg.REASON_WINDOW_MONTHS && kokudaka(actor) >= kokudaka(other)
+    ? bonus + Math.min(bonus, floorDiv(month - Math.max(since_month, attacks[other] ?? 0), 12) * cfg.INFILTRATION_WAR_YEAR_BONUS)
+    : bonus;
 }
 
 function planInfiltration(state: State, cfg: ConfigValues, rng: Rng, amplitude: number, actor: string,
@@ -1861,6 +1866,12 @@ function startInfiltration(ctx: Context, intent: InfiltrationIntent): void {
   (state.infiltrations ??= {})[iid] = entry;
   diffs.push({ path: `infiltrations.${iid}`, before: null, after: { ...entry } });
   reconcileAbdication(ctx, actor, diffs);
+}
+
+// §11-112 過去の月の履歴を読まず、再開に必要な情報を関係に残す。
+function periodStartMonth(state: State): number {
+  const start = state.period.start;
+  return typeof start === 'number' ? start : lineage.monthIndex(start[0], start[1]);
 }
 
 function orderedRelations(state: State, ...kinds: string[]) {
