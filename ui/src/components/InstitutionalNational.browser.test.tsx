@@ -32,7 +32,7 @@ describe('national institutional scenario in the real viewer',()=>{
    await page.getByRole('slider',{name:'表示月'}).fill(String(first+2));
    await expect.poll(()=>p()?.textContent).toContain('敵対');
    expect(p().textContent).toContain('実計算で合戦発生');
-   expect(p().textContent).toContain('双方承認');
+   expect(p().textContent).toContain('限定協調の提案');
    await page.getByRole('slider',{name:'表示月'}).fill(String(first-1));
    await expect.poll(()=>p()?.textContent).not.toContain('実計算で合戦発生');
  });
