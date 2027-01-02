@@ -315,7 +315,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
     // e4-0.47 で既定化した当主統率による組織掌握上限（200%）、
     // e4-0.48 で既定化した籠城の兵糧、
     // e4-0.49 で既定化した和睦の持続（PEACE_HOLDS）、
-    // e4-0.54 で既定化した攻め返してこない交戦相手への加点は採用前の無効にして比べる
+    // e4-0.54 で既定化した攻め返してこない交戦相手への加点、
+    // e4-0.55 で既定化した支配獲得時の余り兵帰還・攻囲中浸透の守備残置・上洛要請の目的地継続と浸透適用は採用前の無効にして比べる
     const cfg = new IncidentConfig({
       ALLIANCE_MUTUAL_MOTIVE: 0, ALLIANCE_REFUSAL_MEMORY: 0, ALLIANCE_THIRD_PARTY_DISSOLUTION: 0,
       INFILTRATION_THRESHOLD: 120, REAR_LEVY_ENABLED: 0, DEFENSE_RELIEF_ENABLED: 0, SEAT_RESIST_ENABLED: 0,
@@ -327,6 +328,8 @@ describe('§11-41 家中の実権と同意の項の統合対照（Issue #63）',
       SIEGE_MONTHS: 0, SIEGE_GARRISON_RATIO: 0, NON_COMBATANT_WIFE_ENABLED: 0, LORD_COMMAND_CAP_PERCENT: 0,
       SIEGE_SUPPLY_ENABLED: 0, PEACE_HOLDS: 0, THEATER_CORPS_ENABLED: 0, REGION_SCALE_INCOME: 0,
       INFILTRATION_WAR_YEAR_BONUS: 0,
+      CONQUEST_RETURN_EXCESS: 0, SIEGE_INFILTRATION_GARRISON: 0,
+      PASSAGE_REQUEST_DESTINATION: 0, PASSAGE_REQUEST_INFILTRATION: 0,
     });
     expect([cfg.HOUSE_CONSENT_ENABLED, cfg.AGING_ENABLED, cfg.TENURE_AUTHORITY_ENABLED]).toEqual([0, 0, 0]);
     const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);

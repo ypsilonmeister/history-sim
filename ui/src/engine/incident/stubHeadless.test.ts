@@ -54,7 +54,7 @@ describe('人物のいない仮勢力', () => {
   it('守りが薄ければ地域を全部失う。勢力の status は active のまま残る（観測）', () => {
     const state = world();
     for (const id of ['s1', 's2']) Object.assign(state.regions[id], { garrison: 20, mobilizable_troops: 0, population: 1000, kokudaka: 0, supply_stock: 0 });
-    const engine = new IncidentEngine(state, { amplitude: 0, worldSeed: 7 });
+    const engine = new IncidentEngine(state, { amplitude: 0, worldSeed: 7, config: new IncidentConfig({ CONQUEST_RETURN_EXCESS: 0 }) });
     for (let m = START; m < START + 96; m++) { engine.stepMonth(m); validateInvariants(engine.state); }
     const lost = ['s1', 's2'].filter((id) => engine.state.regions[id].controller !== 's' || engine.state.regions[id].occupier !== null);
     expect(lost).toStrictEqual(['s1', 's2']);
