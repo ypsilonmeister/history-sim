@@ -7,7 +7,7 @@ import { getWorld, lookupWorld, worldIds, worlds } from '../data/worlds.ts';
 import { runWithNaming } from './realRuns.ts';
 
 describe('世界の選択', () => {
-  it.each(['okehazama_world', 'national_1560', 'owari_1552', 'national_1560_institutions', 'national_1560_local_autonomy'])('%s は不変条件を満たし、その世界の命名器で最後まで走る', (id) => {
+  it.each(['okehazama_world', 'national_1560', 'owari_1552', 'national_1560_institutions', 'national_1560_local_autonomy', 'national_1560_local_command'])('%s は不変条件を満たし、その世界の命名器で最後まで走る', (id) => {
     const def = getWorld(id)!;
     expect(() => validateInvariants(structuredClone(def.world))).not.toThrow();
     const run = runWithNaming(def.world, { registry: def.registry, createDriver: def.createDriver });

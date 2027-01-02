@@ -41,3 +41,16 @@ export function localAutonomyWorld():WorldDef{
   return cache={...base(),id:'national_1560_local_autonomy',label:WORLD_LABELS.national_1560_local_autonomy,
     world:projectAutonomy(nationalWorld().world,i,LOCAL_INPUT),createDriver:AutonomousCollectiveDriver.start,decorateGeo,ResearchPanel};
 }
+
+let commandCache:WorldDef|null=null;
+export function localCommandWorld():WorldDef{
+ if(commandCache)return commandCache;
+ const i=structuredClone(INSTITUTIONAL_INPUT);i.defense!.share=30;
+ const a=structuredClone(LOCAL_INPUT);a.units[0].share=30;
+ const s=projectAutonomy(nationalWorld().world,i,a);
+ const commander='shimotsuma-raiso';
+ if(s.persons[commander])throw Error('existing person collision');
+ s.persons[commander]={name:'下間頼総（派遣仮説）',alive:true,faction:a.units[0].id,role:'retainer',active_campaign_id:null,collective_command_only:true,stats:{ambition:50,leadership:50,valor:50,intellect:50,politics:50,loyalty:70}};
+ s.collective_military={policy:{faction:a.units[0].id,commander,origin:a.units[0].seat,target:i.defense!.seat,opponent:i.grantor,council:true,commanderAssent:true,relationAssent:true,defenseAssent:true},orders:[],epoch:null,serial:0,regionScale:3000};
+ return commandCache={...localAutonomyWorld(),id:'national_1560_local_command',label:WORLD_LABELS.national_1560_local_command,world:s};
+}

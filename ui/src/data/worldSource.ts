@@ -8,6 +8,7 @@ export type WorldLoaders = Record<WorldId, () => Promise<WorldDef>>;
 const LOADERS: WorldLoaders = {
   okehazama_world: () => import('./worlds/okehazama.ts').then((m) => m.okehazamaWorld()),
   owari_1552: () => import('./worlds/owari.ts').then((m) => m.owariWorld()),
+  national_1560_local_command: () => import('./worlds/localAutonomy.tsx').then(m=>m.localCommandWorld()),
   national_1560_local_autonomy: () => import('./worlds/localAutonomy.tsx').then(m=>m.localAutonomyWorld()),
   national_1560_institutions: () => import('./worlds/institutional.tsx').then(m=>m.institutionalWorld()),
   national_1560: () => {

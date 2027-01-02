@@ -1,7 +1,8 @@
 /** Autonomous local communities: no ruler invention, no implicit army/sovereignty from faith.
  * All resource allocations are explicit model partitions, not historical estimates. */
 import type { State, Region } from './types.ts';
-import type { EngineOptions } from './engine.ts';
+import { IncidentConfig, type EngineOptions } from './engine.ts';
+import {prepareCollectiveMilitary,observeCollectiveMilitary,checkCollectiveMilitary} from './collectiveMilitary.ts';
 import { InstitutionalNationalDriver, institutionalProjection, transformedInstitutionalInput, type InstitutionalInput } from './institutionalNational.ts';
 import type { MediationSnapshot } from './mediatedSimulation.ts';
 import { collectiveIdentity } from './collectiveDiplomacy.ts';
@@ -70,16 +71,20 @@ export class AutonomousCollectiveDriver{
   get core(){return this.base.core;}
   static start(s:State,o:EngineOptions={}){
     checkAutonomy(s);
+    checkCollectiveMilitary(s);
+    if(s.collective_military?.orders.length)throw Error('use initial military projection');
     if(!s.local_autonomy||s.local_autonomy.units.some(u=>u.civil.length||u.aid.length))throw Error('use initial autonomous projection');
-    return new AutonomousCollectiveDriver(InstitutionalNationalDriver.start(s,o));
+    return new AutonomousCollectiveDriver(InstitutionalNationalDriver.start(s,s.collective_military?{...o,config:new IncidentConfig({...o.config,REGION_SCALE_INCOME:s.collective_military.regionScale})}:o));
   }
   static resume(s:MediationSnapshot){
     checkAutonomy(s.core.state);
+    checkCollectiveMilitary(s.core.state,s.core.chronicle);
     return new AutonomousCollectiveDriver(InstitutionalNationalDriver.resume(s));
   }
   snapshot(){return this.base.snapshot();}
   stepMonth(month:number){
     checkAutonomy(this.core.state);
+    prepareCollectiveMilitary(this.core.ctx,month);
     this.base.stepMonth(month);
     const s=this.core.state,c=s.local_autonomy!;
     for(const u of c.units){
@@ -87,6 +92,7 @@ export class AutonomousCollectiveDriver{
       this.civil(u,spec,month);
       this.aid(u,spec,month);
     }
+    observeCollectiveMilitary(this.core.ctx);
     validateInvariants(s);
   }
   private civil(u:LocalUnitState,spec:LocalUnit,month:number){
@@ -174,5 +180,10 @@ export function transformAutonomy(s:State,transform:Parameters<typeof transforme
   const c=next.local_autonomy!;if(c.units.some(u=>u.aid.length||u.civil.length))throw Error('initial autonomy only');
   for(const u of c.input.units){u.id=mapping!.factions[u.id];u.seat=mapping!.regions[u.seat];}
   for(const u of c.units)u.id=mapping!.factions[u.id];
+  const m=next.collective_military;
+  if(m){if(m.orders.length||m.defense)throw Error('initial military projection only');
+    const p=m.policy;const maps=mapping! as typeof mapping & {persons:Record<string,string>};
+    p.faction=maps.factions[p.faction];p.opponent=maps.factions[p.opponent];p.origin=maps.regions[p.origin];p.target=maps.regions[p.target];p.commander=maps.persons[p.commander];
+  }
   return next;
 }

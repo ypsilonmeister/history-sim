@@ -41,7 +41,7 @@ export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: stri
   const alive = req(state.factions, fid).exists;
   let home: string | null = null;
   if (alive) {
-    for (const rid of [req(c, 'origin'), ...sortedKeys(state.regions)]) {
+    for (const rid of c.collective_order ? [c.origin] : [req(c, 'origin'), ...sortedKeys(state.regions)]) {
       const r = req(state.regions, rid);
       if (!excluded.includes(rid) && r.controller === fid && r.occupier === null) {
         home = rid;
@@ -64,7 +64,7 @@ export function returnCampaignForces(ctx: Context, diffs: StateDiff[], cid: stri
     }
   } else {
     disperse(diffs, 'campaigns', cid, 'troops', c.troops_active);
-    if (alive) {
+    if (alive && !c.collective_order) {
       // 兵糧は国庫へ戻る。同じ兵糧に離散の記録（年代記では「失った兵糧」）と
       // 国庫への加算を重ねると記録が実態と矛盾するため、生存勢力では離散を記録しない（Issue #208）。
       const f = state.factions[fid];
