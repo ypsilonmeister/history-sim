@@ -302,7 +302,7 @@ export class IncidentConfig {
       PEACE_AHEAD: 0,
       PEACE_BREAK: 0,
       PASSAGE_REQUEST: 1,
-      PASSAGE_REQUEST_SKIP_ADJACENT: 1, // 目的地に接して自分で攻められる家を要請の候補から外す（#280、e4-0.55 から 1）
+      PASSAGE_REQUEST_SKIP_ADJACENT: 1, // 次に通る土地が目的地の持ち主のものである家を要請の候補から外す（#280、e4-0.55 から 1）
       LANDLESS_LOYALTY_DECAY: 0,
       LANDLESS_DISPERSAL_MONTHS: 12,
       // 手段の比較・排他化と失敗補正（§11-76、Issue #248）。既定は無効。後ろの2つは比較が有効なときだけ効く

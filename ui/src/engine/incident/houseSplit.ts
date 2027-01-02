@@ -72,15 +72,16 @@ export function resolveHouseSplits(ctx: Context): void {
     if (Object.hasOwn(state.factions, newFid)) continue;
 
     const based = (rid: string) => basesOf(state, rid).includes(leader);
+    // 隣のない拠点は、本人の地盤なら付いていく
+    const enclaves = own.filter((rid) => rid !== seat && !state.regions[rid].neighbors.length && based(rid));
     const part = outerParts(state, own, seat)
-      .filter((rids) => rids.some(manned)
+      .filter((rids) => (enclaves.length > 0 || rids.some(based)) && rids.some(manned)
         && !rids.some((rid) => basesOf(state, rid).some((pid) => isOwnHouseMember(state, fid, pid, month))))
       .map((rids) => ({ rids, order: [Number(!rids.some(based)), -koku(rids), rids[0]] }))
       .sort((a, b) => compareTuple(a.order, b.order))[0]?.rids;
     if (!part) continue;
 
-    const enclaves = own.filter((rid) => !state.regions[rid].neighbors.length && based(rid) && !part.includes(rid));
-    const leaving = [...part, ...enclaves].sort(compareStr);
+    const leaving = [...new Set([...part, ...enclaves])].sort(compareStr);
     const hq = richest(part);
     const followers = outsiders.filter((pid) => pid !== leader && part.some((rid) => basesOf(state, rid).includes(pid)));
     const record = ctx.emit('defection_succeeded', {

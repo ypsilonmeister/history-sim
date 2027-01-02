@@ -215,7 +215,7 @@ export function activePassageRequests(state: State, cfg: ConfigValues, month: nu
         const nextRegion = req(regions, nextRid);
         const blocker = nextRegion.occupier ?? nextRegion.controller;
         if (blocker === fid) continue;
-        // 目的地に接していて、自分で攻められる家には頼まない
+        // 次に通る土地の持ち主が目的地の持ち主と同じなら、道を断る家がいないので候補にしない
         if (cfg.PASSAGE_REQUEST_SKIP_ADJACENT === 1 && blocker === holder) continue;
         // X と H のほかに接する敵がいないこと
         let hasOtherEnemy = false;

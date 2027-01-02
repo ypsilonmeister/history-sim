@@ -78,6 +78,7 @@ describe('代替わり後の家の分裂（#280）', () => {
     ['上回る後見がいる', (s) => { s.persons.uncle.role = 'de_facto_leader'; s.factions.a.de_facto_leader = 'uncle'; }],
     ['有力者が地盤を持たない', (s) => { s.regions.r3.resource_bases = []; s.regions.r4.resource_bases = []; }],
     ['有力者の地盤が本拠にしかない', (s) => { s.regions.r0.resource_bases = ['vassal']; s.regions.r3.resource_bases = []; s.regions.r4.resource_bases = []; }],
+    ['有力者の地盤が一門と同じ側にしかない', (s) => { s.regions.r2.resource_bases = ['uncle', 'vassal']; s.regions.r3.resource_bases = []; }],
     ['代替わりが前の月', (s) => { s.factions.a.leadership_head_changed_month = START - 1; }],
     ['離れた側にも一門の地盤がある', (s) => { s.regions.r2.resource_bases = []; s.regions.r4.resource_bases = ['uncle']; s.regions.r1.resource_bases = ['follower']; s.regions.r1.neighbors = ['r0', 'r2', 'r4']; s.regions.r4.neighbors = ['r1', 'r3', 'r5']; }],
     ['兵のある地域が3つに足りない', (s) => { for (const r of ['r1', 'r2', 'r4']) Object.assign(s.regions[r], { garrison: 0, mobilizable_troops: 0 }); }],

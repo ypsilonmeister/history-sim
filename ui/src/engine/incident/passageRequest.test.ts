@@ -43,7 +43,7 @@ it('PASSAGE_REQUEST フラグの真偽値（0/1）を検証する', () => {
   expect(() => new IncidentConfig({ PASSAGE_REQUEST: -1 })).toThrow(IncidentValueError);
 });
 
-it('PASSAGE_REQUEST_SKIP_ADJACENT=1 なら、目的地に接する敵が候補を塞がない', () => {
+it('PASSAGE_REQUEST_SKIP_ADJACENT=1 なら、次の土地が目的地の持ち主のものである家が候補を塞がない', () => {
   // n(r4) は h(r3) に直接接し、h と敵対する
   const w = corridorWorld('truce');
   w.factions.n = { ...faction('p4'), home_region: 'r4', maintainable_troops: 1000 };
