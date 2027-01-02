@@ -48,6 +48,12 @@ function run(assent:Choice=true, opts?:{localConsent?:Choice;performed?:Choice;n
 function hasPeace(sim:MediatedSimulation){return sim.core.chronicle.some(e=>e.kind==='relation_changed'&&e.outcome.reason==='mediated_peace_fulfilled');}
 
 describe('opt-in real monthly mediated diplomacy',()=>{
+  it('rejects isolated civil compacts at the real monthly snapshot boundary',()=>{
+    const {sim}=run();
+    const snapshot=sim.snapshot();
+    snapshot.ledgers[0]=snapshot.ledgers[0].map(e=>({...e,terms:{...e.terms,purpose:'civil' as const}}));
+    expect(()=>MediatedSimulation.resume(snapshot)).toThrow('unsupported monthly mediation purpose');
+  });
   it('mediator delivery, separate agreement, actual region performance yields real relation with no common enemy or military edge',()=>{
     const {sim,summary,a,b}=run();
     expect(summary.slice(0,3)).toEqual([['proposed','delivered','hostile'],['agreed','parties-agreed','hostile'],['fulfilled','performance-confirmed','truce']]);

@@ -84,6 +84,8 @@ export class MediatedSimulation {
   static resume(snapshot:MediationSnapshot):MediatedSimulation {
     const s=structuredClone(snapshot);
     if(s.format!=='mediated-v1'||s.ledgers.length!==s.setup.pairs.length||!Number.isSafeInteger(s.serial)||s.serial<0)throw new Error('invalid mediated snapshot');
+    // The research-only civil ledger has no monthly world projection yet.
+    if(s.ledgers.some(l=>l.some(e=>e.terms.purpose!=='peace'&&e.terms.purpose!=='alliance')))throw new Error('unsupported monthly mediation purpose');
     checkSetup(s.core.state,s.setup);
     if(JSON.stringify(s.core.state.mediated_pairs)!==JSON.stringify(s.setup.pairs.map(p=>p.parties)))throw new Error('managed pairs missing from snapshot');
     return new MediatedSimulation(IncidentEngine.fromSnapshot(s.core),s.setup,s.ledgers,s.retired,s.versions,s.serial);
